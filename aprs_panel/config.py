@@ -24,11 +24,15 @@ DEFAULTS = {
     'map': 'offline',
     'theme': 'jasny',
     'station_hours': 24,
+    'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
 }
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
 HOP = re.compile(r'^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$')
 URL = re.compile(r'^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[!-~]*)?$')
 HOST = re.compile(r'^[A-Za-z0-9.:_-]{1,253}$')
+# nazwy obiektów i znaki z APRS-IS mają różne kształty, więc wystarczy 1-9 drukowalnych znaków
+BLOCKED = re.compile(r'^[!-~]([ -~]{0,7}[!-~])?$')
+MAX_BLOCKED = 200
 
 
 class ConfigError(ValueError):
@@ -77,6 +81,19 @@ def valid_call(value, name='Znak'):
     return call
 
 
+def valid_blocked(value):
+    name = str(value or '').strip().upper()
+    if not BLOCKED.match(name):
+        raise ConfigError('Blokada: wpisz znak, np. SP3ABC albo SP3ABC-7')
+    return name
+
+
+def is_blocked(blocked, name):
+    """Wpis bez końcówki (SP3ABC) obejmuje wszystkie SSID, z końcówką tylko tę jedną."""
+    name = str(name or '').upper()
+    return bool(name) and (name in blocked or name.partition('-')[0] in blocked)
+
+
 def validate(raw):
     """Zwraca pełne, sprawdzone ustawienia. Brakujące pola dostają wartości domyślne."""
     if not isinstance(raw, dict):
@@ -100,6 +117,8 @@ def validate(raw):
         raise ConfigError('Adres maili: wpisz pełny adres, zaczynający się od https://')
     if mail['enabled'] and not (call and mail['url']):
         raise ConfigError('Maile wymagają znaku i adresu')
+    if not isinstance(c['blocked'], list) or len(c['blocked']) > MAX_BLOCKED:
+        raise ConfigError('Blokady: najwyżej {} znaków'.format(MAX_BLOCKED))
     lat = lon = None
     if c['lat'] is not None and c['lon'] is not None:
         lat = round(_number(c['lat'], -90, 90, 'Szerokość', float), 6)
@@ -128,6 +147,7 @@ def validate(raw):
             'comment': comment,
         },
         'mail': mail,
+        'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
         'map': _choice(c['map'], ('offline', 'online', 'prosta'), 'Mapa'),
         'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy'), 'Wygląd'),
         'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),

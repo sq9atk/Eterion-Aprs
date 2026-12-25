@@ -95,6 +95,13 @@ class Chat(object):
             if row['peer'] == peer and row['number'] == number:
                 self._publish(self.store.update_message(row['id'], state=state))
 
+    def drop(self, hidden):
+        """Kończy po cichu wszystko, co jeszcze czeka na nadanie do zablokowanych."""
+        for row in self.store.pending(PENDING):
+            if hidden(row['peer']) and 'image' not in row:
+                self._publish(self.store.update_message(row['id'], state='anulowano'))
+        self.images.drop(hidden)
+
     # --- nadawanie ---
 
     def send(self, peer, text):

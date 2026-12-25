@@ -81,7 +81,7 @@ class Store(object):
         rows = self._rows(sql + ' ORDER BY id DESC LIMIT ?', args + (limit,))
         return [dict(json.loads(data), id=i) for i, data in rows]
 
-    def older_frames(self, before, hidden=(), limit=200, scan=3000):
+    def older_frames(self, before, hidden=(), limit=200, scan=3000, skip=None):
         """Ramki starsze niż `before` bez ukrytych źródeł i rodzajów. Drugi wynik: skąd czytać dalej, None na końcu.
 
         Jedno wywołanie przegląda najwyżej `scan` ramek, żeby rzadki rodzaj nie zatrzymał programu na długo.
@@ -92,7 +92,7 @@ class Store(object):
             for i, data in rows:
                 before = i
                 frame = json.loads(data)
-                if frame.get('source') in hidden or group(frame) in hidden:
+                if frame.get('source') in hidden or group(frame) in hidden or skip and skip(frame):
                     continue
                 out.append(dict(frame, id=i))
                 if len(out) == limit:
