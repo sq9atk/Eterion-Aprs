@@ -147,7 +147,7 @@ var prostaLayer = (function () {
       labels(part, z, size).forEach(function (p) {
         var px = p.x * scale - ox, py = p.y * scale - oy;
         if (px < -90 || px > 346 || py < -12 || py > 268) return;
-        ctx.font = (p.rank ? '' : 'bold ') + (p.rank ? (p.rank === 1 ? 12 : 11) : 13) * size + 'px Ubuntu, "DejaVu Sans", sans-serif';
+        ctx.font = (p.rank ? '' : 'bold ') + (p.rank ? (p.rank === 1 ? 12 : 11) : 13) * size + 'px "IBM Plex Sans", "DejaVu Sans", sans-serif';
         ctx.strokeText(p.name, px, py);
         ctx.fillText(p.name, px, py);
       });

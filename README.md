@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./eterion_0.34.0_all.deb
+    sudo apt install ./eterion_0.34.1_all.deb
 
 Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
@@ -129,4 +129,4 @@ Ustawienia (także poczty), historia, mapa i dziennik są w katalogu `~/.eterion
 
 ## Licencje
 
-Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Spis programów i urządzeń APRS: [aprs-deviceid](https://github.com/aprsorg/aprs-deviceid) (Hessu OH7LZB i inni), CC BY-SA 2.0; plik `vendor/aprs_deviceid/tocalls.json` to jego skrót na tej samej licencji. Czcionki na obrazkach: X11 misc-fixed (domena publiczna). Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL); prosta mapa z wydania Overture Maps 2026-12-16.
+Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Spis programów i urządzeń APRS: [aprs-deviceid](https://github.com/aprsorg/aprs-deviceid) (Hessu OH7LZB i inni), CC BY-SA 2.0; plik `vendor/aprs_deviceid/tocalls.json` to jego skrót na tej samej licencji. Czcionki na obrazkach: X11 misc-fixed (domena publiczna). Czcionka programu: IBM Plex Sans i Mono, OFL 1.1 (`static/vendor/LICENSE-ibm-plex`). Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL); prosta mapa z wydania Overture Maps 2026-12-16.

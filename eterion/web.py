@@ -15,6 +15,7 @@ from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
 mimetypes.add_type('application/javascript', '.js')
+mimetypes.add_type('font/woff', '.woff')
 RANGE = re.compile(r'^bytes=(\d+)-(\d*)$')
 
 

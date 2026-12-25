@@ -293,7 +293,7 @@ var wektorSilnik = (function () {
       ctx.strokeStyle = colors.land;
       ctx.fillStyle = colors.text;
       for (var rank = 0; rank <= most; rank++) {
-        ctx.font = (rank ? '' : 'bold ') + (13 - rank) * size + 'px Ubuntu, "DejaVu Sans", sans-serif';
+        ctx.font = (rank ? '' : 'bold ') + (13 - rank) * size + 'px "IBM Plex Sans", "DejaVu Sans", sans-serif';
         parts.forEach(function (part) {
           part.places.forEach(function (p) {
             if (p.rank !== rank) return;
