@@ -38,6 +38,11 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.send('!1225.60N/01655.40E>', 1e9 + 300)['lat'], 12.426667)
         self.assertEqual(len(self.engine.store.track('SP3ABC', 0)), 4)
 
+    def test_pozycja_nie_kasuje_pogody(self):
+        self.send('_10090556c220s004g005t077h50b09900', 1e9)
+        s = self.send('!5224.50N/01655.40E>', 1e9 + 60)
+        self.assertEqual((s['weather']['temperature'], s['weather_ts']), (25.0, 1e9))
+
     def test_usuniety_obiekt(self):
         self.send(')ITEM!5224.50N/01655.40E>', 1e9)
         self.assertIn('ITEM', self.engine.stations)

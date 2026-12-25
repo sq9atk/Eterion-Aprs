@@ -523,7 +523,8 @@ class Engine(object):
         if 'lat' in report and self._position_ok(station, report, now):
             moved = not old or (old.get('lat'), old.get('lon')) != (report['lat'], report['lon'])
             for key in FIELDS:
-                station.pop(key, None)
+                if key != 'weather':  # pozycja bez pogody nie kasuje ostatniego raportu
+                    station.pop(key, None)
             station['pos_ts'] = now
             if moved:
                 self.store.add_track(name, now, report['lat'], report['lon'])
@@ -533,6 +534,8 @@ class Engine(object):
                 station['status'] = report['comment']
             if 'weather' in report:
                 station['weather'] = report['weather']
+        if 'weather' in report:
+            station['weather_ts'] = now
         self.stations[name] = station
         return station
 

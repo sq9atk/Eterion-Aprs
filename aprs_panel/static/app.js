@@ -5,7 +5,7 @@
   var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {};
   var $ = function (id) { return document.getElementById(id); };
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
-  var selected = null, tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
+  var selected = null, stationFrom = 'stations', tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
   var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null, bulletins = [];
   var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano',
     zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
@@ -88,6 +88,21 @@
     add('temperature', '°C'); add('humidity', '%', 'wilg. '); add('pressure', 'hPa');
     add('wind_speed', 'm/s', 'wiatr ' + (w.wind_direction !== undefined ? w.wind_direction + '° ' : '')); add('wind_gust', 'm/s', 'porywy '); add('rain_1h', 'mm/h', 'deszcz ');
     return out.join(', ');
+  }
+  var COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  function num(v) { return String(v).replace('.', ','); }
+  // pełny raport do zakładki pogody: temperatura osobno, reszta w wierszach
+  function weatherLines(w) {
+    var air = [], wind = [], rain = [];
+    if (w.humidity !== undefined) air.push('wilgotność ' + w.humidity + ' %');
+    if (w.pressure !== undefined) air.push('ciśnienie ' + num(w.pressure) + ' hPa');
+    if (w.wind_speed !== undefined) wind.push('wiatr ' + num(w.wind_speed) + ' m/s' +
+      (w.wind_speed && w.wind_direction !== undefined ? ' z ' + COMPASS[Math.round(w.wind_direction / 45) % 8] + ' (' + w.wind_direction + '°)' : ''));
+    if (w.wind_gust !== undefined) wind.push('porywy ' + num(w.wind_gust) + ' m/s');
+    if (w.rain_1h !== undefined) rain.push(num(w.rain_1h) + ' mm przez godzinę');
+    if (w.rain_24h !== undefined) rain.push(num(w.rain_24h) + ' mm przez dobę');
+    if (w.rain_since_midnight !== undefined) rain.push(num(w.rain_since_midnight) + ' mm od północy');
+    return [air.join(', '), wind.join(', '), rain.length ? 'deszcz: ' + rain.join(', ') : ''].filter(Boolean);
   }
   function motionText(s) {
     if (!s.speed) return '';
@@ -378,9 +393,9 @@
 
   function openTab(name) {
     tab = name;
-    ['stations', 'station', 'chats', 'chat', 'bulletins', 'frames', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'chats', 'chat', 'bulletins', 'frames', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
-      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === 'stations') || ((name === 'chat' || name === 'bulletins') && b.dataset.tab === 'chats'));
+      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || ((name === 'chat' || name === 'bulletins') && b.dataset.tab === 'chats'));
     });
     dirty.list = dirty.frames = true;
     schedule();
@@ -397,6 +412,15 @@
   function ageColor(seconds) {
     var f = Math.min(Math.max(seconds, 0) / 1800, 1);
     return 'rgb(' + [[255, 128], [255, 128], [232, 80]].map(function (c) { return Math.round(c[0] - (c[0] - c[1]) * f); }).join(',') + ')';
+  }
+
+  function place(ul, rows, before, used) {
+    Object.keys(before).forEach(function (n) { if (before[n] !== used[n] && before[n].parentNode === ul) ul.removeChild(before[n]); });
+    var next = ul.firstChild;
+    rows.forEach(function (row) {
+      if (row === next) next = next.nextSibling; else ul.insertBefore(row, next);
+    });
+    while (next) { var gone = next; next = next.nextSibling; ul.removeChild(gone); }
   }
 
   var stationRows = {};
@@ -449,19 +473,48 @@
     list.sort(function (a, b) { return b.ts - a.ts; });
     // Wiersze zostają między odświeżeniami; przestawiamy i zmieniamy tylko to, co się zmieniło
     var ul = $('stations'), used = {};
-    var rows = list.slice(0, LIST_LIMIT).map(function (s) {
-      var old = stationRows[s.name], row = stationRow(s);
-      if (old && old !== row && old.parentNode) ul.removeChild(old);
-      return (used[s.name] = row);
-    });
-    var next = ul.firstChild;
-    rows.forEach(function (row) {
-      if (row === next) next = next.nextSibling; else ul.insertBefore(row, next);
-    });
-    while (next) { var gone = next; next = next.nextSibling; ul.removeChild(gone); }
+    place(ul, list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = stationRow(s)); }), stationRows, used);
     stationRows = used;
     $('stations-empty').hidden = list.length > 0;
     $('stations-empty').textContent = all.length ? 'Żadna stacja nie pasuje.' : 'Czekam na pierwszą stację.';
+  }
+
+  var weatherRows = {};
+  function weatherRow(s) {
+    var row = weatherRows[s.name], w = s.weather, d = distance(s);
+    var when = (d ? kmText(d.km) + ', ' : '') + ago(s.weather_ts || s.ts);
+    var radio = isRadio(s), air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
+    var look = JSON.stringify([w, s.symbol, air, net, s.comment]);
+    if (!row || row.look !== look) {
+      row = el('li');
+      row.look = look;
+      var b = row.appendChild(el('button'));
+      b.dataset.name = s.name;
+      var head = b.appendChild(el('span', 'head'));
+      head.appendChild(symbol(s.symbol));
+      var title = head.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
+      if (air) title.appendChild(via('eter', 'radio', 'Odebrana z eteru'));
+      if (net) title.appendChild(via('net', 'aprsis', s.gate ? 'Z internetu, nadana w eter przez bramkę' : 'Odebrana z internetu'));
+      if (w.temperature !== undefined) head.appendChild(el('b', 'temp', num(w.temperature) + ' °C'));
+      row.when = b.appendChild(el('small', '', ''));
+      weatherLines(w).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
+      if (s.comment) b.appendChild(el('small', 'note', s.comment));
+    }
+    if (row.whenText !== when) row.when.textContent = row.whenText = when;
+    return row;
+  }
+
+  function drawWeather() {
+    if (tab !== 'weather') return;
+    var find = $('search').value.trim().toUpperCase();
+    var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.weather; });
+    var list = all.filter(function (s) { return !find || s.name.toUpperCase().indexOf(find) >= 0; });
+    list.sort(function (a, b) { return (b.weather_ts || b.ts) - (a.weather_ts || a.ts); });
+    var used = {};
+    place($('weather'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = weatherRow(s)); }), weatherRows, used);
+    weatherRows = used;
+    $('weather-empty').hidden = list.length > 0;
+    $('weather-empty').textContent = all.length ? 'Żaden raport nie pasuje.' : 'Nie odebrano jeszcze żadnego raportu pogodowego.';
   }
 
   function drawFrames() {
@@ -602,6 +655,7 @@
   function select(name, pan) {
     var before = selected;
     selected = name;
+    if (tab !== 'station') stationFrom = tab === 'weather' ? 'weather' : 'stations';
     [before, name].forEach(function (n) { if (n && stations[n]) dirty.map[n] = dirty.map[n] || 1; });
     openTab('station');
     drawDetails();
@@ -622,12 +676,12 @@
   function drawDetails(rows) {
     var s = stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
-    var back = el('button', '', 'Wszystkie stacje');
+    var back = el('button', '', stationFrom === 'weather' ? 'Raporty pogodowe' : 'Wszystkie stacje');
     back.onclick = function () {
       var was = selected;
       selected = null;
       if (was) dirty.map[was] = 1;
-      openTab('stations');
+      openTab(stationFrom);
     };
     box.appendChild(back);
     if (!s) { box.appendChild(el('p', 'empty', 'Tej stacji już nie ma na liście.')); return; }
@@ -644,7 +698,7 @@
     row('Pozycja', s.lat !== undefined && s.lat.toFixed(5) + ', ' + s.lon.toFixed(5));
     row('Ruch', motionText(s));
     row('Wysokość', s.altitude && s.altitude + ' m n.p.m.');
-    row('Pogoda', s.weather && weatherText(s.weather));
+    row('Pogoda', s.weather && weatherText(s.weather) + (s.ts - (s.weather_ts || s.ts) >= 60 ? ' (' + ago(s.weather_ts) + ')' : ''));
     row('Ścieżka', s.path);
     row('Nadaje', s.sender !== s.name && s.sender);
     row('Ramki', String(s.count));
@@ -1002,11 +1056,47 @@
       source = c; sw = nw; sh = nh; first = false;
     }
   }
-  function grays() {
-    var side = +imageForm.side.value, pw = photo.naturalWidth, ph = photo.naturalHeight, scale = side / Math.max(pw, ph);
+  /* Tekst literami z punktów: wiersze, które się mieszczą, i liczba znaków, które się nie zmieściły */
+  function layout(side) {
+    var big = imageForm.font.value === 'duza', font = CZCIONKA[big ? 'zwykla' : imageForm.font.value], zoom = big ? 2 : 1;
+    var step = (font.h + (font.h > 6 ? 1 : 0)) * zoom, columns = Math.floor(side / (font.w * zoom)), lines = [], line = '';
+    var most = Math.floor(side / step);
+    imageForm.caption.value.split(/\s+/).forEach(function (word) {
+      if (!word) return;
+      if (line && line.length + 1 + word.length > columns) { lines.push(line); line = ''; }
+      line += (line ? ' ' : '') + word;
+      while (line.length > columns) { lines.push(line.slice(0, columns)); line = line.slice(columns); }
+    });
+    if (line) lines.push(line);
+    return { font: font, zoom: zoom, step: step, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
+  }
+  function write(black, w, h, text, top) {
+    var font = text.font, zoom = text.zoom, dots = [];
+    text.lines.forEach(function (line, n) {
+      var left = Math.floor((w - line.length * font.w * zoom + zoom) / 2);
+      line.split('').forEach(function (c, k) {
+        var at = CZCIONKA.znaki.indexOf(c === ' ' ? c : CZCIONKA.znaki.indexOf(c) < 0 ? '?' : c) * font.h * 2;
+        for (var y = 0; at >= 0 && y < font.h * zoom; y++) {
+          var row = parseInt(font.rows.substr(at + Math.floor(y / zoom) * 2, 2), 16);
+          for (var x = 0; x < font.w * zoom; x++) {
+            if (row >> (font.w - 1 - Math.floor(x / zoom)) & 1) dots.push([left + k * font.w * zoom + x, top + n * text.step + y]);
+          }
+        }
+      });
+    });
+    function put(x, y, value) { if (x >= 0 && y >= 0 && x < w && y < h) black[y * w + x] = value; }
+    dots.forEach(function (d) {  // biała obwódka, żeby litery było widać na ciemnym tle
+      for (var i = 0; i < 9; i++) put(d[0] + i % 3 - 1, d[1] + Math.floor(i / 3) - 1, false);
+    });
+    dots.forEach(function (d) { put(d[0], d[1], true); });
+  }
+  /* Zdjęcie zmniejszone do pola, w odcieniach szarości */
+  function grays(maxW, maxH) {
+    var pw = photo.naturalWidth, ph = photo.naturalHeight, side = turned % 2;
+    var scale = Math.min((side ? maxH : maxW) / pw, (side ? maxW : maxH) / ph);
     var w = Math.max(8, Math.round(pw * scale)), h = Math.max(8, Math.round(ph * scale)), c = shrink(photo, w, h);
     if (turned) {
-      var t = turned % 2 ? canvasOf(h, w) : canvasOf(w, h), g = t.getContext('2d');
+      var t = side ? canvasOf(h, w) : canvasOf(w, h), g = t.getContext('2d');
       g.translate(t.width / 2, t.height / 2);
       g.rotate(turned * Math.PI / 2);
       g.drawImage(c, -w / 2, -h / 2);
@@ -1030,9 +1120,8 @@
     }
     return (first + last) / 2 + .5;
   }
-  function drawImage() {
-    if (!photo) return;
-    var p = grays(), w = p.w, v = p.v, light = +imageForm.light.value, black = [], bytes = [], n = w * p.h, i;
+  function dots(maxW, maxH) {
+    var p = grays(maxW, maxH), w = p.w, v = p.v, light = +imageForm.light.value, black = [], n = w * p.h, i;
     var limit = (imageForm.look.value === 'kreska' ? threshold(v) : 128) - light * 1.2;
     for (i = 0; i < n; i++) {
       black[i] = v[i] < limit;
@@ -1043,15 +1132,44 @@
         v[i + w] += error * 5;
         if (x < w - 1) v[i + w + 1] += error;
       }
-    }
-    for (i = 0; i < n; i++) {
       black[i] = black[i] !== inverted;
+    }
+    return { w: w, h: p.h, black: black };
+  }
+  function drawImage() {
+    if (!photo) return;
+    var side = +imageForm.side.value, text = layout(side), tall = text.lines.length * text.step, p, bytes = [], i;
+    var plain = photo === 'tekst', place = imageForm.place.value, room = $('image-room');
+    var under = !plain && place === 'pod' && tall > 0;
+    function fit(height) {  // zostawia tyle wierszy, ile wejdzie w podaną wysokość
+      text.most = Math.floor(height / text.step);
+      text.lost += text.lines.slice(text.most).join(' ').length;
+      text.lines = text.lines.slice(0, text.most);
+      tall = text.lines.length * text.step;
+    }
+    if (!plain && place === 'pod') fit(side / 2);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
+    imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
+    if (plain) {
+      p = { w: side, h: Math.max(8, tall + 1), black: [] };
+      p.h = Math.min(side, p.h);
+    } else p = dots(side, under ? side - tall : side);
+    if (!plain && place !== 'pod') fit(p.h);
+    room.className = 'caption' + (text.lost ? ' bad' : '');
+    room.textContent = (text.lost ? 'Nie zmieściło się znaków: ' + text.lost + '. ' : '') + 'Zmieści się znaków w wierszu: ' + text.columns + ', wierszy: ' + text.most + '.';
+    if (under) {  // obrazek na środku, tekst na białym pasku pod nim
+      var wide = { w: side, h: p.h + tall, black: [] }, shift = Math.floor((side - p.w) / 2);
+      for (i = 0; i < p.w * p.h; i++) if (p.black[i]) wide.black[Math.floor(i / p.w) * side + shift + i % p.w] = true;
+      p = wide;
+    }
+    if (tall) write(p.black, p.w, p.h, text, plain || place === 'gora' ? Math.min(1, p.h - tall) : place === 'srodek' ? Math.floor((p.h - tall) / 2) : p.h - tall + (text.step > text.font.h * text.zoom ? 1 : 0));
+    var w = p.w, black = p.black;
+    for (i = 0; i < w * p.h; i++) {
       if (i % 8 === 0) bytes.push(0);
       if (black[i]) bytes[bytes.length - 1] |= 128 >> i % 8;
     }
     paint($('image-view'), w, p.h, function (k) { return black[k]; });
     ready = { w: w, h: p.h, bits: btoa(String.fromCharCode.apply(null, bytes)) };
-    $('image-ok').disabled = false;
+    $('image-ok').disabled = plain && !tall;
     clearTimeout(sizeTimer);
     sizeTimer = setTimeout(function () {
       var asked = ready;
@@ -1063,12 +1181,67 @@
   }
   function closeImage() {
     clearTimeout(sizeTimer);
+    wanted++;
     photo = ready = null;
     imageForm.file.value = '';
     $('image-dialog').hidden = true;
   }
+  function markPick(name) {
+    Array.prototype.forEach.call($('image-picks').children, function (b) { b.setAttribute('aria-pressed', b.dataset.name === name); });
+  }
+  function usePhoto(value) {
+    photo = value;
+    turned = 0;
+    $('image-work').hidden = false;
+    drawImage();
+  }
+  function loadPhoto(url, current, done) {
+    var img = new Image();
+    photo = ready = null;
+    $('image-ok').disabled = true;
+    imageInfo('Wczytuję obrazek');
+    img.onload = function () { done(); if (current()) usePhoto(img); };
+    img.onerror = function () {
+      done();
+      if (!current()) return;
+      $('image-work').hidden = true;
+      imageInfo('Nie umiem otworzyć tego pliku. Wybierz obrazek PNG albo JPG.', true);
+    };
+    img.src = url;
+  }
+  var wanted = 0;  // liczy się tylko ostatni wybór
+  function fillPicks() {
+    var first = el('button', '', 'Sam tekst');
+    first.type = 'button';
+    first.dataset.name = '';
+    $('image-picks').appendChild(first);
+    OBRAZKI.forEach(function (p) {
+      var b = el('button'), img = el('img');
+      b.type = 'button';
+      b.title = p[1];
+      b.dataset.name = p[0];
+      img.alt = p[1];
+      img.src = '/obrazki/' + p[0] + '.png';
+      b.appendChild(img);
+      $('image-picks').appendChild(b);
+    });
+  }
+  $('image-picks').onclick = function (e) {
+    var b = e.target.closest('button'), mine = ++wanted;
+    if (!b) return;
+    markPick(b.dataset.name);
+    imageForm.file.value = '';
+    imageForm.look.value = 'kreska';
+    imageForm.light.value = 0;
+    if (b.dataset.name) loadPhoto('/obrazki/' + b.dataset.name + '.png', function () { return mine === wanted; }, function () {});
+    else { ready = null; usePhoto('tekst'); imageForm.caption.focus(); }
+  };
   $('chat-image').onclick = function () {
+    if (!$('image-picks').firstChild) fillPicks();
+    markPick(null);
+    imageForm.caption.value = '';
     imageTo = chatPeer;
+    wanted++;
     photo = ready = null;
     turned = 0;
     inverted = false;
@@ -1080,31 +1253,16 @@
     $('image-ok').disabled = true;
     imageInfo('Rozmówca też musi używać aprs-panel w wersji co najmniej 0.9.0.');
     $('image-dialog').hidden = false;
-    imageForm.file.focus();
+    $('image-picks').firstChild.focus();
   };
   imageForm.file.onchange = function () {
-    var file = this.files[0], img = new Image();
+    var file = this.files[0], mine = ++wanted;
     if (!file) return;
     var url = URL.createObjectURL(file);
-    photo = ready = null;
-    $('image-ok').disabled = true;
-    imageInfo('Wczytuję obrazek');
-    img.onload = function () {
-      URL.revokeObjectURL(url);
-      if (file !== imageForm.file.files[0]) return;
-      photo = img;
-      turned = 0;
-      $('image-work').hidden = false;
-      drawImage();
-    };
-    img.onerror = function () {
-      URL.revokeObjectURL(url);
-      $('image-work').hidden = true;
-      imageInfo('Nie umiem otworzyć tego pliku. Wybierz obrazek PNG albo JPG.', true);
-    };
-    img.src = url;
+    markPick(null);
+    loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
   };
-  imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = drawImage;
+  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = drawImage;
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
   $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
   $('image-close').onclick = $('image-cancel').onclick = closeImage;
@@ -1382,7 +1540,7 @@
       return;
     }
     listDrawn = Date.now();
-    if (dirty.list) drawList();
+    if (dirty.list) { drawList(); drawWeather(); }
     if (dirty.frames) drawFrames();
     dirty.list = dirty.frames = false;
   }
@@ -1510,7 +1668,7 @@
     var b = e.target.closest('button');
     if (b) openTab(b.dataset.tab);
   };
-  ['stations', 'frames'].forEach(function (id) {
+  ['stations', 'weather', 'frames'].forEach(function (id) {
     $(id).onclick = function (e) {
       var b = e.target.closest('button');
       if (!b) return;
@@ -1519,7 +1677,7 @@
   });
   [['radio', 'set-direwolf'], ['aprsis', 'set-aprsis'], ['mail', 'set-maile']].forEach(function (l) { $('link-' + l[0]).onclick = function () { openSettings(l[1]); }; });
   ['show-radio', 'show-aprsis', 'show-tracks'].forEach(function (id) { $(id).onchange = refresh; });
-  $('search').oninput = function () { if (tab !== 'stations') openTab('stations'); dirty.list = true; schedule(); };
+  $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather') openTab('stations'); dirty.list = true; schedule(); };
   openTab('stations');
   connect();
 }());

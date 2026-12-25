@@ -138,6 +138,13 @@ class Web(unittest.TestCase):
         self.assertEqual(code, 400)  # nadawanie jest na początku wyłączone
         self.assertIn('Nadawanie', json.loads(body.decode())['error'])
 
+    def test_gotowe_obrazki(self):
+        code, body = self.ask('GET', '/obrazki.js')
+        names = json.loads(body.decode().partition(' = ')[2].rstrip().rstrip(';'))
+        self.assertEqual((code, len(names)), (200, 30))
+        for name, _ in names:
+            self.assertEqual(self.ask('GET', '/obrazki/' + name + '.png')[1][:4], b'\x89PNG')
+
     def test_wycinanie_i_wznawianie_mapy(self):
         source = tiny_map()
         with open(self.map, 'wb') as f:
