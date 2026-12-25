@@ -171,9 +171,9 @@
     var offline = config.map === 'offline', dark = config.theme === 'ciemny';
     var simple = config.map === 'prosta';
     var key = [config.map, config.theme, offline ? mapState.version : ''].join('|');
-    var droid = config.theme === 'aprsdroid';  // ciemne okna jak w telefonie, ale mapa jasna
-    document.documentElement.classList.toggle('dark', dark || droid);
-    document.documentElement.classList.toggle('aprsdroid', droid);
+    // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
+    document.documentElement.classList.toggle('aprsdroid', dark || config.theme === 'aprsdroid');
+    document.documentElement.classList.toggle('mapa-ciemna', dark && (offline || simple));
     showNotice();
     if (key === baseKey) return;
     baseKey = key;
@@ -337,6 +337,11 @@
     return tag;
   }
 
+  function ageColor(seconds) {
+    var f = Math.min(Math.max(seconds, 0) / 1800, 1);
+    return 'rgb(' + [[255, 128], [255, 128], [232, 80]].map(function (c) { return Math.round(c[0] - (c[0] - c[1]) * f); }).join(',') + ')';
+  }
+
   var stationRows = {};
   function stationRow(s) {
     var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
@@ -364,7 +369,10 @@
         send.dataset.name = s.name;
       }
     }
-    row.classList.toggle('old', now() - s.ts > OLD);  // styl APRSdroid przygasza dawno słyszane
+    // jak w APRSdroidzie: znak i odległość blakną przez 30 minut, moja stacja ma zielone tło
+    var color = document.documentElement.classList.contains('aprsdroid') ? ageColor(now() - s.ts) : '';
+    if (row.color !== color) row.firstChild.querySelector('.name').style.color = row.when.style.color = row.color = color;
+    row.classList.toggle('mine', !!config && s.name === config.call);
     if (row.whenText !== when) row.when.textContent = row.whenText = when;
     if (row.noteText !== note) row.note.textContent = row.noteText = note;
     var path = s.path + '|' + (s.gate || '') + '|' + s.direct;

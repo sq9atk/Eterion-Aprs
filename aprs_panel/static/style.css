@@ -3,10 +3,6 @@
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
   --bar: #12303b; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e;
 }
-:root.dark {
-  --bg: #17242a; --soft: #21323a; --line: #344952; --ink: #e6eeee; --dim: #9db0b4;
-  --bar: #0d1b21; --radio: #4cc9bf; --net: #b9a3ff; --accent: #ffb454; --bad: #ff8a80;
-}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
@@ -16,7 +12,6 @@ button, input, select { font: inherit; color: inherit; }
 button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: pointer; }
 button:hover { background: var(--soft); }
 button.main { background: var(--bar); border-color: var(--bar); color: #fff; }
-.dark button.main { background: var(--radio); border-color: var(--radio); color: #0d1b21; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 header { display: flex; align-items: center; padding: 6px 12px; background: var(--bar); color: #fff; }
@@ -51,7 +46,6 @@ header #search { margin-left: auto; width: 190px; padding: 4px 10px; border: 0; 
 
 main { flex: 1; display: flex; position: relative; min-height: 0; }
 #map { flex: 1; min-width: 0; background: #d6e0df; }
-.dark #map { background: #2b3135; }
 #split { position: relative; z-index: 1001; flex: none; width: 7px; background: var(--line); cursor: col-resize; touch-action: none; }
 #split::after { content: ""; position: absolute; top: 50%; left: 50%; width: 3px; height: 34px; margin: -17px 0 0 -1.5px; border-radius: 2px; background: var(--dim); }
 #split:focus { outline: none; background: var(--accent); }
@@ -159,9 +153,7 @@ fieldset input:not([type=checkbox]), select { display: block; width: 100%; margi
 .leaflet-tooltip:before { display: none; }
 .leaflet-tooltip .raw { margin-top: 5px; }
 .leaflet-tooltip b { font-size: 15px; }
-.leaflet-bar a, .dark .leaflet-bar a { background: var(--bg); color: var(--ink); border-color: var(--line); }
-.dark .leaflet-control-attribution { background: #17242acc; color: var(--dim); }
-.dark .leaflet-control-attribution a { color: var(--ink); }
+.leaflet-bar a { background: var(--bg); color: var(--ink); border-color: var(--line); }
 
 #beacon { padding: 3px 12px; border: 0; background: #ffb454; color: #14262d; font-weight: 600; }
 #beacon:hover { background: #ffc67d; }
@@ -192,9 +184,7 @@ summary { cursor: pointer; }
 #messages li:first-child { margin-top: auto; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 3px; }
 #messages .out { align-self: flex-end; border-bottom-right-radius: 3px; background: #cfe8e4; }
-.dark #messages .out { background: #1d4d4b; }
 #messages small { color: var(--dim); font-size: 12px; }
-.dark #messages small { color: #b8c9cc; }
 #messages .brak small, #messages .odrzucono small { color: var(--bad); }
 #messages small button { padding: 0; border: 0; background: none; text-decoration: underline; font-size: 12px; }
 #chat-send { padding: 10px 12px; border-top: 1px solid var(--line); }
@@ -250,7 +240,7 @@ summary { cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after { animation: none; } }
 
-/* Styl APRSdroid (Android Holo): tylko kolory i wygląd, bez zmian rozkładu. Ma też klasę .dark, więc stoi na końcu */
+/* Motyw ciemny i APRSdroid (Android Holo): tylko kolory i wygląd, bez zmian rozkładu */
 :root.aprsdroid {
   --bg: #000; --soft: #1c1c1c; --line: #333; --ink: #fff; --dim: #b0b0b0;
   --bar: #222; --radio: #30b030; --net: #8080b0; --accent: #33b5e5; --bad: #ffb0b0;
@@ -284,7 +274,7 @@ summary { cursor: pointer; }
 .aprsdroid #stations button.write { background: #333; }
 .aprsdroid .name, .aprsdroid #tab-station h2, .aprsdroid #chat-peer { font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .name { color: #ffffe8; font-size: 16px; }
-.aprsdroid #stations .old .name { color: #808050; }
+.aprsdroid #stations li.mine button:first-child { background: #084008; }
 .aprsdroid #stations small { color: #d0d0b0; }
 .aprsdroid #stations .note { color: #8080b0; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .path { color: #b0b080; }
@@ -300,15 +290,15 @@ summary { cursor: pointer; }
 .aprsdroid #chats button:hover { background: #12404f; }
 .aprsdroid #chats .name, .aprsdroid #bulletins .name { color: #b0b080; }
 .aprsdroid #messages li { border-radius: 2px; background: #1c1c1c; color: #80a080; }
-.aprsdroid #messages li.in { color: #a8a8e0; }
+.aprsdroid #messages li.in { color: #8080b0; }
 .aprsdroid #messages li.out { background: #10252d; }
 .aprsdroid #messages li.potwierdzono { color: #30b030; }
-.aprsdroid #messages li.odrzucono { color: #e06060; }
-.aprsdroid #messages li.brak { color: #c0a0a0; }
+.aprsdroid #messages li.odrzucono { color: #b03030; }
+.aprsdroid #messages li.brak { color: #a08080; }
 .aprsdroid .symbols button[aria-pressed=true] { border-color: #33b5e5; background: #12404f; }
 .aprsdroid .dialog, .aprsdroid #notice, .aprsdroid #pick { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
 
-/* mapa zostaje jasna, znaki czarne z zieloną poświatą */
+/* jasna mapa: znaki czarne z zieloną poświatą */
 .aprsdroid #map { background: #d6e0df; }
 .aprsdroid .mark .call, .aprsdroid .mark.net .call { padding: 0 2px; background: none; color: #000; font: 700 13px/16px "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace;
   text-shadow: 0 0 3px #c8ffc8, 0 0 3px #c8ffc8, 0 0 2px #c8ffc8, 0 0 2px #c8ffc8; }
@@ -317,3 +307,10 @@ summary { cursor: pointer; }
 .aprsdroid .leaflet-control-attribution { background: #ffffffcc; color: #333; }
 .aprsdroid .leaflet-control-attribution a { color: #0078a8; }
 .aprsdroid .leaflet-tooltip { border-radius: 2px; background: #222; }
+/* ciemna mapa: nocne znaki APRSdroida, jasnozielone z czarnym cieniem */
+.aprsdroid.mapa-ciemna #map { background: #2b3135; }
+.aprsdroid.mapa-ciemna .mark .call, .aprsdroid.mapa-ciemna .mark.net .call { color: #c8ffc8; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
+.aprsdroid.mapa-ciemna .mark.net .call { color: #c8c8ff; }
+.aprsdroid.mapa-ciemna .leaflet-control-attribution { background: #000000cc; color: #b0b0b0; }
+.aprsdroid.mapa-ciemna .leaflet-control-attribution a { color: #33b5e5; }
+.aprsdroid.mapa-ciemna .leaflet-control-scale-line { background: #000000cc; color: #b0b0b0; border-color: #b0b0b0; text-shadow: none; }
