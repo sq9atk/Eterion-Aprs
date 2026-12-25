@@ -1,13 +1,13 @@
 'use strict';
-// Mapa wektorowa rysowana wprost na canvasie, bez Leafleta: większe drogi, miejscowości i granice kraju.
-// Dane z mapa-prosta/*.json (z paczki), więc działa bez internetu. Udaje ten kawałek API Leafleta,
+// Mapa wektorowa rysowana wprost na canvasie, bez Leafleta: drogi z numerami i nazwami, miejscowości i granice kraju.
+// Dane z mapa-prosta/*.json i mapa-napisy/*.json (z paczki), więc działa bez internetu. Udaje ten kawałek API Leafleta,
 // którego używa app.js; klasy CSS leaflet-* są tylko po to, żeby motywy wyglądały tak samo.
 var wektorSilnik = (function () {
   var DIR = 'mapa-prosta/', MARGIN = 128, MINZ = 4, MAXZ = 18, DETAIL = 10;
   var COLORS = {
-    jasny: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4'] },
-    ciemny: { land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478'] },
-    wojsko: { land: '#10160b', border: '#c89a2e', text: '#d6cc9c', road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e'] }
+    jasny: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
+    ciemny: { land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
+    wojsko: { land: '#10160b', border: '#c89a2e', text: '#d6cc9c', road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---
@@ -63,8 +63,8 @@ var wektorSilnik = (function () {
   }
   // Z pliku bierzemy tylko to, co ta mapa rysuje: wody i drobne drogi od razu odpadają
   function prepare(data, k) {
-    var roads = [[], [], [], []];
-    data.r.forEach(function (r) { if (r[0] < 4) roads[r[0]].push(project(r[1], k)); });
+    var roads = [[], [], [], [], []];
+    data.r.forEach(function (r) { if (r[0] < 5) roads[r[0]].push(project(r[1], k)); });
     return {
       roads: roads,
       borders: data.b.filter(function (b) { return b[0] === 0; }).map(function (b) { return project(b[1], k); }),
@@ -220,6 +220,21 @@ var wektorSilnik = (function () {
       return ctx;
     }
     function busy() { if (map.onBusy) map.onBusy(loading > 0); }
+    // Napisy przy drogach (numery i nazwy ulic) w osobnych plikach, dociągane, gdy są potrzebne
+    var captions = {};
+    function caption(name) {
+      if (captions[name]) return captions[name].data;
+      var entry = captions[name] = { data: null };
+      get('../mapa-napisy/' + name).then(function (d) {
+        return index.then(function (info) {
+          entry.data = d.n.map(function (n) {
+            return { x: toX(n[0] / info.k), y: toY(n[1] / info.k), street: n[2], road: n[3], text: n[4], turn: n[5] * Math.PI / 180 };
+          });
+          redraw();
+        });
+      }).catch(function () { delete captions[name]; });
+      return null;
+    }
     function cell(name) {
       if (cells[name]) return cells[name].data;
       var entry = cells[name] = { data: null };
@@ -249,9 +264,11 @@ var wektorSilnik = (function () {
           for (var j = j0; j <= j1; j++) if (info.komorki.indexOf(i + '_' + j) >= 0) names.push(i + '_' + j);
         }
       }
+      shownCells = names;
       return names.map(cell).filter(Boolean);
     }
 
+    var shownCells = [];
     function draw() {
       var ctx = context(base), s = scale(), ox = cx * s - width / 2, oy = cy * s - height / 2;
       var view = [(ox - MARGIN) / s, (oy - MARGIN) / s, (ox + width + MARGIN) / s, (oy + height + MARGIN) / s];
@@ -279,36 +296,88 @@ var wektorSilnik = (function () {
       }
       stroke(function (p) { return p.borders; }, colors.border, zoom < 8 ? 1.5 : 2.5);
       var wide = zoom < 7 ? 1 : zoom < 9 ? 1.5 : zoom < 11 ? 2 : zoom < 13 ? 3 : zoom < 15 ? 4.5 : 7;
-      [3, 2, 1, 0].forEach(function (c) {
-        if (c === 3 && zoom < 11) return;
-        stroke(function (p) { return p.roads[c]; }, colors.road[c], c < 3 ? wide : wide * 0.7);
+      [4, 3, 2, 1, 0].forEach(function (c) {
+        if (c === 3 && zoom < 10 || c === 4 && zoom < 12) return;
+        stroke(function (p) { return p.roads[c]; }, colors.road[c], c < 3 ? wide : wide * (c === 3 ? 0.7 : 0.55));
       });
       names(ctx, parts, s, ox, oy);
     }
-    // Ważniejsze nazwy najpierw, bez nachodzenia na siebie
+    // Najpierw miejscowości, potem numery dróg, na końcu nazwy ulic; nic na nic nie nachodzi
     function names(ctx, parts, s, ox, oy) {
-      var most = zoom < 8 ? 0 : zoom < 13 ? 1 : 2, taken = [];
+      var most = zoom < 8 ? 0 : zoom < 13 ? 1 : 2, taken = [], same = {};
+      function free(x, y, half, high) {
+        if (x < -MARGIN || x > width + MARGIN || y < -MARGIN || y > height + MARGIN) return false;
+        for (var i = 0; i < taken.length; i++) {
+          if (Math.abs(taken[i][0] - x) < taken[i][2] + half && Math.abs(taken[i][1] - y) < taken[i][3] + high) return false;
+        }
+        return true;
+      }
+      function font(px, bold) { ctx.font = (bold ? 'bold ' : '') + px * size + 'px "IBM Plex Sans", "DejaVu Sans", sans-serif'; }
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
       ctx.lineWidth = 3;
       ctx.strokeStyle = colors.land;
       ctx.fillStyle = colors.text;
       for (var rank = 0; rank <= most; rank++) {
-        ctx.font = (rank ? '' : 'bold ') + (13 - rank) * size + 'px "IBM Plex Sans", "DejaVu Sans", sans-serif';
+        font(13 - rank, !rank);
         parts.forEach(function (part) {
           part.places.forEach(function (p) {
             if (p.rank !== rank) return;
             var x = p.x * s - ox, y = p.y * s - oy, half = (p.name.length * 3.6 + 4) * size;
-            if (x < -MARGIN || x > width + MARGIN || y < -MARGIN || y > height + MARGIN) return;
-            for (var i = 0; i < taken.length; i++) {
-              if (Math.abs(taken[i][0] - x) < taken[i][2] + half && Math.abs(taken[i][1] - y) < 18 * size) return;
-            }
-            taken.push([x, y, half]);
+            if (!free(x, y, half, 9 * size)) return;
+            taken.push([x, y, half, 9 * size]);
             ctx.strokeText(p.name, x, y - 5);
             ctx.fillText(p.name, x, y - 5);
             ctx.fillRect(x - 2, y - 2, 4, 4);
           });
         });
       }
+      if (zoom < 8) return;
+      var lists = (zoom < DETAIL ? ['ogolna'] : shownCells).map(caption).filter(Boolean);
+      // ten sam napis najwyżej co 260 px
+      function repeated(text, x, y) {
+        var at = same[text] || (same[text] = []);
+        for (var i = 0; i < at.length; i++) if (Math.abs(at[i][0] - x) + Math.abs(at[i][1] - y) < 260) return true;
+        at.push([x, y]);
+        return false;
+      }
+      ctx.textBaseline = 'middle';
+      font(10, true);
+      ctx.lineWidth = 1.5;
+      lists.forEach(function (list) {
+        list.forEach(function (n) {
+          if (n.street || n.road > (zoom < 11 ? 2 : zoom < 13 ? 3 : 4)) return;
+          var x = n.x * s - ox, y = n.y * s - oy, half = (n.text.length * 3.3 + 4) * size, high = 8 * size;
+          if (!free(x, y, half, high) || repeated(n.text, x, y)) return;
+          taken.push([x, y, half, high]);
+          ctx.fillStyle = colors.land;
+          ctx.strokeStyle = colors.road[n.road];
+          ctx.fillRect(x - half, y - high, 2 * half, 2 * high);
+          ctx.strokeRect(x - half, y - high, 2 * half, 2 * high);
+          ctx.fillStyle = colors.text;
+          ctx.fillText(n.text, x, y);
+        });
+      });
+      if (zoom < 13) return;
+      font(11);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = colors.land;
+      ctx.fillStyle = colors.text;
+      lists.forEach(function (list) {
+        list.forEach(function (n) {
+          if (!n.street) return;
+          var x = n.x * s - ox, y = n.y * s - oy, long = (n.text.length * 3 + 2) * size;
+          var half = Math.abs(Math.cos(n.turn)) * long + 6, high = Math.abs(Math.sin(n.turn)) * long + 6;
+          if (!free(x, y, half, high) || repeated(n.text, x, y)) return;
+          taken.push([x, y, half, high]);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(n.turn);
+          ctx.strokeText(n.text, 0, 0);
+          ctx.fillText(n.text, 0, 0);
+          ctx.restore();
+        });
+      });
     }
     function redraw() {
       if (queued) return;

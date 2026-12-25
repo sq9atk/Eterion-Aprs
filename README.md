@@ -101,7 +101,7 @@ W Ustawieniach można włączyć przekazywanie wiadomości do Ciebie na maila pr
 
 ## Mapa wektorowa
 
-Ustawienia → Mapa → „Wektorowa”: rysowana wprost na canvasie, bez Leafleta. Pokazuje miejscowości, główne drogi i granicę kraju (Polska z okolicami), z danych prostej mapy z paczki, więc działa bez internetu. Przeciąganie, kółko, dwuklik, Ctrl i przeciągnięcie zaznacza obszar. Zmiana z mapy wektorowej lub na nią wczytuje stronę od nowa.
+Ustawienia → Mapa → „Wektorowa”: rysowana wprost na canvasie, bez Leafleta. Pokazuje miejscowości, drogi (z bliska też powiatowe) z numerami i nazwami ulic oraz granicę kraju (Polska z okolicami), z danych z paczki (napisy buduje `tools/mapa_napisy.py`), więc działa bez internetu. Przeciąganie, kółko, dwuklik, Ctrl i przeciągnięcie zaznacza obszar. Zmiana z mapy wektorowej lub na nią wczytuje stronę od nowa.
 
 ## Prosta mapa
 
