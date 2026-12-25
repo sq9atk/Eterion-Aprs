@@ -399,31 +399,38 @@ summary { cursor: pointer; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution a { color: #33b5e5; }
 .aprsdroid.mapa-ciemna .leaflet-control-scale-line { background: #000000cc; color: #b0b0b0; border-color: #b0b0b0; text-shadow: none; }
 
-/* Styl wojskowy (mapa taktyczna): oliwkowa czerń, khaki i bursztyn, proste rogi. Tylko kolory i wygląd */
+/* Styl wojskowy (mapa taktyczna): oliwkowa czerń, khaki i ciemna czerwień #8B0000, proste rogi. Pomarańcz tylko dla ostrzeżeń */
 :root.wojsko {
-  --bg: #0e1309; --soft: #1b2411; --line: #47562a; --ink: #d3e0ac; --dim: #93a26c;
-  --bar: #20290f; --radio: #8fd14f; --net: #d8b56a; --accent: #ffb000; --bad: #ff6b4a;
+  --bg: #111208; --soft: #222313; --line: #5e5a32; --ink: #ddd6a8; --dim: #a8a075;
+  --bar: #35341b; --radio: #8fd14f; --net: #d8b56a; --accent: #8b0000; --bad: #ffa000;
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #notice, .wojsko #pick, .wojsko .leaflet-tooltip,
 .wojsko .paths .list, .wojsko #messages li, .wojsko .badge, .wojsko .via { border-radius: 0; }
 .wojsko input:not([type=checkbox]), .wojsko textarea, .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
-.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #ffb000; border-color: #ffb000; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #ffc233; }
-.wojsko #beacon { border-left: 2px solid #14180a; }
+.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #8b0000; border-color: #8b0000; color: #f2ead0; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #a81010; }
+.wojsko #beacon { border-left: 2px solid #f2ead055; }
 .wojsko header { box-shadow: inset 0 -3px var(--accent); }
-.wojsko header #own { color: var(--accent); letter-spacing: .14em; }
+.wojsko header #own { color: #e5534b; letter-spacing: .14em; }
 .wojsko nav { background: var(--bar); }
 .wojsko nav button, .wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2, .wojsko .name { text-transform: uppercase; letter-spacing: .08em; }
 .wojsko nav button { font-weight: 700; font-size: calc(11px * var(--t)); letter-spacing: 0; padding-left: 1px; padding-right: 1px; }
-.wojsko nav button[aria-selected=true] { background: var(--soft); color: var(--accent); }
-.wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2 { color: var(--accent); }
+.wojsko nav button[aria-selected=true] { background: #8b0000; color: #f2ead0; }
+.wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2, .wojsko .nadane { color: #e5534b; }
 .wojsko #messages .out { background: #2b3514; }
 .wojsko #map { background: #10160b; }
 .wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #8fd14f; border-radius: 0; background: #0e1309e6; color: #b9f27c; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
 .wojsko .leaflet-control-attribution, .wojsko .leaflet-control-scale-line { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
 .wojsko .leaflet-control-attribution a { color: var(--ink); }
+.wojsko .badge { color: #f2ead0 !important; }
+.wojsko .link.laczenie i, .wojsko .link.blad i { background: #ffa000; }
+.wojsko #lost { color: #ffa000; }
+.wojsko #busy { color: var(--ink); }
+.wojsko .own-pos { background: #8b0000; box-shadow: 0 0 0 1.5px #8b0000; }
+.wojsko .mark.new .sym::after, .wojsko .mark.again .sym::after { border-color: #d32f2f; }
+.wojsko path[stroke="#e8590c"] { stroke: #d32f2f; }  /* wybrany ślad i ścieżka na mapie */
 .mapa-filtr .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); }
 .mapa-filtr.mapa-offline .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(40deg); filter: grayscale(1) sepia(1) hue-rotate(40deg); }
 
@@ -482,8 +489,9 @@ summary { cursor: pointer; }
 .p-bar i { display: block; width: 0; height: 100%; background: var(--p-nadane); }
 #pasek .ciasno { display: none; }  /* nie mieści się przy tym powiększeniu */
 .aprsdroid #pasek { --p-bg: #111; --p-ink: #fff; --p-dim: #b0b0b0; --p-glow: #33b5e5; --p-line: #333; --p-radio: #30d030; --p-aprsis: #a0a0e0; --p-nadane: #ffbb33; }
-.wojsko #pasek { --p-bg: #0e1309; --p-ink: #d3e0ac; --p-dim: #93a26c; --p-glow: #ffb000; --p-line: #47562a; --p-radio: #8fd14f; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #d3e0ac1a; }
+.wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #c3b091; --p-line: #5e5a32; --p-radio: #8fd14f; --p-aprsis: #d8b56a; --p-nadane: #d32f2f; --p-off: #ddd6a81a; }
 .wojsko #pasek, .wojsko .p-lamps i { border-radius: 0; }
+.wojsko #p-km, .wojsko #p-left { color: var(--p-ink); }
 .wojsko #pasek small { text-transform: uppercase; letter-spacing: .04em; }
 @media (max-width: 1000px) { #pasek #p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 calc(8px * var(--s)); } }
 @media (max-width: 760px) { #pasek .p-traffic, #pasek .p-lamps { display: none; } #pasek .p-clock { min-width: 0; } #pasek .p-clock small { display: none; } .p-clock b { font-size: calc(17px * var(--t)); } #p-call { font-size: calc(17px * var(--t)); } #pasek #p-beacon { min-width: 0; } #pasek #p-mode small { display: none; } .p-bar { width: calc(56px * var(--u)); } }
