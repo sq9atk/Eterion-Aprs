@@ -38,6 +38,24 @@
     <div class="row"><button class="main">Zapisz</button><button type="button" id="station-cancel">Anuluj</button></div>
   </form>
 </div>
+<div id="image-dialog" class="veil" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="image-title">
+    <h2 id="image-title">Wyślij obrazek</h2>
+    <button type="button" class="x" id="image-close" title="Zamknij bez wysyłania" aria-label="Zamknij bez wysyłania">✕</button>
+    <label>Plik z obrazkiem <input type="file" name="file" accept="image/*"></label>
+    <div id="image-work" hidden>
+      <div class="picture"><canvas id="image-view"></canvas></div>
+      <label>Rozmiar <select name="side"><option value="32">Mały, do 32 punktów</option><option value="64" selected>Średni, do 64 punktów</option><option value="96">Duży, do 96 punktów</option></select></label>
+      <label>Rodzaj <select name="look"><option value="kreska">Rysunek, napis, schemat</option><option value="zdjecie">Zdjęcie (więcej ramek)</option></select></label>
+      <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
+      <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Zamień czerń z bielą</button></div>
+      <label class="check"><input type="checkbox" name="digi"> Przez przekaźniki, ścieżką tej rozmowy</label>
+      <p class="caption">Bez zaznaczenia obrazek idzie wprost do rozmówcy i mniej zajmuje kanał.</p>
+    </div>
+    <p id="image-info" role="status"></p>
+    <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-cancel">Anuluj</button></div>
+  </form>
+</div>
 <div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „APRS Panel”.</p></div></div>
 <main>
   <section id="map" aria-label="Mapa stacji"></section>
@@ -89,7 +107,7 @@
       </details>
       <ol id="messages" aria-live="polite"></ol>
       <form id="chat-send"><textarea name="text" rows="2" maxlength="500" aria-label="Treść wiadomości" placeholder="Napisz wiadomość"></textarea>
-        <div><small id="chat-count"></small><button class="main">Wyślij</button></div></form>
+        <div><small id="chat-count"></small><button type="button" id="chat-image">Obrazek</button><button class="main">Wyślij</button></div></form>
     </div>
     <div class="tab" id="tab-bulletins" hidden>
       <div class="chat-head"><button id="bulletins-back" type="button">Wszystkie rozmowy</button><strong>Biuletyny</strong></div>

@@ -6,7 +6,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.8.1_all.deb
+    sudo apt install ./aprs-panel_0.9.0_all.deb
 
 Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -28,6 +28,10 @@ Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otwor
 Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę”. Lista zawiera ścieżki podstawowe i przekaźniki odebrane przez Twoje radio. To, czy przekaźnik obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. „Słyszy Cię” znaczy, że powtórzył Twoją ramkę. Najechanie na ścieżkę rysuje ją na mapie.
 
 Biuletyny są w zakładce Czat. Można je nadać raz albo z powtórkami, które da się przerwać.
+
+## Obrazki
+
+W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika aprs-panel 0.9.0 lub nowszego. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
 
 ## Maile z wiadomości
 

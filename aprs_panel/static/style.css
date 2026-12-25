@@ -36,6 +36,14 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 .dialog #station-symbols { flex: 1 1 auto; min-height: 60px; max-height: 190px; overflow-y: auto; margin-bottom: 8px; }
 .dialog .paths .list { max-height: 35vh; overflow-y: auto; }
 .dialog .x { position: absolute; top: 10px; right: 12px; min-width: 32px; padding: 3px 9px; }
+.dialog select { display: block; width: 100%; margin-top: 2px; }
+.dialog .check input { display: inline-block; width: auto; margin: 0 4px 0 0; }
+.dialog input[type=range] { padding: 0; border: 0; }
+.dialog .row { margin-bottom: 8px; }
+#image-work .picture { display: flex; align-items: center; justify-content: center; height: 212px; margin-bottom: 8px; border-radius: 6px; background: var(--soft); }
+#image-info { min-height: 1.4em; margin: 6px 0 10px; }
+#image-info.bad { color: var(--bad); }
+#image-invert[aria-pressed=true] { border-color: var(--accent); }
 #station-error { margin: 0 0 8px; color: var(--bad); }
 #station-error:empty { display: none; }
 header .link { display: flex; align-items: center; padding: 3px 10px; background: none; border-color: #ffffff40; }
@@ -189,6 +197,7 @@ summary { cursor: pointer; }
 #messages { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 12px; display: flex; flex-direction: column; }
 #messages li + li { margin-top: 8px; }
 #messages li { max-width: 85%; padding: 6px 11px; border-radius: 12px; background: var(--soft); overflow-wrap: anywhere; word-break: break-word; }
+#messages canvas { display: block; margin: 4px 0; }
 #messages li:first-child { margin-top: auto; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 3px; }
 #messages .out { align-self: flex-end; border-bottom-right-radius: 3px; background: #cfe8e4; }
@@ -199,7 +208,8 @@ summary { cursor: pointer; }
 #messages small button { padding: 0; border: 0; background: none; text-decoration: underline; font-size: 12px; }
 #chat-send { padding: 10px 12px; border-top: 1px solid var(--line); }
 #chat-send textarea { display: block; resize: none; }
-#chat-send div { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+#chat-send div { display: flex; align-items: center; margin-top: 6px; }
+#chat-count { flex: 1; }
 #chat-send div > * + * { margin-left: 8px; }
 #chat-count { color: var(--dim); }
 #chat-count.bad { color: var(--bad); }

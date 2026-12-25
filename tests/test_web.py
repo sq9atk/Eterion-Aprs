@@ -129,6 +129,15 @@ class Web(unittest.TestCase):
         frames, following = self.engine.store.older_frames(9999, ('radio', 'aprsis'), scan=400)
         self.assertEqual((frames, following), ([], 301))  # przerywa i mówi, skąd dalej
 
+    def test_obrazek(self):
+        picture = {'w': 8, 'h': 8, 'bits': 'gYGBgYGBgYE=', 'to': 'SQ9XYZ'}
+        headers = {'Content-Type': 'application/json'}
+        code, body = self.ask('POST', '/api/image/size', json.dumps(picture), **headers)
+        self.assertEqual((code, json.loads(body.decode())), (200, {'parts': 1, 'seconds': 5}))
+        code, body = self.ask('POST', '/api/image', json.dumps(picture), **headers)
+        self.assertEqual(code, 400)  # nadawanie jest na początku wyłączone
+        self.assertIn('Nadawanie', json.loads(body.decode())['error'])
+
     def test_wycinanie_i_wznawianie_mapy(self):
         source = tiny_map()
         with open(self.map, 'wb') as f:

@@ -7,7 +7,8 @@
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
   var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null, bulletins = [];
-  var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano' };
+  var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano',
+    zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
   var dirty = { map: {}, list: false, frames: false }, scheduled = false;
 
   // --- pomocnicze ---
@@ -742,6 +743,7 @@
   function openChat(peer) {
     chatPeer = peer;
     chatRows = [];
+    pictures = {};
     $('chat-peer').textContent = peer;
     $('chat-options').open = false;
     drawMessages();
@@ -767,20 +769,48 @@
   function markRead() {
     if (tab === 'chat' && !document.hidden && chats[chatPeer] && chats[chatPeer].unread) api('/api/chat', { action: 'read', peer: chatPeer });
   }
+  function paint(canvas, w, h, black) {
+    var zoom = Math.floor(200 / Math.max(w, h)), g;
+    canvas.width = w * zoom;
+    canvas.height = h * zoom;
+    g = canvas.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#000';
+    for (var i = 0; i < w * h; i++) if (black(i)) g.fillRect(i % w * zoom, Math.floor(i / w) * zoom, zoom, zoom);
+  }
+  var pictures = {};  // gotowe obrazki otwartej rozmowy, żeby nie malować ich przy każdej zmianie listy
+  function picture(m) {
+    if (!pictures[m.id]) {
+      var bytes = atob(m.image.bits), canvas = pictures[m.id] = el('canvas');
+      paint(canvas, m.image.w, m.image.h, function (i) { return bytes.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1; });
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', m.text);
+    }
+    return pictures[m.id];
+  }
+  function progress(m) {
+    var got = m.image.count - m.image.left;
+    if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? ', zostało części: ' + m.image.left + ' z ' + m.image.count : ', czekam na potwierdzenie') : '';
+    return m.state === 'odebrano' ? '' : (STATE[m.state] ? ', ' + STATE[m.state] : '') + ', części: ' + got + ' z ' + m.image.count;
+  }
   function drawMessages() {
     var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.textContent = '';
     chatRows.forEach(function (m) {
       var li = el('li', m.dir), state = clock(m.ts).slice(0, 5);
       li.appendChild(el('div', '', m.text));
+      if (m.image && m.image.bits) li.appendChild(picture(m));
       if (m.dir === 'out') {
         state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? ', próba ' + m.tries + ' z 5' : '');
         li.classList.add(m.state);
       } else if (m.source === 'aprsis') state += ', z internetu';
+      if (m.image) state += progress(m);
       var small = el('small', '', state + ' ');
-      var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''];
+      var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
+        { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action) {
-        var b = el('button', '', action === 'cancel' ? 'Przerwij' : 'Wyślij ponownie');
+        var b = el('button', '', action === 'cancel' ? 'Przerwij' : m.dir === 'in' ? 'Poproś o resztę' : 'Wyślij ponownie');
         b.onclick = function () { api('/api/chat', { action: action, id: m.id }); };
         small.appendChild(b);
       }
@@ -835,6 +865,142 @@
     api('/api/message', { to: chatPeer, text: value }).then(function () { chatError(); }, function (e) { text.value = value; chatError(e.message); });
   };
   document.addEventListener('visibilitychange', markRead);
+
+  // --- wysyłanie obrazka ---
+
+  var imageForm = $('image-dialog').querySelector('form').elements;
+  var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
+  function imageInfo(text, bad) { $('image-info').className = bad ? 'bad' : ''; $('image-info').textContent = text; }
+  function canvasOf(w, h) { var c = el('canvas'); c.width = w; c.height = h; return c; }
+  /* Zmniejsza po połowie, bo starsze przeglądarki przy dużej różnicy gubią cienkie linie */
+  function shrink(source, w, h) {
+    var sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height, first = true;
+    while (true) {
+      var last = sw <= w * 2 && sh <= h * 2;
+      var nw = last ? w : Math.max(w, Math.ceil(sw / 2)), nh = last ? h : Math.max(h, Math.ceil(sh / 2));
+      var c = canvasOf(nw, nh), g = c.getContext('2d');
+      if (first) { g.fillStyle = '#fff'; g.fillRect(0, 0, nw, nh); }
+      g.drawImage(source, 0, 0, nw, nh);
+      if (last) return c;
+      source = c; sw = nw; sh = nh; first = false;
+    }
+  }
+  function grays() {
+    var side = +imageForm.side.value, pw = photo.naturalWidth, ph = photo.naturalHeight, scale = side / Math.max(pw, ph);
+    var w = Math.max(8, Math.round(pw * scale)), h = Math.max(8, Math.round(ph * scale)), c = shrink(photo, w, h);
+    if (turned) {
+      var t = turned % 2 ? canvasOf(h, w) : canvasOf(w, h), g = t.getContext('2d');
+      g.translate(t.width / 2, t.height / 2);
+      g.rotate(turned * Math.PI / 2);
+      g.drawImage(c, -w / 2, -h / 2);
+      c = t;
+    }
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, out = [];
+    for (var i = 0; i < d.length; i += 4) out.push(d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114);
+    return { w: c.width, h: c.height, v: out };
+  }
+  /* Próg, który najlepiej dzieli punkty na ciemne i jasne (metoda Otsu) */
+  function threshold(v) {
+    var hist = [], sum = 0, i, dark = 0, darkSum = 0, best = -1, first = 128, last = 128;
+    for (i = 0; i < 256; i++) hist.push(0);
+    v.forEach(function (x) { x = Math.round(x); hist[x]++; sum += x; });
+    for (i = 0; i < 255; i++) {
+      dark += hist[i];
+      darkSum += i * hist[i];
+      if (!dark || dark === v.length) continue;
+      var d = darkSum / dark - (sum - darkSum) / (v.length - dark), score = dark * (v.length - dark) * d * d;
+      if (score > best) { best = score; first = last = i; } else if (score === best) last = i;
+    }
+    return (first + last) / 2 + .5;
+  }
+  function drawImage() {
+    if (!photo) return;
+    var p = grays(), w = p.w, v = p.v, light = +imageForm.light.value, black = [], bytes = [], n = w * p.h, i;
+    var limit = (imageForm.look.value === 'kreska' ? threshold(v) : 128) - light * 1.2;
+    for (i = 0; i < n; i++) {
+      black[i] = v[i] < limit;
+      if (imageForm.look.value === 'zdjecie') {  // rozprasza błąd na sąsiadów (Floyd-Steinberg)
+        var error = (v[i] - (black[i] ? 0 : 255)) / 16, x = i % w;
+        if (x < w - 1) v[i + 1] += error * 7;
+        if (x) v[i + w - 1] += error * 3;
+        v[i + w] += error * 5;
+        if (x < w - 1) v[i + w + 1] += error;
+      }
+    }
+    for (i = 0; i < n; i++) {
+      black[i] = black[i] !== inverted;
+      if (i % 8 === 0) bytes.push(0);
+      if (black[i]) bytes[bytes.length - 1] |= 128 >> i % 8;
+    }
+    paint($('image-view'), w, p.h, function (k) { return black[k]; });
+    ready = { w: w, h: p.h, bits: btoa(String.fromCharCode.apply(null, bytes)) };
+    $('image-ok').disabled = false;
+    clearTimeout(sizeTimer);
+    sizeTimer = setTimeout(function () {
+      var asked = ready;
+      if (!asked) return;
+      api('/api/image/size', asked).then(function (r) {
+        if (asked === ready) imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + ', co najmniej ' + (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min') + ' nadawania');
+      }, function (e) { if (asked === ready) imageInfo(e.message, true); });
+    }, 250);
+  }
+  function closeImage() {
+    clearTimeout(sizeTimer);
+    photo = ready = null;
+    imageForm.file.value = '';
+    $('image-dialog').hidden = true;
+  }
+  $('chat-image').onclick = function () {
+    imageTo = chatPeer;
+    photo = ready = null;
+    turned = 0;
+    inverted = false;
+    $('image-invert').setAttribute('aria-pressed', false);
+    imageForm.light.value = 0;
+    imageForm.digi.checked = false;
+    $('image-title').textContent = 'Wyślij obrazek do ' + chatPeer;
+    $('image-work').hidden = true;
+    $('image-ok').disabled = true;
+    imageInfo('Rozmówca też musi używać aprs-panel w wersji co najmniej 0.9.0.');
+    $('image-dialog').hidden = false;
+    imageForm.file.focus();
+  };
+  imageForm.file.onchange = function () {
+    var file = this.files[0], img = new Image();
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    photo = ready = null;
+    $('image-ok').disabled = true;
+    imageInfo('Wczytuję obrazek');
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      if (file !== imageForm.file.files[0]) return;
+      photo = img;
+      turned = 0;
+      $('image-work').hidden = false;
+      drawImage();
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      $('image-work').hidden = true;
+      imageInfo('Nie umiem otworzyć tego pliku. Wybierz obrazek PNG albo JPG.', true);
+    };
+    img.src = url;
+  };
+  imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = drawImage;
+  $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
+  $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
+  $('image-close').onclick = $('image-cancel').onclick = closeImage;
+  $('image-dialog').onkeydown = function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeImage(); }
+  };
+  $('image-dialog').querySelector('form').onsubmit = function (e) {
+    e.preventDefault();
+    if (!ready) return;
+    $('image-ok').disabled = true;
+    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, bits: ready.bits, digi: imageForm.digi.checked })
+      .then(closeImage, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
+  };
 
   // --- wybór ścieżki: podstawowe i przez przekaźniki, które tu naprawdę słychać ---
 
