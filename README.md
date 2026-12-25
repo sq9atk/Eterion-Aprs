@@ -40,6 +40,8 @@ Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę
 
 Biuletyny są w zakładce Czat. Można je nadać raz albo z powtórkami, które da się przerwać.
 
+W zakładce „Telemetria” są stacje, które nadały telemetrię (ramki `T#` albo dane w komentarzu pozycji), z ostatnim odczytem każdej. Nazwy kanałów, jednostki i przeliczniki pokazują się po odebraniu od stacji ramek `PARM`, `UNIT`, `EQNS` i `BITS`; do tego czasu widać surowe liczby.
+
 Wiadomość można wysłać także na własny znak. Idzie w eter raz, bez ponawiania i potwierdzeń, i od razu pokazuje się jako odebrana; gdy powtórzy ją przekaźnik, stan zmienia się na „wróciła z eteru”. Obrazek do siebie tylko pojawia się w rozmowie, bez nadawania.
 
 ## Obrazki

@@ -59,6 +59,7 @@ class Engine(object):
         if not self.digis.known:
             self._learn_history()
         self.stations = dict((s['name'], s) for s in store.stations(self._since()))
+        self.tdefs = {}  # opisy kanałów telemetrii, także dla stacji jeszcze niesłyszanych
 
     def _since(self):
         return time.time() - self.config['station_hours'] * 3600
@@ -493,6 +494,8 @@ class Engine(object):
                 self.mail.receive(report['sender'], report['body'], row['raw'], now)
             if report['kind'] == 'biuletyn':
                 self.bulletins.receive(source, report['sender'], report['body'], ','.join(frame.path), now)
+            if 'tdef' in report and not blocked:
+                self._define_telemetry(report['to'], report['tdef'])
             new = report['name'] not in self.stations
             station = self._update_station(source, frame, report, now, repeated)
             if station and new and self.journal:
@@ -500,6 +503,17 @@ class Engine(object):
             if station:
                 self.store.save_station(station)
                 self._publish('station', station)
+
+    def _define_telemetry(self, name, part):
+        station = self.stations.get(name)
+        if len(self.tdefs) >= 1000 and name not in self.tdefs:
+            self.tdefs.clear()  # dane z eteru, więc nie mogą rosnąć bez końca
+        tdef = dict(self.tdefs.get(name) or (station or {}).get('tdef') or {}, **part)
+        self.tdefs[name] = tdef
+        if station and station.get('tdef') != tdef:
+            station = self.stations[name] = dict(station, tdef=tdef)
+            self.store.save_station(station)
+            self._publish('station', station)
 
     def _update_station(self, source, frame, report, now, repeated):
         name = report['name']
@@ -545,6 +559,11 @@ class Engine(object):
                 station['weather'] = report['weather']
         if 'weather' in report:
             station['weather_ts'] = now
+        if 'telemetry' in report:
+            station['telemetry'] = report['telemetry']
+            station['telemetry_ts'] = now
+        if name in self.tdefs:
+            station['tdef'] = self.tdefs[name]
         self.stations[name] = station
         return station
 

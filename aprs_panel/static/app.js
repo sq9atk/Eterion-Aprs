@@ -105,6 +105,26 @@
     if (w.rain_since_midnight !== undefined) rain.push(num(w.rain_since_midnight) + ' mm od północy');
     return [air.join(', '), wind.join(', '), rain.length ? 'deszcz: ' + rain.join(', ') : ''].filter(Boolean);
   }
+  // nazwy, jednostki i przeliczniki przychodzą osobnymi ramkami; bez nich pokazujemy surowe liczby
+  function telemetryLines(s) {
+    var t = s.telemetry, def = s.tdef || {}, names = def.PARM || [], units = def.UNIT || [], lines = [];
+    t.vals.forEach(function (v, i) {
+      if (v === null) return;
+      var e = def.EQNS && def.EQNS[i];
+      if (e) v = e[0] * v * v + e[1] * v + e[2];
+      lines.push((names[i] || 'Kanał ' + (i + 1)) + ': ' + num(Math.round(v * 1000) / 1000) + (units[i] ? ' ' + units[i] : ''));
+    });
+    if (t.bits) {
+      var named = [];
+      for (var i = 0; i < 8; i++) {
+        if (!names[5 + i]) continue;
+        var on = t.bits.charAt(i) === (def.BITS ? def.BITS.charAt(i) : '1');
+        named.push(names[5 + i] + ': ' + (on ? units[5 + i] || 'wł.' : 'wył.'));
+      }
+      lines.push(named.length ? named.join(', ') : 'bity: ' + t.bits);
+    }
+    return lines;
+  }
   function motionText(s) {
     if (!s.speed) return '';
     return s.speed + ' km/h' + (s.course ? ', kurs ' + s.course + '°' : '');
@@ -458,7 +478,7 @@
 
   function openTab(name) {
     tab = name;
-    ['stations', 'station', 'weather', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'telemetry', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || ((name === 'chat' || name === 'bulletins') && b.dataset.tab === 'chats'));
     });
@@ -581,6 +601,43 @@
     weatherRows = used;
     $('weather-empty').hidden = list.length > 0;
     $('weather-empty').textContent = all.length ? 'Żaden raport nie pasuje.' : 'Nie odebrano jeszcze żadnego raportu pogodowego.';
+  }
+
+  var telemetryRows = {};
+  function telemetryRow(s) {
+    var row = telemetryRows[s.name], t = s.telemetry, d = distance(s);
+    var when = (d ? kmText(d.km) + ', ' : '') + ago(s.telemetry_ts || s.ts);
+    var radio = isRadio(s), air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
+    var look = JSON.stringify([t, s.tdef, s.symbol, air, net]);
+    if (!row || row.look !== look) {
+      row = el('li');
+      row.look = look;
+      var b = row.appendChild(el('button'));
+      b.dataset.name = s.name;
+      var head = b.appendChild(el('span', 'head'));
+      head.appendChild(symbol(s.symbol));
+      var title = head.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
+      if (air) title.appendChild(via('eter', 'radio', 'Odebrana z eteru'));
+      if (net) title.appendChild(via('net', 'aprsis', s.gate ? 'Z internetu, nadana w eter przez bramkę' : 'Odebrana z internetu'));
+      row.when = b.appendChild(el('small', '', ''));
+      if (s.tdef && s.tdef.title) b.appendChild(el('small', 'note', s.tdef.title));
+      telemetryLines(s).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
+    }
+    if (row.whenText !== when) row.when.textContent = row.whenText = when;
+    return row;
+  }
+
+  function drawTelemetry() {
+    if (tab !== 'telemetry') return;
+    var find = $('search').value.trim().toUpperCase();
+    var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.telemetry; });
+    var list = all.filter(function (s) { return !find || s.name.toUpperCase().indexOf(find) >= 0; });
+    list.sort(function (a, b) { return (b.telemetry_ts || b.ts) - (a.telemetry_ts || a.ts); });
+    var used = {};
+    place($('telemetry'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = telemetryRow(s)); }), telemetryRows, used);
+    telemetryRows = used;
+    $('telemetry-empty').hidden = list.length > 0;
+    $('telemetry-empty').textContent = all.length ? 'Żaden raport nie pasuje.' : 'Nie odebrano jeszcze żadnej telemetrii.';
   }
 
   function drawFrames() {
@@ -722,7 +779,7 @@
   function select(name, pan) {
     var before = selected;
     selected = name;
-    if (tab !== 'station') stationFrom = tab === 'weather' ? 'weather' : 'stations';
+    if (tab !== 'station') stationFrom = tab === 'weather' || tab === 'telemetry' ? tab : 'stations';
     [before, name].forEach(function (n) { if (n && stations[n]) dirty.map[n] = dirty.map[n] || 1; });
     openTab('station');
     drawDetails();
@@ -743,7 +800,7 @@
   function drawDetails(rows) {
     var s = stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
-    var back = el('button', '', stationFrom === 'weather' ? 'Raporty pogodowe' : 'Wszystkie stacje');
+    var back = el('button', '', { weather: 'Raporty pogodowe', telemetry: 'Telemetria' }[stationFrom] || 'Wszystkie stacje');
     back.onclick = function () {
       var was = selected;
       selected = null;
@@ -767,6 +824,7 @@
     row('Ruch', motionText(s));
     row('Wysokość', s.altitude && s.altitude + ' m n.p.m.');
     row('Pogoda', s.weather && weatherText(s.weather) + (s.ts - (s.weather_ts || s.ts) >= 60 ? ' (' + ago(s.weather_ts) + ')' : ''));
+    row('Telemetria', s.telemetry && telemetryLines(s).join('; ') + (s.ts - (s.telemetry_ts || s.ts) >= 60 ? ' (' + ago(s.telemetry_ts) + ')' : ''));
     row('Ścieżka', s.path);
     row('Nadaje', s.sender !== s.name && s.sender);
     row('Ramki', String(s.count));
@@ -1740,7 +1798,7 @@
       return;
     }
     listDrawn = Date.now();
-    if (dirty.list) { drawList(); drawWeather(); }
+    if (dirty.list) { drawList(); drawWeather(); drawTelemetry(); }
     if (dirty.frames) drawFrames();
     dirty.list = dirty.frames = false;
   }
@@ -1874,7 +1932,7 @@
     var b = e.target.closest('button');
     if (b) openTab(b.dataset.tab);
   };
-  ['stations', 'weather', 'frames'].forEach(function (id) {
+  ['stations', 'weather', 'telemetry', 'frames'].forEach(function (id) {
     $(id).onclick = function (e) {
       var b = e.target.closest('button');
       if (!b) return;
@@ -1883,7 +1941,7 @@
   });
   [['radio', 'set-direwolf'], ['aprsis', 'set-aprsis'], ['mail', 'set-maile']].forEach(function (l) { $('link-' + l[0]).onclick = function () { openSettings(l[1]); }; });
   ['show-radio', 'show-aprsis', 'show-tracks'].forEach(function (id) { $(id).onchange = refresh; });
-  $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather') openTab('stations'); dirty.list = true; schedule(); };
+  $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather' && tab !== 'telemetry') openTab('stations'); dirty.list = true; schedule(); };
   openTab('stations');
   connect();
 }());

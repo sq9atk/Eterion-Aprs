@@ -58,6 +58,37 @@ class EngineTest(unittest.TestCase):
 EngineTest.time = property(lambda self: self.time_, lambda self, v: setattr(self, 'now', v))
 
 
+class TelemetryTest(unittest.TestCase):
+    def setUp(self):
+        self.engine = core.Engine(Store(':memory:'), config.validate({}))
+
+    def hear(self, src, info):
+        self.engine.on_frame('radio', Frame(src, 'APRS', [], info.encode()))
+
+    def test_report_and_definitions(self):
+        self.hear('SP1T', ':SP1T     :PARM.Napiecie,Temp,,,,Drzwi')
+        self.hear('SP1T', ':SP1T     :EQNS.0,0.1,0,0,1,-50')
+        self.hear('SP1T', 'T#005,138,072,,,,10000000,opis')
+        self.hear('SP1T', ':SP1T     :UNIT.V,C')
+        self.hear('SP1T', ':SP1T     :BITS.10110000,Projekt')
+        s = self.engine.stations['SP1T']
+        self.assertEqual((s['tdef']['BITS'], s['tdef']['title']), ('10110000', 'Projekt'))
+        self.assertEqual(s['telemetry'], {'seq': '005', 'vals': [138.0, 72.0], 'bits': '10000000'})
+        self.assertEqual((s['tdef']['PARM'][0], s['tdef']['UNIT'][1], s['tdef']['EQNS'][1]), ('Napiecie', 'C', [0, 1, -50]))
+
+    def test_definitions_sent_by_another_station_first(self):
+        self.hear('SP1A', ':SP1T     :PARM.Napiecie')
+        self.hear('SP1T', 'T#MIC199,000,255,073,123,01101001')
+        self.assertEqual(self.engine.stations['SP1T']['tdef']['PARM'][0], 'Napiecie')
+
+    def test_in_position_comment_and_garbage(self):
+        self.hear('SP1B', '!5213.00N/02100.00E-test|!!"!|')
+        self.assertEqual(self.engine.stations['SP1B']['telemetry']['vals'], [91])
+        self.assertNotIn('bits', self.engine.stations['SP1B']['telemetry'])
+        self.hear('SP1C', 'T#abc,nan,inf,x')
+        self.assertNotIn('telemetry', self.engine.stations['SP1C'])
+
+
 class BlockTest(unittest.TestCase):
     def setUp(self):
         self.engine = core.Engine(Store(':memory:'), config.validate({'call': 'SQ9ATK', 'transmit': True}))

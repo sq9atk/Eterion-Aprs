@@ -37,6 +37,9 @@ def decode(frame):
     if text.startswith('T#'):
         out['kind'] = 'telemetria'
         out['comment'] = text[2:].strip()
+        report = _t_report(out['comment'])
+        if report:
+            out['telemetry'] = report
         return out
     item = ITEM.match(text)
     if item:
@@ -67,12 +70,60 @@ def decode(frame):
             weather['wind_direction'] = out.pop('course', 0)
             weather['wind_speed'] = round(data['speed'] / 1.852 * 0.44704, 1)
             del out['speed']
+    report = _telemetry(data.get('telemetry'), text)
+    if report:
+        out['telemetry'] = report
+    if out['kind'] == 'telemetria':
+        # opis kanałów: ramka PARM, UNIT, EQNS albo BITS adresowana do stacji, której dotyczy
+        tdef = dict((k, data['t' + k]) for k in ('PARM', 'UNIT', 'EQNS', 'BITS') if 't' + k in data)
+        if tdef and data.get('addresse'):
+            if 'BITS' in tdef:
+                tdef['title'] = data.get('title', '')
+            out['tdef'] = tdef
+            out['to'] = data['addresse'].strip().upper()
     if out['kind'] == 'status':
         out['comment'] = data.get('status', '')
     if out['kind'] in ('wiadomosc', 'biuletyn'):
         out['to'] = data.get('addresse') or 'BLN' + str(data.get('bid', ''))
         out['body'] = text
         out['text'] = data.get('message_text') or data.get('response', '')
+    return out
+
+
+NUMBER = re.compile(r'-?(\d{1,9}(\.\d{0,6})?|\.\d{1,6})$')
+
+
+def _t_report(body):
+    """Ramka T#: numer, do pięciu kanałów analogowych i osiem bitów."""
+    if body.startswith('MIC'):
+        body = 'MIC,' + body[3:].lstrip(',')
+    parts = [p.strip() for p in body.split(',')]
+    vals = [float(p) if NUMBER.match(p) else None for p in parts[1:6]]
+    bits = re.match(r'[01]{8}', parts[6]) if len(parts) > 6 else None
+    return _report(parts[0][:5], vals, bits.group(0) if bits else None)
+
+
+def _telemetry(data, text):
+    """Telemetria dołączona do pozycji: base91 w komentarzu albo szesnastkowa z Mic-E."""
+    if isinstance(data, list):
+        # dwa kanały w Mic-E to według specyfikacji pierwszy i trzeci
+        return _report('', [data[0], None, data[1]] if len(data) == 2 else data, None)
+    if not data:
+        return None
+    # biblioteka dopełnia brakujące kanały i bity zerami, więc liczbę nadanych bierzemy z długości pola
+    field = re.search(r'\|([!-{]{4,14})\|', text)
+    sent = len(field.group(1)) // 2 - 1 if field else 0
+    return _report(str(data.get('seq', '')), data.get('vals', [])[:sent], data.get('bits') if sent > 5 else None)
+
+
+def _report(seq, vals, bits):
+    while vals and vals[-1] is None:
+        vals = vals[:-1]
+    if not vals and not bits:
+        return None
+    out = {'seq': seq, 'vals': list(vals)}
+    if bits:
+        out['bits'] = bits
     return out
 
 

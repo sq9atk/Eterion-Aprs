@@ -109,6 +109,7 @@
       <button role="tab" data-tab="frames">Ramki</button>
       <button role="tab" data-tab="console">Konsola</button>
       <button role="tab" data-tab="weather">Pogoda</button>
+      <button role="tab" data-tab="telemetry">Telemetria</button>
       <button role="tab" data-tab="blocked">Blokady</button>
       <button role="tab" data-tab="settings">Ustawienia</button>
     </nav>
@@ -125,6 +126,10 @@
     <div class="tab" id="tab-weather" hidden>
       <ul id="weather"></ul>
       <p class="empty" id="weather-empty">Nie odebrano jeszcze żadnego raportu pogodowego.</p>
+    </div>
+    <div class="tab" id="tab-telemetry" hidden>
+      <ul id="telemetry"></ul>
+      <p class="empty" id="telemetry-empty">Nie odebrano jeszcze żadnej telemetrii.</p>
     </div>
     <div class="tab" id="tab-chats" hidden>
       <form id="chat-new"><input name="to" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC-7" aria-label="Znak rozmówcy"><button>Nowa rozmowa</button></form>
