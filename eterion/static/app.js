@@ -1545,7 +1545,7 @@
     function close() { list.hidden = true; toggle.textContent = 'Podpowiedz ścieżkę'; showPathLine(null); }
     function fill(data, peer) {
       list.textContent = '';
-      [['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez przekaźniki, które Cię słyszą'], ['basic', 'Podstawowe']].forEach(function (part) {
+      [['basic', 'Podstawowe'], ['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez przekaźniki, które Cię słyszą']].forEach(function (part) {
         if (part[0] === 'peer' && !data.peer.length) return;
         list.appendChild(el('h4', '', part[1]));
         if (!data[part[0]].length) list.appendChild(el('p', '', 'Żaden przekaźnik nie powtórzył jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu radiolatarni.'));
