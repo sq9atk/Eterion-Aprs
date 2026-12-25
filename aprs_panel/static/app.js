@@ -190,26 +190,21 @@
   };
   var map = L.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 })
     .setView([view.lat || 52.1, view.lon || 19.4], view.zoom || 6);
-  function mapButton(position, title, icon, action) {
-    var control = L.control({ position: position });
-    control.onAdd = function () {
-      var box = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', 'map-button', box);
-      a.href = '#';
-      a.title = title;
-      a.setAttribute('role', 'button');
-      a.setAttribute('aria-label', title);
-      a.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + icon + '"/></svg>';  // stały napis
-      L.DomEvent.disableClickPropagation(box);
-      L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); action(); });
-      return box;
-    };
-    control.addTo(map);
+  // wszystkie przyciski mapy w jednym słupku: pełny ekran, +, −, moja lokalizacja
+  var zoomBox = L.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map).getContainer();
+  function mapButton(title, icon, before, action) {
+    var a = L.DomUtil.create('a', 'map-button');
+    a.href = '#';
+    a.title = title;
+    a.setAttribute('role', 'button');
+    a.setAttribute('aria-label', title);
+    a.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + icon + '"/></svg>';  // stały napis
+    L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); action(); });
+    zoomBox.insertBefore(a, before);
   }
-  // w dolnym rogu dodany wcześniej leży niżej, więc lokalizacja przed zoomem
-  mapButton('bottomright', 'Moja lokalizacja',
-    'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', showOwn);
-  mapButton('topright', 'Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', toggleFullscreen);
-  L.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map);
+  mapButton('Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', zoomBox.firstChild, toggleFullscreen);
+  mapButton('Moja lokalizacja',
+    'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', null, showOwn);
   L.control.scale({ imperial: false }).addTo(map);
   map.attributionControl.setPrefix(false);
   map.on('moveend', function () {
