@@ -248,6 +248,14 @@ class Images(object):
             if told:
                 self._answer(row['peer'], image, '!' if row['dir'] == 'in' else '-', time.time())
 
+    def drop(self, hidden):
+        """Jak cancel, ale bez zawiadamiania rozmówcy."""
+        self.answers = [a for a in self.answers if not hidden(a[1])]
+        for row, image in self.store.active_images(IN + OUT):
+            if hidden(row['peer']):
+                image['want'] = []
+                self._save(row, image, 'anulowano')
+
     def retry(self, row):
         image, now = self.store.image(row['id']), time.time()
         if row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):

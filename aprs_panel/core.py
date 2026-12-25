@@ -41,7 +41,7 @@ class Engine(object):
         self.config_path = config_path
         self.journal = journal
         self.lock = threading.RLock()
-        self.config_lock = threading.Lock()
+        self.config_lock = threading.RLock()
         self.links = {}
         self.states = {}
         self.recent = {}
@@ -103,6 +103,8 @@ class Engine(object):
     def set_config(self, raw):
         """Zgłasza ConfigError, gdy ustawienia są złe."""
         with self.config_lock:
+            if isinstance(raw, dict):  # blokady zmienia tylko block(), stary formularz ich nie skasuje
+                raw = dict(raw, blocked=self.config['blocked'])
             new = cfg.validate(raw, self.config)
             old, self.config = self.config, new
             if self.config_path:
@@ -120,6 +122,38 @@ class Engine(object):
                 self.mail.wake.set()
         self._publish('config', cfg.public(new))
         return cfg.public(new)
+
+    # --- blokady ---
+
+    def hidden(self, *names):
+        """Czy ramkę, stację albo biuletyn od tych nazw pominąć. Własnego znaku nie blokujemy."""
+        blocked, mine = self.config['blocked'], self.config['call']
+        return bool(blocked) and mine not in names[:1] and any(cfg.is_blocked(blocked, n) for n in names)
+
+    def _hidden_row(self, row):
+        return self.hidden(row.get('sender'), row.get('name'))
+
+    def _bulletin_rows(self, rows):
+        return [r for r in rows if r['dir'] == 'out' or not self.hidden(r['sender'])]
+
+    def block(self, name, on=True):
+        """Dodaje albo zdejmuje blokadę. Zwraca nową listę."""
+        name = cfg.valid_blocked(name)
+        with self.config_lock:
+            if on and cfg.is_blocked([name], self.config['call']):
+                raise cfg.ConfigError('To Twój własny znak')
+            names = set(self.config['blocked']) - {name}
+            if on:
+                names.add(name)
+            new = cfg.validate(dict(self.config, blocked=list(names)))
+            if self.config_path:
+                cfg.save(self.config_path, new)
+            self.config = new
+        with self.lock:
+            if on:  # nie ponawiamy nadawania do kogoś, czyich potwierdzeń już nie przyjmiemy
+                self.chat.drop(self.hidden)
+            self._publish('blocked', new['blocked'])
+        return new['blocked']
 
     def _maintain(self):
         next_purge = 0
@@ -163,6 +197,10 @@ class Engine(object):
                 self.listeners.remove(q)
 
     def _publish(self, kind, data):
+        if kind in ('station', 'frame') and self._hidden_row(data):
+            return
+        if kind == 'bulletins':
+            data = self._bulletin_rows(data)
         with self.lock:
             for q in list(self.listeners):
                 try:
@@ -173,21 +211,25 @@ class Engine(object):
 
     def snapshot(self):
         with self.lock:
+            if self.config['blocked']:
+                frames = self.store.older_frames(1 << 62, skip=self._hidden_row, scan=100000)[0]
+            else:
+                frames = self.store.frames(200)
             return {
                 'config': cfg.public(self.config),
                 'links': dict(self.states),
-                'stations': [dict(s) for s in self.stations.values()],
-                'frames': self.store.frames(200),
+                'stations': [dict(s) for s in self.stations.values() if not self._hidden_row(s)],
+                'frames': frames,
                 'chats': self.store.chats(),
                 'beacon': dict(self.beacon),
-                'bulletins': self.store.bulletins(),
+                'bulletins': self._bulletin_rows(self.store.bulletins()),
                 'now': time.time(),
             }
 
     def station(self, name):
         with self.lock:
             station = self.stations.get(name)
-        if station is None:
+        if station is None or self._hidden_row(station):
             return None
         return {'station': station, 'track': self.store.track(name, self._since()),
                 'frames': self.store.frames(30, name)}
@@ -343,6 +385,7 @@ class Engine(object):
     def chat_send(self, peer, text):
         peer = self._peer(peer)
         self._may_transmit()
+        self._not_blocked(peer)
         if len(str(text)) > 500:
             raise cfg.ConfigError('Wiadomość jest za długa')
         with self.lock:
@@ -372,12 +415,21 @@ class Engine(object):
     def image_send(self, peer, data):
         peer = self._peer(peer)
         self._may_transmit()
+        self._not_blocked(peer)
         width, height, bits = self._picture(data)
         with self.lock:
             return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b')
 
+    def _not_blocked(self, peer):
+        if self.hidden(peer):
+            raise cfg.ConfigError('{} jest na liście blokad'.format(peer))
+
     def chat_action(self, action, peer=None, path=None, message_id=None):
         with self.lock:
+            if action == 'retry':
+                row = self.store.message(message_id)
+                if row:
+                    self._not_blocked(row['peer'])
             if action in ('cancel', 'retry'):
                 getattr(self.chat, action)(message_id)
                 return
@@ -428,7 +480,8 @@ class Engine(object):
             if report['sender'] == self.config['call']:
                 self._heard_own(frame)
                 return
-            if report['kind'] == 'wiadomosc':
+            blocked = self.hidden(report['sender'])
+            if report['kind'] == 'wiadomosc' and not blocked:
                 self.chat.receive(source, report['sender'], report['body'], now)
                 self.mail.receive(report['sender'], report['body'], row['raw'], now)
             if report['kind'] == 'biuletyn':

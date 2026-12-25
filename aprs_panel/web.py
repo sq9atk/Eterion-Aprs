@@ -116,7 +116,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {'error': 'Nie ma takiej ramki'})
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             hidden = query.get('ukryte', [''])[0].split(',')
-            frames, following = self.server.engine.store.older_frames(int(before), hidden)
+            frames, following = self.server.engine.store.older_frames(
+                int(before), hidden, skip=self.server.engine._hidden_row)
             return self._send(200, {'frames': frames, 'next': following})
         if path == '/api/map':
             return self._send(200, self.server.map.status())
@@ -151,6 +152,14 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/api/config':
             try:
                 return self._send(200, self.server.engine.set_config(data))
+            except ConfigError as e:
+                return self._send(400, {'error': str(e)})
+            except OSError as e:
+                return self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
+        if self.path == '/api/block':
+            data = data if isinstance(data, dict) else {}
+            try:
+                return self._send(200, {'blocked': self.server.engine.block(data.get('call'), data.get('on') is not False)})
             except ConfigError as e:
                 return self._send(400, {'error': str(e)})
             except OSError as e:

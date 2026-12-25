@@ -58,6 +58,47 @@ class EngineTest(unittest.TestCase):
 EngineTest.time = property(lambda self: self.time_, lambda self, v: setattr(self, 'now', v))
 
 
+class BlockTest(unittest.TestCase):
+    def setUp(self):
+        self.engine = core.Engine(Store(':memory:'), config.validate({'call': 'SQ9ATK', 'transmit': True}))
+
+    def frame(self, src, info):
+        self.engine.on_frame('radio', Frame(src, 'APRS', [], info.encode()))
+
+    def names(self, key):
+        return sorted(r['name'] for r in self.engine.snapshot()[key])
+
+    def test_blokada_i_odblokowanie(self):
+        self.frame('SP3ABC-7', '!5224.50N/01655.40E>')
+        self.frame('SP3XYZ', '!5224.50N/01655.40E>')
+        events = self.engine.subscribe()
+        self.assertEqual(self.engine.block('sp3abc'), ['SP3ABC'])
+        self.frame('SP3ABC-9', '!5224.50N/01655.40E>')
+        self.frame('SP3ABC-7', ':SQ9ATK   :hej{1')
+        self.frame('SP3ABC', ':BLN1     :tekst')
+        self.assertEqual(self.names('stations'), ['SP3XYZ'])
+        self.assertEqual(self.names('frames'), ['SP3XYZ'])
+        self.assertEqual(self.engine.snapshot()['chats'], [])
+        self.assertEqual(self.engine.snapshot()['bulletins'], [])
+        self.assertEqual([e[0] for e in list(events.queue) if e[0] in ('station', 'frame', 'message')], [])
+        self.assertIsNone(self.engine.station('SP3ABC-7'))
+        self.assertRaises(config.ConfigError, self.engine.chat_send, 'SP3ABC-7', 'x')
+        self.engine.block('SP3ABC', False)
+        self.assertEqual(self.names('stations'), ['SP3ABC', 'SP3ABC-7', 'SP3ABC-9', 'SP3XYZ'])
+
+    def test_ssid_wlasny_i_zapis_ustawien(self):
+        self.engine.block('SP3ABC-7')
+        self.assertFalse(self.engine.hidden('SP3ABC-9'))
+        self.assertRaises(config.ConfigError, self.engine.block, 'SQ9ATK')
+        self.engine.set_config({'call': 'SQ9ATK'})
+        self.assertEqual(self.engine.config['blocked'], ['SP3ABC-7'])
+
+    def test_czekajaca_wiadomosc(self):
+        self.engine.chat_send('SP3ABC', 'hej')
+        self.engine.block('SP3ABC')
+        self.assertEqual(self.engine.chat_messages('SP3ABC')['messages'][0]['state'], 'anulowano')
+
+
 class ConfigTest(unittest.TestCase):
     def test_zle(self):
         for bad in ({'call': 'ąę'}, {'lat': 'x', 'lon': 1}, {'lat': 95, 'lon': 1}, {'direwolf': {'port': 0}},

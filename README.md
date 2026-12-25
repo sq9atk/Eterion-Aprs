@@ -6,7 +6,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.11.1_all.deb
+    sudo apt install ./aprs-panel_0.12.0_all.deb
 
 Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -40,6 +40,9 @@ Biuletyny są w zakładce Czat. Można je nadać raz albo z powtórkami, które 
 W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika aprs-panel 0.9.0 lub nowszego. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
 
 Do wyboru jest 30 gotowych obrazków, własny plik albo sam tekst. Na obrazku średnim (64 punkty) mieści się w wierszu 16 małych, 12 zwykłych albo 6 dużych liter, także polskich; na małym (32) 8, 6 albo 3, na dużym (96) 24, 19 albo 9. Domyślnie tekst jest pod obrazkiem i zajmuje najwyżej połowę wysokości.
+
+## Blokady
+W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę. Panel nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego wiadomości i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
 
 ## Maile z wiadomości
 

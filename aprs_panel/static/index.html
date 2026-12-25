@@ -90,6 +90,7 @@
       <button role="tab" data-tab="chats">Czat <b id="unread" class="badge" hidden></b></button>
       <button role="tab" data-tab="frames">Ramki</button>
       <button role="tab" data-tab="weather">Pogoda</button>
+      <button role="tab" data-tab="blocked">Blokady</button>
       <button role="tab" data-tab="settings">Ustawienia</button>
     </nav>
     <div class="tab" id="tab-stations">
@@ -157,23 +158,32 @@
       <p id="frames-more" role="status"></p>
       <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnej ramki.</p>
     </div>
+    <div class="tab" id="tab-blocked" hidden>
+      <form id="block-form">
+        <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC" aria-label="Znak do zablokowania"><button>Zablokuj</button>
+      </form>
+      <p id="block-error" role="status"></p>
+      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego wiadomości i nie odpowiada mu. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
+      <ul id="blocked"></ul>
+      <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
+    </div>
     <form class="tab" id="tab-settings" hidden novalidate>
-      <fieldset>
-        <legend>Moja stacja</legend>
+      <details class="section" id="set-stacja">
+        <summary>Moja stacja</summary>
         <label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label>
         <div class="pair">
           <label>Szerokość <input name="lat" inputmode="decimal"></label>
           <label>Długość <input name="lon" inputmode="decimal"></label>
         </div>
         <button type="button" id="pick-start">Wskaż na mapie</button>
-      </fieldset>
-      <fieldset>
-        <legend>Nadawanie</legend>
+      </details>
+      <details class="section" id="set-nadawanie">
+        <summary>Nadawanie</summary>
         <label class="check"><input type="checkbox" name="transmit"> Pozwól programowi nadawać</label>
         <p class="hint">Dotyczy beacona, czatu i potwierdzeń, które program odsyła sam. Zostaw wyłączone, dopóki obok działa Xastir z tym samym znakiem.</p>
-      </fieldset>
-      <fieldset>
-        <legend>Beacon</legend>
+      </details>
+      <details class="section" id="set-beacon">
+        <summary>Beacon</summary>
         <label class="check"><input type="checkbox" name="beacon.enabled"> Nadawaj sam, co ustalony czas</label>
         <div class="pair">
           <label>Co ile minut <input name="beacon.minutes" inputmode="numeric"></label>
@@ -184,9 +194,9 @@
         <details id="symbols"><summary>Ikona <span id="symbol-now"></span></summary><div id="symbol-list" class="symbols"></div></details>
         <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
         <p class="hint">Dla stacji domowej zwykle wystarczy WIDE2-1 i 30 minut. Tej samej ścieżki używa czat, jeśli rozmowa nie ma własnej.</p>
-      </fieldset>
-      <fieldset>
-        <legend>Direwolf</legend>
+      </details>
+      <details class="section" id="set-direwolf">
+        <summary>Direwolf</summary>
         <label class="check"><input type="checkbox" name="direwolf.enabled"> Używaj radia</label>
         <label>Połączenie
           <select name="direwolf.type"><option value="agwpe">AGWPE</option><option value="kiss">KISS po TCP</option></select>
@@ -195,9 +205,9 @@
           <label>Adres <input name="direwolf.host"></label>
           <label>Port <input name="direwolf.port" inputmode="numeric"></label>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend>APRS-IS (internet)</legend>
+      </details>
+      <details class="section" id="set-aprsis">
+        <summary>APRS-IS (internet)</summary>
         <label class="check"><input type="checkbox" name="aprsis.enabled"> Odbieraj z internetu</label>
         <div class="pair">
           <label>Serwer <input name="aprsis.host"></label>
@@ -205,9 +215,9 @@
         </div>
         <label>Promień wokół mojej stacji, km <input name="aprsis.radius" inputmode="numeric"></label>
         <p class="hint">Tylko odbiór. Wymaga znaku i pozycji stacji.</p>
-      </fieldset>
-      <fieldset>
-        <legend>Maile z wiadomości</legend>
+      </details>
+      <details class="section" id="set-maile">
+        <summary>Maile z wiadomości</summary>
         <label class="check"><input type="checkbox" name="smtp.enabled"> Przekazuj wiadomości do mnie na maila</label>
         <label>Gotowy MAILER_DSN albo MAIL_URL (nieobowiązkowo) <input name="smtp.dsn" type="password" autocomplete="new-password" placeholder="smtp://login:haslo@serwer:587"></label>
         <p class="hint">Po zapisaniu wypełni pola poniżej.</p>
@@ -224,9 +234,9 @@
         <label>Wyślij na adres <input name="smtp.to" autocomplete="off"></label>
         <p class="hint">Mailem idzie każda wiadomość do Twojego znaku, także z innym SSID. Gdy nie ma internetu, program ponawia przez 3 dni. Wyłącz wtedy skrypt aprs_msg.py, bo maile przyjdą podwójnie.</p>
         <div class="row"><button type="button" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
-      </fieldset>
-      <fieldset>
-        <legend>Mapa i wygląd</legend>
+      </details>
+      <details class="section" id="set-mapa">
+        <summary>Mapa i wygląd</summary>
         <label>Mapa
           <select name="map"><option value="prosta">Prosta, wbudowana (najszybsza)</option><option value="offline">Dokładna, offline z dysku</option><option value="online">OpenStreetMap z internetu</option></select>
         </label>
@@ -236,7 +246,7 @@
         <label>Pamiętaj stacje przez, godz. <input name="station_hours" inputmode="numeric"></label>
         <p class="hint" id="map-info"></p>
         <button type="button" id="map-update">Pobierz mapę Polski</button>
-      </fieldset>
+      </details>
       <div class="save"><button class="main">Zapisz</button> <output id="saved"></output></div>
     </form>
   </aside>

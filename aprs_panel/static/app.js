@@ -165,7 +165,7 @@
 
   function showOwn() {
     if (!config) return;
-    if (config.lat === null) return openTab('settings');  // nie ma pozycji: tam się ją ustawia
+    if (config.lat === null) return openSettings('set-stacja');  // nie ma pozycji: tam się ją ustawia
     map.setView([config.lat, config.lon], Math.max(map.getZoom(), 13));
   }
 
@@ -401,7 +401,7 @@
 
   function openTab(name) {
     tab = name;
-    ['stations', 'station', 'weather', 'chats', 'chat', 'bulletins', 'frames', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'chats', 'chat', 'bulletins', 'frames', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || ((name === 'chat' || name === 'bulletins') && b.dataset.tab === 'chats'));
     });
@@ -717,6 +717,13 @@
       write.onclick = function () { openChat(s.name); };
       box.appendChild(write);
     }
+    var from = s.sender || s.name;
+    if (from !== config.call) {
+      var hide = el('button', '', 'Zablokuj ' + from);
+      hide.style.margin = '12px 8px 0 0';
+      hide.onclick = function () { openTab('blocked'); block(from, true); };
+      box.appendChild(hide);
+    }
     if (s.lat !== undefined) {
       var show = el('button', '', 'Pokaż na mapie');
       show.style.marginTop = '12px';
@@ -761,11 +768,12 @@
   }
   var formDirty = false, saving = false;
   $('tab-settings').oninput = $('tab-settings').onchange = function () { formDirty = true; };
-  function useConfig(c, fill) {
+  function useConfig(c, fill, quiet) {
     config = c;
+    drawBlocked();
     $('own').textContent = c.call || 'APRS';
     if (fill) { fillSettings(); formDirty = false; }
-    else if (!saving) {
+    else if (!saving && !quiet) {
       $('saved').className = 'bad';
       $('saved').textContent = 'Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.';
     }
@@ -825,6 +833,51 @@
   $('mail-test').onclick = function () {
     api('/api/mail/test', {}).catch(function (e) { $('mail-state').textContent = e.message; });
   };
+
+  // --- blokady ---
+
+  function block(call, on) {
+    $('block-error').textContent = '';
+    return api('/api/block', { call: call, on: on }).then(function (data) {
+      config.blocked = data.blocked;
+      drawBlocked();
+      return true;
+    }, function (e) { $('block-error').textContent = e.message; });
+  }
+  function drawBlocked() {
+    var list = (config && config.blocked) || [], box = document.createDocumentFragment();
+    list.forEach(function (call) {
+      var li = el('li'), b = el('button', '', 'Odblokuj');
+      b.type = 'button';
+      b.onclick = function () { block(call, false); };
+      li.appendChild(el('span', 'name', call));
+      li.appendChild(b);
+      box.appendChild(li);
+    });
+    $('blocked').textContent = '';
+    $('blocked').appendChild(box);
+    $('blocked-empty').hidden = list.length > 0;
+  }
+  $('block-form').onsubmit = function (e) {
+    e.preventDefault();
+    var input = this.elements.call, call = input.value.trim();
+    if (call) block(call, true).then(function (done) { if (done) input.value = ''; });
+  };
+
+  // rozwinięte sekcje ustawień zostają po ponownym otwarciu
+  var openSections = (localStorage.getItem('sekcje') || 'set-stacja').split(',');
+  function sections() { return Array.prototype.slice.call(document.querySelectorAll('#tab-settings .section')); }
+  sections().forEach(function (d) {
+    d.open = openSections.indexOf(d.id) >= 0;
+    d.addEventListener('toggle', function () {
+      localStorage.setItem('sekcje', sections().filter(function (x) { return x.open; }).map(function (x) { return x.id; }).join(',') || '-');
+    });
+  });
+  function openSettings(section) {
+    openTab('settings');
+    $(section).open = true;
+    $(section).scrollIntoView();
+  }
 
   // --- beacon ---
 
@@ -1545,7 +1598,7 @@
     dirty.list = true;
     schedule();
   }
-  var events = null, closing = false;
+  var events = null, closing = false, quiet = false;
   function connect() {
     var es = events = new EventSource('/api/events');
     var early = [];  // zdarzenia, które wyprzedziły migawkę
@@ -1564,6 +1617,14 @@
         drawMessages();
       },
       link: function (l) { setLink(l.source, l); },
+      blocked: function (list) {
+        config.blocked = list;  // listy pobieramy od nowa, już bez zablokowanych
+        quiet = true;
+        frames = [];
+        $('frames').textContent = '';
+        es.close();
+        connect();
+      },
       config: function (c) { useConfig(c, !formDirty); }
     };
     Object.keys(handlers).forEach(function (kind) {
@@ -1601,9 +1662,10 @@
         var first = !config, firstVisit = !localStorage.getItem('widok');
         config = state.config;
         setMapState(state.map);
-        useConfig(config, first || !formDirty);
+        useConfig(config, first || !formDirty, quiet);
+        quiet = false;
         if (first && firstVisit && config.lat !== null) map.setView([config.lat, config.lon], 10);
-        if (first && !config.call) openTab('settings');
+        if (first && !config.call) openSettings('set-stacja');
         var seen = {}, waiting = early;
         frames.forEach(function (f) { seen[f.id] = 1; });
         early = null;
@@ -1629,7 +1691,7 @@
       if (b.classList.contains('write')) openChat(b.dataset.name); else select(b.dataset.name, true);
     };
   });
-  ['radio', 'aprsis', 'mail'].forEach(function (s) { $('link-' + s).onclick = function () { openTab('settings'); }; });
+  [['radio', 'set-direwolf'], ['aprsis', 'set-aprsis'], ['mail', 'set-maile']].forEach(function (l) { $('link-' + l[0]).onclick = function () { openSettings(l[1]); }; });
   ['show-radio', 'show-aprsis', 'show-tracks'].forEach(function (id) { $(id).onchange = refresh; });
   $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather') openTab('stations'); dirty.list = true; schedule(); };
   openTab('stations');
