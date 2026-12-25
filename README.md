@@ -20,6 +20,8 @@ Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otwor
 
 Pod przyciskami zoomu jest „Moja lokalizacja”: pokazuje Twoją stację. W prawym górnym rogu mapy jest przełącznik pełnego ekranu.
 
+Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć zaznaczony obszar.
+
 ## Nadawanie
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól programowi nadawać”.
