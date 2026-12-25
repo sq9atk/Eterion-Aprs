@@ -347,10 +347,24 @@
         f.node.appendChild(icon(f.source));
         f.node.appendChild(b);
         f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[f.kind] || f.kind) + (f.repeated ? ', powtórka' : '')));
+        f.node.appendChild(framePath(f));
         f.node.appendChild(el('code', '', f.raw));
       }
       box.appendChild(f.node);
     }
+    return box;
+  }
+  function framePath(f) {
+    var hops = f.raw.slice(0, f.raw.indexOf(':')).split(',').slice(1), used = -1, box = el('div', 'path', 'Ścieżka: ');
+    hops.forEach(function (h, i) { if (h.slice(-1) === '*') used = i; });  // gwiazdka: tędy i wcześniej już przeszła
+    hops.forEach(function (h, i) {
+      if (i) box.appendChild(document.createTextNode(', '));
+      box.appendChild(i <= used ? el('b', '', h) : document.createTextNode(h));
+    });
+    if (!hops.length) box.appendChild(document.createTextNode('brak'));
+    if (f.gate) box.appendChild(document.createTextNode(' (z internetu przez bramkę ' + f.gate + ')'));
+    else if (f.source === 'radio' && used < 0) box.appendChild(document.createTextNode(' (usłyszana bezpośrednio)'));
+    box.title = 'Pogrubione: przekaźniki, przez które ramka już przeszła';
     return box;
   }
   function drawFramesInfo() {
