@@ -118,6 +118,10 @@ nav b { font-weight: normal; color: var(--dim); }
 .aprsis { color: var(--net); }
 
 #tab-frames { overflow-anchor: none; }
+#console-info { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--dim); font-size: 12.5px; overflow-wrap: anywhere; }
+#console { padding: 6px 12px; font: 12px/1.4 "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+#console div { min-height: 1.4em; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+#console .sent { color: var(--accent); }
 #frames li { padding: 6px 12px 6px 9px; border-bottom: 1px solid var(--line); border-left: 3px solid; }
 #frames button { color: inherit; }
 #frames .path { color: var(--ink); font-size: 12.5px; overflow-wrap: anywhere; word-break: break-word; }

@@ -74,6 +74,34 @@ class Web(unittest.TestCase):
         for path in ('/../web.py', '/%2e%2e/web.py', '/vendor', '/api/station/BRAK', '/map.pmtiles'):
             self.assertEqual(self.ask('GET', path)[0], 404, path)
 
+    def test_konsola_direwolfa(self):
+        path = os.path.join(tempfile.mkdtemp(), 'direwolf.log')
+        self.addCleanup(shutil.rmtree, os.path.dirname(path))
+        self.server.console_path = path
+
+        def ask(query=''):
+            return json.loads(self.ask('GET', '/api/console' + query)[1].decode())
+
+        self.assertFalse(ask()['exists'])
+        with open(path, 'wb') as f:
+            f.write(b'start\n[0.3] SP9ABC>APRS:test \xb3\nniepe')
+        first = ask()
+        self.assertEqual(first['lines'], ['start', '[0.3] SP9ABC>APRS:test \ufffd'])
+        more = '?od={}&plik={}'.format(first['pos'], first['id'])
+        with open(path, 'ab') as f:
+            f.write(b'\xc5\x82na\n')
+        second = ask(more)
+        self.assertEqual((second['lines'], second['reset']), (['niepe\u0142na'], False))
+        with open(path, 'wb') as f:  # log wyczyszczony po przekroczeniu rozmiaru
+            f.write(b'od nowa\n')
+        third = ask(more)
+        self.assertEqual((third['lines'], third['reset']), (['od nowa'], True))
+        with open(path, 'wb') as f:
+            f.write(b''.join(b'linia %06d\n' % i for i in range(10000)))
+        tail = ask()
+        self.assertEqual(tail['lines'][-1], 'linia 009999')
+        self.assertTrue(all(len(line) == 12 for line in tail['lines']))
+
     def test_obca_strona(self):
         good = {'Content_Type': 'application/json'}
         self.assertEqual(self.ask('GET', '/api/state', Host='zla.example')[0], 403)

@@ -10,8 +10,8 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import VERSION, mapget
-from .config import ConfigError
+from . import VERSION, console, mapget
+from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
 mimetypes.add_type('application/javascript', '.js')
@@ -67,6 +67,7 @@ class Server(ThreadingMixIn, HTTPServer):
     def __init__(self, address, engine, map_path):
         self.engine = engine
         self.map = MapFile(map_path)
+        self.console_path = os.path.join(DATA_DIR, 'direwolf.log')
         super(Server, self).__init__(address, Handler)
 
     def handle_error(self, request, client_address):
@@ -119,6 +120,11 @@ class Handler(BaseHTTPRequestHandler):
             frames, following = self.server.engine.store.older_frames(
                 int(before), hidden, skip=self.server.engine._hidden_row)
             return self._send(200, {'frames': frames, 'next': following})
+        if path == '/api/console':
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            position = query.get('od', [''])[0]
+            position = int(position) if re.match(r'^[0-9]{1,15}$', position) else None
+            return self._send(200, console.read(self.server.console_path, position, query.get('plik', [''])[0]))
         if path == '/api/map':
             return self._send(200, self.server.map.status())
         if path.startswith('/api/station/'):

@@ -401,12 +401,13 @@
 
   function openTab(name) {
     tab = name;
-    ['stations', 'station', 'weather', 'chats', 'chat', 'bulletins', 'frames', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || ((name === 'chat' || name === 'bulletins') && b.dataset.tab === 'chats'));
     });
     dirty.list = dirty.frames = true;
     schedule();
+    if (name === 'console') readConsole(true);
   }
 
   function via(text, name, title) {
@@ -1521,6 +1522,40 @@
   $('map-update').onclick = function () { (mapState.running ? mapStop : mapStart)(); };
   $('map-simple').onclick = function () { saveConfig(Object.assign({}, config, { map: 'prosta' })); };
   $('map-online').onclick = function () { saveConfig(Object.assign({}, config, { map: 'online' })); };
+
+  // --- konsola Direwolfa: dopytujemy o nowe linie tylko, gdy zakładka jest widoczna ---
+
+  var consolePos = null, consoleId = '', consoleTimer = 0, consoleBusy = false, CONSOLE_LINES = 1500;
+  function readConsole(opened) {
+    clearTimeout(consoleTimer);
+    if (consoleBusy || tab !== 'console' || document.hidden) return;
+    consoleBusy = true;
+    var view = $('tab-console'), box = $('console');
+    // przewinięte w górę zostaje na miejscu, na dole idzie za nowymi liniami
+    var follow = opened === true || view.scrollHeight - view.scrollTop - view.clientHeight < 30;
+    if (opened === true && !box.firstChild) box.appendChild(spin('Wczytuję konsolę'));
+    var query = consolePos === null ? '' : '?od=' + consolePos + '&plik=' + consoleId;
+    api('/api/console' + query).then(function (data) {
+      consoleBusy = false;
+      consolePos = data.exists ? data.pos : null;
+      consoleId = data.id;
+      if (data.reset || box.querySelector('.empty')) box.textContent = '';
+      var part = document.createDocumentFragment();
+      data.lines.forEach(function (line) {
+        part.appendChild(el('div', /^\[\d[HL]\]/.test(line) ? 'sent' : '', line));
+      });
+      box.appendChild(part);
+      while (box.childNodes.length > CONSOLE_LINES) box.removeChild(box.firstChild);
+      $('console-info').textContent = data.exists ? 'Direwolf, ostatni wpis: ' + stamp(data.time)
+        : 'Brak pliku ' + data.path + '. Pojawi się, gdy Direwolfa uruchomi skrypt aprs-start.';
+      if (follow) view.scrollTop = view.scrollHeight;
+      consoleTimer = setTimeout(readConsole, 2000);
+    }, function () {
+      consoleBusy = false;
+      consoleTimer = setTimeout(readConsole, 5000);
+    });
+  }
+  document.addEventListener('visibilitychange', function () { readConsole(); });
 
   // --- odświeżanie: zmiany zbieramy i rysujemy najwyżej raz na klatkę ---
 
