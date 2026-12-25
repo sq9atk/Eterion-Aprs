@@ -13,6 +13,8 @@
   <strong id="own">APRS</strong>
   <button class="link" id="link-radio" title="Direwolf"><i></i><span>Radio</span></button>
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>Internet</span></button>
+  <button id="beacon" title="Nadaj teraz swoją pozycję">Nadaj beacon</button>
+  <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
   <input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji">
 </header>
@@ -32,6 +34,7 @@
   <aside>
     <nav role="tablist">
       <button role="tab" data-tab="stations">Stacje <b id="count">0</b></button>
+      <button role="tab" data-tab="chats">Czat <b id="unread" class="badge" hidden></b></button>
       <button role="tab" data-tab="frames">Ramki</button>
       <button role="tab" data-tab="settings">Ustawienia</button>
     </nav>
@@ -45,6 +48,24 @@
       <p class="empty" id="stations-empty">Czekam na pierwszą stację.</p>
     </div>
     <div class="tab" id="tab-station" hidden></div>
+    <div class="tab" id="tab-chats" hidden>
+      <form id="chat-new"><input name="to" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC-7" aria-label="Znak rozmówcy"><button>Nowa rozmowa</button></form>
+      <ul id="chats"></ul>
+      <p class="empty" id="chats-empty">Nie ma jeszcze rozmów. Wpisz znak i napisz pierwszą wiadomość.</p>
+    </div>
+    <div class="tab" id="tab-chat" hidden>
+      <div class="chat-head"><button id="chat-back" type="button">Wszystkie rozmowy</button><strong id="chat-peer"></strong></div>
+      <details id="chat-options"><summary id="chat-path"></summary>
+        <form id="chat-path-form">
+          <label class="check"><input type="checkbox" name="own"> Własna ścieżka tej rozmowy</label>
+          <input name="path" autocomplete="off" aria-label="Ścieżka rozmowy">
+          <div class="row"><button class="main">Zapisz</button><button type="button" id="chat-delete">Usuń rozmowę</button></div>
+        </form>
+      </details>
+      <ol id="messages" aria-live="polite"></ol>
+      <form id="chat-send"><textarea name="text" rows="2" maxlength="500" aria-label="Treść wiadomości" placeholder="Napisz wiadomość"></textarea>
+        <div><small id="chat-count"></small><button class="main">Wyślij</button></div></form>
+    </div>
     <div class="tab" id="tab-frames" hidden>
       <ul id="frames"></ul>
       <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnej ramki.</p>
@@ -60,8 +81,21 @@
         <button type="button" id="pick-start">Wskaż na mapie</button>
       </fieldset>
       <fieldset>
+        <legend>Beacon</legend>
+        <label class="check"><input type="checkbox" name="beacon.enabled"> Nadawaj sam, co ustalony czas</label>
+        <div class="pair">
+          <label>Co ile minut <input name="beacon.minutes" inputmode="numeric"></label>
+          <label>Domyślna ścieżka <input name="path" autocomplete="off"></label>
+        </div>
+        <label>Opis <input name="beacon.comment" maxlength="43"></label>
+        <input type="hidden" name="beacon.symbol">
+        <details id="symbols"><summary>Ikona <span id="symbol-now"></span></summary><div id="symbol-list"></div></details>
+        <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
+        <p class="hint">Dla stacji domowej zwykle wystarczy WIDE2-1 i 30 minut. Tej samej ścieżki używa czat, jeśli rozmowa nie ma własnej.</p>
+      </fieldset>
+      <fieldset>
         <legend>Direwolf</legend>
-        <label class="check"><input type="checkbox" name="direwolf.enabled"> Odbieraj z radia</label>
+        <label class="check"><input type="checkbox" name="direwolf.enabled"> Używaj radia</label>
         <label>Połączenie
           <select name="direwolf.type"><option value="agwpe">AGWPE</option><option value="kiss">KISS po TCP</option></select>
         </label>

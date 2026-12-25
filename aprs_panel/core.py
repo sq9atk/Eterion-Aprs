@@ -3,12 +3,18 @@ import math
 import queue
 import threading
 import time
+import traceback
 
-from . import config as cfg
+from . import beacon, config as cfg
+from .ax25 import Frame, FrameError
+from .chat import Chat
 from .decode import decode
 from .links import AgwLink, AprsIsLink, KissLink
 
 DUPLICATE_SECONDS = 30
+TOCALL = 'APZPNL'  # zakres APZ: programy w fazie prób
+BEACON_GAP = 30  # najkrótszy odstęp między beaconami, tyle przekaźniki pamiętają powtórki
+FIRST_BEACON = 30  # po starcie dajemy chwilę na sprawdzenie ustawień
 JUMP_KMH = 1500  # szybszy ruch to błąd dekodowania albo GPS
 FIELDS = ('lat', 'lon', 'symbol', 'course', 'speed', 'altitude', 'comment', 'weather')
 
@@ -35,6 +41,10 @@ class Engine(object):
         self.recent = {}
         self.listeners = []
         self._stop = threading.Event()
+        self.sending = []  # (bajty treści, id wiadomości albo None), czekają na potwierdzenie nadania
+        self.beacon = {'last': None, 'state': '', 'echo': [], 'next': None}
+        self.beacon_info = None
+        self.chat = Chat(self)
         self.stations = dict((s['name'], s) for s in store.stations(self._since()))
 
     def _since(self):
@@ -45,6 +55,7 @@ class Engine(object):
     def start(self):
         for source in ('radio', 'aprsis'):
             self._start_link(source)
+        self._plan_beacon()
         thread = threading.Thread(target=self._maintain, name='porzadki')
         thread.daemon = True
         thread.start()
@@ -72,6 +83,7 @@ class Engine(object):
             self.on_state(source, 'wylaczono', 'Wyłączone')
             return
         self.links[source] = kind(part['host'], part['port'], self.on_frame, self.on_state, *args)
+        self.links[source].on_sent = self.on_sent
         self.links[source].start()
 
     def set_config(self, raw):
@@ -86,14 +98,26 @@ class Engine(object):
             place = ('call', 'lat', 'lon', 'aprsis')
             if [old[k] for k in place] != [new[k] for k in place]:
                 self._start_link('aprsis')
+            if (old['call'], old['beacon']) != (new['call'], new['beacon']):
+                self._plan_beacon()
         self._publish('config', new)
         return new
 
     def _maintain(self):
         next_purge = 0
-        while not self._stop.wait(2):
-            self.store.commit()
+        while not self._stop.wait(1):
             now = time.time()
+            try:
+                with self.lock:
+                    self.chat.tick(now)
+                    due = self.beacon['next']
+                if due and now >= due:
+                    self.send_beacon()
+            except cfg.ConfigError:
+                pass  # powód widać przy przycisku beacona
+            except Exception:  # błąd nadawania nie może zatrzymać porządków
+                traceback.print_exc()
+            self.store.commit()
             if now < next_purge:
                 continue
             next_purge = now + 300
@@ -135,6 +159,8 @@ class Engine(object):
                 'links': dict(self.states),
                 'stations': [dict(s) for s in self.stations.values()],
                 'frames': self.store.frames(200),
+                'chats': self.store.chats(),
+                'beacon': dict(self.beacon),
                 'now': time.time(),
             }
 
@@ -145,6 +171,128 @@ class Engine(object):
             return None
         return {'station': station, 'track': self.store.track(name, self._since()),
                 'frames': self.store.frames(30, name)}
+
+    # --- nadawanie ---
+
+    def clean(self, text):
+        return beacon.clean(text, self.config['ascii'])
+
+    def transmit(self, info, path, message_id=None):
+        """Oddaje ramkę Direwolfowi, który sam czeka na wolny kanał i kluczuje radio."""
+        link = self.links.get('radio')
+        if not link or not self.config['call']:
+            return False
+        frame = Frame(self.config['call'], TOCALL, [p for p in path.split(',') if p], info.encode('utf-8'))
+        with self.lock:
+            entry = (frame.info, message_id)
+            self.sending = self.sending[-50:] + [entry]
+            if not link.send(frame):
+                self.sending.remove(entry)
+                return False
+            row = {'kind': decode(frame)['kind'], 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
+                   'source': 'nadane', 'raw': frame.tnc2(), 'repeated': False}
+            row['id'] = self.store.add_frame(row)
+            self._publish('frame', row)
+        return True
+
+    def on_sent(self, call, body):
+        with self.lock:
+            for entry in self.sending:
+                if entry[0] in body and call == self.config['call']:
+                    self.sending.remove(entry)
+                    if entry[1] is not None:
+                        self.chat.sent(entry[1])
+                    elif entry[0] == self.beacon_info:
+                        self._beacon_state('nadano')
+                    return
+
+    def _plan_beacon(self):
+        with self.lock:
+            b = self.config['beacon']
+            due = None
+            if b['enabled']:
+                due = max(time.time() + FIRST_BEACON, (self.beacon['last'] or 0) + b['minutes'] * 60)
+            self.beacon['next'] = due
+            self._publish('beacon', dict(self.beacon))
+
+    def _beacon_state(self, state):
+        self.beacon['state'] = state
+        self._publish('beacon', dict(self.beacon))
+
+    def send_beacon(self):
+        """Nadaje beacon. Zgłasza ConfigError z powodem, gdy się nie da."""
+        c, now = self.config, time.time()
+        with self.lock:
+            if not c['call'] or c['lat'] is None:
+                raise cfg.ConfigError('Najpierw wpisz znak i wskaż pozycję stacji')
+            wait = BEACON_GAP - (now - (self.beacon['last'] or 0))
+            if wait > 0:
+                raise cfg.ConfigError('Następny beacon można nadać za {} s'.format(int(wait) + 1))
+            info = beacon.position(c['lat'], c['lon'], c['beacon']['symbol'], self.clean(c['beacon']['comment']))
+            self.beacon_info = info.encode('utf-8')
+            if not self.transmit(info, c['path']):
+                if self.beacon['next']:
+                    self.beacon['next'] = max(self.beacon['next'], now + 10)
+                self._beacon_state('Brak połączenia z Direwolfem')
+                raise cfg.ConfigError('Brak połączenia z Direwolfem')
+            self.beacon['last'], self.beacon['echo'] = now, []
+            self.beacon['next'] = now + c['beacon']['minutes'] * 60 if c['beacon']['enabled'] else None
+            self._beacon_state('przekazano')
+            return dict(self.beacon)
+
+    def _heard_own(self, frame):
+        """Własna ramka wróciła przez przekaźnik."""
+        digis = [p for p in frame.path if p.endswith('*')]
+        if frame.info == self.beacon_info and digis:
+            digi = digis[-1][:-1]
+            before = frame.path[:frame.path.index(digis[-1])]
+            if cfg.HOP.match(digi) and digi.startswith('WIDE') and before:
+                digi = before[-1]
+            if digi not in self.beacon['echo']:
+                self.beacon['echo'] = self.beacon['echo'] + [digi]
+                self._publish('beacon', dict(self.beacon))
+
+    # --- rozmowy ---
+
+    def chat_messages(self, peer):
+        return {'chat': self.store.chat(peer), 'messages': self.store.messages(peer)}
+
+    def chat_send(self, peer, text):
+        peer = self._peer(peer)
+        if not self.config['call']:
+            raise cfg.ConfigError('Najpierw wpisz swój znak w ustawieniach')
+        if len(str(text)) > 500:
+            raise cfg.ConfigError('Wiadomość jest za długa')
+        with self.lock:
+            rows = self.chat.send(peer, str(text))
+        if not rows:
+            raise cfg.ConfigError('Wpisz treść wiadomości')
+        return rows
+
+    def chat_action(self, action, peer=None, path=None, message_id=None):
+        with self.lock:
+            if action in ('cancel', 'retry'):
+                getattr(self.chat, action)(message_id)
+                return
+            peer = self._peer(peer)
+            if action == 'path':
+                self.store.set_chat(peer, None if path is None else cfg.valid_path(path))
+            elif action == 'read':
+                self.store.read_chat(peer)
+            elif action == 'delete':
+                self.store.delete_chat(peer)
+                self._publish('chat-gone', peer)
+                return
+            self._publish('chat', self.store.chat(peer))
+
+    def _peer(self, peer):
+        peer = str(peer or '').strip().upper()
+        # adresatem bywa też usługa, np. WXBOT, więc nie wymagamy kształtu znaku
+        if not cfg.HOP.match(peer.partition('-')[0]) or len(peer) > 9 or not peer.replace('-', '').isalnum():
+            raise cfg.ConfigError('Adresat: wpisz znak, np. SP3ABC-7')
+        if peer == self.config['call']:
+            raise cfg.ConfigError('To Twój własny znak')
+        return peer
 
     # --- odbiór ---
 
@@ -166,6 +314,11 @@ class Engine(object):
             row['repeated'] = repeated
             row['id'] = self.store.add_frame(row)
             self._publish('frame', row)
+            if report['sender'] == self.config['call']:
+                self._heard_own(frame)
+                return
+            if report['kind'] == 'wiadomosc':
+                self.chat.receive(source, report['sender'], report['body'], now)
             station = self._update_station(source, frame, report, now, repeated)
             if station:
                 self.store.save_station(station)

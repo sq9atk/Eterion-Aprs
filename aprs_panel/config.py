@@ -13,11 +13,15 @@ DEFAULTS = {
     'lon': None,
     'direwolf': {'enabled': True, 'type': 'agwpe', 'host': '127.0.0.1', 'port': 8000},
     'aprsis': {'enabled': False, 'host': 'euro.aprs2.net', 'port': 14580, 'radius': 100},
+    'path': 'WIDE2-1',
+    'ascii': True,
+    'beacon': {'enabled': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},
     'map': 'offline',
     'theme': 'jasny',
     'station_hours': 24,
 }
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
+HOP = re.compile(r'^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$')
 HOST = re.compile(r'^[A-Za-z0-9.:_-]{1,253}$')
 
 
@@ -50,21 +54,41 @@ def _host(value, name):
     return value
 
 
+def valid_path(value, name='Ścieżka'):
+    hops = [h.strip() for h in str(value or '').upper().split(',') if h.strip()]
+    if len(hops) > 8 or not all(HOP.match(h) for h in hops):
+        raise ConfigError(name + ': wpisz np. WIDE1-1,WIDE2-1')
+    total = sum(int(h[-1]) for h in hops if re.match(r'^[A-Z]+[1-7]-[1-7]$', h))
+    if total > 3:
+        raise ConfigError(name + ': najwyżej 3 powtórzenia, dłuższa ścieżka zapycha kanał')
+    return ','.join(hops)
+
+
+def valid_call(value, name='Znak'):
+    call = str(value or '').strip().upper()
+    if not CALL.match(call):
+        raise ConfigError(name + ': wpisz np. SP3ABC albo SP3ABC-7')
+    return call
+
+
 def validate(raw):
     """Zwraca pełne, sprawdzone ustawienia. Brakujące pola dostają wartości domyślne."""
     if not isinstance(raw, dict):
         raise ConfigError('Złe ustawienia')
     parts = {}
-    for key in ('direwolf', 'aprsis'):
+    for key in ('direwolf', 'aprsis', 'beacon'):
         part = raw.get(key, {})
         if not isinstance(part, dict):
             raise ConfigError('Złe ustawienia')
         parts[key] = dict(DEFAULTS[key], **part)
     c = dict(DEFAULTS, **raw)
-    d, i = parts['direwolf'], parts['aprsis']
-    call = str(c['call'] or '').strip().upper()
-    if call and not CALL.match(call):
-        raise ConfigError('Znak: wpisz np. SP3ABC albo SP3ABC-7')
+    d, i, b = parts['direwolf'], parts['aprsis'], parts['beacon']
+    call = valid_call(c['call']) if str(c['call'] or '').strip() else ''
+    symbol, comment = str(b['symbol']), str(b['comment'] or '').strip()
+    if not re.match(r'^[/\\0-9A-Z][!-}]$', symbol):
+        raise ConfigError('Ikona: nieznany symbol')
+    if len(comment) > 43:
+        raise ConfigError('Opis beacona: najwyżej 43 znaki')
     lat = lon = None
     if c['lat'] is not None and c['lon'] is not None:
         lat = round(_number(c['lat'], -90, 90, 'Szerokość', float), 6)
@@ -83,12 +107,22 @@ def validate(raw):
             'port': _number(i['port'], 1, 65535, 'Port APRS-IS'),
             'radius': _number(i['radius'], 1, 1000, 'Promień'),
         },
+        'path': valid_path(c['path']),
+        'ascii': bool(c['ascii']),
+        'beacon': {
+            'enabled': bool(b['enabled']),
+            'minutes': _number(b['minutes'], 10, 1440, 'Odstęp beacona'),
+            'symbol': symbol,
+            'comment': comment,
+        },
         'map': _choice(c['map'], ('offline', 'online'), 'Mapa'),
         'theme': _choice(c['theme'], ('jasny', 'ciemny'), 'Wygląd'),
         'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),
     }
     if out['aprsis']['enabled'] and (not call or lat is None):
         raise ConfigError('APRS-IS wymaga znaku i pozycji stacji')
+    if out['beacon']['enabled'] and (not call or lat is None):
+        raise ConfigError('Beacon wymaga znaku i pozycji stacji')
     return out
 
 

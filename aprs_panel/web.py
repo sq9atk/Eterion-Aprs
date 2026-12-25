@@ -115,6 +115,8 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith('/api/station/'):
             data = self.server.engine.station(path[len('/api/station/'):])
             return self._send(200 if data else 404, data or {'error': 'Nie ma takiej stacji'})
+        if path.startswith('/api/chat/'):
+            return self._send(200, self.server.engine.chat_messages(path[len('/api/chat/'):]))
         if path == '/map.pmtiles':
             return self._map()
         self._static(path)
@@ -143,6 +145,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {'error': str(e)})
             except OSError as e:
                 return self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
+        if self.path in ('/api/beacon', '/api/message', '/api/chat'):
+            return self._transmit(self.path, data if isinstance(data, dict) else {})
         if self.path == '/api/map/start':
             self.server.map.start()
             return self._send(200, self.server.map.status())
@@ -150,6 +154,22 @@ class Handler(BaseHTTPRequestHandler):
             self.server.map.cancel = True
             return self._send(200, self.server.map.status())
         self._send(404, {'error': 'Nie ma takiego adresu'})
+
+    def _transmit(self, path, data):
+        engine = self.server.engine
+        try:
+            if path == '/api/beacon':
+                return self._send(200, engine.send_beacon())
+            if path == '/api/message':
+                return self._send(200, engine.chat_send(data.get('to'), data.get('text') or ''))
+            if data.get('action') not in ('path', 'read', 'delete', 'cancel', 'retry'):
+                return self._send(400, {'error': 'Złe zapytanie'})
+            message_id = data.get('id')
+            engine.chat_action(data['action'], data.get('peer'), data.get('path'),
+                               message_id if isinstance(message_id, int) else None)
+            return self._send(200, {})
+        except ConfigError as e:
+            return self._send(400, {'error': str(e)})
 
     def _events(self):
         q = self.server.engine.subscribe()

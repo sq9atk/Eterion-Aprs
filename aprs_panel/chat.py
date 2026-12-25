@@ -1,0 +1,135 @@
+"""Rozmowy: wiadomości APRS z numerami, potwierdzeniami i ponawianiem."""
+import re
+import time
+
+MAX_TEXT = 67
+# Odstępy po kolejnych nadaniach. Nie krótsze niż 30 s, bo przekaźniki odrzucają szybsze powtórki.
+RETRY = (30, 60, 120, 240, 480)
+ACK_GAP = 28
+MESSAGE = re.compile(r'^:(.{9}):(.*)$', re.S)
+RESPONSE = re.compile(r'^(ack|rej)([A-Za-z0-9]{1,5}|[A-Za-z0-9]{2}\}[A-Za-z0-9]{0,2})\s*$', re.I)
+NUMBER = re.compile(r'\{([A-Za-z0-9]{1,5}|[A-Za-z0-9]{2}\}[A-Za-z0-9]{0,2})\s*$')
+PENDING = ('czeka', 'przekazano', 'nadano')
+
+
+def parse(text):
+    """(adresat, rodzaj, treść, numer) albo None, gdy to nie wiadomość."""
+    m = MESSAGE.match(text)
+    if not m:
+        return None
+    to, body = m.group(1).strip().upper(), m.group(2)
+    r = RESPONSE.match(body)
+    if r:
+        return to, r.group(1).lower(), '', r.group(2)
+    n = NUMBER.search(body)
+    if n:
+        return to, 'tekst', body[:n.start()].strip(), n.group(1)
+    return to, 'tekst', body.strip(), None
+
+
+def split(text, limit=MAX_TEXT):
+    """Dzieli tekst na wiadomości, najchętniej na spacjach."""
+    out = []
+    text = ' '.join(text.split())
+    while len(text) > limit:
+        cut = text.rfind(' ', 0, limit + 1)
+        if cut < limit // 2:
+            cut = limit
+        out.append(text[:cut].strip())
+        text = text[cut:].strip()
+    if text:
+        out.append(text)
+    return out
+
+
+class Chat(object):
+    """Wszystkie metody woła Engine, trzymając swoją blokadę."""
+
+    def __init__(self, engine):
+        self.engine = engine
+        self.store = engine.store
+        self.acked = {}
+        self.next_send = 0
+
+    def path(self, peer):
+        own = self.store.chat(peer)['path']
+        return self.engine.config['path'] if own is None else own
+
+    def _publish(self, row):
+        self.engine._publish('message', row)
+        self.engine._publish('chat', self.store.chat(row['peer']))
+
+    # --- odbiór ---
+
+    def receive(self, source, sender, text, now):
+        parsed = parse(text)
+        mine = self.engine.config['call']
+        if not parsed or not mine or parsed[0] != mine or sender == mine:
+            return
+        _, kind, body, number = parsed
+        if kind != 'tekst':
+            self._answered(sender, number.partition('}')[0], 'potwierdzono' if kind == 'ack' else 'odrzucono')
+            return
+        if number:
+            if '}' in number and number.partition('}')[2]:  # potwierdzenie doklejone do odpowiedzi
+                self._answered(sender, number.partition('}')[2], 'potwierdzono')
+            self._ack(source, sender, number, now)
+        if not body or self.store.seen_message(sender, body, number, now - (3600 if number else 60)):
+            return
+        self._publish(self.store.add_message(sender, 'in', now, body, number, 'odebrano', source))
+
+    def _ack(self, source, peer, number, now):
+        # Z internetu tylko odbieramy, więc nie ma czym potwierdzić
+        if source != 'radio' or now - self.acked.get((peer, number), 0) < ACK_GAP:
+            return
+        if self.engine.transmit(':{:<9}:ack{}'.format(peer, number), self.path(peer)):
+            self.acked[peer, number] = now
+
+    def _answered(self, peer, number, state):
+        for row in self.store.pending(PENDING + ('brak',)):
+            if row['peer'] == peer and row['number'] == number:
+                self._publish(self.store.update_message(row['id'], state=state))
+
+    # --- nadawanie ---
+
+    def send(self, peer, text):
+        rows = []
+        for part in split(self.engine.clean(text)):
+            number = str(self.store.next_number())
+            row = self.store.add_message(peer, 'out', time.time(), part, number, 'czeka', 'radio')
+            rows.append(row)
+            self._publish(row)
+        return rows
+
+    def tick(self, now):
+        if now < self.next_send:
+            return
+        for row in self.store.pending(PENDING):
+            if row['due'] > now:
+                continue
+            if row['tries'] >= len(RETRY):
+                self._publish(self.store.update_message(row['id'], state='brak'))
+                continue
+            info = ':{:<9}:{}{{{}'.format(row['peer'], row['text'], row['number'])
+            if not self.engine.transmit(info, self.path(row['peer']), row['id']):
+                self.next_send = now + 5
+                return
+            self._publish(self.store.update_message(
+                row['id'], state='przekazano', tries=row['tries'] + 1, due=now + RETRY[row['tries']]))
+            self.next_send = now + 3
+            return
+
+    def sent(self, message_id):
+        row = self.store.message(message_id)
+        if row and row['state'] == 'przekazano':
+            self._publish(self.store.update_message(message_id, state='nadano'))
+
+    def cancel(self, message_id):
+        row = self.store.message(message_id)
+        if row and row['state'] in PENDING:
+            self._publish(self.store.update_message(message_id, state='anulowano'))
+
+    def retry(self, message_id):
+        row = self.store.message(message_id)
+        if row and row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):
+            self._publish(self.store.update_message(message_id, state='czeka', tries=0, due=0))

@@ -4,6 +4,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
+  var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null;
+  var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano' };
   var dirty = { map: {}, list: false, frames: false }, scheduled = false;
 
   // --- pomocnicze ---
@@ -223,9 +225,9 @@
 
   function openTab(name) {
     tab = name;
-    ['stations', 'station', 'frames', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'chats', 'chat', 'frames', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
-      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === 'stations'));
+      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === 'stations') || (name === 'chat' && b.dataset.tab === 'chats'));
     });
     dirty.list = dirty.frames = true;
     schedule();
@@ -263,7 +265,7 @@
         var b = el('button', f.source, f.name);
         b.dataset.name = f.name;
         f.node.appendChild(b);
-        f.node.appendChild(el('small', '', '  ' + clock(f.ts) + ', ' + (KIND[f.kind] || f.kind) + (f.source === 'aprsis' ? ', internet' : '') + (f.repeated ? ', powtórka' : '')));
+        f.node.appendChild(el('small', '', '  ' + clock(f.ts) + ', ' + (KIND[f.kind] || f.kind) + (f.source === 'aprsis' ? ', internet' : f.source === 'nadane' ? ', nadane' : '') + (f.repeated ? ', powtórka' : '')));
         f.node.appendChild(el('code', '', f.raw));
       }
       box.appendChild(f.node);
@@ -323,6 +325,12 @@
     row('Nadaje', s.sender !== s.name && s.sender);
     row('Ramki', String(s.count));
     box.appendChild(dl);
+    if (s.kind !== 'obiekt' && s.name !== config.call) {
+      var write = el('button', 'main', 'Napisz wiadomość');
+      write.style.margin = '12px 8px 0 0';
+      write.onclick = function () { openChat(s.name); };
+      box.appendChild(write);
+    }
     if (s.lat !== undefined) {
       var show = el('button', '', 'Pokaż na mapie');
       show.style.marginTop = '12px';
@@ -341,18 +349,20 @@
 
   function field(name) { return $('tab-settings').elements[name]; }
   function fillSettings() {
-    ['call', 'lat', 'lon', 'map', 'theme', 'station_hours'].forEach(function (k) { field(k).value = config[k] === null ? '' : config[k]; });
-    ['direwolf', 'aprsis'].forEach(function (g) {
+    ['call', 'lat', 'lon', 'path', 'map', 'theme', 'station_hours'].forEach(function (k) { field(k).value = config[k] === null ? '' : config[k]; });
+    field('ascii').checked = config.ascii;
+    ['direwolf', 'aprsis', 'beacon'].forEach(function (g) {
       Object.keys(config[g]).forEach(function (k) {
         var f = field(g + '.' + k);
         if (f.type === 'checkbox') f.checked = config[g][k]; else f.value = config[g][k];
       });
     });
+    showSymbol();
   }
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
-    var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, theme: field('theme').value, station_hours: field('station_hours').value };
-    ['direwolf', 'aprsis'].forEach(function (g) {
+    var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, theme: field('theme').value, station_hours: field('station_hours').value, path: field('path').value, ascii: field('ascii').checked };
+    ['direwolf', 'aprsis', 'beacon'].forEach(function (g) {
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
     });
@@ -382,6 +392,173 @@
     var port = field('direwolf.port');
     if (port.value === '8000' || port.value === '8001') port.value = this.value === 'kiss' ? '8001' : '8000';
   };
+  function showSymbol() {
+    $('symbol-now').textContent = '';
+    $('symbol-now').appendChild(symbol(field('beacon.symbol').value));
+  }
+  $('symbols').ontoggle = function () {
+    var list = $('symbol-list');
+    if (list.firstChild) return;
+    '/\\'.split('').forEach(function (table) {
+      for (var i = 33; i < 126; i++) {
+        var b = el('button');
+        b.type = 'button';
+        b.dataset.symbol = b.title = table + String.fromCharCode(i);
+        b.appendChild(symbol(b.dataset.symbol));
+        list.appendChild(b);
+      }
+    });
+    list.onclick = function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      field('beacon.symbol').value = b.dataset.symbol;
+      showSymbol();
+      $('symbols').open = false;
+    };
+  };
+
+  // --- beacon ---
+
+  function drawBeacon(error) {
+    var b = beaconState, text = error || b.state || '';
+    if (!error && b.last && (b.state === 'nadano' || b.state === 'przekazano')) {
+      text = (b.state === 'nadano' ? 'Nadano ' : 'Przekazano do Direwolfa ') + ago(b.last) +
+        (b.echo.length ? ', powtórzył ' + b.echo.join(', ') : '');
+    }
+    if (!error && b.next) text += (text ? '. ' : '') + 'Następny o ' + clock(b.next).slice(0, 5);
+    $('beacon-state').textContent = text;
+    $('beacon-state').title = text;
+  }
+  $('beacon').onclick = function () {
+    var button = this;
+    button.disabled = true;
+    api('/api/beacon', {}).then(function (b) { beaconState = b; drawBeacon(); }, function (e) { drawBeacon(e.message); })
+      .then(function () { setTimeout(function () { button.disabled = false; }, 1500); });
+  };
+
+  // --- czat ---
+
+  function drawChats() {
+    var list = Object.keys(chats).map(function (k) { return chats[k]; }), unread = 0, box = document.createDocumentFragment();
+    list.sort(function (a, b) { return (b.last ? b.last.ts : 0) - (a.last ? a.last.ts : 0); });
+    list.forEach(function (c) {
+      unread += c.unread;
+      var li = el('li'), b = el('button');
+      b.dataset.name = c.peer;
+      b.appendChild(el('span', 'name', c.peer));
+      b.appendChild(el('small', '', c.last ? ago(c.last.ts) : ''));
+      b.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? 'Ty: ' : '') + c.last.text : 'pusta rozmowa'));
+      if (c.unread) b.appendChild(el('b', 'badge', c.unread));
+      li.appendChild(b);
+      box.appendChild(li);
+    });
+    $('chats').textContent = '';
+    $('chats').appendChild(box);
+    $('chats-empty').hidden = list.length > 0;
+    $('unread').hidden = !unread;
+    $('unread').textContent = unread;
+    document.title = (unread ? '(' + unread + ') ' : '') + (config && config.call ? config.call + ' APRS' : 'APRS');
+    if (chatPeer) drawPath();
+  }
+  function drawPath() {
+    var own = chats[chatPeer] ? chats[chatPeer].path : null;
+    $('chat-path').textContent = 'Ścieżka: ' + ((own === null ? config.path : own) || 'bez przekaźników') + (own === null ? ' (domyślna)' : ' (własna)');
+  }
+  function openChat(peer) {
+    chatPeer = peer;
+    chatRows = [];
+    $('chat-peer').textContent = peer;
+    $('chat-options').open = false;
+    drawMessages();
+    drawPath();
+    var own = chats[peer] ? chats[peer].path : null, form = $('chat-path-form').elements;
+    form.own.checked = own !== null;
+    form.path.value = own === null ? config.path : own;
+    openTab('chat');
+    loadChat();
+    $('chat-send').elements.text.focus();
+  }
+  function loadChat() {
+    var peer = chatPeer;
+    api('/api/chat/' + encodeURIComponent(peer)).then(function (data) {
+      if (peer !== chatPeer) return;
+      chatRows = data.messages;
+      drawMessages();
+      markRead();
+    });
+  }
+  function markRead() {
+    if (tab === 'chat' && !document.hidden && chats[chatPeer] && chats[chatPeer].unread) api('/api/chat', { action: 'read', peer: chatPeer });
+  }
+  function drawMessages() {
+    var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.textContent = '';
+    chatRows.forEach(function (m) {
+      var li = el('li', m.dir), state = clock(m.ts).slice(0, 5);
+      li.appendChild(el('div', '', m.text));
+      if (m.dir === 'out') {
+        state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? ', próba ' + m.tries + ' z 5' : '');
+        li.classList.add(m.state);
+      } else if (m.source === 'aprsis') state += ', z internetu';
+      var small = el('small', '', state + ' ');
+      var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''];
+      if (action) {
+        var b = el('button', '', action === 'cancel' ? 'Przerwij' : 'Wyślij ponownie');
+        b.onclick = function () { api('/api/chat', { action: action, id: m.id }); };
+        small.appendChild(b);
+      }
+      li.appendChild(small);
+      box.appendChild(li);
+    });
+    if (bottom) box.scrollTop = box.scrollHeight;
+  }
+  function chatError(text) { $('chat-count').className = text ? 'bad' : ''; $('chat-count').textContent = text || ''; }
+  $('chat-new').onsubmit = function (e) {
+    e.preventDefault();
+    var peer = this.elements.to.value.trim().toUpperCase();
+    if (!peer) return;
+    this.elements.to.value = '';
+    openChat(peer);
+  };
+  $('chats').onclick = function (e) { var b = e.target.closest('button'); if (b) openChat(b.dataset.name); };
+  $('chat-back').onclick = function () { chatPeer = null; openTab('chats'); };
+  $('chat-path-form').onsubmit = function (e) {
+    e.preventDefault();
+    api('/api/chat', { action: 'path', peer: chatPeer, path: this.elements.own.checked ? this.elements.path.value : null })
+      .then(function () { $('chat-options').open = false; chatError(); }, function (e) { chatError(e.message); });
+  };
+  $('chat-path-form').elements.path.oninput = function () { $('chat-path-form').elements.own.checked = true; };
+  var deleteArmed = 0;
+  $('chat-delete').onclick = function () {
+    var b = this;
+    if (Date.now() - deleteArmed < 4000) {
+      deleteArmed = 0;
+      b.textContent = 'Usuń rozmowę';
+      api('/api/chat', { action: 'delete', peer: chatPeer }).then(function () { chatPeer = null; openTab('chats'); });
+      return;
+    }
+    deleteArmed = Date.now();
+    b.textContent = 'Kliknij jeszcze raz, żeby usunąć';
+    setTimeout(function () { b.textContent = 'Usuń rozmowę'; }, 4000);
+  };
+  var text = $('chat-send').elements.text;
+  text.oninput = function () {
+    var n = text.value.trim().length;
+    chatError();
+    $('chat-count').textContent = n > 67 ? n + ' znaków, pójdzie w ' + Math.ceil(n / 67) + ' lub więcej wiadomościach' : n ? n + ' z 67' : '';
+  };
+  text.onkeydown = function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-send').onsubmit(e); }
+  };
+  $('chat-send').onsubmit = function (e) {
+    e.preventDefault();
+    var value = text.value;
+    if (!value.trim()) return;
+    text.value = '';
+    api('/api/message', { to: chatPeer, text: value }).then(function () { chatError(); }, function (e) { text.value = value; chatError(e.message); });
+  };
+  document.addEventListener('visibilitychange', markRead);
+
   function pick(on) {
     picking = on;
     $('pick').hidden = !on;
@@ -429,7 +606,7 @@
     Object.keys(stations).forEach(function (n) { dirty.map[n] = dirty.map[n] || 1; });
     schedule();
   }
-  function refresh() { dirty.list = true; redrawAll(); }
+  function refresh() { dirty.list = true; drawBeacon(); drawChats(); redrawAll(); }
   setInterval(refresh, 30000);
 
   // --- połączenie z programem ---
@@ -461,6 +638,15 @@
       station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; schedule(); },
       gone: removeStation,
       frame: addFrame,
+      beacon: function (b) { beaconState = b; drawBeacon(); },
+      chat: function (c) { chats[c.peer] = c; drawChats(); if (c.peer === chatPeer) markRead(); },
+      'chat-gone': function (peer) { delete chats[peer]; drawChats(); },
+      message: function (m) {
+        if (m.peer !== chatPeer) return;
+        var i = chatRows.findIndex(function (r) { return r.id === m.id; });
+        if (i < 0) chatRows.push(m); else chatRows[i] = m;
+        drawMessages();
+      },
       link: function (l) { setLink(l.source, l); },
       config: function (c) { useConfig(c, tab !== 'settings'); }
     };
@@ -482,6 +668,12 @@
         frames = state.frames;
         dirty.frames = true;
         Object.keys(state.links).forEach(function (k) { setLink(k, state.links[k]); });
+        if (version && version !== state.version) location.reload();
+        version = state.version;
+        chats = {};
+        state.chats.forEach(function (c) { chats[c.peer] = c; });
+        beaconState = state.beacon;
+        if (chatPeer) loadChat();
         var first = !config, firstVisit = !localStorage.getItem('widok');
         config = state.config;
         setMapState(state.map);

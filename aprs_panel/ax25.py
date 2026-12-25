@@ -35,6 +35,22 @@ def _address(raw):
     return '{}-{}'.format(call, ssid) if ssid else call
 
 
+def _pack(address, flags):
+    call, _, ssid = address.partition('-')
+    ssid = int(ssid or 0)
+    if not 1 <= len(call) <= 6 or not 0 <= ssid <= 15:
+        raise FrameError('zły adres ' + address)
+    return bytes(ord(c) << 1 for c in call.ljust(6)) + bytes([flags | 0x60 | ssid << 1])
+
+
+def encode_ax25(frame):
+    out = bytearray(_pack(frame.dst, 0x80) + _pack(frame.src, 0))
+    for p in frame.path:
+        out += _pack(p, 0)
+    out[-1] |= 1
+    return bytes(out) + b'\x03\xf0' + frame.info
+
+
 def decode_ax25(data):
     """Bajty ramki bez flag i sumy kontrolnej. Zgłasza FrameError, gdy to nie ramka UI."""
     addresses = []

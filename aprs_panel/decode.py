@@ -64,6 +64,7 @@ def decode(frame):
         out['comment'] = data.get('status', '')
     if out['kind'] in ('wiadomosc', 'biuletyn'):
         out['to'] = data.get('addresse') or 'BLN' + str(data.get('bid', ''))
+        out['body'] = text
         out['text'] = data.get('message_text') or data.get('response', '')
     return out
 

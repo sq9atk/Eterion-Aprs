@@ -1,12 +1,12 @@
 # aprs-panel
 
-APRS w przeglądarce: mapa stacji i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Działa na Ubuntu 16.04 i nowszych, także 32-bitowych.
+APRS w przeglądarce: mapa stacji, czat i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Działa na Ubuntu 16.04 i nowszych, także 32-bitowych.
 
-Wersja 0.1 tylko odbiera. Beacony, PTT i czat będą w następnych wersjach.
+Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio kluczuje Direwolf według swojej konfiguracji (linia `PTT` w `direwolf.conf`).
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.1.0_all.deb
+    sudo apt install ./aprs-panel_0.2.0_all.deb
 
 Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -15,6 +15,14 @@ Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otwor
 1. Uruchom Direwolfa. Program łączy się z portem 8000 (AGWPE).
 2. W Ustawieniach wpisz znak i wskaż swoją stację na mapie.
 3. Kliknij „Pobierz mapę Polski” (około 1,5 GB). Pobieranie można przerwać i dokończyć później.
+
+## Nadawanie
+
+- Beacon co ustalony czas jest na początku wyłączony. Włącza się go w Ustawieniach.
+- Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio. Nie uruchamiaj obok Xastira z tym samym znakiem, bo potwierdzą oba.
+- „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
+
+## Mapa z innego komputera
 
 Mapę można też skopiować z innego komputera do `~/.local/share/aprs-panel/mapa.pmtiles`.
 

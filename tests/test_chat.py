@@ -1,0 +1,163 @@
+import re
+import unittest
+
+from aprs_panel import beacon, chat, config, core
+from aprs_panel.ax25 import Frame, decode_ax25, encode_ax25
+from aprs_panel.store import Store
+
+
+class FakeLink(object):
+    def __init__(self):
+        self.out = []
+        self.up = True
+
+    def send(self, frame):
+        if self.up:
+            self.out.append(decode_ax25(encode_ax25(frame)))
+        return self.up
+
+
+class Clock(object):
+    def __init__(self):
+        self.now = 1e9
+
+    def time(self):
+        return self.now
+
+
+class ChatTest(unittest.TestCase):
+    def setUp(self):
+        self.clock = Clock()
+        for module in (core, chat):
+            self.addCleanup(setattr, module, 'time', module.time)
+            module.time = self.clock
+        self.engine = core.Engine(Store(':memory:'), config.validate(
+            {'call': 'SP3ABC-1', 'lat': 52.4, 'lon': 16.9, 'path': 'WIDE2-1'}))
+        self.addCleanup(self.engine.store.close)
+        self.link = self.engine.links['radio'] = FakeLink()
+
+    def hear(self, info, source='radio', src='SQ9XYZ', path=()):
+        self.engine.on_frame(source, Frame(src, 'APRS', list(path), info.encode()))
+
+    def run_for(self, seconds):
+        for _ in range(seconds):
+            self.clock.now += 1
+            self.engine.chat.tick(self.clock.now)
+
+    def sent(self):
+        out = [f.info.decode() for f in self.link.out]
+        self.link.out = []
+        return out
+
+    def rows(self, peer='SQ9XYZ'):
+        return [(r['dir'], r['text'], r['state']) for r in self.engine.store.messages(peer)]
+
+    def test_wysylka_i_potwierdzenie(self):
+        self.engine.chat_send('sq9xyz', 'Cześć {tam}')
+        self.run_for(5)
+        frame = self.link.out[0]
+        self.assertEqual((frame.src, frame.dst, frame.path), ('SP3ABC-1', core.TOCALL, ['WIDE2-1']))
+        info = self.sent()[0]
+        self.assertEqual(info, ':SQ9XYZ   :Czesc (tam}{1')
+        self.engine.on_sent('SP3ABC-1', b' 1:Fm SP3ABC-1 To X <UI>[12:00:00]\r' + info.encode() + b'\r\0')
+        self.assertEqual(self.rows()[0][2], 'nadano')
+        self.hear(':SP3ABC-1 :ack1')
+        self.assertEqual(self.rows()[0][2], 'potwierdzono')
+        self.run_for(3000)
+        self.assertEqual(self.sent(), [])
+
+    def test_ponawianie_i_koniec(self):
+        self.engine.chat_send('SQ9XYZ', 'raz')
+        times = []
+        for _ in range(1200):
+            self.run_for(1)
+            times += [self.clock.now - 1e9] * len(self.sent())
+        self.assertEqual([b - a for a, b in zip(times, times[1:])], [30, 60, 120, 240])
+        self.assertEqual(self.rows()[0][2], 'brak')
+        self.hear(':SP3ABC-1 :ack1')  # spóźnione potwierdzenie też się liczy
+        self.assertEqual(self.rows()[0][2], 'potwierdzono')
+
+    def test_bez_polaczenia_czeka(self):
+        self.link.up = False
+        self.engine.chat_send('SQ9XYZ', 'raz')
+        self.run_for(60)
+        self.assertEqual(self.rows()[0][2], 'czeka')
+        self.link.up = True
+        self.run_for(6)
+        self.assertEqual(len(self.sent()), 1)
+
+    def test_odbior_potwierdza_kazda_kopie_a_zapisuje_raz(self):
+        self.engine.chat_action('path', 'SQ9XYZ', 'wide1-1,wide2-1')
+        self.hear(':SP3ABC-1 :Hej{07')
+        self.assertEqual(self.link.out[0].path, ['WIDE1-1', 'WIDE2-1'])
+        self.clock.now += 5
+        self.hear(':SP3ABC-1 :Hej{07')
+        self.clock.now += 40
+        self.hear(':SP3ABC-1 :Hej{07')
+        self.assertEqual(self.sent(), [':SQ9XYZ   :ack07'] * 2)
+        self.assertEqual(self.rows(), [('in', 'Hej', 'odebrano')])
+        self.assertEqual(self.engine.store.chat('SQ9XYZ')['unread'], 1)
+        self.engine.chat_action('read', 'SQ9XYZ')
+        self.assertEqual(self.engine.store.chat('SQ9XYZ')['unread'], 0)
+
+    def test_reply_ack(self):
+        self.engine.chat_send('SQ9XYZ', 'raz')
+        self.run_for(1)
+        self.sent()
+        self.hear(':SP3ABC-1 :Hej{AB}1')
+        self.assertEqual(self.sent(), [':SQ9XYZ   :ackAB}1'])
+        self.assertEqual(self.rows()[0][2], 'potwierdzono')
+
+    def test_nie_odpowiada_na_cudze(self):
+        for info in (':SP3ABC   :Hej{1', ':SP3ABC-2 :Hej{1', ':BLN1     :Hej{1', ':SP3ABC-1 :ack99', ':SP3ABC-1 :Hej'):
+            self.hear(info)
+        self.hear(':SP3ABC-1 :z sieci{5', 'aprsis')
+        self.hear(':SP3ABC-1 :petla{5', src='SP3ABC-1')
+        self.assertEqual(self.sent(), [])
+        self.assertEqual([r[1] for r in self.rows()], ['Hej', 'z sieci'])
+
+    def test_przez_bramke(self):
+        self.hear('}SP7QQQ>APRS,TCPIP,SR3X*::SP3ABC-1 :Hej{3', src='SR3X')
+        self.assertEqual(self.sent(), [':SP7QQQ   :ack3'])
+
+    def test_podzial(self):
+        parts = chat.split('slowo ' * 40)
+        self.assertTrue(all(len(p) <= 67 for p in parts))
+        self.assertEqual(' '.join(parts), ('slowo ' * 40).strip())
+        self.assertEqual([len(p) for p in chat.split('x' * 150)], [67, 67, 16])
+
+    def test_numery_po_usunieciu(self):
+        self.engine.chat_send('SQ9XYZ', 'raz')
+        self.engine.chat_action('delete', 'SQ9XYZ')
+        self.assertEqual(self.engine.chat_send('SQ9XYZ', 'dwa')[0]['number'], '2')
+
+    def test_beacon(self):
+        self.engine.send_beacon()
+        info = self.sent()[0]
+        self.assertEqual(info, '=5224.00N/01654.00E-')
+        self.assertRaises(config.ConfigError, self.engine.send_beacon)
+        self.hear(info, src='SP3ABC-1', path=['SP3YDE', 'WIDE2*'])
+        self.assertEqual(self.engine.beacon['echo'], ['SP3YDE'])
+        self.assertNotIn('SP3ABC-1', self.engine.stations)
+        self.clock.now += 31
+        self.link.up = False
+        self.assertRaises(config.ConfigError, self.engine.send_beacon)
+
+    def test_harmonogram(self):
+        c = dict(self.engine.config, beacon={'enabled': True, 'minutes': 20})
+        self.engine.set_config(c)
+        self.assertEqual(self.engine.beacon['next'], 1e9 + core.FIRST_BEACON)
+        self.engine.links['radio'] = self.link
+        self.clock.now += 30
+        self.engine.send_beacon()
+        self.assertEqual(self.engine.beacon['next'], self.clock.now + 1200)
+
+    def test_wspolrzedne(self):
+        self.assertEqual(beacon.position(-0.99999, 179.99999, '/>', ''), '=0100.00S/18000.00E>')
+        self.assertTrue(re.match(r'^=0000\.00N\\00000\.60W-x$', beacon.position(0, -0.01, '\\-', 'x')))
+
+    def test_sciezki(self):
+        self.assertEqual(config.valid_path(' wide1-1, wide2-1 '), 'WIDE1-1,WIDE2-1')
+        self.assertEqual(config.valid_path(''), '')
+        for bad in ('WIDE7-7', 'WIDE1-1,WIDE3-3', 'A B', 'WIDE2-1*', ','.join(['A'] * 9)):
+            self.assertRaises(config.ConfigError, config.valid_path, bad)
