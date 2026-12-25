@@ -6,7 +6,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.4.1_all.deb
+    sudo apt install ./aprs-panel_0.5.0_all.deb
 
 Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -22,6 +22,12 @@ Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otwor
 - Beacon co ustalony czas jest na początku wyłączony. Włącza się go w Ustawieniach.
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio. Nie uruchamiaj obok Xastira z tym samym znakiem, bo potwierdzą oba.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
+
+## Ścieżki i biuletyny
+
+Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę”. Lista zawiera ścieżki podstawowe i przekaźniki odebrane przez Twoje radio. To, czy przekaźnik obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. „Słyszy Cię” znaczy, że powtórzył Twoją ramkę. Najechanie na ścieżkę rysuje ją na mapie.
+
+Biuletyny są w zakładce Czat. Można je nadać raz albo z powtórkami, które da się przerwać.
 
 ## Maile z wiadomości
 

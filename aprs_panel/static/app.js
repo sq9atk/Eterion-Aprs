@@ -6,7 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
-  var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null;
+  var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null, bulletins = [];
   var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano' };
   var dirty = { map: {}, list: false, frames: false }, scheduled = false;
 
@@ -30,6 +30,13 @@
     var d = new Date(ts * 1000);
     return d.toLocaleTimeString('pl-PL');
   }
+  var pending = 0, busyTimer = 0;
+  function spin(text) {
+    var p = el('p', 'empty');
+    p.appendChild(el('i', 'spin'));
+    p.appendChild(document.createTextNode(' ' + text));
+    return p;
+  }
   function stamp(ts) {
     var d = new Date(ts * 1000);
     return (d.toDateString() === new Date(now() * 1000).toDateString() ? '' : ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ') + clock(ts);
@@ -38,12 +45,21 @@
     var options = data === undefined ? {} : {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
     };
-    return fetch(path, options).then(function (r) {
+    // Kręciołek dopiero po chwili, żeby nie migał przy szybkich odpowiedziach
+    if (!pending++) busyTimer = setTimeout(function () { document.body.classList.add('busy'); }, 120);
+    function done() {
+      if (--pending) return;
+      clearTimeout(busyTimer);
+      document.body.classList.remove('busy');
+    }
+    var answer = fetch(path, options).then(function (r) {
       return r.json().then(function (body) {
         if (!r.ok) throw new Error(body.error);
         return body;
       });
     });
+    answer.then(done, done);
+    return answer;
   }
   function symbol(code) {
     var box = el('span', 'sym'), table = (code || '//')[0], sym = (code || '//')[1] || '/';
@@ -166,7 +182,15 @@
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
       });
     }
-    if (baseLayer) baseLayer.addTo(map);
+    $('map-busy').hidden = true;
+    if (!baseLayer) return;
+    var timer = 0;
+    baseLayer.on('loading', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
+    });
+    baseLayer.on('load', function () { clearTimeout(timer); $('map-busy').hidden = true; });
+    baseLayer.addTo(map);
   }
 
   function gb(n) { return (n / 1e9).toFixed(2).replace('.', ',') + ' GB'; }
@@ -225,7 +249,7 @@
       m = markers[name] = L.marker([s.lat, s.lon], { keyboard: false });
       m.bindTooltip(function () { return tip(stations[name]); }, { direction: 'top', offset: [0, -10] });
       m.on('click', function () { select(name); });
-    } else {
+    } else if (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon) {
       m.setLatLng([s.lat, s.lon]);
     }
     if (m.look !== look) {
@@ -238,11 +262,17 @@
     if (!map.hasLayer(m)) m.addTo(map);
     var node = m.getElement();
     node.classList.toggle('old', now() - s.ts > OLD);
-    if (fresh) {
-      node.classList.remove('new');
-      void node.offsetWidth;
-      node.classList.add('new');
+    if (fresh && mayPing()) {
+      m.odd = !m.odd;
+      node.classList.toggle('new', m.odd);
+      node.classList.toggle('again', !m.odd);
     }
+  }
+  var pings = [];
+  function mayPing() {  // przy dużym ruchu ciągłe animacje zajęłyby cały procesor
+    var t = Date.now();
+    pings = pings.filter(function (p) { return t - p < 1200; });
+    return pings.length < 3 && pings.push(t) > 0;
   }
   function growTrack(s) {
     var t = tracks[s.name], last = t && t.points[t.points.length - 1];
@@ -279,12 +309,33 @@
 
   function openTab(name) {
     tab = name;
-    ['stations', 'station', 'chats', 'chat', 'frames', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'chats', 'chat', 'bulletins', 'frames', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
-      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === 'stations') || (name === 'chat' && b.dataset.tab === 'chats'));
+      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === 'stations') || ((name === 'chat' || name === 'bulletins') && b.dataset.tab === 'chats'));
     });
     dirty.list = dirty.frames = true;
     schedule();
+  }
+
+  var stationRows = {};
+  function stationRow(s) {
+    var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
+    var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? 'bez pozycji' : '');
+    var look = s.symbol + radio;
+    if (!row || row.look !== look) {
+      row = el('li');
+      row.look = look;
+      var b = el('button');
+      b.dataset.name = s.name;
+      b.appendChild(symbol(s.symbol));
+      b.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
+      row.when = b.appendChild(el('small', '', ''));
+      row.note = b.appendChild(el('small', 'note', ''));
+      row.appendChild(b);
+    }
+    if (row.whenText !== when) row.when.textContent = row.whenText = when;
+    if (row.noteText !== note) row.note.textContent = row.noteText = note;
+    return row;
   }
 
   function drawList() {
@@ -293,19 +344,15 @@
     if (tab !== 'stations') return;
     var list = all.filter(function (s) { return shown(s) && (!find || s.name.toUpperCase().indexOf(find) >= 0); });
     list.sort(function (a, b) { return b.ts - a.ts; });
-    var box = document.createDocumentFragment();
+    // Wiersze zostają między odświeżeniami; przestawiamy i zmieniamy tylko to, co się zmieniło
+    var ul = $('stations'), used = {}, next = ul.firstChild;
     list.slice(0, LIST_LIMIT).forEach(function (s) {
-      var li = el('li'), b = el('button'), d = distance(s);
-      b.dataset.name = s.name;
-      b.appendChild(symbol(s.symbol));
-      b.appendChild(el('span', 'name ' + (isRadio(s) ? 'radio' : 'aprsis'), s.name));
-      b.appendChild(el('small', '', (d ? kmText(d.km) + ', ' : '') + ago(s.ts)));
-      b.appendChild(el('small', 'note', s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? 'bez pozycji' : '')));
-      li.appendChild(b);
-      box.appendChild(li);
+      var row = stationRow(s);
+      used[s.name] = row;
+      if (row === next) next = next.nextSibling; else ul.insertBefore(row, next);
     });
-    $('stations').textContent = '';
-    $('stations').appendChild(box);
+    while (next) { var gone = next; next = next.nextSibling; ul.removeChild(gone); }
+    stationRows = used;
     $('stations-empty').hidden = list.length > 0;
     $('stations-empty').textContent = all.length ? 'Żadna stacja nie pasuje.' : 'Czekam na pierwszą stację.';
   }
@@ -372,7 +419,13 @@
     $('frames-new').hidden = !framesUnseen;
     $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
     $('frames-more').hidden = !frames.length;
-    $('frames-more').textContent = framesError || (framesEnd ? 'To najstarsza zapisana ramka. Program trzyma je 7 dni.' : 'Wczytuję starsze…');
+    var text = framesError || (framesEnd ? 'To najstarsza zapisana ramka. Program trzyma je 7 dni.' : '');
+    if (text) $('frames-more').textContent = text;
+    else if (!$('frames-more').querySelector('.spin')) {
+      $('frames-more').textContent = '';
+      $('frames-more').appendChild(el('i', 'spin'));
+      $('frames-more').appendChild(document.createTextNode(' Wczytuję starsze'));
+    }
   }
   function moreFrames() {
     var view = $('tab-frames');
@@ -604,7 +657,9 @@
     var own = chats[peer] ? chats[peer].path : null, form = $('chat-path-form').elements;
     form.own.checked = own !== null;
     form.path.value = own === null ? config.path : own;
+    chatPaths.close();
     openTab('chat');
+    $('messages').appendChild(spin('Wczytuję rozmowę'));
     loadChat();
     $('chat-send').elements.text.focus();
   }
@@ -615,7 +670,7 @@
       chatRows = data.messages;
       drawMessages();
       markRead();
-    });
+    }, function (e) { drawMessages(); chatError(e.message); });
   }
   function markRead() {
     if (tab === 'chat' && !document.hidden && chats[chatPeer] && chats[chatPeer].unread) api('/api/chat', { action: 'read', peer: chatPeer });
@@ -689,6 +744,130 @@
   };
   document.addEventListener('visibilitychange', markRead);
 
+  // --- wybór ścieżki: podstawowe i przez przekaźniki, które tu naprawdę słychać ---
+
+  var pathLine = null;
+  function showPathLine(item, digis, peer) {
+    if (pathLine) { map.removeLayer(pathLine); pathLine = null; }
+    if (!item || config.lat === null) return;
+    var points = [[config.lat, config.lon]];
+    item.digis.forEach(function (n) { if (digis[n] && digis[n].lat !== undefined) points.push([digis[n].lat, digis[n].lon]); });
+    var end = peer && stations[peer];
+    if (end && end.lat !== undefined) points.push([end.lat, end.lon]);
+    if (points.length < 2) return;
+    pathLine = L.polyline(points, { color: '#e8590c', weight: 4, dashArray: '8 7', interactive: false }).addTo(map);
+    if (!map.getBounds().contains(pathLine.getBounds())) map.fitBounds(pathLine.getBounds(), { padding: [40, 40], maxZoom: map.getZoom() });
+  }
+  function times(n) { return n === 1 ? 'raz' : n + ' razy'; }
+  function pathNote(item, part) {
+    if (part === 'basic') {
+      if (!item.skill) return item.note;
+      return item.note + (item.digis.length ? ' Tu obsługuje to: ' + item.digis.join(', ') + '.' : ' Nie wiadomo jeszcze, który przekaźnik w okolicy to obsługuje.');
+    }
+    if (part === 'peer') return item.path ? 'Tędy przyszła ostatnia ramka rozmówcy, tylko w drugą stronę.' : 'Słyszysz rozmówcę bezpośrednio.';
+    if (item.then) return 'Najpierw ' + item.digis[0] + ', potem duży przekaźnik, na przykład ' + item.then.join(' albo ') + '.';
+    if (item.link) return item.digis[1] + ' słyszy ' + item.digis[0] + ' (' + times(item.link) + ').';
+    var s = stations[item.path], d = s && distance(s);
+    return 'Odebrany ' + times(item.heard) + (item.ts ? ', ostatnio ' + ago(item.ts) : '') + (d ? ', ' + kmText(d.km) + ' stąd' : '') + '.';
+  }
+  function pathPicker(after, input, peerOf) {
+    var box = el('div', 'paths'), toggle = el('button', '', 'Podpowiedz ścieżkę'), list = el('div', 'list');
+    toggle.type = 'button';
+    list.hidden = true;
+    box.appendChild(toggle);
+    box.appendChild(list);
+    after.parentNode.insertBefore(box, after.nextSibling);
+    function close() { list.hidden = true; toggle.textContent = 'Podpowiedz ścieżkę'; showPathLine(null); }
+    function fill(data, peer) {
+      list.textContent = '';
+      [['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez przekaźniki odebrane tutaj'], ['basic', 'Podstawowe']].forEach(function (part) {
+        if (part[0] === 'peer' && !data.peer.length) return;
+        list.appendChild(el('h4', '', part[1]));
+        if (!data[part[0]].length) list.appendChild(el('p', '', 'Nie odebrano jeszcze żadnego przekaźnika z radia. Lista uzupełni się sama.'));
+        data[part[0]].forEach(function (item) {
+          var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
+          b.type = 'button';
+          b.appendChild(el('b', '', item.path || 'bez przekaźników'));
+          if (item.path === data.default) b.appendChild(el('em', '', 'domyślna'));
+          if (digi && digi.us) b.appendChild(el('em', 'good', 'słyszy Cię'));
+          if (digi && digi.wide1) b.appendChild(el('em', '', 'WIDE1-1'));
+          if (digi && digi.widen) b.appendChild(el('em', '', 'WIDE2'));
+          b.appendChild(el('small', '', pathNote(item, part[0])));
+          b.onmouseenter = b.onfocus = function () { showPathLine(item, data.digis, peer); };
+          b.onmouseleave = b.onblur = function () { showPathLine(null); };
+          b.onclick = function () {
+            input.value = item.path;
+            if (input.oninput) input.oninput();
+            close();
+          };
+          list.appendChild(b);
+        });
+      });
+    }
+    toggle.onclick = function () {
+      if (!list.hidden) { close(); return; }
+      var peer = peerOf ? peerOf() : null;
+      list.hidden = false;
+      toggle.textContent = 'Zwiń podpowiedzi';
+      list.textContent = '';
+      list.appendChild(spin('Sprawdzam przekaźniki'));
+      api('/api/paths' + (peer ? '/' + encodeURIComponent(peer) : '')).then(function (data) {
+        if (!peerOf || peer === peerOf()) fill(data, peer);
+      }, function (e) { list.textContent = ''; list.appendChild(el('p', '', e.message)); });
+    };
+    return { close: close };
+  }
+  pathPicker(field('path').closest('.pair'), field('path'));
+  var chatPaths = pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer; });
+
+  // --- biuletyny ---
+
+  var bulletinForm = $('bulletin-form').elements;
+  var bulletinPaths = pathPicker(bulletinForm.path.parentNode, bulletinForm.path);
+  function drawBulletins(rows) {
+    bulletins = rows || bulletins;
+    $('bulletin-count').textContent = bulletins.length || '';
+    if (tab !== 'bulletins') return;
+    var box = document.createDocumentFragment();
+    bulletins.forEach(function (b) {
+      var li = el('li'), mine = b.dir === 'out', state = ago(b.ts);
+      li.appendChild(el('span', 'name ' + (mine ? 'nadane' : b.source), (mine ? 'Ty' : b.sender) + ', nr ' + b.slot));
+      li.appendChild(el('div', '', b.text));
+      if (mine) state = !b.left ? 'zakończony, ' + state : b.due <= now() ? 'czeka na nadanie' : 'nadano ' + state + ', zostało nadań: ' + b.left + ', następne o ' + clock(b.due).slice(0, 5);
+      var small = el('small', '', state + ', ścieżka: ' + (b.path || 'brak') + ' ');
+      if (mine && b.left) {
+        var stop = el('button', '', 'Przerwij');
+        stop.onclick = function () { stop.disabled = true; api('/api/bulletin', { action: 'stop', id: b.id }); };
+        small.appendChild(stop);
+      }
+      li.appendChild(small);
+      box.appendChild(li);
+    });
+    $('bulletins').textContent = '';
+    $('bulletins').appendChild(box);
+    $('bulletins-empty').hidden = bulletins.length > 0;
+  }
+  $('open-bulletins').onclick = function () {
+    if (!bulletinForm.path.value) bulletinForm.path.value = config.path;
+    bulletinPaths.close();
+    openTab('bulletins');
+    drawBulletins();
+  };
+  $('bulletins-back').onclick = function () { bulletinPaths.close(); openTab('chats'); };
+  bulletinForm.text.oninput = function () {
+    $('bulletin-state').className = '';
+    $('bulletin-state').textContent = this.value ? this.value.length + ' z 67' : '';
+  };
+  $('bulletin-form').onsubmit = function (e) {
+    e.preventDefault();
+    var button = this.querySelector('button.main'), state = $('bulletin-state');
+    button.disabled = true;
+    api('/api/bulletin', { slot: bulletinForm.slot.value, text: bulletinForm.text.value, path: bulletinForm.path.value, repeat: bulletinForm.repeat.value })
+      .then(function () { bulletinForm.text.value = ''; state.className = ''; state.textContent = 'Przekazano do nadania'; },
+        function (e) { state.className = 'bad'; state.textContent = e.message; })
+      .then(function () { button.disabled = false; });
+  };
+
   function pick(on) {
     picking = on;
     $('pick').hidden = !on;
@@ -717,7 +896,12 @@
     scheduled = true;
     requestAnimationFrame(flush);
   }
-  var listDrawn = 0;
+  // Ramki z sieci mogą napływać po kilkadziesiąt na sekundę, więc rysujemy je zbiorczo
+  var soon = 0;
+  function scheduleSoon() {
+    if (!soon) soon = setTimeout(function () { soon = 0; schedule(); }, 500);
+  }
+  var listDrawn = 0, listTimer = 0;
   function flush() {
     scheduled = false;
     var changed = dirty.map;
@@ -725,8 +909,11 @@
     Object.keys(changed).forEach(function (n) { drawStation(n, changed[n] === 2); });
     if (selected && changed[selected] === 2) drawDetails();
     if (!dirty.list && !dirty.frames) return;
-    var wait = 500 - (Date.now() - listDrawn);
-    if (wait > 0) { setTimeout(schedule, wait); return; }
+    var wait = 700 - (Date.now() - listDrawn);
+    if (wait > 0) {
+      if (!listTimer) listTimer = setTimeout(function () { listTimer = 0; schedule(); }, wait);
+      return;
+    }
     listDrawn = Date.now();
     if (dirty.list) drawList();
     if (dirty.frames) drawFrames();
@@ -736,7 +923,7 @@
     Object.keys(stations).forEach(function (n) { dirty.map[n] = dirty.map[n] || 1; });
     schedule();
   }
-  function refresh() { dirty.list = true; drawBeacon(); drawChats(); redrawAll(); }
+  function refresh() { dirty.list = true; drawBeacon(); drawChats(); drawBulletins(); redrawAll(); }
   setInterval(refresh, 30000);
 
   // --- połączenie z programem ---
@@ -755,7 +942,7 @@
     frames.unshift(f);
     if (tab !== 'frames' && frames.length > LIST_LIMIT) { frames.length = LIST_LIMIT; framesEnd = false; }
     dirty.frames = true;
-    schedule();
+    scheduleSoon();
   }
   function removeStation(name) {
     delete stations[name];
@@ -769,10 +956,11 @@
     var es = new EventSource('/api/events');
     var early = [];  // zdarzenia, które wyprzedziły migawkę
     var handlers = {
-      station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; schedule(); },
+      station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
       gone: removeStation,
       frame: addFrame,
       beacon: function (b) { beaconState = b; drawBeacon(); },
+      bulletins: drawBulletins,
       chat: function (c) { chats[c.peer] = c; drawChats(); if (c.peer === chatPeer) markRead(); },
       'chat-gone': function (peer) { delete chats[peer]; drawChats(); },
       message: function (m) {
@@ -809,6 +997,7 @@
         chats = {};
         state.chats.forEach(function (c) { chats[c.peer] = c; });
         beaconState = state.beacon;
+        bulletins = state.bulletins;
         if (chatPeer) loadChat();
         var first = !config, firstVisit = !localStorage.getItem('widok');
         config = state.config;

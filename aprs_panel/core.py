@@ -6,9 +6,11 @@ import time
 import traceback
 
 from . import beacon, config as cfg
-from .ax25 import Frame, FrameError
+from .ax25 import Frame, FrameError, parse_tnc2
+from .bulletin import Bulletins
 from .chat import Chat
 from .decode import decode
+from .digis import Digis
 from .links import AgwLink, AprsIsLink, KissLink
 from .mail import Mail
 
@@ -47,6 +49,11 @@ class Engine(object):
         self.beacon_info = None
         self.chat = Chat(self)
         self.mail = Mail(self)
+        self.bulletins = Bulletins(self)
+        self.digis = Digis(store)
+        self.own_paths = {}  # treść naszej ramki -> (czas, ścieżka), żeby ocenić jej powrót
+        if not self.digis.known:
+            self._learn_history()
         self.stations = dict((s['name'], s) for s in store.stations(self._since()))
 
     def _since(self):
@@ -118,6 +125,7 @@ class Engine(object):
             try:
                 with self.lock:
                     self.chat.tick(now)
+                    self.bulletins.tick(now)
                     due = self.beacon['next']
                 if due and now >= due:
                     self.send_beacon()
@@ -169,6 +177,7 @@ class Engine(object):
                 'frames': self.store.frames(200),
                 'chats': self.store.chats(),
                 'beacon': dict(self.beacon),
+                'bulletins': self.store.bulletins(),
                 'now': time.time(),
             }
 
@@ -197,6 +206,9 @@ class Engine(object):
             if not link.send(frame):
                 self.sending.remove(entry)
                 return False
+            if len(self.own_paths) > 200:
+                self.own_paths = dict((k, v) for k, v in self.own_paths.items() if time.time() - v[0] < 60)
+            self.own_paths[frame.info] = (time.time(), frame.path)
             row = {'kind': decode(frame)['kind'], 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
                    'source': 'nadane', 'raw': frame.tnc2(), 'repeated': False}
             row['id'] = self.store.add_frame(row)
@@ -270,6 +282,54 @@ class Engine(object):
             raise cfg.ConfigError('Najpierw włącz maile i zapisz ustawienia')
         self.mail.test()
 
+    def bulletin_send(self, slot, text, path=None, repeat='0x1'):
+        self._may_transmit()
+        with self.lock:
+            self.bulletins.send(slot, text, path, repeat)
+
+    def bulletin_stop(self, bulletin_id):
+        with self.lock:
+            self.bulletins.stop(bulletin_id)
+
+    # --- ścieżki ---
+
+    def _learn(self, source, frame, now):
+        own = None
+        if frame.src == self.config['call']:
+            sent, own = self.own_paths.get(frame.info, (0, None))
+            if source != 'radio' or now - sent > 60:
+                return
+        self.digis.learn(source, frame.src, frame.info, frame.path, now, own)
+
+    def _learn_history(self):
+        """Baza sprzed wersji 0.5 ma ramki, ale nie ma przekaźników."""
+        for row in self.store.frames_oldest_first(20000):
+            if row['source'] not in ('radio', 'aprsis'):
+                continue
+            try:
+                frame = parse_tnc2(row['raw'].encode('utf-8'))
+            except FrameError:
+                continue
+            if frame.src != self.config['call']:
+                self.digis.learn(row['source'], frame.src, frame.info, frame.path, row['ts'])
+
+    def paths(self, peer=None):
+        back = None
+        if peer:
+            for row in self.store.frames(100, peer):
+                if row['source'] == 'radio':
+                    head = row['raw'].partition(':')[0].split(',')[1:]
+                    back = head
+                    break
+        out = self.digis.suggest(time.time(), self.config['call'], peer, back)
+        out['default'] = self.config['path']
+        with self.lock:
+            for name, digi in out['digis'].items():
+                station = self.stations.get(name, {})
+                if 'lat' in station:
+                    digi.update(lat=station['lat'], lon=station['lon'])
+        return out
+
     # --- rozmowy ---
 
     def chat_messages(self, peer):
@@ -331,12 +391,16 @@ class Engine(object):
             row['repeated'] = repeated
             row['id'] = self.store.add_frame(row)
             self._publish('frame', row)
+            if source != 'nadane':
+                self._learn(source, frame, now)
             if report['sender'] == self.config['call']:
                 self._heard_own(frame)
                 return
             if report['kind'] == 'wiadomosc':
                 self.chat.receive(source, report['sender'], report['body'], now)
                 self.mail.receive(report['sender'], report['body'], row['raw'], now)
+            if report['kind'] == 'biuletyn':
+                self.bulletins.receive(source, report['sender'], report['body'], ','.join(frame.path), now)
             station = self._update_station(source, frame, report, now, repeated)
             if station:
                 self.store.save_station(station)

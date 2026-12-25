@@ -5,6 +5,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 
 ## Twarde zasady
 - Python 3.5, tylko biblioteka standardowa (system: Ubuntu 16.04, także 32-bit). Bez f-stringów, adnotacji zmiennych, `dataclasses`, `asyncio.run`, `ThreadingHTTPServer`. Nie dodawaj zależności z pip.
+- Interfejs działa na słabym komputerze: zmieniaj tylko to, co się zmieniło, bez wymuszania przeliczeń strony w pętli. Przy każdym wczytywaniu kręciołek (`api()` robi to samo z siebie, w listach `spin()`).
 - JS bez budowania i bez WebGL, działa w Firefoksie 60+. Bez `?.` i `??`.
 - Bez internetu wszystko ma działać: żadnych CDN.
 - Radio kluczuje Direwolf, nigdy ten program.
@@ -15,6 +16,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `aprs_panel/ax25.py` ramki AX.25 · `links.py` AGWPE, KISS, APRS-IS · `decode.py` treść APRS
 - `aprs_panel/core.py` logika, stacje, zdarzenia. Nie zna przeglądarki; konsola ma użyć tej samej klasy `Engine`
 - `aprs_panel/chat.py` rozmowy, potwierdzenia, ponawianie · `beacon.py` ramka z pozycją. Nadawanie idzie tylko przez `Engine.transmit`
+- `aprs_panel/digis.py` przekaźniki i podpowiedzi ścieżek z odebranych ramek · `bulletin.py` biuletyny
 - `aprs_panel/mail.py` wiadomości na adres WWW, który robi z nich maile. W testach tylko fałszywy serwer, nigdy prawdziwy
 - `aprs_panel/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
 - `aprs_panel/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj

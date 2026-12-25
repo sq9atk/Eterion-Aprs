@@ -120,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith('/api/station/'):
             data = self.server.engine.station(path[len('/api/station/'):])
             return self._send(200 if data else 404, data or {'error': 'Nie ma takiej stacji'})
+        if path == '/api/paths' or path.startswith('/api/paths/'):
+            return self._send(200, self.server.engine.paths(path[len('/api/paths/'):].upper() or None))
         if path.startswith('/api/chat/'):
             return self._send(200, self.server.engine.chat_messages(path[len('/api/chat/'):]))
         if path == '/map.pmtiles':
@@ -150,7 +152,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {'error': str(e)})
             except OSError as e:
                 return self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
-        if self.path in ('/api/beacon', '/api/message', '/api/chat', '/api/mail/test'):
+        if self.path in ('/api/beacon', '/api/message', '/api/chat', '/api/mail/test', '/api/bulletin'):
             return self._transmit(self.path, data if isinstance(data, dict) else {})
         if self.path == '/api/map/start':
             self.server.map.start()
@@ -167,6 +169,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, engine.send_beacon())
             if path == '/api/mail/test':
                 engine.mail_test()
+                return self._send(200, {})
+            if path == '/api/bulletin':
+                if data.get('action') == 'stop':
+                    engine.bulletin_stop(data.get('id') if isinstance(data.get('id'), int) else None)
+                else:
+                    engine.bulletin_send(data.get('slot'), data.get('text'), data.get('path'), data.get('repeat'))
                 return self._send(200, {})
             if path == '/api/message':
                 return self._send(200, engine.chat_send(data.get('to'), data.get('text') or ''))

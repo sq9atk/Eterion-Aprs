@@ -30,6 +30,11 @@ class Store(object):
             CREATE TABLE IF NOT EXISTS mail(
                 id INTEGER PRIMARY KEY, ts REAL, sender TEXT, addressee TEXT, text TEXT, number TEXT,
                 line1 TEXT, line2 TEXT, state TEXT DEFAULT 'czeka', tries INTEGER DEFAULT 0, due REAL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS digis(name TEXT PRIMARY KEY, data TEXT);
+            CREATE TABLE IF NOT EXISTS links(a TEXT, b TEXT, count INTEGER, ts REAL, PRIMARY KEY(a, b));
+            CREATE TABLE IF NOT EXISTS bulletins(
+                id INTEGER PRIMARY KEY, dir TEXT, sender TEXT, slot TEXT, text TEXT, path TEXT, source TEXT,
+                ts REAL, every INTEGER, "left" INTEGER, due REAL, UNIQUE(dir, sender, slot));
             CREATE TABLE IF NOT EXISTS chats(peer TEXT PRIMARY KEY, path TEXT, seen INTEGER DEFAULT 0);
         ''')
 
@@ -143,6 +148,53 @@ class Store(object):
             self.db.execute('DELETE FROM chats WHERE peer=?', (peer,))
             self.db.commit()
 
+    # --- przekaźniki ---
+
+    def load_digis(self):
+        known = dict((n, json.loads(d)) for n, d in self._rows('SELECT name, data FROM digis', ()))
+        return known, dict(((a, b), (n, ts)) for a, b, n, ts in self._rows('SELECT a, b, count, ts FROM links', ()))
+
+    def save_digi(self, digi):
+        with self.lock:
+            self.db.execute('INSERT OR REPLACE INTO digis VALUES(?,?)', (digi['name'], json.dumps(digi)))
+
+    def save_link(self, a, b, count, ts):
+        with self.lock:
+            self.db.execute('INSERT OR REPLACE INTO links VALUES(?,?,?,?)', (a, b, count, ts))
+
+    def frames_oldest_first(self, limit):
+        rows = self._rows('SELECT data FROM frames ORDER BY id DESC LIMIT ?', (limit,))
+        return [json.loads(r[0]) for r in reversed(rows)]
+
+    # --- biuletyny ---
+
+    BULLETIN = ('id', 'dir', 'sender', 'slot', 'text', 'path', 'source', 'ts', 'every', 'left', 'due')
+
+    def _bulletins(self, where, args):
+        columns = ', '.join('"{}"'.format(c) for c in self.BULLETIN)
+        return [dict(zip(self.BULLETIN, r))
+                for r in self._rows('SELECT {} FROM bulletins {}'.format(columns, where), args)]
+
+    def bulletins(self):
+        return self._bulletins('ORDER BY ts DESC LIMIT 100', ())
+
+    def bulletins_due(self, now):
+        return self._bulletins('WHERE "left">0 AND due<=? ORDER BY due', (now,))
+
+    def add_bulletin(self, direction, sender, slot, text, path, source, ts, every=0, left=0, due=0):
+        """Nowa treść z tym samym numerem zastępuje poprzednią."""
+        with self.lock:
+            self.db.execute('INSERT OR REPLACE INTO bulletins(dir, sender, slot, text, path, source, ts, every, "left", '
+                            'due) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                            (direction, sender, slot, text, path, source, ts, every, left, due))
+            self.db.commit()
+
+    def update_bulletin(self, bulletin_id, left, due, ts=None):
+        with self.lock:
+            self.db.execute('UPDATE bulletins SET "left"=?, due=?, ts=COALESCE(?, ts) WHERE id=? AND dir=\'out\'',
+                            (left, due, ts, bulletin_id))
+            self.db.commit()
+
     # --- maile ---
 
     def add_mail(self, ts, sender, addressee, text, number, line1, line2, since):
@@ -180,6 +232,7 @@ class Store(object):
         with self.lock:
             self.db.execute('DELETE FROM frames WHERE ts<?', (now - FRAME_DAYS * 86400,))
             self.db.execute("DELETE FROM mail WHERE ts<? AND state!='czeka'", (now - FRAME_DAYS * 86400,))
+            self.db.execute('DELETE FROM bulletins WHERE ts<? AND "left"=0', (now - FRAME_DAYS * 86400,))
             self.db.execute('DELETE FROM stations WHERE ts<?', (station_since,))
             self.db.execute('DELETE FROM track WHERE ts<?', (station_since,))
             self.db.commit()

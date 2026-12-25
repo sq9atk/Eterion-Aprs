@@ -1,0 +1,60 @@
+"""Biuletyny: wiadomości do wszystkich, bez potwierdzeń, za to z zaplanowanymi powtórkami."""
+import re
+import time
+
+from . import config as cfg
+
+HEAD = re.compile(r'^:(BLN[0-9A-Z][0-9A-Z_ -]{5}):(.*)$', re.S)
+SLOT = re.compile(r'^[0-9A-Z][A-Z0-9]{0,5}$')
+REPEATS = {'0x1': (0, 1), '30x4': (30, 4), '60x12': (60, 12)}  # odstęp w minutach i liczba nadań
+MAX_TEXT = 67
+LATE = 3600  # po dłuższej przerwie treść może być nieaktualna, więc nie wznawiamy
+
+
+class Bulletins(object):
+    """Wszystkie metody woła Engine, trzymając swoją blokadę."""
+
+    def __init__(self, engine):
+        self.engine = engine
+        self.store = engine.store
+
+    def _publish(self):
+        self.engine._publish('bulletins', self.store.bulletins())
+
+    def receive(self, source, sender, body, path, now):
+        m = HEAD.match(body)
+        if not m or not m.group(2).strip():
+            return
+        self.store.add_bulletin('in', sender, m.group(1)[3:].strip(), m.group(2).strip(), path, source, now)
+        self._publish()
+
+    def send(self, slot, text, path, repeat):
+        slot, text = str(slot or '').strip().upper(), ' '.join(self.engine.clean(str(text or '')).split())
+        if not SLOT.match(slot):
+            raise cfg.ConfigError('Numer biuletynu: od 0 do 9 albo litera, można dopisać nazwę grupy')
+        if not text:
+            raise cfg.ConfigError('Wpisz treść biuletynu')
+        if len(text) > MAX_TEXT:
+            raise cfg.ConfigError('Biuletyn może mieć najwyżej {} znaków'.format(MAX_TEXT))
+        if repeat not in REPEATS:
+            raise cfg.ConfigError('Nieznany sposób powtarzania')
+        path = self.engine.config['path'] if path is None else cfg.valid_path(path)
+        every, times = REPEATS[repeat]
+        now = time.time()
+        self.store.add_bulletin('out', self.engine.config['call'], slot, text, path, 'radio', now, every, times, now)
+        self._publish()
+
+    def stop(self, bulletin_id):
+        self.store.update_bulletin(bulletin_id, 0, 0)
+        self._publish()
+
+    def tick(self, now):
+        for row in self.store.bulletins_due(now):
+            if now - row['due'] > LATE:
+                self.stop(row['id'])
+                continue
+            if not self.engine.transmit(':{:<9}:{}'.format('BLN' + row['slot'], row['text']), row['path']):
+                return
+            self.store.update_bulletin(row['id'], row['left'] - 1, now + row['every'] * 60, now)
+            self._publish()
+            return

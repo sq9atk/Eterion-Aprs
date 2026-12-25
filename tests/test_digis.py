@@ -1,0 +1,115 @@
+import time
+import unittest
+
+from aprs_panel import config, core, digis
+from aprs_panel.ax25 import Frame
+from aprs_panel.digis import skills, used_hops
+from aprs_panel.store import Store
+from tests.test_chat import FakeLink
+
+
+class Skills(unittest.TestCase):
+    def go(self, path, original=None):
+        used, rest = used_hops(path.split(','))
+        return [(n, s, p) for n, s, p in skills(used, rest, original and original.split(','))]
+
+    def test_wnioski(self):
+        for path, want in (
+                ('SR9NSK,WIDE1*,WIDE2-1', [('SR9NSK', 'wide1', 2)]),
+                ('SR9A,WIDE1,SR9B,WIDE2*', [('SR9A', 'wide1', 2), ('SR9B', 'widen', 2)]),
+                ('SR9A*,WIDE3-2', [('SR9A', 'widen', 2)]),
+                ('SR9A*,WIDE2-2', [('SR9A', 'wide1', 2)]),
+                ('SR9A*,WIDE2-1', []),  # niejednoznaczne
+                ('SR9A,SR9B*', [('SR9B', 'widen', 1)]),
+                ('SR9A*', []), ('WIDE1-1,WIDE2-1', []), ('WIDE1*', []),
+                ('SR9A,WIDE1*,qAR,SR9X', [('SR9A', 'wide1', 2)])):
+            self.assertEqual(self.go(path), want, path)
+
+    def test_znana_sciezka_poczatkowa(self):
+        self.assertEqual(self.go('SR9A*,WIDE2-1', 'WIDE2-2'), [('SR9A', 'widen', 2)])
+        self.assertEqual(self.go('SR9A*,WIDE2-1', 'WIDE1-1,WIDE2-1'), [('SR9A', 'wide1', 2)])
+        self.assertEqual(self.go('SR9A*', 'SR9A'), [])
+
+    def test_znaki(self):
+        for good in ('SR9NSK', 'SP9DLM-1', 'HF9SP', 'SQ9ATK', '3Z9AB'):
+            self.assertTrue(digis.CALL.match(good), good)
+        for bad in ('WIDE1', 'WIDE2-1', 'TRACE7-7', 'SP2-1', 'TCPIP', 'RELAY'):
+            self.assertFalse(digis.CALL.match(bad), bad)
+
+
+class Paths(unittest.TestCase):
+    def setUp(self):
+        self.store = Store(':memory:')
+        self.addCleanup(self.store.close)
+        self.config = config.validate({'call': 'SQ9ATK', 'lat': 50.3, 'lon': 18.9, 'path': 'WIDE1-1', 'transmit': True})
+        self.engine = core.Engine(self.store, self.config)
+        self.link = self.engine.links['radio'] = FakeLink()
+
+    def hear(self, path, info='>x', src='SP9XYZ', source='radio'):
+        self.engine.on_frame(source, Frame(src, 'APRS', path.split(',') if path else [], info.encode()))
+
+    def test_podpowiedzi(self):
+        self.engine.send_beacon()
+        self.hear('SR9NSK*', self.link.out[0].info.decode(), 'SQ9ATK')
+        self.hear('SR9NSK,WIDE1,SR9DUZ,WIDE2*')
+        self.hear('SR9DUZ*', '!5020.00N/01900.00E#', 'SR9DUZ')
+        self.hear('SR1DAL,WIDE1*,qAR,SR1X', source='aprsis')
+        out = self.engine.paths()
+        basic = dict((p['path'], p['digis']) for p in out['basic'])
+        self.assertEqual(basic['WIDE1-1'], ['SR9NSK'])
+        self.assertEqual(basic['WIDE2-1'], ['SR9DUZ'])
+        paths = [p['path'] for p in out['heard']]
+        self.assertEqual(paths, ['SR9NSK', 'SR9NSK,SR9DUZ', 'SR9NSK,WIDE2-1', 'SR9DUZ'])
+        self.assertEqual(out['digis']['SR9NSK']['us'], 1)
+        for path in paths + list(basic):
+            self.assertEqual(config.valid_path(path), path)
+        again = digis.Digis(self.store)  # po ponownym uruchomieniu
+        self.assertEqual((again.known, again.links), (self.engine.digis.known, self.engine.digis.links))
+
+    def test_droga_do_rozmowcy(self):
+        self.hear('SR9DUZ,WIDE1,SR9NSK*,WIDE2-1')
+        self.assertEqual(self.engine.paths('SP9XYZ')['peer'][0]['path'], 'SR9NSK,SR9DUZ')
+        self.hear('', '>bezposrednio')
+        self.assertEqual(self.engine.paths('SP9XYZ')['peer'][0]['path'], '')
+        self.assertEqual(self.engine.paths('SP1NIC')['peer'], [])
+
+    def test_nauka_ze_starej_bazy(self):
+        self.store.add_frame({'ts': time.time(), 'name': 'SP9XYZ', 'sender': 'SP9XYZ', 'source': 'radio',
+                              'raw': 'SP9XYZ>APRS,SR9NSK,WIDE1*:>zażółć'})
+        self.assertIn('SR9NSK', core.Engine(self.store, self.config).digis.known)
+
+    def test_biuletyn(self):
+        e = self.engine
+        for bad in (('?', 'x'), ('1', ''), ('1', 'x' * 68), ('TOODLUGI', 'x')):
+            self.assertRaises(config.ConfigError, e.bulletin_send, *bad)
+        self.assertRaises(config.ConfigError, e.bulletin_send, '1', 'x', None, 'zly')
+        e.bulletin_send('1', 'Spotkanie w sobotę', 'sr9nsk', '30x4')
+        now = time.time() + 1
+        for minute in range(200):
+            e.bulletins.tick(now + minute * 60)
+        self.assertEqual([(f.info, f.path) for f in self.link.out], [(b':BLN1     :Spotkanie w sobote', ['SR9NSK'])] * 4)
+        e.bulletin_send('1', 'drugi', '', '30x4')
+        e.bulletins.tick(time.time() + 1)
+        row = self.store.bulletins()[0]
+        self.assertEqual((row['text'], row['left'], len(self.store.bulletins())), ('drugi', 3, 1))
+        e.bulletin_stop(row['id'])
+        self.link.up = False
+        e.bulletin_send('2', 'stary')
+        e.bulletins.tick(time.time() + 1)
+        self.link.up = True
+        e.bulletins.tick(time.time() + 7200)  # za późno, treść mogła się zestarzeć
+        self.assertEqual((len(self.link.out), self.store.bulletins_due(1e12)), (5, []))
+        e.config = dict(e.config, transmit=False)
+        self.assertRaises(config.ConfigError, e.bulletin_send, '1', 'x')
+
+    def test_odbior_biuletynu(self):
+        self.hear('WIDE1-1', ':BLN3KLUB :Zjazd')
+        self.hear('WIDE1-1', ':BLN3KLUB :Zjazd odwołany')
+        rows = self.store.bulletins()
+        self.assertEqual([(r['sender'], r['slot'], r['text']) for r in rows], [('SP9XYZ', '3KLUB', 'Zjazd odwołany')])
+        self.engine.bulletin_stop(rows[0]['id'])  # cudzego nie da się ruszyć
+        self.assertEqual(self.store.bulletins(), rows)
+
+
+if __name__ == '__main__':
+    unittest.main()

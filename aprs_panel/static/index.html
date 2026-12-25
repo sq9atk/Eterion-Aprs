@@ -19,6 +19,7 @@
   <button class="link" id="link-radio" title="Direwolf"><i></i><span>Radio</span></button>
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>Internet</span></button>
   <button class="link" id="link-mail" title="Maile" hidden><i></i><span>Maile</span></button>
+  <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
   <button id="beacon" title="Nadaj teraz swoją pozycję">Nadaj beacon</button>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
@@ -26,6 +27,7 @@
 </header>
 <main>
   <section id="map" aria-label="Mapa stacji"></section>
+  <div id="map-busy" hidden><i class="spin"></i> Rysuję mapę</div>
   <div id="notice" hidden>
     <h2>Nie ma jeszcze mapy offline</h2>
     <p id="notice-text"></p>
@@ -57,6 +59,7 @@
     <div class="tab" id="tab-station" hidden></div>
     <div class="tab" id="tab-chats" hidden>
       <form id="chat-new"><input name="to" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC-7" aria-label="Znak rozmówcy"><button>Nowa rozmowa</button></form>
+      <div class="bar"><button type="button" id="open-bulletins">Biuletyny <b id="bulletin-count"></b></button></div>
       <ul id="chats"></ul>
       <p class="empty" id="chats-empty">Nie ma jeszcze rozmów. Wpisz znak i napisz pierwszą wiadomość.</p>
     </div>
@@ -72,6 +75,23 @@
       <ol id="messages" aria-live="polite"></ol>
       <form id="chat-send"><textarea name="text" rows="2" maxlength="500" aria-label="Treść wiadomości" placeholder="Napisz wiadomość"></textarea>
         <div><small id="chat-count"></small><button class="main">Wyślij</button></div></form>
+    </div>
+    <div class="tab" id="tab-bulletins" hidden>
+      <div class="chat-head"><button id="bulletins-back" type="button">Wszystkie rozmowy</button><strong>Biuletyny</strong></div>
+      <form id="bulletin-form">
+        <p class="hint">Biuletyn trafia do wszystkich w zasięgu i nie ma potwierdzeń. Nowa treść z tym samym numerem zastępuje poprzednią.</p>
+        <textarea name="text" rows="2" maxlength="67" aria-label="Treść biuletynu" placeholder="Treść, do 67 znaków"></textarea>
+        <div class="pair">
+          <label>Numer <input name="slot" maxlength="6" value="1" autocomplete="off"></label>
+          <label>Powtarzanie
+            <select name="repeat"><option value="0x1">nadaj raz</option><option value="30x4">4 razy co 30 minut</option><option value="60x12">12 razy co godzinę</option></select>
+          </label>
+        </div>
+        <label>Ścieżka <input name="path" autocomplete="off"></label>
+        <div class="row"><button class="main">Nadaj biuletyn</button> <small id="bulletin-state" role="status"></small></div>
+      </form>
+      <ul id="bulletins"></ul>
+      <p class="empty" id="bulletins-empty">Nie odebrano jeszcze żadnego biuletynu.</p>
     </div>
     <div class="tab" id="tab-frames" hidden>
       <button id="frames-new" class="main" hidden></button>
