@@ -83,8 +83,6 @@ var wektorSilnik = (function () {
         e.stopPropagation();
         if (m.map && !m.map.dragged) m.clicks.forEach(function (f) { f(); });
       });
-      m.node.addEventListener('mouseenter', function () { if (m.map && m.tipText) m.map.showTip(m); });
-      m.node.addEventListener('mouseleave', function () { if (m.map) m.map.hideTip(m); });
       return m.node;
     }
     m.setIcon = function (icon) {
@@ -104,6 +102,8 @@ var wektorSilnik = (function () {
     m.getLatLng = function () { return m.point; };
     m.setLatLng = function (p) { m.point = latLng(p); if (m.map) m.map.place(m); return m; };
     m.bindTooltip = function (text, opts) { m.tipText = text; m.tipOptions = opts; return m; };
+    m.openTooltip = function () { if (m.map && m.tipText) m.map.showTip(m); return m; };
+    m.closeTooltip = function () { if (m.map) m.map.hideTip(m); return m; };
     m.on = function (type, f) { if (type === 'click') m.clicks.push(f); return m; };
     m.addTo = function (map) { map.addMarker(m); return m; };
     m.remove = function (map) { map.removeMarker(m); };
@@ -468,8 +468,8 @@ var wektorSilnik = (function () {
     // Wszystko od nowa: po zmianie miejsca, przybliżenia, rozmiaru albo kolorów
     function update() {
       pane.style.transform = pane.style.webkitTransform = '';
-      map.hideTip();
       markers.forEach(map.place);
+      if (tipFor) map.showTip(tipFor);  // otwarta chmurka jedzie za stacją
       map.drawLines();
       map.drawScale();
       redraw();
@@ -539,7 +539,7 @@ var wektorSilnik = (function () {
       if (!map.dragged && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
       map.dragged = true;
       drag.to = at;
-      map.hideTip();
+      tip.style.display = 'none';  // wróci po puszczeniu
       if (drag.box) {
         var st = drag.box.style;
         st.left = Math.min(at[0], drag.from[0]) + 'px';
@@ -558,6 +558,7 @@ var wektorSilnik = (function () {
       drag = null;
       if (!d) return;
       var dx = d.to[0] - d.from[0], dy = d.to[1] - d.from[1], s = scale();
+      if (tipFor) map.showTip(tipFor);
       if (d.box) {
         box.removeChild(d.box);
         if (Math.abs(dx) > 8 && Math.abs(dy) > 8) {

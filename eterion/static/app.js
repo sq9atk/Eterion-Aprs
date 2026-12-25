@@ -487,6 +487,24 @@
     return box;
   }
 
+  // Chmurka stacji na mapie tylko po kliknięciu (nie po najechaniu); zamyka ją klik w mapę albo Esc
+  var tipped = null;
+  function clickTip(m, content) {
+    m.bindTooltip(content, tipOptions());
+    if (!vector) m.off('mouseover').off('mouseout');  // Leaflet sam pokazuje po najechaniu
+  }
+  function openTip(m) {
+    if (tipped && tipped !== m) tipped.closeTooltip();
+    tipped = m;
+    m.openTooltip();
+  }
+  function closeTip() {
+    if (tipped) tipped.closeTooltip();
+    tipped = null;
+  }
+  map.on('click', closeTip);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') closeTip(); });
+
   function drawStation(name, fresh) {
     var s = stations[name], m = markers[name];
     if (!s || s.lat === undefined || !shown(s)) {
@@ -507,8 +525,8 @@
     var look = s.symbol + (isRadio(s) ? 'r' : 'n');
     if (!m) {
       m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false });
-      m.bindTooltip(function () { return tip(stations[name]); }, tipOptions());
-      m.on('click', function () { select(name); });
+      clickTip(m, function () { return tip(stations[name]); });
+      m.on('click', function () { select(name); openTip(m); });
     } else if (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon) {
       m.setLatLng([s.lat, s.lon]);
     }
@@ -520,6 +538,7 @@
       m.setIcon(G.divIcon({ className: 'mark' + (isRadio(s) ? '' : ' net'), iconSize: iconSize(), html: html }));
     }
     if (!map.hasLayer(m)) m.addTo(map);
+    if (tipped === m) m.openTooltip();  // świeże dane w otwartej chmurce
     var node = m.getElement();
     node.classList.toggle('old', now() - s.ts > OLD);
     if (fresh && mayPing()) {
@@ -560,8 +579,9 @@
     ownMarker = G.marker([config.lat, config.lon], {
       icon: G.divIcon({ className: 'mark', iconSize: iconSize(), html: html }), keyboard: false, zIndexOffset: 1000
     }).addTo(map);
-    ownMarker.bindTooltip(function () { return stations[call] ? tip(stations[call]) : el('b', '', call || 'Moja stacja'); }, tipOptions());
-    ownMarker.on('click', function () { if (stations[call]) select(call); });
+    var own = ownMarker;
+    clickTip(own, function () { return stations[call] ? tip(stations[call]) : el('b', '', call || 'Moja stacja'); });
+    own.on('click', function () { if (stations[call]) select(call); openTip(own); });
   }
 
   // --- panel ---
