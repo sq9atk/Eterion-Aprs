@@ -46,7 +46,7 @@ Maintainer: eterion <eterion@localhost>
 Installed-Size: $(du -sk "$R/usr" | cut -f1)
 Conflicts: aprs-panel
 Replaces: aprs-panel
-Depends: python3 (>= 3.5), ca-certificates
+Depends: python3 (>= 3.4), ca-certificates
 Recommends: openssh-client, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.0 | gir1.2-webkit2-4.1, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1
 Suggests: direwolf
 Section: hamradio
@@ -64,4 +64,5 @@ find /usr/share/eterion -name __pycache__ -prune -exec rm -r {} + || true
 X
 chmod 755 "$R/DEBIAN/postinst" "$R/DEBIAN/prerm"
 chmod -R u=rwX,go=rX "$R/usr"
-dpkg-deb --root-owner-group -Zxz -b "$R" "dist/eterion_${V}_all.deb"
+# control.tar w gzip: dpkg z Ubuntu 14.04 nie zna go w xz
+dpkg-deb --root-owner-group --no-uniform-compression -Zxz -b "$R" "dist/eterion_${V}_all.deb"

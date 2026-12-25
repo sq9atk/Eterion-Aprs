@@ -97,7 +97,7 @@ class Web(unittest.TestCase):
         third = ask(more)
         self.assertEqual((third['lines'], third['reset']), (['od nowa'], True))
         with open(path, 'wb') as f:
-            f.write(b''.join(b'linia %06d\n' % i for i in range(10000)))
+            f.write(''.join('linia %06d\n' % i for i in range(10000)).encode())
         tail = ask()
         self.assertEqual(tail['lines'][-1], 'linia 009999')
         self.assertTrue(all(len(line) == 12 for line in tail['lines']))

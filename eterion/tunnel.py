@@ -12,6 +12,7 @@ import os
 import re
 import socket
 import subprocess
+import sys
 import threading
 
 from . import SERVER_NAMES
@@ -351,9 +352,11 @@ def forward(handler, tunnel, body=None):
         if handler.command == 'HEAD':
             return
         left = None if length is None else int(length)
+        # Python 3.4 (Ubuntu 14.04) nie ma jeszcze r.read1; serwer nie dzieli odpowiedzi na kawałki, więc wystarczy fp
+        read = r.read1 if sys.version_info >= (3, 5) else r.fp.read1
         while left is None or left:
             try:
-                data = r.read1(65536 if left is None else min(left, 65536))
+                data = read(65536 if left is None else min(left, 65536))
             except (OSError, http.client.HTTPException):
                 data = b''
             if not data:

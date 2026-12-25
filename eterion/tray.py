@@ -59,7 +59,7 @@ def run(port, fullscreen=False):
             Gtk.main_quit()
         return True
 
-    indicator = _indicator(menu)
+    indicator = _indicator(menu, GLib)
     if indicator is None:
         icon = Gtk.StatusIcon.new_from_file(ICON)
         icon.set_title('Eterion')
@@ -71,7 +71,7 @@ def run(port, fullscreen=False):
     Gtk.main()
 
 
-def _indicator(menu):
+def _indicator(menu, GLib):
     """GNOME (Ubuntu) pokazuje pewnie tylko wskaźniki aplikacji; kliknięcie otwiera tam menu."""
     desktop = os.environ.get('XDG_CURRENT_DESKTOP', '').upper()
     if 'GNOME' not in desktop and 'UNITY' not in desktop:
@@ -84,7 +84,10 @@ def _indicator(menu):
             library = getattr(module, name)
         except (ImportError, ValueError, AttributeError):
             continue
-        indicator = library.Indicator.new('eterion', ICON, library.IndicatorCategory.APPLICATION_STATUS)
+        try:
+            indicator = library.Indicator.new('eterion', ICON, library.IndicatorCategory.APPLICATION_STATUS)
+        except GLib.Error:  # jest opis biblioteki (gir), a nie ma jej samej
+            continue
         indicator.set_status(library.IndicatorStatus.ACTIVE)
         indicator.set_title('Eterion')
         indicator.set_menu(menu)
