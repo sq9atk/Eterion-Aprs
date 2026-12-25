@@ -38,6 +38,8 @@ Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę
 
 Biuletyny są w zakładce Czat. Można je nadać raz albo z powtórkami, które da się przerwać.
 
+Wiadomość można wysłać także na własny znak. Idzie w eter raz, bez ponawiania i potwierdzeń, i od razu pokazuje się jako odebrana; gdy powtórzy ją przekaźnik, stan zmienia się na „wróciła z eteru”. Obrazek do siebie tylko pojawia się w rozmowie, bez nadawania.
+
 ## Obrazki
 
 W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika aprs-panel 0.9.0 lub nowszego. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.

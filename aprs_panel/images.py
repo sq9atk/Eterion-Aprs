@@ -87,7 +87,14 @@ class Images(object):
             'via': via, 'crc': bitmap.checksum(width, height, bits), 'parts': _parts(text), 'want': [], 'sent': {},
             'tries': 0, 'due': 0, 'last': now, 'bits': base64.b64encode(bits).decode('ascii')}
         image['left'] = len(image['parts'])
-        self._save(row, image)
+        if peer == self.engine.config['call']:
+            # Do siebie nie ma kto poprosić o części, więc obrazek nie idzie w eter
+            image['left'] = 0
+            self._save(row, image, 'bez_nadawania')
+            copy = self.store.add_message(peer, 'in', now, title, None, 'odbieranie', 'wlasne')
+            self._save(copy, image, 'odebrano')
+        else:
+            self._save(row, image)
         return self.store.message(row['id'])
 
     def _offer(self, row, image, now):

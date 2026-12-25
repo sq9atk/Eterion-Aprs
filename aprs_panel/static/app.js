@@ -8,6 +8,7 @@
   var selected = null, stationFrom = 'stations', tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
   var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null, bulletins = [];
   var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano',
+    wyslano: 'nadano do siebie', wrocilo: 'wróciła z eteru', bez_nadawania: 'do siebie, bez nadawania',
     zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
   var dirty = { map: {}, list: false, frames: false }, scheduled = false;
 
@@ -496,7 +497,7 @@
     var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? 'bez pozycji' : '');
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
     var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
-    var write = s.msg === true && s.kind !== 'obiekt' && !!config && s.name !== config.call;
+    var write = s.msg === true && s.kind !== 'obiekt' && !!config;
     var look = [s.symbol, air, net, write].join('|');
     if (!row || row.look !== look) {
       row = el('li');
@@ -772,7 +773,7 @@
     row('Nadaje', s.sender !== s.name && s.sender);
     row('Ramki', String(s.count));
     box.appendChild(dl);
-    if (s.kind !== 'obiekt' && s.name !== config.call) {
+    if (s.kind !== 'obiekt') {
       var write = el('button', 'main', 'Napisz wiadomość');
       write.style.margin = '12px 8px 0 0';
       write.onclick = function () { openChat(s.name); };

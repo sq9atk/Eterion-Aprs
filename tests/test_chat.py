@@ -66,6 +66,19 @@ class ChatTest(unittest.TestCase):
         self.run_for(3000)
         self.assertEqual(self.sent(), [])
 
+    def test_do_siebie(self):
+        self.engine.chat_send('SP3ABC-1', 'test')
+        self.run_for(3000)
+        self.assertEqual(self.sent(), [':SP3ABC-1 :test{1'])  # raz, bez ponawiania i bez ack
+        both = [('out', 'test', 'wyslano'), ('in', 'test', 'odebrano')]
+        self.assertEqual(self.rows('SP3ABC-1'), both)
+        self.hear(':SP3ABC-1 :test{1', src='SP3ABC-1')  # własna bez przekaźnika niczego nie zmienia
+        self.assertEqual(self.rows('SP3ABC-1'), both)
+        self.hear(':SP3ABC-1 :test{1', src='SP3ABC-1', path=['SR3XX*'])
+        self.run_for(60)
+        self.assertEqual(self.sent(), [])
+        self.assertEqual(self.rows('SP3ABC-1'), [('out', 'test', 'wrocilo'), ('in', 'test', 'odebrano')])
+
     def test_ponawianie_i_koniec(self):
         self.engine.chat_send('SQ9XYZ', 'raz')
         times = []

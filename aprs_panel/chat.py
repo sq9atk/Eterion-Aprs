@@ -83,6 +83,14 @@ class Chat(object):
             return
         self._publish(self.store.add_message(sender, 'in', now, body, number, 'odebrano', source))
 
+    def heard_own(self, text):
+        """Wiadomość do siebie wróciła przez przekaźnik albo z internetu."""
+        parsed = parse(text)
+        if parsed and parsed[0] == self.engine.config['call'] and parsed[3]:
+            for row in self.store.pending(('wyslano',)):
+                if row['peer'] == parsed[0] and row['number'] == parsed[3]:
+                    self._publish(self.store.update_message(row['id'], state='wrocilo'))
+
     def _ack(self, source, peer, number, now):
         # Z internetu tylko odbieramy, więc nie ma czym potwierdzić
         if source != 'radio' or now - self.acked.get((peer, number), 0) < ACK_GAP:
@@ -126,8 +134,14 @@ class Chat(object):
             if not self.engine.transmit(info, self.path(row['peer']), row['id']):
                 self.next_send = now + 5
                 return
-            self._publish(self.store.update_message(
-                row['id'], state='przekazano', tries=row['tries'] + 1, due=now + RETRY[row['tries']]))
+            if row['peer'] == self.engine.config['call']:
+                # Do siebie: nikt nie potwierdzi, więc nadajemy raz i od razu pokazujemy jako odebraną
+                self._publish(self.store.update_message(row['id'], state='wyslano', tries=1))
+                self._publish(self.store.add_message(
+                    row['peer'], 'in', now, row['text'], row['number'], 'odebrano', 'wlasne'))
+            else:
+                self._publish(self.store.update_message(
+                    row['id'], state='przekazano', tries=row['tries'] + 1, due=now + RETRY[row['tries']]))
             self.next_send = now + 3
             return
         # obrazki dopiero, gdy żadna wiadomość nie czeka na nadanie

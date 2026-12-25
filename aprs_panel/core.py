@@ -450,8 +450,6 @@ class Engine(object):
         # adresatem bywa też usługa, np. WXBOT, więc nie wymagamy kształtu znaku
         if not cfg.HOP.match(peer.partition('-')[0]) or len(peer) > 9 or not peer.replace('-', '').isalnum():
             raise cfg.ConfigError('Adresat: wpisz znak, np. SP3ABC-7')
-        if peer == self.config['call']:
-            raise cfg.ConfigError('To Twój własny znak')
         return peer
 
     # --- odbiór ---
@@ -480,6 +478,8 @@ class Engine(object):
                 self._learn(source, frame, now)
             if report['sender'] == self.config['call']:
                 self._heard_own(frame)
+                if report['kind'] == 'wiadomosc' and (source == 'aprsis' or any(p.endswith('*') for p in frame.path)):
+                    self.chat.heard_own(report['body'])
                 return
             blocked = self.hidden(report['sender'])
             if report['kind'] == 'wiadomosc' and not blocked:

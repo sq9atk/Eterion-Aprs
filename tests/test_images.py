@@ -69,6 +69,14 @@ class ImageTest(unittest.TestCase):
         self.assertEqual((got['state'], got['image']['bits']), ('odebrano', sent['bits']))
         self.assertEqual(self.row(self.a)['state'], 'potwierdzono')
 
+    def test_do_siebie(self):
+        sent = picture(16, 16)
+        self.a.image_send('SP3ABC-1', sent)
+        self.run_for(600)
+        self.assertEqual(self.log, [])
+        self.assertEqual([(r['dir'], r['state'], r['image']['bits']) for r in self.a.store.messages('SP3ABC-1')],
+                         [('out', 'bez_nadawania', sent['bits']), ('in', 'odebrano', sent['bits'])])
+
     def test_zapis(self):
         r = random.Random(5)
         for _ in range(60):
