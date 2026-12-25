@@ -478,3 +478,9 @@ summary { cursor: pointer; }
 .wojsko #pasek small { text-transform: uppercase; letter-spacing: .04em; }
 @media (max-width: 1000px) { #pasek #p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 calc(8px * var(--u)); } }
 @media (max-width: 760px) { #pasek .p-traffic, #pasek .p-lamps { display: none; } #pasek .p-clock { min-width: 0; } #pasek .p-clock small { display: none; } .p-clock b { font-size: calc(17px * var(--t)); } #p-call { font-size: calc(17px * var(--t)); } #pasek #p-beacon { min-width: 0; } .p-bar { width: calc(56px * var(--u)); } }
+
+/* Ustawienia → O programie */
+#set-about p { margin: 0 0 calc(8px * var(--u)); }
+#set-about .about-name { font-size: calc(18px * var(--t)); }
+#set-about dl { margin-bottom: calc(10px * var(--u)); }
+#p-utc { cursor: pointer; }

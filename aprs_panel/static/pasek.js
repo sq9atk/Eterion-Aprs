@@ -119,6 +119,8 @@ window.Pasek = function (app) {
 
   $('p-last').onclick = function () { var n = $('p-call').textContent; if (app.stations()[n]) app.select(n); };
   $('p-range').onclick = function () { var n = $('p-far').textContent; if (app.stations()[n]) app.select(n); };
+  $('p-utc').onclick = function () { app.openAbout(); };
+  $('p-utc').title = 'O programie';
   $('p-beacon').onclick = function () { app.openBeacon(); };
 
   return {

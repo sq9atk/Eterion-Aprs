@@ -944,6 +944,18 @@
     $(section).scrollIntoView();
   }
 
+  // --- o programie ---
+
+  function drawAbout() {
+    if (!$('set-about').open) return;
+    $('about-version').textContent = version || '–';
+    $('about-call').textContent = (config && config.call) || '–';
+    var list = Object.keys(stations).map(function (k) { return stations[k]; });
+    $('about-stations').textContent = list.length + ', w tym z radia ' + list.filter(isRadio).length;
+    $('about-address').textContent = location.host;
+  }
+  $('set-about').addEventListener('toggle', drawAbout);
+
   // --- beacon ---
 
   function drawBeacon(error) {
@@ -1739,7 +1751,7 @@
     Object.keys(stations).forEach(function (n) { dirty.map[n] = dirty.map[n] || 1; });
     schedule();
   }
-  function refresh() { dirty.list = true; drawBeacon(); drawChats(); drawBulletins(); redrawAll(); }
+  function refresh() { drawAbout(); dirty.list = true; drawBeacon(); drawChats(); drawBulletins(); redrawAll(); }
   setInterval(refresh, 30000);
 
   // --- połączenie z programem ---
@@ -1775,7 +1787,7 @@
   }
   var pasek = window.Pasek({
     stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; }, version: function () { return version; },
-    now: now, ago: ago, distance: distance, kmText: kmText, openBeacon: openBeaconDialog,
+    now: now, ago: ago, distance: distance, kmText: kmText, openBeacon: openBeaconDialog, openAbout: function () { openSettings('set-about'); },
     select: function (name) { select(name, true); }
   });
   var events = null, closing = false, quiet = false;
