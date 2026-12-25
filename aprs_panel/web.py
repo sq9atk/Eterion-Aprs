@@ -10,7 +10,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import VERSION, console, mapget
+from . import VERSION, console, mapget, tunnel
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -65,7 +65,9 @@ class Server(ThreadingMixIn, HTTPServer):
     request_queue_size = 32
 
     def __init__(self, address, engine, map_path):
-        self.engine = engine
+        self.engine = engine  # None w trybie „interfejs” i przed wyborem trybu
+        self.tunnel = None
+        self.panel = None  # modes.Panel, gdy można zmieniać tryb pracy
         self.map = MapFile(map_path)
         self.console_path = os.path.join(DATA_DIR, 'direwolf.log')
         super(Server, self).__init__(address, Handler)
@@ -107,6 +109,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self._allowed():
             return self._send(403, {'error': 'Niedozwolony adres'})
         path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+        if path == '/tryb':
+            return self.redirect('/tryb/')
+        if path == '/tryb/stan' and self.server.panel:
+            return self._send(200, dict(self.server.panel.status(), version=VERSION))
+        if path.startswith('/tryb/'):  # zawsze z tego komputera, także gdy reszta strony idzie z serwera
+            return self._static('/tryb/index.html' if path == '/tryb/' else path)
+        if self._remote():
+            return
         if path == '/api/state':
             return self._send(200, dict(self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION))
         if path == '/api/events':
@@ -155,6 +165,14 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(body.decode('utf-8'))
         except ValueError:
             return self._send(400, {'error': 'Złe zapytanie'})
+        if self.path == '/api/quit':  # w trybie „interfejs” zamyka tylko interfejs, serwer działa dalej
+            self._send(200, {})
+            threading.Thread(target=self.server.shutdown).start()
+            return
+        if self.path in ('/tryb/ustaw', '/tryb/zaufaj') and self.server.panel:
+            return self._mode(data if isinstance(data, dict) else {})
+        if self._remote(body):
+            return
         if self.path == '/api/config':
             try:
                 return self._send(200, self.server.engine.set_config(data))
@@ -173,10 +191,6 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ('/api/beacon', '/api/message', '/api/chat', '/api/image', '/api/image/size',
                          '/api/mail/test', '/api/bulletin'):
             return self._transmit(self.path, data if isinstance(data, dict) else {})
-        if self.path == '/api/quit':
-            self._send(200, {})
-            threading.Thread(target=self.server.shutdown).start()
-            return
         if self.path == '/api/map/start':
             self.server.map.start()
             return self._send(200, self.server.map.status())
@@ -184,6 +198,35 @@ class Handler(BaseHTTPRequestHandler):
             self.server.map.cancel = True
             return self._send(200, self.server.map.status())
         self._send(404, {'error': 'Nie ma takiego adresu'})
+
+    def redirect(self, where):
+        self._send(302, b'', 'text/plain', [('Location', where), ('Cache-Control', 'no-store')])
+
+    def _remote(self, body=None):
+        """Zwraca True, gdy odpowiedział serwer albo gdy nie ma jeszcze kto odpowiadać."""
+        there = self.server.tunnel
+        if there is None and self.server.engine is not None:
+            return False
+        if there is None or self.headers.get(tunnel.MARK):  # znacznik: interfejs połączony sam ze sobą
+            if self.path == '/':
+                self.redirect('/tryb/?czekam')
+            else:
+                self._send(503, {'error': 'Wybierz tryb pracy'})
+        else:
+            tunnel.forward(self, there, body)
+        return True
+
+    def _mode(self, data):
+        try:
+            if self.path == '/tryb/zaufaj':
+                self.server.panel.trust(data)
+            else:
+                self.server.panel.choose(data)
+            return self._send(200, self.server.panel.status())
+        except ConfigError as e:
+            return self._send(400, {'error': str(e)})
+        except Exception as e:  # np. baza albo zapis pliku: powód ma zobaczyć użytkownik
+            return self._send(500, {'error': 'Nie udało się zmienić trybu: {}'.format(e)})
 
     def _transmit(self, path, data):
         engine = self.server.engine

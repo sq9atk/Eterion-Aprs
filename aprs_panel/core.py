@@ -47,6 +47,7 @@ class Engine(object):
         self.recent = {}
         self.listeners = []
         self._stop = threading.Event()
+        self._thread = None
         self.sending = []  # (bajty treści, id wiadomości albo None), czekają na potwierdzenie nadania
         self.beacon = {'last': None, 'state': '', 'echo': [], 'next': None}
         self.beacon_info = None
@@ -69,15 +70,20 @@ class Engine(object):
             self._start_link(source)
         self._plan_beacon()
         self.mail.start()
-        thread = threading.Thread(target=self._maintain, name='porzadki')
-        thread.daemon = True
-        thread.start()
+        self._thread = threading.Thread(target=self._maintain, name='porzadki')
+        self._thread.daemon = True
+        self._thread.start()
 
     def stop(self):
         self._stop.set()
         for link in list(self.links.values()):
             link.stop()
         self.mail.stop()
+        if self._thread:
+            self._thread.join(3)  # po zmianie trybu program działa dalej, a baza jest już zamknięta
+        with self.lock:
+            for q in self.listeners:
+                q.closed = True
         self.store.close()
 
     def _start_link(self, source):

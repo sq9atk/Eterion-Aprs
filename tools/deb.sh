@@ -29,6 +29,16 @@ Icon=aprs-panel
 Terminal=true
 Categories=Network;HamRadio;
 X
+cat > "$R/usr/share/applications/aprs-panel-tryb.desktop" <<'X'
+[Desktop Entry]
+Type=Application
+Name=APRS: tryb pracy
+Comment=Normalnie, jako serwer albo jako interfejs do innego komputera
+Exec=aprs-panel --wybierz-tryb
+Icon=aprs-panel
+Terminal=true
+Categories=Network;HamRadio;
+X
 cat > "$R/DEBIAN/control" <<X
 Package: aprs-panel
 Version: $V
@@ -36,7 +46,7 @@ Architecture: all
 Maintainer: aprs-panel <aprs-panel@localhost>
 Installed-Size: $(du -sk "$R/usr" | cut -f1)
 Depends: python3 (>= 3.5), ca-certificates
-Recommends: direwolf
+Recommends: direwolf, openssh-client
 Section: hamradio
 Priority: optional
 Description: APRS w przegladarce, przez Direwolf

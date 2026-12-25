@@ -51,6 +51,16 @@ Do wyboru jest 30 gotowych obrazków, własny plik albo sam tekst. Na obrazku ś
 ## Blokady
 W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę. Panel nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego wiadomości i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
 
+## Tryby pracy
+
+Tryb wybiera się w Ustawieniach („Tryb pracy”) albo ikoną „APRS: tryb pracy”. Program go pamięta.
+
+- **Normalnie**: program z radiem i strona na tym samym komputerze.
+- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „APRS” ją otworzy.
+- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073). Ten komputer nie używa wtedy swojego radia: beacon, wiadomości i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
+
+Na serwerze musi działać aprs-panel (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.config/aprs-panel/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `aprs-panel`; pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
+
 ## Maile z wiadomości
 
 W Ustawieniach można włączyć przekazywanie wiadomości do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki. Skrypt `aprs_msg.py` trzeba wyłączyć, bo maile przyjdą podwójnie.
@@ -70,6 +80,8 @@ Mapę można też skopiować z innego komputera do `~/.local/share/aprs-panel/ma
 ## Polecenia
 
 - `aprs-panel --bez-przegladarki` nie otwiera przeglądarki
+- `aprs-panel --tryb serwer` (albo `normalny`, `interfejs`) uruchamia w tym trybie, bez zapamiętywania
+- `aprs-panel --wybierz-tryb` otwiera wybór trybu, zanim program połączy się z radiem
 - `aprs-panel --port 8074` zmienia port strony
 - `aprs-panel --pobierz-mape` pobiera mapę w terminalu
 
