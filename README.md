@@ -73,4 +73,4 @@ Ustawienia: `~/.config/aprs-panel/ustawienia.json`. Usunięcie programu: `sudo a
 
 ## Licencje
 
-Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Czcionki na obrazkach: X11 misc-fixed (domena publiczna). Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL); prosta mapa z wydania Overture Maps 2026-12-16.
+Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Spis programów i urządzeń APRS: [aprs-deviceid](https://github.com/aprsorg/aprs-deviceid) (Hessu OH7LZB i inni), CC BY-SA 2.0; plik `vendor/aprs_deviceid/tocalls.json` to jego skrót na tej samej licencji. Czcionki na obrazkach: X11 misc-fixed (domena publiczna). Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL); prosta mapa z wydania Overture Maps 2026-12-16.

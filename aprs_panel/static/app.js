@@ -364,6 +364,7 @@
     if (s.weather) lines.push(weatherText(s.weather));
     if (s.comment) lines.push(s.comment);
     if (s.status) lines.push(s.status);
+    if (s.app) lines.push('Program: ' + s.app);
     lines.forEach(function (t) { box.appendChild(el('div', '', t)); });
     if (s.path) box.appendChild(el('code', 'raw', s.path));
     return box;
@@ -623,6 +624,7 @@
         f.node.appendChild(b);
         f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[kindOf(f)] || kindOf(f)) + (f.repeated ? ', powtórka' : '')));
         f.node.appendChild(framePath(f));
+        if (f.app) f.node.appendChild(el('div', 'path', 'Program: ' + f.app));
         f.node.appendChild(el('code', '', f.raw));
       }
       box.appendChild(f.node);
@@ -760,6 +762,7 @@
     function row(label, value) { if (value) { dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', '', value)); } }
     row('Opis', s.comment);
     row('Status', s.status);
+    row('Program', s.app);
     row('Odległość', d && kmText(d.km) + ', azymut ' + d.bearing + '°');
     row('Pozycja', s.lat !== undefined && s.lat.toFixed(5) + ', ' + s.lon.toFixed(5));
     row('Ruch', motionText(s));
@@ -791,7 +794,10 @@
     if (rows) {
       old = el('div', 'rows');
       old.appendChild(el('h3', '', 'Ostatnie ramki'));
-      rows.forEach(function (f) { old.appendChild(el('code', 'raw', clock(f.ts) + '  ' + f.raw)); });
+      rows.forEach(function (f) {
+        var line = old.appendChild(el('code', 'raw', clock(f.ts) + '  ' + f.raw));
+        if (f.app) line.appendChild(el('div', '', 'Program: ' + f.app));
+      });
     }
     if (old) box.appendChild(old);
   }

@@ -5,6 +5,7 @@ import sys
 import warnings
 
 from .ax25 import Frame, FrameError, parse_tnc2
+from .programs import program
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vendor'))
 with warnings.catch_warnings():
@@ -27,6 +28,9 @@ def decode(frame):
     if text.startswith('}'):
         return _third_party(frame, text)
     out = {'kind': 'inne', 'name': frame.src, 'sender': frame.src}
+    app = program(frame.dst, text)
+    if app:
+        out['app'] = app
     if text.startswith('$'):
         _nmea(out, text)
         return out

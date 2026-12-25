@@ -254,7 +254,8 @@ class Engine(object):
             if len(self.own_paths) > 200:
                 self.own_paths = dict((k, v) for k, v in self.own_paths.items() if time.time() - v[0] < 60)
             self.own_paths[frame.info] = (time.time(), frame.path)
-            row = {'kind': decode(frame)['kind'], 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
+            sent = decode(frame)
+            row = {'kind': sent['kind'], 'app': sent.get('app'), 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
                    'source': 'nadane', 'raw': frame.tnc2(), 'repeated': False}
             row['id'] = self.store.add_frame(row)
             if self.journal:
@@ -512,6 +513,8 @@ class Engine(object):
         station['kind'] = 'obiekt' if report['kind'] == 'obiekt' else 'stacja'
         station['sender'] = report['sender']
         station['path'] = ','.join(frame.path)
+        if 'app' in report:  # np. status Mic-E bez znacznika nie kasuje tego, co już wiemy
+            station['app'] = report['app']
         station['gate'] = report.get('gate')
         if station['kind'] == 'stacja' and 'msg' in report:
             # kto choć raz sam napisał, ten przyjmuje wiadomości, cokolwiek mówią pozycje
