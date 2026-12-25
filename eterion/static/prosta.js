@@ -5,9 +5,9 @@ var prostaLayer = (function () {
   var DIR = 'mapa-prosta/', cache = {}, index = null;
   var LIGHT = { land: '#f3f1ec', water: '#a9cfe6', country: '#8a6d9e', region: '#c3b1d0', text: '#26343a', halo: '#f3f1ec',
     road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] };
-  var DARK = { land: '#232a2e', water: '#16405a', country: '#9b7fb0', region: '#594a68', text: '#dbe5e7', halo: '#232a2e',
+  var DARK = { dark: true, land: '#232a2e', water: '#16405a', country: '#9b7fb0', region: '#594a68', text: '#dbe5e7', halo: '#232a2e',
     road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] };
-  var ARMY = { land: '#10160b', water: '#0c2320', country: '#c89a2e', region: '#6b5a24', text: '#d6cc9c', halo: '#10160b',
+  var ARMY = { dark: true, land: '#10160b', water: '#0c2320', country: '#c89a2e', region: '#6b5a24', text: '#d6cc9c', halo: '#10160b',
     road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] };
 
   var MID = { land: '#a9b0b0', water: '#6d93ab', country: '#5d3f78', region: '#7a6690', text: '#101a1f', halo: '#a9b0b0',
@@ -101,7 +101,7 @@ var prostaLayer = (function () {
     return (part.labels[key] = out);
   }
 
-  function draw(ctx, parts, z, x, y, colors, size) {
+  function draw(ctx, parts, z, x, y, colors, size, relief) {
     var scale = Math.pow(2, z), ox = x * 256, oy = y * 256, m = 6 / scale;
     var view = [ox / scale - m, oy / scale - m, (ox + 256) / scale + m, (oy + 256) / scale + m];
     function seen(f) { return f.box[2] >= view[0] && f.box[0] <= view[2] && f.box[3] >= view[1] && f.box[1] <= view[3]; }
@@ -129,6 +129,12 @@ var prostaLayer = (function () {
     ctx.fillStyle = colors.land;
     ctx.fillRect(0, 0, 256, 256);
     ctx.lineJoin = ctx.lineCap = 'round';
+    function lngX(lng) { return (lng + 180) / 360 * 256 * scale - ox; }
+    function latY(lat) {
+      var sin = Math.sin(lat * Math.PI / 180);
+      return (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * 256 * scale - oy;
+    }
+    relief.forEach(function (r) { if (r.img) rzezba.paint(ctx, r.img, r.name, r.info, lngX, latY, colors.dark); });
     ctx.fillStyle = colors.water;
     parts.forEach(function (part) {
       part.a.forEach(function (f) {
@@ -172,9 +178,12 @@ var prostaLayer = (function () {
       var n = Math.pow(2, c.z), x = ((c.x % n) + n) % n;
       spis().then(function (info) {
         var names = c.z < 9 ? ['ogolna'] : cellsFor(info, c.z, x, c.y);
-        return Promise.all(names.map(function (name) { return load(name, info.k); }));
-      }).then(function (parts) {
-        draw(ctx, parts, c.z, x, c.y, colors, size);
+        var relief = !rzezba.on() ? [] : names.map(function (name) {
+          return rzezba.load(name).promise.then(function (img) { return { img: img, name: name, info: info }; });
+        });
+        return Promise.all([Promise.all(names.map(function (name) { return load(name, info.k); })), Promise.all(relief)]);
+      }).then(function (got) {
+        draw(ctx, got[0], c.z, x, c.y, colors, size, got[1]);
         done(null, tile);
       }).catch(function (e) { done(e, tile); });
       return tile;

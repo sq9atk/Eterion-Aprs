@@ -260,6 +260,12 @@
   mapButton('Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', zoomBox.firstChild, toggleFullscreen);
   mapButton('Moja lokalizacja',
     'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', null, showOwn);
+  var reliefButton = mapButton('Rzeźba terenu', 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', null, function () {
+    localStorage.setItem('rzezba', rzezba.on() ? '0' : '');
+    reliefButton.setAttribute('aria-pressed', rzezba.on());
+    setBase();
+  });
+  reliefButton.setAttribute('aria-pressed', rzezba.on());
   G.control.scale({ imperial: false }).addTo(map);
   map.attributionControl.setPrefix(false);
   var busyTimer = 0;
@@ -281,7 +287,7 @@
 
   // --- siatka lokatorów (QTH): kwadraty jak JO90 (bliżej dzielone na 36 części), z bliska podkwadraty JO90mg ---
 
-  var gridLayers = [], gridDark = false, gridOn = localStorage.getItem('siatka') === '1';
+  var gridLayers = [], gridDark = false, gridMode = +localStorage.getItem('siatka') || 0;  // 0 brak, 1 zwykła, 2 gęsta
   function locator(lat, lon, level) {
     var x = lon + 180, y = lat + 90, up = 'ABCDEFGHIJKLMNOPQR', low = 'abcdefghijklmnopqrstuvwx';
     var name = up.charAt(Math.floor(x / 20)) + up.charAt(Math.floor(y / 10));
@@ -292,22 +298,30 @@
   function drawGrid() {
     gridLayers.forEach(function (l) { map.removeLayer(l); });
     gridLayers = [];
-    if (!gridOn) return;
+    if (!gridMode) return;
     // kratki: pole, kwadrat, 1/36 kwadratu, podkwadrat; na ekranie mają po 100-500 pikseli
     var zoom = map.getZoom(), step = zoom < 6 ? 0 : zoom < 9 ? 1 : zoom < 12 ? 2 : 3, level = [0, 1, 1, 2][step];
     var dx = [20, 2, 1 / 3, 1 / 12][step], dy = [10, 1, 1 / 6, 1 / 24][step];
     var b = map.getBounds().pad(0.3), inner = map.getBounds();  // zapas na przeciąganie
     var nw = b.getNorthWest ? b.getNorthWest() : { lat: b.n, lng: b.w }, se = b.getSouthEast ? b.getSouthEast() : { lat: b.s, lng: b.e };
     var south = Math.max(-80, se.lat), north = Math.min(80, nw.lat), west = Math.max(-180, nw.lng), east = Math.min(180, se.lng);
-    var color = gridDark ? '#a8c4d4' : '#2f5368';
-    function line(points) {
-      gridLayers.push(G.polyline(points, { color: color, weight: 1, opacity: 0.45, interactive: false }).addTo(map));
+    var dense = gridMode === 2, color = gridDark ? '#a8c4d4' : '#2f5368';
+    function line(points, weight, opacity) {
+      gridLayers.push(G.polyline(points, { color: color, weight: weight, opacity: opacity, interactive: false }).addTo(map));
     }
     var i0 = Math.floor((west + 180) / dx), i1 = Math.ceil((east + 180) / dx);
     var j0 = Math.floor((south + 90) / dy), j1 = Math.ceil((north + 90) / dy), i, j;
     if (i1 - i0 > 60 || j1 - j0 > 60) return;
-    for (i = i0; i <= i1; i++) line([[south, i * dx - 180], [north, i * dx - 180]]);
-    for (j = j0; j <= j1; j++) line([[j * dy - 90, west], [j * dy - 90, east]]);
+    if (dense) {  // cienkie linie: każda kratka dzielona dalej (10, 6, 4 albo 10 części)
+      var parts = [10, 6, 4, 10][step];
+      if ((i1 - i0 + j1 - j0) * parts < 320) {  // więcej linii tylko zamuliłoby mapę
+        for (i = i0 * parts; i <= i1 * parts; i++) if (i % parts) line([[south, i * dx / parts - 180], [north, i * dx / parts - 180]], 0.7, 0.4);
+        for (j = j0 * parts; j <= j1 * parts; j++) if (j % parts) line([[j * dy / parts - 90, west], [j * dy / parts - 90, east]], 0.7, 0.4);
+      }
+    }
+    var weight = dense ? 2 : 1, opacity = dense ? 0.75 : 0.45;
+    for (i = i0; i <= i1; i++) line([[south, i * dx - 180], [north, i * dx - 180]], weight, opacity);
+    for (j = j0; j <= j1; j++) line([[j * dy - 90, west], [j * dy - 90, east]], weight, opacity);
     for (i = i0; i < i1; i++) {
       for (j = j0; j < j1; j++) {
         var at = [j * dy - 90, i * dx - 180];  // lewy dolny róg kratki
@@ -318,13 +332,22 @@
       }
     }
   }
-  var gridButton = mapButton('Siatka lokatorów', 'M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13', null, function () {
-    gridOn = !gridOn;
-    localStorage.setItem('siatka', gridOn ? '1' : '');
-    gridButton.setAttribute('aria-pressed', gridOn);
+  var GRID_ICONS = ['M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13',
+    'M1.5 1.5h13v13h-13zM4.8 1.5v13M8 1.5v13M11.2 1.5v13M1.5 4.8h13M1.5 8h13M1.5 11.2h13'];
+  var gridButton = mapButton('Siatka lokatorów', GRID_ICONS[0], null, function () {
+    gridMode = (gridMode + 1) % 3;
+    localStorage.setItem('siatka', gridMode || '');
+    showGridMode();
     drawGrid();
   });
-  gridButton.setAttribute('aria-pressed', gridOn);
+  function showGridMode() {
+    var title = 'Siatka lokatorów: ' + ['wyłączona', 'zwykła', 'gęsta'][gridMode];
+    gridButton.title = title;
+    gridButton.setAttribute('aria-label', title);
+    gridButton.setAttribute('aria-pressed', gridMode > 0);
+    gridButton.querySelector('path').setAttribute('d', GRID_ICONS[gridMode === 2 ? 1 : 0]);
+  }
+  showGridMode();
 
   function showOwn() {
     if (!config) return;
@@ -410,12 +433,13 @@
     var sea = tone === 'morska' || !tone && config.theme === 'morski', lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
     var palette = army ? 'wojsko' : sea ? 'morski' : lcd ? 'lcd' : mid ? 'sredni' : dark ? 'ciemny' : 'jasny';
     gridDark = dark;
+    reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
     if (own !== vector) {
       localStorage.setItem('mapa-silnik', own ? 'wektor' : '');
       // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
       if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
     }
-    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? mapSize() : '', tone].join('|');
+    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? mapSize() : '', tone, rzezba.on()].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
     document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
