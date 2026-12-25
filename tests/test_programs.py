@@ -22,7 +22,7 @@ class Programs(unittest.TestCase):
             self.assertIsNone(program(dst, '!'), dst)
 
     def test_own(self):
-        self.assertEqual(program('APZPNL', '!'), 'APRS Panel')
+        self.assertEqual(program('APZPNL', '!'), 'Eterion-ATK')
 
     def test_mice_new(self):
         self.assertEqual(app(b'SP9ABC>UQ0U5P:`1]Sl \x1c>/`"48}_ '), 'Yaesu VX-8 (radio ręczne)')

@@ -22,7 +22,7 @@ chmod 755 "$R/usr/bin/aprs-panel"
 cat > "$R/usr/share/applications/aprs-panel.desktop" <<'X'
 [Desktop Entry]
 Type=Application
-Name=APRS
+Name=Eterion-ATK
 Comment=Mapa stacji APRS z Direwolfa
 Exec=aprs-panel
 Icon=aprs-panel
@@ -32,7 +32,7 @@ X
 cat > "$R/usr/share/applications/aprs-panel-tryb.desktop" <<'X'
 [Desktop Entry]
 Type=Application
-Name=APRS: tryb pracy
+Name=Eterion-ATK: tryb pracy
 Comment=Normalnie, jako serwer albo jako interfejs do innego komputera
 Exec=aprs-panel --wybierz-tryb
 Icon=aprs-panel
@@ -49,7 +49,7 @@ Depends: python3 (>= 3.5), ca-certificates
 Recommends: direwolf, openssh-client
 Section: hamradio
 Priority: optional
-Description: APRS w przegladarce, przez Direwolf
+Description: Eterion-ATK, APRS w przegladarce, przez Direwolf
  Mapa stacji i podglad ramek z radia lub z APRS-IS.
 X
 cat > "$R/DEBIAN/postinst" <<'X'

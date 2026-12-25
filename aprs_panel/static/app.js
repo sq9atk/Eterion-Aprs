@@ -831,7 +831,7 @@
   function useConfig(c, fill, quiet) {
     config = c;
     drawBlocked();
-    $('own').textContent = c.call || 'APRS';
+    $('own').textContent = c.call || 'Eterion-ATK';
     if (fill) { fillSettings(); formDirty = false; }
     else if (!saving && !quiet) {
       $('saved').className = 'bad';
@@ -992,7 +992,7 @@
     $('chats-empty').hidden = list.length > 0;
     $('unread').hidden = !unread;
     $('unread').textContent = unread;
-    document.title = (unread ? '(' + unread + ') ' : '') + (config && config.call ? config.call + ' APRS' : 'APRS');
+    document.title = (unread ? '(' + unread + ') ' : '') + (config && config.call ? config.call + ' Eterion-ATK' : 'Eterion-ATK');
     if (chatPeer) drawPath();
   }
   function drawPath() {
@@ -1345,7 +1345,7 @@
     $('image-title').textContent = 'Wyślij obrazek do ' + chatPeer;
     $('image-work').hidden = true;
     $('image-ok').disabled = true;
-    imageInfo('Rozmówca też musi używać aprs-panel w wersji co najmniej 0.9.0.');
+    imageInfo('Rozmówca też musi używać Eterion-ATK (aprs-panel) w wersji co najmniej 0.9.0.');
     $('image-dialog').hidden = false;
     $('image-picks').firstChild.focus();
   };
