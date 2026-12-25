@@ -6,6 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, stationFrom = 'stations', tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
+  var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0, mode = 'normalny';
   var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null, bulletins = [];
   var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano', bez_odpowiedzi: 'nadano w całości, bez czekania na odpowiedź',
     wyslano: 'nadano do siebie', wrocilo: 'wróciła z eteru', bez_nadawania: 'do siebie, bez nadawania',
@@ -235,6 +236,7 @@
     $('map').classList.toggle('far', map.getZoom() < 9);
     area = null;
     redrawAll();
+    tellView();
   });
   $('map').classList.toggle('far', map.getZoom() < 9);
 
@@ -484,6 +486,7 @@
     });
     dirty.list = dirty.frames = true;
     schedule();
+    tellView();
     if (name === 'console') readConsole(true);
   }
 
@@ -1060,7 +1063,7 @@
     var own = chats[chatPeer] ? chats[chatPeer].path : null;
     $('chat-path').textContent = 'Ścieżka: ' + ((own === null ? config.path : own) || 'bez przekaźników') + (own === null ? ' (domyślna)' : ' (własna)');
   }
-  function openChat(peer) {
+  function openChat(peer, quietly) {
     chatPeer = peer;
     chatRows = [];
     pictures = {};
@@ -1075,7 +1078,7 @@
     openTab('chat');
     $('messages').appendChild(spin('Wczytuję rozmowę'));
     loadChat();
-    $('chat-send').elements.text.focus();
+    if (!quietly) $('chat-send').elements.text.focus();
   }
   function loadChat() {
     var peer = chatPeer;
@@ -1672,9 +1675,80 @@
     });
   };
 
+  // --- podgląd zdalnego sterowania ---
+
+  // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
+  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Pogoda', telemetry: 'Telemetria', chats: 'Czat', chat: 'Rozmowa z',
+    bulletins: 'Biuletyny', frames: 'Ramki', console: 'Konsola', blocked: 'Blokady', settings: 'Ustawienia' };
+  function tellView() {
+    if (!remoteMe || viewTimer) return;
+    viewTimer = setTimeout(function () {
+      viewTimer = 0;
+      var c = map.getCenter(), data = JSON.stringify({ tab: tab, name: tab === 'station' ? selected : tab === 'chat' ? chatPeer : null,
+        map: [+c.lat.toFixed(5), +c.lng.toFixed(5), map.getZoom()] });
+      if (data === toldView) return;
+      toldView = data;
+      // bez api(), żeby przesuwanie mapy nie pokazywało kręciołka
+      fetch('/api/remote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: data }).catch(function () { toldView = ''; });
+    }, 300);
+  }
+  function drawRemote(r) {
+    if (!r) return;
+    if (r.me !== undefined) remoteMe = r.me;
+    remote = r;
+    var c = remoteMe ? null : r.clients[0], last = r.log[0];
+    if ($('remote').hidden === !!c) {
+      $('remote').hidden = !c;
+      map.invalidateSize({ pan: false });
+    }
+    if (!c) { setFollow(false); return; }
+    if (following && !r.clients.some(function (x) { return x.name === following; })) setFollow(false);
+    // przy kilku interfejsach pokazujemy ten, za którym idziemy, albo ten, który coś ostatnio zrobił
+    r.clients.forEach(function (x) { if (x.name === (following || (last && last.name))) c = x; });
+    shownRemote = c.name;
+    $('remote-who').textContent = '⇄ ' + c.name + (r.clients.length > 1 ? ' (podłączonych: ' + r.clients.length + ')' : '');
+    $('remote-view').textContent = c.view ? 'ma otwarte: ' + (VIEWS[c.view.tab] || c.view.tab) + (c.view.name ? ' ' + c.view.name : '') : 'jest podłączony';
+    $('remote-last').textContent = last ? clock(last.ts) + ' ' + last.text : '';
+    if (!$('remote-log').hidden) drawRemoteLog();
+    if (following) follow(c.view);
+  }
+  function drawRemoteLog() {
+    var box = $('remote-log');
+    box.textContent = '';
+    remote.log.forEach(function (l) { box.appendChild(el('li', '', clock(l.ts) + ' ' + l.name + ': ' + l.text)); });
+  }
+  function setFollow(name) {
+    following = name;
+    followed = '';
+    $('remote-follow').setAttribute('aria-pressed', !!name);
+  }
+  function follow(view) {
+    var place = view && JSON.stringify(view);
+    if (!view || place === followed) return;
+    var before = followed ? JSON.parse(followed) : {};
+    followed = place;
+    if (view.map) map.setView([view.map[0], view.map[1]], view.map[2]);
+    if (view.tab === before.tab && view.name === before.name) return;
+    if (view.tab === 'station') { if (view.name) select(view.name, false); }
+    else if (view.tab === 'chat') { if (view.name) openChat(view.name, true); }
+    else if (VIEWS[view.tab]) openTab(view.tab);
+  }
+  $('remote-follow').onclick = function () {
+    setFollow(following ? false : shownRemote);
+    drawRemote(remote);
+  };
+  $('remote-more').onclick = function () {
+    var open = $('remote-log').hidden;
+    $('remote-log').hidden = !open;
+    this.setAttribute('aria-expanded', open);
+    if (open) drawRemoteLog();
+    map.invalidateSize({ pan: false });
+  };
+
   // --- zamykanie programu ---
 
   var quitArmed = 0;
+  function windowOnly() { return mode === 'serwer' && !remoteMe; }
   function disarmQuit() {
     quitArmed = 0;
     $('quit').textContent = '✕';
@@ -1682,7 +1756,7 @@
   }
   $('quit').onclick = function () {
     if (!quitArmed) {
-      $('quit').textContent = 'Zamknąć program?';
+      $('quit').textContent = windowOnly() ? 'Zamknąć okno?' : 'Zamknąć program?';
       $('quit').classList.add('armed');
       quitArmed = setTimeout(disarmQuit, 4000);
       return;
@@ -1690,7 +1764,9 @@
     clearTimeout(quitArmed);
     disarmQuit();
     closing = true;
-    api('/api/quit', {}).then(function () {
+    // w trybie „serwer” okno jest tylko podglądem, więc krzyżyk nie wyłącza serwera
+    if (windowOnly()) $('closed').querySelector('p').textContent = 'Zamknięte jest tylko okno. Serwer działa dalej.';
+    (windowOnly() ? Promise.resolve() : api('/api/quit', {})).then(function () {
       if (events) events.close();
       $('lost').hidden = true;
       $('closed').hidden = false;
@@ -1872,6 +1948,7 @@
         es.close();
         connect();
       },
+      remote: drawRemote,
       config: function (c) { useConfig(c, !formDirty); }
     };
     Object.keys(handlers).forEach(function (kind) {
@@ -1901,6 +1978,10 @@
         Object.keys(state.links).forEach(function (k) { setLink(k, state.links[k]); });
         if (version && version !== state.version) location.reload();
         version = state.version;
+        mode = state.mode;
+        drawRemote(state.remote);
+        toldView = '';  // serwer mógł ruszyć od nowa
+        tellView();
         chats = {};
         state.chats.forEach(function (c) { chats[c.peer] = c; });
         beaconState = state.beacon;

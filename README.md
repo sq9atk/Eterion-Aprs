@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.22.2_all.deb
+    sudo apt install ./aprs-panel_0.27.0_all.deb
 
 Potem uruchom „Eterion” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -62,10 +62,14 @@ Tryb wybiera się w Ustawieniach („Tryb pracy”) albo ikoną „Eterion: tryb
 Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie normalnym i serwer port panelu i liczbę zdalnych okien (otwartych interfejsów z innych komputerów), w trybie interfejs serwer i stan połączenia. Kliknięcie otwiera wybór trybu.
 
 - **Normalnie**: program z radiem i strona na tym samym komputerze.
-- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion” ją otworzy.
+- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion” ją otworzy. Krzyżyk zamyka wtedy samo okno, serwer działa dalej; żeby go wyłączyć, zmień tryb na normalny i zamknij program.
 - **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073). Ten komputer nie używa wtedy swojego radia: beacon, wiadomości i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
 
 Na serwerze musi działać aprs-panel (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `aprs-panel`; pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
+
+### Podgląd zdalnego sterowania
+
+Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w trybie normalnym i serwer) pokazuje pod górną belką pasek: kto, co ma otwarte i co ostatnio zrobił. „Historia” to 50 ostatnich czynności od uruchomienia programu. „Podążaj” sprawia, że okno na serwerze samo otwiera tę samą zakładkę, stację lub rozmowę i to samo miejsce na mapie. Podgląd wymaga wersji 0.27.0 na serwerze; nazwę komputera przysyła interfejs od tej samej wersji.
 
 ## Maile z wiadomości
 

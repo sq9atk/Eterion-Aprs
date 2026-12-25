@@ -68,6 +68,12 @@ header .link:hover { background: #ffffff1c; }
 .link.laczenie i { background: #ffc857; }
 .link.blad i { background: #ff7a6e; }
 #lost { color: #ffb8b0; }
+#remote { flex: none; display: flex; flex-wrap: wrap; align-items: center; padding: calc(4px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); background: var(--soft); }
+#remote p { margin: 0 calc(14px * var(--s)) 0 0; }
+#remote #remote-last { flex: 1; min-width: calc(160px * var(--m)); overflow: hidden; color: var(--dim); white-space: nowrap; text-overflow: ellipsis; }
+#remote button { margin-left: calc(6px * var(--s)); padding: calc(3px * var(--s)) calc(10px * var(--s)); }
+#remote-follow[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#remote-log { flex: 1 0 100%; max-height: 24vh; overflow-y: auto; list-style: none; margin: calc(5px * var(--s)) 0 0; padding: calc(5px * var(--s)) 0 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; cursor: text; }
 header #search { margin-left: auto; width: calc(190px * var(--m)); padding: calc(4px * var(--s)) calc(10px * var(--s)); border: 0; border-radius: 6px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
 #search::placeholder { color: #c6d3d6; }
 

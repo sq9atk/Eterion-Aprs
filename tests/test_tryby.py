@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest import mock
 
-from aprs_panel import config, modes, tunnel
+from aprs_panel import config, modes, remote, tunnel
 from aprs_panel.core import Engine
 from aprs_panel.store import Store
 from aprs_panel.web import Server
@@ -113,9 +113,53 @@ class Tryby(unittest.TestCase):
         self.assertEqual(r.readline(), b'retry: 2000\n')
         r.readline()
         far.engine._publish('gone', 'SP9ABC')
-        self.assertEqual(r.readline(), b'event: gone\n')
+        line = r.readline()
+        while line != b'event: gone\n':  # wcześniej idzie wiadomość o podłączonym interfejsie
+            self.assertIn(line.split(b':')[0], (b'event', b'data', b'\n'))
+            line = r.readline()
         status = json.loads(self.ask(far, 'GET', '/tryb/stan')[1].decode('utf-8'))
         self.assertEqual((status['remote'], status['port']), (1, far.server_address[1]))
+
+    def test_podglad_zdalnego_sterowania(self):
+        far, near = self.server(), self.server(engine=False)
+        near.tunnel = FakeTunnel(far.server_address[1])
+
+        def state(server):
+            return json.loads(self.ask(server, 'GET', '/api/state')[1].decode())
+        self.ask(near, 'POST', '/api/remote', {'tab': 'chats'})  # bez otwartej strony nie ma kogo pokazywać
+        self.assertEqual(state(far)['remote'], {'me': None, 'clients': [], 'log': []})
+        self.assertEqual(state(near)['remote']['me'], tunnel.own_name())
+        c = http.client.HTTPConnection('127.0.0.1', near.server_address[1], timeout=5)
+        c.request('GET', '/api/events')
+        r = c.getresponse()
+        r.readline()
+        self.ask(near, 'POST', '/api/remote', {'tab': 'station', 'name': 'SP9ABC', 'map': [50.1, 18.9, 11]})
+        self.ask(near, 'POST', '/api/block', {'call': 'sp9zzz'})
+        self.ask(near, 'POST', '/api/block', {'call': ''})  # odrzucone, więc bez wpisu
+        self.ask(far, 'POST', '/api/block', {'call': 'SP9YYY'})  # miejscowe
+        seen = state(far)['remote']
+        self.assertEqual([(x['name'], x['view']) for x in seen['clients']],
+                         [(tunnel.own_name(), {'tab': 'station', 'name': 'SP9ABC', 'map': [50.1, 18.9, 11]})])
+        self.assertEqual([x['text'] for x in seen['log']], ['Blokuje SP9ZZZ', 'Połączono'])
+        r.close()
+        c.close()
+        end = time.time() + 5
+        while state(far)['remote']['clients'] and time.time() < end:
+            far.engine._publish('gone', 'X')  # serwer zauważa zerwanie przy zapisie
+            time.sleep(.05)
+        self.assertEqual(state(far)['remote']['log'][0]['text'], 'Rozłączono')
+
+    def test_opis_i_widok(self):
+        self.assertEqual(remote.client('1'), 'inny komputer')
+        self.assertEqual(remote.client('<b>x'), 'inny komputer')
+        self.assertIsNone(remote.client(None))
+        self.assertEqual(remote.describe('/api/message', {'to': 'sp9abc', 'text': 'a\nb'}), 'Wysyła wiadomość do SP9ABC: a b')
+        self.assertIsNone(remote.describe('/api/chat', {'action': 'read', 'peer': 'X'}))
+        self.assertEqual(remote.describe('/api/chat', {'action': 'delete', 'peer': 'X'}), 'Usuwa rozmowę z X')
+        self.assertEqual(remote.describe('/api/config', {'smtp': {'password': 'tajne'}}), 'Zapisuje ustawienia')
+        self.assertIsNone(remote.view({'tab': '<x>'}))
+        for bad in ([float('nan'), 0, 1], [1, 2], 'x', [91, 0, 5], [1, 2, float('inf')]):
+            self.assertIsNone(remote.view({'tab': 'chat', 'map': bad})['map'])
 
     def test_serwer_znika(self):
         near = self.server(engine=False)

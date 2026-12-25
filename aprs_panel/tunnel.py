@@ -5,6 +5,7 @@ pozwala wyłącznie na połączenie z portem panelu, nie daje dostępu do powło
 """
 import base64
 import collections
+import getpass
 import hashlib
 import http.client
 import os
@@ -20,6 +21,17 @@ SSH_HOST = re.compile(r'^[A-Za-z0-9][A-Za-z0-9.:_-]{0,252}$')
 SSH_USER = re.compile(r'^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$')
 HOP_HEADERS = ('connection', 'keep-alive', 'transfer-encoding', 'te', 'trailer', 'upgrade', 'server', 'date')
 MARK = 'X-Aprs-Panel-Interfejs'
+
+
+def own_name():
+    """Nazwa tego komputera, którą zobaczy serwer w podglądzie zdalnego sterowania."""
+    try:
+        user = getpass.getuser()
+    except Exception:  # brak wpisu użytkownika w systemie
+        user = 'interfejs'
+    return re.sub(r'[^A-Za-z0-9._@-]', '_', user + '@' + socket.gethostname())[:80]
+
+
 SNIPPET = b'<script src="/tryb/wstawka.js"></script>\n<script src="/tryb/pasek-tryb.js"></script>\n</body>'
 # Dopisuje klucz raz, także gdy ostatni wiersz pliku nie kończy się znakiem nowej linii
 ADD_KEY = ("exec sh -c 'umask 077; IFS= read -r L; mkdir -p ~/.ssh && cd ~/.ssh && touch authorized_keys || exit 1; "
@@ -308,7 +320,7 @@ def forward(handler, tunnel, body=None):
         return _broken(handler, tunnel, page)
     headers = dict((k, v) for k, v in handler.headers.items()
                    if k.lower() in ('content-type', 'range', 'if-none-match', 'if-modified-since', 'accept'))
-    headers.update({'Host': '127.0.0.1:{}'.format(tunnel.ssh['panel_port']), 'Connection': 'close', MARK: '1'})
+    headers.update({'Host': '127.0.0.1:{}'.format(tunnel.ssh['panel_port']), 'Connection': 'close', MARK: own_name()})
     c = http.client.HTTPConnection('127.0.0.1', port, timeout=60)
     try:
         try:

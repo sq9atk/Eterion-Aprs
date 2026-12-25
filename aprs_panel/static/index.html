@@ -26,6 +26,13 @@
   <input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji">
   <button id="quit" type="button" title="Zamknij program" aria-label="Zamknij program">✕</button>
 </header>
+<div id="remote" hidden>
+  <p><b id="remote-who"></b> <span id="remote-view"></span></p>
+  <p id="remote-last"></p>
+  <button type="button" id="remote-follow" aria-pressed="false" title="To okno samo pokazuje tę zakładkę, stację i miejsce na mapie co zdalny interfejs">Podążaj</button>
+  <button type="button" id="remote-more" aria-expanded="false">Historia</button>
+  <ol id="remote-log" hidden></ol>
+</div>
 <div id="station-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="station-title" novalidate>
     <h2 id="station-title">Moja stacja</h2>

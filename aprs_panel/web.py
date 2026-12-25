@@ -10,7 +10,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import VERSION, console, mapget, tunnel
+from . import VERSION, console, mapget, remote, tunnel
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -67,12 +67,16 @@ class Server(ThreadingMixIn, HTTPServer):
     def __init__(self, address, engine, map_path):
         self.engine = engine  # None w trybie „interfejs” i przed wyborem trybu
         self.tunnel = None
-        self.remote = 0  # otwarte strony interfejsów z innych komputerów
-        self.remote_lock = threading.Lock()
+        self.remote = remote.Remote(self._publish)  # podłączone interfejsy z innych komputerów
         self.panel = None  # modes.Panel, gdy można zmieniać tryb pracy
         self.map = MapFile(map_path)
         self.console_path = os.path.join(DATA_DIR, 'direwolf.log')
         super(Server, self).__init__(address, Handler)
+
+    def _publish(self, kind, data):
+        engine = self.engine
+        if engine:
+            engine._publish(kind, data)
 
     def handle_error(self, request, client_address):
         pass  # zerwane połączenia przeglądarki
@@ -97,6 +101,7 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, kind='application/json; charset=utf-8', headers=()):
         if not isinstance(body, bytes):
             body = json.dumps(body).encode('utf-8')
+        self.code = code
         self.send_response(code)
         self.send_header('Content-Type', kind)
         self.send_header('Content-Length', str(len(body)))
@@ -115,13 +120,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect('/tryb/')
         if path == '/tryb/stan' and self.server.panel:
             return self._send(200, dict(self.server.panel.status(), version=VERSION,
-                                        port=self.server.server_address[1], remote=self.server.remote))
+                                        port=self.server.server_address[1], remote=self.server.remote.windows))
         if path.startswith('/tryb/'):  # zawsze z tego komputera, także gdy reszta strony idzie z serwera
             return self._static('/tryb/index.html' if path == '/tryb/' else path)
         if self._remote():
             return
         if path == '/api/state':
-            return self._send(200, dict(self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION))
+            panel = self.server.panel
+            return self._send(200, dict(
+                self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION,
+                mode=panel.mode if panel else 'normalny',
+                remote=dict(self.server.remote.snapshot(), me=self._client())))
         if path == '/api/events':
             return self._events()
         if path.startswith('/api/frames/'):  # starsze ramki przy przewijaniu listy
@@ -153,7 +162,16 @@ class Handler(BaseHTTPRequestHandler):
 
     do_HEAD = do_GET
 
+    def _client(self):
+        return remote.client(self.headers.get(tunnel.MARK))
+
     def do_POST(self):
+        self.code, self.posted = None, None
+        self._post()
+        if self.code == 200 and self._client() and self.server.engine:
+            self.server.remote.action(self._client(), self.path, self.posted)
+
+    def _post(self):
         try:
             length = int(self.headers.get('Content-Length', ''))
         except ValueError:
@@ -165,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._allowed() or not self.headers.get('Content-Type', '').startswith('application/json'):
             return self._send(403, {'error': 'Niedozwolone zapytanie'})
         try:
-            data = json.loads(body.decode('utf-8'))
+            data = self.posted = json.loads(body.decode('utf-8'))
         except ValueError:
             return self._send(400, {'error': 'Złe zapytanie'})
         if self.path == '/api/quit':  # w trybie „interfejs” zamyka tylko interfejs, serwer działa dalej
@@ -176,6 +194,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._mode(data if isinstance(data, dict) else {})
         if self._remote(body):
             return
+        if self.path == '/api/remote':  # co ma otwarte interfejs z innego komputera
+            if self._client() and isinstance(data, dict):
+                self.server.remote.look(self._client(), data)
+            return self._send(200, {})
         if self.path == '/api/config':
             try:
                 return self._send(200, self.server.engine.set_config(data))
@@ -264,9 +286,9 @@ class Handler(BaseHTTPRequestHandler):
         engine = self.server.engine
         q = engine.subscribe()
         self.close_connection = True
-        remote = 1 if self.headers.get(tunnel.MARK) else 0
-        with self.server.remote_lock:
-            self.server.remote += remote
+        name = self._client()
+        if name:
+            self.server.remote.opened(name)
         try:
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream')
@@ -287,8 +309,8 @@ class Handler(BaseHTTPRequestHandler):
             pass
         finally:
             engine.unsubscribe(q)
-            with self.server.remote_lock:
-                self.server.remote -= remote
+            if name:
+                self.server.remote.closed(name)
 
     def _map(self):
         match = RANGE.match(self.headers.get('Range', ''))
