@@ -2,11 +2,11 @@
 
 Pomagasz osobie, która dostała tę paczkę i chce uruchomić program na Gentoo. Pisz do niej po polsku, prosto. Instrukcja dla człowieka to `README.md` z tej paczki.
 
-Eterion to program APRS (mapa stacji, wiadomości, podgląd ramek). Składa się z programu w Pythonie i strony, którą pokazuje we własnym oknie (GTK 3, WebKitGTK) albo w przeglądarce pod adresem http://127.0.0.1:8073/. Dane bierze z Direwolfa (radio) albo z APRS-IS (internet).
+Eterion to program APRS (mapa stacji, depesze, podgląd ramek). Składa się z programu w Pythonie i strony, którą pokazuje we własnym oknie (GTK 3, WebKitGTK) albo w przeglądarce pod adresem http://127.0.0.1:8073/. Dane bierze z Direwolfa (radio) albo z APRS-IS (internet).
 
 ## Czego nie robić bez zgody człowieka
 
-- **Nadawanie włącza tylko człowiek**, ze swoim znakiem i uprawnieniami. Nie włączaj „Pozwól programowi nadawać” ani radiolatarni, nie wysyłaj wiadomości i nie testuj PTT. Nie wymyślaj znaku ani passcode: zapytaj.
+- **Nadawanie włącza tylko człowiek**, ze swoim znakiem i uprawnieniami. Nie włączaj „Pozwól programowi nadawać” ani radiolatarni, nie wysyłaj depesz i nie testuj PTT. Nie wymyślaj znaku ani passcode: zapytaj.
 - Samo uruchomienie z włączoną radiolatarnią nadaje ramkę. Direwolf ze swoimi wpisami `PBEACON` albo `DIGIPEAT` w `direwolf.conf` też nadaje sam.
 - Ustawienia zawierają passcode i hasło poczty: nie wypisuj `~/.eterion/ustawienia.json` w całości.
 - Polecenia z `sudo`, `emerge` i zmiany w `/etc/portage` najpierw pokaż i wyjaśnij.
@@ -43,7 +43,7 @@ Własną zmianę w wersji z Portage zrobisz łatką: plik `.patch` w `/etc/porta
 | `eterion/core.py` | logika programu, stacje, zdarzenia; nadawanie idzie tylko przez `Engine.transmit` |
 | `eterion/links.py`, `ax25.py`, `decode.py` | połączenia (AGWPE, KISS, APRS-IS), ramki, treść APRS |
 | `eterion/direwolf.py`, `console.py` | uruchamianie Direwolfa z `~/direwolf.conf`, jego dziennik |
-| `eterion/chat.py`, `beacon.py`, `bulletin.py`, `images.py`, `query.py` | wiadomości, radiolatarnia, biuletyny, obrazki, zapytania |
+| `eterion/chat.py`, `beacon.py`, `bulletin.py`, `images.py`, `query.py` | depesze, radiolatarnia, biuletyny, obrazki, zapytania |
 | `eterion/web.py`, `static/` | serwer strony i sama strona (`app.js`, `style.css`, `wektor.js` mapa) |
 | `eterion/okno.py`, `tray.py` | okno i ikona przy zegarze (GTK 3, WebKit2 4.1 lub 4.0) |
 | `eterion/dzwiek.py`, `podsluch.py` | dźwięki (`paplay`, `aplay`) i podsłuch radia (`parec`, `pacat`) |

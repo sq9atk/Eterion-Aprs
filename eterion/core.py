@@ -480,11 +480,11 @@ class Engine(object):
         self._may_transmit()
         self._not_blocked(peer)
         if len(str(text)) > 500:
-            raise cfg.ConfigError('Wiadomość jest za długa')
+            raise cfg.ConfigError('Depesza jest za długa')
         with self.lock:
             rows = self.chat.send(peer, str(text))
         if not rows:
-            raise cfg.ConfigError('Wpisz treść wiadomości')
+            raise cfg.ConfigError('Wpisz treść depeszy')
         return rows
 
     @staticmethod

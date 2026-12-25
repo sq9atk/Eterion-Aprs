@@ -4,7 +4,7 @@ Do wersji 0.28 pakiet i polecenie nazywały się `aprs-panel`. Instalacja pakiet
 
 APRS we własnym oknie (albo w przeglądarce): mapa stacji, czat i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Jedna paczka działa na Ubuntu od 14.04 do 24.04, także 32-bitowych. Na 14.04 nie ma własnego okna, program otwiera się w Firefoksie.
 
-Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio kluczuje Direwolf według swojej konfiguracji (linia `PTT` w `direwolf.conf`).
+Ma beacon (z przycisku i co ustalony czas) oraz czat depeszami APRS. Radio kluczuje Direwolf według swojej konfiguracji (linia `PTT` w `direwolf.conf`).
 
 ## Instalacja
 
@@ -35,7 +35,7 @@ Program może działać sam przez APRS-IS, jak APRSdroid na telefonie:
 
 Przy pracy przez sam APRS-IS program zatrzymuje Direwolfa na tym komputerze (także uruchomionego przez `aprs-start`), a po ponownym włączeniu radia uruchamia go z `~/direwolf.conf` (tak samo przy starcie programu z włączonym radiem). Gdy port Direwolfa w Ustawieniach wskazuje inny komputer, nic nie uruchamia. Po awarii Direwolfa sam go nie wznawia.
 
-Beacon, wiadomości, potwierdzenia, biuletyny i obrazki idą wtedy przez internet (ze ścieżką `TCPIP*`; ustawiona ścieżka radiowa nie jest używana). Odbierane są stacje z podanego promienia i wiadomości do Twojego znaku. Stan „nadano” znaczy tu tylko, że ramka poszła do serwera. Obrazek to wiele ramek; gdy odbiorca słucha radiem, bramki mogą je nadawać w eter.
+Beacon, depesze, potwierdzenia, biuletyny i obrazki idą wtedy przez internet (ze ścieżką `TCPIP*`; ustawiona ścieżka radiowa nie jest używana). Odbierane są stacje z podanego promienia i depesze do Twojego znaku. Stan „nadano” znaczy tu tylko, że ramka poszła do serwera. Obrazek to wiele ramek; gdy odbiorca słucha radiem, bramki mogą je nadawać w eter.
 
 Przy włączonym radiu program nadaje wyłącznie przez radio, także gdy Direwolf nie odpowiada, więc nic nie idzie podwójnie. Panel nie jest bramką (iGate): tego, co usłyszy, nie przekazuje ani do internetu, ani w eter. Bez passcode z internetu tylko odbiera.
 
@@ -46,11 +46,11 @@ Przyciski mapy stoją w jednym słupku w prawym dolnym rogu: pełny ekran, przyb
 Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć zaznaczony obszar.
 
 ## Powiększanie
-Przycisk „Aa” po prawej stronie paska statusu rozwija listę wielkości. Okno: tekst, elementy, odstępy, górna belka, pasek statusu, wiadomości i monitor. Mapa: ikony stacji, znaki, chmurki, ślady, nazwy (na mapie prostej i wektorowej) i przyciski oraz „Detale” (więcej albo mniej dróg i nazw). Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: do 100% zwykłe, powyżej cała mapa w dwukrotnym powiększeniu. Każdą zmienia się osobno; kliknięcie w wartość wraca do zwykłej, a „Wszystko na zwykłe” zeruje całość.
+Przycisk „Aa” po prawej stronie paska statusu rozwija listę wielkości. Okno: tekst, elementy, odstępy, górna belka, pasek statusu, depesze i monitor. Mapa: ikony stacji, znaki, chmurki, ślady, nazwy (na mapie prostej i wektorowej) i przyciski oraz „Detale” (więcej albo mniej dróg i nazw). Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: do 100% zwykłe, powyżej cała mapa w dwukrotnym powiększeniu. Każdą zmienia się osobno; kliknięcie w wartość wraca do zwykłej, a „Wszystko na zwykłe” zeruje całość.
 
 „100%” przy tekście to domyślna, powiększona wielkość. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 
-W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji chowa ścieżki i przycisk wiadomości (są w widoku stacji). Do 820 × 540 px zamiast nazw zakładek są ikony, odstępy są o połowę mniejsze, pasek statusu jest niższy. Do 520 × 420 px na listach zostają tylko najważniejsze dane.
+W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji chowa ścieżki i przycisk depeszy (są w widoku stacji). Do 820 × 540 px zamiast nazw zakładek są ikony, odstępy są o połowę mniejsze, pasek statusu jest niższy. Do 520 × 420 px na listach zostają tylko najważniejsze dane.
 
 ## Nadawanie
 
@@ -65,9 +65,9 @@ Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę
 
 Biuletyny są w zakładce „Biuletyn”. Można je nadać raz albo z powtórkami, które da się przerwać.
 
-W zakładce „Tele” są stacje, które nadały telemetrię (ramki `T#` albo dane w komentarzu pozycji), z ostatnim odczytem każdej. Nazwy kanałów, jednostki i przeliczniki pokazują się po odebraniu od stacji ramek `PARM`, `UNIT`, `EQNS` i `BITS`; do tego czasu widać surowe liczby.
+W zakładce „Telemetria” są stacje, które nadały telemetrię (ramki `T#` albo dane w komentarzu pozycji), z ostatnim odczytem każdej. Nazwy kanałów, jednostki i przeliczniki pokazują się po odebraniu od stacji ramek `PARM`, `UNIT`, `EQNS` i `BITS`; do tego czasu widać surowe liczby.
 
-Wiadomość można wysłać także na własny znak. Idzie w eter raz, bez ponawiania i potwierdzeń, i od razu pokazuje się jako odebrana; gdy powtórzy ją przekaźnik, stan zmienia się na „wróciła z eteru”. Obrazek do siebie tylko pojawia się w rozmowie, bez nadawania.
+Depeszę można wysłać także na własny znak. Idzie w eter raz, bez ponawiania i potwierdzeń, i od razu pokazuje się jako odebrana; gdy powtórzy ją przekaźnik, stan zmienia się na „wróciła z eteru”. Obrazek do siebie tylko pojawia się w rozmowie, bez nadawania.
 
 ## Obrazki
 
@@ -81,7 +81,7 @@ Do wyboru jest 30 gotowych obrazków, własny plik albo sam tekst. Na obrazku ś
 W zakładce „Obciążenie” są stacje, które same nadały przez radio za dużo pakietów: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Obciążenie”). Powtórzenia przez przekaźniki i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
 
 ## Blokady
-W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę. Panel nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego wiadomości i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
+W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę. Panel nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
 
 ## Tryby pracy
 
@@ -91,7 +91,7 @@ Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie normalnym i 
 
 - **Normalnie**: program z radiem i strona na tym samym komputerze.
 - **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion” ją otworzy. Po przełączeniu okno zostaje otwarte i mówi, że program pracuje w tle; po starcie komputera się nie otwiera. Krzyżyk zamyka wtedy samo okno, serwer działa dalej; żeby go wyłączyć, zmień tryb na normalny i zamknij program.
-- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073); „Szukaj w sieci” pokazuje serwery z sieci lokalnej i po kliknięciu wpisuje wszystko poza użytkownikiem. Ten komputer nie używa wtedy swojego radia: beacon, wiadomości i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
+- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073); „Szukaj w sieci” pokazuje serwery z sieci lokalnej i po kliknięciu wpisuje wszystko poza użytkownikiem. Ten komputer nie używa wtedy swojego radia: beacon, depesze i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
 
 Na serwerze musi działać Eterion (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `eterion` (klucze założone przed 0.29: `aprs-panel`); pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
 
@@ -109,9 +109,9 @@ W trybie „Jako interfejs” na górze zakładki „Direwolf” jest przycisk �
 
 Ustawienia → „Komputer z radiem” ma przyciski ponownego uruchomienia Direwolfa, programu i komputera, na którym działa program; w trybie „Jako interfejs” dotyczą serwera. Restart komputera działa, gdy Eterion został uruchomiony z pulpitu zalogowanego użytkownika, bo wtedy system nie pyta o hasło. Wyłączania nie ma, bo zdalnie nie dałoby się go już włączyć. Obie rzeczy wymagają wersji 0.48.0 na serwerze, a podsłuch także przy interfejsie.
 
-## Maile z wiadomości
+## Maile z depesz
 
-W Ustawieniach można włączyć przekazywanie wiadomości do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki. Skrypt `aprs_msg.py` trzeba wyłączyć, bo maile przyjdą podwójnie.
+W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki. Skrypt `aprs_msg.py` trzeba wyłączyć, bo maile przyjdą podwójnie.
 
 ## Mapa wektorowa
 

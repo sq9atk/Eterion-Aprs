@@ -34,7 +34,7 @@ def compose(c, row):
     sender = ''.join(ch for ch in row['sender'] if ch.isprintable())  # z eteru, a trafia do nagłówka
     body = '{}\n\nNadawca: {}\n\n{}\n{}\n'.format(row['text'], sender, row['line1'], row['line2'])
     message = email.mime.text.MIMEText(body.encode('utf-8', 'replace').decode('utf-8'), 'plain', 'utf-8')
-    message['Subject'] = email.header.Header('APRS: wiadomość od ' + sender, 'utf-8')
+    message['Subject'] = email.header.Header('APRS: depesza od ' + sender, 'utf-8')
     message['From'] = c['from']
     message['To'] = c['to']
     message['Date'] = email.utils.formatdate(row['ts'], localtime=True)
@@ -122,8 +122,8 @@ class Mail(object):
 
     def test(self):
         call, now = self.engine.config['call'], time.time()
-        raw = '{}>APZPNL::{:<9}:Wiadomosc probna z Eterion'.format(call, call)
-        self.store.add_mail(now, call, call, 'Wiadomość próbna z Eterion', None, header(now), raw, now)
+        raw = '{}>APZPNL::{:<9}:Depesza probna z Eterion'.format(call, call)
+        self.store.add_mail(now, call, call, 'Depesza próbna z Eterion', None, header(now), raw, now)
         self.wake.set()
 
     def report(self):
@@ -138,7 +138,7 @@ class Mail(object):
         else:
             last = self.store.mail_last()
             state = 'polaczono'
-            text = time.strftime('Ostatni wysłano %d.%m o %H:%M', time.localtime(last)) if last else 'Czeka na wiadomości'
+            text = time.strftime('Ostatni wysłano %d.%m o %H:%M', time.localtime(last)) if last else 'Czeka na depesze'
         self.engine.on_state('mail', state, text)
 
     def _run(self):

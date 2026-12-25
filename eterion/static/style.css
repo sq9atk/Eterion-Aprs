@@ -407,7 +407,7 @@ summary { cursor: pointer; }
 .aprsdroid #messages li.in { color: #8080e8; }
 .aprsdroid #messages li.out { background: #10252d; }
 .aprsdroid #messages li.potwierdzono { color: #1fd11f; }
-.aprsdroid #messages li.odrzucono { color: #b03030; }
+.aprsdroid #messages li.odrzucono { color: #f06060; }
 .aprsdroid #messages li.brak { color: #a08080; }
 .aprsdroid .symbols button[aria-pressed=true] { border-color: #33b5e5; background: #12404f; }
 .aprsdroid .dialog, .aprsdroid #pick { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
@@ -587,6 +587,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 /* średni: łupkowy, pomiędzy jasnym a ciemnym */
 :root.sredni { --bg: #47535b; --soft: #54616a; --line: #6d7b84; --ink: #f4f7f8; --dim: #c6d0d5; --bar: #2c373f; --radio: #6fe0c8; --net: #c6b8ff; --accent: #ffb454; --bad: #ffc0b6; }
 .sredni .via { color: #14262d; }
+.sredni #messages .out { background: #1f5c57; }
 .sredni #tab-console { background: #e2e6e8; color: #14262d; }
 .mapa-srednia .leaflet-tile-pane { -webkit-filter: brightness(.72) saturate(.85); filter: brightness(.72) saturate(.85); }
 .leaflet-bar a.map-button[aria-pressed=true] { background: var(--accent); color: var(--bg); }

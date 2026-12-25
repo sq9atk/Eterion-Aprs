@@ -134,7 +134,7 @@ class MailTest(unittest.TestCase):
         first = self.server.got[0]
         self.assertEqual((first['From'], first['To']), ('ja@example.pl', 'cel@example.pl'))
         self.assertEqual(str(email.header.make_header(email.header.decode_header(first['Subject']))),
-                         'APRS: wiadomość od SP3XYZ')
+                         'APRS: depesza od SP3XYZ')
         self.assertIn('SP3XYZ>APRS,WIDE1-1::SQ9ABC   :Zażółć & 1+1=2{7', text(first))
         self.assertRegex(text(first), r'\n# \d{10}  \w{3} \w{3} \d\d \d\d:\d\d:\d\d \S+ \d{4}\n')
         self.assertEqual(self.server.logins[0], ('ja@example.pl', 'ta jne@', False))
@@ -290,7 +290,7 @@ class MailTest(unittest.TestCase):
             time.sleep(.01)
         self.mail.stop()
         self.engine.store.close()
-        self.assertEqual(self.texts(), ['Wiadomość próbna z Eterion'])
+        self.assertEqual(self.texts(), ['Depesza próbna z Eterion'])
         self.assertFalse(self.mail.thread.is_alive())
 
 

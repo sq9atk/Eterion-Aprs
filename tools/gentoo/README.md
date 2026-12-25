@@ -1,6 +1,6 @@
 # Eterion @WERSJA@ na Gentoo, krok po kroku
 
-Eterion to program APRS: pokazuje mapę stacji, wiadomości i ramki. Dane bierze z radia (przez Direwolfa) albo z internetu (APRS-IS). Do odbioru z internetu radio nie jest potrzebne.
+Eterion to program APRS: pokazuje mapę stacji, depesze i ramki. Dane bierze z radia (przez Direwolfa) albo z internetu (APRS-IS). Do odbioru z internetu radio nie jest potrzebne.
 
 ## 1. Rozpakuj
 

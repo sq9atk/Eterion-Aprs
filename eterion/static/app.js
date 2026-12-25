@@ -1,6 +1,6 @@
 'use strict';
 (function () {
-  var OLD = 3600, LIST_LIMIT = 200, KIND = { wiadomosc: 'wiadomość' };
+  var OLD = 3600, LIST_LIMIT = 200, KIND = { wiadomosc: 'depesza' };
   var SOURCE = { radio: 'Odebrana z eteru', aprsis: 'Odebrana z internetu', nadane: 'Nadana przez ten program' };
   var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {};
   var $ = function (id) { return document.getElementById(id); };
@@ -147,7 +147,7 @@
   // klucz, nazwa, co obejmuje; „od” to kontrolka, z której brała wielkość, zanim dostała własną
   var SCALE_GROUPS = [
     ['Okno', [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
-      ['g', 'Górna belka', '', 't'], ['b', 'Pasek statusu', '', 't'], ['w', 'Wiadomości', 'czat i rozmowy', 't'], ['k', 'Monitor', 'dziennik Direwolfa', 't']]],
+      ['g', 'Górna belka', '', 't'], ['b', 'Pasek statusu', '', 't'], ['w', 'Depesze', 'czat i rozmowy', 't'], ['k', 'Monitor', 'dziennik Direwolfa', 't']]],
     ['Mapa', [['a', 'Ikony stacji', '', 'm'], ['c', 'Znaki', 'przy ikonach', 'a'], ['h', 'Chmurki', 'po kliknięciu stacji', 'a'],
       ['l', 'Ślady', 'linie i kropki trasy', 'a'], ['n', 'Nazwy', 'miejscowości i ulice', 'm'], ['p', 'Przyciski', 'na mapie', 'u'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]]];
   var SIZES = [0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], SPACES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -629,7 +629,7 @@
     lines.forEach(function (t) { box.appendChild(el('div', '', t)); });
     if (s.path) box.appendChild(el('code', 'raw', s.path));
     if (takesMessages(s)) {
-      var write = box.appendChild(el('button', 'main write-tip', 'Wiadomość'));
+      var write = box.appendChild(el('button', 'main write-tip', 'Depesza'));
       L.DomEvent.disableClickPropagation(write);  // to nie jest kliknięcie w mapę
       write.onclick = function () { closeTip(); openChat(s.name); };
     }
@@ -935,7 +935,7 @@
       row.path = cells.appendChild(el('span', 'path', ''));
       row.appendChild(b);
       if (write) {
-        var send = row.appendChild(el('button', 'write', 'Wyślij wiadomość'));
+        var send = row.appendChild(el('button', 'write', 'Wyślij depeszę'));
         send.dataset.name = s.name;
       }
     }
@@ -1205,7 +1205,7 @@
   function drawDetails(rows) {
     var s = stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
-    var back = el('button', '', { weather: 'Meteo', telemetry: 'Tele', spammers: 'Obciążenie' }[stationFrom] || 'Wszystkie stacje');
+    var back = el('button', '', 'Powrót');
     back.onclick = function () {
       var was = selected;
       selected = null;
@@ -1221,7 +1221,7 @@
     box.appendChild(el('p', '', ago(s.ts) + ', ' + howHeard(s)));
     // na górze, żeby nie trzeba było przewijać; tu także do stacji, która nie zgłosiła obsługi wiadomości
     if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
-      var write = box.appendChild(el('button', 'main write-top', 'Wyślij wiadomość'));
+      var write = box.appendChild(el('button', 'main write-top', 'Wyślij depeszę'));
       write.onclick = function () { openChat(s.name); };
       var ask = box.appendChild(el('button', 'ask-top', 'Zapytaj stację'));
       ask.onclick = function () { zapytania.open(s.name); };
@@ -1670,7 +1670,7 @@
   text.oninput = function () {
     var n = text.value.trim().length;
     chatError();
-    $('chat-count').textContent = n > 67 ? n + ' znaków, pójdzie w ' + Math.ceil(n / 67) + ' lub więcej wiadomościach' : n ? n + ' z 67' : '';
+    $('chat-count').textContent = n > 67 ? n + ' znaków, pójdzie w ' + Math.ceil(n / 67) + ' lub więcej depeszach' : n ? n + ' z 67' : '';
   };
   text.onkeydown = function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-send').onsubmit(e); }
@@ -2162,7 +2162,7 @@
   // --- podgląd zdalnego sterowania ---
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
-  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Tele', spammers: 'Obciążenie', chats: 'Depesze', chat: 'Rozmowa z',
+  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Telemetria', spammers: 'Obciążenie', chats: 'Depesze', chat: 'Rozmowa z',
     bulletins: 'Biuletyn', frames: 'Pakiety', console: 'Direwolf', blocked: 'Blokady', settings: 'Ustawienia' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
@@ -2278,7 +2278,7 @@
   function failed(b) { return function (e) { b.title = e.message; b.textContent = 'Nie udało się'; }; }
   twice($('frames-clear'), 'Na pewno wyczyścić?', function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
   twice($('chats-clear'), 'Usunąć wszystkie rozmowy?', function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
-  twice($('chat-clear'), 'Usunąć wiadomości?', function () {
+  twice($('chat-clear'), 'Usunąć depesze?', function () {
     api('/api/chat', { action: 'clear', peer: chatPeer }).catch(function (e) { chatError(e.message); });
   });
 

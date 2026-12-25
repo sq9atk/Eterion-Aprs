@@ -163,7 +163,7 @@ class Tryby(unittest.TestCase):
         self.assertEqual(remote.client('1'), 'inny komputer')
         self.assertEqual(remote.client('<b>x'), 'inny komputer')
         self.assertIsNone(remote.client(None))
-        self.assertEqual(remote.describe('/api/message', {'to': 'sp9abc', 'text': 'a\nb'}), 'Wysyła wiadomość do SP9ABC: a b')
+        self.assertEqual(remote.describe('/api/message', {'to': 'sp9abc', 'text': 'a\nb'}), 'Wysyła depeszę do SP9ABC: a b')
         self.assertIsNone(remote.describe('/api/chat', {'action': 'read', 'peer': 'X'}))
         self.assertEqual(remote.describe('/api/chat', {'action': 'delete', 'peer': 'X'}), 'Usuwa rozmowę z X')
         self.assertEqual(remote.describe('/api/config', {'smtp': {'password': 'tajne'}}), 'Zapisuje ustawienia')

@@ -27,7 +27,7 @@ def describe(path, data):
     def text(key, limit=120):
         return ' '.join(str(data.get(key) or '').split())[:limit]
     if path == '/api/message':
-        return 'Wysyła wiadomość do {}: {}'.format(text('to', 20).upper(), text('text'))
+        return 'Wysyła depeszę do {}: {}'.format(text('to', 20).upper(), text('text'))
     if path == '/api/image':
         return 'Wysyła obrazek do ' + text('to', 20).upper()
     if path == '/api/bulletin':

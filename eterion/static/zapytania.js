@@ -10,7 +10,7 @@ window.Zapytania = function (app) {
     ['APRSS', 'Jaki masz status?', 'Prośba o status'],
     ['APRSD', 'Kogo słyszysz?', 'Stacje odbierane bezpośrednio'],
     ['APRSH', 'Czy słyszysz…?', 'Czy słyszy stację wpisaną wyżej i kiedy'],
-    ['APRSM', 'Masz dla mnie wiadomości?', 'Nada ponownie te, których nie potwierdziłem'],
+    ['APRSM', 'Masz dla mnie depesze?', 'Nada ponownie te, których nie potwierdziłem'],
     ['APRSO', 'Jakie masz obiekty?', 'Obiekty nadawane przez tę stację'],
     ['APRST', 'Jaką drogą mnie słyszysz?', 'Trasa ramki od Ciebie do tej stacji (to samo co ?PING?)']
   ];

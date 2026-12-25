@@ -129,11 +129,11 @@
     <nav role="tablist">
       <button role="tab" data-tab="stations" title="Słyszane stacje i obiekty"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-stations"/></svg>Stacje</button>
       <button role="tab" data-tab="chats" title="Rozmowy z innymi stacjami"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-chats"/></svg>Depesze <b id="unread" class="badge" hidden></b></button>
-      <button role="tab" data-tab="bulletins" title="Biuletyny: wiadomości do wszystkich"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-bulletins"/></svg>Biuletyn</button>
+      <button role="tab" data-tab="bulletins" title="Biuletyny: depesze do wszystkich"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-bulletins"/></svg>Biuletyn</button>
       <button role="tab" data-tab="frames" title="Odebrane i nadane pakiety"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>Pakiety</button>
       <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-console"/></svg>Direwolf</button>
       <button role="tab" data-tab="weather" title="Raporty pogodowe"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-weather"/></svg>Meteo</button>
-      <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-telemetry"/></svg>Tele</button>
+      <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-telemetry"/></svg>Telemetria</button>
       <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Obciążenie</button>
       <button role="tab" data-tab="blocked" title="Zablokowane znaki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-blocked"/></svg>Blokady</button>
       <button role="tab" data-tab="settings" title="Ustawienia programu"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Ustawienia</button>
@@ -165,10 +165,10 @@
       <form id="chat-new"><input name="to" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC-7" aria-label="Znak rozmówcy"><button>Nowa rozmowa</button></form>
       <div class="bar" hidden><button type="button" id="chats-clear">Wyczyść</button></div>
       <ul id="chats"></ul>
-      <p class="empty" id="chats-empty">Nie ma jeszcze rozmów. Wpisz znak i napisz pierwszą wiadomość.</p>
+      <p class="empty" id="chats-empty">Nie ma jeszcze rozmów. Wpisz znak i napisz pierwszą depeszę.</p>
     </div>
     <div class="tab" id="tab-chat" hidden>
-      <div class="chat-head"><button id="chat-back" type="button">Wszystkie rozmowy</button><strong id="chat-peer"></strong> <button type="button" id="chat-clear">Wyczyść</button></div>
+      <div class="chat-head"><button id="chat-back" type="button">Powrót</button><strong id="chat-peer"></strong> <button type="button" id="chat-clear">Wyczyść</button></div>
       <details id="chat-options"><summary id="chat-path"></summary>
         <form id="chat-path-form">
           <label class="check"><input type="checkbox" name="own"> Własna ścieżka tej rozmowy</label>
@@ -177,7 +177,7 @@
         </form>
       </details>
       <ol id="messages" aria-live="polite"></ol>
-      <form id="chat-send"><textarea name="text" rows="2" maxlength="500" aria-label="Treść wiadomości" placeholder="Napisz wiadomość"></textarea>
+      <form id="chat-send"><textarea name="text" rows="2" maxlength="500" aria-label="Treść depeszy" placeholder="Napisz depeszę"></textarea>
         <div><small id="chat-count"></small><button type="button" id="chat-image">Obrazek</button><button class="main">Wyślij</button></div></form>
     </div>
     <div class="tab" id="tab-bulletins" hidden>
@@ -207,7 +207,7 @@
           <button type="button" class="radio" data-hide="radio"><svg><use xlink:href="#i-radio"/></svg> eter</button><button type="button" class="aprsis" data-hide="aprsis"><svg><use xlink:href="#i-aprsis"/></svg> net</button><button type="button" class="nadane" data-hide="nadane"><svg><use xlink:href="#i-nadane"/></svg> nadane</button>
         </div>
         <div role="group" aria-label="Rodzaj pakietów">
-          <button type="button" data-hide="pozycja">pozycje</button><button type="button" data-hide="obiekt">obiekty</button><button type="button" data-hide="pogoda">pogoda</button><button type="button" data-hide="wiadomosc">wiadomości</button><button type="button" data-hide="biuletyn">biuletyny</button><button type="button" data-hide="status">statusy</button><button type="button" data-hide="telemetria">telemetria</button><button type="button" data-hide="inne">inne</button>
+          <button type="button" data-hide="pozycja">pozycje</button><button type="button" data-hide="obiekt">obiekty</button><button type="button" data-hide="pogoda">pogoda</button><button type="button" data-hide="wiadomosc">depesze</button><button type="button" data-hide="biuletyn">biuletyny</button><button type="button" data-hide="status">statusy</button><button type="button" data-hide="telemetria">telemetria</button><button type="button" data-hide="inne">inne</button>
         </div>
         <small id="filter-info">Kliknij, żeby ukryć lub pokazać. <button type="button" id="filter-all" hidden>Pokaż wszystkie</button></small>
       </div>
@@ -231,7 +231,7 @@
         <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC" aria-label="Znak do zablokowania"><button>Zablokuj</button>
       </form>
       <p id="block-error" role="status"></p>
-      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Liczy się tylko nadawca ramki: blokada przekaźnika nie ukrywa cudzych ramek, które przez niego przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego wiadomości i nie odpowiada mu. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
+      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Liczy się tylko nadawca ramki: blokada przekaźnika nie ukrywa cudzych ramek, które przez niego przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
       <ul id="blocked"></ul>
       <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
     </div>
@@ -286,7 +286,7 @@
       </details>
       <details class="section" id="set-maile">
         <summary>Powiadomienia e-mail</summary>
-        <label class="check"><input type="checkbox" name="smtp.enabled"> Przekazuj wiadomości do mnie na maila</label>
+        <label class="check"><input type="checkbox" name="smtp.enabled"> Przekazuj depesze do mnie na maila</label>
         <label>Gotowy MAILER_DSN albo MAIL_URL (nieobowiązkowo) <input name="smtp.dsn" type="password" autocomplete="new-password" placeholder="smtp://login:haslo@serwer:587"></label>
         <p class="hint">Po zapisaniu wypełni pola poniżej.</p>
         <div class="pair">
@@ -298,7 +298,7 @@
         <label>Hasło <input name="smtp.password" type="password" autocomplete="new-password"></label>
         <label>Adres nadawcy <input name="smtp.from" autocomplete="off" placeholder="taki jak login"></label>
         <label>Wyślij na adres <input name="smtp.to" autocomplete="off"></label>
-        <p class="hint">Mailem idzie każda wiadomość do Twojego znaku, także z innym SSID. Gdy nie ma internetu, program ponawia przez 3 dni. Wyłącz wtedy skrypt aprs_msg.py, bo maile przyjdą podwójnie.</p>
+        <p class="hint">Mailem idzie każda depesza do Twojego znaku, także z innym SSID. Gdy nie ma internetu, program ponawia przez 3 dni. Wyłącz wtedy skrypt aprs_msg.py, bo maile przyjdą podwójnie.</p>
         <div class="row"><button type="button" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
       </details>
       <details class="section" id="set-mapa">
@@ -318,7 +318,7 @@
       </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>
-        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-wiadomosc"> Otrzymana wiadomość</label><button type="button" id="dzwiek-test-wiadomosc">Odsłuchaj</button></div>
+        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-wiadomosc"> Otrzymana depesza</label><button type="button" id="dzwiek-test-wiadomosc">Odsłuchaj</button></div>
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-pakiet"> Odebrany pakiet (pyknięcie)</label><button type="button" id="dzwiek-test-pakiet">Odsłuchaj</button></div>
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-nadawanie"> Nadawanie ramki</label><button type="button" id="dzwiek-test-nadawanie">Odsłuchaj</button></div>
         <label class="check"><input type="checkbox" id="dzwiek-karta"> Graj przez kartę dźwiękową (głośniki)</label>
