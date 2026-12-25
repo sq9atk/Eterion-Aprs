@@ -2,6 +2,8 @@
 import re
 import time
 
+from .images import Images
+
 MAX_TEXT = 67
 # Odstępy po kolejnych nadaniach. Nie krótsze niż 30 s, bo przekaźniki odrzucają szybsze powtórki.
 RETRY = (30, 60, 120, 240, 480)
@@ -48,6 +50,7 @@ class Chat(object):
     def __init__(self, engine):
         self.engine = engine
         self.store = engine.store
+        self.images = Images(engine)
         self.acked = {}
         self.next_send = 0
 
@@ -67,6 +70,8 @@ class Chat(object):
         if not parsed or not mine or parsed[0] != mine or sender == mine:
             return
         _, kind, body, number = parsed
+        if kind == 'tekst' and not number and self.images.receive(source, sender, body, now):
+            return
         if kind != 'tekst':
             self._answered(sender, number.partition('}')[0], 'potwierdzono' if kind == 'ack' else 'odrzucono')
             return
@@ -118,6 +123,8 @@ class Chat(object):
                 row['id'], state='przekazano', tries=row['tries'] + 1, due=now + RETRY[row['tries']]))
             self.next_send = now + 3
             return
+        # obrazki dopiero, gdy żadna wiadomość nie czeka na nadanie
+        self.next_send = now + self.images.tick(now)
 
     def sent(self, message_id):
         row = self.store.message(message_id)
@@ -126,10 +133,14 @@ class Chat(object):
 
     def cancel(self, message_id):
         row = self.store.message(message_id)
-        if row and row['state'] in PENDING:
+        if row and 'image' in row:
+            self.images.cancel(row)
+        elif row and row['state'] in PENDING:
             self._publish(self.store.update_message(message_id, state='anulowano'))
 
     def retry(self, message_id):
         row = self.store.message(message_id)
-        if row and row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):
+        if row and 'image' in row:
+            self.images.retry(row)
+        elif row and row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):
             self._publish(self.store.update_message(message_id, state='czeka', tries=0, due=0))

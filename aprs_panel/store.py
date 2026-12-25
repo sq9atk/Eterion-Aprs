@@ -32,6 +32,7 @@ class Store(object):
                 id INTEGER PRIMARY KEY AUTOINCREMENT, peer TEXT, dir TEXT, ts REAL, text TEXT, number TEXT,
                 state TEXT, source TEXT, tries INTEGER DEFAULT 0, due REAL DEFAULT 0);
             CREATE INDEX IF NOT EXISTS messages_peer ON messages(peer, id);
+            CREATE TABLE IF NOT EXISTS images(message_id INTEGER PRIMARY KEY, ref TEXT, data TEXT);
             CREATE TABLE IF NOT EXISTS mail(
                 id INTEGER PRIMARY KEY, ts REAL, sender TEXT, addressee TEXT, text TEXT, number TEXT,
                 line1 TEXT, line2 TEXT, state TEXT DEFAULT 'czeka', tries INTEGER DEFAULT 0, due REAL DEFAULT 0);
@@ -109,8 +110,15 @@ class Store(object):
     COLUMNS = ('id', 'peer', 'dir', 'ts', 'text', 'number', 'state', 'source', 'tries', 'due')
 
     def _messages(self, where, args):
-        rows = self._rows('SELECT {} FROM messages {}'.format(', '.join(self.COLUMNS), where), args)
-        return [dict(zip(self.COLUMNS, r)) for r in rows]
+        rows = self._rows('SELECT {}, (SELECT data FROM images WHERE message_id=messages.id) FROM messages {}'.format(
+            ', '.join(self.COLUMNS), where), args)
+        out = [dict(zip(self.COLUMNS, r)) for r in rows]
+        for row, r in zip(out, rows):
+            if r[-1]:  # interfejsowi wystarczy wygląd i postęp
+                image = json.loads(r[-1])
+                row['image'] = {'w': image['w'], 'h': image['h'], 'bits': image['bits'],
+                                'left': image['left'], 'count': len(image['parts'])}
+        return out
 
     def message(self, message_id):
         rows = self._messages('WHERE id=?', (message_id,))
@@ -139,6 +147,26 @@ class Store(object):
                             [values[k] for k in keys] + [message_id])
             self.db.commit()
         return self.message(message_id)
+
+    def image(self, message_id):
+        rows = self._rows('SELECT data FROM images WHERE message_id=?', (message_id,))
+        return json.loads(rows[0][0]) if rows else None
+
+    def save_image(self, message_id, image):
+        with self.lock:
+            self.db.execute('INSERT OR REPLACE INTO images VALUES(?,?,?)', (message_id, image['ref'], json.dumps(image)))
+            self.db.commit()
+
+    def find_image(self, peer, direction, ref):
+        """Najnowszy obrazek o tym numerze: (wiadomość, obrazek) albo (None, None)."""
+        rows = self._messages('WHERE peer=? AND dir=? AND id IN (SELECT message_id FROM images WHERE ref=?) '
+                              'ORDER BY id DESC LIMIT 1', (peer, direction, ref))
+        return (rows[0], self.image(rows[0]['id'])) if rows else (None, None)
+
+    def active_images(self, states):
+        rows = self._messages('WHERE state IN ({}) AND id IN (SELECT message_id FROM images) ORDER BY id'.format(
+            ','.join('?' * len(states))), tuple(states))
+        return [(row, self.image(row['id'])) for row in rows]
 
     def seen_message(self, peer, text, number, since):
         return bool(self._rows("SELECT 1 FROM messages WHERE peer=? AND dir='in' AND text=? AND number IS ? AND ts>=?",
@@ -175,6 +203,7 @@ class Store(object):
 
     def delete_chat(self, peer):
         with self.lock:
+            self.db.execute('DELETE FROM images WHERE message_id IN (SELECT id FROM messages WHERE peer=?)', (peer,))
             self.db.execute('DELETE FROM messages WHERE peer=?', (peer,))
             self.db.execute('DELETE FROM chats WHERE peer=?', (peer,))
             self.db.commit()

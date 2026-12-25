@@ -1,16 +1,18 @@
 """Serce programu. Nie zna przeglądarki: interfejs dostaje migawkę i strumień zdarzeń."""
+import base64
 import math
 import queue
 import threading
 import time
 import traceback
 
-from . import beacon, config as cfg
+from . import beacon, bitmap, config as cfg
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
 from .chat import Chat
 from .decode import decode
 from .digis import Digis
+from .images import GAP, PART
 from .links import AgwLink, AprsIsLink, KissLink
 from .mail import Mail
 
@@ -348,6 +350,31 @@ class Engine(object):
         if not rows:
             raise cfg.ConfigError('Wpisz treść wiadomości')
         return rows
+
+    @staticmethod
+    def _picture(data):
+        """(szerokość, wysokość, bajty) z tego, co przysłała strona."""
+        width, height = (cfg._number(data.get(k), bitmap.MIN_SIDE, bitmap.MAX_SIDE, 'Rozmiar obrazka') for k in 'wh')
+        try:
+            bits = bytearray(base64.b64decode(str(data.get('bits')), validate=True))
+        except ValueError:
+            bits = b''
+        if len(bits) != bitmap.size(width, height):
+            raise cfg.ConfigError('Zły obrazek')
+        bits[-1] &= 0xff << (-width * height % 8) & 0xff  # punkty za końcem obrazka nie istnieją
+        return width, height, bytes(bits)
+
+    def image_size(self, data):
+        """Ile ramek zajmie obrazek i ile sekund potrwa, bez powtórek."""
+        parts = -(-len(bitmap.encode(*self._picture(data))[1]) // PART)
+        return {'parts': parts, 'seconds': parts * GAP}
+
+    def image_send(self, peer, data):
+        peer = self._peer(peer)
+        self._may_transmit()
+        width, height, bits = self._picture(data)
+        with self.lock:
+            return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b')
 
     def chat_action(self, action, peer=None, path=None, message_id=None):
         with self.lock:

@@ -1,0 +1,240 @@
+import base64
+import random
+import unittest
+
+from aprs_panel import bitmap, chat, config, core, images
+from aprs_panel.ax25 import Frame, decode_ax25, encode_ax25
+from aprs_panel.store import Store
+from tests.test_chat import Clock
+
+
+def picture(width=64, height=64, noise=0.0, seed=1):
+    r, bits = random.Random(seed), bytearray(bitmap.size(width, height))
+    for i in range(width * height):
+        x, y = i % width, i // width
+        if (abs((x - 32) ** 2 + (y - 32) ** 2 - 600) < 70) != (r.random() < noise):
+            bits[i >> 3] |= 128 >> (i & 7)
+    return {'w': width, 'h': height, 'bits': base64.b64encode(bytes(bits)).decode()}
+
+
+class Air(object):
+    """Wspólny kanał: ramka jednej stacji trafia do drugiej, chyba że `lose` ją zgubi."""
+
+    def __init__(self, test, me):
+        self.test, self.me = test, me
+
+    def send(self, frame):
+        frame = decode_ax25(encode_ax25(frame))
+        self.test.log.append((self.test.clock.now, self.me, frame))
+        if not self.test.lose(self.me, frame.info.decode()):
+            for _ in range(self.test.copies):
+                self.test.queue.append((self.me, frame))
+        return True
+
+
+class ImageTest(unittest.TestCase):
+    def setUp(self):
+        self.clock = Clock()
+        for module in (core, chat, images):
+            self.addCleanup(setattr, module, 'time', module.time)
+            module.time = self.clock
+        self.log, self.queue, self.copies = [], [], 1
+        self.lose = lambda me, info: False
+        self.a, self.b = self.make('SP3ABC-1'), self.make('SQ9XYZ')
+
+    def make(self, call):
+        engine = core.Engine(Store(':memory:'), config.validate({'call': call, 'path': 'WIDE2-1', 'transmit': True}))
+        self.addCleanup(engine.store.close)
+        engine.links['radio'] = Air(self, call)
+        return engine
+
+    def run_for(self, seconds):
+        for _ in range(seconds):
+            self.clock.now += 1
+            for engine in (self.a, self.b):
+                engine.chat.tick(self.clock.now)
+            queue, self.queue = self.queue, []
+            for me, frame in queue:
+                (self.b if me == 'SP3ABC-1' else self.a).on_frame('radio', frame)
+
+    def texts(self, me=None):
+        return [f.info.decode()[11:] for _, who, f in self.log if me in (None, who)]
+
+    def row(self, engine):
+        peer = 'SQ9XYZ' if engine is self.a else 'SP3ABC-1'
+        return engine.store.messages(peer)[-1]
+
+    def check_arrived(self, sent):
+        got = self.row(self.b)
+        self.assertEqual((got['state'], got['image']['bits']), ('odebrano', sent['bits']))
+        self.assertEqual(self.row(self.a)['state'], 'potwierdzono')
+
+    def test_zapis(self):
+        r = random.Random(5)
+        for _ in range(60):
+            w, h, share = r.randint(8, 40), r.randint(8, 40), r.random()
+            bits = bytearray(bitmap.size(w, h))
+            for i in range(w * h):
+                bits[i >> 3] |= (r.random() < share) << (7 - (i & 7))
+            codec, text = bitmap.encode(w, h, bytes(bits))
+            self.assertEqual(bitmap.decode(w, h, codec, text), bytes(bits))
+            self.assertFalse(set(text) & set('{|~ '))
+            for codec in bitmap.CONTEXTS:
+                self.assertEqual(bitmap._unpack(w, h, bitmap._pack(w, h, bits, codec), codec), bytes(bits))
+
+    def test_bez_strat(self):
+        sent = picture(noise=0.02)
+        self.a.image_send('sq9xyz', sent)
+        self.run_for(120)
+        self.check_arrived(sent)
+        parts = self.a.image_size(sent)['parts']
+        self.assertGreater(parts, 2)
+        self.assertEqual(len(self.log), parts + 3)  # zapowiedź, prośba, części, potwierdzenie
+        for _, _, frame in self.log:
+            self.assertEqual(frame.path, [])
+            self.assertLessEqual(len(frame.info), 11 + 67)
+            self.assertFalse(set(frame.info.decode()[11:]) & set('{|~'))
+        self.run_for(600)
+        self.assertEqual(len(self.log), parts + 3)
+        self.assertEqual(self.b.store.chat('SP3ABC-1')['unread'], 1)
+
+    def test_najwiekszy_szum(self):
+        sent = picture(96, 96, 0.5)
+        self.assertEqual(self.a.image_size(sent)['parts'], images.MAX_PARTS)
+        self.a.image_send('SQ9XYZ', sent)
+        self.run_for(300)
+        self.check_arrived(sent)
+
+    def test_dosyla_tylko_brakujace(self):
+        lost = []
+
+        def lose(me, info):
+            if ':' + bitmap.ALPHABET[1] in info[14:17] or ':' + bitmap.ALPHABET[3] in info[14:17]:
+                lost.append(info)
+                return lost.count(info) == 1
+        self.lose = lose
+        sent = picture(noise=0.05)
+        self.a.image_send('SQ9XYZ', sent)
+        self.run_for(200)
+        self.check_arrived(sent)
+        self.assertEqual(len(lost), 4)
+        data = [t for t in self.texts('SP3ABC-1') if t[4] == ':' and t.startswith('#%')]
+        self.assertEqual(len(data), self.a.image_size(sent)['parts'] + 2)
+        self.assertIn('?a', self.texts('SQ9XYZ')[1])
+
+    def test_losowe_straty(self):
+        for seed in range(25):
+            r = random.Random(seed)
+            self.lose = lambda me, info: r.random() < 0.3
+            sent = picture(noise=0.03, seed=seed)
+            self.a.image_send('SQ9XYZ', sent)
+            for _ in range(6):  # po poddaniu się człowiek klika „Wyślij ponownie”, reszta idzie dalej
+                self.run_for(1500)
+                if self.row(self.a)['state'] == 'potwierdzono':
+                    break
+                self.a.chat_action('retry', message_id=self.row(self.a)['id'])
+            self.check_arrived(sent)
+
+    def test_przez_przekazniki(self):
+        self.copies = 3
+        sent = dict(picture(noise=0.02), digi=True)
+        self.a.image_send('SQ9XYZ', sent)
+        self.run_for(200)
+        self.check_arrived(sent)
+        self.assertEqual(len(self.log), self.a.image_size(sent)['parts'] + 3)
+        self.assertTrue(all(f.path == ['WIDE2-1'] for _, _, f in self.log))
+
+    def test_ta_sama_czesc_nie_czesciej_niz_co_30_s(self):
+        r = random.Random(3)
+        self.lose = lambda me, info: r.random() < 0.4
+        self.a.image_send('SQ9XYZ', picture(noise=0.05))
+        self.run_for(1500)
+        last = {}
+        for ts, who, frame in self.log:
+            if frame.info[11:13] == b'#%' and frame.info[15:16] == b':':
+                self.assertGreaterEqual(ts - last.get(frame.info, 0), images.SAME_GAP)
+                last[frame.info] = ts
+
+    def test_rozmowca_bez_programu(self):
+        self.lose = lambda me, info: True
+        self.a.image_send('SQ9XYZ', picture())
+        self.run_for(1000)
+        self.assertEqual(len(self.log), len(images.OFFER))
+        self.assertEqual(self.row(self.a)['state'], 'brak')
+
+    def test_wznowienie_po_ciszy(self):
+        self.lose = lambda me, info: len(self.log) > 5
+        sent = picture(noise=0.05)
+        self.a.image_send('SQ9XYZ', sent)
+        self.run_for(2500)
+        self.assertEqual((self.row(self.a)['state'], self.row(self.b)['state']), ('brak', 'niepelny'))
+        self.lose = lambda me, info: False
+        self.log = []
+        self.b.chat_action('retry', message_id=self.row(self.b)['id'])
+        self.run_for(150)
+        self.check_arrived(sent)
+        self.assertLess(len(self.log), self.a.image_size(sent)['parts'] + 2)
+
+    def test_przerwanie(self):
+        for engine, states in ((self.a, ('anulowano', 'niepelny')), (self.b, ('odrzucono', 'anulowano'))):
+            self.a.image_send('SQ9XYZ', picture(noise=0.05))
+            self.run_for(15)
+            engine.chat_action('cancel', message_id=self.row(engine)['id'])
+            self.run_for(20)
+            self.assertEqual((self.row(self.a)['state'], self.row(self.b)['state']), states)
+            count = len(self.log)
+            self.run_for(1000)
+            self.assertEqual(len(self.log), count)
+
+    def test_wiadomosc_ma_pierwszenstwo(self):
+        self.a.image_send('SQ9XYZ', picture(noise=0.05))
+        self.run_for(12)
+        self.a.chat_send('SQ9XYZ', 'pilne')
+        before = len(self.texts('SP3ABC-1'))
+        self.run_for(6)
+        self.assertTrue(self.texts('SP3ABC-1')[before].startswith('pilne'))
+
+    def test_smieci_z_eteru(self):
+        def hear(text, source='radio', src='SQ9XYZ'):
+            self.a.on_frame(source, Frame(src, 'APRS', [], (':SP3ABC-1 :' + text).encode()))
+        for text in ('#%zz?f', '#%zz+', '#%zz!', '#%zz-', '#%zz:!abc', 'Obrazek 99x99 z aprs-panel #%zz=051b00000000',
+                     'Obrazek 64x64 z aprs-panel #%zz=001b00000000', 'Obrazek 64x64 z aprs-panel #%zz=991b00000000'):
+            hear(text)
+        hear('Obrazek 64x64 z aprs-panel #%zz=051b00000000', 'aprsis')
+        self.assertEqual(self.a.store.messages('SQ9XYZ'), [])
+        self.run_for(30)
+        self.assertEqual(self.texts('SP3ABC-1'), ['#%zz-'])
+        for i in range(8):  # nikt nie zajmie stacji wieloma obrazkami naraz
+            hear('Obrazek 64x64 z aprs-panel #%z{}=011b00000000'.format(i))
+        self.assertEqual(len(self.a.store.messages('SQ9XYZ')), images.MAX_INCOMING)
+        hear('#%z0:!zzzzzz')  # zła suma: prosi od nowa, ale nie bez końca
+        self.assertEqual(self.a.store.messages('SQ9XYZ')[0]['state'], 'odbieranie')
+        hear('#%z0:!zzzzzz')
+        hear('#%z0:!zzzzzz')
+        self.assertEqual(self.a.store.messages('SQ9XYZ')[0]['state'], 'niepelny')
+
+    def test_bez_nadawania(self):
+        self.b.config = dict(self.b.config, transmit=False)
+        self.assertRaises(config.ConfigError, self.b.image_send, 'SP3ABC-1', picture())
+        self.a.image_send('SQ9XYZ', picture())
+        self.run_for(4000)
+        self.assertEqual(self.texts('SQ9XYZ'), [])
+        self.assertEqual(self.row(self.b)['state'], 'niepelny')
+
+    def test_zle_dane_ze_strony(self):
+        good = picture()
+        for bad in ({}, dict(good, w=200), dict(good, bits='x'), dict(good, bits=None), dict(good, h=8)):
+            self.assertRaises(config.ConfigError, self.a.image_size, bad)
+
+    def test_usuniecie_rozmowy(self):
+        self.a.image_send('SQ9XYZ', picture())
+        self.a.chat_action('delete', 'SQ9XYZ')
+        self.assertEqual(self.a.store.active_images(images.OUT), [])
+        self.run_for(60)
+        self.assertEqual(self.log, [])
+
+    def test_mail_pomija_ramki_obrazka(self):
+        self.a.config = dict(self.a.config, mail={'enabled': True, 'url': 'http://127.0.0.1:1/'})
+        for text in ('#%zz:!abc', 'Obrazek 64x64 z aprs-panel #%zz=051b00000000'):
+            self.a.on_frame('radio', Frame('SQ9XYZ', 'APRS', [], (':SP3ABC-1 :' + text).encode()))
+        self.assertEqual(self.a.store.mail_waiting(), 0)

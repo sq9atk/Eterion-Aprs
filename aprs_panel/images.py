@@ -1,0 +1,258 @@
+"""Obrazki w wiadomościach APRS, między dwoma programami aprs-panel.
+
+Wszystkie ramki to zwykłe wiadomości bez numeru, więc inne programy ich nie potwierdzają:
+
+    Obrazek 64x64 z aprs-panel #%k7=052d1a2b3c4d   zapowiedź: nr obrazka, liczba części, zapis, droga, suma
+    #%k7?1f                                        odbiorca prosi o części (maska szesnastkowa)
+    #%k7:!....                                     jedna część: jej numer i treść
+    #%k7+    #%k7!    #%k7-                        mam cały / nie chcę / nadawca przerwał
+
+Części idą dopiero po prośbie. Gdy rozmówca nie ma tego programu albo nie słyszy, w eter idzie tylko zapowiedź.
+"""
+import base64
+import re
+import time
+
+from . import bitmap
+
+PART = 61  # znaków treści w jednej wiadomości: 67 bez #%k7:!
+MAX_PARTS = 24
+GAP = 5  # przerwa między częściami, żeby inni też mogli nadawać
+SAME_GAP = 30  # przekaźniki odrzucają szybsze powtórki tej samej treści
+OFFER = (30, 60, 120, 240)  # odstępy po kolejnych zapowiedziach
+ASK = (45, 60, 120, 240)  # odstępy po kolejnych prośbach bez odpowiedzi
+SILENCE = 25  # tyle bez następnej części znaczy, że reszta przepadła
+AFTER = 60  # tyle nadawca czeka po ostatniej części
+ANSWER_GAP = 10  # kopie tej samej ramki przez kilka przekaźników
+EXPIRE = 1800  # przerwany dawno obrazek nie rusza sam, na przykład po włączeniu komputera
+MAX_INCOMING = 4  # odbierane naraz, żeby nikt nie zmusił stacji do ciągłego nadawania
+OUT, IN = ('zapowiedz', 'wysylanie'), ('odbieranie',)
+DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
+
+START = re.compile(r'^Obrazek (\d{1,2})x(\d{1,2}) z aprs-panel #%([0-9a-z]{2})=(\d\d)([0-3])([db])([0-9a-f]{8})$')
+OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,6})|:([!-z}])([!-z}]{1,61}))$')
+
+
+def ours(text):
+    return bool(START.match(text) or OTHER.match(text))
+
+
+def _parts(text):
+    return [text[i:i + PART] for i in range(0, len(text), PART)]
+
+
+def _mask(numbers):
+    return '{:x}'.format(sum(1 << i for i in numbers))
+
+
+class Images(object):
+    """Wszystkie metody woła Engine albo Chat, trzymając blokadę silnika."""
+
+    def __init__(self, engine):
+        self.engine = engine
+        self.store = engine.store
+        self.answers = []  # krótkie odpowiedzi do nadania: (kiedy, rozmówca, ścieżka, treść)
+        self.answered = {}  # (rozmówca, treść) -> kiedy, żeby nie odpowiadać na każdą kopię
+
+    # --- wspólne ---
+
+    def _path(self, peer, image):
+        return self.engine.chat.path(peer) if image['via'] == 'd' else ''
+
+    def _save(self, row, image, state=None):
+        """Zapisuje i pokazuje zmianę. Bez `state` stan rozmowy zostaje."""
+        self.store.save_image(row['id'], image)
+        self.engine.chat._publish(self.store.update_message(row['id'], state=state or row['state']))
+
+    def _answer(self, peer, image, body, now):
+        text = '#%{}{}'.format(image['ref'], body)
+        if now - self.answered.get((peer, text), 0) < ANSWER_GAP:
+            return
+        self.answered = dict((k, t) for k, t in self.answered.items() if now - t < ANSWER_GAP)
+        self.answered[peer, text] = now
+        self.answers = self.answers[-20:] + [(now, peer, self._path(peer, image), text)]
+
+    def _transmit(self, peer, path, text):
+        return self.engine.transmit(':{:<9}:{}'.format(peer, text), path)
+
+    # --- nadawca ---
+
+    def send(self, peer, width, height, bits, via):
+        now = time.time()
+        codec, text = bitmap.encode(width, height, bits)
+        title = 'Obrazek {}x{}'.format(width, height)
+        row = self.store.add_message(peer, 'out', now, title, None, 'zapowiedz', 'radio')
+        image = {
+            'ref': DIGITS[row['id'] // 36 % 36] + DIGITS[row['id'] % 36], 'w': width, 'h': height, 'codec': codec,
+            'via': via, 'crc': bitmap.checksum(width, height, bits), 'parts': _parts(text), 'want': [], 'sent': {},
+            'tries': 0, 'due': 0, 'last': now, 'bits': base64.b64encode(bits).decode('ascii')}
+        image['left'] = len(image['parts'])
+        self._save(row, image)
+        return self.store.message(row['id'])
+
+    def _offer(self, row, image, now):
+        if image['tries'] >= len(OFFER):
+            self._save(row, image, 'brak')
+            return False
+        text = 'Obrazek {w}x{h} z aprs-panel #%{ref}={n:02d}{codec}{via}{crc}'.format(n=len(image['parts']), **image)
+        if not self._transmit(row['peer'], self._path(row['peer'], image), text):
+            return None
+        image.update(due=now + OFFER[image['tries']], tries=image['tries'] + 1, last=now)
+        self._save(row, image)
+        return True
+
+    def _tick_out(self, row, image, now):
+        """True: nadano, None: nie da się nadać, False: nic do zrobienia."""
+        if image['last'] < now - EXPIRE:
+            self._save(row, image, 'brak')
+            return False
+        if not image['want']:
+            return self._offer(row, image, now) if image['due'] <= now else False
+        for i in image['want']:
+            if now - image['sent'].get(str(i), 0) >= SAME_GAP:
+                break
+        else:
+            return False
+        text = '#%{}:{}{}'.format(image['ref'], bitmap.ALPHABET[i], image['parts'][i])
+        if not self._transmit(row['peer'], self._path(row['peer'], image), text):
+            return None
+        image['want'].remove(i)
+        image['sent'][str(i)] = image['last'] = now
+        image['left'] = len(image['want'])
+        image.update(due=now + AFTER, tries=0)
+        self._save(row, image)
+        return True
+
+    def _asked(self, peer, ref, mask, now):
+        row, image = self.store.find_image(peer, 'out', ref)
+        want = [i for i in range(len(image['parts']) if image else 0) if mask >> i & 1]
+        if not row or row['state'] in ('anulowano', 'odrzucono'):
+            self._answer(peer, image or {'ref': ref, 'via': 'b'}, '-', now)
+        elif want and row['state'] != 'potwierdzono' and not (  # kopia tej samej prośby z przekaźnika
+                mask == image.get('mask') and now - image['asked'] < ANSWER_GAP):
+            image.update(want=want, left=len(want), mask=mask, asked=now, last=now, tries=0)
+            self._save(row, image, 'wysylanie')
+
+    # --- odbiorca ---
+
+    def _offered(self, peer, found, now):
+        width, height, count = int(found.group(1)), int(found.group(2)), int(found.group(4))
+        ref, codec, via, crc = found.group(3), found.group(5), found.group(6), found.group(7)
+        if not (all(bitmap.MIN_SIDE <= s <= bitmap.MAX_SIDE for s in (width, height)) and 1 <= count <= MAX_PARTS):
+            return
+        row, image = self.store.find_image(peer, 'in', ref)
+        same = image and (image['crc'], image['codec'], image['w'], image['h'], len(image['parts'])) == (
+            crc, codec, width, height, count)
+        if same and row['state'] == 'odebrano':
+            return self._answer(peer, image, '+', now)
+        if same and row['state'] == 'anulowano':
+            return self._answer(peer, image, '!', now)
+        if not same or row['state'] != 'odbieranie':
+            if len(self.store.active_images(IN)) >= MAX_INCOMING:
+                return
+        if not same:
+            row = self.store.add_message(
+                peer, 'in', now, 'Obrazek {}x{}'.format(width, height), None, 'odbieranie', 'radio')
+            image = {'ref': ref, 'w': width, 'h': height, 'codec': codec, 'crc': crc, 'parts': [None] * count,
+                     'left': count, 'asked': 0, 'bits': None}
+        if now - image['asked'] < ANSWER_GAP:
+            return
+        image.update(via=via, due=now, tries=0, last=now)
+        self._save(row, image, 'odbieranie')
+
+    def _part(self, peer, ref, index, text, now):
+        row, image = self.store.find_image(peer, 'in', ref)
+        if not row or row['state'] not in ('odbieranie', 'niepelny') or index >= len(image['parts']):
+            return
+        if image['parts'][index] is not None:
+            return
+        image['parts'][index] = text
+        image.update(left=image['parts'].count(None), last=now, tries=0)
+        if image['left']:
+            # po ostatniej z zamówionych części nie ma na co czekać
+            image['due'] = now + (SILENCE if None in image['parts'][index:] else 3)
+            return self._save(row, image, 'odbieranie')
+        try:
+            bits = bitmap.decode(image['w'], image['h'], image['codec'], ''.join(image['parts']))
+        except (ValueError, OverflowError):
+            bits = b''
+        if bitmap.checksum(image['w'], image['h'], bits) != image['crc']:
+            image.update(parts=[None] * len(image['parts']), left=len(image['parts']), due=now + 3)
+            image['broken'] = image.get('broken', 0) + 1
+            return self._save(row, image, 'odbieranie' if image['broken'] < 3 else 'niepelny')
+        image['bits'] = base64.b64encode(bits).decode('ascii')
+        self._save(row, image, 'odebrano')
+        self._answer(peer, image, '+', now)
+
+    def _tick_in(self, row, image, now):
+        if image['last'] < now - EXPIRE or image['tries'] >= len(ASK) and image['due'] <= now:
+            self._save(row, image, 'niepelny')
+            return False
+        if image['due'] > now:
+            return False
+        missing = _mask(i for i, p in enumerate(image['parts']) if p is None)
+        if not self._transmit(row['peer'], self._path(row['peer'], image), '#%{}?{}'.format(image['ref'], missing)):
+            return None
+        image.update(asked=now, due=now + ASK[image['tries']], tries=image['tries'] + 1)
+        self.store.save_image(row['id'], image)
+        return True
+
+    # --- wejścia ---
+
+    def receive(self, source, peer, text, now):
+        """True, gdy to ramka obrazka, a nie zwykła wiadomość."""
+        start = START.match(text)
+        if start:
+            if source == 'radio':  # przez internet nie mamy jak poprosić o części
+                self._offered(peer, start, now)
+            return True
+        found = OTHER.match(text)
+        if not found:
+            return False
+        ref, sign, mask, index, body = found.groups()
+        if body:
+            self._part(peer, ref, bitmap.ALPHABET.index(index), body, now)
+        elif mask:
+            self._asked(peer, ref, int(mask, 16), now)
+        elif sign == '-':
+            row, image = self.store.find_image(peer, 'in', ref)
+            if row and row['state'] == 'odbieranie':
+                self._save(row, image, 'niepelny')
+        else:
+            row, image = self.store.find_image(peer, 'out', ref)
+            if row and row['state'] in OUT + ('brak',):
+                image.update(want=[], left=0 if sign == '+' else image['left'])
+                self._save(row, image, 'potwierdzono' if sign == '+' else 'odrzucono')
+        return True
+
+    def tick(self, now):
+        """Nadaje najwyżej jedną ramkę. Zwraca, ile sekund odczekać, albo 0."""
+        self.answers = [a for a in self.answers if now - a[0] < 60]
+        if self.answers:
+            if self._transmit(*self.answers[0][1:]):
+                self.answers.pop(0)
+                return 3
+            return 5
+        for row, image in self.store.active_images(IN + OUT):
+            done = (self._tick_in if row['dir'] == 'in' else self._tick_out)(row, image, now)
+            if done is not False:
+                return GAP
+        return 0
+
+    def cancel(self, row):
+        image = self.store.image(row['id'])
+        if row['state'] in OUT + IN:
+            told = row['state'] != 'zapowiedz'  # rozmówca jeszcze nie odpowiedział, więc nie czeka
+            image['want'] = []
+            self._save(row, image, 'anulowano')
+            if told:
+                self._answer(row['peer'], image, '!' if row['dir'] == 'in' else '-', time.time())
+
+    def retry(self, row):
+        image, now = self.store.image(row['id']), time.time()
+        if row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):
+            image.update(tries=0, due=0, want=[], last=now)
+            self._save(row, image, 'zapowiedz')
+        elif row['dir'] == 'in' and row['state'] in ('niepelny', 'anulowano'):
+            image.update(tries=0, due=0, last=now, broken=0)
+            self._save(row, image, 'odbieranie')

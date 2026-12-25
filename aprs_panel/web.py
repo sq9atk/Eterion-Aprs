@@ -155,7 +155,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {'error': str(e)})
             except OSError as e:
                 return self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
-        if self.path in ('/api/beacon', '/api/message', '/api/chat', '/api/mail/test', '/api/bulletin'):
+        if self.path in ('/api/beacon', '/api/message', '/api/chat', '/api/image', '/api/image/size',
+                         '/api/mail/test', '/api/bulletin'):
             return self._transmit(self.path, data if isinstance(data, dict) else {})
         if self.path == '/api/quit':
             self._send(200, {})
@@ -183,6 +184,10 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     engine.bulletin_send(data.get('slot'), data.get('text'), data.get('path'), data.get('repeat'))
                 return self._send(200, {})
+            if path == '/api/image/size':
+                return self._send(200, engine.image_size(data))
+            if path == '/api/image':
+                return self._send(200, engine.image_send(data.get('to'), data))
             if path == '/api/message':
                 return self._send(200, engine.chat_send(data.get('to'), data.get('text') or ''))
             if data.get('action') not in ('path', 'read', 'delete', 'cancel', 'retry'):

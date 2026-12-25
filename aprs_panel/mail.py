@@ -7,6 +7,7 @@ import urllib.parse
 import urllib.request
 
 from .chat import parse
+from .images import ours
 
 # Odstępy po kolejnych nieudanych próbach, potem co godzinę
 RETRY = (30, 120, 600, 1800)
@@ -64,7 +65,7 @@ class Mail(object):
         """Przyjmuje wiadomość do naszego znaku, z dowolnym SSID. Potwierdzeń nie przekazuje."""
         c = self.engine.config
         parsed = parse(body)
-        if not c['mail']['enabled'] or not parsed or parsed[1] != 'tekst' or not parsed[2]:
+        if not c['mail']['enabled'] or not parsed or parsed[1] != 'tekst' or not parsed[2] or ours(parsed[2]):
             return
         to, _, text, number = parsed
         if to.partition('-')[0] != c['call'].partition('-')[0]:
