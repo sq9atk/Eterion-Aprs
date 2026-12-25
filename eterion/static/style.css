@@ -605,7 +605,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .lcd button, .lcd input, .lcd textarea, .lcd .dialog, .lcd #pick, .lcd .leaflet-tooltip, .lcd .badge, .lcd .via, .lcd .mark .call, .lcd #messages li { border-radius: 0; }
 .lcd input:not([type=checkbox]):not([type=radio]), .lcd textarea { background-color: #c3cfa8; color: var(--ink); border-color: var(--line); }
 .lcd header input#search { background: #b4c296; color: #111a08; }
-.lcd nav button { font-size: calc(12px * var(--t)); padding-left: 1px; padding-right: 1px; }
+.lcd:not(.ciasne) nav button { font-size: calc(12px * var(--t)); padding-left: 1px; padding-right: 1px; }
 .lcd #messages .out { background: #93a374; }
 .lcd #tab-console { background: #c3cfa8; color: #111a08; }
 .lcd #map { background: #a6b48a; }
