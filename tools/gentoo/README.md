@@ -9,6 +9,8 @@ Eterion to program APRS: pokazuje mapę stacji, wiadomości i ramki. Dane bierze
 
 Pozostałe polecenia wpisuj w tym katalogu.
 
+**Z pomocą AI:** uruchom asystenta (np. Claude Code) w tym katalogu i napisz „pomóż mi to uruchomić”. Potrzebne mu informacje są w plikach `AGENTS.md` i `CLAUDE.md`. Pełne źródła programu z testami są w `eterion-@WERSJA@.tar.xz`.
+
 ## 2. Uruchom na próbę, bez instalowania
 
     ./uruchom.sh
