@@ -1,0 +1,18 @@
+// Dokładane do strony panelu z serwera w trybie „interfejs”: widać, czyje to radio, i jest powrót do wyboru trybu.
+(function () {
+  'use strict';
+  var quit = document.getElementById('quit'), closed = document.querySelector('#closed p');
+  fetch('/tryb/stan').then(function (r) { return r.json(); }).then(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'link';
+    b.id = 'zdalny';
+    b.textContent = '⇄ ' + s.ssh.user + '@' + s.ssh.host;
+    b.title = 'To panel z innego komputera: nadaje jego radio. Kliknij, żeby zmienić tryb pracy.';
+    b.onclick = function () { location.href = '/tryb/'; };
+    var beacon = document.getElementById('beacon');
+    if (beacon) beacon.parentNode.insertBefore(b, beacon);
+    if (quit) quit.title = 'Zamknij interfejs, serwer działa dalej';
+    if (closed) closed.textContent = 'Zamknięty jest tylko interfejs. Serwer działa dalej.';
+  });
+}());

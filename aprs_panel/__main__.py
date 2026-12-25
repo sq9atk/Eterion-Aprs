@@ -7,7 +7,7 @@ import threading
 import urllib.request
 import webbrowser
 
-from . import VERSION, config, mapget
+from . import VERSION, config, mapget, modes
 from .core import Engine
 from .journal import Journal
 from .store import Store
@@ -21,6 +21,9 @@ def main():
     p = argparse.ArgumentParser(prog='aprs-panel', description='APRS w przeglądarce, przez Direwolf.')
     p.add_argument('--port', type=int, default=8073, help='port strony (domyślnie 8073)')
     p.add_argument('--bez-przegladarki', action='store_true', help='nie otwieraj przeglądarki')
+    p.add_argument('--tryb', choices=modes.MODES, help='tryb pracy tylko na to uruchomienie: normalny, '
+                   'serwer (bez otwierania strony) albo interfejs (panel z innego komputera przez SSH)')
+    p.add_argument('--wybierz-tryb', action='store_true', help='otwórz stronę z wyborem trybu pracy')
     p.add_argument('--pobierz-mape', action='store_true', help='pobierz mapę Polski i zakończ')
     p.add_argument('--mapa', default=os.path.join(config.DATA_DIR, 'mapa.pmtiles'), help='plik z mapą offline')
     p.add_argument('--version', action='version', version=VERSION)
@@ -40,30 +43,40 @@ def main():
 
     url = 'http://127.0.0.1:{}/'.format(args.port)
     config_path = os.path.join(config.CONFIG_DIR, 'ustawienia.json')
-    engine = None
+    first = url + ('tryb/' if args.wybierz_tryb else '')
     try:
         server = Server(('127.0.0.1', args.port), None, args.mapa)
     except OSError:
         if _running(url):
             print('Program już działa: ' + url)
             if not args.bez_przegladarki:
-                webbrowser.open(url)
+                webbrowser.open(first)
             return
         raise SystemExit('Port {} jest zajęty. Wybierz inny: aprs-panel --port 8074'.format(args.port))
-    store = Store(os.path.join(config.DATA_DIR, 'historia.db'))
-    store.clear_heard()  # po otwarciu listy są puste; to, co było, zostało w dzienniku
-    engine = Engine(store, config.load(config_path), config_path, Journal(config.LOG_DIR))
-    server.engine = engine
-    engine.start()
-    signal.signal(signal.SIGTERM, lambda *a: threading.Thread(target=server.shutdown).start())
-    print('Działa pod adresem {} (koniec: Ctrl+C)'.format(url), flush=True)
-    if not args.bez_przegladarki:
-        threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+
+    def make_engine():
+        store = Store(os.path.join(config.DATA_DIR, 'historia.db'))
+        store.clear_heard()  # po otwarciu listy są puste; to, co było, zostało w dzienniku
+        return Engine(store, config.load(config_path), config_path, Journal(config.LOG_DIR))
+
+    panel = server.panel = modes.Panel(server, config.CONFIG_DIR, make_engine)
+    if not args.wybierz_tryb:
+        panel.start(args.tryb)
+    stop = lambda *a: threading.Thread(target=server.shutdown).start()
+    signal.signal(signal.SIGTERM, stop)
+    if signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:  # zamknięty terminal: zakończ też tunel SSH
+        signal.signal(signal.SIGHUP, stop)
+    if panel.ready and panel.mode == 'serwer':
+        print('Działa jako serwer, bez otwierania strony, pod adresem {} (koniec: Ctrl+C)'.format(url), flush=True)
+    else:
+        print('Działa pod adresem {} (koniec: Ctrl+C)'.format(url), flush=True)
+        if not args.bez_przegladarki:
+            threading.Thread(target=webbrowser.open, args=(first,), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
-    engine.stop()
+    panel.stop()
 
 
 def _running(url):

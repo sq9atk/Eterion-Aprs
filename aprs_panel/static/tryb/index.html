@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APRS: tryb pracy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/tryb/tryb.css">
+</head>
+<body>
+<main>
+  <h1>Tryb pracy</h1>
+  <p id="state" role="status"></p>
+  <section id="trust" hidden>
+    <p>Sprawdź, czy odcisk klucza zgadza się z serwerem:</p>
+    <code id="fingerprint"></code>
+    <p class="hint">Na serwerze pokaże go polecenie <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>. W domowej sieci zwykle wystarczy zaufać przy pierwszym połączeniu.</p>
+    <button type="button" class="main" id="trust-yes">Ufam, połącz</button>
+  </section>
+  <form id="form" novalidate>
+    <label class="mode"><input type="radio" name="mode" value="normalny"><span><b>Normalnie</b><small>Program z radiem i strona na tym komputerze, tak jak dotąd.</small></span></label>
+    <label class="mode"><input type="radio" name="mode" value="serwer"><span><b>Jako serwer</b><small>Odbiera i nadaje w tle, bez otwierania strony. Zagląda się do niego z innego komputera, w trybie „Jako interfejs”.</small></span></label>
+    <label class="mode"><input type="radio" name="mode" value="interfejs"><span><b>Jako interfejs</b><small>Pokazuje panel z innego komputera przez SSH. Radio i ustawienia są tam, a ten komputer sam nic nie odbiera ani nie nadaje.</small></span></label>
+    <fieldset id="ssh" hidden>
+      <div class="pair">
+        <label>Adres serwera <input name="host" autocomplete="off" placeholder="192.168.1.10"></label>
+        <label class="short">Port SSH <input name="port" inputmode="numeric" placeholder="22"></label>
+      </div>
+      <div class="pair">
+        <label>Użytkownik na serwerze <input name="user" autocomplete="off"></label>
+        <label class="short">Port panelu <input name="panel_port" inputmode="numeric" placeholder="8073"></label>
+      </div>
+      <label>Hasło SSH <input name="password" type="password" autocomplete="off"></label>
+      <p class="hint">Puste, jeśli logujesz się kluczem. Program nie zapisuje hasła.</p>
+      <label class="check"><input type="checkbox" name="remember"> Załóż klucz, żeby następnym razem nie pytać o hasło</label>
+      <p class="hint">Dopisze na serwerze klucz, który pozwala tylko otworzyć panel.</p>
+    </fieldset>
+    <p id="warning" class="hint"></p>
+    <p id="error" role="alert"></p>
+    <div class="row"><button class="main" id="save">Zapisz i uruchom</button> <a href="/" id="back">Wróć do panelu</a></div>
+  </form>
+</main>
+<script src="/tryb/tryb.js"></script>
+</body>
+</html>

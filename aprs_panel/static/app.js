@@ -1583,6 +1583,7 @@
     $('pick').hidden = !on;
     document.body.classList.toggle('picking', on);
   }
+  $('mode-open').onclick = function () { location.href = '/tryb/'; };
   $('pick-start').onclick = function () { pick(true); };
   $('pick-cancel').onclick = function () { pick(false); };
   map.on('click', function (e) {
