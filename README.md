@@ -6,7 +6,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.21.2_all.deb
+    sudo apt install ./aprs-panel_0.21.3_all.deb
 
 Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -18,7 +18,7 @@ Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otwor
 
 ## Przyciski na mapie
 
-Pod przyciskami zoomu jest „Moja lokalizacja”: pokazuje Twoją stację. W prawym górnym rogu mapy jest przełącznik pełnego ekranu.
+Przyciski mapy stoją w jednym słupku w prawym dolnym rogu: pełny ekran, przybliżanie i oddalanie oraz „Moja lokalizacja”, która pokazuje Twoją stację.
 
 Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć zaznaczony obszar.
 
