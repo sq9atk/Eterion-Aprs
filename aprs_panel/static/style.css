@@ -147,13 +147,14 @@ fieldset input:not([type=checkbox]), select { display: block; width: 100%; margi
 .mark.again .sym::after { animation-name: ping2; }
 @keyframes ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 @keyframes ping2 { from { transform: scale(.4); opacity: 1; } to { transform: scale(1); opacity: 0; } }
-.own-pos { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: #d9480f; box-shadow: 0 0 0 1.5px #d9480f; }
 .leaflet-container { font: inherit; }
 .leaflet-tooltip { max-width: 300px; padding: 8px 11px; border: 0; border-radius: 8px; white-space: normal; width: max-content; background: var(--bg); color: var(--ink); box-shadow: 0 3px 16px #0004; }
 .leaflet-tooltip:before { display: none; }
 .leaflet-tooltip .raw { margin-top: 5px; }
 .leaflet-tooltip b { font-size: 15px; }
 .leaflet-bar a { background: var(--bg); color: var(--ink); border-color: var(--line); }
+a.map-button svg { display: block; width: 16px; height: 16px; margin: 5px auto; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.leaflet-touch a.map-button svg { margin: 7px auto; }
 
 #beacon { padding: 3px 12px; border: 0; background: #ffb454; color: #14262d; font-weight: 600; }
 #beacon:hover { background: #ffc67d; }

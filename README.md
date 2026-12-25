@@ -6,7 +6,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.8.2_all.deb
+    sudo apt install ./aprs-panel_0.8.3_all.deb
 
 Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -15,6 +15,10 @@ Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otwor
 1. Uruchom Direwolfa. Program łączy się z portem 8000 (AGWPE).
 2. W Ustawieniach wpisz znak i wskaż swoją stację na mapie.
 3. Kliknij „Pobierz mapę Polski” (około 1,5 GB). Pobieranie można przerwać i dokończyć później.
+
+## Przyciski na mapie
+
+Pod przyciskami zoomu jest „Moja lokalizacja”: pokazuje Twoją stację. W prawym górnym rogu mapy jest przełącznik pełnego ekranu.
 
 ## Nadawanie
 
