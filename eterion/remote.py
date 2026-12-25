@@ -39,7 +39,7 @@ def describe(path, data):
         return words + text('peer', 20) if words and words.endswith(' ') else words
     if path == '/api/clear':
         return 'Czyści listę ramek' if data.get('what') == 'frames' else 'Usuwa wszystkie rozmowy'
-    return {'/api/beacon': 'Nadaje beacon', '/api/config': 'Zapisuje ustawienia', '/api/mail/test': 'Wysyła próbny mail',
+    return {'/api/beacon': 'Nadaje radiolatarnię', '/api/config': 'Zapisuje ustawienia', '/api/mail/test': 'Wysyła próbny mail',
             '/api/map/start': 'Pobiera mapę Polski', '/api/map/stop': 'Wstrzymuje pobieranie mapy'}.get(path)
 
 

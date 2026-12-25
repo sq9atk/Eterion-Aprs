@@ -1092,7 +1092,7 @@
       text = (b.state === 'nadano' ? 'Nadano ' : 'Przekazano do Direwolfa ') + ago(b.last) +
         (b.echo.length ? ', powtórzył ' + b.echo.join(', ') : '');
     }
-    if (!error && b.next) text += (text ? '. ' : '') + 'Następny o ' + clock(b.next).slice(0, 5);
+    if (!error && b.next) text += (text ? '. ' : '') + 'Następna o ' + clock(b.next).slice(0, 5);
     $('beacon-state').textContent = text;
     $('beacon-state').title = text;
   }
@@ -1544,7 +1544,7 @@
       [['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez przekaźniki, które Cię słyszą'], ['basic', 'Podstawowe']].forEach(function (part) {
         if (part[0] === 'peer' && !data.peer.length) return;
         list.appendChild(el('h4', '', part[1]));
-        if (!data[part[0]].length) list.appendChild(el('p', '', 'Żaden przekaźnik nie powtórzył jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po beaconie.'));
+        if (!data[part[0]].length) list.appendChild(el('p', '', 'Żaden przekaźnik nie powtórzył jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu radiolatarni.'));
         data[part[0]].forEach(function (item) {
           var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
           b.type = 'button';
@@ -1742,7 +1742,7 @@
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
   var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Tele', spammers: 'Obciążenie', chats: 'Wiadomości', chat: 'Rozmowa z',
-    bulletins: 'Biuletyn', frames: 'Ramki', console: 'Konsola', blocked: 'Blokady', settings: 'Ustawienia' };
+    bulletins: 'Biuletyn', frames: 'Ramki', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {

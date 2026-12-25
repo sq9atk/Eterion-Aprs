@@ -184,7 +184,7 @@ def validate(raw, old=None):
     if not re.match(r'^[/\\0-9A-Z][!-}]$', symbol):
         raise ConfigError('Ikona: nieznany symbol')
     if len(comment) > 43:
-        raise ConfigError('Opis beacona: najwyżej 43 znaki')
+        raise ConfigError('Opis radiolatarni: najwyżej 43 znaki')
     if not isinstance(c['blocked'], list) or len(c['blocked']) > MAX_BLOCKED:
         raise ConfigError('Blokady: najwyżej {} znaków'.format(MAX_BLOCKED))
     lat = lon = None
@@ -211,7 +211,7 @@ def validate(raw, old=None):
         'transmit': bool(c['transmit']),
         'beacon': {
             'enabled': bool(b['enabled']),
-            'minutes': _number(b['minutes'], 10, 1440, 'Odstęp beacona'),
+            'minutes': _number(b['minutes'], 10, 1440, 'Odstęp radiolatarni'),
             'symbol': symbol,
             'comment': comment,
         },
@@ -228,7 +228,7 @@ def validate(raw, old=None):
     if out['transmit'] and not call:
         raise ConfigError('Nadawanie wymaga znaku')
     if out['beacon']['enabled'] and (not call or lat is None):
-        raise ConfigError('Beacon wymaga znaku i pozycji stacji')
+        raise ConfigError('Radiolatarnia wymaga znaku i pozycji stacji')
     return out
 
 

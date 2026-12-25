@@ -18,9 +18,9 @@
   <button id="own" type="button" title="Zmień znak, ikonkę i domyślną ścieżkę">Eterion</button>
   <button class="link" id="link-radio" title="Direwolf"><i></i><span>eter</span></button>
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>net</span></button>
-  <button class="link" id="link-mail" title="Maile" hidden><i></i><span>e-mail</span></button>
+  <button class="link" id="link-mail" title="Powiadomienia e-mail" hidden><i></i><span>e-mail</span></button>
   <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
-  <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia beacona">Beacon</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję">TX</button></span>
+  <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia radiolatarni">Radiolatarnia</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję">TX</button></span>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
   <input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji">
@@ -47,7 +47,7 @@
 </div>
 <div id="beacon-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-title" novalidate>
-    <h2 id="beacon-title">Beacon</h2>
+    <h2 id="beacon-title">Radiolatarnia</h2>
     <button type="button" class="x" id="beacon-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
     <label class="check"><input type="checkbox" name="enabled"> Nadawaj sam, co ustalony czas</label>
     <div class="pair">
@@ -115,7 +115,7 @@
       <button role="tab" data-tab="chats">Wiadomości <b id="unread" class="badge" hidden></b></button>
       <button role="tab" data-tab="bulletins">Biuletyn <b id="bulletin-count"></b></button>
       <button role="tab" data-tab="frames">Ramki</button>
-      <button role="tab" data-tab="console">Konsola</button>
+      <button role="tab" data-tab="console">Monitor</button>
       <button role="tab" data-tab="weather">Meteo</button>
       <button role="tab" data-tab="telemetry">Tele</button>
       <button role="tab" data-tab="spammers">Obciążenie</button>
@@ -225,10 +225,10 @@
       <details class="section" id="set-nadawanie">
         <summary>Nadawanie</summary>
         <label class="check"><input type="checkbox" name="transmit"> Pozwól programowi nadawać</label>
-        <p class="hint">Dotyczy beacona, czatu i potwierdzeń, które program odsyła sam. Zostaw wyłączone, dopóki obok działa Xastir z tym samym znakiem.</p>
+        <p class="hint">Dotyczy radiolatarni, czatu i potwierdzeń, które program odsyła sam. Zostaw wyłączone, dopóki obok działa Xastir z tym samym znakiem.</p>
       </details>
       <details class="section" id="set-beacon">
-        <summary>Beacon</summary>
+        <summary>Radiolatarnia</summary>
         <label class="check"><input type="checkbox" name="beacon.enabled"> Nadawaj sam, co ustalony czas</label>
         <div class="pair">
           <label>Co ile minut <input name="beacon.minutes" inputmode="numeric"></label>
@@ -252,7 +252,7 @@
         </div>
       </details>
       <details class="section" id="set-aprsis">
-        <summary>APRS-IS (internet)</summary>
+        <summary>APRS-IS</summary>
         <label class="check"><input type="checkbox" name="aprsis.enabled"> Łącz z APRS-IS</label>
         <div class="pair">
           <label>Serwer <input name="aprsis.host"></label>
@@ -263,7 +263,7 @@
         <p class="hint">Wymaga znaku i pozycji stacji. Żeby pracować bez radia, jak APRSdroid: wpisz passcode, włącz „Pozwól programowi nadawać” i wyłącz „Używaj radia” w sekcji Direwolf. Przy włączonym radiu program nadaje tylko przez radio. Bez passcode tylko odbiera. Daj inny numer po znaku (np. -5) niż na telefonie i pozostałych komputerach.</p>
       </details>
       <details class="section" id="set-maile">
-        <summary>Maile z wiadomości</summary>
+        <summary>Powiadomienia e-mail</summary>
         <label class="check"><input type="checkbox" name="smtp.enabled"> Przekazuj wiadomości do mnie na maila</label>
         <label>Gotowy MAILER_DSN albo MAIL_URL (nieobowiązkowo) <input name="smtp.dsn" type="password" autocomplete="new-password" placeholder="smtp://login:haslo@serwer:587"></label>
         <p class="hint">Po zapisaniu wypełni pola poniżej.</p>
@@ -282,16 +282,19 @@
         <div class="row"><button type="button" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
       </details>
       <details class="section" id="set-mapa">
-        <summary>Mapa i wygląd</summary>
+        <summary>Mapa</summary>
         <label>Mapa
           <select name="map"><option value="prosta">Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: miasta i główne drogi, bez Leafleta</option><option value="offline">Dokładna, offline z dysku</option><option value="online">OpenStreetMap z internetu</option></select>
-        </label>
-        <label>Wygląd
-          <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option></select>
         </label>
         <label>Pamiętaj stacje przez, godz. <input name="station_hours" inputmode="numeric"></label>
         <p class="hint" id="map-info"></p>
         <button type="button" id="map-update">Pobierz mapę Polski</button>
+      </details>
+      <details class="section" id="set-wyglad">
+        <summary>Wygląd</summary>
+        <label>Motyw
+          <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option></select>
+        </label>
       </details>
       <details class="section" id="set-zamulacze">
         <summary>Obciążenie</summary>
@@ -342,7 +345,7 @@
     <span><b id="p-call">–</b><small id="p-info">czekam na stację</small></span>
   </button>
   <button type="button" class="p-box" id="p-range" title="Najdalsza stacja odebrana dziś z radia"><small>Zasięg dziś</small><b id="p-km">–</b><small id="p-far"></small></button>
-  <button type="button" class="p-box" id="p-beacon" title="Czas do następnego beacona"><small>Beacon za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
+  <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania radiolatarni"><small>Radiolatarnia za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
   <div class="p-box p-scale">
     <span><small>Tekst</small><button type="button" id="scale-t-less" title="Tekst: pomniejsz" aria-label="Tekst: pomniejsz">−</button><button type="button" class="now" id="scale-t" title="Tekst: wróć do 100%"></button><button type="button" id="scale-t-more" title="Tekst: powiększ" aria-label="Tekst: powiększ">+</button></span>
     <span><small>Elementy</small><button type="button" id="scale-u-less" title="Elementy (przyciski, ikony): pomniejsz" aria-label="Elementy: pomniejsz">−</button><button type="button" class="now" id="scale-u" title="Elementy: wróć do 100%"></button><button type="button" id="scale-u-more" title="Elementy (przyciski, ikony): powiększ" aria-label="Elementy: powiększ">+</button></span>

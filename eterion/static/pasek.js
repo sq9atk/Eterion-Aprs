@@ -98,7 +98,7 @@ window.Pasek = function (app) {
 
   function beacon() {
     var b = app.beacon(), config = app.config(), left = b.next ? Math.max(0, Math.round(b.next - app.now())) : null;
-    text('p-left', left === null ? 'wyłączony' : Math.floor(left / 60) + ':' + two(left % 60));
+    text('p-left', left === null ? 'wyłączona' : Math.floor(left / 60) + ':' + two(left % 60));
     var done = left === null || !config ? 0 : Math.max(0, Math.min(1, 1 - left / (config.beacon.minutes * 60)));
     var width = Math.round(done * 100) + '%';
     if ($('p-fill').style.width !== width) $('p-fill').style.width = width;

@@ -16,7 +16,7 @@
     var warning = '', on = current && current.engine, m = mode();
     $('ssh').hidden = m !== 'interfejs';
     if (on && m === 'interfejs') warning = 'Po przełączeniu ten komputer przestanie odbierać i nadawać przez swoje radio.';
-    if (current && !on && m !== 'interfejs') warning = 'Program na tym komputerze połączy się z radiem według swoich ustawień. Jeśli ma włączony beacon, nada go po chwili.';
+    if (current && !on && m !== 'interfejs') warning = 'Program na tym komputerze połączy się z radiem według swoich ustawień. Jeśli ma włączoną radiolatarnię, nada ją po chwili.';
     text('warning', warning);
   }
 

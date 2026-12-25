@@ -350,7 +350,7 @@ class Engine(object):
                 raise cfg.ConfigError('Najpierw wpisz znak i wskaż pozycję stacji')
             wait = BEACON_GAP - (now - (self.beacon['last'] or 0))
             if wait > 0:
-                raise cfg.ConfigError('Następny beacon można nadać za {} s'.format(int(wait) + 1))
+                raise cfg.ConfigError('Radiolatarnię można znów nadać za {} s'.format(int(wait) + 1))
             info = beacon.position(c['lat'], c['lon'], c['beacon']['symbol'], self.clean(c['beacon']['comment']))
             self.beacon_info = info.encode('utf-8')
             if not self.transmit(info, c['path']):
