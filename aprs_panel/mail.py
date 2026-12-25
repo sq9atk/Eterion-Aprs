@@ -122,8 +122,8 @@ class Mail(object):
 
     def test(self):
         call, now = self.engine.config['call'], time.time()
-        raw = '{}>APZPNL::{:<9}:Wiadomosc probna z Eterion-ATK'.format(call, call)
-        self.store.add_mail(now, call, call, 'Wiadomość próbna z Eterion-ATK', None, header(now), raw, now)
+        raw = '{}>APZPNL::{:<9}:Wiadomosc probna z Eterion'.format(call, call)
+        self.store.add_mail(now, call, call, 'Wiadomość próbna z Eterion', None, header(now), raw, now)
         self.wake.set()
 
     def report(self):

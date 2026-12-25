@@ -1,4 +1,4 @@
-# Eterion-ATK
+# Eterion
 
 Pakiet, polecenie i katalogi programu nadal nazywają się `aprs-panel`.
 
@@ -8,9 +8,9 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.22.0_all.deb
+    sudo apt install ./aprs-panel_0.22.1_all.deb
 
-Potem uruchom „Eterion-ATK” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
+Potem uruchom „Eterion” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
 ## Pierwsze uruchomienie
 
@@ -55,10 +55,10 @@ W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacj
 
 ## Tryby pracy
 
-Tryb wybiera się w Ustawieniach („Tryb pracy”) albo ikoną „Eterion-ATK: tryb pracy”. Program go pamięta.
+Tryb wybiera się w Ustawieniach („Tryb pracy”) albo ikoną „Eterion: tryb pracy”. Program go pamięta.
 
 - **Normalnie**: program z radiem i strona na tym samym komputerze.
-- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion-ATK” ją otworzy.
+- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion” ją otworzy.
 - **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073). Ten komputer nie używa wtedy swojego radia: beacon, wiadomości i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
 
 Na serwerze musi działać aprs-panel (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.config/aprs-panel/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `aprs-panel`; pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
