@@ -10,7 +10,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, mapget, remote, tunnel
+from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, mapget, remote, tunnel, widok
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -126,6 +126,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/tryb/dzwiek':
             panel = self.server.panel
             return self._send(200, dict(dzwiek.status(), mode=panel.mode if panel else 'normalny'))
+        if path == '/tryb/widok.js':  # zapisany stan kontrolek, a za nim skrypt, który go przywraca
+            with open(os.path.join(STATIC, 'tryb', 'widok.js'), 'rb') as f:
+                body = 'window.zapisanyWidok = {};\n'.format(json.dumps(widok.load())).encode('utf-8') + f.read()
+            return self._send(200, body, 'application/javascript; charset=utf-8')
         if path.startswith('/tryb/'):  # zawsze z tego komputera, także gdy reszta strony idzie z serwera
             return self._static('/tryb/index.html' if path == '/tryb/' else path)
         if self._remote():
@@ -197,6 +201,12 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {})
             threading.Thread(target=self.server.shutdown).start()
             return
+        if self.path == '/tryb/widok':  # stan kontrolek tego komputera
+            try:
+                widok.save(data)
+            except OSError as e:
+                return self._send(500, {'error': 'Nie udało się zapisać: {}'.format(e)})
+            return self._send(200, {})
         if self.path == '/tryb/autostart' and self.server.panel:  # zawsze tego komputera
             try:
                 autostart.set_enabled(isinstance(data, dict) and data.get('on') is True)

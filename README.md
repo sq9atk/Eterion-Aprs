@@ -46,6 +46,8 @@ Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć
 ## Powiększanie
 Na pasku statusu, po prawej, są trzy kontrolki: „Tekst” (litery w panelu i nazwy na prostej mapie), „Elementy” (wielkość przycisków i ikon stacji), obie od 80% do 200%, oraz „Odstęp” (marginesy wewnętrzne i zewnętrzne, od 25% do 200%). Kliknięcie w procent wraca do 100%. Ustawienie pamięta przeglądarka na danym komputerze. Nazwy na mapie dokładnej i internetowej się nie powiększają.
 
+„100%” przy tekście to domyślna, powiększona wielkość. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
+
 W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji chowa ścieżki i przycisk wiadomości (są w widoku stacji). Do 820 × 540 px zamiast nazw zakładek są ikony, odstępy są o połowę mniejsze, pasek statusu jest niższy, a trzy kontrolki chowają się pod „Aa”. Do 520 × 420 px na listach zostają tylko najważniejsze dane.
 
 ## Nadawanie

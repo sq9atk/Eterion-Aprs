@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 from eterion import config, mapget
 from eterion.ax25 import Frame
@@ -73,6 +74,14 @@ class Web(unittest.TestCase):
         self.assertEqual(self.ask('GET', '/vendor/leaflet.js')[0], 200)
         for path in ('/../web.py', '/%2e%2e/web.py', '/vendor', '/api/station/BRAK', '/map.pmtiles'):
             self.assertEqual(self.ask('GET', path)[0], 404, path)
+
+    def test_stan_kontrolek(self):
+        with mock.patch.object(config, 'DIR', self.dir):
+            body = json.dumps({'skala-t2': '1.15', 'zle': 5})
+            self.assertEqual(self.ask('POST', '/tryb/widok', body, Content_Type='application/json')[0], 200)
+            code, script = self.ask('GET', '/tryb/widok.js')
+        self.assertEqual(code, 200)
+        self.assertTrue(script.startswith(b'window.zapisanyWidok = {"skala-t2": "1.15"};\n'))
 
     def test_konsola_direwolfa(self):
         path = os.path.join(tempfile.mkdtemp(), 'direwolf.log')

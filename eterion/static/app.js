@@ -143,10 +143,12 @@
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
   var SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1, s: 1 };
-  var SCALES = { t: SIZES, u: SIZES, s: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] };  // t tekst, u elementy, s odstępy
+  var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
+  function textSize() { return scales.t * TEXT; }
+  var SCALES = { t: [0.7].concat(SIZES), u: SIZES, s: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] };  // t tekst, u elementy, s odstępy
   function applyScales() {
     var root = document.documentElement;
-    root.style.setProperty('--t', scales.t);
+    root.style.setProperty('--t', textSize());
     root.style.setProperty('--u', scales.u);
     // małe okno: układ sam się zwęża (klasa „ciasne”), a „Odstęp” działa dodatkowo na tym
     var tight = matchMedia('(max-width: 820px), (max-height: 540px)').matches;
@@ -154,14 +156,16 @@
     root.classList.toggle('zwarte', matchMedia('(max-width: 1100px), (max-height: 650px)').matches);  // pierwszy stopień
     root.classList.toggle('mini', matchMedia('(max-width: 520px), (max-height: 420px)').matches);  // trzeci stopień
     root.style.setProperty('--s', tight ? scales.s / 2 : scales.s);
-    var m = Math.max(scales.t, scales.u);
+    var m = Math.max(textSize(), scales.u);
     root.style.setProperty('--m', m);
     // panel boczny rośnie razem z napisami, ale nie zabiera mapie więcej niż 55% okna
     root.style.setProperty('--ms', Math.min(m, Math.max(1, innerWidth * 0.55 / 375)));
     root.classList.toggle('ostre-ikony', scales.u > 1);  // powiększone ikony biorą dokładniejszy arkusz
   }
+  // „skala-t” sprzed 0.40 liczyła się od mniejszego tekstu, więc ma nową nazwę
+  function storeKey(k) { return 'skala-' + (k === 't' ? 't2' : k); }
   Object.keys(scales).forEach(function (k) {
-    var saved = parseFloat(localStorage.getItem('skala-' + k));
+    var saved = parseFloat(localStorage.getItem(storeKey(k)));
     if (SCALES[k].indexOf(saved) >= 0) scales[k] = saved;
   });
   applyScales();
@@ -190,7 +194,7 @@
   function setScale(k, value) {
     if (value === undefined || value === scales[k]) return;
     scales[k] = value;
-    localStorage.setItem('skala-' + k, value);
+    localStorage.setItem(storeKey(k), value);
     applyScales();
     showScales();
     fitBar();
@@ -409,7 +413,7 @@
       // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
       if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
     }
-    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? scales.t : '', tone].join('|');
+    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? textSize() : '', tone].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
     document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
@@ -425,7 +429,7 @@
     baseKey = key;
     if (baseLayer) map.removeLayer(baseLayer);
     baseLayer = null;
-    if (vector) return map.setStyle(army ? 'wojsko' : dark ? 'ciemny' : 'jasny', scales.t);
+    if (vector) return map.setStyle(army ? 'wojsko' : dark ? 'ciemny' : 'jasny', textSize());
     if (offline) {
       baseLayer = protomapsL.leafletLayer({
         url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
@@ -433,7 +437,7 @@
         updateWhenZooming: false, keepBuffer: 3
       });
     } else if (simple) {
-      baseLayer = prostaLayer(army ? 'wojsko' : dark, scales.t);
+      baseLayer = prostaLayer(army ? 'wojsko' : dark, textSize());
     } else {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
@@ -2265,7 +2269,14 @@
       refresh();
     };
   });
-  ['show-radio', 'show-aprsis', 'show-tracks'].forEach(function (id) { $(id).onchange = refresh; });
+  var unchecked = (localStorage.getItem('filtry') || '').split(',');
+  ['show-radio', 'show-aprsis', 'show-tracks'].forEach(function (id, i, all) {
+    $(id).checked = unchecked.indexOf(id) < 0;
+    $(id).onchange = function () {
+      localStorage.setItem('filtry', all.filter(function (x) { return !$(x).checked; }).join(','));
+      refresh();
+    };
+  });
   $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather' && tab !== 'telemetry') openTab('stations'); dirty.list = true; schedule(); };
   openTab('stations');
   connect();
