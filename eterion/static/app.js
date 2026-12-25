@@ -362,39 +362,47 @@
     if (level > 1) name += low.charAt(Math.floor(x % 2 * 12)) + low.charAt(Math.floor(y % 1 * 24));
     return name;
   }
+  // pole 20x10°, kwadrat 2x1°, jego 1/36, podkwadrat, 1/100 podkwadratu
+  var GRID_LEVELS = [[20, 10], [2, 1], [1 / 3, 1 / 6], [1 / 12, 1 / 24], [1 / 120, 1 / 240]];
   function drawGrid() {
     gridLayers.forEach(function (l) { map.removeLayer(l); });
     gridLayers = [];
     if (!gridMode) return;
-    // kratki: pole, kwadrat, 1/36 kwadratu, podkwadrat; na ekranie mają po 100-500 pikseli
-    var zoom = map.getZoom(), step = zoom < 6 ? 0 : zoom < 9 ? 1 : zoom < 12 ? 2 : 3, level = [0, 1, 1, 2][step];
-    var dx = [20, 2, 1 / 3, 1 / 12][step], dy = [10, 1, 1 / 6, 1 / 24][step];
+    // Poziomy siatki są w sobie zagnieżdżone: przy przybliżaniu grubsze linie zostają na miejscu,
+    // a między nimi dochodzą drobniejsze. Dzięki temu siatka rośnie razem z mapą i nie przeskakuje.
+    var zoom = map.getZoom(), dense = gridMode === 2, perDegree = 256 * Math.pow(2, zoom) / 360;
+    var finest = 0, named = 0;
+    GRID_LEVELS.forEach(function (l, k) {
+      if (l[0] * perDegree >= (dense ? 30 : 100)) finest = k;
+      if (k < 4 && l[0] * perDegree >= 100) named = k;  // napisy: pole, kwadrat i podkwadrat, rzadziej niż linie
+    });
     var b = map.getBounds().pad(0.3), inner = map.getBounds();  // zapas na przeciąganie
     var nw = b.getNorthWest ? b.getNorthWest() : { lat: b.n, lng: b.w }, se = b.getSouthEast ? b.getSouthEast() : { lat: b.s, lng: b.e };
     var south = Math.max(-80, se.lat), north = Math.min(80, nw.lat), west = Math.max(-180, nw.lng), east = Math.min(180, se.lng);
-    var dense = gridMode === 2, color = gridDark ? '#a8c4d4' : '#2f5368';
+    var color = gridDark ? '#a8c4d4' : '#2f5368';
     function line(points, weight, opacity) {
       gridLayers.push(G.polyline(points, { color: color, weight: weight, opacity: opacity, interactive: false }).addTo(map));
     }
-    var i0 = Math.floor((west + 180) / dx), i1 = Math.ceil((east + 180) / dx);
-    var j0 = Math.floor((south + 90) / dy), j1 = Math.ceil((north + 90) / dy), i, j;
-    if (i1 - i0 > 60 || j1 - j0 > 60) return;
-    if (dense) {  // cienkie linie: każda kratka dzielona dalej (10, 6, 4 albo 10 części)
-      var parts = [10, 6, 4, 10][step];
-      if ((i1 - i0 + j1 - j0) * parts < 320) {  // więcej linii tylko zamuliłoby mapę
-        for (i = i0 * parts; i <= i1 * parts; i++) if (i % parts) line([[south, i * dx / parts - 180], [north, i * dx / parts - 180]], 0.7, 0.4);
-        for (j = j0 * parts; j <= j1 * parts; j++) if (j % parts) line([[j * dy / parts - 90, west], [j * dy / parts - 90, east]], 0.7, 0.4);
-      }
+    // od najdrobniejszych, żeby grubsze leżały na wierzchu
+    for (var k = finest; k >= 0; k--) {
+      var dx = GRID_LEVELS[k][0], dy = GRID_LEVELS[k][1], parts = k ? Math.round(GRID_LEVELS[k - 1][0] / dx) : 0;
+      // dwie grubości: najdrobniejszy widoczny poziom cienko, grubsze mocniej
+      var thin = k === finest && k > 0;
+      var weight = dense ? (thin ? 0.7 : 2) : (thin ? 1 : 1.5), opacity = dense ? (thin ? 0.45 : 0.7) : (thin ? 0.4 : 0.55);
+      var i0 = Math.ceil((west + 180) / dx), i1 = Math.floor((east + 180) / dx);
+      var j0 = Math.ceil((south + 90) / dy), j1 = Math.floor((north + 90) / dy), i, j;
+      if (i1 - i0 > 200 || j1 - j0 > 200) continue;
+      // linie wspólne z grubszym poziomem rysuje tylko on
+      for (i = i0; i <= i1; i++) if (!parts || i % parts) line([[south, i * dx - 180], [north, i * dx - 180]], weight, opacity);
+      for (j = j0; j <= j1; j++) if (!parts || j % parts) line([[j * dy - 90, west], [j * dy - 90, east]], weight, opacity);
     }
-    var weight = dense ? 2 : 1, opacity = dense ? 0.75 : 0.45;
-    for (i = i0; i <= i1; i++) line([[south, i * dx - 180], [north, i * dx - 180]], weight, opacity);
-    for (j = j0; j <= j1; j++) line([[j * dy - 90, west], [j * dy - 90, east]], weight, opacity);
-    for (i = i0; i < i1; i++) {
-      for (j = j0; j < j1; j++) {
-        var at = [j * dy - 90, i * dx - 180];  // lewy dolny róg kratki
-        if (!inner.contains([at[0] + dy / 4, at[1] + dx / 4])) continue;
+    var cx = GRID_LEVELS[named][0], cy = GRID_LEVELS[named][1], level = [0, 1, 1, 2][named];
+    for (var x = Math.floor((west + 180) / cx); x * cx - 180 < east; x++) {
+      for (var y = Math.floor((south + 90) / cy); y * cy - 90 < north; y++) {
+        var at = [y * cy - 90, x * cx - 180];  // lewy dolny róg kratki
+        if (!inner.contains([at[0] + cy / 4, at[1] + cx / 4])) continue;
         var text = el('div');
-        text.appendChild(el('span', gridDark ? 'dark' : '', locator(at[0] + dy / 2, at[1] + dx / 2, level)));
+        text.appendChild(el('span', gridDark ? 'dark' : '', locator(at[0] + cy / 2, at[1] + cx / 2, level)));
         gridLayers.push(G.marker(at, { icon: G.divIcon({ className: 'grid-label', iconSize: [0, 0], html: text }), keyboard: false, interactive: false }).addTo(map));
       }
     }
