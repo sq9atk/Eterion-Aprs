@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.28.0_all.deb
+    sudo apt install ./aprs-panel_0.28.1_all.deb
 
 Potem uruchom „Eterion” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
