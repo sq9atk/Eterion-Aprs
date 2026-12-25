@@ -88,10 +88,10 @@ var prostaLayer = (function () {
     return names;
   }
   // Napisy wybierane raz na zoom: ważniejsze najpierw, bez nachodzenia na siebie
-  function labels(part, z, size) {
-    var key = z + ' ' + size;
+  function labels(part, z, size, detail) {
+    var key = z + ' ' + size + ' ' + detail;
     if (part.labels[key]) return part.labels[key];
-    var most = z < 7 ? 0 : z < 11 ? 1 : 2, scale = Math.pow(2, z), taken = [], out = [];
+    var most = z + detail < 7 ? 0 : z + detail < 11 ? 1 : 2, scale = Math.pow(2, z), taken = [], out = [];
     part.places.slice().sort(function (a, b) { return a.rank - b.rank; }).forEach(function (p) {
       if (p.rank > most) return;
       var x = p.x * scale, y = p.y * scale, half = (p.name.length * 3.6 + 4) * size;
@@ -104,7 +104,7 @@ var prostaLayer = (function () {
     return (part.labels[key] = out);
   }
 
-  function draw(ctx, parts, z, x, y, colors, size, relief) {
+  function draw(ctx, parts, z, x, y, colors, size, relief, detail) {
     var scale = Math.pow(2, z), ox = x * 256, oy = y * 256, m = 6 / scale;
     var view = [ox / scale - m, oy / scale - m, (ox + 256) / scale + m, (oy + 256) / scale + m];
     function seen(f) { return f.box[2] >= view[0] && f.box[0] <= view[2] && f.box[3] >= view[1] && f.box[1] <= view[3]; }
@@ -153,7 +153,7 @@ var prostaLayer = (function () {
     var wide = z < 7 ? 1 : z < 9 ? 1.5 : z < 11 ? 2 : z < 13 ? 3 : z < 15 ? 4.5 : 7;
     var from = [0, 0, 7, 9, 11];
     for (var c = 4; c >= 0; c--) {
-      if (z >= from[c]) lines('r', c, colors.road[c], c < 3 ? wide : wide * 0.7);
+      if (z + detail >= from[c]) lines('r', c, colors.road[c], c < 3 ? wide : wide * 0.7);
     }
     ctx.textAlign = 'center';
     ctx.lineWidth = 3;
@@ -161,7 +161,7 @@ var prostaLayer = (function () {
     ctx.fillStyle = colors.text;
     ctx.setLineDash([]);
     parts.forEach(function (part) {
-      labels(part, z, size).forEach(function (p) {
+      labels(part, z, size, detail).forEach(function (p) {
         var px = p.x * scale - ox, py = p.y * scale - oy;
         if (px < -90 || px > 346 || py < -12 || py > 268) return;
         ctx.font = (p.rank ? '' : 'bold ') + (p.rank ? (p.rank === 1 ? 12 : 11) : 13) * size + 'px "IBM Plex Sans", "DejaVu Sans", sans-serif';
@@ -174,7 +174,7 @@ var prostaLayer = (function () {
   var Layer = L.GridLayer.extend({
     createTile: function (c, done) {
       var tile = document.createElement('canvas'), ratio = Math.min(2, window.devicePixelRatio || 1);
-      var colors = this.options.colors, size = this.options.size;
+      var colors = this.options.colors, size = this.options.size, detail = this.options.detail;
       tile.width = tile.height = 256 * ratio;
       var ctx = tile.getContext('2d');
       ctx.scale(ratio, ratio);
@@ -186,16 +186,16 @@ var prostaLayer = (function () {
         });
         return Promise.all([Promise.all(names.map(function (name) { return load(name, info.k); })), Promise.all(relief)]);
       }).then(function (got) {
-        draw(ctx, got[0], c.z, x, c.y, colors, size, got[1]);
+        draw(ctx, got[0], c.z, x, c.y, colors, size, got[1], detail);
         done(null, tile);
       }).catch(function (e) { done(e, tile); });
       return tile;
     }
   });
 
-  return function (palette, size) {
+  return function (palette, size, detail) {
     return new Layer({
-      colors: { jasny: LIGHT, ciemny: DARK, wojsko: ARMY, sredni: MID, morski: SEA, lcd: LCD, gg: GG }[palette], size: size || 1, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+      colors: { jasny: LIGHT, ciemny: DARK, wojsko: ARMY, sredni: MID, morski: SEA, lcd: LCD, gg: GG }[palette], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>'
     });
   };

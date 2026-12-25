@@ -543,7 +543,7 @@ input[type=checkbox], input[type=radio] { margin: calc(3px * var(--s)) calc(3px 
 .ciasne nav button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; font-size: 0; }
 .ciasne nav .ico { display: inline-block; }
 .ciasne nav b { font-size: calc(10px * var(--t)); vertical-align: top; }
-.ciasne nav b:empty, .ciasne nav #count { display: none; }
+.ciasne nav b:empty { display: none; }
 .ciasne header .link span, .ciasne #beacon-state { display: none; }
 .ciasne header .link > * + * { margin-left: 0; }
 .ciasne header .link { min-height: calc(26px * var(--u)); }

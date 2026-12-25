@@ -208,6 +208,7 @@ var wektorSilnik = (function () {
     el('div', 'leaflet-control-attribution leaflet-control', map.corner.right).textContent = '© OpenStreetMap, Overture Maps';
 
     var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0, ratio = Math.min(2, window.devicePixelRatio || 1);
+    var detail = 0;  // „Detale” z paska: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
     var colors = COLORS.jasny, size = 1, markers = [], lines = [], events = { moveend: [], click: [] }, queued = false, loading = 0;
 
     function scale() { return Math.pow(2, zoom); }
@@ -265,6 +266,8 @@ var wektorSilnik = (function () {
     }
     var info = null;
     // Przy oddaleniu jeden plik przeglądowy, z bliska komórki, które widać
+    // przy „Detalach” na plus dokładne komórki wchodzą wcześniej; na minus zostają, tylko rysujemy mniej
+    function nearFrom() { return DETAIL - Math.max(0, detail); }
     function visible() {
       if (!index) {
         index = get('spis');
@@ -272,7 +275,7 @@ var wektorSilnik = (function () {
       }
       if (!info) return [];
       var names = [];
-      if (zoom < DETAIL) names.push('ogolna');
+      if (zoom < nearFrom()) names.push('ogolna');
       else {
         var s = scale(), w = width / 2 + MARGIN, h = height / 2 + MARGIN;
         var i0 = Math.floor((toLng(cx - w / s) - info.w) / info.dx), i1 = Math.floor((toLng(cx + w / s) - info.w) / info.dx);
@@ -288,7 +291,8 @@ var wektorSilnik = (function () {
     // Małe ulice: osobne, drobniejsze komórki, czytane dopiero z bliska i tylko te, które widać
     var streetIndex = null, streetInfo = null, streets = {};
     function streetCells() {
-      if (zoom < STREETS) return [];
+      // więcej plików niż przy jednym przybliżeniu wcześniej zamuliłoby słaby komputer
+      if (zoom + Math.min(1, detail) < STREETS) return [];
       if (!streetIndex) {
         streetIndex = get('../mapa-ulice/spis');
         streetIndex.then(function (i) { streetInfo = i; redraw(); }, function () { streetIndex = null; });
@@ -365,14 +369,14 @@ var wektorSilnik = (function () {
       }
       var wide = zoom < 7 ? 1 : zoom < 9 ? 1.5 : zoom < 11 ? 2 : zoom < 13 ? 3 : zoom < 15 ? 4.5 : 7;
       [4, 3, 2, 1, 0].forEach(function (c) {
-        if (c === 3 && zoom < 10 || c === 4 && zoom < 12) return;
+        if (c === 3 && zoom + detail < 10 || c === 4 && zoom + detail < 12) return;
         stroke(function (p) { return p.roads[c]; }, colors.road[c], c < 3 ? wide : wide * (c === 3 ? 0.7 : 0.55));
       });
       names(ctx, parts, s, ox, oy);
     }
     // Najpierw miejscowości, potem numery dróg, na końcu nazwy ulic; nic na nic nie nachodzi
     function names(ctx, parts, s, ox, oy) {
-      var most = zoom < 8 ? 0 : zoom < 13 ? 1 : 2, taken = [], same = {};
+      var most = zoom + detail < 8 ? 0 : zoom + detail < 13 ? 1 : 2, taken = [], same = {};
       function free(x, y, half, high) {
         if (x < -MARGIN || x > width + MARGIN || y < -MARGIN || y > height + MARGIN) return false;
         for (var i = 0; i < taken.length; i++) {
@@ -400,8 +404,8 @@ var wektorSilnik = (function () {
           });
         });
       }
-      if (zoom < 8) return;
-      var lists = (zoom < DETAIL ? ['ogolna'] : shownCells).map(caption).filter(Boolean);
+      if (zoom + detail < 8) return;
+      var lists = (zoom < nearFrom() ? ['ogolna'] : shownCells).map(caption).filter(Boolean);
       // ten sam napis najwyżej co 260 px
       function repeated(text, x, y) {
         var at = same[text] || (same[text] = []);
@@ -414,7 +418,7 @@ var wektorSilnik = (function () {
       ctx.lineWidth = 1.5;
       lists.forEach(function (list) {
         list.forEach(function (n) {
-          if (n.street || n.road > (zoom < 11 ? 2 : zoom < 13 ? 3 : 4)) return;
+          if (n.street || n.road > (zoom + detail < 11 ? 2 : zoom + detail < 13 ? 3 : 4)) return;
           var x = n.x * s - ox, y = n.y * s - oy, half = (n.text.length * 3.3 + 4) * size, high = 8 * size;
           if (!free(x, y, half, high) || repeated(n.text, x, y)) return;
           taken.push([x, y, half, high]);
@@ -426,7 +430,7 @@ var wektorSilnik = (function () {
           ctx.fillText(n.text, x, y);
         });
       });
-      if (zoom < 13) return;
+      if (zoom + detail < 13) return;
       font(11);
       ctx.lineWidth = 3;
       ctx.strokeStyle = colors.land;
@@ -589,7 +593,8 @@ var wektorSilnik = (function () {
       update();
       fire('moveend');
     };
-    map.setStyle = function (theme, textSize) {
+    map.setStyle = function (theme, textSize, more) {
+      detail = more || 0;
       colors = COLORS[theme] || COLORS.jasny;
       size = textSize || 1;
       box.style.background = colors.land;

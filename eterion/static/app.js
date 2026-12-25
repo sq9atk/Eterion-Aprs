@@ -142,11 +142,11 @@
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
-  var SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1, s: 1, a: 1, n: 1 };
+  var SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1, s: 1, a: 1, n: 1, d: 0 };  // d: ile więcej albo mniej szczegółów mapy
   var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
   function textSize() { return scales.t * TEXT; }
   function mapSize() { return scales.n * TEXT; }  // nazwy samej mapy, niezależnie od „Tekstu” i „APRS”
-  var SCALES = { t: [0.7].concat(SIZES), u: SIZES, s: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], a: [0.7].concat(SIZES), n: [0.7].concat(SIZES) };  // t tekst, u elementy, s odstępy, a elementy APRS na mapie, n nazwy na mapie
+  var SCALES = { t: [0.7].concat(SIZES), u: SIZES, s: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], a: [0.7].concat(SIZES), n: [0.7].concat(SIZES), d: [-2, -1, 0, 1, 2] };  // t tekst, u elementy, s odstępy, a elementy APRS na mapie, n nazwy na mapie
   function applyScales() {
     var root = document.documentElement;
     root.style.setProperty('--t', textSize());
@@ -191,7 +191,7 @@
   };
   function showScales() {
     Object.keys(scales).forEach(function (k) {
-      $('scale-' + k).textContent = Math.round(scales[k] * 100) + '%';
+      $('scale-' + k).textContent = k === 'd' ? (scales.d > 0 ? '+' : '') + scales.d : Math.round(scales[k] * 100) + '%';
       $('scale-' + k + '-less').disabled = scales[k] === SCALES[k][0];
       $('scale-' + k + '-more').disabled = scales[k] === SCALES[k][SCALES[k].length - 1];
     });
@@ -213,7 +213,7 @@
     redrawAll();
   }
   Object.keys(scales).forEach(function (k) {
-    $('scale-' + k).onclick = function () { setScale(k, 1); };
+    $('scale-' + k).onclick = function () { setScale(k, k === 'd' ? 0 : 1); };
     $('scale-' + k + '-less').onclick = function () { setScale(k, SCALES[k][SCALES[k].indexOf(scales[k]) - 1]); };
     $('scale-' + k + '-more').onclick = function () { setScale(k, SCALES[k][SCALES[k].indexOf(scales[k]) + 1]); };
   });
@@ -445,7 +445,7 @@
       // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
       if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
     }
-    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? mapSize() : '', tone, rzezba.on()].join('|');
+    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? mapSize() : '', tone, rzezba.on(), simple || own ? scales.d : ''].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
     document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
@@ -469,7 +469,7 @@
     baseKey = key;
     if (baseLayer) map.removeLayer(baseLayer);
     baseLayer = null;
-    if (vector) return map.setStyle(palette, mapSize());
+    if (vector) return map.setStyle(palette, mapSize(), scales.d);
     if (offline) {
       baseLayer = protomapsL.leafletLayer({
         url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
@@ -477,7 +477,7 @@
         updateWhenZooming: false, keepBuffer: 3
       });
     } else if (simple) {
-      baseLayer = prostaLayer(palette, mapSize());
+      baseLayer = prostaLayer(palette, mapSize(), scales.d);
     } else {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
@@ -850,7 +850,6 @@
   var sortNear = localStorage.getItem('kolejnosc') === 'blisko';
   function drawList() {
     var find = $('search').value.trim().toUpperCase(), all = Object.keys(stations).map(function (k) { return stations[k]; });
-    $('count').textContent = all.length;
     if (tab !== 'stations') return;
     var list = all.filter(function (s) { return shown(s) && (!find || s.name.toUpperCase().indexOf(find) >= 0); });
     var far = {};  // odległość liczymy raz na stację; bez pozycji trafiają na koniec
@@ -1901,7 +1900,6 @@
   var bulletinPaths = pathPicker(bulletinForm.path.parentNode, bulletinForm.path);
   function drawBulletins(rows) {
     bulletins = rows || bulletins;
-    $('bulletin-count').textContent = bulletins.length || '';
     if (tab !== 'bulletins') return;
     var box = document.createDocumentFragment();
     bulletins.forEach(function (b) {
@@ -2055,7 +2053,7 @@
   // --- podgląd zdalnego sterowania ---
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
-  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Tele', spammers: 'Obciążenie', chats: 'Wiadomości', chat: 'Rozmowa z',
+  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Tele', spammers: 'Obciążenie', chats: 'Depesze', chat: 'Rozmowa z',
     bulletins: 'Biuletyn', frames: 'Pakiety', console: 'Direwolf', blocked: 'Blokady', settings: 'Ustawienia' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
