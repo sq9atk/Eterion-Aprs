@@ -82,6 +82,7 @@ class Chat(object):
         if not body or self.store.seen_message(sender, body, number, now - (3600 if number else 60)):
             return
         self._publish(self.store.add_message(sender, 'in', now, body, number, 'odebrano', source))
+        self.engine._publish('incoming', sender)  # tylko dla dźwięku: nowa, nie powtórka
 
     def heard_own(self, text):
         """Wiadomość do siebie wróciła przez przekaźnik albo z internetu."""

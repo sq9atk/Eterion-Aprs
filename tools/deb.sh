@@ -57,6 +57,7 @@ X
 cat > "$R/DEBIAN/postinst" <<'X'
 #!/bin/sh
 python3 -W ignore -m compileall -q /usr/share/eterion/eterion >/dev/null 2>&1 || true
+sh /usr/share/eterion/eterion/glosniczek.sh >/dev/null 2>&1 || true
 X
 cat > "$R/DEBIAN/prerm" <<'X'
 #!/bin/sh

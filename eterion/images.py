@@ -172,6 +172,7 @@ class Images(object):
         if not same:
             row = self.store.add_message(
                 peer, 'in', now, 'Obrazek {}x{}'.format(width, height), None, 'odbieranie', 'radio')
+            self.engine._publish('incoming', peer)
             image = {'ref': ref, 'w': width, 'h': height, 'codec': codec, 'crc': crc, 'parts': [None] * count,
                      'left': count, 'asked': 0, 'bits': None}
         if now - image['asked'] < ANSWER_GAP:

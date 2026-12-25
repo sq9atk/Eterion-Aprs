@@ -2131,13 +2131,15 @@
     select: function (name) { select(name, true); }
   });
   var events = null, closing = false, quiet = false;
+  var dzwieki = window.Dzwieki({ config: function () { return config; } });
   function connect() {
     var es = events = new EventSource('/api/events');
     var early = [];  // zdarzenia, które wyprzedziły migawkę
     var handlers = {
       station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
       gone: removeStation,
-      frame: function (f) { pasek.frame(f); addFrame(f); },
+      frame: function (f) { dzwieki.play(f.source === 'nadane' ? 'nadawanie' : 'pakiet'); pasek.frame(f); addFrame(f); },
+      incoming: function () { dzwieki.play('wiadomosc'); },
       beacon: function (b) { beaconState = b; drawBeacon(); },
       bulletins: drawBulletins,
       chat: function (c) { chats[c.peer] = c; drawChats(); if (c.peer === chatPeer) markRead(); },
@@ -2176,7 +2178,7 @@
         connect();
       },
       remote: drawRemote,
-      config: function (c) { useConfig(c, !formDirty); }
+      config: function (c) { useConfig(c, !formDirty); dzwieki.redraw(); }
     };
     Object.keys(handlers).forEach(function (kind) {
       es.addEventListener(kind, function (e) {
@@ -2218,6 +2220,7 @@
         config = state.config;
         setMapState(state.map);
         useConfig(config, first || !formDirty, quiet);
+        dzwieki.redraw();
         quiet = false;
         if (first && firstVisit && config.lat !== null) map.setView([config.lat, config.lon], 10);
         if (first && !config.call) openSettings('set-stacja');
