@@ -90,10 +90,14 @@ Tryb wybiera się w Ustawieniach („Tryb pracy”) albo prawym przyciskiem na i
 Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie normalnym i serwer port panelu i liczbę zdalnych okien (otwartych interfejsów z innych komputerów), w trybie interfejs serwer i stan połączenia. Kliknięcie otwiera wybór trybu.
 
 - **Normalnie**: program z radiem i strona na tym samym komputerze.
-- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion” ją otworzy. Krzyżyk zamyka wtedy samo okno, serwer działa dalej; żeby go wyłączyć, zmień tryb na normalny i zamknij program.
-- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073). Ten komputer nie używa wtedy swojego radia: beacon, wiadomości i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
+- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion” ją otworzy. Po przełączeniu okno zostaje otwarte i mówi, że program pracuje w tle; po starcie komputera się nie otwiera. Krzyżyk zamyka wtedy samo okno, serwer działa dalej; żeby go wyłączyć, zmień tryb na normalny i zamknij program.
+- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073); „Szukaj w sieci” pokazuje serwery z sieci lokalnej i po kliknięciu wpisuje wszystko poza użytkownikiem. Ten komputer nie używa wtedy swojego radia: beacon, wiadomości i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
 
 Na serwerze musi działać Eterion (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `eterion` (klucze założone przed 0.29: `aprs-panel`); pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
+
+### Szukanie serwerów w sieci
+
+Program w trybie „Jako serwer” (od wersji 0.56.0) odpowiada na pytanie wysłane przez „Szukaj w sieci” na port UDP 8073. Podaje tylko nazwę komputera, port SSH (z ustawień `sshd`) i port panelu, i tylko adresom z sieci prywatnych. Sam się nie ogłasza, a panel nadal jest dostępny wyłącznie przez SSH. Zapora na serwerze musi przepuszczać ten port, np. `sudo ufw allow 8073/udp`; zapora na komputerze szukającym może zatrzymać odpowiedzi. Innych podsieci i internetu szukanie nie obejmuje.
 
 ### Podgląd zdalnego sterowania
 

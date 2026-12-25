@@ -22,6 +22,7 @@ class Panel(object):
         self.lock = threading.RLock()
         self.mode, self.ssh = 'normalny', None
         self.ready = False  # False, dopóki użytkownik wybiera tryb
+        self.answerer = None  # szukaj.Answerer: odpowiada szukającym w sieci, gdy to serwer
         self.restart = None  # ustawia go __main__: po zmianie trybu program uruchamia się od nowa
         try:
             with open(self.path, encoding='utf-8') as f:
@@ -57,6 +58,8 @@ class Panel(object):
                 engine = self.make_engine()
                 engine.start()
                 self.server.engine = engine
+            if self.answerer:
+                self.answerer.run(self.mode == 'serwer')
             self.ready = True
 
     def choose(self, data):
@@ -88,6 +91,8 @@ class Panel(object):
 
     def stop(self):
         with self.lock:
+            if self.answerer:
+                self.answerer.stop()
             self._stop_tunnel()
             self._stop_engine()
 

@@ -27,6 +27,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/tray.py` ikona przy zegarze (osobny proces) · `autostart.py` „Startuj z systemem”
 - `eterion/dzwiek.py` dźwięki (paplay/aplay, PC speaker) · `static/dzwieki.js` kiedy grać · `eterion/wav/` liczy je `tools/dzwieki.py`
 - `eterion/modes.py` tryby pracy (normalny, serwer, interfejs) · `tunnel.py` tunel SSH i przekazywanie strony z serwera · `static/tryb/` strona wyboru, zawsze z tego komputera
+- `eterion/szukaj.py` szukanie serwerów w sieci lokalnej (UDP 8073): pytanie interfejsu i odpowiedź serwera; jedyne miejsce, które słucha poza 127.0.0.1
 - `eterion/remote.py` podgląd zdalnego sterowania na serwerze (kto podłączony, co otwiera i robi)
 - `eterion/podsluch.py` podsłuch radia: serwer nagrywa (parec), program przy interfejsie gra (pacat) · `komputer.py` restart komputera przez logind · `static/serwer.js` ich przyciski
 - `eterion/console.py` zakładka „Konsola”: czyta `direwolf.log` zapisywany przez skrypt `aprs-start`

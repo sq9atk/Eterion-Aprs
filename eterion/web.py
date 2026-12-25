@@ -10,7 +10,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, mapget, modes, podsluch, remote, tunnel, widok
+from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, mapget, modes, podsluch, remote, szukaj, tunnel, widok
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -223,6 +223,11 @@ class Handler(BaseHTTPRequestHandler):
             data = data if isinstance(data, dict) else {}
             played = dzwiek.play(data.get('kind'), data.get('theme'), data.get('speaker') is True)
             return self._send(200, {'played': played})
+        if self.path == '/tryb/szukaj':  # serwery w sieci, dla strony wyboru trybu
+            try:
+                return self._send(200, {'servers': szukaj.search()})
+            except OSError:
+                return self._send(503, {'error': 'Ten komputer nie jest podłączony do sieci'})
         if self.path in ('/tryb/ustaw', '/tryb/zaufaj') and self.server.panel:
             return self._mode(data if isinstance(data, dict) else {})
         if self._remote(body):

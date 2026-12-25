@@ -2290,6 +2290,14 @@
       b.classList.toggle('main', b.dataset.mode === m);
     });
   }
+  if (localStorage.getItem('nowy-serwer')) {
+    localStorage.removeItem('nowy-serwer');
+    $('nowy-serwer').hidden = false;
+  }
+  $('nowy-serwer-ok').onclick = function () {
+    $('nowy-serwer').hidden = true;
+    map.invalidateSize({ pan: false });
+  };
   function askMode() { fetch('/tryb/stan', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
     drawMode(s.mode);
     $('autostart').checked = !!s.autostart;
@@ -2307,8 +2315,8 @@
   function afterRestart(boot, m, left) {
     fetch('/tryb/stan', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
       if (s.boot === boot) throw new Error('jeszcze stary');
-      if (m === 'serwer' && window.aprsOkno) document.title = 'APRS-ZAMKNIJ';
-      else location.reload();
+      if (m === 'serwer') localStorage.setItem('nowy-serwer', '1');  // po odświeżeniu strona powie, że program działa w tle
+      location.reload();
     }).catch(function () {
       if (left) setTimeout(function () { afterRestart(boot, m, left - 1); }, 1000);
       else $('mode-info').textContent = 'Program nie uruchomił się ponownie. Kliknij jego ikonę.';

@@ -32,7 +32,7 @@
     var kind = '', words = '';
     if (!s.ready) words = 'Wybierz, jak ma pracować ten komputer.';
     else if (s.mode === 'normalny') words = 'Teraz: normalnie.';
-    else if (s.mode === 'serwer') words = 'Teraz: serwer. Tę stronę można zamknąć, program działa dalej.';
+    else if (s.mode === 'serwer') words = 'Teraz: serwer. To okno możesz zamknąć, program działa dalej w tle. Okno otworzy znowu ikona „Eterion”.';
     else if (!t) words = 'Teraz: interfejs. Podaj dane serwera.';
     else {
       kind = t.state === 'polaczono' || t.state === 'laczenie' ? t.state : 'blad';
@@ -63,6 +63,30 @@
     }).then(function (s) { $('save').disabled = $('trust-yes').disabled = false; return s; });
   }
 
+  function search() {
+    var button = this, list = $('found');
+    button.disabled = true;
+    list.textContent = '';
+    text('search-info', 'Szukam…');
+    api('/tryb/szukaj', {}).then(function (r) {
+      text('search-info', r.servers.length ? 'Kliknij serwer, żeby wpisać jego dane:'
+        : 'Nic nie znalazłem. Serwer musi być w tej samej sieci, mieć Eteriona 0.56.0 lub nowszego w trybie „Jako serwer”, a zapora nie może blokować portu UDP 8073.');
+      r.servers.forEach(function (s) {
+        var b = document.createElement('button'), name = document.createElement('b'), where = document.createElement('small');
+        b.type = 'button';
+        name.textContent = s.name;
+        where.textContent = s.host + ', port SSH ' + s.port;
+        b.appendChild(name);
+        b.appendChild(where);
+        b.onclick = function () {
+          ['host', 'port', 'panel_port'].forEach(function (k) { f[k].value = s[k]; });
+          (f.user.value ? f.password : f.user).focus();
+        };
+        list.appendChild(b);
+      });
+    }, function (e) { text('search-info', e.message); }).then(function () { button.disabled = false; });
+  }
+  $('search').onclick = search;
   form.onchange = drawForm;
   form.onsubmit = function (e) {
     e.preventDefault();
@@ -71,12 +95,8 @@
     send('/tryb/ustaw', {
       mode: m, password: f.password.value, remember: f.remember.checked,
       ssh: { host: f.host.value, port: f.port.value, user: f.user.value, panel_port: f.panel_port.value }
-    }).then(function (s) {
-      // okno programu (aprs-okno) zamyka się po tym tytule, serwer działa dalej
-      if (s && !s.restart && m === 'serwer' && window.aprsOkno) closeSoon();
     });
   };
-  function closeSoon() { setTimeout(function () { document.title = 'APRS-ZAMKNIJ'; }, 2500); }
   $('trust-yes').onclick = function () {
     go = true;
     send('/tryb/zaufaj', { fingerprint: $('fingerprint').textContent, password: f.password.value, remember: f.remember.checked });
@@ -84,10 +104,8 @@
   function poll() {
     (busy ? Promise.resolve() : api('/tryb/stan').then(function (s) {
       if (busy || (waiting && s.boot === waiting.boot)) return;
-      var restarted = !!waiting;
       waiting = null;
       draw(s);
-      if (restarted && s.mode === 'serwer' && window.aprsOkno) closeSoon();
     }, function (e) {
       if (waiting) return;
       text('state', e.message);

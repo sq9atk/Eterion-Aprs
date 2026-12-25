@@ -76,6 +76,9 @@ header .link:hover { background: #ffffff1c; }
 .link.laczenie i { background: #ffc857; }
 .link.blad i { background: #ff7a6e; }
 #lost { color: #ffb8b0; }
+#nowy-serwer { flex: none; display: flex; align-items: center; justify-content: space-between; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); background: var(--soft); }
+#nowy-serwer p { margin: 0 calc(14px * var(--s)) 0 0; }
+#nowy-serwer button { flex: none; }
 #remote { flex: none; display: flex; flex-wrap: wrap; align-items: center; padding: calc(4px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); background: var(--soft); }
 #remote p { margin: 0 calc(14px * var(--s)) 0 0; }
 #remote #remote-last { flex: 1; min-width: calc(160px * var(--m)); overflow: hidden; color: var(--dim); white-space: nowrap; text-overflow: ellipsis; }

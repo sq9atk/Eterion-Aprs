@@ -23,6 +23,9 @@
     <label class="mode"><input type="radio" name="mode" value="serwer"><span><b>Jako serwer</b><small>Odbiera i nadaje w tle, bez otwierania strony. Steruje się nim z innego komputera, w trybie „Jako interfejs”. Kliknięcie ikony programu otwiera okno z podglądem tego, co robi zdalny interfejs.</small></span></label>
     <label class="mode"><input type="radio" name="mode" value="interfejs"><span><b>Jako interfejs</b><small>Pokazuje panel z innego komputera przez SSH. Radio i ustawienia są tam, a ten komputer sam nic nie odbiera ani nie nadaje.</small></span></label>
     <fieldset id="ssh" hidden>
+      <button type="button" id="search">Szukaj w sieci</button>
+      <p id="search-info" class="hint" role="status"></p>
+      <div id="found"></div>
       <div class="pair">
         <label>Adres serwera <input name="host" autocomplete="off" placeholder="192.168.1.10"></label>
         <label class="short">Port SSH <input name="port" inputmode="numeric" placeholder="22"></label>

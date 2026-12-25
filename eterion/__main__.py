@@ -7,10 +7,11 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 import urllib.request
 import webbrowser
 
-from . import SERVER_NAMES, VERSION, config, mapget, migrate, modes, okno, podsluch, tray
+from . import SERVER_NAMES, VERSION, config, mapget, migrate, modes, okno, podsluch, szukaj, tray
 from .core import Engine
 from .direwolf import Direwolf
 from .journal import Journal
@@ -82,6 +83,7 @@ def main():
             _open_here(url + ('tryb/' if args.wybierz_tryb else ''), port, args.pelny_ekran)
         return
 
+    _reap()
     secret = _restart_secret()
     config_path = os.path.join(config.CONFIG_DIR, 'ustawienia.json')
     try:
@@ -105,6 +107,7 @@ def main():
         return Engine(store, config.load(config_path), config_path, Journal(config.LOG_DIR), Direwolf())
 
     panel = server.panel = modes.Panel(server, config.CONFIG_DIR, make_engine)
+    panel.answerer = szukaj.Answerer(args.port)
     again = {}
     panel.restart = lambda password, remember: again.update(password=password, remember=remember)
     if not args.wybierz_tryb:
@@ -148,6 +151,31 @@ def _restart(args, secret):
         if on:
             command.append(flag)
     os.execv(sys.executable, command)
+
+
+def _reap():
+    """Po restarcie w tym samym procesie: dzieci poprzedniego uruchomienia (okno, dźwięk) nie zostają jako zombie."""
+    if 'ETERION_RESTART_FD' not in os.environ:
+        return
+    left = []
+    for name in os.listdir('/proc'):
+        try:
+            with open('/proc/{}/stat'.format(int(name)), 'rb') as f:
+                if int(f.read().rpartition(b')')[2].split()[1]) == os.getpid():
+                    left.append(int(name))
+        except (OSError, ValueError, IndexError):
+            pass
+
+    def wait():
+        while left:
+            for pid in list(left):
+                try:
+                    if os.waitpid(pid, os.WNOHANG)[0]:
+                        left.remove(pid)
+                except OSError:
+                    left.remove(pid)
+            time.sleep(2)
+    threading.Thread(target=wait, name='sprzatanie', daemon=True).start()
 
 
 def _restart_secret():

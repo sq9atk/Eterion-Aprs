@@ -43,6 +43,14 @@ a { margin-left: 12px; color: var(--link); cursor: pointer; }
 #state:empty, #error:empty, #warning:empty { display: none; }
 #error { color: var(--bad); }
 #trust { margin-bottom: 16px; }
+#search { margin-bottom: 12px; }
+#search-info { margin-top: 0; }
+#search-info:empty { display: none; }
+#found:not(:empty) { margin-bottom: 14px; }
+#found button { display: block; width: 100%; margin-bottom: 6px; border-color: var(--line); background: var(--soft); color: var(--ink); text-align: left; }
+#found button:hover { border-color: var(--accent); }
+#found b, #found small { display: block; overflow-wrap: anywhere; }
+#found small { color: var(--dim); }
 code { cursor: text; overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .aprsdroid main { border-top: 2px solid #33b5e5; border-radius: 2px; }
