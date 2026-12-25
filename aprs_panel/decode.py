@@ -43,6 +43,9 @@ def decode(frame):
         data = {}
     out['kind'] = KINDS.get(data.get('format'), 'inne')
     _position(out, data)
+    msg = _messaging(out['kind'], text, data)
+    if msg is not None:
+        out['msg'] = msg
     if out['kind'] == 'pozycja' and 'lat' not in out:
         out['kind'] = 'inne'
     if item:
@@ -67,6 +70,23 @@ def decode(frame):
         out['body'] = text
         out['text'] = data.get('message_text') or data.get('response', '')
     return out
+
+
+def _messaging(kind, text, data):
+    """Czy nadawca przyjmuje wiadomości: True, False albo None, gdy z ramki tego nie wiadomo."""
+    if kind == 'wiadomosc':
+        return True  # sam pisze albo potwierdza
+    if kind not in ('pozycja', 'pogoda') and data.get('format') not in ('uncompressed', 'compressed', 'mic-e'):
+        return None
+    if data.get('format') == 'mic-e':
+        # rodzaj urządzenia zapisany na początku komentarza (mic-e-types.txt)
+        mark = text[9:10]
+        if mark in ('>', ']', '`'):
+            return True
+        return False if mark == "'" else None
+    if text[:1] in ('=', '@'):
+        return True
+    return False if text[:1] in ('!', '/') else None
 
 
 def _position(out, data):

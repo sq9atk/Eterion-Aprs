@@ -157,6 +157,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
         if self.path in ('/api/beacon', '/api/message', '/api/chat', '/api/mail/test', '/api/bulletin'):
             return self._transmit(self.path, data if isinstance(data, dict) else {})
+        if self.path == '/api/quit':
+            self._send(200, {})
+            threading.Thread(target=self.server.shutdown).start()
+            return
         if self.path == '/api/map/start':
             self.server.map.start()
             return self._send(200, self.server.map.status())

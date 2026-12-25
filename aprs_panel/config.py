@@ -7,6 +7,9 @@ HOME = os.path.expanduser('~')
 CONFIG_DIR = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.join(HOME, '.config'), 'aprs-panel')
 DATA_DIR = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.join(HOME, '.local', 'share'), 'aprs-panel')
 
+# dziennik ramek i stacji: w katalogu domowym, żeby łatwo go znaleźć
+LOG_DIR = os.path.join(HOME, 'aprs-panel')
+
 DEFAULTS = {
     'call': '',
     'lat': None,
@@ -125,7 +128,7 @@ def validate(raw):
             'comment': comment,
         },
         'mail': mail,
-        'map': _choice(c['map'], ('offline', 'online'), 'Mapa'),
+        'map': _choice(c['map'], ('offline', 'online', 'prosta'), 'Mapa'),
         'theme': _choice(c['theme'], ('jasny', 'ciemny'), 'Wygląd'),
         'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),
     }

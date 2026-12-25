@@ -19,6 +19,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `aprs_panel/digis.py` przekaźniki i podpowiedzi ścieżek z odebranych ramek · `bulletin.py` biuletyny
 - `aprs_panel/mail.py` wiadomości na adres WWW, który robi z nich maile. W testach tylko fałszywy serwer, nigdy prawdziwy
 - `aprs_panel/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
+- `aprs_panel/journal.py` dziennik w `~/aprs-panel` · `static/prosta.js` i `static/mapa-prosta/` prosta mapa (danych nie czytaj; robi je `tools/mapa_prosta.py`)
 - `aprs_panel/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj
 - `tests/` testy · `tools/deb.sh` buduje paczkę
 

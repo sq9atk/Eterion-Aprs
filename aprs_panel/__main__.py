@@ -9,6 +9,7 @@ import webbrowser
 
 from . import VERSION, config, mapget
 from .core import Engine
+from .journal import Journal
 from .store import Store
 from .web import Server
 
@@ -49,7 +50,9 @@ def main():
                 webbrowser.open(url)
             return
         raise SystemExit('Port {} jest zajęty. Wybierz inny: aprs-panel --port 8074'.format(args.port))
-    engine = Engine(Store(os.path.join(config.DATA_DIR, 'historia.db')), config.load(config_path), config_path)
+    store = Store(os.path.join(config.DATA_DIR, 'historia.db'))
+    store.clear_heard()  # po otwarciu listy są puste; to, co było, zostało w dzienniku
+    engine = Engine(store, config.load(config_path), config_path, Journal(config.LOG_DIR))
     server.engine = engine
     engine.start()
     signal.signal(signal.SIGTERM, lambda *a: threading.Thread(target=server.shutdown).start())

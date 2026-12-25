@@ -6,7 +6,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.6.1_all.deb
+    sudo apt install ./aprs-panel_0.7.0_all.deb
 
 Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -33,6 +33,14 @@ Biuletyny są w zakładce Czat. Można je nadać raz albo z powtórkami, które 
 
 W Ustawieniach można włączyć przekazywanie wiadomości do Ciebie na serwer, który wysyła z nich maile. Program wysyła POST z polami `line1` (nagłówek z czasem, jak w dzienniku Xastira) i `line2` (pakiet). Potwierdzeń nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Skrypt `aprs_msg.py` trzeba wtedy wyłączyć, bo maile przyjdą podwójnie.
 
+## Prosta mapa
+
+W Ustawieniach „Mapa: Prosta, wbudowana”. Drogi do powiatowych, rzeki, jeziora, granice i miejscowości Polski i pogranicza. Jest w programie, nic nie trzeba pobierać.
+
+## Zamykanie i dziennik
+
+Krzyżyk w prawym górnym rogu (dwa kliknięcia) zamyka program. Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/aprs-panel/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
+
 ## Mapa z innego komputera
 
 Mapę można też skopiować z innego komputera do `~/.local/share/aprs-panel/mapa.pmtiles`.
@@ -47,4 +55,4 @@ Ustawienia: `~/.config/aprs-panel/ustawienia.json`. Usunięcie programu: `sudo a
 
 ## Licencje
 
-Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL).
+Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL); prosta mapa z wydania Overture Maps 2026-12-16.

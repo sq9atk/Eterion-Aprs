@@ -33,10 +33,11 @@ def distance(lat1, lon1, lat2, lon2):
 
 
 class Engine(object):
-    def __init__(self, store, config, config_path=None):
+    def __init__(self, store, config, config_path=None, journal=None):
         self.store = store
         self.config = config
         self.config_path = config_path
+        self.journal = journal
         self.lock = threading.RLock()
         self.config_lock = threading.Lock()
         self.links = {}
@@ -212,6 +213,8 @@ class Engine(object):
             row = {'kind': decode(frame)['kind'], 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
                    'source': 'nadane', 'raw': frame.tnc2(), 'repeated': False}
             row['id'] = self.store.add_frame(row)
+            if self.journal:
+                self.journal.frame(row['ts'], 'nadane', row['raw'])
             self._publish('frame', row)
         return True
 
@@ -390,6 +393,8 @@ class Engine(object):
                 self.recent[key] = now
             row['repeated'] = repeated
             row['id'] = self.store.add_frame(row)
+            if self.journal:
+                self.journal.frame(now, source, row['raw'])
             self._publish('frame', row)
             if source != 'nadane':
                 self._learn(source, frame, now)
@@ -401,7 +406,10 @@ class Engine(object):
                 self.mail.receive(report['sender'], report['body'], row['raw'], now)
             if report['kind'] == 'biuletyn':
                 self.bulletins.receive(source, report['sender'], report['body'], ','.join(frame.path), now)
+            new = report['name'] not in self.stations
             station = self._update_station(source, frame, report, now, repeated)
+            if station and new and self.journal:
+                self.journal.station(station)
             if station:
                 self.store.save_station(station)
                 self._publish('station', station)
@@ -425,6 +433,11 @@ class Engine(object):
         station['sender'] = report['sender']
         station['path'] = ','.join(frame.path)
         station['gate'] = report.get('gate')
+        if station['kind'] == 'stacja' and 'msg' in report:
+            # kto choć raz sam napisał, ten przyjmuje wiadomości, cokolwiek mówią pozycje
+            if report['kind'] == 'wiadomosc':
+                station['talks'] = True
+            station['msg'] = station.get('talks', False) or report['msg']
         if source == 'radio':
             station['direct'] = 'gate' not in report and not any(p.endswith('*') for p in frame.path)
         if 'lat' in report and self._position_ok(station, report, now):

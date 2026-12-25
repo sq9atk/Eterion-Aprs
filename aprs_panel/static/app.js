@@ -169,6 +169,7 @@
 
   function setBase() {
     var offline = config.map === 'offline', dark = config.theme === 'ciemny';
+    var simple = config.map === 'prosta';
     var key = [config.map, config.theme, offline ? mapState.version : ''].join('|');
     document.documentElement.classList.toggle('dark', dark);
     showNotice();
@@ -182,6 +183,8 @@
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
         updateWhenZooming: false, keepBuffer: 3
       });
+    } else if (simple) {
+      baseLayer = prostaLayer(dark);
     } else if (!offline) {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
@@ -324,11 +327,22 @@
     schedule();
   }
 
+  function via(text, name, title) {
+    var tag = el('span', 'via ' + text);
+    tag.appendChild(icon(name));
+    tag.appendChild(document.createTextNode(text));
+    tag.title = title;
+    return tag;
+  }
+
   var stationRows = {};
   function stationRow(s) {
     var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
     var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? 'bez pozycji' : '');
-    var look = s.symbol + radio;
+    // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
+    var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
+    var write = s.msg === true && s.kind !== 'obiekt' && !!config && s.name !== config.call;
+    var look = [s.symbol, air, net, write].join('|');
     if (!row || row.look !== look) {
       row = el('li');
       row.look = look;
@@ -336,11 +350,17 @@
       b.dataset.name = s.name;
       var cells = b.appendChild(el('span', 'cells'));
       cells.appendChild(symbol(s.symbol));
-      cells.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
+      var title = cells.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
+      if (air) title.appendChild(via('eter', 'radio', 'Odebrana z eteru'));
+      if (net) title.appendChild(via('net', 'aprsis', s.gate ? 'Z internetu, nadana w eter przez bramkę' : 'Odebrana z internetu'));
       row.when = cells.appendChild(el('small', '', ''));
       row.note = cells.appendChild(el('small', 'note', ''));
       row.path = cells.appendChild(el('span', 'path', ''));
       row.appendChild(b);
+      if (write) {
+        var send = row.appendChild(el('button', 'write', 'Wyślij wiadomość'));
+        send.dataset.name = s.name;
+      }
     }
     if (row.whenText !== when) row.when.textContent = row.whenText = when;
     if (row.noteText !== note) row.note.textContent = row.noteText = note;
@@ -360,10 +380,14 @@
     var list = all.filter(function (s) { return shown(s) && (!find || s.name.toUpperCase().indexOf(find) >= 0); });
     list.sort(function (a, b) { return b.ts - a.ts; });
     // Wiersze zostają między odświeżeniami; przestawiamy i zmieniamy tylko to, co się zmieniło
-    var ul = $('stations'), used = {}, next = ul.firstChild;
-    list.slice(0, LIST_LIMIT).forEach(function (s) {
-      var row = stationRow(s);
-      used[s.name] = row;
+    var ul = $('stations'), used = {};
+    var rows = list.slice(0, LIST_LIMIT).map(function (s) {
+      var old = stationRows[s.name], row = stationRow(s);
+      if (old && old !== row && old.parentNode) ul.removeChild(old);
+      return (used[s.name] = row);
+    });
+    var next = ul.firstChild;
+    rows.forEach(function (row) {
       if (row === next) next = next.nextSibling; else ul.insertBefore(row, next);
     });
     while (next) { var gone = next; next = next.nextSibling; ul.removeChild(gone); }
@@ -436,11 +460,11 @@
   }
   function drawFramesInfo() {
     $('frames-empty').hidden = frames.length > 0 || !framesEnd;
-    $('frames-empty').textContent = Object.keys(hiddenKinds).length ? 'Żadna zapisana ramka nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnej ramki.';
+    $('frames-empty').textContent = Object.keys(hiddenKinds).length ? 'Żadna ramka od uruchomienia nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnej ramki.';
     $('frames-new').hidden = !framesUnseen;
     $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
     $('frames-more').hidden = !frames.length && framesEnd;
-    var text = framesError || (framesEnd ? 'To najstarsza zapisana ramka. Program trzyma je 7 dni.' : '');
+    var text = framesError || (framesEnd ? 'To pierwsza ramka od uruchomienia. Wcześniejsze są w dzienniku w katalogu aprs-panel.' : '');
     if (text || !framesBusy) $('frames-more').textContent = text;  // kręciołek tylko podczas wczytywania
     else if (!$('frames-more').querySelector('.spin')) {
       $('frames-more').textContent = '';
@@ -934,6 +958,95 @@
       .then(function () { button.disabled = false; });
   };
 
+  // --- okienko mojej stacji ---
+
+  var stationForm = $('station-dialog').querySelector('form').elements;
+  var stationPaths = pathPicker(stationForm.path.parentNode, stationForm.path);
+  function symbolButtons(list, choose) {
+    '/\\'.split('').forEach(function (table) {
+      for (var i = 33; i < 126; i++) {
+        var b = el('button');
+        b.type = 'button';
+        b.dataset.symbol = b.title = table + String.fromCharCode(i);
+        b.appendChild(symbol(b.dataset.symbol));
+        list.appendChild(b);
+      }
+    });
+    list.onclick = function (e) {
+      var b = e.target.closest('button');
+      if (b) choose(b.dataset.symbol);
+    };
+  }
+  var chosenSymbol = '';
+  function chooseSymbol(code) {
+    chosenSymbol = code;
+    $('station-symbol').textContent = '';
+    $('station-symbol').appendChild(symbol(code));
+    var buttons = $('station-symbols').children;
+    for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].dataset.symbol === code);
+  }
+  function closeStationDialog() {
+    stationPaths.close();
+    $('station-dialog').hidden = true;
+  }
+  $('own').onclick = function () {
+    if (!config) return;
+    if (!$('station-symbols').firstChild) symbolButtons($('station-symbols'), chooseSymbol);
+    stationForm.call.value = config.call;
+    stationForm.path.value = config.path;
+    $('station-error').textContent = '';
+    chooseSymbol(config.beacon.symbol);
+    $('station-dialog').hidden = false;
+    stationForm.call.focus();
+  };
+  $('station-cancel').onclick = closeStationDialog;
+  $('station-dialog').onkeydown = function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeStationDialog(); }
+  };
+  $('station-dialog').querySelector('form').onsubmit = function (e) {
+    e.preventDefault();
+    var data = Object.assign({}, config, {
+      call: stationForm.call.value, path: stationForm.path.value,
+      beacon: Object.assign({}, config.beacon, { symbol: chosenSymbol })
+    });
+    saving = true;
+    api('/api/config', data).then(function (c) {
+      saving = false;
+      useConfig(c, true);
+      closeStationDialog();
+    }, function (err) {
+      saving = false;
+      $('station-error').textContent = err.message;
+    });
+  };
+
+  // --- zamykanie programu ---
+
+  var quitArmed = 0;
+  function disarmQuit() {
+    quitArmed = 0;
+    $('quit').textContent = '✕';
+    $('quit').classList.remove('armed');
+  }
+  $('quit').onclick = function () {
+    if (!quitArmed) {
+      $('quit').textContent = 'Zamknąć program?';
+      $('quit').classList.add('armed');
+      quitArmed = setTimeout(disarmQuit, 4000);
+      return;
+    }
+    clearTimeout(quitArmed);
+    disarmQuit();
+    closing = true;
+    api('/api/quit', {}).then(function () {
+      if (events) events.close();
+      $('lost').hidden = true;
+      $('closed').hidden = false;
+      document.title = 'APRS-ZAMKNIJ';  // po tym tytule okno programu (aprs-okno) się zamyka
+      window.close();  // w zwykłej przeglądarce zadziała, jeśli pozwoli
+    }, function (e) { closing = false; drawBeacon(e.message); });
+  };
+
   function pick(on) {
     picking = on;
     $('pick').hidden = !on;
@@ -954,6 +1067,7 @@
   $('map-get').onclick = mapStart;
   $('map-stop').onclick = mapStop;
   $('map-update').onclick = function () { (mapState.running ? mapStop : mapStart)(); };
+  $('map-simple').onclick = function () { saveConfig(Object.assign({}, config, { map: 'prosta' })); };
   $('map-online').onclick = function () { saveConfig(Object.assign({}, config, { map: 'online' })); };
 
   // --- odświeżanie: zmiany zbieramy i rysujemy najwyżej raz na klatkę ---
@@ -1024,8 +1138,9 @@
     dirty.list = true;
     schedule();
   }
+  var events = null, closing = false;
   function connect() {
-    var es = new EventSource('/api/events');
+    var es = events = new EventSource('/api/events');
     var early = [];  // zdarzenia, które wyprzedziły migawkę
     var handlers = {
       station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
@@ -1089,6 +1204,7 @@
       }, function () { es.onerror(); });
     };
     es.onerror = function () {
+      if (closing) return;
       $('lost').hidden = false;
       early = [];
       if (es.readyState === 2) setTimeout(connect, 3000);
@@ -1102,7 +1218,8 @@
   ['stations', 'frames'].forEach(function (id) {
     $(id).onclick = function (e) {
       var b = e.target.closest('button');
-      if (b) select(b.dataset.name, true);
+      if (!b) return;
+      if (b.classList.contains('write')) openChat(b.dataset.name); else select(b.dataset.name, true);
     };
   });
   ['radio', 'aprsis', 'mail'].forEach(function (s) { $('link-' + s).onclick = function () { openTab('settings'); }; });

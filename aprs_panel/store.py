@@ -43,6 +43,13 @@ class Store(object):
             CREATE TABLE IF NOT EXISTS chats(peer TEXT PRIMARY KEY, path TEXT, seen INTEGER DEFAULT 0);
         ''')
 
+    def clear_heard(self):
+        """Czyści listy ramek i stacji. Rozmowy, biuletyny i przekaźniki zostają."""
+        with self.lock:
+            for table in ('frames', 'stations', 'track'):
+                self.db.execute('DELETE FROM ' + table)
+            self.db.commit()
+
     def add_frame(self, row):
         with self.lock:
             cur = self.db.execute('INSERT INTO frames(ts, name, sender, data) VALUES(?,?,?,?)', (
