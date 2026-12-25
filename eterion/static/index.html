@@ -13,6 +13,16 @@
   <symbol id="i-radio" viewBox="0 0 16 16"><path d="M8 7v8M5.5 15h5M5.2 8.8a4 4 0 0 1 0-5.6M10.8 3.2a4 4 0 0 1 0 5.6M2.9 11a7 7 0 0 1 0-10M13.1 1a7 7 0 0 1 0 10"/><circle cx="8" cy="6" r="1.3"/></symbol>
   <symbol id="i-aprsis" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c-4 4-4 9 0 13M8 1.5c4 4 4 9 0 13"/></symbol>
   <symbol id="i-nadane" viewBox="0 0 16 16"><path d="M8 14V2.5M3 7.5l5-5 5 5"/></symbol>
+  <symbol id="i-z-stations" viewBox="0 0 16 16"><path d="M8 7v8M5.5 15h5M5.2 8.8a4 4 0 0 1 0-5.6M10.8 3.2a4 4 0 0 1 0 5.6M2.9 11a7 7 0 0 1 0-10M13.1 1a7 7 0 0 1 0 10"/></symbol>
+  <symbol id="i-z-chats" viewBox="0 0 16 16"><path d="M1.5 2.5h13v9h-7l-3.5 3v-3h-2.5z"/></symbol>
+  <symbol id="i-z-bulletins" viewBox="0 0 16 16"><path d="M2 6v4h2.5l7 4V2l-7 4zM14 6v4M4.5 10v4"/></symbol>
+  <symbol id="i-z-frames" viewBox="0 0 16 16"><path d="M2 3.5h12M2 6.5h8M2 9.5h12M2 12.5h8"/></symbol>
+  <symbol id="i-z-console" viewBox="0 0 16 16"><path d="M1.5 2.5h13v11h-13zM4 6l2.5 2L4 10M8 10.5h4"/></symbol>
+  <symbol id="i-z-weather" viewBox="0 0 16 16"><path d="M4.5 12.5a3 3 0 0 1 .3-6a4 4 0 0 1 7.700.800a2.600 2.600 0 0 1-.500 5.200z"/></symbol>
+  <symbol id="i-z-telemetry" viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0M8 12l3.500-4.500M2 14h12"/></symbol>
+  <symbol id="i-z-spammers" viewBox="0 0 16 16"><path d="M2 14V9M6 14V5M10 14V7.500M14 14V2"/></symbol>
+  <symbol id="i-z-blocked" viewBox="0 0 16 16"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M3.500 3.500l9 9"/></symbol>
+  <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
 </svg>
 <header>
   <button id="own" type="button" title="Zmień znak, ikonkę i domyślną ścieżkę">Eterion</button>
@@ -20,7 +30,7 @@
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>net</span></button>
   <button class="link" id="link-mail" title="Powiadomienia e-mail" hidden><i></i><span>e-mail</span></button>
   <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
-  <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia radiolatarni">Radiolatarnia</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję">TX</button></span>
+  <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia radiolatarni"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Radiolatarnia</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję">TX</button></span>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
   <input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji">
@@ -100,16 +110,16 @@
   <div id="split" role="separator" tabindex="0" aria-label="Podział okna" title="Przeciągnij, żeby zmienić podział. Dwa kliknięcia przywracają domyślny"></div>
   <aside>
     <nav role="tablist">
-      <button role="tab" data-tab="stations" title="Słyszane stacje i obiekty">Stacje <b id="count">0</b></button>
-      <button role="tab" data-tab="chats" title="Rozmowy z innymi stacjami">Wiadomości <b id="unread" class="badge" hidden></b></button>
-      <button role="tab" data-tab="bulletins" title="Biuletyny: wiadomości do wszystkich">Biuletyn <b id="bulletin-count"></b></button>
-      <button role="tab" data-tab="frames" title="Odebrane i nadane ramki">Ramki</button>
-      <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo">Monitor</button>
-      <button role="tab" data-tab="weather" title="Raporty pogodowe">Meteo</button>
-      <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji">Tele</button>
-      <button role="tab" data-tab="spammers" title="Stacje nadające za często">Obciążenie</button>
-      <button role="tab" data-tab="blocked" title="Zablokowane znaki">Blokady</button>
-      <button role="tab" data-tab="settings" title="Ustawienia programu">Ustawienia</button>
+      <button role="tab" data-tab="stations" title="Słyszane stacje i obiekty"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-stations"/></svg>Stacje <b id="count">0</b></button>
+      <button role="tab" data-tab="chats" title="Rozmowy z innymi stacjami"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-chats"/></svg>Wiadomości <b id="unread" class="badge" hidden></b></button>
+      <button role="tab" data-tab="bulletins" title="Biuletyny: wiadomości do wszystkich"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-bulletins"/></svg>Biuletyn <b id="bulletin-count"></b></button>
+      <button role="tab" data-tab="frames" title="Odebrane i nadane ramki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>Ramki</button>
+      <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-console"/></svg>Monitor</button>
+      <button role="tab" data-tab="weather" title="Raporty pogodowe"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-weather"/></svg>Meteo</button>
+      <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-telemetry"/></svg>Tele</button>
+      <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Obciążenie</button>
+      <button role="tab" data-tab="blocked" title="Zablokowane znaki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-blocked"/></svg>Blokady</button>
+      <button role="tab" data-tab="settings" title="Ustawienia programu"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Ustawienia</button>
     </nav>
     <div class="tab" id="tab-stations">
       <div class="filters">
@@ -337,6 +347,7 @@
   </button>
   <button type="button" class="p-box" id="p-range" title="Najdalsza stacja odebrana dziś z radia"><small>Zasięg dziś</small><b id="p-km">–</b><small id="p-far"></small></button>
   <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania radiolatarni"><small>Radiolatarnia za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
+  <button type="button" class="p-box" id="scale-open" title="Tekst, elementy, odstępy" aria-label="Tekst, elementy, odstępy" aria-expanded="false">Aa</button>
   <div class="p-box p-scale">
     <span><small>Tekst</small><button type="button" id="scale-t-less" title="Tekst: pomniejsz" aria-label="Tekst: pomniejsz">−</button><button type="button" class="now" id="scale-t" title="Tekst: wróć do 100%"></button><button type="button" id="scale-t-more" title="Tekst: powiększ" aria-label="Tekst: powiększ">+</button></span>
     <span><small>Elementy</small><button type="button" id="scale-u-less" title="Elementy (przyciski, ikony): pomniejsz" aria-label="Elementy: pomniejsz">−</button><button type="button" class="now" id="scale-u" title="Elementy: wróć do 100%"></button><button type="button" id="scale-u-more" title="Elementy (przyciski, ikony): powiększ" aria-label="Elementy: powiększ">+</button></span>

@@ -148,7 +148,12 @@
     var root = document.documentElement;
     root.style.setProperty('--t', scales.t);
     root.style.setProperty('--u', scales.u);
-    root.style.setProperty('--s', scales.s);
+    // małe okno: układ sam się zwęża (klasa „ciasne”), a „Odstęp” działa dodatkowo na tym
+    var tight = matchMedia('(max-width: 820px), (max-height: 540px)').matches;
+    root.classList.toggle('ciasne', tight);
+    root.classList.toggle('zwarte', matchMedia('(max-width: 1100px), (max-height: 650px)').matches);  // pierwszy stopień
+    root.classList.toggle('mini', matchMedia('(max-width: 520px), (max-height: 420px)').matches);  // trzeci stopień
+    root.style.setProperty('--s', tight ? scales.s / 2 : scales.s);
     var m = Math.max(scales.t, scales.u);
     root.style.setProperty('--m', m);
     // panel boczny rośnie razem z napisami, ale nie zabiera mapie więcej niż 55% okna
@@ -170,7 +175,11 @@
     boxes.forEach(function (b) { b.classList.remove('ciasno'); });
     for (var i = 0; i < boxes.length && bar.scrollWidth > bar.clientWidth; i++) boxes[i].classList.add('ciasno');
   }
-  window.addEventListener('resize', fitBar);
+  window.addEventListener('resize', function () { applyScales(); fitBar(); });
+  $('scale-open').onclick = function () {
+    var open = document.querySelector('#pasek .p-scale').classList.toggle('otwarte');
+    this.setAttribute('aria-expanded', open);
+  };
   function showScales() {
     Object.keys(scales).forEach(function (k) {
       $('scale-' + k).textContent = Math.round(scales[k] * 100) + '%';
@@ -282,7 +291,7 @@
       rootStyle.removeProperty(name);
       localStorage.removeItem('podzial' + name);
     } else {
-      size = Math.round(Math.max(narrow ? 120 : 280, Math.min(full - (narrow ? 100 : 200), size)));
+      size = Math.round(Math.max(narrow ? 120 : document.documentElement.classList.contains('ciasne') ? 220 : 280, Math.min(full - (narrow ? 100 : 200), size)));
       rootStyle.setProperty(name, size + 'px');
       localStorage.setItem('podzial' + name, size);
     }
