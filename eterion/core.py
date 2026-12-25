@@ -35,7 +35,8 @@ def distance(lat1, lon1, lat2, lon2):
 
 
 class Engine(object):
-    def __init__(self, store, config, config_path=None, journal=None):
+    def __init__(self, store, config, config_path=None, journal=None, direwolf=None):
+        self.direwolf = direwolf  # None: nie uruchamiamy i nie zatrzymujemy Direwolfa
         self.store = store
         self.config = config
         self.config_path = config_path
@@ -69,6 +70,8 @@ class Engine(object):
     def start(self):
         for source in ('radio', 'aprsis'):
             self._start_link(source)
+        if self.direwolf:
+            self.direwolf.apply(self.config)
         self._plan_beacon()
         self.mail.start()
         self._thread = threading.Thread(target=self._maintain, name='porzadki')
@@ -77,6 +80,8 @@ class Engine(object):
 
     def stop(self):
         self._stop.set()
+        if self.direwolf:
+            self.direwolf.close()
         for link in list(self.links.values()):
             link.stop()
         self.mail.stop()
@@ -121,6 +126,10 @@ class Engine(object):
             place = ('call', 'lat', 'lon', 'aprsis')
             if [old[k] for k in place] != [new[k] for k in place]:
                 self._start_link('aprsis')
+            # dopiero po rozłączeniu radia, i tylko gdy zmieniło się coś, od czego Direwolf zależy
+            if self.direwolf and (old['direwolf'] != new['direwolf']
+                                  or old['aprsis']['enabled'] != new['aprsis']['enabled']):
+                self.direwolf.apply(new)
             if any(old[k] != new[k] for k in ('call', 'beacon', 'transmit')):
                 self._plan_beacon()
             if old['smtp'] != new['smtp']:

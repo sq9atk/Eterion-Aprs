@@ -12,6 +12,7 @@ import webbrowser
 
 from . import SERVER_NAMES, VERSION, config, mapget, migrate, modes, okno, tray
 from .core import Engine
+from .direwolf import Direwolf
 from .journal import Journal
 from .store import Store
 from .web import Server
@@ -101,7 +102,7 @@ def main():
     def make_engine():
         store = Store(os.path.join(config.DATA_DIR, 'historia.db'))
         store.clear_heard()  # po otwarciu listy są puste; to, co było, zostało w dzienniku
-        return Engine(store, config.load(config_path), config_path, Journal(config.LOG_DIR))
+        return Engine(store, config.load(config_path), config_path, Journal(config.LOG_DIR), Direwolf())
 
     panel = server.panel = modes.Panel(server, config.CONFIG_DIR, make_engine)
     again = {}

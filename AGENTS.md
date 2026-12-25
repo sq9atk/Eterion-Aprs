@@ -20,6 +20,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/images.py` przesyłanie obrazków (opis ramek na początku pliku) · `bitmap.py` ich kompresja · `static/obrazki/` gotowe obrazki (rysuje je `tools/obrazki.py`) · `static/czcionka.js` litery na obrazkach
 - `eterion/mail.py` wiadomości mailem przez SMTP. W testach tylko fałszywy serwer, nigdy prawdziwy
 - `static/dymki.js` dymki podpowiedzi z atrybutów `title` przez opTooltip i jQuery z `static/vendor/` (włącznik: Ustawienia → Wygląd)
+- `eterion/direwolf.py` uruchamia i zatrzymuje Direwolfa razem z radiem; silnik dostaje go tylko w `__main__.py`
 - `eterion/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
 - `eterion/okno.py` własne okno (GTK, WebKit); bez bibliotek zostaje przeglądarka
 - `eterion/tray.py` ikona przy zegarze (osobny proces) · `autostart.py` „Startuj z systemem”

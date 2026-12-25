@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./eterion_0.36.1_all.deb
+    sudo apt install ./eterion_0.45.0_all.deb
 
 Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
@@ -32,6 +32,8 @@ Program może działać sam przez APRS-IS, jak APRSdroid na telefonie:
 2. W sekcji „APRS-IS (internet)” zaznacz „Łącz z APRS-IS” i wpisz passcode swojego znaku.
 3. W sekcji „Direwolf” odznacz „Używaj radia”.
 4. W sekcji „Nadawanie” zaznacz „Pozwól programowi nadawać”.
+
+Przy pracy przez sam APRS-IS program zatrzymuje Direwolfa na tym komputerze (także uruchomionego przez `aprs-start`), a po ponownym włączeniu radia uruchamia go z `~/direwolf.conf` (tak samo przy starcie programu z włączonym radiem). Gdy port Direwolfa w Ustawieniach wskazuje inny komputer, nic nie uruchamia. Po awarii Direwolfa sam go nie wznawia.
 
 Beacon, wiadomości, potwierdzenia, biuletyny i obrazki idą wtedy przez internet (ze ścieżką `TCPIP*`; ustawiona ścieżka radiowa nie jest używana). Odbierane są stacje z podanego promienia i wiadomości do Twojego znaku. Stan „nadano” znaczy tu tylko, że ramka poszła do serwera. Obrazek to wiele ramek; gdy odbiorca słucha radiem, bramki mogą je nadawać w eter.
 
