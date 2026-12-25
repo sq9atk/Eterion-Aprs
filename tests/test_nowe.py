@@ -45,6 +45,7 @@ class Messaging(unittest.TestCase):
 class Wyglad(unittest.TestCase):
     def test_styl_aprsdroid(self):
         self.assertEqual(config.validate({'theme': 'aprsdroid'})['theme'], 'aprsdroid')
+        self.assertEqual(config.validate({'theme': 'wojskowy'})['theme'], 'wojskowy')
         self.assertRaises(config.ConfigError, config.validate, {'theme': 'inny'})
 
 

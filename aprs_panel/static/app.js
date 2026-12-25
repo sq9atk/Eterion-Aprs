@@ -168,12 +168,15 @@
   };
 
   function setBase() {
-    var offline = config.map === 'offline', dark = config.theme === 'ciemny';
+    var offline = config.map === 'offline', army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
     var simple = config.map === 'prosta';
     var key = [config.map, config.theme, offline ? mapState.version : ''].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
-    document.documentElement.classList.toggle('aprsdroid', dark || config.theme === 'aprsdroid');
-    document.documentElement.classList.toggle('mapa-ciemna', dark && (offline || simple));
+    document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
+    document.documentElement.classList.toggle('mapa-ciemna', config.theme === 'ciemny' && (offline || simple));
+    document.documentElement.classList.toggle('wojsko', army);
+    document.documentElement.classList.toggle('mapa-filtr', army && !simple);  // prosta mapa ma własne kolory
+    document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
     showNotice();
     if (key === baseKey) return;
     baseKey = key;
@@ -186,7 +189,7 @@
         updateWhenZooming: false, keepBuffer: 3
       });
     } else if (simple) {
-      baseLayer = prostaLayer(dark);
+      baseLayer = prostaLayer(army ? 'wojsko' : dark);
     } else if (!offline) {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,

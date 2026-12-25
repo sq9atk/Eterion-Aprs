@@ -129,7 +129,7 @@ def validate(raw):
         },
         'mail': mail,
         'map': _choice(c['map'], ('offline', 'online', 'prosta'), 'Mapa'),
-        'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid'), 'Wygląd'),
+        'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy'), 'Wygląd'),
         'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),
     }
     if out['aprsis']['enabled'] and (not call or lat is None):

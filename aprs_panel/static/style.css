@@ -269,12 +269,13 @@ summary { cursor: pointer; }
 .aprsdroid legend, .aprsdroid #tab-station h3 { color: #33b5e5; }
 
 /* lista stacji: znak jak w telefonie, jaśniejszy dla świeżych */
-.aprsdroid #stations button { background: #000; }
+.aprsdroid aside { background: linear-gradient(#000 40%, #272d33); }  /* tło Androida Holo */
+.aprsdroid #stations button { background: transparent; }
 .aprsdroid #stations button:hover { background: #12404f; }
 .aprsdroid #stations button.write { background: #333; }
 .aprsdroid .name, .aprsdroid #tab-station h2, .aprsdroid #chat-peer { font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .name { color: #ffffe8; font-size: 16px; }
-.aprsdroid #stations li.mine button:first-child { background: #084008; }
+.aprsdroid #stations li.mine button:first-child { background: #104410; }
 .aprsdroid #stations small { color: #d0d0b0; }
 .aprsdroid #stations .note { color: #8080b0; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .path { color: #b0b080; }
@@ -286,7 +287,7 @@ summary { cursor: pointer; }
 .aprsdroid #frames .nadane code { color: #30b030; }
 .aprsdroid #frame-filter button[aria-pressed=false] { background: none; }
 .aprsdroid #filter-all, .aprsdroid #messages small button, .aprsdroid #bulletins small button { border: 0; background: none; }
-.aprsdroid #chats button { background: #000; }
+.aprsdroid #chats button { background: transparent; }
 .aprsdroid #chats button:hover { background: #12404f; }
 .aprsdroid #chats .name, .aprsdroid #bulletins .name { color: #b0b080; }
 .aprsdroid #messages li { border-radius: 2px; background: #1c1c1c; color: #80a080; }
@@ -314,3 +315,30 @@ summary { cursor: pointer; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution { background: #000000cc; color: #b0b0b0; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution a { color: #33b5e5; }
 .aprsdroid.mapa-ciemna .leaflet-control-scale-line { background: #000000cc; color: #b0b0b0; border-color: #b0b0b0; text-shadow: none; }
+
+/* Styl wojskowy (mapa taktyczna): oliwkowa czerń, khaki i bursztyn, proste rogi. Tylko kolory i wygląd */
+:root.wojsko {
+  --bg: #0e1309; --soft: #1b2411; --line: #47562a; --ink: #d3e0ac; --dim: #93a26c;
+  --bar: #20290f; --radio: #8fd14f; --net: #d8b56a; --accent: #ffb000; --bad: #ff6b4a;
+}
+.wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+.wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #notice, .wojsko #pick, .wojsko .leaflet-tooltip,
+.wojsko .paths .list, .wojsko #messages li, .wojsko .badge, .wojsko .via { border-radius: 0; }
+.wojsko input:not([type=checkbox]), .wojsko textarea, .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
+.wojsko button.main, .wojsko #beacon { background: #ffb000; border-color: #ffb000; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.wojsko #beacon:hover { background: #ffc233; }
+.wojsko header { box-shadow: inset 0 -3px var(--accent); }
+.wojsko header #own { color: var(--accent); letter-spacing: .14em; }
+.wojsko nav { background: var(--bar); }
+.wojsko nav button, .wojsko legend, .wojsko #tab-station h3, .wojsko .dialog h2, .wojsko .name { text-transform: uppercase; letter-spacing: .08em; }
+.wojsko nav button { font-weight: 700; font-size: 12px; }
+.wojsko nav button[aria-selected=true] { background: var(--soft); color: var(--accent); }
+.wojsko legend, .wojsko #tab-station h3, .wojsko .dialog h2 { color: var(--accent); }
+.wojsko #messages .out { background: #2b3514; }
+.wojsko #map { background: #10160b; }
+.wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #8fd14f; border-radius: 0; background: #0e1309e6; color: #b9f27c; }
+.wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
+.wojsko .leaflet-control-attribution, .wojsko .leaflet-control-scale-line { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
+.wojsko .leaflet-control-attribution a { color: var(--ink); }
+.mapa-filtr .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); }
+.mapa-filtr.mapa-offline .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(40deg); filter: grayscale(1) sepia(1) hue-rotate(40deg); }
