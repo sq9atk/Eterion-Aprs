@@ -1551,6 +1551,60 @@
     });
   };
 
+  // --- okienko beacona ---
+
+  var beaconForm = $('beacon-dialog').querySelector('form').elements;
+  var beaconPaths = pathPicker(beaconForm.path.closest('.pair'), beaconForm.path);
+  var beaconSymbol = '';
+  function chooseBeaconSymbol(code) {
+    beaconSymbol = code;
+    $('beacon-symbol').textContent = '';
+    $('beacon-symbol').appendChild(symbol(code));
+    var buttons = $('beacon-symbols').children;
+    for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].dataset.symbol === code);
+  }
+  function closeBeaconDialog() {
+    beaconPaths.close();
+    $('beacon-dialog').hidden = true;
+  }
+  function openBeaconDialog() {
+    if (!config) return;
+    if (!$('beacon-symbols').firstChild) symbolButtons($('beacon-symbols'), chooseBeaconSymbol);
+    beaconForm.enabled.checked = config.beacon.enabled;
+    beaconForm.minutes.value = config.beacon.minutes;
+    beaconForm.comment.value = config.beacon.comment;
+    beaconForm.path.value = config.path;
+    beaconForm.ascii.checked = config.ascii;
+    $('beacon-error').textContent = '';
+    chooseBeaconSymbol(config.beacon.symbol);
+    $('beacon-dialog').hidden = false;
+    $('beacon-close').focus();
+  }
+  $('beacon-setup').onclick = openBeaconDialog;
+  $('beacon-cancel').onclick = $('beacon-close').onclick = closeBeaconDialog;
+  $('beacon-dialog').onkeydown = function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeBeaconDialog(); }
+  };
+  $('beacon-dialog').querySelector('form').onsubmit = function (e) {
+    e.preventDefault();
+    var data = Object.assign({}, config, {
+      path: beaconForm.path.value, ascii: beaconForm.ascii.checked,
+      beacon: Object.assign({}, config.beacon, {
+        enabled: beaconForm.enabled.checked, minutes: beaconForm.minutes.value.trim(),
+        comment: beaconForm.comment.value.trim(), symbol: beaconSymbol
+      })
+    });
+    saving = true;
+    api('/api/config', data).then(function (c) {
+      saving = false;
+      useConfig(c, true);
+      closeBeaconDialog();
+    }, function (err) {
+      saving = false;
+      $('beacon-error').textContent = err.message;
+    });
+  };
+
   // --- zamykanie programu ---
 
   var quitArmed = 0;
@@ -1721,7 +1775,7 @@
   }
   var pasek = window.Pasek({
     stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; }, version: function () { return version; },
-    now: now, ago: ago, distance: distance, kmText: kmText, openSettings: openSettings,
+    now: now, ago: ago, distance: distance, kmText: kmText, openBeacon: openBeaconDialog,
     select: function (name) { select(name, true); }
   });
   var events = null, closing = false, quiet = false;

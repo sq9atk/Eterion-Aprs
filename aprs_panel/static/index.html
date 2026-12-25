@@ -20,7 +20,7 @@
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>Internet</span></button>
   <button class="link" id="link-mail" title="Maile" hidden><i></i><span>Maile</span></button>
   <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
-  <button id="beacon" title="Nadaj teraz swoją pozycję">Nadaj beacon</button>
+  <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia beacona">Beacon</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję">TX</button></span>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
   <input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji">
@@ -36,6 +36,24 @@
     <div id="station-symbols" class="symbols"></div>
     <p id="station-error" role="status"></p>
     <div class="row"><button class="main">Zapisz</button><button type="button" id="station-cancel">Anuluj</button></div>
+  </form>
+</div>
+<div id="beacon-dialog" class="veil" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-title" novalidate>
+    <h2 id="beacon-title">Beacon</h2>
+    <button type="button" class="x" id="beacon-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
+    <label class="check"><input type="checkbox" name="enabled"> Nadawaj sam, co ustalony czas</label>
+    <div class="pair">
+      <label>Co ile minut <input name="minutes" inputmode="numeric"></label>
+      <label>Domyślna ścieżka <input name="path" autocomplete="off"></label>
+    </div>
+    <label>Opis <input name="comment" maxlength="43"></label>
+    <p class="caption">Ikonka <span id="beacon-symbol"></span></p>
+    <div id="beacon-symbols" class="symbols"></div>
+    <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
+    <p class="hint">Dla stacji domowej zwykle wystarczy WIDE2-1 i 30 minut. Tej samej ścieżki używa czat, jeśli rozmowa nie ma własnej.</p>
+    <p id="beacon-error" role="status"></p>
+    <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-cancel">Anuluj</button></div>
   </form>
 </div>
 <div id="image-dialog" class="veil" hidden>

@@ -119,7 +119,7 @@ window.Pasek = function (app) {
 
   $('p-last').onclick = function () { var n = $('p-call').textContent; if (app.stations()[n]) app.select(n); };
   $('p-range').onclick = function () { var n = $('p-far').textContent; if (app.stations()[n]) app.select(n); };
-  $('p-beacon').onclick = function () { app.openSettings('set-beacon'); };
+  $('p-beacon').onclick = function () { app.openBeacon(); };
 
   return {
     seed: function (frames) {  // od najnowszej
