@@ -99,6 +99,19 @@ class Web(unittest.TestCase):
         self.assertEqual(r.readline(), b'event: frame\n')
         self.assertEqual(json.loads(r.readline()[6:].decode())['name'], 'SP3ABC')
 
+    def test_starsze_ramki(self):
+        for i in range(450):
+            self.engine.store.add_frame({'ts': i, 'name': 'SP3ABC', 'sender': 'SP3ABC'})
+        got, before = [], 451
+        while True:
+            page = json.loads(self.ask('GET', '/api/frames/{}'.format(before))[1].decode())['frames']
+            if not page:
+                break
+            got += [f['id'] for f in page]
+            before = got[-1]
+        self.assertEqual(got, list(range(450, 0, -1)))
+        self.assertEqual(self.ask('GET', '/api/frames/x')[0], 404)
+
     def test_wycinanie_i_wznawianie_mapy(self):
         source = tiny_map()
         with open(self.map, 'wb') as f:

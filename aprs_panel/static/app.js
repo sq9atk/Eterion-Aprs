@@ -1,6 +1,8 @@
 'use strict';
 (function () {
   var OLD = 3600, LIST_LIMIT = 200, KIND = { wiadomosc: 'wiadomość' };
+  var SOURCE = { radio: 'Odebrana z eteru', aprsis: 'Odebrana z internetu', nadane: 'Nadana przez ten program' };
+  var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0;
   var $ = function (id) { return document.getElementById(id); };
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
@@ -27,6 +29,10 @@
   function clock(ts) {
     var d = new Date(ts * 1000);
     return d.toLocaleTimeString('pl-PL');
+  }
+  function stamp(ts) {
+    var d = new Date(ts * 1000);
+    return (d.toDateString() === new Date(now() * 1000).toDateString() ? '' : ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ') + clock(ts);
   }
   function api(path, data) {
     var options = data === undefined ? {} : {
@@ -84,9 +90,9 @@
 
   var view = {};
   try { view = JSON.parse(localStorage.getItem('widok')) || {}; } catch (e) { /* brak zapisanego widoku */ }
-  var map = L.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true })
+  var map = L.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 })
     .setView([view.lat || 52.1, view.lon || 19.4], view.zoom || 6);
-  L.control.zoom({ position: 'topleft', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map);
+  L.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map);
   L.control.scale({ imperial: false }).addTo(map);
   map.attributionControl.setPrefix(false);
   map.on('moveend', function () {
@@ -97,6 +103,47 @@
     redrawAll();
   });
   $('map').classList.toggle('far', map.getZoom() < 9);
+
+  // --- podział okna: szerokość panelu, a na wąskim ekranie jego wysokość ---
+
+  var split = $('split'), rootStyle = document.documentElement.style, splitQueued = null;
+  function setSplit(size) {  // piksele, null przywraca podział domyślny
+    var narrow = matchMedia('(max-width: 760px)').matches, box = split.parentNode;
+    var name = narrow ? '--side-h' : '--side', full = narrow ? box.clientHeight : box.clientWidth;
+    if (size === null) {
+      rootStyle.removeProperty(name);
+      localStorage.removeItem('podzial' + name);
+    } else {
+      size = Math.round(Math.max(narrow ? 120 : 280, Math.min(full - (narrow ? 100 : 200), size)));
+      rootStyle.setProperty(name, size + 'px');
+      localStorage.setItem('podzial' + name, size);
+    }
+    map.invalidateSize({ pan: false });
+  }
+  function sideSize() { var r = document.querySelector('aside').getBoundingClientRect(); return innerWidth <= 760 ? r.height : r.width; }
+  ['--side', '--side-h'].forEach(function (name) {
+    var size = parseInt(localStorage.getItem('podzial' + name), 10);
+    if (size > 0) rootStyle.setProperty(name, size + 'px');
+  });
+  map.invalidateSize({ pan: false });
+  split.onpointerdown = function (e) {
+    if (e.button) return;
+    e.preventDefault();
+    split.setPointerCapture(e.pointerId);
+    document.body.classList.add('splitting');
+  };
+  split.onpointermove = function (e) {
+    if (!document.body.classList.contains('splitting')) return;
+    var r = split.parentNode.getBoundingClientRect(), size = innerWidth <= 760 ? r.bottom - e.clientY - 5 : r.right - e.clientX - 3;
+    if (splitQueued === null) requestAnimationFrame(function () { setSplit(splitQueued); splitQueued = null; });
+    splitQueued = size;
+  };
+  split.onpointerup = split.onpointercancel = function () { document.body.classList.remove('splitting'); };
+  split.ondblclick = function () { setSplit(null); };
+  split.onkeydown = function (e) {
+    var step = { ArrowLeft: 20, ArrowUp: 20, ArrowRight: -20, ArrowDown: -20 }[e.key];
+    if (step) { e.preventDefault(); setSplit(sideSize() + step); }
+  };
 
   function setBase() {
     var offline = config.map === 'offline', dark = config.theme === 'ciemny';
@@ -223,6 +270,13 @@
 
   // --- panel ---
 
+  function icon(name) {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#i-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
   function openTab(name) {
     tab = name;
     ['stations', 'station', 'chats', 'chat', 'frames', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
@@ -258,22 +312,79 @@
 
   function drawFrames() {
     if (tab !== 'frames') return;
+    // Lista bywa długa, więc dokładamy tylko nowe wiersze z góry i starsze z dołu
+    var list = $('frames'), view = $('tab-frames'), top = list.firstChild, height = view.scrollHeight;
+    var atTop = view.scrollTop < 40, fresh = 0;
+    while (top && fresh < frames.length && frames[fresh].node !== top) fresh++;
+    if (!top || fresh === frames.length) {
+      list.textContent = '';
+      top = null;
+      fresh = 0;
+      framesUnseen = 0;
+    }
+    if (atTop && frames.length > LIST_LIMIT) {
+      frames.length = LIST_LIMIT;
+      framesEnd = false;
+    }
+    if (fresh) {
+      list.insertBefore(frameRows(0, fresh), top);
+      if (!atTop) view.scrollTop += view.scrollHeight - height;  // czytany wiersz zostaje na miejscu
+    }
+    while (list.childNodes.length > frames.length) list.removeChild(list.lastChild);
+    list.appendChild(frameRows(list.childNodes.length, frames.length));
+    framesUnseen = atTop ? 0 : framesUnseen + fresh;
+    drawFramesInfo();
+  }
+  function frameRows(from, to) {
     var box = document.createDocumentFragment();
-    frames.forEach(function (f) {
+    for (var i = from; i < to; i++) {
+      var f = frames[i];
       if (!f.node) {
-        f.node = el('li');
-        var b = el('button', f.source, f.name);
+        f.node = el('li', f.source);
+        f.node.title = SOURCE[f.source] || '';
+        var b = el('button', '', f.name);
         b.dataset.name = f.name;
+        f.node.appendChild(icon(f.source));
         f.node.appendChild(b);
-        f.node.appendChild(el('small', '', '  ' + clock(f.ts) + ', ' + (KIND[f.kind] || f.kind) + (f.source === 'aprsis' ? ', internet' : f.source === 'nadane' ? ', nadane' : '') + (f.repeated ? ', powtórka' : '')));
+        f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[f.kind] || f.kind) + (f.repeated ? ', powtórka' : '')));
         f.node.appendChild(el('code', '', f.raw));
       }
       box.appendChild(f.node);
-    });
-    $('frames').textContent = '';
-    $('frames').appendChild(box);
-    $('frames-empty').hidden = frames.length > 0;
+    }
+    return box;
   }
+  function drawFramesInfo() {
+    $('frames-empty').hidden = frames.length > 0;
+    $('frames-new').hidden = !framesUnseen;
+    $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
+    $('frames-more').hidden = !frames.length;
+    $('frames-more').textContent = framesError || (framesEnd ? 'To najstarsza zapisana ramka. Program trzyma je 7 dni.' : 'Wczytuję starsze…');
+  }
+  function moreFrames() {
+    var view = $('tab-frames');
+    if (tab !== 'frames' || framesBusy || framesEnd || !frames.length || view.scrollHeight - view.scrollTop - view.clientHeight > 800) return;
+    var last = frames[frames.length - 1];
+    framesBusy = true;
+    api('/api/frames/' + last.id).then(function (data) {
+      framesBusy = false;
+      framesError = '';
+      if (frames[frames.length - 1] !== last) return;  // lista zmieniła się w trakcie
+      framesEnd = data.frames.length < LIST_LIMIT;
+      frames = frames.concat(data.frames);
+      $('frames').appendChild(frameRows($('frames').childNodes.length ? frames.indexOf(last) + 1 : 0, frames.length));
+      drawFramesInfo();
+    }, function () {
+      framesBusy = false;
+      framesError = 'Nie udało się wczytać starszych ramek. Przewiń jeszcze raz.';
+      drawFramesInfo();
+    });
+  }
+  $('tab-frames').onscroll = function () {
+    if (tab !== 'frames') return;
+    if (framesUnseen && this.scrollTop < 40) { framesUnseen = 0; drawFramesInfo(); }
+    moreFrames();
+  };
+  $('frames-new').onclick = function () { $('tab-frames').scrollTop = 0; };
 
   function select(name, pan) {
     var before = selected;
@@ -628,7 +739,7 @@
   }
   function addFrame(f) {
     frames.unshift(f);
-    if (frames.length > LIST_LIMIT) frames.length = LIST_LIMIT;
+    if (tab !== 'frames' && frames.length > LIST_LIMIT) { frames.length = LIST_LIMIT; framesEnd = false; }
     dirty.frames = true;
     schedule();
   }
@@ -674,7 +785,9 @@
         state.stations.forEach(function (s) { fresh[s.name] = s; });
         Object.keys(stations).forEach(function (n) { if (!fresh[n]) removeStation(n); });
         stations = fresh;
-        frames = state.frames;
+        var at = frames.length ? state.frames.findIndex(function (f) { return f.id === frames[0].id; }) : -1;
+        if (at < 0) framesEnd = state.frames.length < LIST_LIMIT;
+        frames = at < 0 ? state.frames : state.frames.slice(0, at).concat(frames);
         dirty.frames = true;
         Object.keys(state.links).forEach(function (k) { setLink(k, state.links[k]); });
         if (version && version !== state.version) location.reload();

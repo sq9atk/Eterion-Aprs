@@ -110,6 +110,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, dict(self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION))
         if path == '/api/events':
             return self._events()
+        if path.startswith('/api/frames/'):  # starsze ramki przy przewijaniu listy
+            before = path[len('/api/frames/'):]
+            if not re.match(r'^[0-9]{1,15}$', before):
+                return self._send(404, {'error': 'Nie ma takiej ramki'})
+            return self._send(200, {'frames': self.server.engine.store.frames(200, before=int(before))})
         if path == '/api/map':
             return self._send(200, self.server.map.status())
         if path.startswith('/api/station/'):

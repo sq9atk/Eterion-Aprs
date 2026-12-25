@@ -1,4 +1,5 @@
 :root {
+  --side: 350px; --side-h: 45%;
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
   --bar: #12303b; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e;
 }
@@ -33,7 +34,11 @@ header .link:hover { background: #ffffff1c; }
 main { flex: 1; display: flex; position: relative; min-height: 0; }
 #map { flex: 1; min-width: 0; background: #d6e0df; }
 .dark #map { background: #2b3135; }
-aside { width: 350px; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--bg); }
+#split { position: relative; z-index: 1001; flex: none; width: 7px; background: var(--line); cursor: col-resize; touch-action: none; }
+#split::after { content: ""; position: absolute; top: 50%; left: 50%; width: 3px; height: 34px; margin: -17px 0 0 -1.5px; border-radius: 2px; background: var(--dim); }
+#split:hover, .splitting #split { background: var(--accent); }
+.splitting { cursor: col-resize; user-select: none; }
+aside { width: var(--side); min-width: 280px; max-width: calc(100% - 200px); display: flex; flex-direction: column; background: var(--bg); }
 nav { display: flex; border-bottom: 1px solid var(--line); }
 nav button { flex: 1; padding: 10px 4px 8px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--dim); }
 nav button[aria-selected=true] { border-color: var(--accent); color: var(--ink); }
@@ -63,7 +68,15 @@ nav b { font-weight: normal; color: var(--dim); }
 .radio { color: var(--radio); }
 .aprsis { color: var(--net); }
 
-#frames li { padding: 6px 12px; border-bottom: 1px solid var(--line); }
+#tab-frames { overflow-anchor: none; }
+#frames li { padding: 6px 12px 6px 9px; border-bottom: 1px solid var(--line); border-left: 3px solid; }
+#frames button { color: inherit; }
+#frames svg, .legend svg { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#frames svg { margin-right: 7px; }
+.nadane { color: var(--accent); }
+.legend { display: flex; gap: 16px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+#frames-new { position: sticky; top: 8px; z-index: 1; display: block; height: 34px; margin: 0 auto -34px; box-shadow: 0 2px 10px #0004; }
+#frames-more { margin: 0; padding: 12px; text-align: center; color: var(--dim); }
 #frames button { padding: 0; border: 0; background: none; font-weight: 600; }
 #frames code, .raw { display: block; font: 12px/1.4 "Ubuntu Mono", "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; word-break: break-word; color: var(--dim); }
 
@@ -88,7 +101,7 @@ fieldset input:not([type=checkbox]), select { display: block; width: 100%; margi
 .save { position: sticky; bottom: -14px; padding: 12px 0; background: var(--bg); }
 #saved.bad { color: var(--bad); }
 
-#notice, #pick { position: absolute; z-index: 1000; left: calc((100% - 350px) / 2); transform: translateX(-50%); background: var(--bg); border-radius: 10px; box-shadow: 0 6px 28px #0005; }
+#notice, #pick { position: absolute; z-index: 1000; left: calc((100% - var(--side)) / 2); transform: translateX(-50%); background: var(--bg); border-radius: 10px; box-shadow: 0 6px 28px #0005; }
 #notice { top: 18%; width: 380px; max-width: calc(100% - 24px); padding: 16px 20px 20px; }
 #notice h2 { margin: 0; font-size: 18px; }
 #notice progress { width: 100%; margin-bottom: 12px; }
@@ -157,7 +170,9 @@ summary { cursor: pointer; }
 @media (max-width: 760px) {
   #beacon-state { display: none; }
   main { flex-direction: column; }
-  aside { width: 100%; height: 45%; border-left: 0; border-top: 1px solid var(--line); }
+  #split { width: 100%; height: 11px; cursor: row-resize; }
+  #split::after { width: 34px; height: 3px; margin: -1.5px 0 0 -17px; }
+  aside { width: 100%; max-width: none; min-width: 0; height: var(--side-h); }
   #notice, #pick { left: 50%; }
   #notice { top: 10px; }
   #search { width: 120px; }

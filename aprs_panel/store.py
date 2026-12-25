@@ -55,10 +55,13 @@ class Store(object):
     def stations(self, since):
         return [json.loads(r[0]) for r in self._rows('SELECT data FROM stations WHERE ts>=?', (since,))]
 
-    def frames(self, limit, name=None):
+    def frames(self, limit, name=None, before=None):
+        """Od najnowszych. `before` to numer ramki, od której liczymy starsze."""
         sql, args = 'SELECT id, data FROM frames', ()
         if name is not None:
             sql, args = sql + ' WHERE name=?', (name,)
+        elif before is not None:
+            sql, args = sql + ' WHERE id<?', (before,)
         rows = self._rows(sql + ' ORDER BY id DESC LIMIT ?', args + (limit,))
         return [dict(json.loads(data), id=i) for i, data in rows]
 
