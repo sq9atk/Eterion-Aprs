@@ -1,9 +1,9 @@
 'use strict';
 // Mapa wektorowa rysowana wprost na canvasie, bez Leafleta: drogi z numerami i nazwami, miejscowości i granice kraju.
-// Dane z mapa-prosta/*.json i mapa-napisy/*.json (z paczki), więc działa bez internetu. Udaje ten kawałek API Leafleta,
+// Dane z mapa-prosta, mapa-napisy i mapa-ulice (z paczki), więc działa bez internetu. Udaje ten kawałek API Leafleta,
 // którego używa app.js; klasy CSS leaflet-* są tylko po to, żeby motywy wyglądały tak samo.
 var wektorSilnik = (function () {
-  var DIR = 'mapa-prosta/', MARGIN = 128, MINZ = 4, MAXZ = 18, DETAIL = 10;
+  var DIR = 'mapa-prosta/', MARGIN = 128, MINZ = 4, MAXZ = 18, DETAIL = 10, STREETS = 12;
   var COLORS = {
     jasny: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
     sredni: { land: '#a9b0b0', border: '#5d3f78', text: '#101a1f', road: ['#a8431a', '#b0621a', '#e9c65a', '#eef0ee', '#d9dcda'] },
@@ -284,6 +284,39 @@ var wektorSilnik = (function () {
       return names.map(cell).filter(Boolean);
     }
 
+    // Małe ulice: osobne, drobniejsze komórki, czytane dopiero z bliska i tylko te, które widać
+    var streetIndex = null, streetInfo = null, streets = {};
+    function streetCells() {
+      if (zoom < STREETS) return [];
+      if (!streetIndex) {
+        streetIndex = get('../mapa-ulice/spis');
+        streetIndex.then(function (i) { streetInfo = i; redraw(); }, function () { streetIndex = null; });
+      }
+      if (!streetInfo) return [];
+      var i = streetInfo, s = scale(), w = width / 2 + MARGIN, h = height / 2 + MARGIN, names = [];
+      var i0 = Math.floor((toLng(cx - w / s) - i.w) / i.dx), i1 = Math.floor((toLng(cx + w / s) - i.w) / i.dx);
+      var j0 = Math.floor((toLat(cy + h / s) - i.s) / i.dy), j1 = Math.floor((toLat(cy - h / s) - i.s) / i.dy);
+      for (var x = i0; x <= i1; x++) {
+        for (var y = j0; y <= j1; y++) if (i.komorki.indexOf(x + '_' + y) >= 0) names.push(x + '_' + y);
+      }
+      // przy długim przeglądaniu mapy pamięć nie może rosnąć bez końca
+      if (Object.keys(streets).length > 60) Object.keys(streets).forEach(function (n) { if (names.indexOf(n) < 0 && streets[n].data) delete streets[n]; });
+      return names.map(street).filter(Boolean);
+    }
+    function street(name) {
+      if (streets[name]) return streets[name].data;
+      var entry = streets[name] = { data: null };
+      loading++;
+      busy();
+      get('../mapa-ulice/' + name).then(function (d) {
+        entry.data = d.u.map(function (packed) { return project(packed, streetInfo.k); });
+        loading--;
+        busy();
+        redraw();
+      }).catch(function () { delete streets[name]; loading--; busy(); });
+      return null;
+    }
+
     var shownCells = [];
     function draw() {
       var ctx = context(base), s = scale(), ox = cx * s - width / 2, oy = cy * s - height / 2;
@@ -311,6 +344,15 @@ var wektorSilnik = (function () {
         ctx.stroke();
       }
       stroke(function (p) { return p.borders; }, colors.border, zoom < 8 ? 1.5 : 2.5);
+      // pod większymi drogami
+      var small = streetCells();
+      if (small.length) {
+        ctx.beginPath();
+        small.forEach(function (list) { list.forEach(trace); });
+        ctx.strokeStyle = colors.road[4];
+        ctx.lineWidth = zoom < 13 ? 1 : zoom < 15 ? 1.6 : 3.5;
+        ctx.stroke();
+      }
       var wide = zoom < 7 ? 1 : zoom < 9 ? 1.5 : zoom < 11 ? 2 : zoom < 13 ? 3 : zoom < 15 ? 4.5 : 7;
       [4, 3, 2, 1, 0].forEach(function (c) {
         if (c === 3 && zoom < 10 || c === 4 && zoom < 12) return;
