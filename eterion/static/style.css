@@ -208,6 +208,8 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 #pick { top: calc(14px * var(--u)); padding: calc(8px * var(--s)) calc(8px * var(--s)) calc(8px * var(--s)) calc(16px * var(--s)); }
 .picking #map { cursor: crosshair; }
 
+/* ikony i podpisy na mapie mają własną skalę (kontrolka „Mapa”): wewnątrz nich --u i --t znaczą co innego */
+.mark, .grid-label { --u: var(--mi, 1); --t: var(--mt, 1.3); }
 .mark { transition: opacity .3s; }
 .mark .call { position: absolute; left: calc(25px * var(--u)); top: calc(12px * var(--u) - 8px * var(--t)); padding: 0 calc(5px * var(--s)); border-radius: 4px; white-space: nowrap; font: 600 calc(11px * var(--t))/calc(16px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif;
   background: #0b5f5bea; color: #fff; }
@@ -451,7 +453,7 @@ summary { cursor: pointer; }
 /* Pasek statusu na dole. Zawsze ciemny, kolory zależą od wyglądu. Bez stałych animacji: słaby komputer */
 #pasek { --p-bg: #0b1f27; --p-ink: #e8f6f8; --p-dim: #8fb0b8; --p-glow: #4fe3d0; --p-line: #ffffff1f;
   --p-radio: #5fd68b; --p-aprsis: #a98cff; --p-nadane: #ffb454; --p-off: #ffffff14;
-  position: relative; z-index: 1001; flex: none; display: flex; align-items: stretch; height: calc(60px * var(--m)); min-height: 74px; overflow: hidden; border-top: 2px solid var(--p-glow);
+  position: relative; z-index: 1001; flex: none; display: flex; align-items: stretch; height: calc(60px * var(--m)); min-height: 84px; overflow: hidden; border-top: 2px solid var(--p-glow);
   background: var(--p-bg); background-image: linear-gradient(#ffffff17, #ffffff00 55%); color: var(--p-ink); font-size: calc(12px * var(--t)); line-height: 1.25; }
 #pasek .p-box { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 calc(14px * var(--s)); border: 0; border-right: 1px solid var(--p-line); border-radius: 0; background: none; color: inherit; font: inherit; text-transform: none; letter-spacing: 0; }
 #pasek button.p-box:hover { background: #ffffff14; }
@@ -482,9 +484,8 @@ summary { cursor: pointer; }
 /* kontrolki powiększenia: stały rozmiar, przy górnej krawędzi paska */
 #pasek .p-scale { justify-content: flex-start; align-items: stretch; padding: 2px 8px 0; border-right: 0; }
 .p-scale span { display: flex; align-items: center; }
-.p-scale span + span { margin-top: 1px; }
 #pasek .p-scale small { width: 62px; font-size: 13px; }
-#pasek .p-scale button { width: 34px; height: 22px; padding: 0; border: 1px solid var(--p-line); border-radius: 4px; background: none; color: var(--p-ink); font: 700 17px/20px "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
+#pasek .p-scale button { width: 34px; height: 20px; padding: 0; border: 1px solid var(--p-line); border-radius: 4px; background: none; color: var(--p-ink); font: 700 16px/18px "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 #pasek .p-scale button.now { width: 48px; margin: 0 2px; border-color: transparent; font-size: 14px; }
 #pasek .p-scale button:hover { background: #ffffff14; }
 #pasek .p-scale button:disabled { opacity: .35; cursor: default; }

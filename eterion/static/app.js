@@ -142,13 +142,16 @@
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
-  var SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1, s: 1 };
+  var SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1, s: 1, m: 1 };
   var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
   function textSize() { return scales.t * TEXT; }
-  var SCALES = { t: [0.7].concat(SIZES), u: SIZES, s: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] };  // t tekst, u elementy, s odstępy
+  function mapSize() { return scales.m * TEXT; }  // napisy na mapie, niezależnie od „Tekstu”
+  var SCALES = { t: [0.7].concat(SIZES), u: SIZES, s: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], m: [0.7].concat(SIZES) };  // t tekst, u elementy, s odstępy, m mapa
   function applyScales() {
     var root = document.documentElement;
     root.style.setProperty('--t', textSize());
+    root.style.setProperty('--mi', scales.m);
+    root.style.setProperty('--mt', mapSize());
     root.style.setProperty('--u', scales.u);
     // małe okno: układ sam się zwęża (klasa „ciasne”), a „Odstęp” działa dodatkowo na tym
     var tight = matchMedia('(max-width: 820px), (max-height: 540px)').matches;
@@ -160,7 +163,7 @@
     root.style.setProperty('--m', m);
     // panel boczny rośnie razem z napisami, ale nie zabiera mapie więcej niż 55% okna
     root.style.setProperty('--ms', Math.min(m, Math.max(1, innerWidth * 0.55 / 375)));
-    root.classList.toggle('ostre-ikony', scales.u > 1);  // powiększone ikony biorą dokładniejszy arkusz
+    root.classList.toggle('ostre-ikony', scales.u > 1 || scales.m > 1);  // powiększone ikony biorą dokładniejszy arkusz
   }
   // „skala-t” sprzed 0.40 liczyła się od mniejszego tekstu, więc ma nową nazwę
   function storeKey(k) { return 'skala-' + (k === 't' ? 't2' : k); }
@@ -169,8 +172,8 @@
     if (SCALES[k].indexOf(saved) >= 0) scales[k] = saved;
   });
   applyScales();
-  function iconSize() { return [24 * scales.u, 24 * scales.u]; }
-  function tipOptions() { return { direction: 'top', offset: [0, -10 * scales.u] }; }
+  function iconSize() { return [24 * scales.m, 24 * scales.m]; }
+  function tipOptions() { return { direction: 'top', offset: [0, -10 * scales.m] }; }
 
   // kontrolki na pasku statusu: minus, plus i kliknięcie w procent wraca do 100%
   // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby kontrolki zostały w oknie
@@ -413,7 +416,7 @@
       // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
       if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
     }
-    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? textSize() : '', tone].join('|');
+    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? mapSize() : '', tone].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
     document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
@@ -429,7 +432,7 @@
     baseKey = key;
     if (baseLayer) map.removeLayer(baseLayer);
     baseLayer = null;
-    if (vector) return map.setStyle(army ? 'wojsko' : dark ? 'ciemny' : 'jasny', textSize());
+    if (vector) return map.setStyle(army ? 'wojsko' : dark ? 'ciemny' : 'jasny', mapSize());
     if (offline) {
       baseLayer = protomapsL.leafletLayer({
         url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
@@ -437,7 +440,7 @@
         updateWhenZooming: false, keepBuffer: 3
       });
     } else if (simple) {
-      baseLayer = prostaLayer(army ? 'wojsko' : dark, textSize());
+      baseLayer = prostaLayer(army ? 'wojsko' : dark, mapSize());
     } else {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
