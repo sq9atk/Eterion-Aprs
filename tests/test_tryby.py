@@ -1,0 +1,203 @@
+import http.client
+import json
+import os
+import shutil
+import tempfile
+import threading
+import time
+import unittest
+from unittest import mock
+
+from aprs_panel import config, modes, tunnel
+from aprs_panel.core import Engine
+from aprs_panel.store import Store
+from aprs_panel.web import Server
+
+SSH = {'host': '192.168.1.10', 'user': 'radio', 'port': 3222, 'panel_port': 8073}
+
+
+class FakeTunnel(object):
+    """Gotowy tunel: port innego panelu na tym samym komputerze."""
+
+    def __init__(self, port):
+        self.ssh, self.port, self.state, self.text = dict(SSH, panel_port=port), port, 'polaczono', ''
+
+    def failed(self):
+        self.state = 'blad'
+
+    def status(self):
+        return {'state': self.state}
+
+    def stop(self):
+        pass
+
+
+class Tryby(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def server(self, engine=True):
+        s = Server(('127.0.0.1', 0), None, os.path.join(self.dir, 'mapa.pmtiles'))
+        s.panel = modes.Panel(s, self.dir, lambda: Engine(Store(':memory:'), config.validate(
+            {'direwolf': {'enabled': False}}), os.path.join(self.dir, 'u.json')))
+        if engine:
+            s.panel.start('normalny')
+        threading.Thread(target=s.serve_forever, args=(.01,), daemon=True).start()
+        self.addCleanup(s.server_close)
+        self.addCleanup(s.shutdown)
+        self.addCleanup(s.panel.stop)
+        return s
+
+    def ask(self, server, method, path, body=None, **headers):
+        c = http.client.HTTPConnection('127.0.0.1', server.server_address[1], timeout=5)
+        self.addCleanup(c.close)
+        if body is not None:
+            headers.setdefault('Content_Type', 'application/json')
+            body = json.dumps(body)
+        c.request(method, path, body, dict((k.replace('_', '-'), v) for k, v in headers.items()))
+        r = c.getresponse()
+        return r.status, r.read(), r
+
+    def test_normalny_i_serwer_bez_przerywania(self):
+        s = self.server()
+        engine = s.engine
+        self.assertEqual(self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'serwer'})[0], 200)
+        self.assertIs(s.engine, engine)
+        self.assertEqual(self.ask(s, 'GET', '/')[0], 200)
+        again = modes.Panel(s, self.dir, None)
+        self.assertEqual(again.mode, 'serwer')
+        self.assertEqual(self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'inny'})[0], 400)
+        self.assertEqual(self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'normalny'}, Origin='http://zla.example')[0], 403)
+
+    def test_wybor_przed_startem(self):
+        s = self.server(engine=False)
+        status, _, r = self.ask(s, 'GET', '/')
+        self.assertEqual((status, r.getheader('Location')), (302, '/tryb/?czekam'))
+        self.assertEqual(self.ask(s, 'GET', '/api/state')[0], 503)
+        self.assertEqual(self.ask(s, 'GET', '/tryb/')[0], 200)
+        self.assertFalse(json.loads(self.ask(s, 'GET', '/tryb/stan')[1].decode())['ready'])
+        self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'normalny'})
+        self.assertEqual(self.ask(s, 'GET', '/api/state')[0], 200)
+
+    def test_przekazywanie(self):
+        far, near = self.server(), self.server(engine=False)
+        near.tunnel = FakeTunnel(far.server_address[1])
+        near.panel.mode = 'interfejs'
+        page = self.ask(near, 'GET', '/')
+        self.assertIn(b'/tryb/wstawka.js', page[1])
+        self.assertEqual(len(page[1]), int(page[2].getheader('Content-Length')))
+        self.assertIn("default-src 'self'", page[2].getheader('Content-Security-Policy'))
+        self.assertEqual(self.ask(near, 'GET', '/style.css')[1], self.ask(far, 'GET', '/style.css')[1])
+        self.assertEqual(self.ask(near, 'GET', '/api/state', Host='zla.example')[0], 403)
+        self.assertEqual(self.ask(near, 'POST', '/api/block', {'call': 'SP9ABC'}, Origin='http://127.0.0.1:{}'.format(
+            near.server_address[1]))[0], 200)
+        self.assertEqual(far.engine.config['blocked'], ['SP9ABC'])
+        self.assertEqual(self.ask(near, 'POST', '/api/block', {'call': ''})[0], 400)
+        with open(far.map.path, 'wb') as f:
+            f.write(b'0123456789')
+        part = self.ask(near, 'GET', '/map.pmtiles', Range='bytes=2-5')
+        self.assertEqual((part[0], part[1]), (206, b'2345'))
+
+    def test_zdarzenia_na_biezaco(self):
+        far, near = self.server(), self.server(engine=False)
+        near.tunnel = FakeTunnel(far.server_address[1])
+        c = http.client.HTTPConnection('127.0.0.1', near.server_address[1], timeout=5)
+        self.addCleanup(c.close)
+        c.request('GET', '/api/events')
+        r = c.getresponse()
+        self.assertEqual(r.readline(), b'retry: 2000\n')
+        r.readline()
+        far.engine._publish('gone', 'SP9ABC')
+        self.assertEqual(r.readline(), b'event: gone\n')
+
+    def test_serwer_znika(self):
+        near = self.server(engine=False)
+        near.tunnel = FakeTunnel(1)
+        self.assertEqual(self.ask(near, 'GET', '/api/state')[0], 502)
+        self.assertEqual(near.tunnel.state, 'blad')
+        self.assertEqual(self.ask(near, 'GET', '/')[0], 302)
+
+    def test_zamkniecie_dotyczy_tylko_interfejsu(self):
+        far, near = self.server(), self.server(engine=False)
+        near.tunnel = FakeTunnel(far.server_address[1])
+        with mock.patch.object(near, 'shutdown') as here, mock.patch.object(far, 'shutdown') as there:
+            self.assertEqual(self.ask(near, 'POST', '/api/quit', {})[0], 200)
+            time.sleep(.1)
+            self.assertTrue(here.called)
+            self.assertFalse(there.called)
+
+    def test_polaczony_sam_ze_soba(self):
+        near = self.server(engine=False)
+        near.tunnel = FakeTunnel(near.server_address[1])
+        self.assertEqual(self.ask(near, 'GET', '/api/state')[0], 503)
+
+
+class Tunel(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def ssh(self, script):
+        """Udawane ssh: skrypt sh na początku PATH."""
+        path = os.path.join(self.dir, 'bin', 'ssh')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w') as f:
+            f.write('#!/bin/sh\n' + script)
+        os.chmod(path, 0o755)
+        patch = mock.patch.dict(os.environ, PATH=os.path.dirname(path) + os.pathsep + os.environ['PATH'])
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def run_tunnel(self, *args):
+        t = tunnel.Tunnel(SSH, os.path.join(self.dir, 'ustawienia'))
+        self.addCleanup(t.stop)
+        t.start(*args)
+        end = time.time() + 5
+        while t.state == 'laczenie' and time.time() < end:
+            time.sleep(.02)
+        return t
+
+    def test_dane(self):
+        self.assertEqual(tunnel.validate({'host': 'wyse', 'user': 'radio', 'port': '', 'panel_port': None}),
+                         {'host': 'wyse', 'user': 'radio', 'port': 22, 'panel_port': 8073})
+        for bad in (None, {}, dict(SSH, host='-oProxyCommand=x'), dict(SSH, user='-x'), dict(SSH, user='a b'),
+                    dict(SSH, port=0), dict(SSH, panel_port='x'), dict(SSH, host='a;b')):
+            self.assertRaises(config.ConfigError, tunnel.validate, bad)
+
+    def test_haslo_nie_wychodzi_poza_pamiec(self):
+        out = os.path.join(self.dir, 'wynik')
+        self.ssh('echo "$@" > {0}.args; "$SSH_ASKPASS" > {0}.haslo\necho "Permission denied (password)." >&2\nexit 255\n'.format(out))
+        t = self.run_tunnel('taj ne%$', False)
+        self.assertEqual(t.state, 'haslo')
+        self.assertIn('nie przyjął', t.text)
+        with open(out + '.haslo') as f:
+            self.assertEqual(f.read(), 'taj ne%$\n')
+        with open(out + '.args') as f:
+            args = f.read()
+        self.assertNotIn('taj', args)
+        self.assertIn('StrictHostKeyChecking=yes', args)
+        self.assertIsNone(t._password)
+        self.assertFalse(os.path.exists(t.directory))
+
+    def test_zmieniony_klucz_serwera(self):
+        self.ssh('echo "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!\nHost key verification failed." >&2; exit 255\n')
+        t = self.run_tunnel()
+        self.assertEqual(t.state, 'zmieniony')
+        self.assertRaises(config.ConfigError, t.trust, t.fingerprint)
+
+    def test_awaria_sieci_jest_ponawiana(self):
+        self.ssh('echo "ssh: connect to host x port 22: No route to host" >&2; exit 255\n')
+        t = self.run_tunnel()
+        self.assertEqual(t.state, 'blad')
+        self.assertIn('No route to host', t.text)
+        self.assertTrue(t._thread.is_alive())
+
+    def test_brak_ssh(self):
+        with mock.patch.dict(os.environ, PATH=self.dir):
+            t = self.run_tunnel()
+        self.assertIn('openssh-client', t.text)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -36,8 +36,9 @@ def validate(raw):
         raise ConfigError('Adres serwera: wpisz np. 192.168.1.10')
     if not SSH_USER.match(user):
         raise ConfigError('Użytkownik: wpisz nazwę konta na serwerze')
-    return {'host': host, 'user': user, 'port': _number(raw.get('port') or 22, 1, 65535, 'Port SSH'),
-            'panel_port': _number(raw.get('panel_port') or 8073, 1, 65535, 'Port panelu')}
+    port, panel_port = (d if raw.get(k) in (None, '') else raw[k] for k, d in (('port', 22), ('panel_port', 8073)))
+    return {'host': host, 'user': user, 'port': _number(port, 1, 65535, 'Port SSH'),
+            'panel_port': _number(panel_port, 1, 65535, 'Port panelu')}
 
 
 def classify(text):
@@ -226,8 +227,8 @@ class Tunnel(object):
                 self.note = 'Nie udało się założyć klucza: ' + err.strip()
                 return None
         with open(self.key + '.pub', encoding='ascii') as f:
-            line = 'restrict,port-forwarding,permitopen="127.0.0.1:{}" {}\n'.format(self.ssh['panel_port'], f.read().strip())
-        _, err, code = self._call(self._command() + [ADD_KEY], line)
+            line = 'restrict,port-forwarding,permitopen="127.0.0.1:{}",command="/bin/false" {}\n'.format(self.ssh['panel_port'], f.read().strip())
+        _, err, code = self._call(self._command('-o', 'PubkeyAuthentication=no') + [ADD_KEY], line)
         if not code:
             self.note = 'Klucz założony, następnym razem hasło nie będzie potrzebne'
             return None
@@ -275,6 +276,7 @@ class Tunnel(object):
             p.wait()
             self._forget(p)
             reader.join(1)
+            p.stderr.close()
         return ''.join(lines)
 
     def _check(self, port):

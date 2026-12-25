@@ -9,7 +9,7 @@
 [hidden] { display: none !important; }
 /* kursor: łapka tam, gdzie się klika, tekstowy tylko tam, gdzie się pisze albo kopiuje treść */
 body { cursor: default; }
-input, textarea, #console, #messages li p, #frames code, .raw { cursor: text; }
+input, textarea, #console, #messages li div, #frames code, .raw { cursor: text; }
 a[href], select, summary, label.check, input[type=checkbox], input[type=radio], input[type=range], input[type=file] { cursor: pointer; }
 button:disabled, select:disabled, input:disabled { cursor: default; }
 html, body { height: 100%; margin: 0; }
