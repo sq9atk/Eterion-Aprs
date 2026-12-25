@@ -573,7 +573,9 @@
     $('count').textContent = all.length;
     if (tab !== 'stations') return;
     var list = all.filter(function (s) { return shown(s) && (!find || s.name.toUpperCase().indexOf(find) >= 0); });
-    list.sort(function (a, b) { return b.ts - a.ts; });
+    var far = {};  // odległość liczymy raz na stację; bez pozycji trafiają na koniec
+    if ($('sort-stations').value) list.forEach(function (s) { var d = distance(s); far[s.name] = d ? d.km : 1e9; });
+    list.sort(function (a, b) { return (far[a.name] - far[b.name]) || b.ts - a.ts; });
     // Wiersze zostają między odświeżeniami; przestawiamy i zmieniamy tylko to, co się zmieniło
     var ul = $('stations'), used = {};
     place(ul, list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = stationRow(s)); }), stationRows, used);
@@ -2111,6 +2113,8 @@
     };
   });
   [['radio', 'set-direwolf'], ['aprsis', 'set-aprsis'], ['mail', 'set-maile']].forEach(function (l) { $('link-' + l[0]).onclick = function () { openSettings(l[1]); }; });
+  $('sort-stations').value = localStorage.getItem('kolejnosc') === 'blisko' ? 'blisko' : '';
+  $('sort-stations').onchange = function () { localStorage.setItem('kolejnosc', this.value); $('tab-stations').scrollTop = 0; refresh(); };
   ['show-radio', 'show-aprsis', 'show-tracks'].forEach(function (id) { $(id).onchange = refresh; });
   $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather' && tab !== 'telemetry') openTab('stations'); dirty.list = true; schedule(); };
   openTab('stations');
