@@ -10,16 +10,12 @@ var prostaLayer = (function () {
   var ARMY = { dark: true, land: '#10160b', water: '#0c2320', country: '#c89a2e', region: '#6b5a24', text: '#d6cc9c', halo: '#10160b',
     road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] };
 
-  var MID = { land: '#a9b0b0', water: '#6d93ab', country: '#5d3f78', region: '#7a6690', text: '#101a1f', halo: '#a9b0b0',
-    road: ['#a8431a', '#b0621a', '#e9c65a', '#eef0ee', '#d9dcda'] };
 
   var SEA = { land: '#eadfb4', water: '#9fd0e6', country: '#a4508b', region: '#c293b4', text: '#12303f', halo: '#eadfb4',
     road: ['#b4533a', '#bd6b3d', '#a3884c', '#9c9478', '#b9b094'] };
   var LCD = { land: '#a6b48a', water: '#849468', country: '#1c2612', region: '#55633f', text: '#10170a', halo: '#a6b48a',
     road: ['#1c2612', '#2a361c', '#45532f', '#66754a', '#74835a'] };
 
-  var GG = { land: '#fffbe6', water: '#a6caf0', country: '#0a246a', region: '#7f8fc0', text: '#000000', halo: '#fffbe6',
-    road: ['#d40000', '#e66a00', '#e0a800', '#9a968c', '#b8b4aa'] };
 
   function get(url) {
     return fetch(url).then(function (r) {
@@ -197,7 +193,7 @@ var prostaLayer = (function () {
 
   return function (palette, size, detail) {
     return new Layer({
-      colors: { jasny: LIGHT, ciemny: DARK, wojsko: ARMY, sredni: MID, morski: SEA, lcd: LCD, gg: GG }[palette], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+      colors: { jasny: LIGHT, ciemny: DARK, wojsko: ARMY, morski: SEA, lcd: LCD }[palette], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>'
     });
   };

@@ -179,7 +179,7 @@ class FilesTest(unittest.TestCase):
     def test_zla_wartosc_nie_kasuje_reszty(self, printed):
         path = os.path.join(self.dir, 'ustawienia.json')
         good = config.validate({
-            'call': 'SP3ABC', 'lat': 52.4, 'lon': 16.9, 'transmit': True, 'theme': 'gg', 'blocked': ['SP1AAA'],
+            'call': 'SP3ABC', 'lat': 52.4, 'lon': 16.9, 'transmit': True, 'theme': 'morski', 'blocked': ['SP1AAA'],
             'aprsis': {'enabled': True, 'passcode': '123'}, 'beacon': {'enabled': True, 'minutes': 45},
             'smtp': {'enabled': True, 'host': 'a.pl', 'user': 'b@a.pl', 'password': 'tajne', 'to': 'c@a.pl'}})
         config.save(path, dict(good, theme='z przyszłości', beacon=dict(good['beacon'], minutes=1)))

@@ -6,11 +6,9 @@ var wektorSilnik = (function () {
   var DIR = 'mapa-prosta/', MARGIN = 128, MINZ = 4, MAXZ = 18, DETAIL = 10, STREETS = 12;
   var COLORS = {
     jasny: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
-    sredni: { land: '#a9b0b0', border: '#5d3f78', text: '#101a1f', road: ['#a8431a', '#b0621a', '#e9c65a', '#eef0ee', '#d9dcda'] },
     ciemny: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
     morski: { land: '#eadfb4', border: '#a4508b', text: '#12303f', road: ['#b4533a', '#bd6b3d', '#a3884c', '#9c9478', '#b9b094'] },
     lcd: { land: '#a6b48a', border: '#1c2612', text: '#10170a', road: ['#1c2612', '#2a361c', '#45532f', '#66754a', '#74835a'] },
-    gg: { land: '#fffbe6', border: '#0a246a', text: '#000000', road: ['#d40000', '#e66a00', '#e0a800', '#9a968c', '#b8b4aa'] },
     wojsko: { dark: true, land: '#10160b', border: '#c89a2e', text: '#d6cc9c', road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] }
   };
 

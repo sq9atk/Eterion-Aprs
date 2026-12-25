@@ -39,11 +39,11 @@ def status():
             'own': [k for k in KINDS if os.path.isfile(os.path.join(OWN, k + '.wav'))]}
 
 
-def sound_file(kind, theme):
+def sound_file(kind):
     own = os.path.join(OWN, kind + '.wav')
     if os.path.isfile(own):
         return own
-    return os.path.join(HERE, 'wav', 'wojskowy' if theme == 'wojskowy' else 'zwykly', kind + '.wav')
+    return os.path.join(HERE, 'wav', kind + '.wav')
 
 
 def _write(f, hz):
@@ -68,7 +68,7 @@ def beep(wait):
         _speaker_lock.release()
 
 
-def play(kind, theme=None, speaker=False):
+def play(kind, speaker=False):
     """Nie czeka na koniec dźwięku. Zwraca False, gdy nie ma czym zagrać."""
     if kind not in KINDS:
         return False
@@ -86,7 +86,7 @@ def play(kind, theme=None, speaker=False):
         old = _playing.get(kind)
         if old and old.poll() is None:
             return True  # ten sam dźwięk jeszcze gra: nie mnożymy procesów
-        args = [player, sound_file(kind, theme)]
+        args = [player, sound_file(kind)]
         if os.path.basename(player) == 'aplay':
             args.insert(1, '-q')
         try:

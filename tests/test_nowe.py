@@ -47,6 +47,13 @@ class Wyglad(unittest.TestCase):
         self.assertEqual(config.validate({'theme': 'aprsdroid'})['theme'], 'aprsdroid')
         self.assertEqual(config.validate({'theme': 'wojskowy'})['theme'], 'wojskowy')
         self.assertRaises(config.ConfigError, config.validate, {'theme': 'inny'})
+        self.assertRaises(config.ConfigError, config.validate, {'theme': ['gg']})
+
+    def test_usuniete_wyglady_maja_zamiennik(self):
+        for old, new in (('sredni', 'ciemny'), ('gg', 'jasny')):
+            self.assertEqual(config.validate({'theme': old, 'call': 'SP3ABC'})['theme'], new)
+        for old, new in (('srednia', 'ciemna'), ('gg', 'jasna')):
+            self.assertEqual(config.validate({'map_tone': old})['map_tone'], new)
 
 
 class Restart(unittest.TestCase):

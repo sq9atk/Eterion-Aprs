@@ -37,6 +37,8 @@ DEFAULTS = {
     'spam_minutes': 30,
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
 }
+# wyglądy usunięte w wersji 0.57 i to, co dostaje w zamian ten, kto ich używał
+REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna'}}
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
 HOP = re.compile(r'^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$')
 ADDRESS = re.compile(r'^[!#-+\--9=?A-~.]+@[A-Za-z0-9.-]+$')
@@ -181,6 +183,9 @@ def validate(raw, old=None):
             raise ConfigError('Złe ustawienia')
         parts[key] = dict(DEFAULTS[key], **part)
     c = dict(DEFAULTS, **raw)
+    for key, names in REPLACED.items():
+        if isinstance(c[key], str):
+            c[key] = names.get(c[key], c[key])
     d, i, b = parts['direwolf'], parts['aprsis'], parts['beacon']
     call = valid_call(c['call']) if str(c['call'] or '').strip() else ''
     symbol, comment = str(b['symbol']), str(b['comment'] or '').strip()
@@ -221,8 +226,8 @@ def validate(raw, old=None):
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
         'map': _choice(c['map'], ('offline', 'online', 'prosta', 'wektor'), 'Mapa'),
-        'map_tone': _choice(c['map_tone'], ('', 'jasna', 'srednia', 'ciemna', 'morska', 'lcd', 'gg'), 'Kolory mapy'),
-        'theme': _choice(c['theme'], ('jasny', 'sredni', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'gg'), 'Wygląd'),
+        'map_tone': _choice(c['map_tone'], ('', 'jasna', 'ciemna', 'morska', 'lcd'), 'Kolory mapy'),
+        'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd'), 'Wygląd'),
         'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),
         'spam_count': _number(c['spam_count'], 3, 1000, 'Obciążenie: liczba pakietów'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Obciążenie: czas w minutach'),

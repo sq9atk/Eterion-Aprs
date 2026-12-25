@@ -20,9 +20,8 @@ window.Dzwieki = function (env) {
   function speaker() { return !!options.glosniczek && here && here.speaker === 'gotowy'; }
 
   function send(kind) {
-    var c = env.config();
     fetch('/tryb/dzwiek', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: kind, theme: c && c.theme, speaker: speaker() }) }).then(null, function () {});
+      body: JSON.stringify({ kind: kind, speaker: speaker() }) }).then(null, function () {});
   }
 
   function play(kind) {

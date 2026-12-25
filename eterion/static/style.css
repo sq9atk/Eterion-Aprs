@@ -301,7 +301,6 @@ summary { cursor: pointer; }
 .symbols button { padding: calc(3px * var(--s)); border-color: transparent; }
 .symbols button[aria-pressed=true] { border-color: var(--accent); background: var(--soft); }
 
-
 .spin { display: inline-block; flex: none; width: calc(14px * var(--u)); height: calc(14px * var(--u)); border: 2px solid; border-right-color: transparent; border-radius: 50%; vertical-align: -2px; animation: spin 1s steps(10) infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
 #busy { visibility: hidden; animation: none; color: #ffc857; }  /* ukryta animacja też zajmuje procesor */
@@ -584,12 +583,6 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .wektor .mark { z-index: 2; }
 .wektor .track-dot { z-index: 1; }
 
-/* średni: łupkowy, pomiędzy jasnym a ciemnym */
-:root.sredni { --bg: #47535b; --soft: #54616a; --line: #6d7b84; --ink: #f4f7f8; --dim: #c6d0d5; --bar: #2c373f; --radio: #6fe0c8; --net: #c6b8ff; --accent: #ffb454; --bad: #ffc0b6; }
-.sredni .via { color: #14262d; }
-.sredni #messages .out { background: #1f5c57; }
-.sredni #tab-console { background: #e2e6e8; color: #14262d; }
-.mapa-srednia .leaflet-tile-pane { -webkit-filter: brightness(.72) saturate(.85); filter: brightness(.72) saturate(.85); }
 .leaflet-bar a.map-button[aria-pressed=true] { background: var(--accent); color: var(--bg); }
 
 /* Morski: granat i turkus jak na mostku, mapa jak papierowa mapa morska */
@@ -619,40 +612,6 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .lcd #beacon { border-left: 2px solid #2c3820; }
 .lcd #beacon:hover, .lcd #beacon-setup:hover { background: #c3cfa8; }
 .leaflet-tooltip .write-tip { display: block; margin-top: calc(7px * var(--s)); pointer-events: auto; cursor: pointer; }
-
-/* G-G: komunikator z czasów Windows 98: szare wypukłe okienka, granatowy pasek tytułu, białe listy, żółto-czerwone słoneczko */
-:root.gg { --bg: #fff; --soft: #d4d0c8; --line: #808080; --ink: #000; --dim: #404040; --bar: #0a246a; --radio: #006b1f; --net: #0a246a; --accent: #c80000; --bad: #a00000; }
-.gg body, .gg .leaflet-container, .gg button, .gg input, .gg textarea { font-family: Tahoma, "DejaVu Sans Condensed", "DejaVu Sans", sans-serif; }
-.gg button, .gg input, .gg textarea, .gg .dialog, .gg #pick, .gg .leaflet-tooltip, .gg .badge, .gg .via, .gg .mark .call, .gg #messages li { border-radius: 0; }
-.gg button { background: #d4d0c8; color: #000; border: 2px solid; border-color: #fff #404040 #404040 #fff; }
-.gg button:hover { background: #e2dfd8; }
-.gg button:active, .gg button[aria-pressed=true] { border-color: #404040 #fff #fff #404040; }
-.gg button.main { background: #ffd400; color: #000; font-weight: 700; }
-.gg input:not([type=checkbox]):not([type=radio]), .gg textarea { background-color: #fff; color: #000; border: 2px solid; border-color: #404040 #fff #fff #404040; }
-.gg header { background: #0a246a -webkit-linear-gradient(left, #0a246a, #6f9ad8); background: #0a246a linear-gradient(to right, #0a246a, #6f9ad8); box-shadow: inset 0 -3px #ffd400; }
-.gg header #own { border-color: transparent; background: none; color: #fff; }
-.gg header .link, .gg header #quit, .gg header input#search { color: #000; }
-.gg header .link, .gg header #quit { background: #d4d0c8; }
-.gg header input#search { background: #fff; }
-.gg header input#search::-webkit-input-placeholder { color: #606060; }
-.gg nav { background: #d4d0c8; }
-.gg nav button { border: 2px solid; border-color: #fff #404040 #d4d0c8 #fff; }
-.gg nav button[aria-selected=true] { background: #fff; box-shadow: inset 0 3px #ffd400; color: #000; }
-.gg #tab-station h2, .gg .section > summary { color: #0a246a; }
-.gg #messages .out { background: #ffffcc; }
-.gg #tab-console { background: #fff; }
-.gg .leaflet-tooltip { background: #ffffe1; color: #000; border: 1px solid #000; }
-.gg .mark .call, .gg .mark.net .call { background: #ffffe1; color: #000; border: 1px solid #000; }
-.gg .mark.net .call { color: #0a246a; }
-.gg .leaflet-bar a.map-button[aria-pressed=true] { background: #ffd400; color: #000; }
-.gg #pasek { --p-bg: #d4d0c8; --p-ink: #000; --p-dim: #404040; --p-glow: #0a246a; --p-line: #80808099; --p-radio: #006b1f; --p-aprsis: #0a246a; --p-nadane: #c80000; --p-off: #0000001f; border-top: 2px solid #fff; }
-.gg #pasek button.p-box { border: 0; background: none; }
-/* listy są białe jak lista kontaktów; wypukłe zostają tylko prawdziwe przyciski */
-.gg li > button:first-child { background: #fff; border: 0; }
-.gg li > button:first-child:hover { background: #d8e4f8; }
-.gg li.mine > button:first-child { background: #ffffcc; }
-.gg nav button { padding-left: 1px; padding-right: 1px; }
-.gg #beacon, .gg #beacon-setup { background: #ffd400; color: #000; border-color: #fff #404040 #404040 #fff; border-radius: 0; }
 
 /* Części okna z własną wielkością: w środku nich --t, --u i --m znaczą co innego */
 .leaflet-control-container .leaflet-bar { --u: var(--pu, 1); }

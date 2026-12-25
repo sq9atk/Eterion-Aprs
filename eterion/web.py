@@ -226,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {'autostart': autostart.enabled()})
         if self.path == '/tryb/dzwiek':  # gra na tym komputerze, nie na serwerze
             data = data if isinstance(data, dict) else {}
-            played = dzwiek.play(data.get('kind'), data.get('theme'), data.get('speaker') is True)
+            played = dzwiek.play(data.get('kind'), data.get('speaker') is True)
             return self._send(200, {'played': played})
         if self.path == '/tryb/szukaj':  # serwery w sieci, dla strony wyboru trybu
             try:
