@@ -18,6 +18,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/chat.py` rozmowy, potwierdzenia, ponawianie · `beacon.py` ramka z pozycją. Nadawanie idzie tylko przez `Engine.transmit`
 - `eterion/digis.py` przekaźniki i podpowiedzi ścieżek z odebranych ramek · `bulletin.py` biuletyny
 - `eterion/images.py` przesyłanie obrazków (opis ramek na początku pliku) · `bitmap.py` ich kompresja · `static/obrazki/` gotowe obrazki (rysuje je `tools/obrazki.py`) · `static/czcionka.js` litery na obrazkach
+- `eterion/query.py` zapytania APRS (?APRS?, ?APRSP…) i odstępy między nimi · `static/zapytania.js` ich okienko. Na zapytania od innych program sam nie odpowiada
 - `eterion/mail.py` wiadomości mailem przez SMTP. W testach tylko fałszywy serwer, nigdy prawdziwy
 - `static/dymki.js` dymki podpowiedzi z atrybutów `title` przez opTooltip i jQuery z `static/vendor/` (włącznik: Ustawienia → Wygląd)
 - `eterion/direwolf.py` uruchamia i zatrzymuje Direwolfa razem z radiem; silnik dostaje go tylko w `__main__.py`

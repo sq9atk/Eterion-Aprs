@@ -1,3 +1,3 @@
-VERSION = '0.54.1'
+VERSION = '0.55.0'
 # Nagłówek Server panelu. Serwer przedstawia się nadal starą nazwą, bo interfejs sprzed 0.29 innej nie przyjmie.
 SERVER_NAMES = ('aprs-panel/', 'eterion/')

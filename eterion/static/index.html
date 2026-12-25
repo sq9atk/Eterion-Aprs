@@ -102,6 +102,19 @@
     <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-cancel">Anuluj</button></div>
   </form>
 </div>
+<div id="query-dialog" class="veil" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="query-title">
+    <h2 id="query-title"></h2>
+    <button type="button" class="x" id="query-close" title="Zamknij" aria-label="Zamknij">✕</button>
+    <p id="query-note" class="caption"></p>
+    <label class="check" id="query-digi-row"><input type="checkbox" id="query-digi"> Przez przekaźniki (więcej stacji usłyszy i odpowie)</label>
+    <label id="query-heard-row">Znak do pytania „Czy słyszysz…?” <input id="query-heard" maxlength="9" autocomplete="off" spellcheck="false"></label>
+    <p id="query-status" role="status"></p>
+    <p class="caption" id="query-answers-title"></p>
+    <ul id="query-answers" aria-live="polite"></ul>
+    <div id="query-buttons"></div>
+  </div>
+</div>
 <div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „Eterion”.</p></div></div>
 <main>
   <section id="map" aria-label="Mapa stacji"></section>
@@ -130,6 +143,7 @@
       <div class="filters" id="sort-stations" role="group" aria-label="Kolejność stacji">
         <button type="button" id="sort-time" aria-pressed="true" title="Od najnowszej">CZAS</button>
         <button type="button" id="sort-near" aria-pressed="false" title="Od najbliższej">ODLEGŁOŚĆ</button>
+        <button type="button" id="ask-air" title="Zapytania do wszystkich stacji w zasięgu">Zapytaj eter</button>
       </div>
       <ul id="stations"></ul>
       <p class="empty" id="stations-empty">Czekam na pierwszą stację.</p>
@@ -387,6 +401,7 @@
 <script src="dzwieki.js"></script>
 <script src="serwer.js"></script>
 <script src="/tryb/pasek-tryb.js"></script>
+<script src="zapytania.js"></script>
 <script src="app.js"></script>
 <script src="vendor/jquery.min.js"></script>
 <script src="vendor/jquery.opTooltip.js"></script>

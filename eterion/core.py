@@ -6,7 +6,7 @@ import threading
 import time
 import traceback
 
-from . import beacon, bitmap, config as cfg
+from . import beacon, bitmap, config as cfg, query
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
 from .chat import Chat
@@ -50,6 +50,7 @@ class Engine(object):
         self._stop = threading.Event()
         self._thread = None
         self.sending = []  # (bajty treści, id wiadomości albo None), czekają na potwierdzenie nadania
+        self.queries = {}  # (kod, adresat): kiedy nadane zapytanie
         self.beacon = {'last': None, 'state': '', 'echo': [], 'next': None}
         self.beacon_info = None
         self.chat = Chat(self)
@@ -325,6 +326,36 @@ class Engine(object):
         part = self.config['aprsis']
         if self.via() == 'aprsis' and not (part['enabled'] and part['passcode']):
             raise cfg.ConfigError('Bez radia nadaje się przez internet: włącz APRS-IS i wpisz passcode w Ustawieniach')
+
+    def query(self, code, to=None, heard=None, digi=False):
+        """Zapytanie APRS: ogólne (to=None) albo do stacji. Program sam go nie powtarza."""
+        self._may_transmit()
+        if not self.config['call']:
+            raise cfg.ConfigError('Najpierw wpisz znak stacji')
+        if to is not None:
+            to = self._peer(to)
+        query.check(code, to)
+        if to is None:
+            if self.via() != 'radio':
+                raise cfg.ConfigError('Zapytania ogólne nadaje się tylko przez radio')
+            info, path = query.general(code), self.config['path'] if digi else ''
+        else:
+            if to == self.config['call']:
+                raise cfg.ConfigError('To Twoja własna stacja')
+            self._not_blocked(to)
+            if code == 'APRSH':
+                heard = self._peer(heard)
+            info, path = query.directed(code, to, heard), self.chat.path(to)
+        with self.lock:
+            now = time.time()
+            left = query.wait(self.queries, code, to, now)
+            if left:
+                raise cfg.ConfigError('To zapytanie można znów nadać za {} s'.format(left))
+            if not self.transmit(info, path):
+                raise cfg.ConfigError('Brak połączenia z ' + ('Direwolfem' if self.via() == 'radio' else 'APRS-IS'))
+            self.queries = dict((k, t) for k, t in self.queries.items() if now - t < query.GENERAL_SAME)
+            self.queries[code, to] = now
+        return {'info': info, 'ts': now}
 
     def on_sent(self, call, body):
         with self.lock:

@@ -596,6 +596,7 @@
 
   // ta sama reguła na liście stacji i w chmurce: tylko stacja, która przyjmuje wiadomości
   function takesMessages(s) { return s.msg === true && s.kind !== 'obiekt' && !!config && s.name !== config.call; }
+  function asks(s) { return s.kind !== 'obiekt' && !!config && s.name !== config.call; }
   function tip(s) {
     var box = el('div');
     box.appendChild(el('b', isRadio(s) ? 'radio' : 'aprsis', s.name));
@@ -613,6 +614,11 @@
       var write = box.appendChild(el('button', 'main write-tip', 'Wiadomość'));
       L.DomEvent.disableClickPropagation(write);  // to nie jest kliknięcie w mapę
       write.onclick = function () { closeTip(); openChat(s.name); };
+    }
+    if (asks(s)) {
+      var ask = box.appendChild(el('button', 'write-tip', 'Zapytaj'));
+      L.DomEvent.disableClickPropagation(ask);
+      ask.onclick = function () { closeTip(); zapytania.open(s.name); };
     }
     return box;
   }
@@ -1199,6 +1205,8 @@
     if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
       var write = box.appendChild(el('button', 'main write-top', 'Wyślij wiadomość'));
       write.onclick = function () { openChat(s.name); };
+      var ask = box.appendChild(el('button', 'ask-top', 'Zapytaj stację'));
+      ask.onclick = function () { zapytania.open(s.name); };
     }
     var dl = el('dl'), d = distance(s);
     function row(label, value) { if (value) { dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', '', value)); } }
@@ -2445,6 +2453,7 @@
     now: now, ago: ago, distance: distance, kmText: kmText, openBeacon: openBeaconDialog, openAbout: function () { openSettings('set-about'); },
     select: function (name) { select(name, true); }
   });
+  var zapytania = window.Zapytania({ config: function () { return config; }, api: api, el: el, clock: clock });
   var events = null, closing = false, quiet = false;
   var dzwieki = window.Dzwieki({ config: function () { return config; } });
   function connect() {
@@ -2453,7 +2462,7 @@
     var handlers = {
       station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
       gone: removeStation,
-      frame: function (f) { dzwieki.play(f.source === 'nadane' ? 'nadawanie' : 'pakiet'); pasek.frame(f); addFrame(f); radiate(f); },
+      frame: function (f) { dzwieki.play(f.source === 'nadane' ? 'nadawanie' : 'pakiet'); pasek.frame(f); addFrame(f); radiate(f); zapytania.frame(f); },
       incoming: function () { dzwieki.play('wiadomosc'); },
       beacon: function (b) { beaconState = b; drawBeacon(); },
       bulletins: drawBulletins,
@@ -2493,7 +2502,7 @@
         connect();
       },
       remote: drawRemote,
-      config: function (c) { useConfig(c, !formDirty); dzwieki.redraw(); }
+      config: function (c) { useConfig(c, !formDirty); dzwieki.redraw(); zapytania.redraw(); }
     };
     Object.keys(handlers).forEach(function (kind) {
       es.addEventListener(kind, function (e) {

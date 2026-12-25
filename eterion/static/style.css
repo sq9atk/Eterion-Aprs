@@ -675,3 +675,14 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.3); --m: calc(var(--gu, 1
 #scales button.all { margin: 8px 4px 0; padding: 0 12px; height: 28px; font-family: inherit; font-size: 13px; }
 .ciasne #scales small { display: none; }
 .ciasne #scales .line { min-height: 30px; }
+
+/* zapytania APRS */
+.ask-top { display: block; width: 100%; margin-top: calc(6px * var(--s)); }
+#query-buttons button { display: block; width: 100%; margin-bottom: calc(5px * var(--s)); text-align: left; }
+#query-buttons small { display: block; color: var(--dim); }
+#query-buttons button.armed b { color: var(--accent); }
+#query-answers { max-height: 32vh; overflow-y: auto; margin: 0 0 calc(8px * var(--s)); padding: 0; list-style: none; }
+#query-status:empty, #query-answers-title:empty, #query-answers:empty, #query-note:empty { display: none; }
+#query-answers li { padding: calc(4px * var(--s)) 0; border-top: 1px solid var(--line); word-break: break-word; }
+.dialog label[hidden] { display: none; }
+#sort-stations #ask-air { flex: 0 0 auto; white-space: nowrap; }
