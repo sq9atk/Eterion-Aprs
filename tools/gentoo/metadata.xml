@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<!-- maintainer-needed -->
+	<use>
+		<flag name="direwolf">Pull in Direwolf, the software modem used to talk to the radio</flag>
+		<flag name="gui">Own GTK and WebKit window and tray icon; without it the web browser is used</flag>
+	</use>
+</pkgmetadata>
