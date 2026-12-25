@@ -276,7 +276,7 @@ summary { cursor: pointer; }
 /* Motyw ciemny i APRSdroid (Android Holo): tylko kolory i wygląd, bez zmian rozkładu */
 :root.aprsdroid {
   --bg: #000; --soft: #1c1c1c; --line: #333; --ink: #fff; --dim: #b0b0b0;
-  --bar: #222; --radio: #1fd11f; --net: #8080b0; --accent: #33b5e5; --bad: #ffb0b0;
+  --bar: #222; --radio: #1fd11f; --net: #8080e8; --accent: #33b5e5; --bad: #ffb0b0;
 }
 .aprsdroid body { font-family: "Roboto", "Droid Sans", "Ubuntu", "Noto Sans", "DejaVu Sans", sans-serif; }
 .aprsdroid button { border-color: #3d3d3d; border-radius: 2px; background: #333; }
@@ -310,18 +310,18 @@ summary { cursor: pointer; }
 .aprsdroid #stations .name { color: #ffffe8; font-size: 16px; }
 .aprsdroid #stations li.mine button:first-child { background: #0b560b; }
 .aprsdroid #stations small { color: #d0d0b0; }
-.aprsdroid #stations .note { color: #8080b0; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+.aprsdroid #stations .note { color: #8080e8; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .path { color: #b0b080; }
 .aprsdroid #weather button { background: transparent; }
 .aprsdroid #weather button:hover { background: #12404f; }
 .aprsdroid #weather .name { color: #ffffe8; font-size: 16px; }
 .aprsdroid #weather small { color: #d0d0b0; }
-.aprsdroid #weather .note { color: #8080b0; }
+.aprsdroid #weather .note { color: #8080e8; }
 
 /* ramki i wiadomości: kolory z dziennika APRSdroida */
 .aprsdroid #frames button { background: none; color: #c0c080; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #frames .path { color: #b0b080; }
-.aprsdroid #frames code, .aprsdroid .raw { color: #8080b0; }
+.aprsdroid #frames code, .aprsdroid .raw { color: #8080e8; }
 .aprsdroid #frames .nadane code { color: #1fd11f; }
 .aprsdroid #frame-filter button[aria-pressed=false] { background: none; }
 .aprsdroid #filter-all, .aprsdroid #messages small button, .aprsdroid #bulletins small button { border: 0; background: none; }
@@ -329,7 +329,7 @@ summary { cursor: pointer; }
 .aprsdroid #chats button:hover { background: #12404f; }
 .aprsdroid #chats .name, .aprsdroid #bulletins .name { color: #b0b080; }
 .aprsdroid #messages li { border-radius: 2px; background: #1c1c1c; color: #80a080; }
-.aprsdroid #messages li.in { color: #8080b0; }
+.aprsdroid #messages li.in { color: #8080e8; }
 .aprsdroid #messages li.out { background: #10252d; }
 .aprsdroid #messages li.potwierdzono { color: #1fd11f; }
 .aprsdroid #messages li.odrzucono { color: #b03030; }
@@ -390,3 +390,49 @@ summary { cursor: pointer; }
 #tab-blocked ul { margin: 0; }
 #blocked li { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-top: 1px solid var(--line); }
 #tab-blocked .empty { margin: 0; }
+
+/* Pasek statusu na dole. Zawsze ciemny, kolory zależą od wyglądu. Bez stałych animacji: słaby komputer */
+#pasek { --p-bg: #0b1f27; --p-ink: #e8f6f8; --p-dim: #8fb0b8; --p-glow: #4fe3d0; --p-line: #ffffff1f;
+  --p-radio: #5fd68b; --p-aprsis: #a98cff; --p-nadane: #ffb454; --p-off: #ffffff14;
+  position: relative; z-index: 1001; flex: none; display: flex; align-items: stretch; height: 60px; overflow: hidden; border-top: 2px solid var(--p-glow);
+  background: var(--p-bg); background-image: linear-gradient(#ffffff17, #ffffff00 55%); color: var(--p-ink); font-size: 12px; line-height: 1.25; }
+#pasek .p-box { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 14px; border: 0; border-right: 1px solid var(--p-line); border-radius: 0; background: none; color: inherit; font: inherit; text-transform: none; letter-spacing: 0; }
+#pasek button.p-box:hover { background: #ffffff14; }
+#pasek small { color: var(--p-dim); font-size: 11px; white-space: nowrap; }
+#pasek b { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; white-space: nowrap; }
+#pasek .p-lamps { align-items: flex-start; font: 700 10px/16px "Ubuntu Mono", "DejaVu Sans Mono", monospace; color: var(--p-dim); }
+.p-lamps i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: var(--p-off); }
+.p-lamps .on { color: var(--p-ink); }
+#p-rx.on i { background: var(--p-radio); box-shadow: 0 0 8px 2px var(--p-radio); }
+#p-net.on i { background: var(--p-aprsis); box-shadow: 0 0 8px 2px var(--p-aprsis); }
+#p-tx.on i { background: var(--p-nadane); box-shadow: 0 0 8px 2px var(--p-nadane); }
+#pasek .p-clock { min-width: 128px; }
+.p-clock b { color: var(--p-glow); font-size: 24px; line-height: 27px; text-shadow: 0 0 8px var(--p-glow); }
+.p-traffic canvas { display: block; margin-bottom: 1px; }
+#pasek #p-last { flex: 1; min-width: 0; flex-direction: row; justify-content: flex-start; text-align: left; overflow: hidden; }
+#p-last svg { flex: none; width: 40px; height: 40px; margin-right: 10px; fill: none; stroke: var(--p-line); stroke-width: 2; }
+#p-last .north { stroke: var(--p-dim); }
+#p-arrow { fill: var(--p-glow); stroke: none; }
+#p-last span { min-width: 0; overflow: hidden; }
+#p-last b, #p-last small { display: block; overflow: hidden; text-overflow: ellipsis; }
+#p-call { font-size: 22px; line-height: 25px; }
+#p-last.eter #p-call { color: var(--p-radio); }
+#p-last.net #p-call { color: var(--p-aprsis); }
+#pasek #p-range { min-width: 112px; }
+#p-km { color: var(--p-nadane); font-size: 19px; line-height: 22px; }
+#p-far { min-height: 13px; }
+#pasek #p-beacon { min-width: 108px; border-right: 0; }
+#p-left { font-size: 18px; line-height: 22px; }
+.p-bar { display: block; width: 80px; height: 6px; margin-top: 2px; background: var(--p-off); }
+.p-bar i { display: block; width: 0; height: 100%; background: var(--p-nadane); }
+#p-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; pointer-events: none; visibility: hidden; }
+#p-sweep::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 90px; background: linear-gradient(90deg, #ffffff00, var(--p-glow)); opacity: .28; }
+#p-sweep.run { animation: p-sweep .9s steps(18); }
+@keyframes p-sweep { 0% { visibility: visible; transform: translateX(-90px); } 100% { visibility: visible; transform: translateX(100%); } }
+.aprsdroid #pasek { --p-bg: #111; --p-ink: #fff; --p-dim: #b0b0b0; --p-glow: #33b5e5; --p-line: #333; --p-radio: #30d030; --p-aprsis: #a0a0e0; --p-nadane: #ffbb33; }
+.wojsko #pasek { --p-bg: #0e1309; --p-ink: #d3e0ac; --p-dim: #93a26c; --p-glow: #ffb000; --p-line: #47562a; --p-radio: #8fd14f; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #d3e0ac1a; }
+.wojsko #pasek, .wojsko .p-lamps i { border-radius: 0; }
+.wojsko #pasek small { text-transform: uppercase; letter-spacing: .04em; }
+@media (max-width: 1000px) { #pasek #p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 8px; } }
+@media (max-width: 760px) { #pasek .p-traffic, #pasek .p-lamps { display: none; } #pasek .p-clock { min-width: 0; } #pasek .p-clock small { display: none; } .p-clock b { font-size: 17px; } #p-call { font-size: 17px; } #pasek #p-beacon { min-width: 0; } .p-bar { width: 56px; } }
+@media (prefers-reduced-motion: reduce) { #p-sweep.run { animation: none; } }

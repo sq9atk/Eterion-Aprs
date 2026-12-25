@@ -1598,6 +1598,11 @@
     dirty.list = true;
     schedule();
   }
+  var pasek = window.Pasek({
+    stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; },
+    now: now, ago: ago, distance: distance, kmText: kmText, openSettings: openSettings,
+    select: function (name) { select(name, true); }
+  });
   var events = null, closing = false, quiet = false;
   function connect() {
     var es = events = new EventSource('/api/events');
@@ -1605,7 +1610,7 @@
     var handlers = {
       station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
       gone: removeStation,
-      frame: addFrame,
+      frame: function (f) { pasek.frame(f); addFrame(f); },
       beacon: function (b) { beaconState = b; drawBeacon(); },
       bulletins: drawBulletins,
       chat: function (c) { chats[c.peer] = c; drawChats(); if (c.peer === chatPeer) markRead(); },
@@ -1669,6 +1674,7 @@
         var seen = {}, waiting = early;
         frames.forEach(function (f) { seen[f.id] = 1; });
         early = null;
+        pasek.seed(state.frames);
         waiting.forEach(function (e) { if (e[0] !== 'frame' || !seen[e[1].id]) handlers[e[0]](e[1]); });
       }, function () { es.onerror(); });
     };
