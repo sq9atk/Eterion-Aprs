@@ -10,7 +10,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, mapget, remote, tunnel, widok
+from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, mapget, modes, podsluch, remote, tunnel, widok
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -126,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/tryb/dzwiek':
             panel = self.server.panel
             return self._send(200, dict(dzwiek.status(), mode=panel.mode if panel else 'normalny'))
+        if path == '/tryb/podsluch':
+            return self._listen()
         if path == '/tryb/widok.js':  # zapisany stan kontrolek, a za nim skrypt, który go przywraca
             with open(os.path.join(STATIC, 'tryb', 'widok.js'), 'rb') as f:
                 body = 'window.zapisanyWidok = {};\n'.format(json.dumps(widok.load())).encode('utf-8') + f.read()
@@ -137,11 +139,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/state':
             panel = self.server.panel
             return self._send(200, dict(
-                self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION,
+                self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION, boot=modes.BOOT,
                 mode=panel.mode if panel else 'normalny',
                 remote=dict(self.server.remote.snapshot(), me=self._client())))
         if path == '/api/events':
             return self._events()
+        if path == '/api/podsluch':
+            return self._sound()
+        if path == '/api/serwer':
+            return self._send(200, self._abilities())
         if path.startswith('/api/frames/'):  # starsze ramki przy przewijaniu listy
             before = path[len('/api/frames/'):]
             if not re.match(r'^[0-9]{1,15}$', before):
@@ -225,6 +231,8 @@ class Handler(BaseHTTPRequestHandler):
             if self._client() and isinstance(data, dict):
                 self.server.remote.look(self._client(), data)
             return self._send(200, {})
+        if self.path == '/api/serwer':
+            return self._restart(data.get('what') if isinstance(data, dict) else None)
         if self.path == '/api/clear':
             data = data if isinstance(data, dict) else {}
             if data.get('what') == 'frames':
@@ -352,6 +360,80 @@ class Handler(BaseHTTPRequestHandler):
             engine.unsubscribe(q)
             if name:
                 self.server.remote.closed(name)
+
+    def _abilities(self):
+        """Co da się uruchomić ponownie na tym komputerze: None albo powód, dla którego się nie da."""
+        wolf, panel = self.server.engine.direwolf, self.server.panel
+        return {'direwolf': wolf.obstacle() if wolf else 'Direwolf nie działa na tym komputerze',
+                'program': None if panel and panel.restart else 'Program nie może sam się uruchomić ponownie',
+                'komputer': None if komputer.can_reboot() else 'System na to nie pozwala. Eterion musi być uruchomiony '
+                                                               'z pulpitu zalogowanego użytkownika',
+                'autostart': autostart.enabled()}
+
+    def _restart(self, what):
+        able = self._abilities()
+        if what not in ('direwolf', 'program', 'komputer'):
+            return self._send(400, {'error': 'Złe zapytanie'})
+        if able[what]:
+            return self._send(400, {'error': able[what]})
+        if what == 'direwolf':
+            self.server.engine.direwolf.restart()
+        elif what == 'komputer' and not komputer.reboot():
+            return self._send(500, {'error': 'System odmówił ponownego uruchomienia komputera'})
+        self._send(200, {'boot': modes.BOOT})
+        if what == 'program':
+            self.server.panel.restart(None, False)
+            threading.Thread(target=self.server.shutdown).start()
+
+    def _sound(self):
+        """Dźwięk z radia dla programu na innym komputerze."""
+        try:
+            recording = podsluch.Recording()
+        except podsluch.AudioError as e:
+            return self._send(503, {'error': str(e)})
+        self.close_connection = True
+        name = self._client()
+        if name:
+            self.server.remote.note(name, 'Słucha radia')
+        try:
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/octet-stream')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Connection', 'close')
+            self.end_headers()
+            data = recording.first
+            while data:
+                self.wfile.write(data)
+                self.wfile.flush()
+                data = recording.read()
+        except OSError:
+            pass
+        finally:
+            recording.close()
+            if name:
+                self.server.remote.note(name, 'Przestał słuchać radia')
+
+    def _listen(self):
+        """Gra tutaj dźwięk z serwera, dopóki strona trzyma to połączenie; w nim idzie poziom dźwięku."""
+        if self.command != 'GET' or self.headers.get('Accept') != 'text/event-stream':  # nie z obrazka na obcej stronie
+            return self._send(400, {'error': 'Złe zapytanie'})
+        self.close_connection = True
+
+        def tell(kind, data):
+            self.wfile.write('event: {}\ndata: {}\n\n'.format(kind, json.dumps(data)).encode('utf-8'))
+            self.wfile.flush()
+        try:
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Connection', 'close')
+            self.end_headers()
+            try:
+                podsluch.listen(self.server.tunnel, lambda value: tell('poziom', value))
+            except podsluch.AudioError as e:
+                tell('koniec', str(e))
+        except OSError:
+            pass  # zamknięta strona
 
     def _map(self):
         match = RANGE.match(self.headers.get('Range', ''))

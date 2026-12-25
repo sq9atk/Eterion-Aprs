@@ -27,6 +27,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/dzwiek.py` dźwięki (paplay/aplay, PC speaker) · `static/dzwieki.js` kiedy grać · `eterion/wav/` liczy je `tools/dzwieki.py`
 - `eterion/modes.py` tryby pracy (normalny, serwer, interfejs) · `tunnel.py` tunel SSH i przekazywanie strony z serwera · `static/tryb/` strona wyboru, zawsze z tego komputera
 - `eterion/remote.py` podgląd zdalnego sterowania na serwerze (kto podłączony, co otwiera i robi)
+- `eterion/podsluch.py` podsłuch radia: serwer nagrywa (parec), program przy interfejsie gra (pacat) · `komputer.py` restart komputera przez logind · `static/serwer.js` ich przyciski
 - `eterion/console.py` zakładka „Konsola”: czyta `direwolf.log` zapisywany przez skrypt `aprs-start`
 - `eterion/journal.py` dziennik w `~/.eterion/dziennik` · `migrate.py` przenosiny ze starych katalogów · `static/prosta.js` i `static/mapa-prosta/` prosta mapa · `static/wektor.js` mapa wektorowa bez Leafleta (te same dane; udaje użyty w app.js kawałek API Leafleta) (danych nie czytaj; robi je `tools/mapa_prosta.py`)
 - `eterion/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj

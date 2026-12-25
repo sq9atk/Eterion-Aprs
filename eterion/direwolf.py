@@ -37,6 +37,7 @@ class Direwolf(object):
         self.lock = os.path.join(data, 'start.lock')  # ten sam bierze aprs-start
         self.state = (None, 8000)
         self.pending = False  # start do wykonania, tylko raz po włączeniu
+        self.again = False  # restart na życzenie użytkownika
         self.child = None
         self._wake = threading.Event()
         self._closed = False
@@ -51,6 +52,22 @@ class Direwolf(object):
             self._thread.start()
         self._wake.set()
 
+    def obstacle(self):
+        """Powód, dla którego nie da się go teraz uruchomić ponownie, albo None."""
+        if self.state[0] is None:
+            return 'Direwolf nie działa na tym komputerze'
+        if self.state[0] is False:
+            return 'Radio jest wyłączone w Ustawieniach'
+        if not shutil.which(self.program):
+            return 'Nie ma tu programu Direwolf'
+        if not os.path.exists(self.conf):
+            return 'Brakuje pliku ' + self.conf
+        return None
+
+    def restart(self):
+        self.again = True
+        self._wake.set()
+
     def close(self):
         """Kończy pilnowanie. Direwolf działa dalej."""
         self._closed = True
@@ -61,9 +78,14 @@ class Direwolf(object):
     def _run(self):
         while not self._closed:
             self._wake.clear()
+            again, self.again = self.again, False
             try:
                 if self.state[0] is False:
                     self.stop_running()
+                elif again and self.obstacle() is None:
+                    self.pending = False
+                    self.stop_running('zatrzymany do ponownego uruchomienia')
+                    self.start()
                 elif self.pending:
                     self.pending = False
                     self.start()
@@ -89,7 +111,7 @@ class Direwolf(object):
                 found.append(int(name))
         return found
 
-    def stop_running(self):
+    def stop_running(self, why='zatrzymany, bo radio jest wyłączone'):
         pids = self.running()
         if not pids:
             return
@@ -106,7 +128,7 @@ class Direwolf(object):
                 pids = self.running()
             if not pids:
                 break
-        self._note('zatrzymany, bo radio jest wyłączone' if not pids else 'nie dał się zatrzymać')
+        self._note(why if not pids else 'nie dał się zatrzymać')
 
     def _note(self, text):
         try:

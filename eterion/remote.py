@@ -39,6 +39,9 @@ def describe(path, data):
         return words + text('peer', 20) if words and words.endswith(' ') else words
     if path == '/api/clear':
         return 'Czyści listę ramek' if data.get('what') == 'frames' else 'Usuwa wszystkie rozmowy'
+    if path == '/api/serwer':
+        return {'direwolf': 'Uruchamia ponownie Direwolfa', 'program': 'Uruchamia ponownie program',
+                'komputer': 'Uruchamia ponownie komputer'}.get(data.get('what'))
     return {'/api/beacon': 'Nadaje radiolatarnię', '/api/config': 'Zapisuje ustawienia', '/api/mail/test': 'Wysyła próbny mail',
             '/api/map/start': 'Pobiera mapę Polski', '/api/map/stop': 'Wstrzymuje pobieranie mapy'}.get(path)
 
@@ -113,6 +116,11 @@ class Remote(object):
             with self.lock:
                 self._note(name, words)
             self._changed()
+
+    def note(self, name, words):
+        with self.lock:
+            self._note(name, words)
+        self._changed()
 
     def _note(self, name, words):
         self.log.appendleft({'ts': time.time(), 'name': name, 'text': words})

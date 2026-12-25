@@ -10,7 +10,7 @@ import threading
 import urllib.request
 import webbrowser
 
-from . import SERVER_NAMES, VERSION, config, mapget, migrate, modes, okno, tray
+from . import SERVER_NAMES, VERSION, config, mapget, migrate, modes, okno, podsluch, tray
 from .core import Engine
 from .direwolf import Direwolf
 from .journal import Journal
@@ -127,6 +127,7 @@ def main():
     if icon:  # także przed restartem: nowe uruchomienie pokaże swoją
         icon.terminate()
         icon.wait()
+    podsluch.stop_all()
     panel.stop()
     if again:
         server.server_close()

@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./eterion_0.45.0_all.deb
+    sudo apt install ./eterion_0.48.0_all.deb
 
 Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
@@ -98,6 +98,12 @@ Na serwerze musi działać Eterion (tryb normalny lub serwer) i SSH. Logowanie j
 ### Podgląd zdalnego sterowania
 
 Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w trybie normalnym i serwer) pokazuje pod górną belką pasek: kto, co ma otwarte i co ostatnio zrobił. „Historia” to 50 ostatnich czynności od uruchomienia programu. „Podążaj” sprawia, że okno na serwerze samo otwiera tę samą zakładkę, stację lub rozmowę i to samo miejsce na mapie. Podgląd wymaga wersji 0.27.0 na serwerze; nazwę komputera przysyła interfejs od tej samej wersji.
+
+### Podsłuch radia i ponowne uruchamianie
+
+W trybie „Jako interfejs” na górze zakładki „Direwolf” jest przycisk „Słuchaj radia”: to, co radio na serwerze odbiera, słychać na komputerze, przy którym siedzisz. Dźwięk idzie tym samym tunelem SSH (ok. 16 KB/s), a serwer nagrywa tylko wtedy, gdy ktoś słucha (najwyżej 3 osoby). Na serwerze nic nie jest odtwarzane ani nadawane. Potrzebne są `parec` na serwerze i `pacat` przy interfejsie (pakiet `pulseaudio-utils`), a bez PulseAudio `arecord` i `aplay` (`alsa-utils`). Serwer nagrywa domyślne wejście dźwięku.
+
+Ustawienia → „Komputer z radiem” ma przyciski ponownego uruchomienia Direwolfa, programu i komputera, na którym działa program; w trybie „Jako interfejs” dotyczą serwera. Restart komputera działa, gdy Eterion został uruchomiony z pulpitu zalogowanego użytkownika, bo wtedy system nie pyta o hasło. Wyłączania nie ma, bo zdalnie nie dałoby się go już włączyć. Obie rzeczy wymagają wersji 0.48.0 na serwerze, a podsłuch także przy interfejsie.
 
 ## Maile z wiadomości
 

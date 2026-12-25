@@ -198,7 +198,14 @@
       <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnego pakietu.</p>
     </div>
     <div class="tab" id="tab-console" hidden>
-      <p id="console-info" role="status"></p>
+      <div id="console-top">
+        <p id="console-info" role="status"></p>
+        <div id="podsluch" hidden>
+          <button type="button" id="podsluch-graj" aria-pressed="false">Słuchaj radia</button>
+          <i id="podsluch-poziom" aria-hidden="true"><b></b></i>
+          <small id="podsluch-stan" role="status"></small>
+        </div>
+      </div>
       <div id="console"></div>
     </div>
     <div class="tab" id="tab-blocked" hidden>
@@ -322,6 +329,17 @@
         <label class="check"><input type="checkbox" id="autostart"> Startuj z systemem</label>
         <p class="hint" id="autostart-info" role="status">Po zalogowaniu na tym komputerze. Na komputerze z radiem dotyczy też Direwolfa, jeśli uruchamia go skrypt startowy.</p>
       </details>
+      <details class="section" id="set-serwer">
+        <summary>Komputer z radiem</summary>
+        <p class="hint" id="serwer-kto">Przyciski dotyczą tego komputera.</p>
+        <button type="button" id="serwer-direwolf">Uruchom ponownie Direwolfa</button>
+        <p class="hint" id="serwer-direwolf-info">Do półtorej minuty bez odbioru i nadawania. Przebieg widać w zakładce „Direwolf”.</p>
+        <button type="button" id="serwer-program">Uruchom ponownie program</button>
+        <p class="hint" id="serwer-program-info">Listy stacji i ramek zaczną się puste, a włączona radiolatarnia nada po chwili.</p>
+        <button type="button" id="serwer-komputer">Uruchom ponownie komputer</button>
+        <p class="hint" id="serwer-komputer-info">Kilka minut bez radia. Jeśli komputer nie wstanie, trzeba do niego podejść.</p>
+        <p id="serwer-stan" role="status"></p>
+      </details>
       <details class="section" id="set-about">
         <summary>O programie</summary>
         <p class="about-name">Eterion <b id="about-version">–</b></p>
@@ -370,6 +388,7 @@
 <script src="obrazki.js"></script>
 <script src="pasek.js"></script>
 <script src="dzwieki.js"></script>
+<script src="serwer.js"></script>
 <script src="/tryb/pasek-tryb.js"></script>
 <script src="app.js"></script>
 <script src="vendor/jquery.min.js"></script>

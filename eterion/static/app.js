@@ -2034,7 +2034,7 @@
   }
   function drawRemote(r) {
     if (!r) return;
-    if (r.me !== undefined) remoteMe = r.me;
+    if (r.me !== undefined) { remoteMe = r.me; serwer.remote(!!r.me); }
     remote = r;
     var c = remoteMe ? null : r.clients[0], last = r.log[0];
     if ($('remote').hidden === !!c) {
@@ -2184,6 +2184,7 @@
       }, function (e) { $('mode-info').textContent = e.message; });
     });
   });
+  var serwer = window.Serwer({ api: api, twice: twice });
   $('pick-start').onclick = function () { pick(true); };
   $('pick-cancel').onclick = function () { pick(false); };
   map.on('click', function (e) {
