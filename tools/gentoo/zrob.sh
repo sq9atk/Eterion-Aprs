@@ -17,7 +17,7 @@ s = open(p, encoding='utf-8').read()
 s = re.sub(r'(?m)^Do wersji 0\.28 .*\n\n', '', s, 1)
 s = s.replace(' Jedna paczka działa na Ubuntu od 14.04 do 24.04, także 32-bitowych. Na 14.04 nie ma własnego okna, program otwiera się w Firefoksie.', '')
 s = s.replace('standardowym pulpicie Ubuntu', 'bibliotekach systemu')
-s, n = re.subn(r'(?s)## Instalacja\n.*?\n## Pierwsze', '## Instalacja\n\nNa Gentoo opisuje ją plik CZYTAJ.md, dołączony obok tego archiwum. Bez instalacji: `python3 -m eterion` w tym katalogu.\n\n## Pierwsze', s, count=1)
+s, n = re.subn(r'(?s)## Instalacja\n.*?\n## Pierwsze', '## Instalacja\n\nNa Gentoo opisuje ją plik README.md, dołączony obok tego archiwum. Bez instalacji: `python3 -m eterion` w tym katalogu.\n\n## Pierwsze', s, count=1)
 assert n == 1 and 'apt install' not in s and 'Do wersji 0.28' not in s, 'README się zmieniło'
 open(p, 'w', encoding='utf-8').write(s)
 p = sys.argv[1] + '/eterion/static/app.js'
@@ -45,8 +45,8 @@ printf 'masters = gentoo\nthin-manifests = true\nsign-manifests = false\n' > "$C
 cp "$(dirname "$0")/eterion.ebuild" "$P/eterion-$V.ebuild"
 cp "$(dirname "$0")/metadata.xml" "$P/"
 printf 'DIST eterion-%s.tar.xz %s BLAKE2B %s SHA512 %s\n' "$V" "$(stat -c %s "$D")" "$(b2sum < "$D" | cut -d' ' -f1)" "$(sha512sum < "$D" | cut -d' ' -f1)" > "$P/Manifest"
-for f in instaluj.sh uruchom.sh CZYTAJ.md; do sed "s/@WERSJA@/$V/g" "$(dirname "$0")/$f" > "$C/$f"; done
+for f in instaluj.sh uruchom.sh README.md; do sed "s/@WERSJA@/$V/g" "$(dirname "$0")/$f" > "$C/$f"; done
 chmod 755 "$C/instaluj.sh" "$C/uruchom.sh"
 # jeden plik do wysłania
 N=eterion-$V-gentoo
-tar -C "$C" --owner=0 --group=0 --numeric-owner --transform "s,^,$N/," -cf "$C/$N.tar" "eterion-$V.tar.xz" overlay instaluj.sh uruchom.sh CZYTAJ.md
+tar -C "$C" --owner=0 --group=0 --numeric-owner --transform "s,^,$N/," -cf "$C/$N.tar" "eterion-$V.tar.xz" overlay instaluj.sh uruchom.sh README.md
