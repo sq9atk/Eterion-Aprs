@@ -825,7 +825,7 @@
   function drawDetails(rows) {
     var s = stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
-    var back = el('button', '', { weather: 'Raporty pogodowe', telemetry: 'Tele', spammers: 'Obciążenie' }[stationFrom] || 'Wszystkie stacje');
+    var back = el('button', '', { weather: 'Meteo', telemetry: 'Tele', spammers: 'Obciążenie' }[stationFrom] || 'Wszystkie stacje');
     back.onclick = function () {
       var was = selected;
       selected = null;
@@ -1741,7 +1741,7 @@
   // --- podgląd zdalnego sterowania ---
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
-  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Pogoda', telemetry: 'Tele', spammers: 'Obciążenie', chats: 'Wiadomości', chat: 'Rozmowa z',
+  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Tele', spammers: 'Obciążenie', chats: 'Wiadomości', chat: 'Rozmowa z',
     bulletins: 'Biuletyn', frames: 'Ramki', console: 'Konsola', blocked: 'Blokady', settings: 'Ustawienia' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
