@@ -103,3 +103,17 @@ class Zamulacze(unittest.TestCase):
         engine.block('SP3ABC')
         self.assertEqual([s['name'] for s in engine.spammers()['list']], ['SP3RET'])
         self.assertEqual(engine.spammers(now=10 ** 10)['list'], [])
+
+
+class Przekaznik(unittest.TestCase):
+    def test_liczy_i_blokuje_nadawce_a_nie_przekaznik(self):
+        engine = Engine(Store(':memory:'), config.validate({'spam_count': 3}))
+        for n in range(3):
+            via = frame('>status {}'.format(n))
+            via.path = ['SR9X*']  # słyszane tylko przez przekaźnik
+            engine.on_frame('radio', via)
+        self.assertEqual([s['name'] for s in engine.spammers()['list']], ['SP3ABC'])
+        engine.block('SR9X')
+        self.assertEqual([s['name'] for s in engine.spammers()['list']], ['SP3ABC'])
+        self.assertEqual([s['name'] for s in engine.snapshot()['stations']], ['SP3ABC'])
+        self.assertEqual(len(engine.snapshot()['frames']), 3)

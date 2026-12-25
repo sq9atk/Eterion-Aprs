@@ -206,7 +206,7 @@
         <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC" aria-label="Znak do zablokowania"><button>Zablokuj</button>
       </form>
       <p id="block-error" role="status"></p>
-      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego wiadomości i nie odpowiada mu. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
+      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Liczy się tylko nadawca ramki: blokada przekaźnika nie ukrywa cudzych ramek, które przez niego przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego wiadomości i nie odpowiada mu. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
       <ul id="blocked"></ul>
       <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
     </div>
