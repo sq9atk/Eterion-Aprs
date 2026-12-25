@@ -70,6 +70,16 @@ class Tryby(unittest.TestCase):
         self.assertEqual(self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'inny'})[0], 400)
         self.assertEqual(self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'normalny'}, Origin='http://zla.example')[0], 403)
 
+    def test_zmiana_trybu_prosi_o_restart(self):
+        s = self.server()
+        asked = []
+        s.panel.restart = lambda password, remember: asked.append(password)
+        status, body, _ = self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'normalny'})
+        self.assertEqual((status, json.loads(body.decode())['restart'], asked), (200, False, []))
+        status, body, _ = self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'serwer'})
+        self.assertEqual((status, json.loads(body.decode())['restart'], asked), (200, True, ['']))
+        self.assertEqual(modes.Panel(s, self.dir, None).mode, 'serwer')
+
     def test_wybor_przed_startem(self):
         s = self.server(engine=False)
         status, _, r = self.ask(s, 'GET', '/')

@@ -2,15 +2,15 @@
 
 Do wersji 0.28 pakiet i polecenie nazywały się `aprs-panel`. Instalacja pakietu `eterion` usuwa stary pakiet, a dane w `~/.eterion` zostają. Stare polecenie `aprs-panel` nadal działa jako dowiązanie do `eterion`.
 
-APRS w przeglądarce: mapa stacji, czat i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Działa na Ubuntu 16.04 i nowszych, także 32-bitowych.
+APRS we własnym oknie (albo w przeglądarce): mapa stacji, czat i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Działa na Ubuntu 16.04 i nowszych, także 32-bitowych.
 
 Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio kluczuje Direwolf według swojej konfiguracji (linia `PTT` w `direwolf.conf`).
 
 ## Instalacja
 
-    sudo apt install ./eterion_0.29.1_all.deb
+    sudo apt install ./eterion_0.30.0_all.deb
 
-Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
+Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
 ## Pierwsze uruchomienie
 
@@ -70,7 +70,7 @@ W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacj
 
 ## Tryby pracy
 
-Tryb wybiera się w Ustawieniach („Tryb pracy”) albo ikoną „Eterion: tryb pracy”. Program go pamięta.
+Tryb wybiera się w Ustawieniach („Tryb pracy”) albo prawym przyciskiem na ikonie „Eterion” i „Tryb pracy”. Program go pamięta, a po zmianie sam uruchamia się od nowa (listy stacji i ramek zaczynają się puste, włączony beacon idzie po chwili).
 
 Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie normalnym i serwer port panelu i liczbę zdalnych okien (otwartych interfejsów z innych komputerów), w trybie interfejs serwer i stan połączenia. Kliknięcie otwiera wybór trybu.
 
@@ -94,6 +94,8 @@ W Ustawieniach „Mapa: Prosta, wbudowana”. Drogi do powiatowych, rzeki, jezio
 
 ## Zamykanie i dziennik
 
+Przyciski „Wyczyść” (nad listą ramek, w szczegółach stacji, nad listą rozmów i w rozmowie) kasują po drugim kliknięciu to, co pokazuje program. Dziennik na dysku zostaje.
+
 Krzyżyk w prawym górnym rogu (dwa kliknięcia) zamyka program. Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
 
 ## Mapa z innego komputera
@@ -102,7 +104,9 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 
 ## Polecenia
 
-- `eterion --bez-przegladarki` nie otwiera przeglądarki
+- `eterion` otwiera program we własnym oknie (F11 pełny ekran, F5 odśwież, Ctrl+Q zamknij). Bez bibliotek `python3-gi`, `gir1.2-gtk-3.0` i `gir1.2-webkit2-4.0` otwiera przeglądarkę. Działa jedna kopia: drugie uruchomienie pokazuje to samo okno.
+- `eterion --bez-przegladarki` nie otwiera okna ani przeglądarki
+- `eterion --samo-okno` otwiera tylko okno do działającego programu, `--pelny-ekran` od razu na cały ekran
 - `eterion --tryb serwer` (albo `normalny`, `interfejs`) uruchamia w tym trybie, bez zapamiętywania
 - `eterion --wybierz-tryb` otwiera wybór trybu, zanim program połączy się z radiem
 - `eterion --port 8074` zmienia port strony

@@ -20,6 +20,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/images.py` przesyłanie obrazków (opis ramek na początku pliku) · `bitmap.py` ich kompresja · `static/obrazki/` gotowe obrazki (rysuje je `tools/obrazki.py`) · `static/czcionka.js` litery na obrazkach
 - `eterion/mail.py` wiadomości mailem przez SMTP. W testach tylko fałszywy serwer, nigdy prawdziwy
 - `eterion/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
+- `eterion/okno.py` własne okno (GTK, WebKit); bez bibliotek zostaje przeglądarka
 - `eterion/modes.py` tryby pracy (normalny, serwer, interfejs) · `tunnel.py` tunel SSH i przekazywanie strony z serwera · `static/tryb/` strona wyboru, zawsze z tego komputera
 - `eterion/remote.py` podgląd zdalnego sterowania na serwerze (kto podłączony, co otwiera i robi)
 - `eterion/console.py` zakładka „Konsola”: czyta `direwolf.log` zapisywany przez skrypt `aprs-start`

@@ -854,6 +854,11 @@
     if (rows) {
       old = el('div', 'rows');
       old.appendChild(el('h3', '', 'Ostatnie ramki'));
+      if (rows.length) {
+        var clear = old.appendChild(el('button', '', 'Wyczyść')), of = s.name;
+        clear.type = 'button';
+        twice(clear, 'Na pewno wyczyścić?', function (b) { api('/api/clear', { what: 'frames', name: of }).catch(failed(b)); });
+      }
       rows.forEach(function (f) {
         var line = old.appendChild(el('code', 'raw', clock(f.ts) + '  ' + f.raw));
         if (f.app) line.appendChild(el('div', '', 'Program: ' + f.app));
@@ -1054,6 +1059,7 @@
     $('chats').textContent = '';
     $('chats').appendChild(box);
     $('chats-empty').hidden = list.length > 0;
+    $('chats-clear').hidden = !list.length;
     $('unread').hidden = !unread;
     $('unread').textContent = unread;
     document.title = (unread ? '(' + unread + ') ' : '') + (config && config.call ? config.call + ' Eterion' : 'Eterion');
@@ -1780,7 +1786,59 @@
     $('pick').hidden = !on;
     document.body.classList.toggle('picking', on);
   }
-  $('mode-open').onclick = function () { location.href = '/tryb/'; };
+  // Przycisk kasujący działa dopiero po drugim kliknięciu
+  function twice(b, question, action) {
+    var label = b.textContent, timer = 0;
+    function reset() { clearTimeout(timer); timer = 0; b.textContent = label; b.classList.remove('armed'); }
+    b.onclick = function () {
+      if (timer) { reset(); action(b); return; }
+      b.textContent = question;
+      b.classList.add('armed');
+      timer = setTimeout(reset, 4000);
+    };
+  }
+  function failed(b) { return function (e) { b.title = e.message; b.textContent = 'Nie udało się'; }; }
+  twice($('frames-clear'), 'Na pewno wyczyścić?', function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
+  twice($('chats-clear'), 'Usunąć wszystkie rozmowy?', function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
+  twice($('chat-clear'), 'Usunąć wiadomości?', function () {
+    api('/api/chat', { action: 'clear', peer: chatPeer }).catch(function (e) { chatError(e.message); });
+  });
+
+  // --- tryb pracy w ustawieniach (zawsze tego komputera, także w trybie „interfejs”) ---
+
+  var localMode = '';
+  function drawMode(m) {
+    localMode = m;
+    Array.prototype.forEach.call($('mode-pick').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.mode === m);
+      b.classList.toggle('main', b.dataset.mode === m);
+    });
+  }
+  function askMode() { fetch('/tryb/stan', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) { drawMode(s.mode); }).catch(function () {}); }
+  askMode();
+  $('set-tryb').addEventListener('toggle', askMode);
+  function afterRestart(boot, m, left) {
+    fetch('/tryb/stan', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
+      if (s.boot === boot) throw new Error('jeszcze stary');
+      if (m === 'serwer' && window.aprsOkno) document.title = 'APRS-ZAMKNIJ';
+      else location.reload();
+    }).catch(function () {
+      if (left) setTimeout(function () { afterRestart(boot, m, left - 1); }, 1000);
+      else $('mode-info').textContent = 'Program nie uruchomił się ponownie. Kliknij jego ikonę.';
+    });
+  }
+  Array.prototype.forEach.call($('mode-pick').querySelectorAll('button'), function (b) {
+    var m = b.dataset.mode;
+    if (m === 'interfejs') { b.onclick = function () { location.href = '/tryb/'; }; return; }
+    twice(b, 'Uruchomić ponownie?', function () {
+      if (m === localMode) return;
+      $('mode-info').textContent = 'Uruchamiam program ponownie…';
+      api('/tryb/ustaw', { mode: m }).then(function (s) {
+        if (s.restart) afterRestart(s.boot, m, 60);
+        else location.reload();
+      }, function (e) { $('mode-info').textContent = e.message; });
+    });
+  });
   $('pick-start').onclick = function () { pick(true); };
   $('pick-cancel').onclick = function () { pick(false); };
   map.on('click', function (e) {
@@ -1932,7 +1990,25 @@
       beacon: function (b) { beaconState = b; drawBeacon(); },
       bulletins: drawBulletins,
       chat: function (c) { chats[c.peer] = c; drawChats(); if (c.peer === chatPeer) markRead(); },
-      'chat-gone': function (peer) { delete chats[peer]; drawChats(); },
+      'chat-gone': function (peer) {
+        delete chats[peer];
+        if (peer === chatPeer) { chatRows = []; drawMessages(); }
+        drawChats();
+      },
+      'chat-cleared': function (peer) { if (peer === chatPeer) { chatRows = []; pictures = {}; drawMessages(); } },
+      'frames-cleared': function (name) {
+        framesAsk++;
+        frames = name ? frames.filter(function (f) { return f.name !== name; }) : [];
+        framesBusy = false;
+        framesEnd = true;
+        framesNext = null;
+        framesUnseen = 0;
+        $('frames').textContent = '';
+        dirty.frames = true;
+        drawFrames();
+        drawFramesInfo();
+        if (tab === 'station' && (!name || name === selected)) drawDetails([]);
+      },
       message: function (m) {
         if (m.peer !== chatPeer) return;
         var i = chatRows.findIndex(function (r) { return r.id === m.id; });

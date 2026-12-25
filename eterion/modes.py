@@ -5,10 +5,12 @@ Tryb jest osobno od ustawień stacji, w pliku tryb.json, bo dotyczy tego kompute
 import json
 import os
 import threading
+import uuid
 
 from . import config, tunnel
 
 MODES = ('normalny', 'serwer', 'interfejs')
+BOOT = uuid.uuid4().hex  # po nim strona poznaje, że program uruchomił się od nowa
 
 
 class Panel(object):
@@ -20,6 +22,7 @@ class Panel(object):
         self.lock = threading.RLock()
         self.mode, self.ssh = 'normalny', None
         self.ready = False  # False, dopóki użytkownik wybiera tryb
+        self.restart = None  # ustawia go __main__: po zmianie trybu program uruchamia się od nowa
         try:
             with open(self.path, encoding='utf-8') as f:
                 data = json.load(f)
@@ -39,7 +42,7 @@ class Panel(object):
     def status(self):
         t = self.server.tunnel
         return {'mode': self.mode, 'ready': self.ready, 'ssh': self.ssh, 'tunnel': t and t.status(),
-                'engine': self.server.engine is not None, 'theme': self.theme()}
+                'engine': self.server.engine is not None, 'theme': self.theme(), 'boot': BOOT}
 
     def start(self, mode=None, password=None, remember=False):
         """Uruchamia tryb. Przejście między normalnym a serwerem nie przerywa odbioru."""
@@ -57,15 +60,21 @@ class Panel(object):
             self.ready = True
 
     def choose(self, data):
-        """Wybór ze strony: zapisuje i od razu przełącza."""
+        """Wybór ze strony: zapisuje i przełącza. True, gdy program ma się teraz uruchomić od nowa."""
         mode = data.get('mode')
         if mode not in MODES:
             raise config.ConfigError('Wybierz tryb pracy')
         with self.lock:
             ssh = tunnel.validate(data.get('ssh')) if mode == 'interfejs' else self.ssh
+            password, remember = _password(data), data.get('remember') is True
+            changed = self.ready and (mode != self.mode or ssh != self.ssh)
             config.save(self.path, {'mode': mode, 'ssh': ssh})
             self.ssh = ssh
-            self.start(mode, _password(data), data.get('remember') is True)
+            if changed and self.restart:
+                self.restart(password, remember)
+                return True
+            self.start(mode, password, remember)
+            return False
 
     def trust(self, data):
         with self.lock:

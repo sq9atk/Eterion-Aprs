@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var form = document.getElementById('form'), f = form.elements, current = null, filled = false, busy = false;
+  var form = document.getElementById('form'), f = form.elements, current = null, filled = false, busy = false, waiting = null;
   var go = location.search === '?czekam';  // strona czeka na panel, więc przejdź do niego sama
   function $(id) { return document.getElementById(id); }
   function text(id, value) { if ($(id).textContent !== value) $(id).textContent = value; }
@@ -52,7 +52,12 @@
     busy = true;
     $('save').disabled = $('trust-yes').disabled = true;
     text('error', '');
-    return api(path, data).then(function (s) { busy = false; draw(s); return s; }, function (e) {
+    return api(path, data).then(function (s) {
+      busy = false;
+      if (s.restart) { waiting = s; text('state', 'Uruchamiam program ponownie…'); $('state').className = 'laczenie'; }
+      else draw(s);
+      return s;
+    }, function (e) {
       busy = false;
       text('error', e.message);
     }).then(function (s) { $('save').disabled = $('trust-yes').disabled = false; return s; });
@@ -68,15 +73,23 @@
       ssh: { host: f.host.value, port: f.port.value, user: f.user.value, panel_port: f.panel_port.value }
     }).then(function (s) {
       // okno programu (aprs-okno) zamyka się po tym tytule, serwer działa dalej
-      if (s && m === 'serwer' && window.aprsOkno) setTimeout(function () { document.title = 'APRS-ZAMKNIJ'; }, 2500);
+      if (s && !s.restart && m === 'serwer' && window.aprsOkno) closeSoon();
     });
   };
+  function closeSoon() { setTimeout(function () { document.title = 'APRS-ZAMKNIJ'; }, 2500); }
   $('trust-yes').onclick = function () {
     go = true;
     send('/tryb/zaufaj', { fingerprint: $('fingerprint').textContent, password: f.password.value, remember: f.remember.checked });
   };
   function poll() {
-    (busy ? Promise.resolve() : api('/tryb/stan').then(function (s) { if (!busy) draw(s); }, function (e) {
+    (busy ? Promise.resolve() : api('/tryb/stan').then(function (s) {
+      if (busy || (waiting && s.boot === waiting.boot)) return;
+      var restarted = !!waiting;
+      waiting = null;
+      draw(s);
+      if (restarted && s.mode === 'serwer' && window.aprsOkno) closeSoon();
+    }, function (e) {
+      if (waiting) return;
       text('state', e.message);
       $('state').className = 'blad';
     })).then(function () { setTimeout(poll, 1000); });

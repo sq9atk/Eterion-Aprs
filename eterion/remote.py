@@ -10,7 +10,8 @@ import time
 
 NAME = re.compile(r'^[A-Za-z0-9._@-]{2,80}$')
 TAB = re.compile(r'^[a-z]{1,12}$')
-CHAT = {'delete': 'Usuwa rozmowę z ', 'cancel': 'Przerywa wysyłanie', 'retry': 'Ponawia wysłanie',
+CHAT = {'clear': 'Czyści rozmowę z ',
+        'delete': 'Usuwa rozmowę z ', 'cancel': 'Przerywa wysyłanie', 'retry': 'Ponawia wysłanie',
         'push': 'Nadaje obrazek bez czekania', 'path': 'Zmienia ścieżkę rozmowy z '}
 
 
@@ -36,6 +37,8 @@ def describe(path, data):
     if path == '/api/chat':
         words = CHAT.get(data.get('action'))
         return words + text('peer', 20) if words and words.endswith(' ') else words
+    if path == '/api/clear':
+        return 'Czyści listę ramek' if data.get('what') == 'frames' else 'Usuwa wszystkie rozmowy'
     return {'/api/beacon': 'Nadaje beacon', '/api/config': 'Zapisuje ustawienia', '/api/mail/test': 'Wysyła próbny mail',
             '/api/map/start': 'Pobiera mapę Polski', '/api/map/stop': 'Wstrzymuje pobieranie mapy'}.get(path)
 

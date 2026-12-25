@@ -241,6 +241,18 @@ class Engine(object):
         return {'station': station, 'track': self.store.track(name, self._since()),
                 'frames': self.store.frames(30, name)}
 
+    def clear_frames(self, name=None):
+        """Czyści listę ramek (całą albo jednej stacji). Dziennik na dysku zostaje."""
+        with self.lock:
+            self.store.clear_frames(name)
+            self._publish('frames-cleared', name or '')
+
+    def clear_chats(self):
+        with self.lock:
+            for chat in self.store.chats():
+                self.store.delete_chat(chat['peer'])
+                self._publish('chat-gone', chat['peer'])
+
     # --- nadawanie ---
 
     def clean(self, text):
@@ -464,6 +476,9 @@ class Engine(object):
                 self.store.delete_chat(peer)
                 self._publish('chat-gone', peer)
                 return
+            elif action == 'clear':
+                self.store.clear_chat(peer)
+                self._publish('chat-cleared', peer)
             self._publish('chat', self.store.chat(peer))
 
     def _peer(self, peer):

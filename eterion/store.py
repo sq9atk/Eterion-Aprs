@@ -51,6 +51,14 @@ class Store(object):
                 self.db.execute('DELETE FROM ' + table)
             self.db.commit()
 
+    def clear_frames(self, name=None):
+        with self.lock:
+            if name is None:
+                self.db.execute('DELETE FROM frames')
+            else:
+                self.db.execute('DELETE FROM frames WHERE name=?', (name,))
+            self.db.commit()
+
     def add_frame(self, row):
         with self.lock:
             cur = self.db.execute('INSERT INTO frames(ts, name, sender, data) VALUES(?,?,?,?)', (
@@ -199,6 +207,14 @@ class Store(object):
         with self.lock:
             self.db.execute('UPDATE chats SET seen=(SELECT COALESCE(MAX(id), 0) FROM messages WHERE peer=?) '
                             'WHERE peer=?', (peer, peer))
+            self.db.commit()
+
+    def clear_chat(self, peer):
+        """Kasuje wiadomości, a rozmowa i jej ścieżka zostają."""
+        with self.lock:
+            self.db.execute('DELETE FROM images WHERE message_id IN (SELECT id FROM messages WHERE peer=?)', (peer,))
+            self.db.execute('DELETE FROM messages WHERE peer=?', (peer,))
+            self.db.execute('UPDATE chats SET seen=0 WHERE peer=?', (peer,))
             self.db.commit()
 
     def delete_chat(self, peer):

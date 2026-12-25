@@ -140,12 +140,12 @@
     </div>
     <div class="tab" id="tab-chats" hidden>
       <form id="chat-new"><input name="to" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC-7" aria-label="Znak rozmówcy"><button>Nowa rozmowa</button></form>
-      <div class="bar"><button type="button" id="open-bulletins">Biuletyny <b id="bulletin-count"></b></button></div>
+      <div class="bar"><button type="button" id="open-bulletins">Biuletyny <b id="bulletin-count"></b></button> <button type="button" id="chats-clear" hidden>Wyczyść</button></div>
       <ul id="chats"></ul>
       <p class="empty" id="chats-empty">Nie ma jeszcze rozmów. Wpisz znak i napisz pierwszą wiadomość.</p>
     </div>
     <div class="tab" id="tab-chat" hidden>
-      <div class="chat-head"><button id="chat-back" type="button">Wszystkie rozmowy</button><strong id="chat-peer"></strong></div>
+      <div class="chat-head"><button id="chat-back" type="button">Wszystkie rozmowy</button><strong id="chat-peer"></strong> <button type="button" id="chat-clear">Wyczyść</button></div>
       <details id="chat-options"><summary id="chat-path"></summary>
         <form id="chat-path-form">
           <label class="check"><input type="checkbox" name="own"> Własna ścieżka tej rozmowy</label>
@@ -176,6 +176,7 @@
     </div>
     <div class="tab" id="tab-frames" hidden>
       <button id="frames-new" class="main" hidden></button>
+      <div class="bar"><button type="button" id="frames-clear">Wyczyść</button></div>
       <div id="frame-filter">
         <div role="group" aria-label="Źródło ramek">
           <button type="button" class="radio" data-hide="radio"><svg><use xlink:href="#i-radio"/></svg> z eteru</button><button type="button" class="aprsis" data-hide="aprsis"><svg><use xlink:href="#i-aprsis"/></svg> z internetu</button><button type="button" class="nadane" data-hide="nadane"><svg><use xlink:href="#i-nadane"/></svg> nadane</button>
@@ -286,7 +287,12 @@
       <details class="section" id="set-tryb">
         <summary>Tryb pracy</summary>
         <p class="hint">Normalnie, jako serwer (bez otwierania strony) albo jako interfejs do panelu na innym komputerze, przez SSH. Dotyczy komputera, przy którym siedzisz.</p>
-        <button type="button" id="mode-open">Zmień tryb pracy</button>
+        <div class="row" id="mode-pick">
+          <button type="button" data-mode="normalny">Normalnie</button>
+          <button type="button" data-mode="serwer">Jako serwer</button>
+          <button type="button" data-mode="interfejs">Jako interfejs…</button>
+        </div>
+        <p class="hint" id="mode-info" role="status">Po zmianie program sam uruchomi się ponownie.</p>
       </details>
       <details class="section" id="set-about">
         <summary>O programie</summary>

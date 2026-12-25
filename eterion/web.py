@@ -198,6 +198,16 @@ class Handler(BaseHTTPRequestHandler):
             if self._client() and isinstance(data, dict):
                 self.server.remote.look(self._client(), data)
             return self._send(200, {})
+        if self.path == '/api/clear':
+            data = data if isinstance(data, dict) else {}
+            if data.get('what') == 'frames':
+                name = data.get('name')
+                self.server.engine.clear_frames(name if isinstance(name, str) else None)
+                return self._send(200, {})
+            if data.get('what') == 'chats':
+                self.server.engine.clear_chats()
+                return self._send(200, {})
+            return self._send(400, {'error': 'Złe zapytanie'})
         if self.path == '/api/config':
             try:
                 return self._send(200, self.server.engine.set_config(data))
@@ -243,11 +253,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def _mode(self, data):
         try:
+            restart = False
             if self.path == '/tryb/zaufaj':
                 self.server.panel.trust(data)
             else:
-                self.server.panel.choose(data)
-            return self._send(200, self.server.panel.status())
+                restart = self.server.panel.choose(data)
+            self._send(200, dict(self.server.panel.status(), restart=restart))
+            if restart:
+                threading.Thread(target=self.server.shutdown).start()
+            return
         except ConfigError as e:
             return self._send(400, {'error': str(e)})
         except Exception as e:  # np. baza albo zapis pliku: powód ma zobaczyć użytkownik

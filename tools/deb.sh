@@ -29,18 +29,14 @@ Name=Eterion
 Comment=Mapa stacji APRS z Direwolfa
 Exec=eterion
 Icon=eterion
-Terminal=true
+Terminal=false
+StartupWMClass=eterion
 Categories=Network;HamRadio;
-X
-cat > "$R/usr/share/applications/eterion-tryb.desktop" <<'X'
-[Desktop Entry]
-Type=Application
-Name=Eterion: tryb pracy
-Comment=Normalnie, jako serwer albo jako interfejs do innego komputera
+Actions=tryb;
+
+[Desktop Action tryb]
+Name=Tryb pracy
 Exec=eterion --wybierz-tryb
-Icon=eterion
-Terminal=true
-Categories=Network;HamRadio;
 X
 cat > "$R/DEBIAN/control" <<X
 Package: eterion
@@ -51,7 +47,8 @@ Installed-Size: $(du -sk "$R/usr" | cut -f1)
 Conflicts: aprs-panel
 Replaces: aprs-panel
 Depends: python3 (>= 3.5), ca-certificates
-Recommends: direwolf, openssh-client
+Recommends: openssh-client, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.0 | gir1.2-webkit2-4.1
+Suggests: direwolf
 Section: hamradio
 Priority: optional
 Description: Eterion, APRS w przegladarce, przez Direwolf
