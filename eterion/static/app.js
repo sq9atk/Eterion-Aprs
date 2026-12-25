@@ -220,12 +220,18 @@
     $('scale-open').setAttribute('aria-expanded', open);
     if (open) placeScales();
   }
+  var detailsWork = true;  // „Detale” rysujemy tylko sami (mapa prosta i wektorowa), gotowych kafelków nie ruszą
   function showScales() {
     Object.keys(scales).forEach(function (k) {
       $('scale-' + k).textContent = k === 'd' ? (scales.d > 0 ? '+' : '') + scales.d : Math.round(scales[k] * 100) + '%';
       $('scale-' + k + '-less').disabled = scales[k] === SCALES[k][0];
       $('scale-' + k + '-more').disabled = scales[k] === SCALES[k][SCALES[k].length - 1];
     });
+    ['d-less', 'd', 'd-more'].forEach(function (id) { if (!detailsWork) $('scale-' + id).disabled = true; });
+    if (detailsWork) $('scale-d').disabled = false;
+    var line = $('scale-d').parentNode;
+    line.title = detailsWork ? '' : 'Ta mapa to gotowe obrazki. „Detale” działają na mapie prostej i wektorowej.';
+    line.querySelector('small').textContent = detailsWork ? 'więcej lub mniej dróg i nazw' : 'tylko mapa prosta i wektorowa';
   }
   function redrawScaled() {
     applyScales();
@@ -509,6 +515,8 @@
     var gg = tone === 'gg' || !tone && config.theme === 'gg';  // kafelkom wystarcza ich własna jasna paleta
     var palette = army ? 'wojsko' : sea ? 'morski' : lcd ? 'lcd' : gg ? 'gg' : mid ? 'sredni' : dark ? 'ciemny' : 'jasny';
     gridDark = dark;
+    detailsWork = simple || own;
+    showScales();
     reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
     if (own !== vector) {
       localStorage.setItem('mapa-silnik', own ? 'wektor' : '');

@@ -88,10 +88,12 @@ var prostaLayer = (function () {
     return names;
   }
   // Napisy wybierane raz na zoom: ważniejsze najpierw, bez nachodzenia na siebie
+  // jak w wektor.js: stopień „Detali” to dwa przybliżenia, na minus liczone najwyżej od 14
+  function eff(z, detail) { return (detail < 0 ? Math.min(z, 14) : z) + 2 * detail; }
   function labels(part, z, size, detail) {
     var key = z + ' ' + size + ' ' + detail;
     if (part.labels[key]) return part.labels[key];
-    var most = z + detail < 7 ? 0 : z + detail < 11 ? 1 : 2, scale = Math.pow(2, z), taken = [], out = [];
+    var most = eff(z, detail) < 7 ? 0 : eff(z, detail) < 11 ? 1 : 2, scale = Math.pow(2, z), taken = [], out = [];
     part.places.slice().sort(function (a, b) { return a.rank - b.rank; }).forEach(function (p) {
       if (p.rank > most) return;
       var x = p.x * scale, y = p.y * scale, half = (p.name.length * 3.6 + 4) * size;
@@ -153,7 +155,7 @@ var prostaLayer = (function () {
     var wide = z < 7 ? 1 : z < 9 ? 1.5 : z < 11 ? 2 : z < 13 ? 3 : z < 15 ? 4.5 : 7;
     var from = [0, 0, 7, 9, 11];
     for (var c = 4; c >= 0; c--) {
-      if (z + detail >= from[c]) lines('r', c, colors.road[c], c < 3 ? wide : wide * 0.7);
+      if (eff(z, detail) >= from[c]) lines('r', c, colors.road[c], c < 3 ? wide : wide * 0.7);
     }
     ctx.textAlign = 'center';
     ctx.lineWidth = 3;

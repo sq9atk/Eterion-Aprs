@@ -268,6 +268,9 @@ var wektorSilnik = (function () {
     // Przy oddaleniu jeden plik przeglądowy, z bliska komórki, które widać
     // przy „Detalach” na plus dokładne komórki wchodzą wcześniej; na minus zostają, tylko rysujemy mniej
     function nearFrom() { return DETAIL - Math.max(0, detail); }
+    // Jeden stopień „Detali” to dwa przybliżenia. Na minus liczymy najwyżej od 14, żeby także z bardzo
+    // bliska coś znikało (przy 16 wszystko byłoby nadal powyżej progów i kontrolka wyglądałaby na martwą)
+    function eff() { return (detail < 0 ? Math.min(zoom, 14) : zoom) + 2 * detail; }
     function visible() {
       if (!index) {
         index = get('spis');
@@ -292,7 +295,7 @@ var wektorSilnik = (function () {
     var streetIndex = null, streetInfo = null, streets = {};
     function streetCells() {
       // więcej plików niż przy jednym przybliżeniu wcześniej zamuliłoby słaby komputer
-      if (zoom + Math.min(1, detail) < STREETS) return [];
+      if (eff() < STREETS || zoom < STREETS - 1) return [];
       if (!streetIndex) {
         streetIndex = get('../mapa-ulice/spis');
         streetIndex.then(function (i) { streetInfo = i; redraw(); }, function () { streetIndex = null; });
@@ -369,14 +372,14 @@ var wektorSilnik = (function () {
       }
       var wide = zoom < 7 ? 1 : zoom < 9 ? 1.5 : zoom < 11 ? 2 : zoom < 13 ? 3 : zoom < 15 ? 4.5 : 7;
       [4, 3, 2, 1, 0].forEach(function (c) {
-        if (c === 3 && zoom + detail < 10 || c === 4 && zoom + detail < 12) return;
+        if (c === 2 && eff() < 8 || c === 3 && eff() < 10 || c === 4 && eff() < 12) return;
         stroke(function (p) { return p.roads[c]; }, colors.road[c], c < 3 ? wide : wide * (c === 3 ? 0.7 : 0.55));
       });
       names(ctx, parts, s, ox, oy);
     }
     // Najpierw miejscowości, potem numery dróg, na końcu nazwy ulic; nic na nic nie nachodzi
     function names(ctx, parts, s, ox, oy) {
-      var most = zoom + detail < 8 ? 0 : zoom + detail < 13 ? 1 : 2, taken = [], same = {};
+      var level = eff(), most = level < 8 ? 0 : level < 13 ? 1 : 2, taken = [], same = {};
       function free(x, y, half, high) {
         if (x < -MARGIN || x > width + MARGIN || y < -MARGIN || y > height + MARGIN) return false;
         for (var i = 0; i < taken.length; i++) {
@@ -404,12 +407,12 @@ var wektorSilnik = (function () {
           });
         });
       }
-      if (zoom + detail < 8) return;
+      if (level < 8) return;
       var lists = (zoom < nearFrom() ? ['ogolna'] : shownCells).map(caption).filter(Boolean);
       // ten sam napis najwyżej co 260 px
       function repeated(text, x, y) {
         var at = same[text] || (same[text] = []);
-        for (var i = 0; i < at.length; i++) if (Math.abs(at[i][0] - x) + Math.abs(at[i][1] - y) < 260) return true;
+        for (var i = 0; i < at.length; i++) if (Math.abs(at[i][0] - x) + Math.abs(at[i][1] - y) < 260 / (1 + Math.max(0, detail))) return true;
         at.push([x, y]);
         return false;
       }
@@ -418,7 +421,7 @@ var wektorSilnik = (function () {
       ctx.lineWidth = 1.5;
       lists.forEach(function (list) {
         list.forEach(function (n) {
-          if (n.street || n.road > (zoom + detail < 11 ? 2 : zoom + detail < 13 ? 3 : 4)) return;
+          if (n.street || n.road > (level < 11 ? 2 : level < 13 ? 3 : 4)) return;
           var x = n.x * s - ox, y = n.y * s - oy, half = (n.text.length * 3.3 + 4) * size, high = 8 * size;
           if (!free(x, y, half, high) || repeated(n.text, x, y)) return;
           taken.push([x, y, half, high]);
@@ -430,7 +433,7 @@ var wektorSilnik = (function () {
           ctx.fillText(n.text, x, y);
         });
       });
-      if (zoom + detail < 13) return;
+      if (level < 13) return;
       font(11);
       ctx.lineWidth = 3;
       ctx.strokeStyle = colors.land;
