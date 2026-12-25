@@ -1,6 +1,6 @@
 # Eterion
 
-Pakiet, polecenie i katalogi programu nadal nazywają się `aprs-panel`.
+Pakiet i polecenie nadal nazywają się `aprs-panel`.
 
 APRS w przeglądarce: mapa stacji, czat i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Działa na Ubuntu 16.04 i nowszych, także 32-bitowych.
 
@@ -61,7 +61,7 @@ Tryb wybiera się w Ustawieniach („Tryb pracy”) albo ikoną „Eterion: tryb
 - **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion” ją otworzy.
 - **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073). Ten komputer nie używa wtedy swojego radia: beacon, wiadomości i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
 
-Na serwerze musi działać aprs-panel (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.config/aprs-panel/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `aprs-panel`; pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
+Na serwerze musi działać aprs-panel (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `aprs-panel`; pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
 
 ## Maile z wiadomości
 
@@ -73,11 +73,11 @@ W Ustawieniach „Mapa: Prosta, wbudowana”. Drogi do powiatowych, rzeki, jezio
 
 ## Zamykanie i dziennik
 
-Krzyżyk w prawym górnym rogu (dwa kliknięcia) zamyka program. Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/aprs-panel/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
+Krzyżyk w prawym górnym rogu (dwa kliknięcia) zamyka program. Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
 
 ## Mapa z innego komputera
 
-Mapę można też skopiować z innego komputera do `~/.local/share/aprs-panel/mapa.pmtiles`.
+Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 
 ## Polecenia
 
@@ -87,7 +87,7 @@ Mapę można też skopiować z innego komputera do `~/.local/share/aprs-panel/ma
 - `aprs-panel --port 8074` zmienia port strony
 - `aprs-panel --pobierz-mape` pobiera mapę w terminalu
 
-Ustawienia: `~/.config/aprs-panel/ustawienia.json`. Usunięcie programu: `sudo apt remove aprs-panel`.
+Ustawienia (także poczty), historia, mapa i dziennik są w katalogu `~/.eterion`. Przy pierwszym uruchomieniu program przenosi tam dane z `~/.config/aprs-panel`, `~/.local/share/aprs-panel` i dziennik z `~/aprs-panel`. W miejscu dwóch pierwszych katalogów zostają dowiązania do `~/.eterion`. Usunięcie programu: `sudo apt remove aprs-panel`.
 
 ## Licencje
 

@@ -652,7 +652,7 @@
     $('frames-new').hidden = !framesUnseen;
     $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
     $('frames-more').hidden = !frames.length && framesEnd;
-    var text = framesError || (framesEnd ? 'To pierwsza ramka od uruchomienia. Wcześniejsze są w dzienniku w katalogu aprs-panel.' : '');
+    var text = framesError || (framesEnd ? 'To pierwsza ramka od uruchomienia. Wcześniejsze są w dzienniku w katalogu ~/.eterion/dziennik.' : '');
     if (text || !framesBusy) $('frames-more').textContent = text;  // kręciołek tylko podczas wczytywania
     else if (!$('frames-more').querySelector('.spin')) {
       $('frames-more').textContent = '';

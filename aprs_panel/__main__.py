@@ -7,7 +7,7 @@ import threading
 import urllib.request
 import webbrowser
 
-from . import VERSION, config, mapget, modes
+from . import VERSION, config, mapget, migrate, modes
 from .core import Engine
 from .journal import Journal
 from .store import Store
@@ -29,7 +29,10 @@ def main():
     p.add_argument('--version', action='version', version=VERSION)
     args = p.parse_args()
 
+    url = 'http://127.0.0.1:{}/'.format(args.port)
     if args.pobierz_mape:
+        if not _running(url):  # działającej starszej wersji nie zabieramy plików
+            _migrate()
         def progress(done, total):
             print('\r{:.0f} z {:.0f} MB '.format(done / 1e6, total / 1e6), end='', flush=True)
         try:
@@ -41,7 +44,6 @@ def main():
             raise SystemExit('\nPrzerwano. To samo polecenie dokończy pobieranie.')
         return
 
-    url = 'http://127.0.0.1:{}/'.format(args.port)
     config_path = os.path.join(config.CONFIG_DIR, 'ustawienia.json')
     first = url + ('tryb/' if args.wybierz_tryb else '')
     try:
@@ -53,6 +55,7 @@ def main():
                 webbrowser.open(first)
             return
         raise SystemExit('Port {} jest zajęty. Wybierz inny: aprs-panel --port 8074'.format(args.port))
+    _migrate()  # dopiero teraz: wiadomo, że program jeszcze nie działa
 
     def make_engine():
         store = Store(os.path.join(config.DATA_DIR, 'historia.db'))
@@ -77,6 +80,13 @@ def main():
     except KeyboardInterrupt:
         pass
     panel.stop()
+
+
+def _migrate():
+    try:
+        migrate.run()
+    except OSError as e:
+        raise SystemExit('Nie udało się przenieść danych do {}: {}'.format(config.DIR, e))
 
 
 def _running(url):

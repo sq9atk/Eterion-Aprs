@@ -5,11 +5,15 @@ import re
 import urllib.parse
 
 HOME = os.path.expanduser('~')
-CONFIG_DIR = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.join(HOME, '.config'), 'aprs-panel')
-DATA_DIR = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.join(HOME, '.local', 'share'), 'aprs-panel')
+# ustawienia, historia, mapa, klucze i dziennik w jednym katalogu
+DIR = os.path.join(HOME, '.eterion')
+CONFIG_DIR = DATA_DIR = DIR
+LOG_DIR = os.path.join(DIR, 'dziennik')
 
-# dziennik ramek i stacji: w katalogu domowym, żeby łatwo go znaleźć
-LOG_DIR = os.path.join(HOME, 'aprs-panel')
+# miejsca używane do wersji 0.22, stąd migrate.py przenosi dane
+OLD_CONFIG_DIR = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.join(HOME, '.config'), 'aprs-panel')
+OLD_DATA_DIR = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.join(HOME, '.local', 'share'), 'aprs-panel')
+OLD_LOG_DIR = os.path.join(HOME, 'aprs-panel')
 
 DEFAULTS = {
     'call': '',
