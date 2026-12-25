@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Robi aprs_panel/vendor/aprs_deviceid/tocalls.json ze spisu aprs-deviceid.
+"""Robi eterion/vendor/aprs_deviceid/tocalls.json ze spisu aprs-deviceid.
 
 Użycie: tools/urzadzenia.py tocalls.yaml (z github.com/aprsorg/aprs-deviceid). Wymaga PyYAML, tylko tutaj.
 """
@@ -10,7 +10,7 @@ import sys
 
 import yaml
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'aprs_panel', 'vendor', 'aprs_deviceid', 'tocalls.json')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'eterion', 'vendor', 'aprs_deviceid', 'tocalls.json')
 CALLSIGN = re.compile(r'\b[A-Z]{1,2}\d[A-Z]{1,4}\b|,')  # autor jako „vendor” nic czytającemu nie mówi
 
 

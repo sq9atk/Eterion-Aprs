@@ -10,7 +10,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import VERSION, console, mapget, remote, tunnel
+from . import SERVER_NAMES, VERSION, console, mapget, remote, tunnel
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -84,7 +84,7 @@ class Server(ThreadingMixIn, HTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
-    server_version = 'aprs-panel/' + VERSION
+    server_version = SERVER_NAMES[0] + VERSION
     timeout = 60
 
     def log_message(self, *args):

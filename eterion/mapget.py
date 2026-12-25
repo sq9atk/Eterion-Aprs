@@ -136,7 +136,7 @@ class Remote(object):
 
     def read(self, offset, length, tries=6):
         request = urllib.request.Request(self.url, headers={
-            'Range': 'bytes={}-{}'.format(offset, offset + length - 1), 'User-Agent': 'aprs-panel'})
+            'Range': 'bytes={}-{}'.format(offset, offset + length - 1), 'User-Agent': 'eterion'})
         for attempt in range(tries):
             try:
                 with urllib.request.urlopen(request, timeout=60) as r:

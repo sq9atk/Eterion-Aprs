@@ -1,10 +1,10 @@
 import time
 import unittest
 
-from aprs_panel import config, core, digis
-from aprs_panel.ax25 import Frame
-from aprs_panel.digis import skills, used_hops
-from aprs_panel.store import Store
+from eterion import config, core, digis
+from eterion.ax25 import Frame
+from eterion.digis import skills, used_hops
+from eterion.store import Store
 from tests.test_chat import FakeLink
 
 

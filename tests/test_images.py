@@ -2,9 +2,9 @@ import base64
 import random
 import unittest
 
-from aprs_panel import bitmap, chat, config, core, images
-from aprs_panel.ax25 import Frame, decode_ax25, encode_ax25
-from aprs_panel.store import Store
+from eterion import bitmap, chat, config, core, images
+from eterion.ax25 import Frame, decode_ax25, encode_ax25
+from eterion.store import Store
 from tests.test_chat import Clock
 
 

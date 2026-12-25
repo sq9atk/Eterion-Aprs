@@ -6,13 +6,13 @@ import threading
 import unittest
 import urllib.request
 
-from aprs_panel import config
-from aprs_panel.ax25 import Frame
-from aprs_panel.core import Engine
-from aprs_panel.decode import decode
-from aprs_panel.journal import Journal
-from aprs_panel.store import Store
-from aprs_panel.web import Server
+from eterion import config
+from eterion.ax25 import Frame
+from eterion.core import Engine
+from eterion.decode import decode
+from eterion.journal import Journal
+from eterion.store import Store
+from eterion.web import Server
 
 POS = '5224.50N/01655.40E>'
 

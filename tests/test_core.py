@@ -1,8 +1,8 @@
 import unittest
 
-from aprs_panel import config, core
-from aprs_panel.ax25 import Frame
-from aprs_panel.store import Store
+from eterion import config, core
+from eterion.ax25 import Frame
+from eterion.store import Store
 
 
 class EngineTest(unittest.TestCase):

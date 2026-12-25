@@ -1,9 +1,9 @@
 import re
 import unittest
 
-from aprs_panel import beacon, chat, config, core
-from aprs_panel.ax25 import Frame, decode_ax25, encode_ax25
-from aprs_panel.store import Store
+from eterion import beacon, chat, config, core
+from eterion.ax25 import Frame, decode_ax25, encode_ax25
+from eterion.store import Store
 
 
 class FakeLink(object):

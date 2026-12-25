@@ -1,9 +1,9 @@
 import struct
 import unittest
 
-from aprs_panel.ax25 import Frame, FrameError, decode_ax25, parse_tnc2
-from aprs_panel.decode import decode
-from aprs_panel.links import AgwLink, AprsIsLink, KissLink, LinkError
+from eterion.ax25 import Frame, FrameError, decode_ax25, parse_tnc2
+from eterion.decode import decode
+from eterion.links import AgwLink, AprsIsLink, KissLink, LinkError
 
 
 def address(call, ssid=0, used=False, last=False):

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from aprs_panel import config, migrate
+from eterion import config, migrate
 
 
 class MigrateTest(unittest.TestCase):

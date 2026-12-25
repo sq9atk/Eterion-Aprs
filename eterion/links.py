@@ -182,7 +182,7 @@ class AprsIsLink(Link):
         self.call = call
         self.passcode = passcode
         self.verified = False
-        self.login = 'user {} pass {} vers aprs-panel {} filter r/{:.3f}/{:.3f}/{}\r\n'.format(
+        self.login = 'user {} pass {} vers eterion {} filter r/{:.3f}/{:.3f}/{}\r\n'.format(
             call, passcode or -1, VERSION, lat, lon, radius)
 
     def hello(self, sock):

@@ -1,6 +1,6 @@
 # Eterion
 
-Pakiet i polecenie nadal nazywają się `aprs-panel`.
+Do wersji 0.28 pakiet i polecenie nazywały się `aprs-panel`. Instalacja pakietu `eterion` usuwa stary pakiet, a dane w `~/.eterion` zostają. Stare polecenie `aprs-panel` nadal działa jako dowiązanie do `eterion`.
 
 APRS w przeglądarce: mapa stacji, czat i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Działa na Ubuntu 16.04 i nowszych, także 32-bitowych.
 
@@ -8,9 +8,9 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.28.1_all.deb
+    sudo apt install ./eterion_0.29.0_all.deb
 
-Potem uruchom „Eterion” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
+Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
 ## Pierwsze uruchomienie
 
@@ -59,7 +59,7 @@ Wiadomość można wysłać także na własny znak. Idzie w eter raz, bez ponawi
 
 ## Obrazki
 
-W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika aprs-panel 0.9.0 lub nowszego. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
+W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika Eteriona (dawniej aprs-panel) 0.9.0 lub nowszego. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
 
 Gdy rozmówca tylko odbiera, nie poprosi o części. Przy wysłanym obrazku kliknij wtedy „⏩ Nie czekaj”: pójdzie zapowiedź i od razu wszystkie części. Zgubionych nikt nie zamówi, ale „⏩ Nadaj jeszcze raz” uzupełni u odbiorcy to, czego brakuje. Przycisk jest w programie nadawcy od wersji 0.19.0, odbiorcy wystarczy 0.9.0.
 
@@ -78,7 +78,7 @@ Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie normalnym i 
 - **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion” ją otworzy. Krzyżyk zamyka wtedy samo okno, serwer działa dalej; żeby go wyłączyć, zmień tryb na normalny i zamknij program.
 - **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073). Ten komputer nie używa wtedy swojego radia: beacon, wiadomości i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
 
-Na serwerze musi działać aprs-panel (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `aprs-panel`; pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
+Na serwerze musi działać Eterion (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `eterion` (klucze założone przed 0.29: `aprs-panel`); pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
 
 ### Podgląd zdalnego sterowania
 
@@ -102,13 +102,13 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 
 ## Polecenia
 
-- `aprs-panel --bez-przegladarki` nie otwiera przeglądarki
-- `aprs-panel --tryb serwer` (albo `normalny`, `interfejs`) uruchamia w tym trybie, bez zapamiętywania
-- `aprs-panel --wybierz-tryb` otwiera wybór trybu, zanim program połączy się z radiem
-- `aprs-panel --port 8074` zmienia port strony
-- `aprs-panel --pobierz-mape` pobiera mapę w terminalu
+- `eterion --bez-przegladarki` nie otwiera przeglądarki
+- `eterion --tryb serwer` (albo `normalny`, `interfejs`) uruchamia w tym trybie, bez zapamiętywania
+- `eterion --wybierz-tryb` otwiera wybór trybu, zanim program połączy się z radiem
+- `eterion --port 8074` zmienia port strony
+- `eterion --pobierz-mape` pobiera mapę w terminalu
 
-Ustawienia (także poczty), historia, mapa i dziennik są w katalogu `~/.eterion`. Przy pierwszym uruchomieniu program przenosi tam dane z `~/.config/aprs-panel`, `~/.local/share/aprs-panel` i dziennik z `~/aprs-panel`. W miejscu dwóch pierwszych katalogów zostają dowiązania do `~/.eterion`. Usunięcie programu: `sudo apt remove aprs-panel`.
+Ustawienia (także poczty), historia, mapa i dziennik są w katalogu `~/.eterion`. Przy pierwszym uruchomieniu program przenosi tam dane z `~/.config/aprs-panel`, `~/.local/share/aprs-panel` i dziennik z `~/aprs-panel`. W miejscu dwóch pierwszych katalogów zostają dowiązania do `~/.eterion`. Usunięcie programu: `sudo apt remove eterion`.
 
 ## Licencje
 

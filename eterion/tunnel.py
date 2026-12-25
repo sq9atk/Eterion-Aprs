@@ -14,6 +14,7 @@ import socket
 import subprocess
 import threading
 
+from . import SERVER_NAMES
 from .config import ConfigError, _number
 
 ASKPASS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'askpass.sh')
@@ -203,7 +204,7 @@ class Tunnel(object):
     def _spawn(self, command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL):
         env = dict(os.environ, LC_ALL='C')
         if self._password:
-            env.update(SSH_ASKPASS=ASKPASS, SSH_ASKPASS_REQUIRE='force', APRS_PANEL_SSH=self._password)
+            env.update(SSH_ASKPASS=ASKPASS, SSH_ASKPASS_REQUIRE='force', ETERION_SSH=self._password)
             env.setdefault('DISPLAY', ':0')  # starsze ssh bez tego nie pyta przez SSH_ASKPASS
         with self._lock:
             if self._stop.is_set():
@@ -234,7 +235,7 @@ class Tunnel(object):
         self.note = ''
         if not os.path.exists(self.key):
             os.makedirs(os.path.dirname(self.key), mode=0o700, exist_ok=True)
-            _, err, code = self._call(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'aprs-panel', '-f', self.key])
+            _, err, code = self._call(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'eterion', '-f', self.key])
             if code:
                 self.note = 'Nie udało się założyć klucza: ' + err.strip()
                 return None
@@ -301,7 +302,7 @@ class Tunnel(object):
         try:
             c.request('HEAD', '/', headers={'Host': '127.0.0.1:{}'.format(self.ssh['panel_port']), MARK: '1'})
             r = c.getresponse()
-            if not (r.getheader('Server') or '').startswith('aprs-panel/'):
+            if not (r.getheader('Server') or '').startswith(SERVER_NAMES):
                 return 'Na porcie {panel_port} serwera działa inny program niż panel APRS'.format(**self.ssh)
             if r.status != 200:
                 return 'Panel na serwerze sam działa jako interfejs. Ustaw go tam jako serwer'

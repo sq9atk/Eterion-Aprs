@@ -30,6 +30,7 @@ MAX_INCOMING = 4  # odbierane naraz, żeby nikt nie zmusił stacji do ciągłego
 OUT, IN = ('zapowiedz', 'wysylanie'), ('odbieranie',)
 DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
+# „z aprs-panel” w zapowiedzi to część protokołu: starsze programy rozpoznają obrazek tylko po tych słowach
 START = re.compile(r'^Obrazek (\d{1,2})x(\d{1,2}) z aprs-panel #%([0-9a-z]{2})=(\d\d)([0-3])([db])([0-9a-f]{8})$')
 OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,6})|:([!-z}])([!-z}]{1,61}))$')
 

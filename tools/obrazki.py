@@ -66,7 +66,7 @@ PICTURES = [
 
 
 def main():
-    static = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'aprs_panel', 'static')
+    static = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'eterion', 'static')
     browser = sys.argv[1] if len(sys.argv) > 1 else 'google-chrome'
     with tempfile.TemporaryDirectory() as tmp:
         page, shot = os.path.join(tmp, 'x.html'), os.path.join(tmp, 'x.png')

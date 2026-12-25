@@ -7,11 +7,11 @@ import tempfile
 import threading
 import unittest
 
-from aprs_panel import config, mapget
-from aprs_panel.ax25 import Frame
-from aprs_panel.core import Engine
-from aprs_panel.store import Store
-from aprs_panel.web import Server
+from eterion import config, mapget
+from eterion.ax25 import Frame
+from eterion.core import Engine
+from eterion.store import Store
+from eterion.web import Server
 
 BOX = ((14.0, 49.0), (24.0, 49.0), (24.0, 55.0), (14.0, 55.0))
 

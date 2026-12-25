@@ -1409,7 +1409,7 @@
     $('image-title').textContent = 'Wyślij obrazek do ' + chatPeer;
     $('image-work').hidden = true;
     $('image-ok').disabled = true;
-    imageInfo('Rozmówca też musi używać Eterion (aprs-panel) w wersji co najmniej 0.9.0.');
+    imageInfo('Rozmówca też musi używać Eterion w wersji co najmniej 0.9.0.');
     $('image-dialog').hidden = false;
     $('image-picks').firstChild.focus();
   };

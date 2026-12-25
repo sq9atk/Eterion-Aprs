@@ -5,11 +5,11 @@ import tempfile
 import time
 import unittest
 
-from aprs_panel import config
-from aprs_panel.ax25 import Frame
-from aprs_panel.core import Engine
-from aprs_panel.links import AprsIsLink
-from aprs_panel.store import Store
+from eterion import config
+from eterion.ax25 import Frame
+from eterion.core import Engine
+from eterion.links import AprsIsLink
+from eterion.store import Store
 
 
 class Server(object):

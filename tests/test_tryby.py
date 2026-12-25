@@ -8,10 +8,10 @@ import time
 import unittest
 from unittest import mock
 
-from aprs_panel import config, modes, remote, tunnel
-from aprs_panel.core import Engine
-from aprs_panel.store import Store
-from aprs_panel.web import Server
+from eterion import config, modes, remote, tunnel
+from eterion.core import Engine
+from eterion.store import Store
+from eterion.web import Server
 
 SSH = {'host': '192.168.1.10', 'user': 'radio', 'port': 3222, 'panel_port': 8073}
 

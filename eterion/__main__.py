@@ -7,7 +7,7 @@ import threading
 import urllib.request
 import webbrowser
 
-from . import VERSION, config, mapget, migrate, modes
+from . import SERVER_NAMES, VERSION, config, mapget, migrate, modes
 from .core import Engine
 from .journal import Journal
 from .store import Store
@@ -18,7 +18,7 @@ def main():
     # terminal bez polskich liter (LC_ALL=C) nie może zatrzymać programu
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, sys.stdout.encoding, 'replace', line_buffering=True)
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, sys.stderr.encoding, 'replace', line_buffering=True)
-    p = argparse.ArgumentParser(prog='aprs-panel', description='APRS w przeglądarce, przez Direwolf.')
+    p = argparse.ArgumentParser(prog='eterion', description='APRS w przeglądarce, przez Direwolf.')
     p.add_argument('--port', type=int, default=8073, help='port strony (domyślnie 8073)')
     p.add_argument('--bez-przegladarki', action='store_true', help='nie otwieraj przeglądarki')
     p.add_argument('--tryb', choices=modes.MODES, help='tryb pracy tylko na to uruchomienie: normalny, '
@@ -54,7 +54,7 @@ def main():
             if not args.bez_przegladarki:
                 webbrowser.open(first)
             return
-        raise SystemExit('Port {} jest zajęty. Wybierz inny: aprs-panel --port 8074'.format(args.port))
+        raise SystemExit('Port {} jest zajęty. Wybierz inny: eterion --port 8074'.format(args.port))
     _migrate()  # dopiero teraz: wiadomo, że program jeszcze nie działa
 
     def make_engine():
@@ -92,7 +92,7 @@ def _migrate():
 def _running(url):
     try:
         with urllib.request.urlopen(url, timeout=3) as r:
-            return r.headers.get('Server', '').startswith('aprs-panel/')
+            return r.headers.get('Server', '').startswith(SERVER_NAMES)
     except OSError:
         return False
 

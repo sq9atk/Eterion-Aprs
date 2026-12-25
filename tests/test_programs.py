@@ -1,8 +1,8 @@
 import unittest
 
-from aprs_panel.ax25 import parse_tnc2
-from aprs_panel.decode import decode
-from aprs_panel.programs import program
+from eterion.ax25 import parse_tnc2
+from eterion.decode import decode
+from eterion.programs import program
 
 
 def app(line):

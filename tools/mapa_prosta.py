@@ -1,10 +1,10 @@
-# Buduje aprs_panel/static/mapa-prosta z plików roads/water/places/borders.parquet w bieżącym katalogu
+# Buduje eterion/static/mapa-prosta z plików roads/water/places/borders.parquet w bieżącym katalogu
 # (wycinki Overture Maps zrobione przez mapa_pobierz.py). Potrzebne: pyarrow i shapely 2.
 import json, math, os, collections, pyarrow.parquet as pq, shapely
 from shapely import wkb
 from shapely.ops import linemerge
 W,S,E,N=13.8,48.8,24.4,55.0; DX,DY=1.0,0.5; K=10000
-OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','aprs_panel','static','mapa-prosta'); os.makedirs(OUT,exist_ok=True)
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','eterion','static','mapa-prosta'); os.makedirs(OUT,exist_ok=True)
 ROAD={'motorway':0,'trunk':1,'primary':2,'secondary':3,'tertiary':4}
 
 def rows(name):
