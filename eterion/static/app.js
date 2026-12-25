@@ -846,6 +846,17 @@
     });
   }
 
+  // własne ramki nie trafiają na listę stacji, więc chmurka bierze dane z ustawień
+  function ownTip() {
+    var box = el('div'), b = config.beacon;
+    box.appendChild(el('b', 'radio', config.call || 'Moja stacja'));
+    ['Twoja stacja', b.comment, config.lat.toFixed(5) + ', ' + config.lon.toFixed(5),
+      b.enabled ? 'Radiolatarnia co ' + b.minutes + ' min' : 'Radiolatarnia wyłączona'].forEach(function (line) {
+      if (line) box.appendChild(el('div', '', line));
+    });
+    return box;
+  }
+
   function drawOwn() {
     if (ownMarker) map.removeLayer(ownMarker);
     ownMarker = null;
@@ -858,7 +869,7 @@
       icon: G.divIcon({ className: 'mark', iconSize: iconSize(), html: html }), keyboard: false, zIndexOffset: 1000
     }).addTo(map);
     var own = ownMarker;
-    clickTip(own, function () { return stations[call] ? tip(stations[call]) : el('b', '', call || 'Moja stacja'); });
+    clickTip(own, ownTip);
     own.on('click', function () { if (stations[call]) select(call); openTip(own); });
   }
 
