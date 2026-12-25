@@ -248,3 +248,71 @@ summary { cursor: pointer; }
   #search { width: 120px; }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after { animation: none; } }
+
+/* Styl APRSdroid (Android Holo): tylko kolory i wygląd, bez zmian rozkładu. Ma też klasę .dark, więc stoi na końcu */
+:root.aprsdroid {
+  --bg: #000; --soft: #1c1c1c; --line: #333; --ink: #fff; --dim: #b0b0b0;
+  --bar: #222; --radio: #30b030; --net: #8080b0; --accent: #33b5e5; --bad: #ffb0b0;
+}
+.aprsdroid body { font-family: "Roboto", "Droid Sans", "Ubuntu", "Noto Sans", "DejaVu Sans", sans-serif; }
+.aprsdroid button { border-color: #3d3d3d; border-radius: 2px; background: #333; }
+.aprsdroid button:hover { background: #444; }
+.aprsdroid button:active { background: #1d6f8f; }
+.aprsdroid button.main { border-color: #33b5e5; background: #15566f; color: #fff; }
+.aprsdroid input:not([type=checkbox]), .aprsdroid textarea, .aprsdroid select { border-width: 0 0 1px; border-style: solid; border-color: #666; border-radius: 0; background-color: #000; color: #fff; }
+.aprsdroid input:focus, .aprsdroid textarea:focus, .aprsdroid select:focus { border-color: #33b5e5; }
+
+.aprsdroid header { box-shadow: inset 0 -2px #33b5e5; }
+.aprsdroid header #own { border-color: transparent; background: none; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+.aprsdroid header #own:hover { background: #ffffff1c; }
+.aprsdroid header .link, .aprsdroid header #quit { background: none; }
+.aprsdroid header .link:hover { background: #ffffff1c; }
+.aprsdroid header #quit:hover, .aprsdroid header #quit.armed { border-color: #c0392b; background: #c0392b; }
+.aprsdroid header input#search { border: 0; border-bottom: 1px solid #888; background: none; }
+.aprsdroid #beacon { background: #444; color: #fff; }
+.aprsdroid #beacon:hover { background: #555; }
+
+.aprsdroid nav { background: #222; }
+.aprsdroid nav button { border-width: 0 0 3px; border-color: transparent; border-radius: 0; background: none; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.aprsdroid nav button[aria-selected=true] { border-color: #33b5e5; color: #fff; }
+.aprsdroid legend, .aprsdroid #tab-station h3 { color: #33b5e5; }
+
+/* lista stacji: znak jak w telefonie, jaśniejszy dla świeżych */
+.aprsdroid #stations button { background: #000; }
+.aprsdroid #stations button:hover { background: #12404f; }
+.aprsdroid #stations button.write { background: #333; }
+.aprsdroid .name, .aprsdroid #tab-station h2, .aprsdroid #chat-peer { font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+.aprsdroid #stations .name { color: #ffffe8; font-size: 16px; }
+.aprsdroid #stations .old .name { color: #808050; }
+.aprsdroid #stations small { color: #d0d0b0; }
+.aprsdroid #stations .note { color: #8080b0; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+.aprsdroid #stations .path { color: #b0b080; }
+
+/* ramki i wiadomości: kolory z dziennika APRSdroida */
+.aprsdroid #frames button { background: none; color: #c0c080; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+.aprsdroid #frames .path { color: #b0b080; }
+.aprsdroid #frames code, .aprsdroid .raw { color: #8080b0; }
+.aprsdroid #frames .nadane code { color: #30b030; }
+.aprsdroid #frame-filter button[aria-pressed=false] { background: none; }
+.aprsdroid #filter-all, .aprsdroid #messages small button, .aprsdroid #bulletins small button { border: 0; background: none; }
+.aprsdroid #chats button { background: #000; }
+.aprsdroid #chats button:hover { background: #12404f; }
+.aprsdroid #chats .name, .aprsdroid #bulletins .name { color: #b0b080; }
+.aprsdroid #messages li { border-radius: 2px; background: #1c1c1c; color: #80a080; }
+.aprsdroid #messages li.in { color: #a8a8e0; }
+.aprsdroid #messages li.out { background: #10252d; }
+.aprsdroid #messages li.potwierdzono { color: #30b030; }
+.aprsdroid #messages li.odrzucono { color: #e06060; }
+.aprsdroid #messages li.brak { color: #c0a0a0; }
+.aprsdroid .symbols button[aria-pressed=true] { border-color: #33b5e5; background: #12404f; }
+.aprsdroid .dialog, .aprsdroid #notice, .aprsdroid #pick { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
+
+/* mapa zostaje jasna, znaki czarne z zieloną poświatą */
+.aprsdroid #map { background: #d6e0df; }
+.aprsdroid .mark .call, .aprsdroid .mark.net .call { padding: 0 2px; background: none; color: #000; font: 700 13px/16px "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace;
+  text-shadow: 0 0 3px #c8ffc8, 0 0 3px #c8ffc8, 0 0 2px #c8ffc8, 0 0 2px #c8ffc8; }
+.aprsdroid .mark.net .call { color: #30307a; }
+.aprsdroid .leaflet-bar a { background: #222; color: #fff; border-color: #444; }
+.aprsdroid .leaflet-control-attribution { background: #ffffffcc; color: #333; }
+.aprsdroid .leaflet-control-attribution a { color: #0078a8; }
+.aprsdroid .leaflet-tooltip { border-radius: 2px; background: #222; }

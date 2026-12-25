@@ -171,7 +171,9 @@
     var offline = config.map === 'offline', dark = config.theme === 'ciemny';
     var simple = config.map === 'prosta';
     var key = [config.map, config.theme, offline ? mapState.version : ''].join('|');
-    document.documentElement.classList.toggle('dark', dark);
+    var droid = config.theme === 'aprsdroid';  // ciemne okna jak w telefonie, ale mapa jasna
+    document.documentElement.classList.toggle('dark', dark || droid);
+    document.documentElement.classList.toggle('aprsdroid', droid);
     showNotice();
     if (key === baseKey) return;
     baseKey = key;
@@ -362,6 +364,7 @@
         send.dataset.name = s.name;
       }
     }
+    row.classList.toggle('old', now() - s.ts > OLD);  // styl APRSdroid przygasza dawno słyszane
     if (row.whenText !== when) row.when.textContent = row.whenText = when;
     if (row.noteText !== note) row.note.textContent = row.noteText = note;
     var path = s.path + '|' + (s.gate || '') + '|' + s.direct;

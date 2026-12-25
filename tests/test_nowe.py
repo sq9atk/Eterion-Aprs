@@ -42,6 +42,12 @@ class Messaging(unittest.TestCase):
         self.assertTrue(engine.stations['SP3ABC']['msg'])
 
 
+class Wyglad(unittest.TestCase):
+    def test_styl_aprsdroid(self):
+        self.assertEqual(config.validate({'theme': 'aprsdroid'})['theme'], 'aprsdroid')
+        self.assertRaises(config.ConfigError, config.validate, {'theme': 'inny'})
+
+
 class Restart(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
