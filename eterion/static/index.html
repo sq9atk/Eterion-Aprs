@@ -127,8 +127,9 @@
         <label><input type="checkbox" id="show-aprsis" checked> net</label>
         <label><input type="checkbox" id="show-tracks" checked> ślady</label>
       </div>
-      <div class="filters">
-        <label>Kolejność: <select id="sort-stations"><option value="">od najnowszej</option><option value="blisko">od najbliższej</option></select></label>
+      <div class="filters" id="sort-stations" role="group" aria-label="Kolejność stacji">
+        <button type="button" id="sort-time" aria-pressed="true" title="Od najnowszej">CZAS</button>
+        <button type="button" id="sort-near" aria-pressed="false" title="Od najbliższej">ODLEGŁOŚĆ</button>
       </div>
       <ul id="stations"></ul>
       <p class="empty" id="stations-empty">Czekam na pierwszą stację.</p>
