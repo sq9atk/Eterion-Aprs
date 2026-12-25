@@ -2232,8 +2232,8 @@
   function setLink(source, state) {
     var b = $('link-' + source);
     b.className = 'link ' + state.state;
-    b.title = state.text;
-    b.setAttribute('aria-label', b.textContent + ': ' + state.text);
+    b.title = b.textContent + ': ' + state.text;  // w małym oknie zostaje sama lampka, nazwę daje dymek
+    b.setAttribute('aria-label', b.title);
     if (source === 'mail') {
       b.hidden = state.state === 'wylaczono';
       $('mail-state').textContent = state.text;
