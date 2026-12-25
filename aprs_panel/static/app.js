@@ -121,11 +121,13 @@
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
-  var SCALES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1 };
+  var SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1, s: 1 };
+  var SCALES = { t: SIZES, u: SIZES, s: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] };  // t tekst, u elementy, s odstępy
   function applyScales() {
     var root = document.documentElement;
     root.style.setProperty('--t', scales.t);
     root.style.setProperty('--u', scales.u);
+    root.style.setProperty('--s', scales.s);
     var m = Math.max(scales.t, scales.u);
     root.style.setProperty('--m', m);
     // panel boczny rośnie razem z napisami, ale nie zabiera mapie więcej niż 55% okna
@@ -134,7 +136,7 @@
   }
   Object.keys(scales).forEach(function (k) {
     var saved = parseFloat(localStorage.getItem('skala-' + k));
-    if (SCALES.indexOf(saved) >= 0) scales[k] = saved;
+    if (SCALES[k].indexOf(saved) >= 0) scales[k] = saved;
   });
   applyScales();
   function iconSize() { return [24 * scales.u, 24 * scales.u]; }
@@ -151,8 +153,8 @@
   function showScales() {
     Object.keys(scales).forEach(function (k) {
       $('scale-' + k).textContent = Math.round(scales[k] * 100) + '%';
-      $('scale-' + k + '-less').disabled = scales[k] === SCALES[0];
-      $('scale-' + k + '-more').disabled = scales[k] === SCALES[SCALES.length - 1];
+      $('scale-' + k + '-less').disabled = scales[k] === SCALES[k][0];
+      $('scale-' + k + '-more').disabled = scales[k] === SCALES[k][SCALES[k].length - 1];
     });
   }
   function setScale(k, value) {
@@ -170,8 +172,8 @@
   }
   Object.keys(scales).forEach(function (k) {
     $('scale-' + k).onclick = function () { setScale(k, 1); };
-    $('scale-' + k + '-less').onclick = function () { setScale(k, SCALES[SCALES.indexOf(scales[k]) - 1]); };
-    $('scale-' + k + '-more').onclick = function () { setScale(k, SCALES[SCALES.indexOf(scales[k]) + 1]); };
+    $('scale-' + k + '-less').onclick = function () { setScale(k, SCALES[k][SCALES[k].indexOf(scales[k]) - 1]); };
+    $('scale-' + k + '-more').onclick = function () { setScale(k, SCALES[k][SCALES[k].indexOf(scales[k]) + 1]); };
   });
   showScales();
   fitBar();
