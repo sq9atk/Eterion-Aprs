@@ -371,16 +371,9 @@
   </button>
   <button type="button" class="p-box" id="p-range" title="Najdalsza stacja odebrana dziś z radia"><small>Zasięg dziś</small><b id="p-km">–</b><small id="p-far"></small></button>
   <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania radiolatarni"><small>Radiolatarnia za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
-  <button type="button" class="p-box" id="scale-open" title="Tekst, elementy, odstępy, APRS, nazwy" aria-label="Tekst, elementy, odstępy, APRS, nazwy" aria-expanded="false">Aa</button>
-  <div class="p-box p-scale">
-    <span><small>Tekst</small><button type="button" id="scale-t-less" title="Tekst: pomniejsz" aria-label="Tekst: pomniejsz">−</button><button type="button" class="now" id="scale-t" title="Tekst: wróć do 100%"></button><button type="button" id="scale-t-more" title="Tekst: powiększ" aria-label="Tekst: powiększ">+</button></span>
-    <span><small>Elementy</small><button type="button" id="scale-u-less" title="Elementy (przyciski, ikony): pomniejsz" aria-label="Elementy: pomniejsz">−</button><button type="button" class="now" id="scale-u" title="Elementy: wróć do 100%"></button><button type="button" id="scale-u-more" title="Elementy (przyciski, ikony): powiększ" aria-label="Elementy: powiększ">+</button></span>
-    <span><small>Odstęp</small><button type="button" id="scale-s-less" title="Odstępy: zmniejsz" aria-label="Odstępy: zmniejsz">−</button><button type="button" class="now" id="scale-s" title="Odstępy: wróć do 100%"></button><button type="button" id="scale-s-more" title="Odstępy: zwiększ" aria-label="Odstępy: zwiększ">+</button></span>
-    <span><small>APRS</small><button type="button" id="scale-a-less" title="Stacje na mapie: ikony, znaki, chmurki i ślady: pomniejsz" aria-label="APRS: pomniejsz">−</button><button type="button" class="now" id="scale-a" title="APRS: wróć do 100%"></button><button type="button" id="scale-a-more" title="Stacje na mapie: ikony, znaki, chmurki i ślady: powiększ" aria-label="APRS: powiększ">+</button></span>
-    <span><small>Nazwy</small><button type="button" id="scale-n-less" title="Nazwy miejscowości i ulic na mapie: pomniejsz" aria-label="Nazwy: pomniejsz">−</button><button type="button" class="now" id="scale-n" title="Nazwy: wróć do 100%"></button><button type="button" id="scale-n-more" title="Nazwy miejscowości i ulic na mapie: powiększ" aria-label="Nazwy: powiększ">+</button></span>
-    <span><small>Detale</small><button type="button" id="scale-d-less" title="Szczegóły mapy prostej i wektorowej (drogi, ulice, miejscowości): mniej" aria-label="Detale: mniej">−</button><button type="button" class="now" id="scale-d" title="Detale: wróć do zwykłych"></button><button type="button" id="scale-d-more" title="Szczegóły mapy prostej i wektorowej (drogi, ulice, miejscowości): więcej" aria-label="Detale: więcej">+</button></span>
-  </div>
+  <button type="button" class="p-box" id="scale-open" title="Powiększanie: rozwiń" aria-label="Powiększanie" aria-expanded="false">Aa <i>▴</i></button>
 </footer>
+<div id="scales" role="dialog" aria-label="Powiększanie" hidden></div>
 <script src="compat.js"></script>
 <script src="/tryb/widok.js"></script>
 <script src="vendor/leaflet.js"></script>

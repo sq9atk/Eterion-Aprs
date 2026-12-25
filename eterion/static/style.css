@@ -216,7 +216,10 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 .picking #map { cursor: crosshair; }
 
 /* ikony i podpisy na mapie mają własną skalę (kontrolka „Mapa”): wewnątrz nich --u i --t znaczą co innego */
-.mark, .track-dot, .wave, .leaflet-tooltip { --u: var(--mi, 1); --t: var(--mt, 1.3); }
+.mark, .wave { --u: var(--mi, 1); }
+.mark .call { --t: var(--ct, 1.3); }
+.leaflet-tooltip { --u: var(--du, 1); --t: var(--dt, 1.3); }
+.track-dot { --u: var(--lu, 1); }
 .grid-label { --t: var(--gt, 1.3); }  /* siatka lokatorów idzie z nazwami mapy */
 .mark { transition: opacity .3s; }
 .mark .call { position: absolute; left: calc(25px * var(--u)); top: calc(12px * var(--u) - 8px * var(--t)); padding: 0 calc(5px * var(--s)); border-radius: 4px; white-space: nowrap; font: 600 calc(11px * var(--t))/calc(16px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif;
@@ -467,7 +470,7 @@ summary { cursor: pointer; }
 /* Pasek statusu na dole. Zawsze ciemny, kolory zależą od wyglądu. Bez stałych animacji: słaby komputer */
 #pasek { --p-bg: #0b1f27; --p-ink: #e8f6f8; --p-dim: #8fb0b8; --p-glow: #4fe3d0; --p-line: #ffffff1f;
   --p-radio: #5fd68b; --p-aprsis: #a98cff; --p-nadane: #ffb454; --p-off: #ffffff14;
-  position: relative; z-index: 1001; flex: none; display: flex; align-items: stretch; height: calc(60px * var(--m)); min-height: 84px; overflow: hidden; border-top: 2px solid var(--p-glow);
+  position: relative; z-index: 1001; flex: none; display: flex; align-items: stretch; height: calc(60px * var(--m)); overflow: hidden; border-top: 2px solid var(--p-glow);
   background: var(--p-bg); background-image: linear-gradient(#ffffff17, #ffffff00 55%); color: var(--p-ink); font-size: calc(12px * var(--t)); line-height: 1.25; }
 #pasek .p-box { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 calc(14px * var(--s)); border: 0; border-right: 1px solid var(--p-line); border-radius: 0; background: none; color: inherit; font: inherit; text-transform: none; letter-spacing: 0; }
 #pasek button.p-box:hover { background: #ffffff14; }
@@ -495,16 +498,6 @@ summary { cursor: pointer; }
 #p-km { color: var(--p-nadane); font-size: calc(19px * var(--t)); line-height: calc(22px * var(--t)); }
 #p-far { min-height: calc(13px * var(--u)); }
 #pasek #p-beacon { min-width: calc(108px * var(--m)); }
-/* kontrolki powiększenia: stały rozmiar, przy górnej krawędzi paska */
-/* dwie kolumny: po lewej okno (Tekst, Elementy, Odstęp), po prawej mapa (APRS, Nazwy) */
-#pasek .p-scale { display: grid; grid-template-rows: repeat(3, 20px); grid-auto-flow: column; grid-column-gap: 10px; justify-content: start; align-content: start; align-items: stretch; padding: 2px 8px 0; border-right: 0; }
-.p-scale span { display: flex; align-items: center; }
-#pasek .p-scale small { width: 60px; font-size: 13px; }
-#pasek .p-scale button { width: 30px; height: 20px; padding: 0; border: 1px solid var(--p-line); border-radius: 4px; background: none; color: var(--p-ink); font: 700 16px/18px "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-#pasek .p-scale button.now { width: 44px; margin: 0 2px; border-color: transparent; font-size: 14px; }
-#pasek .p-scale button:hover { background: #ffffff14; }
-#pasek .p-scale button:disabled { opacity: .35; cursor: default; }
-.wojsko #pasek .p-scale button { border-radius: 0; }
 #p-left { font-size: calc(18px * var(--t)); line-height: calc(22px * var(--t)); }
 .p-bar { display: block; width: calc(80px * var(--u)); height: calc(6px * var(--u)); margin-top: 2px; background: var(--p-off); }
 .p-bar i { display: block; width: 0; height: 100%; background: var(--p-nadane); }
@@ -536,7 +529,6 @@ input[type=checkbox], input[type=radio] { margin: calc(3px * var(--s)) calc(3px 
 
 /* Ikony zakładek i przycisków: widać je dopiero w małym oknie, zamiast napisów */
 .ico { display: none; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-#pasek #scale-open { display: none; }  /* .p-box ma display: flex, więc potrzebne dwa id */
 
 /* Małe okno (klasę ustawia app.js): napisy chowają się, zostają ikony, lampki i liczby */
 .ciasne nav { flex-wrap: nowrap; }
@@ -568,11 +560,6 @@ input[type=checkbox], input[type=radio] { margin: calc(3px * var(--s)) calc(3px 
 .ciasne #pasek #p-last { min-width: calc(100px * var(--m)); }
 .ciasne #p-last svg { width: calc(28px * var(--u)); height: calc(28px * var(--u)); }
 .ciasne .p-traffic canvas { width: calc(90px * var(--u)); height: calc(24px * var(--u)); }
-/* trzy kontrolki chowają się pod „Aa” i wysuwają nad pasek */
-.ciasne #pasek #scale-open { display: flex; font-weight: 700; border-right: 0; }
-.ciasne #pasek .p-scale { display: none; }
-.ciasne #pasek .p-scale.otwarte { display: flex; position: fixed; right: 2px; bottom: calc(40px * var(--m) + 2px); z-index: 1500; padding: 6px 8px; border: 2px solid var(--p-glow); border-radius: 6px; background: var(--p-bg); }
-.ciasne #pasek .p-scale.otwarte small { display: block; }
 @media (max-height: 420px) { .save { position: static; } }
 
 /* Stopniowe chowanie (klasy ustawia app.js). Pełne dane zostają w widoku stacji */
@@ -655,11 +642,36 @@ input[type=checkbox], input[type=radio] { margin: calc(3px * var(--s)) calc(3px 
 .gg .mark.net .call { color: #0a246a; }
 .gg .leaflet-bar a.map-button[aria-pressed=true] { background: #ffd400; color: #000; }
 .gg #pasek { --p-bg: #d4d0c8; --p-ink: #000; --p-dim: #404040; --p-glow: #0a246a; --p-line: #80808099; --p-radio: #006b1f; --p-aprsis: #0a246a; --p-nadane: #c80000; --p-off: #0000001f; border-top: 2px solid #fff; }
-.gg #pasek button.p-box, .gg #pasek .p-scale button { border: 0; background: none; }
-.gg #pasek .p-scale button { border: 1px solid #808080; }
+.gg #pasek button.p-box { border: 0; background: none; }
 /* listy są białe jak lista kontaktów; wypukłe zostają tylko prawdziwe przyciski */
 .gg li > button:first-child { background: #fff; border: 0; }
 .gg li > button:first-child:hover { background: #d8e4f8; }
 .gg li.mine > button:first-child { background: #ffffcc; }
 .gg nav button { padding-left: 1px; padding-right: 1px; }
 .gg #beacon, .gg #beacon-setup { background: #ffd400; color: #000; border-color: #fff #404040 #404040 #fff; border-radius: 0; }
+
+/* Części okna z własną wielkością: w środku nich --t, --u i --m znaczą co innego */
+.leaflet-control-container .leaflet-bar { --u: var(--pu, 1); }
+header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.3); --m: calc(var(--gu, 1) * 1.3); font-size: calc(14px * var(--t)); }
+#pasek { --u: var(--bu, 1); --t: calc(var(--bu, 1) * 1.3); --m: calc(var(--bu, 1) * 1.3); }
+#tab-chats, #tab-chat { --t: var(--wt, 1.3); font-size: calc(14px * var(--t)); }
+#tab-console { --t: var(--kt, 1.3); font-size: calc(14px * var(--t)); }
+
+/* Rozwijane powiększanie nad paskiem. Stały rozmiar, żeby zawsze dało się wrócić */
+#scale-open { font: 700 18px/1 "IBM Plex Sans", sans-serif; }
+#pasek #scale-open { flex-direction: row; min-width: 54px; padding: 0 10px; border-right: 0; font-size: 18px; font-weight: 700; }
+#scale-open i { margin-left: 5px; font-style: normal; font-size: 12px; }
+#scale-open[aria-expanded=true] { background: #ffffff24; }
+#scales { position: fixed; z-index: 1600; right: 2px; max-width: calc(100% - 4px); overflow-y: auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; width: 560px; padding: 4px 8px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); box-shadow: 0 4px 24px #0006; font: 14px/1.2 "IBM Plex Sans", "DejaVu Sans", sans-serif; }
+#scales .group { flex: 1 1 260px; margin: 0 4px; }
+#scales h3 { margin: 6px 0 2px; font-size: 13px; text-transform: uppercase; color: var(--dim); }
+#scales .line { display: flex; align-items: center; min-height: 32px; border-top: 1px solid var(--line); }
+#scales .name { flex: 1; min-width: 0; margin-right: 6px; }
+#scales small { display: block; color: var(--dim); font-size: 11px; }
+#scales button { flex: none; padding: 0; border: 1px solid var(--line); border-radius: 4px; font: 700 15px/1 "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
+#scales button.step { width: 34px; height: 28px; }
+#scales button.now { width: 52px; height: 28px; margin: 0 2px; border-color: transparent; background: none; font-size: 13px; }
+#scales button:disabled { opacity: .35; }
+#scales button.all { margin: 8px 4px 0; padding: 0 12px; height: 28px; font-family: inherit; font-size: 13px; }
+.ciasne #scales small { display: none; }
+.ciasne #scales .line { min-height: 30px; }
