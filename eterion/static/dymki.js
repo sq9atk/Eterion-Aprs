@@ -4,11 +4,22 @@
 // przy pierwszym najechaniu (listy się przerysowują) i podajemy jej tekst zamieniony na bezpieczny.
 (function ($) {
   var BOUND = 'data-dymek';
-  var LOOK = { 'color': 'black', 'background-color': 'white', 'z-index': 3000, 'white-space': 'pre-line', 'pointer-events': 'none' };
+  var LOOK = { 'color': 'black', 'background-color': 'white', 'z-index': 3000, 'position': 'fixed', 'box-sizing': 'border-box', 'white-space': 'pre-line', 'pointer-events': 'none' };
   var current = null, watch = null;
   var options = { css: LOOK, text: function (e) { return $('<div>').text($(e).attr('title') || '').html(); } };
 
   function enabled() { return localStorage.getItem('dymki') !== '0'; }
+
+  // Wtyczka przerzuca dymek w lewo i w górę bez sprawdzania, czy tam jest miejsce, więc w małym oknie
+  // wychodził poza nie. Podmieniamy jej ustawianie: druga strona, a zawsze w granicach okna.
+  function place(event) {
+    var tip = $('#opTooltip'), view = document.documentElement;
+    tip.css({ 'left': 0, 'top': 0, 'max-width': Math.min(280, view.clientWidth - 8) });
+    var w = tip.outerWidth(), h = tip.outerHeight(), x = event.clientX, y = event.clientY;
+    var left = x + 13 + w > view.clientWidth - 4 ? x - w - 13 : x + 13;
+    var top = y + 25 + h > view.clientHeight - 4 ? y - h - 15 : y + 25;
+    tip.css({ 'left': Math.max(4, Math.min(left, view.clientWidth - w - 4)), 'top': Math.max(4, top) });
+  }
 
   function hide() {
     clearInterval(watch);
@@ -32,6 +43,7 @@
       e.setAttribute(BOUND, '');
       $(e).opTooltip(options);
     }
+    $.fn.opTooltip.move = place;  // każde zapięcie wtyczki przywraca jej własne
     clearInterval(watch);
     watch = setInterval(function () { if (!document.body.contains(current)) hide(); }, 500);
   }, true);

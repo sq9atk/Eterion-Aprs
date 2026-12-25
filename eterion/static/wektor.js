@@ -75,6 +75,19 @@ var wektorSilnik = (function () {
 
   // --- warstwy na mapie: znaczniki (elementy HTML) i linie (na górnym canvasie) ---
 
+  // Miejsce chmurki przy punkcie (x, y) na mapie, dla obu silników: nad nim, a gdy tam się nie mieści,
+  // pod nim, w końcu z boku; zawsze w granicach mapy. Za duży na mapę dostaje całą jej szerokość.
+  window.ustawChmurke = function (node, x, y, gap, width, height) {
+    node.style.maxWidth = '';
+    if (node.offsetWidth > width - 8 || node.offsetHeight > height - 8) node.style.maxWidth = (width - 8) + 'px';
+    var w = node.offsetWidth, h = node.offsetHeight;
+    function fit(v, size, room) { return Math.max(4, Math.min(room - size - 4, v)); }
+    if (y - gap - h >= 4) return [fit(x - w / 2, w, width), fit(y - gap - h, h, height)];
+    if (y + gap + h <= height - 4) return [fit(x - w / 2, w, width), fit(y + gap, h, height)];
+    var side = x + gap + w <= width - 4 ? x + gap : x - gap - w;
+    return [fit(side, w, width), fit(y - h / 2, h, height)];
+  };
+
   function marker(at, options) {
     var m = { point: latLng(at), node: null, map: null, tipText: null, tipOptions: null, clicks: [] };
     function node() {
@@ -455,10 +468,10 @@ var wektorSilnik = (function () {
       tip.textContent = '';
       tip.appendChild(text);
       tip.style.display = 'block';
-      var x = Math.max(4, Math.min(width - tip.offsetWidth - 4, at[0] - tip.offsetWidth / 2));
-      var y = at[1] + m.tipOptions.offset[1] - tip.offsetHeight;
-      tip.style.left = x + 'px';
-      tip.style.top = (y < 4 ? at[1] - m.tipOptions.offset[1] : y) + 'px';
+      tip.style.left = tip.style.top = '0';  // w rogu ma pełną szerokość do zmierzenia
+      var spot = window.ustawChmurke(tip, at[0], at[1], -m.tipOptions.offset[1], width, height);
+      tip.style.left = Math.round(spot[0]) + 'px';
+      tip.style.top = Math.round(spot[1]) + 'px';
     };
     map.hideTip = function (m) {
       if (m && m !== tipFor) return;

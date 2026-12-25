@@ -498,13 +498,25 @@
   function openTip(m) {
     if (tipped && tipped !== m) tipped.closeTooltip();
     tipped = m;
-    m.openTooltip();
+    showTipped();
+  }
+  // Leaflet zna tylko stałą stronę, więc miejsce wyliczamy sami i podajemy mu jako przesunięcie
+  function showTipped() {
+    if (!tipped) return;
+    tipped.openTooltip();
+    if (vector || !tipped.isTooltipOpen()) return;  // wektor.js ustawia chmurkę sam
+    var t = tipped.getTooltip(), node = t.getElement(), size = map.getSize();
+    var at = map.latLngToContainerPoint(tipped.getLatLng()), gap = 10 * scales.m;
+    var spot = window.ustawChmurke(node, at.x, at.y, gap, size.x, size.y);
+    t.options.offset = L.point(Math.round(spot[0] - at.x + node.offsetWidth / 2), Math.round(spot[1] - at.y + node.offsetHeight));
+    t.setLatLng(tipped.getLatLng());  // przelicza położenie bez budowania treści od nowa
   }
   function closeTip() {
     if (tipped) tipped.closeTooltip();
     tipped = null;
   }
   map.on('click', closeTip);
+  if (!vector) map.on('zoomend resize', showTipped);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') closeTip(); });
 
   function drawStation(name, fresh) {
@@ -540,7 +552,7 @@
       m.setIcon(G.divIcon({ className: 'mark' + (isRadio(s) ? '' : ' net'), iconSize: iconSize(), html: html }));
     }
     if (!map.hasLayer(m)) m.addTo(map);
-    if (tipped === m) m.openTooltip();  // świeże dane w otwartej chmurce
+    if (tipped === m) showTipped();  // świeże dane w otwartej chmurce
     var node = m.getElement();
     node.classList.toggle('old', now() - s.ts > OLD);
     if (fresh && mayPing()) {
