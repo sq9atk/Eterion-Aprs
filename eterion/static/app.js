@@ -353,8 +353,9 @@
   // --- podział okna: szerokość panelu, a na wąskim ekranie jego wysokość ---
 
   var split = $('split'), rootStyle = document.documentElement.style, splitQueued = null;
+  function stacked() { return matchMedia('(orientation: portrait)').matches; }  // okno wyższe niż szersze
   function setSplit(size) {  // piksele, null przywraca podział domyślny
-    var narrow = matchMedia('(max-width: 760px)').matches, box = split.parentNode;
+    var narrow = stacked(), box = split.parentNode;
     var name = narrow ? '--side-h' : '--side', full = narrow ? box.clientHeight : box.clientWidth;
     if (size === null) {
       rootStyle.removeProperty(name);
@@ -366,7 +367,7 @@
     }
     map.invalidateSize({ pan: false });
   }
-  function sideSize() { var r = document.querySelector('aside').getBoundingClientRect(); return innerWidth <= 760 ? r.height : r.width; }
+  function sideSize() { var r = document.querySelector('aside').getBoundingClientRect(); return stacked() ? r.height : r.width; }
   ['--side', '--side-h'].forEach(function (name) {
     var size = parseInt(localStorage.getItem('podzial' + name), 10);
     if (size > 0) rootStyle.setProperty(name, size + 'px');
@@ -377,7 +378,7 @@
     var p = e.touches ? e.touches[0] : e, r = split.parentNode.getBoundingClientRect();
     e.preventDefault();
     if (splitQueued === null) requestAnimationFrame(function () { setSplit(splitQueued); splitQueued = null; });
-    splitQueued = innerWidth <= 760 ? r.bottom - p.clientY - 5 : r.right - p.clientX - 3;
+    splitQueued = stacked() ? r.bottom - p.clientY - 5 : r.right - p.clientX - 3;
   }
   function splitStop() {
     document.body.classList.remove('splitting');

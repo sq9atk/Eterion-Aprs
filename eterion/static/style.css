@@ -318,12 +318,15 @@ summary { cursor: pointer; }
 
 @media (max-width: 760px) {
   #beacon-state { display: none; }
+  #search { width: calc(120px * var(--m)); }
+}
+/* okno wyższe niż szersze: mapa nad panelem, kreska pozioma; szersze: obok siebie, kreska pionowa */
+@media (orientation: portrait) {
   main { flex-direction: column; }
   #split { width: 100%; height: calc(11px * var(--u)); cursor: row-resize; }
   #split::after { width: calc(34px * var(--u)); height: calc(3px * var(--u)); margin: -1.5px 0 0 calc(-17px * var(--u)); }
-  aside { width: 100%; max-width: none; min-width: 0; height: var(--side-h); }
+  aside, .ciasne aside { width: 100%; max-width: none; min-width: 0; height: var(--side-h); }
   #pick { left: 50%; }
-  #search { width: calc(120px * var(--m)); }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after { animation: none; } }
 
