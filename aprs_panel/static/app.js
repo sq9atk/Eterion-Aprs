@@ -122,6 +122,14 @@
 
   var view = {};
   try { view = JSON.parse(localStorage.getItem('widok')) || {}; } catch (e) { /* brak zapisanego widoku */ }
+  // Ctrl i przeciągnięcie zaznacza obszar do pokazania; Leaflet zna to tylko z Shiftem
+  var boxDown = L.Map.BoxZoom.prototype._onMouseDown, dragDown = L.Draggable.prototype._onDown;
+  L.Map.BoxZoom.prototype._onMouseDown = function (e) {
+    return boxDown.call(this, { shiftKey: e.shiftKey || e.ctrlKey, which: e.which, button: e.button, clientX: e.clientX, clientY: e.clientY });
+  };
+  L.Draggable.prototype._onDown = function (e) {
+    if (!e.ctrlKey) dragDown.call(this, e);  // z Ctrl mapa ma stać w miejscu
+  };
   var map = L.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 })
     .setView([view.lat || 52.1, view.lon || 19.4], view.zoom || 6);
   function mapButton(position, title, icon, action) {
