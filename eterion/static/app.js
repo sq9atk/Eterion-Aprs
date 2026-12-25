@@ -1871,7 +1871,18 @@
       b.classList.toggle('main', b.dataset.mode === m);
     });
   }
-  function askMode() { fetch('/tryb/stan', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) { drawMode(s.mode); }).catch(function () {}); }
+  function askMode() { fetch('/tryb/stan', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
+    drawMode(s.mode);
+    $('autostart').checked = !!s.autostart;
+  }).catch(function () {}); }
+  // nie jest częścią ustawień stacji, więc nie oznacza formularza jako zmienionego
+  $('autostart').oninput = function (e) { e.stopPropagation(); };
+  $('autostart').onchange = function (e) {
+    e.stopPropagation();
+    var box = this;
+    api('/tryb/autostart', { on: box.checked }).then(function (s) { box.checked = s.autostart; },
+      function (e) { box.checked = !box.checked; $('autostart-info').textContent = e.message; });
+  };
   askMode();
   $('set-tryb').addEventListener('toggle', askMode);
   function afterRestart(boot, m, left) {

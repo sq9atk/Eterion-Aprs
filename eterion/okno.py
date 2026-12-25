@@ -11,6 +11,9 @@ CSS = '.leaflet-container, header, [role=separator] { -webkit-user-select: none 
 ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'icon.svg')
 
 
+CLOSE = 'zamknij'  # zamiast adresu: zamknij otwarte okno i nie twórz nowego
+
+
 class NoWindow(Exception):
     """Nie da się otworzyć okna: brak bibliotek albo pulpitu."""
 
@@ -153,6 +156,10 @@ def run(url, port, fullscreen=False):
 
         def do_command_line(self, command_line):
             wanted = command_line.get_arguments()[1]
+            if wanted == CLOSE:
+                if self.window is not None:
+                    self.window.destroy()
+                return 0
             if self.window is None:
                 self.window = Window(self, wanted)
                 self.window.connect('destroy', lambda *a: self.quit())

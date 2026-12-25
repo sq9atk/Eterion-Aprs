@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./eterion_0.30.0_all.deb
+    sudo apt install ./eterion_0.33.0_all.deb
 
 Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
@@ -112,6 +112,8 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 ## Polecenia
 
 - `eterion` otwiera program we własnym oknie (F11 pełny ekran, F5 odśwież, Ctrl+Q zamknij). Bez bibliotek `python3-gi`, `gir1.2-gtk-3.0` i `gir1.2-webkit2-4.0` otwiera przeglądarkę. Działa jedna kopia: drugie uruchomienie pokazuje to samo okno.
+- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Zakończ Eterion”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
+- „Startuj z systemem” jest w Ustawieniach, w sekcji „Tryb pracy i autostart”.
 - `eterion --bez-przegladarki` nie otwiera okna ani przeglądarki
 - `eterion --samo-okno` otwiera tylko okno do działającego programu, `--pelny-ekran` od razu na cały ekran
 - `eterion --tryb serwer` (albo `normalny`, `interfejs`) uruchamia w tym trybie, bez zapamiętywania

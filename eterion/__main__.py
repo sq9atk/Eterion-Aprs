@@ -10,7 +10,7 @@ import threading
 import urllib.request
 import webbrowser
 
-from . import SERVER_NAMES, VERSION, config, mapget, migrate, modes, okno
+from . import SERVER_NAMES, VERSION, config, mapget, migrate, modes, okno, tray
 from .core import Engine
 from .journal import Journal
 from .store import Store
@@ -26,12 +26,15 @@ def main():
     p.add_argument('--bez-przegladarki', action='store_true', help='nie otwieraj okna ani przeglądarki')
     p.add_argument('--samo-okno', action='store_true', help='tylko okno do już uruchomionego programu')
     p.add_argument('--pelny-ekran', action='store_true', help='otwórz okno na pełnym ekranie')
+    p.add_argument('--bez-ikony', action='store_true', help='nie pokazuj ikony przy zegarze')
+    p.add_argument('--ikona', action='store_true', help=argparse.SUPPRESS)  # proces ikony przy zegarze
     p.add_argument('--tryb', choices=modes.MODES, help='tryb pracy tylko na to uruchomienie: normalny, '
                    'serwer (bez otwierania strony) albo interfejs (panel z innego komputera przez SSH)')
     p.add_argument('--wybierz-tryb', action='store_true', help='otwórz stronę z wyborem trybu pracy')
     p.add_argument('--pobierz-mape', action='store_true', help='pobierz mapę Polski i zakończ')
     p.add_argument('--mapa', default=os.path.join(config.DATA_DIR, 'mapa.pmtiles'), help='plik z mapą offline')
     p.add_argument('--version', action='version', version=VERSION)
+    p.add_argument('--zamknij-okno', action='store_true', help=argparse.SUPPRESS)
     args = p.parse_args()
 
     url = 'http://127.0.0.1:{}/'.format(args.port)
@@ -47,6 +50,17 @@ def main():
             raise SystemExit('\n' + str(e))
         except KeyboardInterrupt:
             raise SystemExit('\nPrzerwano. To samo polecenie dokończy pobieranie.')
+        return
+
+    if args.zamknij_okno:
+        try:
+            okno.run(okno.CLOSE, args.port)
+        except okno.NoWindow:
+            pass
+        return
+
+    if args.ikona:
+        tray.run(args.port, args.pelny_ekran)
         return
 
     first = url + ('tryb/' if args.wybierz_tryb else '')
@@ -104,10 +118,14 @@ def main():
         print('Działa pod adresem {} (koniec: Ctrl+C)'.format(url), flush=True)
         if not args.bez_przegladarki:
             threading.Thread(target=_show, args=(first, args), daemon=True).start()
+    icon = None if args.bez_ikony else _icon(args)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    if icon:  # także przed restartem: nowe uruchomienie pokaże swoją
+        icon.terminate()
+        icon.wait()
     panel.stop()
     if again:
         server.server_close()
@@ -123,8 +141,11 @@ def _restart(args, secret):
     os.set_inheritable(read, True)
     os.environ['ETERION_RESTART_FD'] = str(read)
     # okno zostaje otwarte z poprzedniego uruchomienia, więc nie otwieramy drugiego
-    os.execv(sys.executable, [sys.executable, '-m', 'eterion', '--port', str(args.port),
-                              '--mapa', args.mapa, '--bez-przegladarki'])
+    command = [sys.executable, '-m', 'eterion', '--port', str(args.port), '--mapa', args.mapa, '--bez-przegladarki']
+    for on, flag in ((args.pelny_ekran, '--pelny-ekran'), (args.bez_ikony, '--bez-ikony')):
+        if on:
+            command.append(flag)
+    os.execv(sys.executable, command)
 
 
 def _restart_secret():
@@ -168,6 +189,14 @@ def _open_here(first, port, fullscreen):
     except okno.NoWindow as e:
         print('Otwieram w przeglądarce, bo {}.'.format(e))
         webbrowser.open(first)
+
+
+def _icon(args):
+    command = [sys.executable, '-m', 'eterion', '--ikona', '--port', str(args.port)]
+    try:
+        return subprocess.Popen(command + (['--pelny-ekran'] if args.pelny_ekran else []))
+    except OSError as e:
+        print('Bez ikony przy zegarze: {}'.format(e))
 
 
 def _show(first, args):

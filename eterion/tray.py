@@ -1,0 +1,92 @@
+"""Ikona przy zegarze, widoczna, dopóki program działa. Kliknięcie otwiera okno.
+
+Osobny proces uruchamiany przez program (GTK nie może dzielić wątku z serwerem). Bez bibliotek albo
+pulpitu po prostu jej nie ma.
+"""
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+
+from . import config
+from .okno import ICON
+
+
+def run(port, fullscreen=False):
+    try:
+        import gi
+        gi.require_version('Gtk', '3.0')
+        from gi.repository import GLib, Gtk
+    except (ImportError, ValueError) as e:
+        print('Bez ikony przy zegarze: {}'.format(e))
+        return
+    if not Gtk.init_check(sys.argv[:1])[0]:
+        return
+    parent = os.getppid()
+    children = []
+
+    def open_window(*args):
+        command = [sys.executable, '-m', 'eterion', '--samo-okno', '--port', str(port)]
+        # komputer z radiem ma własny skrypt okna (pełny ekran), woła go też aprs-start
+        script = os.path.join(config.HOME, '.local', 'bin', 'aprs-okno')
+        if os.access(script, os.X_OK):
+            command = [script]
+        elif fullscreen:
+            command.append('--pelny-ekran')
+        children.append(subprocess.Popen(command))
+
+    def quit_program(*args):
+        # otwarte okno zamykamy razem z programem; osobny proces dokończy, gdy ikona już zniknie
+        subprocess.Popen([sys.executable, '-m', 'eterion', '--zamknij-okno', '--port', str(port)])
+        request = urllib.request.Request('http://127.0.0.1:{}/api/quit'.format(port), json.dumps({}).encode(),
+                                         {'Content-Type': 'application/json'})
+        try:
+            urllib.request.urlopen(request, timeout=5).close()
+        except OSError as e:
+            print('Nie udało się zamknąć programu: {}'.format(e))
+
+    menu = Gtk.Menu()
+    for label, action in (('Otwórz okno', open_window), ('Zakończ Eterion', quit_program)):
+        item = Gtk.MenuItem(label=label)
+        item.connect('activate', action)
+        menu.append(item)
+    menu.show_all()
+
+    def watch():
+        children[:] = [c for c in children if c.poll() is None]
+        if os.getppid() != parent:  # program zabity: ikona nie może po nim zostać
+            Gtk.main_quit()
+        return True
+
+    indicator = _indicator(menu)
+    if indicator is None:
+        icon = Gtk.StatusIcon.new_from_file(ICON)
+        icon.set_title('Eterion')
+        icon.set_tooltip_text('Eterion działa. Kliknij, żeby otworzyć okno.')
+        icon.connect('activate', open_window)
+        icon.connect('popup-menu', lambda i, button, time: menu.popup(None, None, Gtk.StatusIcon.position_menu,
+                                                                      i, button, time))
+    GLib.timeout_add_seconds(2, watch)
+    Gtk.main()
+
+
+def _indicator(menu):
+    """GNOME (Ubuntu) pokazuje pewnie tylko wskaźniki aplikacji; kliknięcie otwiera tam menu."""
+    desktop = os.environ.get('XDG_CURRENT_DESKTOP', '').upper()
+    if 'GNOME' not in desktop and 'UNITY' not in desktop:
+        return None
+    import gi
+    for name in ('AyatanaAppIndicator3', 'AppIndicator3'):
+        try:
+            gi.require_version(name, '0.1')
+            module = __import__('gi.repository', fromlist=[name])
+            library = getattr(module, name)
+        except (ImportError, ValueError, AttributeError):
+            continue
+        indicator = library.Indicator.new('eterion', ICON, library.IndicatorCategory.APPLICATION_STATUS)
+        indicator.set_status(library.IndicatorStatus.ACTIVE)
+        indicator.set_title('Eterion')
+        indicator.set_menu(menu)
+        return indicator
+    return None
