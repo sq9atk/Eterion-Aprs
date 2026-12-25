@@ -342,10 +342,10 @@
   reliefButton.setAttribute('aria-pressed', rzezba.on());
   G.control.scale({ imperial: false }).addTo(map);
   map.attributionControl.setPrefix(false);
-  var busyTimer = 0;
+  var mapTimer = 0;
   map.onBusy = function (on) {
-    clearTimeout(busyTimer);
-    if (on) busyTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
+    clearTimeout(mapTimer);
+    if (on) mapTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
     else $('map-busy').hidden = true;
   };
   map.on('moveend', function () {

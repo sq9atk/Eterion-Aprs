@@ -116,12 +116,12 @@ class Tunnel(object):
         return self.state in ('haslo', 'nieznany', 'zmieniony')
 
     def trust(self, fingerprint):
-        """Zapisuje klucz serwera, ale tylko ten, którego odcisk użytkownik widział."""
+        """Zapisuje klucz serwera, ale tylko ten, którego odcisk użytkownik widział (_scan pokazuje pierwszy)."""
         if self.state != 'nieznany' or not self._scanned or fingerprint != self.fingerprint:
             raise ConfigError('Odcisk klucza zmienił się, sprawdź go jeszcze raz')
         os.makedirs(self.directory, exist_ok=True)
         with open(self.known, 'a', encoding='ascii') as f:
-            f.write(''.join(line + '\n' for line in self._scanned))
+            f.write(self._scanned[0] + '\n')
 
     def failed(self):
         """Zapytanie do serwera nie przeszło: sprawdź połączenie od razu."""

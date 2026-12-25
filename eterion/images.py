@@ -23,6 +23,7 @@ SAME_GAP = 30  # przekaźniki odrzucają szybsze powtórki tej samej treści
 OFFER = (30, 60, 120, 240)  # odstępy po kolejnych zapowiedziach
 ASK = (45, 60, 120, 240)  # odstępy po kolejnych prośbach bez odpowiedzi
 SILENCE = 25  # tyle bez następnej części znaczy, że reszta przepadła
+ROUNDS = 12  # tyle próśb o części spełniamy; dalej dopiero po kliknięciu, żeby nikt nie nadawał naszym radiem bez końca
 AFTER = 60  # tyle nadawca czeka po ostatniej części
 ANSWER_GAP = 10  # kopie tej samej ramki przez kilka przekaźników
 EXPIRE = 1800  # przerwany dawno obrazek nie rusza sam, na przykład po włączeniu komputera
@@ -145,11 +146,14 @@ class Images(object):
     def _asked(self, peer, ref, mask, now):
         row, image = self.store.find_image(peer, 'out', ref)
         want = [i for i in range(len(image['parts']) if image else 0) if mask >> i & 1]
+        if image and image.get('rounds', 0) >= ROUNDS:
+            return
         if not row or row['state'] in ('anulowano', 'odrzucono'):
             self._answer(peer, image or {'ref': ref, 'via': 'b'}, '-', now)
         elif want and row['state'] != 'potwierdzono' and not (  # kopia tej samej prośby z przekaźnika
                 mask == image.get('mask') and now - image['asked'] < ANSWER_GAP):
-            image.update(want=want, left=len(want), mask=mask, asked=now, last=now, tries=0, blind='')
+            image.update(want=want, left=len(want), mask=mask, asked=now, last=now, tries=0, blind='',
+                         rounds=image.get('rounds', 0) + 1)
             self._save(row, image, 'wysylanie')
 
     # --- odbiorca ---
@@ -221,14 +225,17 @@ class Images(object):
 
     def receive(self, source, peer, text, now):
         """True, gdy to ramka obrazka, a nie zwykła wiadomość."""
+        ours_way = source == self.engine.via()  # odpowiadamy tylko tam, gdzie nadajemy: internet nie kluczuje radia
         start = START.match(text)
         if start:
-            if source == self.engine.via():  # o części prosimy tylko tam, gdzie nadajemy
+            if ours_way:
                 self._offered(peer, start, now)
             return True
         found = OTHER.match(text)
         if not found:
             return False
+        if not ours_way:
+            return True
         ref, sign, mask, index, body = found.groups()
         if body:
             self._part(peer, ref, bitmap.ALPHABET.index(index), body, now)
@@ -279,7 +286,7 @@ class Images(object):
     def retry(self, row):
         image, now = self.store.image(row['id']), time.time()
         if row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):
-            image.update(tries=0, due=0, want=[], last=now, blind='')
+            image.update(tries=0, due=0, want=[], last=now, blind='', rounds=0)
             self._save(row, image, 'zapowiedz')
         elif row['dir'] == 'in' and row['state'] in ('niepelny', 'anulowano'):
             image.update(tries=0, due=0, last=now, broken=0)
@@ -290,5 +297,6 @@ class Images(object):
         image, now = self.store.image(row['id']), time.time()
         if row['dir'] == 'out' and row['state'] in ('zapowiedz', 'brak', 'bez_odpowiedzi'):
             want = list(range(len(image['parts'])))
-            image.update(blind='zapowiedz', want=want, left=len(want), tries=0, due=0, last=now)
+            image.update(blind='zapowiedz', want=want, left=len(want), tries=0, due=0, last=now,
+                         rounds=0)
             self._save(row, image, 'wysylanie')

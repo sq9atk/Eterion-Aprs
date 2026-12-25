@@ -5,6 +5,7 @@ import os
 import queue
 import re
 import shutil
+import sqlite3
 import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -184,7 +185,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.code, self.posted = None, None
-        self._post()
+        try:
+            self._post()
+        except sqlite3.Error as e:  # np. pełny dysk
+            if self.code is None:
+                self._send(500, {'error': 'Nie można zapisać w bazie: {}'.format(e)})
         if self.code == 200 and self._client() and self.server.engine:
             self.server.remote.action(self._client(), self.path, self.posted)
 
@@ -330,7 +335,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, engine.image_send(data.get('to'), data))
             if path == '/api/message':
                 return self._send(200, engine.chat_send(data.get('to'), data.get('text') or ''))
-            if data.get('action') not in ('path', 'read', 'delete', 'cancel', 'retry', 'push'):
+            if data.get('action') not in ('path', 'read', 'clear', 'delete', 'cancel', 'retry', 'push'):
                 return self._send(400, {'error': 'Złe zapytanie'})
             message_id = data.get('id')
             engine.chat_action(data['action'], data.get('peer'), data.get('path'),

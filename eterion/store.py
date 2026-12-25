@@ -65,6 +65,10 @@ class Store(object):
                 row['ts'], row['name'], row['sender'], json.dumps(row)))
             return cur.lastrowid
 
+    def drop_frame(self, frame_id):
+        with self.lock:
+            self.db.execute('DELETE FROM frames WHERE id=?', (frame_id,))
+
     def save_station(self, station):
         with self.lock:
             self.db.execute('INSERT OR REPLACE INTO stations VALUES(?,?,?)', (
@@ -306,7 +310,11 @@ class Store(object):
 
     def commit(self):
         with self.lock:
-            self.db.commit()
+            try:
+                self.db.commit()
+            except sqlite3.Error:
+                self.db.rollback()  # niezapisane i tak przepadło, a otwarta transakcja blokowałaby następne
+                raise
 
     def purge(self, now, station_since):
         with self.lock:

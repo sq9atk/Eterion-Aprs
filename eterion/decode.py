@@ -191,7 +191,7 @@ def _nmea(out, text):
             return
         lat = int(pos[0][:2]) + float(pos[0][2:]) / 60
         lon = int(pos[2][:3]) + float(pos[2][3:]) / 60
-    except (ValueError, IndexError):
+    except (ValueError, IndexError, OverflowError):  # Overflow: „inf” zamiast liczby
         return
     _position(out, dict(extra, latitude=-lat if pos[1] == 'S' else lat, longitude=-lon if pos[3] == 'W' else lon))
     if 'lat' in out:

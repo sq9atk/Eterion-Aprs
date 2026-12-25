@@ -1,7 +1,9 @@
 """Ustawienia w pliku JSON."""
+import filecmp
 import json
 import os
 import re
+import shutil
 import urllib.parse
 
 HOME = os.path.expanduser('~')
@@ -237,12 +239,61 @@ def validate(raw, old=None):
 def load(path):
     try:
         with open(path, encoding='utf-8') as f:
-            return validate(json.load(f))
+            raw = json.load(f)
+        return validate(raw)
     except FileNotFoundError:
         return validate({})
-    except (ValueError, OSError) as e:
-        print('Pomijam uszkodzone ustawienia {}: {}'.format(path, e))
+    except OSError as e:
+        print('Nie mogę przeczytać ustawień {}: {}'.format(path, e))
         return validate({})
+    except ConfigError as e:
+        print('Pomijam złe wartości w ustawieniach {}: {}'.format(path, e))
+        _keep(path)
+        return _salvage(raw)
+    except ValueError as e:
+        print('Pomijam uszkodzone ustawienia {}: {}'.format(path, e))
+        _keep(path)
+        return validate({})
+
+
+def _keep(path):
+    """Odkłada kopię złego pliku, zanim następny zapis go zastąpi."""
+    copy = path + '.zle'
+    try:
+        if not os.path.exists(copy) or not filecmp.cmp(path, copy, shallow=False):
+            shutil.copy2(path, copy)  # z prawami pliku: jest w nim hasło poczty
+    except OSError as e:
+        print('Bez kopii ustawień: {}'.format(e))
+
+
+def _salvage(raw):
+    """Zostawia wszystko, co jest dobre; domyślne wartości dostają tylko złe pola."""
+    good = {}
+    if not isinstance(raw, dict):
+        return validate(good)
+
+    def fits(trial):
+        try:
+            validate(trial)
+            return True
+        except (ValueError, TypeError):
+            return False
+    # włączniki sekcji na końcu, bo wymagają innych pól
+    first = ('call', 'lat', 'lon')
+    for key in first + tuple(sorted(k for k in DEFAULTS if k not in first)):
+        if key not in raw:
+            continue
+        if not isinstance(DEFAULTS[key], dict):
+            if fits(dict(good, **{key: raw[key]})):
+                good[key] = raw[key]
+        elif isinstance(raw[key], dict):
+            part = {}
+            for name in sorted(raw[key], key=lambda n: (n == 'enabled', n)):
+                trial = dict(part, **{name: raw[key][name]})
+                if fits(dict(good, **{key: trial})):
+                    part = trial
+            good[key] = part
+    return validate(good)
 
 
 def save(path, config):

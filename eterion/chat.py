@@ -8,6 +8,7 @@ MAX_TEXT = 67
 # Odstępy po kolejnych nadaniach. Nie krótsze niż 30 s, bo przekaźniki odrzucają szybsze powtórki.
 RETRY = (30, 60, 120, 240, 480)
 ACK_GAP = 28
+LATE = 3600  # po dłuższej przerwie (wyłączony komputer albo nadawanie) treść może być nieaktualna: nie nadajemy sami
 MESSAGE = re.compile(r'^:(.{9}):(.*)$', re.S)
 RESPONSE = re.compile(r'^(ack|rej)([A-Za-z0-9]{1,5}|[A-Za-z0-9]{2}\}[A-Za-z0-9]{0,2})\s*$', re.I)
 NUMBER = re.compile(r'\{([A-Za-z0-9]{1,5}|[A-Za-z0-9]{2}\}[A-Za-z0-9]{0,2})\s*$')
@@ -21,7 +22,8 @@ def parse(text):
         return None
     to, body = m.group(1).strip().upper(), m.group(2)
     r = RESPONSE.match(body)
-    if r:
+    # „Rejon” i „rejs” to zwykłe słowa: numer ma cyfrę albo jest wielkimi literami po małym ack/rej
+    if r and (re.search('[0-9]', r.group(2)) or r.group(1).islower() and r.group(2).isupper()):
         return to, r.group(1).lower(), '', r.group(2)
     n = NUMBER.search(body)
     if n:
@@ -128,6 +130,9 @@ class Chat(object):
         for row in self.store.pending(PENDING):
             if row['due'] > now:
                 continue
+            if now - (row['due'] or row['ts']) > LATE:
+                self._publish(self.store.update_message(row['id'], state='brak' if row['tries'] else 'anulowano'))
+                continue
             if row['tries'] >= len(RETRY):
                 self._publish(self.store.update_message(row['id'], state='brak'))
                 continue
@@ -166,7 +171,7 @@ class Chat(object):
         if row and 'image' in row:
             self.images.retry(row)
         elif row and row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):
-            self._publish(self.store.update_message(message_id, state='czeka', tries=0, due=0))
+            self._publish(self.store.update_message(message_id, state='czeka', tries=0, due=time.time()))
 
     def push(self, message_id):
         row = self.store.message(message_id)

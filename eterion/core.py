@@ -2,6 +2,7 @@
 import base64
 import math
 import queue
+import sqlite3
 import threading
 import time
 import traceback
@@ -21,6 +22,8 @@ TOCALL = 'APZPNL'  # zakres APZ: programy w fazie prób
 BEACON_GAP = 30  # najkrótszy odstęp między beaconami, tyle przekaźniki pamiętają powtórki
 FIRST_BEACON = 30  # po starcie dajemy chwilę na sprawdzenie ustawień
 JUMP_KMH = 1500  # szybszy ruch to błąd dekodowania albo GPS
+DATABASE_WAIT = 60  # po błędzie bazy tyle czekamy z nadawaniem, żeby nie powtarzać w kółko tej samej ramki
+PAUSED = 'Nadawanie wstrzymane na minutę'
 FIELDS = ('lat', 'lon', 'symbol', 'course', 'speed', 'altitude', 'comment', 'weather')
 
 
@@ -173,32 +176,54 @@ class Engine(object):
         return new['blocked']
 
     def _maintain(self):
-        next_purge = 0
+        self._next_purge = self._pause = 0
+        broken = False
         while not self._stop.wait(1):
             now = time.time()
-            try:
-                with self.lock:
-                    self.chat.tick(now)
-                    self.bulletins.tick(now)
-                    due = self.beacon['next']
-                if due and now >= due:
-                    self.send_beacon()
-            except cfg.ConfigError:
-                pass  # powód widać przy przycisku beacona
-            except Exception:  # błąd nadawania nie może zatrzymać porządków
-                traceback.print_exc()
-            self.store.commit()
-            if now < next_purge:
+            if now < self._pause:
                 continue
-            next_purge = now + 300
-            since = self._since()
+            try:
+                self._step(now)
+            except sqlite3.Error as e:  # np. pełny dysk
+                if self._stop.is_set():
+                    return
+                traceback.print_exc()
+                self._pause, broken = now + DATABASE_WAIT, True
+                self._beacon_state(PAUSED + ', nie można zapisać w bazie: {}'.format(e))
+            except Exception:  # błąd nie może zatrzymać radiolatarni i ponowień
+                traceback.print_exc()
+            else:
+                if broken:
+                    broken = False
+                    if self.beacon['state'].startswith(PAUSED):
+                        self._beacon_state('')
+
+    def _step(self, now):
+        try:
             with self.lock:
-                gone = [n for n, s in self.stations.items() if s['ts'] < since]
-                for name in gone:
-                    del self.stations[name]
+                self.chat.tick(now)
+                self.bulletins.tick(now)
+                due = self.beacon['next']
+            if due and now >= due:
+                self.send_beacon()
+        except cfg.ConfigError:
+            pass  # powód widać przy przycisku beacona
+        except sqlite3.Error:
+            raise
+        except Exception:  # błąd nadawania nie może zatrzymać porządków
+            traceback.print_exc()
+        self.store.commit()
+        if now < self._next_purge:
+            return
+        self._next_purge = now + 300
+        since = self._since()
+        with self.lock:
+            gone = [n for n, s in self.stations.items() if s['ts'] < since]
             for name in gone:
-                self._publish('gone', name)
-            self.store.purge(now, since)
+                del self.stations[name]
+        for name in gone:
+            self._publish('gone', name)
+        self.store.purge(now, since)
 
     # --- zdarzenia dla interfejsu ---
 
@@ -300,21 +325,24 @@ class Engine(object):
         if not link or not self.config['call'] or not self.config['transmit']:
             return False
         frame = Frame(self.config['call'], TOCALL, [p for p in path.split(',') if p], info.encode('utf-8'))
+        # przez internet ramka idzie bez ścieżki radiowej
+        shown = Frame(frame.src, frame.dst, ['TCPIP*'] if via == 'aprsis' else frame.path, frame.info)
+        sent = decode(shown)
         with self.lock:
+            row = {'kind': sent['kind'], 'app': sent.get('app'), 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
+                   'source': 'nadane', 'raw': shown.tnc2(), 'repeated': False}
+            # najpierw zapis: gdy baza nie działa, ramka nie wychodzi, bo program nie pamiętałby, że ją nadał
+            row['id'] = self.store.add_frame(row)
+            self.store.commit()
             entry = (frame.info, message_id)
             self.sending = self.sending[-50:] + [entry]
             if not link.send(frame):
                 self.sending.remove(entry)
+                self.store.drop_frame(row['id'])
                 return False
             if len(self.own_paths) > 200:
                 self.own_paths = dict((k, v) for k, v in self.own_paths.items() if time.time() - v[0] < 60)
-            if via == 'aprsis':
-                frame.path = ['TCPIP*']  # tak poszło do serwera
-            self.own_paths[frame.info] = (time.time(), frame.path)
-            sent = decode(frame)
-            row = {'kind': sent['kind'], 'app': sent.get('app'), 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
-                   'source': 'nadane', 'raw': frame.tnc2(), 'repeated': False}
-            row['id'] = self.store.add_frame(row)
+            self.own_paths[frame.info] = (time.time(), shown.path)
             if self.journal:
                 self.journal.frame(row['ts'], 'nadane', row['raw'])
             self._publish('frame', row)

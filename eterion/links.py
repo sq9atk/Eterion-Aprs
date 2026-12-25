@@ -1,7 +1,9 @@
 """Połączenia, z których przychodzą ramki. Każde działa we własnym wątku i samo się wznawia."""
 import socket
+import sqlite3
 import struct
 import threading
+import traceback
 
 from . import VERSION
 from .ax25 import FrameError, decode_ax25, encode_ax25, parse_tnc2
@@ -30,6 +32,8 @@ class Link(object):
         self._lock = threading.Lock()
         self._sock = None
         self.ready = False
+        self._shown = ('laczenie', '')  # stan połączenia, do którego wracamy po kłopotach z bazą
+        self._failed = ''
         self._thread = threading.Thread(target=self._run, name=type(self).__name__)
         self._thread.daemon = True
 
@@ -47,8 +51,29 @@ class Link(object):
         self._thread.join(3)
 
     def _state(self, state, text):
+        self._shown = (state, text)
         if not self._stop.is_set():
             self.on_state(self.source, state, text)
+
+    def _deliver(self, call, *args):
+        """Oddaje ramkę silnikowi. Żaden błąd przy jednej ramce nie może zakończyć odbioru."""
+        if self._stop.is_set():
+            return
+        try:
+            call(*args)
+        except Exception as e:
+            if self._stop.is_set():  # baza mogła się już zamknąć
+                return
+            text = '{}: {}'.format(type(e).__name__, e)
+            if text != self._failed:  # przy pełnym dysku byłoby to samo przy każdej ramce
+                traceback.print_exc()
+            self._failed = text
+            if isinstance(e, sqlite3.Error):
+                self.on_state(self.source, 'blad', 'Odebrane ramki przepadają, nie można zapisać w bazie: {}'.format(e))
+        else:
+            if self._failed:
+                self._failed = ''
+                self._state(*self._shown)
 
     def _run(self):
         delay = 2
@@ -110,8 +135,7 @@ class Link(object):
             frame = decode_ax25(data)
         except FrameError:
             return
-        if not self._stop.is_set():
-            self.on_frame(self.source, frame)
+        self._deliver(self.on_frame, self.source, frame)
 
 
 class KissLink(Link):
@@ -164,7 +188,7 @@ class AgwLink(Link):
             if kind == b'K':
                 self.emit_ax25(body[1:])
             elif kind == b'T' and self.on_sent:
-                self.on_sent(call.partition(b'\0')[0].decode('latin-1'), body)
+                self._deliver(self.on_sent, call.partition(b'\0')[0].decode('latin-1'), body)
 
 
 class AprsIsLink(Link):
@@ -233,5 +257,4 @@ class AprsIsLink(Link):
                 frame = parse_tnc2(line)
             except FrameError:
                 continue
-            if not self._stop.is_set():
-                self.on_frame(self.source, frame)
+            self._deliver(self.on_frame, self.source, frame)
