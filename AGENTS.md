@@ -20,6 +20,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `aprs_panel/images.py` przesyłanie obrazków (opis ramek na początku pliku) · `bitmap.py` ich kompresja · `static/obrazki/` gotowe obrazki (rysuje je `tools/obrazki.py`) · `static/czcionka.js` litery na obrazkach
 - `aprs_panel/mail.py` wiadomości mailem przez SMTP. W testach tylko fałszywy serwer, nigdy prawdziwy
 - `aprs_panel/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
+- `aprs_panel/console.py` zakładka „Konsola”: czyta `direwolf.log` zapisywany przez skrypt `aprs-start`
 - `aprs_panel/journal.py` dziennik w `~/aprs-panel` · `static/prosta.js` i `static/mapa-prosta/` prosta mapa (danych nie czytaj; robi je `tools/mapa_prosta.py`)
 - `aprs_panel/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj
 - `tests/` testy · `tools/deb.sh` buduje paczkę

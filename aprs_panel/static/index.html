@@ -89,6 +89,7 @@
       <button role="tab" data-tab="stations">Stacje <b id="count">0</b></button>
       <button role="tab" data-tab="chats">Czat <b id="unread" class="badge" hidden></b></button>
       <button role="tab" data-tab="frames">Ramki</button>
+      <button role="tab" data-tab="console">Konsola</button>
       <button role="tab" data-tab="weather">Pogoda</button>
       <button role="tab" data-tab="blocked">Blokady</button>
       <button role="tab" data-tab="settings">Ustawienia</button>
@@ -157,6 +158,10 @@
       <ul id="frames"></ul>
       <p id="frames-more" role="status"></p>
       <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnej ramki.</p>
+    </div>
+    <div class="tab" id="tab-console" hidden>
+      <p id="console-info" role="status"></p>
+      <div id="console"></div>
     </div>
     <div class="tab" id="tab-blocked" hidden>
       <form id="block-form">
