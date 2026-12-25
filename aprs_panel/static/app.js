@@ -441,7 +441,7 @@
     $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
     $('frames-more').hidden = !frames.length && framesEnd;
     var text = framesError || (framesEnd ? 'To najstarsza zapisana ramka. Program trzyma je 7 dni.' : '');
-    if (text) $('frames-more').textContent = text;
+    if (text || !framesBusy) $('frames-more').textContent = text;  // kręciołek tylko podczas wczytywania
     else if (!$('frames-more').querySelector('.spin')) {
       $('frames-more').textContent = '';
       $('frames-more').appendChild(el('i', 'spin'));

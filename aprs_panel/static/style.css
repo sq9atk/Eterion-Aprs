@@ -189,8 +189,8 @@ summary { cursor: pointer; }
 
 .spin { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid; border-right-color: transparent; border-radius: 50%; vertical-align: -2px; animation: spin 1s steps(10) infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
-#busy { visibility: hidden; color: #ffc857; }
-.busy #busy { visibility: visible; }
+#busy { visibility: hidden; animation: none; color: #ffc857; }  /* ukryta animacja też zajmuje procesor */
+.busy #busy { visibility: visible; animation: spin 1s steps(10) infinite; }
 #map-busy { position: absolute; z-index: 1000; left: 12px; top: 12px; padding: 4px 11px; border-radius: 14px; background: var(--bg); color: var(--dim); box-shadow: 0 1px 6px #0004; font-size: 12.5px; }
 
 .bar { padding: 8px 12px; border-bottom: 1px solid var(--line); }
