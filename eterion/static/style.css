@@ -510,3 +510,7 @@ summary { cursor: pointer; }
 #set-about .about-name { font-size: calc(18px * var(--t)); }
 #set-about dl { margin-bottom: calc(10px * var(--s)); }
 #p-utc { cursor: pointer; }
+/* dymki podpowiedzi (dymki.js): odwrócone barwy motywu, bez animacji */
+#dymek { display: none; position: fixed; z-index: 3000; max-width: 320px; max-width: calc(320px * var(--t)); padding: calc(5px * var(--s)) calc(10px * var(--s)); border-radius: 6px; background: var(--ink); color: var(--bg); box-shadow: 0 3px 12px #0005; font-size: calc(12.5px * var(--t)); line-height: 1.35; white-space: pre-line; overflow-wrap: break-word; word-wrap: break-word; pointer-events: none; }
+#dymek i { position: absolute; bottom: 100%; margin-left: -6px; border: 6px solid transparent; border-bottom-color: var(--ink); }
+#dymek.above i { bottom: auto; top: 100%; border-bottom-color: transparent; border-top-color: var(--ink); }

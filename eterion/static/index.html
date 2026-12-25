@@ -100,16 +100,16 @@
   <div id="split" role="separator" tabindex="0" aria-label="Podział okna" title="Przeciągnij, żeby zmienić podział. Dwa kliknięcia przywracają domyślny"></div>
   <aside>
     <nav role="tablist">
-      <button role="tab" data-tab="stations">Stacje <b id="count">0</b></button>
-      <button role="tab" data-tab="chats">Wiadomości <b id="unread" class="badge" hidden></b></button>
-      <button role="tab" data-tab="bulletins">Biuletyn <b id="bulletin-count"></b></button>
-      <button role="tab" data-tab="frames">Ramki</button>
-      <button role="tab" data-tab="console">Monitor</button>
-      <button role="tab" data-tab="weather">Meteo</button>
-      <button role="tab" data-tab="telemetry">Tele</button>
-      <button role="tab" data-tab="spammers">Obciążenie</button>
-      <button role="tab" data-tab="blocked">Blokady</button>
-      <button role="tab" data-tab="settings">Ustawienia</button>
+      <button role="tab" data-tab="stations" title="Słyszane stacje i obiekty">Stacje <b id="count">0</b></button>
+      <button role="tab" data-tab="chats" title="Rozmowy z innymi stacjami">Wiadomości <b id="unread" class="badge" hidden></b></button>
+      <button role="tab" data-tab="bulletins" title="Biuletyny: wiadomości do wszystkich">Biuletyn <b id="bulletin-count"></b></button>
+      <button role="tab" data-tab="frames" title="Odebrane i nadane ramki">Ramki</button>
+      <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo">Monitor</button>
+      <button role="tab" data-tab="weather" title="Raporty pogodowe">Meteo</button>
+      <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji">Tele</button>
+      <button role="tab" data-tab="spammers" title="Stacje nadające za często">Obciążenie</button>
+      <button role="tab" data-tab="blocked" title="Zablokowane znaki">Blokady</button>
+      <button role="tab" data-tab="settings" title="Ustawienia programu">Ustawienia</button>
     </nav>
     <div class="tab" id="tab-stations">
       <div class="filters">
@@ -284,6 +284,8 @@
         <label>Motyw
           <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option></select>
         </label>
+        <label class="check"><input type="checkbox" id="dymki"> Dymki z podpowiedziami</label>
+        <p class="hint">Po najechaniu myszą na przycisk. Działa od razu i dotyczy tego komputera. Wyłączone zostawia zwykłe podpowiedzi systemu.</p>
       </details>
       <details class="section" id="set-zamulacze">
         <summary>Obciążenie</summary>
@@ -351,5 +353,6 @@
 <script src="pasek.js"></script>
 <script src="/tryb/pasek-tryb.js"></script>
 <script src="app.js"></script>
+<script src="dymki.js"></script>
 </body>
 </html>
