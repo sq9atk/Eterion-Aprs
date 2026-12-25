@@ -576,3 +576,6 @@ input[type=checkbox], input[type=radio] { margin: calc(3px * var(--s)) calc(3px 
 .grid-label { pointer-events: none; }
 .grid-label span { position: absolute; left: 4px; bottom: 2px; white-space: nowrap; font: 600 calc(11px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif; color: #2f5368; opacity: .8; text-shadow: 0 0 3px #fff, 0 0 2px #fff; }
 .grid-label span.dark { color: #a8c4d4; text-shadow: 0 0 3px #000, 0 0 2px #000; }
+.track-dot i { position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border: 2px solid; border-radius: 50%; background: #fff; }
+.wektor .mark { z-index: 2; }
+.wektor .track-dot { z-index: 1; }

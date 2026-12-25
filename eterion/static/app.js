@@ -559,7 +559,7 @@
   function growTrack(s) {
     var t = tracks[s.name], last = t && t.points[t.points.length - 1];
     if (!t) t = tracks[s.name] = { points: [], line: null };
-    if (!last || last[0] !== s.lat || last[1] !== s.lon) t.points.push([s.lat, s.lon]);
+    if (!last || last[0] !== s.lat || last[1] !== s.lon) t.points.push([s.lat, s.lon, s.ts]);
     if (t.points.length > 500) t.points.shift();
     var want = t.points.length > 1 && ($('show-tracks').checked || s.name === selected);
     if (want && !t.line) t.line = G.polyline(t.points, { interactive: false }).addTo(map);
@@ -569,6 +569,75 @@
   }
   function dropTrack(name) {
     if (tracks[name] && tracks[name].line) { map.removeLayer(tracks[name].line); tracks[name].line = null; }
+    if (tracks[name]) keepDots(tracks[name], {});
+  }
+
+  // --- punkty pośrednie śladów: kółka na załamaniach, po kliknięciu chmurka z godziną i prędkością ---
+
+  var DOT_GAP = 14, DOTS_PER_TRACK = 60, DOTS_ALL = 250;  // gęściej i więcej tylko zapychałoby ekran i wyse
+  function keepDots(t, wanted) {
+    Object.keys(t.dots || {}).forEach(function (key) {
+      if (!wanted[key]) { map.removeLayer(t.dots[key]); delete t.dots[key]; }
+    });
+  }
+  function between(a, b) {  // kilometry
+    var r = Math.PI / 180;
+    var h = Math.pow(Math.sin((b[0] - a[0]) * r / 2), 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.pow(Math.sin((b[1] - a[1]) * r / 2), 2);
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function pointTip(name, i) {
+    var t = tracks[name], p = t.points[i], before = t.points[i - 1], box = el('div');
+    var s = stations[name];
+    box.appendChild(el('b', s && !isRadio(s) ? 'aprsis' : 'radio', name));
+    var lines = [p[2] ? stamp(p[2]) + ', ' + ago(p[2]) : ''];
+    if (before) {
+      var km = between(before, p), sec = p[2] - before[2];
+      // prędkość wynika z dwóch pozycji; przy odstępie kilku sekund byłaby przypadkowa
+      if (sec >= 5) lines.push('średnio ' + Math.round(km / sec * 3600) + ' km/h od poprzedniego punktu');
+      lines.push('odcinek ' + kmText(km) + (sec > 0 ? ' w ' + (sec < 90 ? Math.round(sec) + ' s' : Math.round(sec / 60) + ' min') : ''));
+    }
+    var far = distance({ lat: p[0], lon: p[1] });
+    if (far) lines.push(kmText(far.km) + ' od Ciebie, azymut ' + far.bearing + '°');
+    lines.push('punkt ' + (i + 1) + ' z ' + t.points.length);
+    lines.filter(Boolean).forEach(function (line) { box.appendChild(el('div', '', line)); });
+    return box;
+  }
+  function addDot(name, p, color) {
+    var dot = el('div');
+    dot.appendChild(el('i')).style.borderColor = color;
+    var m = G.marker([p[0], p[1]], { keyboard: false, zIndexOffset: vector ? 0 : -1000 });
+    m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18, 18], html: dot }));
+    clickTip(m, function () { return pointTip(name, Math.max(0, tracks[name].points.indexOf(p))); });
+    m.on('click', function () { openTip(m); });
+    return m.addTo(map);
+  }
+  function drawDots() {
+    var scale = 256 * Math.pow(2, map.getZoom()), view = map.getBounds().pad(0.1), left = DOTS_ALL;
+    function xy(p) {
+      var sin = Math.sin(p[0] * Math.PI / 180);
+      return [p[1] / 360 * scale, Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI) * scale];
+    }
+    // wybrana stacja pierwsza, żeby limit nie zabrał jej punktów
+    Object.keys(tracks).sort(function (a, b) { return (b === selected) - (a === selected); }).forEach(function (name) {
+      var t = tracks[name], wanted = {}, n = 0;
+      if (t.line) {
+        var color = t.line.style ? t.line.style.color : t.line.options.color;
+        var near = xy(t.points[t.points.length - 1]);  // najnowszy punkt zasłania ikona stacji
+        for (var i = t.points.length - 2; i >= 0 && n < DOTS_PER_TRACK && left > 0; i--) {
+          var p = t.points[i], at = xy(p);
+          if (Math.abs(at[0] - near[0]) < DOT_GAP && Math.abs(at[1] - near[1]) < DOT_GAP) continue;
+          near = at;
+          if (!view.contains([p[0], p[1]])) continue;
+          var key = p.join() + color;
+          wanted[key] = true;
+          n++;
+          left--;
+          t.dots = t.dots || {};
+          if (!t.dots[key]) t.dots[key] = addDot(name, p, color);
+        }
+      }
+      keepDots(t, wanted);
+    });
   }
 
   function drawOwn() {
@@ -920,7 +989,7 @@
       if (selected !== name) return;
       if (data.track.length) {
         dropTrack(name);
-        tracks[name] = { points: data.track.map(function (p) { return [p[1], p[2]]; }), line: null };
+        tracks[name] = { points: data.track.map(function (p) { return [p[1], p[2], p[0]]; }), line: null };
         dirty.map[name] = 1;
         schedule();
       }
@@ -2116,6 +2185,7 @@
     var changed = dirty.map;
     dirty.map = {};
     Object.keys(changed).forEach(function (n) { drawStation(n, changed[n] === 2); });
+    if (Object.keys(changed).length) drawDots();
     if (selected && changed[selected] === 2) drawDetails();
     if (!dirty.list && !dirty.frames) return;
     var wait = 700 - (Date.now() - listDrawn);
