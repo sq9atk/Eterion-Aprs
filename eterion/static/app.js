@@ -1936,7 +1936,12 @@
     parts.forEach(function (part, i) {
       if (i % 2) {
         if (part.slice(-1) !== 'm') return;
-        part.slice(0, -1).split(';').forEach(function (n) { if (/^3[0-7]$/.test(n)) consoleColor = 'c' + n; });
+        var codes = part.slice(0, -1).split(';');
+        if (codes[0] === '38' && codes[1] === '2') {  // Direwolf 1.6+: kolor jako RGB
+          consoleColor = 'c' + (30 + (codes[2] > 127 ? 1 : 0) + (codes[3] > 127 ? 2 : 0) + (codes[4] > 127 ? 4 : 0));
+        } else if (codes[0] !== '48') {  // 48 to tło
+          codes.forEach(function (n) { if (/^3[0-7]$/.test(n)) consoleColor = 'c' + n; });
+        }
       } else if (part) {
         // bez kolorów w logu (direwolf -t 0) wyróżniamy tylko nadane ramki
         row.appendChild(el('span', consoleColor || (/^\[\d[HL]\]/.test(part) ? 'c35' : ''), part));
