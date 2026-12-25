@@ -216,7 +216,8 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 .picking #map { cursor: crosshair; }
 
 /* ikony i podpisy na mapie mają własną skalę (kontrolka „Mapa”): wewnątrz nich --u i --t znaczą co innego */
-.mark, .grid-label { --u: var(--mi, 1); --t: var(--mt, 1.3); }
+.mark, .track-dot, .wave, .leaflet-tooltip { --u: var(--mi, 1); --t: var(--mt, 1.3); }
+.grid-label { --t: var(--gt, 1.3); }  /* siatka lokatorów idzie z nazwami mapy */
 .mark { transition: opacity .3s; }
 .mark .call { position: absolute; left: calc(25px * var(--u)); top: calc(12px * var(--u) - 8px * var(--t)); padding: 0 calc(5px * var(--s)); border-radius: 4px; white-space: nowrap; font: 600 calc(11px * var(--t))/calc(16px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif;
   background: #0b5f5bea; color: #fff; }
@@ -231,7 +232,7 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 .leaflet-container .leaflet-control-attribution { font-size: calc(12px * var(--t)); }
 .leaflet-bar a, .leaflet-touch .leaflet-bar a { width: calc(30px * var(--u)); height: calc(30px * var(--u)); line-height: calc(30px * var(--u)); }
 .leaflet-control-zoom-in, .leaflet-control-zoom-out, .leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out { font-size: calc(22px * var(--u)); }
-.leaflet-tooltip { max-width: calc(300px * var(--m)); padding: calc(8px * var(--s)) calc(11px * var(--s)); border: 0; border-radius: 8px; white-space: normal; width: max-content; background: var(--bg); color: var(--ink); box-shadow: 0 3px 16px #0004; }
+.leaflet-tooltip { font-size: calc(14px * var(--t)); max-width: calc(300px * var(--t)); padding: calc(8px * var(--s)) calc(11px * var(--s)); border: 0; border-radius: 8px; white-space: normal; width: max-content; background: var(--bg); color: var(--ink); box-shadow: 0 3px 16px #0004; }
 .leaflet-tooltip:before { display: none; }
 .leaflet-tooltip .raw { margin-top: calc(5px * var(--s)); }
 .leaflet-tooltip b { font-size: calc(15px * var(--t)); }
@@ -337,7 +338,7 @@ summary { cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after, .wave i { animation: none; } }
 .wave { pointer-events: none; }
-.wave i { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border: 3px solid #f2780c; border-radius: 50%; opacity: 0; animation: ping 1s steps(12) 2; }
+.wave i { position: absolute; left: calc(-40px * var(--u)); top: calc(-40px * var(--u)); width: calc(80px * var(--u)); height: calc(80px * var(--u)); border: 3px solid #f2780c; border-radius: 50%; opacity: 0; animation: ping 1s steps(12) 2; }
 .wave i + i { -webkit-animation-delay: .35s; animation-delay: .35s; }
 
 /* Motyw ciemny i APRSdroid (Android Holo): tylko kolory i wygląd, bez zmian rozkładu */
@@ -495,11 +496,12 @@ summary { cursor: pointer; }
 #p-far { min-height: calc(13px * var(--u)); }
 #pasek #p-beacon { min-width: calc(108px * var(--m)); }
 /* kontrolki powiększenia: stały rozmiar, przy górnej krawędzi paska */
-#pasek .p-scale { justify-content: flex-start; align-items: stretch; padding: 2px 8px 0; border-right: 0; }
+/* dwie kolumny: po lewej okno (Tekst, Elementy, Odstęp), po prawej mapa (APRS, Nazwy) */
+#pasek .p-scale { display: grid; grid-template-rows: repeat(3, 20px); grid-auto-flow: column; grid-column-gap: 10px; justify-content: start; align-content: start; align-items: stretch; padding: 2px 8px 0; border-right: 0; }
 .p-scale span { display: flex; align-items: center; }
-#pasek .p-scale small { width: 62px; font-size: 13px; }
-#pasek .p-scale button { width: 34px; height: 20px; padding: 0; border: 1px solid var(--p-line); border-radius: 4px; background: none; color: var(--p-ink); font: 700 16px/18px "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-#pasek .p-scale button.now { width: 48px; margin: 0 2px; border-color: transparent; font-size: 14px; }
+#pasek .p-scale small { width: 60px; font-size: 13px; }
+#pasek .p-scale button { width: 30px; height: 20px; padding: 0; border: 1px solid var(--p-line); border-radius: 4px; background: none; color: var(--p-ink); font: 700 16px/18px "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
+#pasek .p-scale button.now { width: 44px; margin: 0 2px; border-color: transparent; font-size: 14px; }
 #pasek .p-scale button:hover { background: #ffffff14; }
 #pasek .p-scale button:disabled { opacity: .35; cursor: default; }
 .wojsko #pasek .p-scale button { border-radius: 0; }
@@ -588,7 +590,7 @@ input[type=checkbox], input[type=radio] { margin: calc(3px * var(--s)) calc(3px 
 .grid-label { pointer-events: none; }
 .grid-label span { position: absolute; left: 4px; bottom: 2px; white-space: nowrap; font: 600 calc(11px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif; color: #2f5368; opacity: .8; text-shadow: 0 0 3px #fff, 0 0 2px #fff; }
 .grid-label span.dark { color: #a8c4d4; text-shadow: 0 0 3px #000, 0 0 2px #000; }
-.track-dot i { position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border: 2px solid; border-radius: 50%; background: #fff; }
+.track-dot i { position: absolute; left: calc(4px * var(--u)); top: calc(4px * var(--u)); width: calc(6px * var(--u)); height: calc(6px * var(--u)); border: 2px solid; border-radius: 50%; background: #fff; }
 .wektor .mark { z-index: 2; }
 .wektor .track-dot { z-index: 1; }
 

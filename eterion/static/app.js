@@ -142,16 +142,17 @@
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
-  var SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1, s: 1, m: 1 };
+  var SIZES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1, s: 1, a: 1, n: 1 };
   var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
   function textSize() { return scales.t * TEXT; }
-  function mapSize() { return scales.m * TEXT; }  // napisy na mapie, niezależnie od „Tekstu”
-  var SCALES = { t: [0.7].concat(SIZES), u: SIZES, s: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], m: [0.7].concat(SIZES) };  // t tekst, u elementy, s odstępy, m mapa
+  function mapSize() { return scales.n * TEXT; }  // nazwy samej mapy, niezależnie od „Tekstu” i „APRS”
+  var SCALES = { t: [0.7].concat(SIZES), u: SIZES, s: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], a: [0.7].concat(SIZES), n: [0.7].concat(SIZES) };  // t tekst, u elementy, s odstępy, a elementy APRS na mapie, n nazwy na mapie
   function applyScales() {
     var root = document.documentElement;
     root.style.setProperty('--t', textSize());
-    root.style.setProperty('--mi', scales.m);
-    root.style.setProperty('--mt', mapSize());
+    root.style.setProperty('--mi', scales.a);
+    root.style.setProperty('--mt', scales.a * TEXT);
+    root.style.setProperty('--gt', mapSize());
     root.style.setProperty('--u', scales.u);
     // małe okno: układ sam się zwęża (klasa „ciasne”), a „Odstęp” działa dodatkowo na tym
     var tight = matchMedia('(max-width: 820px), (max-height: 540px)').matches;
@@ -163,17 +164,18 @@
     root.style.setProperty('--m', m);
     // panel boczny rośnie razem z napisami, ale nie zabiera mapie więcej niż 55% okna
     root.style.setProperty('--ms', Math.min(m, Math.max(1, innerWidth * 0.55 / 375)));
-    root.classList.toggle('ostre-ikony', scales.u > 1 || scales.m > 1);  // powiększone ikony biorą dokładniejszy arkusz
+    root.classList.toggle('ostre-ikony', scales.u > 1 || scales.a > 1);  // powiększone ikony biorą dokładniejszy arkusz
   }
   // „skala-t” sprzed 0.40 liczyła się od mniejszego tekstu, więc ma nową nazwę
   function storeKey(k) { return 'skala-' + (k === 't' ? 't2' : k); }
   Object.keys(scales).forEach(function (k) {
-    var saved = parseFloat(localStorage.getItem(storeKey(k)));
+    // „APRS” i „Nazwy” były do 0.50 jedną kontrolką „Mapa”: bez nowego zapisu biorą jej wartość
+    var saved = parseFloat(localStorage.getItem(storeKey(k)) || (k === 'a' || k === 'n' ? localStorage.getItem('skala-m') : null));
     if (SCALES[k].indexOf(saved) >= 0) scales[k] = saved;
   });
   applyScales();
-  function iconSize() { return [24 * scales.m, 24 * scales.m]; }
-  function tipOptions() { return { direction: 'top', offset: [0, -10 * scales.m] }; }
+  function iconSize() { return [24 * scales.a, 24 * scales.a]; }
+  function tipOptions() { return { direction: 'top', offset: [0, -10 * scales.a] }; }
 
   // kontrolki na pasku statusu: minus, plus i kliknięcie w procent wraca do 100%
   // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby kontrolki zostały w oknie
@@ -202,6 +204,9 @@
     showScales();
     fitBar();
     // znaczniki na mapie mają rozmiar wpisany przy tworzeniu, więc powstają od nowa
+    closeTip();
+    Object.keys(tracks).forEach(function (name) { keepDots(tracks[name], {}); });  // kółka na śladach też od nowa
+    if (pathLine) pathLine.setStyle({ weight: 4 * scales.a });
     Object.keys(markers).forEach(function (name) { map.removeLayer(markers[name]); delete markers[name]; });
     map.invalidateSize({ pan: false });
     if (config) { setBase(); drawOwn(); }
@@ -544,7 +549,7 @@
     tipped.openTooltip();
     if (vector || !tipped.isTooltipOpen()) return;  // wektor.js ustawia chmurkę sam
     var t = tipped.getTooltip(), node = t.getElement(), size = map.getSize();
-    var at = map.latLngToContainerPoint(tipped.getLatLng()), gap = 10 * scales.m;
+    var at = map.latLngToContainerPoint(tipped.getLatLng()), gap = 10 * scales.a;
     var spot = window.ustawChmurke(node, at.x, at.y, gap, size.x, size.y);
     t.options.offset = L.point(Math.round(spot[0] - at.x + node.offsetWidth / 2), Math.round(spot[1] - at.y + node.offsetHeight));
     t.setLatLng(tipped.getLatLng());  // przelicza położenie bez budowania treści od nowa
@@ -637,9 +642,9 @@
     html.appendChild(el('i'));
     html.appendChild(el('i'));
     made.push(G.marker(from, { icon: G.divIcon({ className: 'wave', iconSize: [0, 0], html: html }), keyboard: false, interactive: false }).addTo(map));
-    if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: 3, opacity: 0.85, interactive: false }).addTo(map));
+    if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: 3 * scales.a, opacity: 0.85, interactive: false }).addTo(map));
     var to = f.kind === 'wiadomosc' && f.to && placeOf(f.to), writer = placeOf(f.sender) || from;
-    if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: 3, dashArray: '6 6', interactive: false }).addTo(map));
+    if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: 3 * scales.a, dashArray: '6 6', interactive: false }).addTo(map));
     waves++;
     setTimeout(function () {
       waves--;
@@ -655,7 +660,7 @@
     if (want && !t.line) t.line = G.polyline(t.points, { interactive: false }).addTo(map);
     else if (want) t.line.setLatLngs(t.points);
     else if (t.line) { map.removeLayer(t.line); t.line = null; }
-    if (t.line) t.line.setStyle(s.name === selected ? { color: '#e8590c', weight: 4, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5, opacity: .7 });
+    if (t.line) t.line.setStyle(s.name === selected ? { color: '#e8590c', weight: 4 * scales.a, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5 * scales.a, opacity: .7 });
   }
   function dropTrack(name) {
     if (tracks[name] && tracks[name].line) { map.removeLayer(tracks[name].line); tracks[name].line = null; }
@@ -696,7 +701,7 @@
     var dot = el('div');
     dot.appendChild(el('i')).style.borderColor = color;
     var m = G.marker([p[0], p[1]], { keyboard: false, zIndexOffset: vector ? 0 : -1000 });
-    m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18, 18], html: dot }));
+    m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18 * scales.a, 18 * scales.a], html: dot }));
     clickTip(m, function () { return pointTip(name, Math.max(0, tracks[name].points.indexOf(p))); });
     m.on('click', function () { openTip(m); });
     return m.addTo(map);
@@ -1823,7 +1828,7 @@
     var end = peer && stations[peer];
     if (end && end.lat !== undefined) points.push([end.lat, end.lon]);
     if (points.length < 2) return;
-    pathLine = G.polyline(points, { color: '#e8590c', weight: 4, dashArray: '8 7', interactive: false }).addTo(map);
+    pathLine = G.polyline(points, { color: '#e8590c', weight: 4 * scales.a, dashArray: '8 7', interactive: false }).addTo(map);
     if (!map.getBounds().contains(pathLine.getBounds())) map.fitBounds(pathLine.getBounds(), { padding: [40, 40], maxZoom: map.getZoom() });
   }
   function times(n) { return n === 1 ? 'raz' : n + ' razy'; }

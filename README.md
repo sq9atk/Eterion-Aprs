@@ -46,7 +46,7 @@ Przyciski mapy stoją w jednym słupku w prawym dolnym rogu: pełny ekran, przyb
 Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć zaznaczony obszar.
 
 ## Powiększanie
-Na pasku statusu, po prawej, są cztery kontrolki: „Tekst” (litery w panelu), „Elementy” (wielkość przycisków i ikon), obie od 80% do 200%, oraz „Odstęp” (marginesy wewnętrzne i zewnętrzne, od 25% do 200%). Czwarta, „Mapa”, powiększa ikony stacji, ich podpisy i nazwy na mapie (prostej i wektorowej), niezależnie od pozostałych. Kliknięcie w procent wraca do 100%. Ustawienie pamięta przeglądarka na danym komputerze. Nazwy na mapie dokładnej i internetowej się nie powiększają.
+Na pasku statusu, po prawej, jest pięć kontrolek: „Tekst” (litery w panelu), „Elementy” (wielkość przycisków i ikon), obie od 80% do 200%, oraz „Odstęp” (marginesy wewnętrzne i zewnętrzne, od 25% do 200%). Do mapy są dwie osobne: „APRS” (ikony stacji, znaki, chmurki i ślady) i „Nazwy” (miejscowości, ulice i numery dróg na mapie prostej i wektorowej, siatka lokatorów). Kliknięcie w procent wraca do 100%. Ustawienie pamięta przeglądarka na danym komputerze. Nazwy na mapie dokładnej i internetowej się nie powiększają.
 
 „100%” przy tekście to domyślna, powiększona wielkość. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 
