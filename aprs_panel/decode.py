@@ -1,0 +1,122 @@
+"""Treść ramki APRS na słownik zrozumiały dla reszty programu."""
+import os
+import re
+import sys
+import warnings
+
+from .ax25 import Frame, FrameError, parse_tnc2
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vendor'))
+with warnings.catch_warnings():
+    warnings.simplefilter('ignore')
+    import aprslib  # noqa: E402
+
+KINDS = {
+    'uncompressed': 'pozycja', 'compressed': 'pozycja', 'mic-e': 'pozycja',
+    'object': 'obiekt', 'message': 'wiadomosc', 'bulletin': 'biuletyn', 'announcement': 'biuletyn',
+    'group-bulletin': 'biuletyn', 'status': 'status', 'wx': 'pogoda', 'telemetry-message': 'telemetria',
+}
+WEATHER = ('temperature', 'humidity', 'pressure', 'wind_direction', 'wind_speed', 'wind_gust',
+           'rain_1h', 'rain_24h', 'rain_since_midnight')
+ITEM = re.compile(r'^\)([^!_]{3,9})([!_])(.*)$', re.S)
+
+
+def decode(frame):
+    """Zwraca słownik z kluczem `kind`; `name` to stacja albo obiekt, którego ramka dotyczy."""
+    text = frame.text_info()
+    if text.startswith('}'):
+        return _third_party(frame, text)
+    out = {'kind': 'inne', 'name': frame.src, 'sender': frame.src}
+    if text.startswith('$'):
+        _nmea(out, text)
+        return out
+    if text.startswith('T#'):
+        out['kind'] = 'telemetria'
+        out['comment'] = text[2:].strip()
+        return out
+    item = ITEM.match(text)
+    if item:
+        text = '!' + item.group(3)
+    try:
+        data = aprslib.parse('{}>{}:{}'.format(frame.src, frame.dst, text))
+    except Exception:  # także ParseError i UnknownFormat; niezaufane dane: błąd biblioteki nie może zatrzymać odbioru
+        data = {}
+    out['kind'] = KINDS.get(data.get('format'), 'inne')
+    _position(out, data)
+    if out['kind'] == 'pozycja' and 'lat' not in out:
+        out['kind'] = 'inne'
+    if item:
+        out['kind'] = 'obiekt'
+        out['name'] = item.group(1).strip()
+        out['alive'] = item.group(2) == '!'
+    elif out['kind'] == 'obiekt':
+        out['name'] = data['object_name'].strip() or frame.src
+        out['alive'] = bool(data.get('alive', True))
+    weather = dict((k, round(data['weather'][k], 1)) for k in WEATHER if k in data.get('weather', {}))
+    if weather:
+        out['weather'] = weather
+        if out.get('symbol', '')[1:] == '_' and 'speed' in out:
+            # w ramce pogodowej to pole jest wiatrem w milach na godzinę, a biblioteka czyta węzły
+            weather['wind_direction'] = out.pop('course', 0)
+            weather['wind_speed'] = round(data['speed'] / 1.852 * 0.44704, 1)
+            del out['speed']
+    if out['kind'] == 'status':
+        out['comment'] = data.get('status', '')
+    if out['kind'] in ('wiadomosc', 'biuletyn'):
+        out['to'] = data.get('addresse') or 'BLN' + str(data.get('bid', ''))
+        out['text'] = data.get('message_text') or data.get('response', '')
+    return out
+
+
+def _position(out, data):
+    lat, lon = data.get('latitude'), data.get('longitude')
+    if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return
+    if abs(lat) < 0.01 and abs(lon) < 0.01:  # GPS bez pozycji
+        return
+    out['lat'], out['lon'] = round(lat, 6), round(lon, 6)
+    out['symbol'] = (data.get('symbol_table') or '/') + (data.get('symbol') or '/')
+    for key in ('course', 'speed', 'altitude'):
+        if data.get(key) is not None:
+            out[key] = int(round(data[key]))
+    if data.get('comment'):
+        out['comment'] = data['comment'].strip()
+
+
+def _third_party(frame, text):
+    try:
+        inner = parse_tnc2(text[1:].encode('utf-8'))
+    except FrameError:
+        return {'kind': 'inne', 'name': frame.src, 'sender': frame.src}
+    if inner.info.startswith(b'}'):
+        return {'kind': 'inne', 'name': frame.src, 'sender': frame.src}
+    out = decode(Frame(inner.src, inner.dst, [], inner.info))
+    out['gate'] = frame.src
+    return out
+
+
+def _nmea(out, text):
+    body = text[1:].split('*')
+    if len(body) == 2:
+        check = 0
+        for c in body[0]:
+            check ^= ord(c)
+        if body[1].strip()[:2].upper() != '{:02X}'.format(check & 255):
+            return
+    f = body[0].split(',')
+    try:
+        if f[0] == 'GPRMC' and f[2] == 'A':
+            pos, extra = f[3:7], {'speed': int(float(f[7] or 0) * 1.852 + .5), 'course': int(float(f[8] or 0))}
+        elif f[0] == 'GPGGA' and f[6] != '0':
+            pos, extra = f[2:6], {'altitude': int(float(f[9] or 0))}
+        elif f[0] == 'GPGLL' and (len(f) < 7 or f[6] == 'A'):
+            pos, extra = f[1:5], {}
+        else:
+            return
+        lat = int(pos[0][:2]) + float(pos[0][2:]) / 60
+        lon = int(pos[2][:3]) + float(pos[2][3:]) / 60
+    except (ValueError, IndexError):
+        return
+    _position(out, dict(extra, latitude=-lat if pos[1] == 'S' else lat, longitude=-lon if pos[3] == 'W' else lon))
+    if 'lat' in out:
+        out['kind'] = 'pozycja'

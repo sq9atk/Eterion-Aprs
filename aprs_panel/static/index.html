@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APRS</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong id="own">APRS</strong>
+  <button class="link" id="link-radio" title="Direwolf"><i></i><span>Radio</span></button>
+  <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>Internet</span></button>
+  <span id="lost" hidden>Brak łączności z programem</span>
+  <input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji">
+</header>
+<main>
+  <section id="map" aria-label="Mapa stacji"></section>
+  <div id="notice" hidden>
+    <h2>Nie ma jeszcze mapy offline</h2>
+    <p id="notice-text"></p>
+    <progress id="notice-bar" max="1" value="0" hidden></progress>
+    <div class="row">
+      <button id="map-get" class="main">Pobierz mapę Polski</button>
+      <button id="map-stop" hidden>Wstrzymaj</button>
+      <button id="map-online">Użyj mapy online</button>
+    </div>
+  </div>
+  <div id="pick" hidden>Kliknij na mapie miejsce swojej stacji <button id="pick-cancel">Anuluj</button></div>
+  <aside>
+    <nav role="tablist">
+      <button role="tab" data-tab="stations">Stacje <b id="count">0</b></button>
+      <button role="tab" data-tab="frames">Ramki</button>
+      <button role="tab" data-tab="settings">Ustawienia</button>
+    </nav>
+    <div class="tab" id="tab-stations">
+      <div class="filters">
+        <label><input type="checkbox" id="show-radio" checked> z radia</label>
+        <label><input type="checkbox" id="show-aprsis" checked> z internetu</label>
+        <label><input type="checkbox" id="show-tracks" checked> ślady</label>
+      </div>
+      <ul id="stations"></ul>
+      <p class="empty" id="stations-empty">Czekam na pierwszą stację.</p>
+    </div>
+    <div class="tab" id="tab-station" hidden></div>
+    <div class="tab" id="tab-frames" hidden>
+      <ul id="frames"></ul>
+      <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnej ramki.</p>
+    </div>
+    <form class="tab" id="tab-settings" hidden novalidate>
+      <fieldset>
+        <legend>Moja stacja</legend>
+        <label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label>
+        <div class="pair">
+          <label>Szerokość <input name="lat" inputmode="decimal"></label>
+          <label>Długość <input name="lon" inputmode="decimal"></label>
+        </div>
+        <button type="button" id="pick-start">Wskaż na mapie</button>
+      </fieldset>
+      <fieldset>
+        <legend>Direwolf</legend>
+        <label class="check"><input type="checkbox" name="direwolf.enabled"> Odbieraj z radia</label>
+        <label>Połączenie
+          <select name="direwolf.type"><option value="agwpe">AGWPE</option><option value="kiss">KISS po TCP</option></select>
+        </label>
+        <div class="pair">
+          <label>Adres <input name="direwolf.host"></label>
+          <label>Port <input name="direwolf.port" inputmode="numeric"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>APRS-IS (internet)</legend>
+        <label class="check"><input type="checkbox" name="aprsis.enabled"> Odbieraj z internetu</label>
+        <div class="pair">
+          <label>Serwer <input name="aprsis.host"></label>
+          <label>Port <input name="aprsis.port" inputmode="numeric"></label>
+        </div>
+        <label>Promień wokół mojej stacji, km <input name="aprsis.radius" inputmode="numeric"></label>
+        <p class="hint">Tylko odbiór. Wymaga znaku i pozycji stacji.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Mapa i wygląd</legend>
+        <label>Mapa
+          <select name="map"><option value="offline">Offline, z dysku</option><option value="online">OpenStreetMap z internetu</option></select>
+        </label>
+        <label>Wygląd
+          <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option></select>
+        </label>
+        <label>Pamiętaj stacje przez, godz. <input name="station_hours" inputmode="numeric"></label>
+        <p class="hint" id="map-info"></p>
+        <button type="button" id="map-update">Pobierz mapę Polski</button>
+      </fieldset>
+      <div class="save"><button class="main">Zapisz</button> <output id="saved"></output></div>
+    </form>
+  </aside>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/protomaps-leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

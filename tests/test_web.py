@@ -1,0 +1,126 @@
+import gzip
+import http.client
+import json
+import os
+import shutil
+import tempfile
+import threading
+import unittest
+
+from aprs_panel import config, mapget
+from aprs_panel.ax25 import Frame
+from aprs_panel.core import Engine
+from aprs_panel.store import Store
+from aprs_panel.web import Server
+
+BOX = ((14.0, 49.0), (24.0, 49.0), (24.0, 55.0), (14.0, 55.0))
+
+
+def tiny_map(maxzoom=8):
+    """Mapa, w której treść kafelka to jego numer. Kafelki 100-140 są wspólne."""
+    entries, data = [], b''
+    for t in range(((1 << (2 * maxzoom + 2)) - 1) // 3):
+        if 100 < t <= 140:
+            entries[-1] = entries[-1][:3] + (t - 99,)
+            continue
+        body = str(t).encode()
+        entries.append((t, len(data), len(body), 1))
+        data += body
+    leaves, root = b'', []
+    for i in range(0, len(entries), 2000):
+        leaf = mapget.write_directory(entries[i:i + 2000])
+        root.append((entries[i][0], len(leaves), len(leaf), 0))
+        leaves += leaf
+    root, meta = mapget.write_directory(root), gzip.compress(b'{}')
+    a = 127 + len(root)
+    b = a + len(meta)
+    c = b + len(leaves)
+    return mapget.HEADER.pack(b'PMTiles', 3, 127, len(root), a, len(meta), b, len(leaves), c, len(data),
+                              0, 0, 0, 1, 2, 2, 1, 0, maxzoom, 0, 0, 0, 0, 0, 0, 0) + root + meta + leaves + data
+
+
+def tile(blob, wanted):
+    h = mapget.HEADER.unpack(blob[:127])
+    directory = mapget.read_directory(blob[h[2]:h[2] + h[3]])
+    while True:
+        e = [e for e in directory if e[0] <= wanted][-1]
+        if e[3]:
+            return blob[h[8] + e[1]:h[8] + e[1] + e[2]] if wanted < e[0] + e[3] else None
+        directory = mapget.read_directory(blob[h[6] + e[1]:h[6] + e[1] + e[2]])
+
+
+class Web(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.map = os.path.join(self.dir, 'mapa.pmtiles')
+        self.engine = Engine(Store(':memory:'), config.validate({}), os.path.join(self.dir, 'u.json'))
+        self.server = Server(('127.0.0.1', 0), self.engine, self.map)
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, args=(.01,), daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def ask(self, method, path, body=None, **headers):
+        c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=5)
+        self.addCleanup(c.close)
+        c.request(method, path, body, dict((k.replace('_', '-'), v) for k, v in headers.items()))
+        r = c.getresponse()
+        return r.status, r.read()
+
+    def test_strona_i_sciezki(self):
+        self.assertEqual(self.ask('GET', '/')[0], 200)
+        self.assertEqual(self.ask('GET', '/vendor/leaflet.js')[0], 200)
+        for path in ('/../web.py', '/%2e%2e/web.py', '/vendor', '/api/station/BRAK', '/map.pmtiles'):
+            self.assertEqual(self.ask('GET', path)[0], 404, path)
+
+    def test_obca_strona(self):
+        good = {'Content_Type': 'application/json'}
+        self.assertEqual(self.ask('GET', '/api/state', Host='zla.example')[0], 403)
+        self.assertEqual(self.ask('POST', '/api/config', '{}', Origin='http://zla.example', **good)[0], 403)
+        self.assertEqual(self.ask('POST', '/api/config', '{}', Content_Type='text/plain')[0], 403)
+
+    def test_ustawienia(self):
+        body = json.dumps({'call': 'sp3abc', 'direwolf': {'enabled': False}})
+        code, answer = self.ask('POST', '/api/config', body, Content_Type='application/json')
+        self.assertEqual((code, json.loads(answer.decode())['call']), (200, 'SP3ABC'))
+        self.assertEqual(config.load(self.engine.config_path)['call'], 'SP3ABC')
+        code, answer = self.ask('POST', '/api/config', '{"call": "?"}', Content_Type='application/json')
+        self.assertEqual(code, 400)
+
+    def test_zdarzenia(self):
+        c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=5)
+        self.addCleanup(c.close)
+        c.request('GET', '/api/events')
+        r = c.getresponse()
+        r.readline()
+        r.readline()
+        self.engine.on_frame('radio', Frame('SP3ABC', 'APRS', [], b'!5224.50N/01655.40E>'))
+        self.assertEqual(r.readline(), b'event: frame\n')
+        self.assertEqual(json.loads(r.readline()[6:].decode())['name'], 'SP3ABC')
+
+    def test_wycinanie_i_wznawianie_mapy(self):
+        source = tiny_map()
+        with open(self.map, 'wb') as f:
+            f.write(source)
+        self.assertEqual(self.ask('GET', '/map.pmtiles', Range='bytes=0-6'), (206, b'PMTiles'))
+        url = 'http://127.0.0.1:{}/map.pmtiles'.format(self.port)
+        target = os.path.join(self.dir, 'cel.pmtiles')
+        gap, chunk = mapget.merge.__defaults__
+        mapget.merge.__defaults__ = (50, 300)
+        self.addCleanup(setattr, mapget.merge, '__defaults__', (gap, chunk))
+        steps = []
+        self.assertFalse(mapget.download(target, 7, url, BOX, stopped=lambda: len(steps) > 2,
+                                         progress=lambda a, b: steps.append(a)))
+        with open(target + '.part', 'ab') as f:
+            f.write(b'x')  # urwany zapis
+        first = []
+        self.assertTrue(mapget.download(target, 7, url, BOX, progress=lambda a, b: first.append(a)))
+        self.assertGreater(first[0], steps[-1])
+        with open(target, 'rb') as f:
+            blob = f.read()
+        wanted = mapget.wanted_tiles(BOX, 7)
+        self.assertGreater(len(wanted), 30)
+        for t in wanted:
+            self.assertEqual(tile(blob, t), b'100' if 100 < t <= 140 else str(t).encode())
+        self.assertEqual(os.listdir(self.dir).count('cel.pmtiles.part'), 0)

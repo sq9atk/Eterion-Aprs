@@ -1,0 +1,229 @@
+"""Interfejs w przeglądarce: pliki, API i strumień zdarzeń (Server-Sent Events)."""
+import json
+import mimetypes
+import os
+import queue
+import re
+import shutil
+import threading
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import ThreadingMixIn
+
+from . import VERSION, mapget
+from .config import ConfigError
+
+STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
+mimetypes.add_type('application/javascript', '.js')
+RANGE = re.compile(r'^bytes=(\d+)-(\d*)$')
+
+
+class MapFile(object):
+    """Plik mapy offline i jego pobieranie."""
+
+    def __init__(self, path):
+        self.path = path
+        self.lock = threading.Lock()
+        self.running = False
+        self.cancel = False
+        self.message = ''
+        self.done = self.total = 0
+
+    def status(self):
+        try:
+            size = os.path.getsize(self.path)
+            version = int(os.path.getmtime(self.path))
+        except OSError:
+            size = version = 0
+        return {'size': size, 'version': version, 'running': self.running, 'message': self.message,
+                'done': self.done, 'total': self.total, 'path': self.path,
+                'partial': os.path.exists(self.path + '.part')}
+
+    def start(self):
+        with self.lock:
+            if self.running:
+                return
+            self.running, self.cancel, self.done, self.total = True, False, 0, 0
+            self.message = 'Sprawdzam, co trzeba pobrać'
+        thread = threading.Thread(target=self._run, name='mapa')
+        thread.daemon = True
+        thread.start()
+
+    def _run(self):
+        def progress(done, total):
+            self.done, self.total, self.message = done, total, 'Pobieram mapę Polski'
+        try:
+            finished = mapget.download(self.path, progress=progress, stopped=lambda: self.cancel)
+            self.message = 'Mapa jest gotowa' if finished else 'Pobieranie wstrzymane'
+        except Exception as e:  # wątek w tle: błąd ma zobaczyć użytkownik
+            self.message = str(e) or type(e).__name__
+        self.running = False
+
+
+class Server(ThreadingMixIn, HTTPServer):
+    daemon_threads = True
+    request_queue_size = 32
+
+    def __init__(self, address, engine, map_path):
+        self.engine = engine
+        self.map = MapFile(map_path)
+        super(Server, self).__init__(address, Handler)
+
+    def handle_error(self, request, client_address):
+        pass  # zerwane połączenia przeglądarki
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    server_version = 'aprs-panel/' + VERSION
+    timeout = 60
+
+    def log_message(self, *args):
+        pass
+
+    def _allowed(self):
+        """Broni przed obcą stroną otwartą w tej samej przeglądarce (DNS rebinding, CSRF)."""
+        name = urllib.parse.urlsplit('//' + self.headers.get('Host', '')).hostname
+        if name not in ('localhost', '127.0.0.1', self.server.server_address[0]):
+            return False
+        origin = self.headers.get('Origin')
+        return origin is None or urllib.parse.urlsplit(origin).netloc == self.headers.get('Host')
+
+    def _send(self, code, body, kind='application/json; charset=utf-8', headers=()):
+        if not isinstance(body, bytes):
+            body = json.dumps(body).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', kind)
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        for k, v in headers or (('Cache-Control', 'no-store'),):
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(body)
+
+    def do_GET(self):
+        if not self._allowed():
+            return self._send(403, {'error': 'Niedozwolony adres'})
+        path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+        if path == '/api/state':
+            return self._send(200, dict(self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION))
+        if path == '/api/events':
+            return self._events()
+        if path == '/api/map':
+            return self._send(200, self.server.map.status())
+        if path.startswith('/api/station/'):
+            data = self.server.engine.station(path[len('/api/station/'):])
+            return self._send(200 if data else 404, data or {'error': 'Nie ma takiej stacji'})
+        if path == '/map.pmtiles':
+            return self._map()
+        self._static(path)
+
+    do_HEAD = do_GET
+
+    def do_POST(self):
+        try:
+            length = int(self.headers.get('Content-Length', ''))
+        except ValueError:
+            length = -1
+        if not 0 <= length <= 65536:
+            self.close_connection = True
+            return self._send(400, {'error': 'Złe zapytanie'})
+        body = self.rfile.read(length)
+        if not self._allowed() or not self.headers.get('Content-Type', '').startswith('application/json'):
+            return self._send(403, {'error': 'Niedozwolone zapytanie'})
+        try:
+            data = json.loads(body.decode('utf-8'))
+        except ValueError:
+            return self._send(400, {'error': 'Złe zapytanie'})
+        if self.path == '/api/config':
+            try:
+                return self._send(200, self.server.engine.set_config(data))
+            except ConfigError as e:
+                return self._send(400, {'error': str(e)})
+            except OSError as e:
+                return self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
+        if self.path == '/api/map/start':
+            self.server.map.start()
+            return self._send(200, self.server.map.status())
+        if self.path == '/api/map/stop':
+            self.server.map.cancel = True
+            return self._send(200, self.server.map.status())
+        self._send(404, {'error': 'Nie ma takiego adresu'})
+
+    def _events(self):
+        q = self.server.engine.subscribe()
+        self.close_connection = True
+        try:
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Connection', 'close')
+            self.end_headers()
+            self.wfile.write(b'retry: 2000\n\n')
+            self.wfile.flush()
+            while not getattr(q, 'closed', False):
+                try:
+                    kind, data = q.get(timeout=15)
+                    text = 'event: {}\ndata: {}\n\n'.format(kind, json.dumps(data))
+                except queue.Empty:
+                    text = ': \n\n'
+                self.wfile.write(text.encode('utf-8'))
+                self.wfile.flush()
+        except OSError:
+            pass
+        finally:
+            self.server.engine.unsubscribe(q)
+
+    def _map(self):
+        match = RANGE.match(self.headers.get('Range', ''))
+        try:
+            f = open(self.server.map.path, 'rb')
+        except OSError:
+            return self._send(404, {'error': 'Brak pliku z mapą'})
+        with f:
+            stat = os.fstat(f.fileno())
+            start = int(match.group(1)) if match else 0
+            end = min(int(match.group(2)) if match and match.group(2) else stat.st_size - 1, stat.st_size - 1)
+            if start > end:
+                return self._send(416, {'error': 'Zły zakres'})
+            self.send_response(206 if match else 200)
+            self.send_header('Content-Type', 'application/octet-stream')
+            self.send_header('Content-Length', str(end - start + 1))
+            self.send_header('Accept-Ranges', 'bytes')
+            self.send_header('ETag', '"{}-{}"'.format(int(stat.st_mtime), stat.st_size))
+            self.send_header('Cache-Control', 'no-cache')
+            if match:
+                self.send_header('Content-Range', 'bytes {}-{}/{}'.format(start, end, stat.st_size))
+            self.end_headers()
+            if self.command == 'HEAD':
+                return
+            f.seek(start)
+            if end - start < 1 << 20:
+                self.wfile.write(f.read(end - start + 1))
+            elif not match:
+                shutil.copyfileobj(f, self.wfile)
+            else:
+                left = end - start + 1
+                while left:
+                    data = f.read(min(left, 65536))
+                    if not data:
+                        break
+                    self.wfile.write(data)
+                    left -= len(data)
+
+    def _static(self, path):
+        full = os.path.normpath(os.path.join(STATIC, (path.lstrip('/') or 'index.html')))
+        if not full.startswith(STATIC + os.sep) or not os.path.isfile(full):
+            return self._send(404, {'error': 'Nie ma takiej strony'})
+        with open(full, 'rb') as f:
+            body = f.read()
+        kind = mimetypes.guess_type(full)[0] or 'application/octet-stream'
+        if kind.startswith('text/') or kind == 'application/javascript':
+            kind += '; charset=utf-8'
+        headers = [('Cache-Control', 'max-age=86400' if path.startswith('/vendor/') else 'no-cache')]
+        if kind.startswith('text/html'):
+            headers.append(('Content-Security-Policy',
+                            "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                            "img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self' blob:"))
+        self._send(200, body, kind, headers)

@@ -1,0 +1,172 @@
+"""Połączenia, z których przychodzą ramki. Każde działa we własnym wątku i samo się wznawia."""
+import socket
+import struct
+import threading
+
+from . import VERSION
+from .ax25 import FrameError, decode_ax25, parse_tnc2
+
+FEND, FESC, TFEND, TFESC = 0xC0, 0xDB, 0xDC, 0xDD
+MAX_FRAME = 4096
+
+
+class LinkError(Exception):
+    pass
+
+
+class Link(object):
+    """`on_frame(source, frame)` i `on_state(source, state, text)` są wołane z wątku połączenia."""
+
+    source = 'radio'
+    timeout = None
+
+    def __init__(self, host, port, on_frame, on_state):
+        self.host = host
+        self.port = port
+        self.on_frame = on_frame
+        self.on_state = on_state
+        self._stop = threading.Event()
+        self._lock = threading.Lock()
+        self._sock = None
+        self._thread = threading.Thread(target=self._run, name=type(self).__name__)
+        self._thread.daemon = True
+
+    def start(self):
+        self._thread.start()
+
+    def stop(self):
+        self._stop.set()
+        with self._lock:
+            if self._sock is not None:
+                try:
+                    self._sock.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+        self._thread.join(3)
+
+    def _state(self, state, text):
+        if not self._stop.is_set():
+            self.on_state(self.source, state, text)
+
+    def _run(self):
+        delay = 2
+        where = '{}:{}'.format(self.host, self.port)
+        while not self._stop.is_set():
+            self._state('laczenie', 'Łączę z ' + where)
+            try:
+                sock = socket.create_connection((self.host, self.port), 10)
+                with self._lock:
+                    self._sock = sock
+                sock.settimeout(self.timeout)
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+                self.hello(sock)
+                self._state('polaczono', 'Połączono z ' + where)
+                while not self._stop.is_set():
+                    data = sock.recv(8192)
+                    if not data:
+                        raise LinkError('połączenie zamknięte przez drugą stronę')
+                    delay = 2
+                    self.feed(data)
+            except socket.timeout:
+                self._state('blad', where + ': brak odpowiedzi')
+            except (OSError, LinkError) as e:
+                reason = getattr(e, 'strerror', None) or str(e)
+                self._state('blad', '{}: {}'.format(where, reason))
+            finally:
+                with self._lock:
+                    if self._sock is not None:
+                        self._sock.close()
+                        self._sock = None
+            self._stop.wait(delay)
+            delay = min(delay * 2, 30)
+
+    def hello(self, sock):
+        self.buffer = bytearray()
+
+    def feed(self, data):
+        raise NotImplementedError
+
+    def emit_ax25(self, data):
+        try:
+            frame = decode_ax25(data)
+        except FrameError:
+            return
+        if not self._stop.is_set():
+            self.on_frame(self.source, frame)
+
+
+class KissLink(Link):
+    def hello(self, sock):
+        self.buffer = bytearray()
+        self.escaped = False
+
+    def feed(self, data):
+        for b in data:
+            if b == FEND:
+                if len(self.buffer) > 1 and self.buffer[0] & 15 == 0:
+                    self.emit_ax25(bytes(self.buffer[1:]))
+                self.buffer = bytearray()
+                self.escaped = False
+            elif self.escaped:
+                self.escaped = False
+                self.buffer.append({TFEND: FEND, TFESC: FESC}.get(b, b))
+            elif b == FESC:
+                self.escaped = True
+            elif len(self.buffer) < MAX_FRAME:
+                self.buffer.append(b)
+
+
+class AgwLink(Link):
+    HEADER = struct.Struct('<B3xcxBx10s10sI4x')
+
+    def hello(self, sock):
+        self.buffer = bytearray()
+        # 'k' włącza odbiór surowych ramek
+        sock.sendall(self.HEADER.pack(0, b'k', 0, b'', b'', 0))
+
+    def feed(self, data):
+        self.buffer += data
+        size = self.HEADER.size
+        while len(self.buffer) >= size:
+            kind, length = self.HEADER.unpack(bytes(self.buffer[:size]))[1::4]
+            if length > 65536:
+                raise LinkError('to nie jest port AGWPE')
+            if len(self.buffer) < size + length:
+                return
+            body = bytes(self.buffer[size:size + length])
+            del self.buffer[:size + length]
+            if kind == b'K':
+                self.emit_ax25(body[1:])
+
+
+class AprsIsLink(Link):
+    """Tylko odbiór: logowanie z passcode -1."""
+
+    source = 'aprsis'
+    timeout = 90  # serwer odzywa się co ok. 20 s
+
+    def __init__(self, host, port, on_frame, on_state, call, lat, lon, radius):
+        super(AprsIsLink, self).__init__(host, port, on_frame, on_state)
+        self.login = 'user {} pass -1 vers aprs-panel {} filter r/{:.3f}/{:.3f}/{}\r\n'.format(
+            call, VERSION, lat, lon, radius)
+
+    def hello(self, sock):
+        self.buffer = bytearray()
+        sock.sendall(self.login.encode('ascii'))
+
+    def feed(self, data):
+        self.buffer += data
+        lines = self.buffer.split(b'\n')
+        self.buffer = lines.pop()
+        if len(self.buffer) > MAX_FRAME:
+            raise LinkError('to nie jest serwer APRS-IS')
+        for line in lines:
+            line = bytes(line).rstrip(b'\r')
+            if not line or line.startswith(b'#'):
+                continue
+            try:
+                frame = parse_tnc2(line)
+            except FrameError:
+                continue
+            if not self._stop.is_set():
+                self.on_frame(self.source, frame)

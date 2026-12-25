@@ -1,0 +1,39 @@
+# aprs-panel
+
+Program APRS: Python + interfejs w przeglądarce. Ma zastąpić Xastira: ładny wygląd i płynna mapa są wymaganiem, nie dodatkiem.
+Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
+
+## Twarde zasady
+- Python 3.5, tylko biblioteka standardowa (system: Ubuntu 16.04, także 32-bit). Bez f-stringów, adnotacji zmiennych, `dataclasses`, `asyncio.run`, `ThreadingHTTPServer`. Nie dodawaj zależności z pip.
+- JS bez budowania i bez WebGL, działa w Firefoksie 60+. Bez `?.` i `??`.
+- Bez internetu wszystko ma działać: żadnych CDN.
+- Radio kluczuje Direwolf, nigdy ten program.
+- Dane z eteru są niezaufane: w JS tylko `textContent`, nigdy `innerHTML`.
+- Serwer słucha na 127.0.0.1.
+
+## Gdzie co jest
+- `aprs_panel/ax25.py` ramki AX.25 · `links.py` AGWPE, KISS, APRS-IS · `decode.py` treść APRS
+- `aprs_panel/core.py` logika, stacje, zdarzenia. Nie zna przeglądarki; konsola ma użyć tej samej klasy `Engine`
+- `aprs_panel/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
+- `aprs_panel/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj
+- `tests/` testy · `tools/deb.sh` buduje paczkę
+
+## Sprawdzanie
+- Testy: `python3 -m unittest discover -s tests -q`. Po poprawce puszczaj tylko test, który padł.
+- Po zmianie w Pythonie uruchom testy także na 3.5, jeśli masz takie środowisko.
+
+## Oszczędzanie tokenów
+- Czytaj tylko potrzebny plik, a z dużego tylko fragment (`grep -n`, potem zakres linii).
+- Nie czytaj plików z `vendor/`, `*.min.js`, baz `.db`, map `.pmtiles` ani całych logów (użyj `tail`).
+- Zmieniaj fragmenty, nie przepisuj całych plików. Nie wklejaj kodu do odpowiedzi.
+- Nie sprawdzaj drugi raz tego, co już wiadomo. Jedno zadanie na sesję, po zmianie tematu `/clear`.
+- Odpowiedź: wynik i co z niego wynika, bez opisu przebiegu pracy.
+
+## Dobór modelu
+| Zadanie | Model |
+| --- | --- |
+| Literówki, teksty, CSS, zmiana nazw, wyszukiwanie, uruchomienie testów | najtańszy (Haiku) |
+| Zwykła funkcja, poprawka z jasną przyczyną, testy | średni (Sonnet) |
+| Protokoły AX.25/APRS, nadawanie i PTT, współbieżność, architektura, błąd bez znanej przyczyny | najmocniejszy (Opus) |
+
+Zaczynaj od tańszego. Przejdź na mocniejszy po dwóch nieudanych próbach. Podagenta uruchamiaj tylko do dużej, osobnej pracy, bo sam start kosztuje.
