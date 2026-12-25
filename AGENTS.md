@@ -24,7 +24,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/modes.py` tryby pracy (normalny, serwer, interfejs) · `tunnel.py` tunel SSH i przekazywanie strony z serwera · `static/tryb/` strona wyboru, zawsze z tego komputera
 - `eterion/remote.py` podgląd zdalnego sterowania na serwerze (kto podłączony, co otwiera i robi)
 - `eterion/console.py` zakładka „Konsola”: czyta `direwolf.log` zapisywany przez skrypt `aprs-start`
-- `eterion/journal.py` dziennik w `~/.eterion/dziennik` · `migrate.py` przenosiny ze starych katalogów · `static/prosta.js` i `static/mapa-prosta/` prosta mapa (danych nie czytaj; robi je `tools/mapa_prosta.py`)
+- `eterion/journal.py` dziennik w `~/.eterion/dziennik` · `migrate.py` przenosiny ze starych katalogów · `static/prosta.js` i `static/mapa-prosta/` prosta mapa · `static/wektor.js` mapa wektorowa bez Leafleta (te same dane; udaje użyty w app.js kawałek API Leafleta) (danych nie czytaj; robi je `tools/mapa_prosta.py`)
 - `eterion/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj
 - `tests/` testy · `tools/deb.sh` buduje paczkę
 

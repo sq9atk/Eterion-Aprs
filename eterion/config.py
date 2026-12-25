@@ -215,7 +215,7 @@ def validate(raw, old=None):
         },
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
-        'map': _choice(c['map'], ('offline', 'online', 'prosta'), 'Mapa'),
+        'map': _choice(c['map'], ('offline', 'online', 'prosta', 'wektor'), 'Mapa'),
         'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy'), 'Wygląd'),
         'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),
     }

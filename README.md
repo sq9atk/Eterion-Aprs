@@ -88,6 +88,10 @@ Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w t
 
 W Ustawieniach można włączyć przekazywanie wiadomości do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki. Skrypt `aprs_msg.py` trzeba wyłączyć, bo maile przyjdą podwójnie.
 
+## Mapa wektorowa
+
+Ustawienia → Mapa → „Wektorowa”: rysowana wprost na canvasie, bez Leafleta. Pokazuje miejscowości, główne drogi i granicę kraju (Polska z okolicami), z danych prostej mapy z paczki, więc działa bez internetu. Przeciąganie, kółko, dwuklik, Ctrl i przeciągnięcie zaznacza obszar. Zmiana z mapy wektorowej lub na nią wczytuje stronę od nowa.
+
 ## Prosta mapa
 
 W Ustawieniach „Mapa: Prosta, wbudowana”. Drogi do powiatowych, rzeki, jeziora, granice i miejscowości Polski i pogranicza. Jest w programie, nic nie trzeba pobierać.

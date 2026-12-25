@@ -211,10 +211,12 @@
   L.Draggable.prototype._onDown = function (e) {
     if (!e.ctrlKey) dragDown.call(this, e);  // z Ctrl mapa ma stać w miejscu
   };
-  var map = L.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 })
+  // Mapa wektorowa (wektor.js) nie używa Leafleta; zmiana rodzaju wymaga wczytania strony od nowa
+  var vector = localStorage.getItem('mapa-silnik') === 'wektor', G = vector ? wektorSilnik : L;
+  var map = G.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 })
     .setView([view.lat || 52.1, view.lon || 19.4], view.zoom || 6);
   // wszystkie przyciski mapy w jednym słupku: pełny ekran, +, −, moja lokalizacja
-  var zoomBox = L.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map).getContainer();
+  var zoomBox = G.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map).getContainer();
   function mapButton(title, icon, before, action) {
     var a = L.DomUtil.create('a', 'map-button');
     a.href = '#';
@@ -228,8 +230,14 @@
   mapButton('Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', zoomBox.firstChild, toggleFullscreen);
   mapButton('Moja lokalizacja',
     'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', null, showOwn);
-  L.control.scale({ imperial: false }).addTo(map);
+  G.control.scale({ imperial: false }).addTo(map);
   map.attributionControl.setPrefix(false);
+  var busyTimer = 0;
+  map.onBusy = function (on) {
+    clearTimeout(busyTimer);
+    if (on) busyTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
+    else $('map-busy').hidden = true;
+  };
   map.on('moveend', function () {
     var c = map.getCenter();
     localStorage.setItem('widok', JSON.stringify({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }));
@@ -313,20 +321,26 @@
 
   function setBase() {
     var offline = config.map === 'offline', army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
-    var simple = config.map === 'prosta';
-    var key = [config.map, config.theme, offline ? mapState.version : '', simple ? scales.t : ''].join('|');
+    var simple = config.map === 'prosta', own = config.map === 'wektor';
+    if (own !== vector) {
+      localStorage.setItem('mapa-silnik', own ? 'wektor' : '');
+      // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
+      if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
+    }
+    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? scales.t : ''].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
-    document.documentElement.classList.toggle('mapa-ciemna', config.theme === 'ciemny' && (offline || simple));
+    document.documentElement.classList.toggle('mapa-ciemna', config.theme === 'ciemny' && (offline || simple || own));
     document.documentElement.classList.toggle('wojsko', army);
     localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
-    document.documentElement.classList.toggle('mapa-filtr', army && !simple);  // prosta mapa ma własne kolory
+    document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
     showNotice();
     if (key === baseKey) return;
     baseKey = key;
     if (baseLayer) map.removeLayer(baseLayer);
     baseLayer = null;
+    if (vector) return map.setStyle(army ? 'wojsko' : dark ? 'ciemny' : 'jasny', scales.t);
     if (offline && mapState.version) {
       baseLayer = protomapsL.leafletLayer({
         url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
@@ -410,7 +424,7 @@
     }
     var look = s.symbol + (isRadio(s) ? 'r' : 'n');
     if (!m) {
-      m = markers[name] = L.marker([s.lat, s.lon], { keyboard: false });
+      m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false });
       m.bindTooltip(function () { return tip(stations[name]); }, tipOptions());
       m.on('click', function () { select(name); });
     } else if (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon) {
@@ -421,7 +435,7 @@
       var html = el('div');
       html.appendChild(symbol(s.symbol));
       html.appendChild(el('span', 'call', s.name));
-      m.setIcon(L.divIcon({ className: 'mark' + (isRadio(s) ? '' : ' net'), iconSize: iconSize(), html: html }));
+      m.setIcon(G.divIcon({ className: 'mark' + (isRadio(s) ? '' : ' net'), iconSize: iconSize(), html: html }));
     }
     if (!map.hasLayer(m)) m.addTo(map);
     var node = m.getElement();
@@ -444,7 +458,7 @@
     if (!last || last[0] !== s.lat || last[1] !== s.lon) t.points.push([s.lat, s.lon]);
     if (t.points.length > 500) t.points.shift();
     var want = t.points.length > 1 && ($('show-tracks').checked || s.name === selected);
-    if (want && !t.line) t.line = L.polyline(t.points, { interactive: false }).addTo(map);
+    if (want && !t.line) t.line = G.polyline(t.points, { interactive: false }).addTo(map);
     else if (want) t.line.setLatLngs(t.points);
     else if (t.line) { map.removeLayer(t.line); t.line = null; }
     if (t.line) t.line.setStyle(s.name === selected ? { color: '#e8590c', weight: 4, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5, opacity: .7 });
@@ -461,8 +475,8 @@
     var call = config.call, html = el('div');
     html.appendChild(symbol(config.beacon.symbol));
     html.appendChild(el('span', 'call', call));
-    ownMarker = L.marker([config.lat, config.lon], {
-      icon: L.divIcon({ className: 'mark', iconSize: iconSize(), html: html }), keyboard: false, zIndexOffset: 1000
+    ownMarker = G.marker([config.lat, config.lon], {
+      icon: G.divIcon({ className: 'mark', iconSize: iconSize(), html: html }), keyboard: false, zIndexOffset: 1000
     }).addTo(map);
     ownMarker.bindTooltip(function () { return stations[call] ? tip(stations[call]) : el('b', '', call || 'Moja stacja'); }, tipOptions());
     ownMarker.on('click', function () { if (stations[call]) select(call); });
@@ -1452,7 +1466,7 @@
     var end = peer && stations[peer];
     if (end && end.lat !== undefined) points.push([end.lat, end.lon]);
     if (points.length < 2) return;
-    pathLine = L.polyline(points, { color: '#e8590c', weight: 4, dashArray: '8 7', interactive: false }).addTo(map);
+    pathLine = G.polyline(points, { color: '#e8590c', weight: 4, dashArray: '8 7', interactive: false }).addTo(map);
     if (!map.getBounds().contains(pathLine.getBounds())) map.fitBounds(pathLine.getBounds(), { padding: [40, 40], maxZoom: map.getZoom() });
   }
   function times(n) { return n === 1 ? 'raz' : n + ' razy'; }
