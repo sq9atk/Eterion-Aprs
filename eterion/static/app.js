@@ -507,7 +507,9 @@
       // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
       if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
     }
-    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? mapSize() : '', tone, rzezba.on(), simple || own ? scales.d : ''].join('|');
+    // kafelki z internetu mają napisy w obrazku: od 150% „Nazw” idą w dwukrotnym powiększeniu
+    var big = !simple && !own && !offline && scales.n >= 1.5;
+    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own || offline ? mapSize() : big, tone, rzezba.on(), simple || own ? scales.d : ''].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
     document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
@@ -538,11 +540,12 @@
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
         updateWhenZooming: false, keepBuffer: 3
       });
+      scaleLabels(baseLayer.labelRules, scales.n);
     } else if (simple) {
       baseLayer = prostaLayer(palette, mapSize(), scales.d);
     } else {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+        maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: big ? 512 : 256, zoomOffset: big ? -1 : 0,
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
       });
     }
@@ -555,6 +558,24 @@
     });
     baseLayer.on('load', function () { clearTimeout(timer); $('map-busy').hidden = true; });
     baseLayer.addTo(map);
+  }
+
+  // mapa z pliku sama rysuje napisy: każdy krój w jej regułach powiększamy o tyle, ile mówią „Nazwy”
+  function scaleLabels(rules, k) {
+    var done = [];
+    function walk(o) {
+      if (!o || typeof o !== 'object' || done.indexOf(o) >= 0) return;
+      done.push(o);
+      if (o.font && typeof o.font.get === 'function' && done.indexOf(o.font) < 0) {
+        var get = o.font.get;
+        done.push(o.font);
+        o.font.get = function () {
+          return String(get.apply(this, arguments)).replace(/([\d.]+)px/, function (all, px) { return (px * k) + 'px'; });
+        };
+      }
+      Object.keys(o).forEach(function (name) { if (name !== 'font') walk(o[name]); });
+    }
+    (rules || []).forEach(walk);
   }
 
   function gb(n) { return (n / 1e9).toFixed(2).replace('.', ',') + ' GB'; }
