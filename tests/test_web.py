@@ -104,13 +104,30 @@ class Web(unittest.TestCase):
             self.engine.store.add_frame({'ts': i, 'name': 'SP3ABC', 'sender': 'SP3ABC'})
         got, before = [], 451
         while True:
-            page = json.loads(self.ask('GET', '/api/frames/{}'.format(before))[1].decode())['frames']
-            if not page:
+            page = json.loads(self.ask('GET', '/api/frames/{}'.format(before))[1].decode())
+            got += [f['id'] for f in page['frames']]
+            before = page['next']
+            if before is None:
                 break
-            got += [f['id'] for f in page]
-            before = got[-1]
         self.assertEqual(got, list(range(450, 0, -1)))
         self.assertEqual(self.ask('GET', '/api/frames/x')[0], 404)
+
+    def test_filtr_ramek(self):
+        for i in range(700):
+            row = {'ts': i, 'name': 'SP3ABC', 'sender': 'SP3ABC', 'kind': 'pozycja', 'source': 'radio' if i % 2 else 'aprsis'}
+            if i % 100 == 0:
+                row['weather'] = {'temperature': 1}
+            self.engine.store.add_frame(row)
+
+        def ask(hidden):
+            return json.loads(self.ask('GET', '/api/frames/9999?ukryte=' + hidden)[1].decode())
+        page = ask('pozycja')
+        self.assertEqual(([f['id'] for f in page['frames']], page['next']), ([601, 501, 401, 301, 201, 101, 1], None))
+        page = ask('aprsis,telemetria')
+        self.assertEqual((len(page['frames']), set(f['source'] for f in page['frames'])), (200, {'radio'}))
+        self.assertEqual(ask('radio,aprsis')['frames'], [])
+        frames, following = self.engine.store.older_frames(9999, ('radio', 'aprsis'), scan=400)
+        self.assertEqual((frames, following), ([], 301))  # przerywa i mówi, skąd dalej
 
     def test_wycinanie_i_wznawianie_mapy(self):
         source = tiny_map()

@@ -114,7 +114,10 @@ class Handler(BaseHTTPRequestHandler):
             before = path[len('/api/frames/'):]
             if not re.match(r'^[0-9]{1,15}$', before):
                 return self._send(404, {'error': 'Nie ma takiej ramki'})
-            return self._send(200, {'frames': self.server.engine.store.frames(200, before=int(before))})
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            hidden = query.get('ukryte', [''])[0].split(',')
+            frames, following = self.server.engine.store.older_frames(int(before), hidden)
+            return self._send(200, {'frames': frames, 'next': following})
         if path == '/api/map':
             return self._send(200, self.server.map.status())
         if path.startswith('/api/station/'):

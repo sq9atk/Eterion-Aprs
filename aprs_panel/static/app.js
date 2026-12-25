@@ -2,7 +2,7 @@
 (function () {
   var OLD = 3600, LIST_LIMIT = 200, KIND = { wiadomosc: 'wiadomość' };
   var SOURCE = { radio: 'Odebrana z eteru', aprsis: 'Odebrana z internetu', nadane: 'Nadana przez ten program' };
-  var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0;
+  var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {};
   var $ = function (id) { return document.getElementById(id); };
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
@@ -142,19 +142,25 @@
     if (size > 0) rootStyle.setProperty(name, size + 'px');
   });
   map.invalidateSize({ pan: false });
-  split.onpointerdown = function (e) {
+  // Mysz i dotyk osobno, bo WebKit z Ubuntu 16.04 nie zna zdarzeń pointer
+  function splitMove(e) {
+    var p = e.touches ? e.touches[0] : e, r = split.parentNode.getBoundingClientRect();
+    e.preventDefault();
+    if (splitQueued === null) requestAnimationFrame(function () { setSplit(splitQueued); splitQueued = null; });
+    splitQueued = innerWidth <= 760 ? r.bottom - p.clientY - 5 : r.right - p.clientX - 3;
+  }
+  function splitStop() {
+    document.body.classList.remove('splitting');
+    ['mousemove', 'touchmove'].forEach(function (k) { document.removeEventListener(k, splitMove, { passive: false }); });
+    ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.removeEventListener(k, splitStop); });
+  }
+  split.onmousedown = split.ontouchstart = function (e) {
     if (e.button) return;
     e.preventDefault();
-    split.setPointerCapture(e.pointerId);
     document.body.classList.add('splitting');
+    ['mousemove', 'touchmove'].forEach(function (k) { document.addEventListener(k, splitMove, { passive: false }); });
+    ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.addEventListener(k, splitStop); });
   };
-  split.onpointermove = function (e) {
-    if (!document.body.classList.contains('splitting')) return;
-    var r = split.parentNode.getBoundingClientRect(), size = innerWidth <= 760 ? r.bottom - e.clientY - 5 : r.right - e.clientX - 3;
-    if (splitQueued === null) requestAnimationFrame(function () { setSplit(splitQueued); splitQueued = null; });
-    splitQueued = size;
-  };
-  split.onpointerup = split.onpointercancel = function () { document.body.classList.remove('splitting'); };
   split.ondblclick = function () { setSplit(null); };
   split.onkeydown = function (e) {
     var step = { ArrowLeft: 20, ArrowUp: 20, ArrowRight: -20, ArrowDown: -20 }[e.key];
@@ -303,6 +309,7 @@
   function icon(name) {
     var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), use = document.createElementNS(ns, 'use');
     use.setAttribute('href', '#i-' + name);
+    use.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#i-' + name);  // stary WebKit zna tylko ten zapis
     svg.appendChild(use);
     return svg;
   }
@@ -327,14 +334,22 @@
       row.look = look;
       var b = el('button');
       b.dataset.name = s.name;
-      b.appendChild(symbol(s.symbol));
-      b.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
-      row.when = b.appendChild(el('small', '', ''));
-      row.note = b.appendChild(el('small', 'note', ''));
+      var cells = b.appendChild(el('span', 'cells'));
+      cells.appendChild(symbol(s.symbol));
+      cells.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
+      row.when = cells.appendChild(el('small', '', ''));
+      row.note = cells.appendChild(el('small', 'note', ''));
+      row.path = cells.appendChild(el('span', 'path', ''));
       row.appendChild(b);
     }
     if (row.whenText !== when) row.when.textContent = row.whenText = when;
     if (row.noteText !== note) row.note.textContent = row.noteText = note;
+    var path = s.path + '|' + (s.gate || '') + '|' + s.direct;
+    if (row.pathText !== path) {
+      row.pathText = path;
+      row.path.textContent = '';
+      row.path.appendChild(pathBox(s.path ? s.path.split(',') : [], s.gate, s.direct));
+    }
     return row;
   }
 
@@ -372,6 +387,7 @@
     if (atTop && frames.length > LIST_LIMIT) {
       frames.length = LIST_LIMIT;
       framesEnd = false;
+      framesNext = frames[LIST_LIMIT - 1].id;
     }
     if (fresh) {
       list.insertBefore(frameRows(0, fresh), top);
@@ -381,6 +397,7 @@
     list.appendChild(frameRows(list.childNodes.length, frames.length));
     framesUnseen = atTop ? 0 : framesUnseen + fresh;
     drawFramesInfo();
+    moreFrames();  // przy filtrze lista może nie wypełniać okna
   }
   function frameRows(from, to) {
     var box = document.createDocumentFragment();
@@ -393,7 +410,7 @@
         b.dataset.name = f.name;
         f.node.appendChild(icon(f.source));
         f.node.appendChild(b);
-        f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[f.kind] || f.kind) + (f.repeated ? ', powtórka' : '')));
+        f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[kindOf(f)] || kindOf(f)) + (f.repeated ? ', powtórka' : '')));
         f.node.appendChild(framePath(f));
         f.node.appendChild(el('code', '', f.raw));
       }
@@ -402,23 +419,27 @@
     return box;
   }
   function framePath(f) {
-    var hops = f.raw.slice(0, f.raw.indexOf(':')).split(',').slice(1), used = -1, box = el('div', 'path', 'Ścieżka: ');
+    return pathBox(f.raw.slice(0, f.raw.indexOf(':')).split(',').slice(1), f.gate, f.source === 'radio');
+  }
+  function pathBox(hops, gate, radio) {
+    var used = -1, box = el('div', 'path', 'Ścieżka: ');
     hops.forEach(function (h, i) { if (h.slice(-1) === '*') used = i; });  // gwiazdka: tędy i wcześniej już przeszła
     hops.forEach(function (h, i) {
       if (i) box.appendChild(document.createTextNode(', '));
       box.appendChild(i <= used ? el('b', '', h) : document.createTextNode(h));
     });
     if (!hops.length) box.appendChild(document.createTextNode('brak'));
-    if (f.gate) box.appendChild(document.createTextNode(' (z internetu przez bramkę ' + f.gate + ')'));
-    else if (f.source === 'radio' && used < 0) box.appendChild(document.createTextNode(' (usłyszana bezpośrednio)'));
+    if (gate) box.appendChild(document.createTextNode(' (z internetu przez bramkę ' + gate + ')'));
+    else if (radio && used < 0) box.appendChild(document.createTextNode(' (usłyszana bezpośrednio)'));
     box.title = 'Pogrubione: przekaźniki, przez które ramka już przeszła';
     return box;
   }
   function drawFramesInfo() {
-    $('frames-empty').hidden = frames.length > 0;
+    $('frames-empty').hidden = frames.length > 0 || !framesEnd;
+    $('frames-empty').textContent = Object.keys(hiddenKinds).length ? 'Żadna zapisana ramka nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnej ramki.';
     $('frames-new').hidden = !framesUnseen;
     $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
-    $('frames-more').hidden = !frames.length;
+    $('frames-more').hidden = !frames.length && framesEnd;
     var text = framesError || (framesEnd ? 'To najstarsza zapisana ramka. Program trzyma je 7 dni.' : '');
     if (text) $('frames-more').textContent = text;
     else if (!$('frames-more').querySelector('.spin')) {
@@ -429,18 +450,22 @@
   }
   function moreFrames() {
     var view = $('tab-frames');
-    if (tab !== 'frames' || framesBusy || framesEnd || !frames.length || view.scrollHeight - view.scrollTop - view.clientHeight > 800) return;
-    var last = frames[frames.length - 1];
+    if (tab !== 'frames' || framesBusy || framesEnd || framesNext === null || view.scrollHeight - view.scrollTop - view.clientHeight > 800) return;
+    var from = framesNext, asked = ++framesAsk;
     framesBusy = true;
-    api('/api/frames/' + last.id).then(function (data) {
+    drawFramesInfo();
+    api('/api/frames/' + from + '?ukryte=' + Object.keys(hiddenKinds).join(',')).then(function (data) {
+      if (asked !== framesAsk) return;  // w trakcie zmienił się filtr
       framesBusy = false;
       framesError = '';
-      if (frames[frames.length - 1] !== last) return;  // lista zmieniła się w trakcie
-      framesEnd = data.frames.length < LIST_LIMIT;
-      frames = frames.concat(data.frames);
-      $('frames').appendChild(frameRows($('frames').childNodes.length ? frames.indexOf(last) + 1 : 0, frames.length));
-      drawFramesInfo();
+      if (framesNext !== from) return;  // albo lista została skrócona
+      framesEnd = data.next === null;
+      framesNext = data.next;
+      var known = frames.length ? frames[frames.length - 1].id : Infinity;
+      frames = frames.concat(data.frames.filter(function (f) { return f.id < known; }));
+      drawFrames();
     }, function () {
+      if (asked !== framesAsk) return;
       framesBusy = false;
       framesError = 'Nie udało się wczytać starszych ramek. Przewiń jeszcze raz.';
       drawFramesInfo();
@@ -451,6 +476,35 @@
     if (framesUnseen && this.scrollTop < 40) { framesUnseen = 0; drawFramesInfo(); }
     moreFrames();
   };
+  // Filtr: ukryte źródła i rodzaje. Program pomija je też przy wczytywaniu starszych
+  function kindOf(f) { return f.weather ? 'pogoda' : f.kind; }
+  function frameShown(f) { return !hiddenKinds[f.source] && !hiddenKinds[kindOf(f)]; }
+  function drawFilter() {
+    document.querySelectorAll('[data-hide]').forEach(function (b) { b.setAttribute('aria-pressed', !hiddenKinds[b.dataset.hide]); });
+    $('filter-all').hidden = !Object.keys(hiddenKinds).length;
+  }
+  function setFilter(hidden) {
+    hiddenKinds = hidden;
+    localStorage.setItem('ukryte', Object.keys(hidden).join(','));
+    drawFilter();
+    framesAsk++;
+    frames = [];
+    framesBusy = framesEnd = false;
+    framesError = '';
+    framesUnseen = 0;
+    framesNext = 999999999999999;
+    $('frames').textContent = '';
+    moreFrames();
+  }
+  $('frame-filter').onclick = function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var next = b.id === 'filter-all' ? {} : Object.assign({}, hiddenKinds);
+    if (b.dataset.hide) { if (next[b.dataset.hide]) delete next[b.dataset.hide]; else next[b.dataset.hide] = 1; }
+    setFilter(next);
+  };
+  (localStorage.getItem('ukryte') || '').split(',').forEach(function (k) { if (k) hiddenKinds[k] = 1; });
+  drawFilter();
   $('frames-new').onclick = function () { $('tab-frames').scrollTop = 0; };
 
   function select(name, pan) {
@@ -547,21 +601,30 @@
     });
     return out;
   }
+  var formDirty = false, saving = false;
+  $('tab-settings').oninput = $('tab-settings').onchange = function () { formDirty = true; };
   function useConfig(c, fill) {
     config = c;
     $('own').textContent = c.call || 'APRS';
-    if (fill) fillSettings();
+    if (fill) { fillSettings(); formDirty = false; }
+    else if (!saving) {
+      $('saved').className = 'bad';
+      $('saved').textContent = 'Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.';
+    }
     setBase();
     drawOwn();
     refresh();
   }
   function saveConfig(data) {
+    saving = true;
     return api('/api/config', data).then(function (c) {
+      saving = false;
       useConfig(c, true);
       $('saved').className = '';
       $('saved').textContent = 'Zapisano';
       setTimeout(function () { $('saved').textContent = ''; }, 3000);
     }, function (e) {
+      saving = false;
       $('saved').className = 'bad';
       $('saved').textContent = e.message;
     });
@@ -591,6 +654,7 @@
       var b = e.target.closest('button');
       if (!b) return;
       field('beacon.symbol').value = b.dataset.symbol;
+      formDirty = true;
       showSymbol();
       $('symbols').open = false;
     };
@@ -628,10 +692,11 @@
       unread += c.unread;
       var li = el('li'), b = el('button');
       b.dataset.name = c.peer;
-      b.appendChild(el('span', 'name', c.peer));
-      b.appendChild(el('small', '', c.last ? ago(c.last.ts) : ''));
-      b.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? 'Ty: ' : '') + c.last.text : 'pusta rozmowa'));
-      if (c.unread) b.appendChild(el('b', 'badge', c.unread));
+      var cells = b.appendChild(el('span', 'cells'));
+      cells.appendChild(el('span', 'name', c.peer));
+      cells.appendChild(el('small', '', c.last ? ago(c.last.ts) : ''));
+      cells.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? 'Ty: ' : '') + c.last.text : 'pusta rozmowa'));
+      if (c.unread) cells.appendChild(el('b', 'badge', c.unread));
       li.appendChild(b);
       box.appendChild(li);
     });
@@ -797,6 +862,7 @@
           b.onmouseleave = b.onblur = function () { showPathLine(null); };
           b.onclick = function () {
             input.value = item.path;
+            if (input === field('path')) formDirty = true;
             if (input.oninput) input.oninput();
             close();
           };
@@ -879,6 +945,7 @@
     if (!picking) return;
     pick(false);
     var p = e.latlng.wrap();
+    formDirty = true;
     field('lat').value = p.lat.toFixed(5);
     field('lon').value = p.lng.toFixed(5);
     $('saved').className = '';
@@ -939,8 +1006,13 @@
     }
   }
   function addFrame(f) {
+    if (!frameShown(f)) return;
     frames.unshift(f);
-    if (tab !== 'frames' && frames.length > LIST_LIMIT) { frames.length = LIST_LIMIT; framesEnd = false; }
+    if (tab !== 'frames' && frames.length > LIST_LIMIT) {
+      frames.length = LIST_LIMIT;
+      framesEnd = false;
+      framesNext = frames[LIST_LIMIT - 1].id;
+    }
     dirty.frames = true;
     scheduleSoon();
   }
@@ -970,7 +1042,7 @@
         drawMessages();
       },
       link: function (l) { setLink(l.source, l); },
-      config: function (c) { useConfig(c, tab !== 'settings'); }
+      config: function (c) { useConfig(c, !formDirty); }
     };
     Object.keys(handlers).forEach(function (kind) {
       es.addEventListener(kind, function (e) {
@@ -988,8 +1060,13 @@
         Object.keys(stations).forEach(function (n) { if (!fresh[n]) removeStation(n); });
         stations = fresh;
         var at = frames.length ? state.frames.findIndex(function (f) { return f.id === frames[0].id; }) : -1;
-        if (at < 0) framesEnd = state.frames.length < LIST_LIMIT;
-        frames = at < 0 ? state.frames : state.frames.slice(0, at).concat(frames);
+        if (at < 0) {
+          framesAsk++;
+          framesBusy = false;
+          framesEnd = state.frames.length < LIST_LIMIT;
+          framesNext = framesEnd ? null : state.frames[state.frames.length - 1].id;
+        }
+        frames = at < 0 ? state.frames.filter(frameShown) : state.frames.slice(0, at).filter(frameShown).concat(frames);
         dirty.frames = true;
         Object.keys(state.links).forEach(function (k) { setLink(k, state.links[k]); });
         if (version && version !== state.version) location.reload();
@@ -1002,7 +1079,7 @@
         var first = !config, firstVisit = !localStorage.getItem('widok');
         config = state.config;
         setMapState(state.map);
-        useConfig(config, first);
+        useConfig(config, first || !formDirty);
         if (first && firstVisit && config.lat !== null) map.setView([config.lat, config.lon], 10);
         if (first && !config.call) openTab('settings');
         var seen = {}, waiting = early;

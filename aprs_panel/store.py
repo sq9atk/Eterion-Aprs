@@ -7,6 +7,11 @@ import threading
 FRAME_DAYS = 7
 
 
+def group(frame):
+    """Rodzaj ramki do filtrowania. Pozycja z pogodą to dla czytającego pogoda."""
+    return 'pogoda' if 'weather' in frame else frame.get('kind', 'inne')
+
+
 class Store(object):
     def __init__(self, path):
         if path != ':memory:':
@@ -60,15 +65,34 @@ class Store(object):
     def stations(self, since):
         return [json.loads(r[0]) for r in self._rows('SELECT data FROM stations WHERE ts>=?', (since,))]
 
-    def frames(self, limit, name=None, before=None):
-        """Od najnowszych. `before` to numer ramki, od której liczymy starsze."""
+    def frames(self, limit, name=None):
+        """Od najnowszych."""
         sql, args = 'SELECT id, data FROM frames', ()
         if name is not None:
             sql, args = sql + ' WHERE name=?', (name,)
-        elif before is not None:
-            sql, args = sql + ' WHERE id<?', (before,)
         rows = self._rows(sql + ' ORDER BY id DESC LIMIT ?', args + (limit,))
         return [dict(json.loads(data), id=i) for i, data in rows]
+
+    def older_frames(self, before, hidden=(), limit=200, scan=3000):
+        """Ramki starsze niż `before` bez ukrytych źródeł i rodzajów. Drugi wynik: skąd czytać dalej, None na końcu.
+
+        Jedno wywołanie przegląda najwyżej `scan` ramek, żeby rzadki rodzaj nie zatrzymał programu na długo.
+        """
+        out = []
+        while scan > 0:
+            rows = self._rows('SELECT id, data FROM frames WHERE id<? ORDER BY id DESC LIMIT ?', (before, limit))
+            for i, data in rows:
+                before = i
+                frame = json.loads(data)
+                if frame.get('source') in hidden or group(frame) in hidden:
+                    continue
+                out.append(dict(frame, id=i))
+                if len(out) == limit:
+                    return out, before
+            if len(rows) < limit:
+                return out, None
+            scan -= limit
+        return out, before
 
     def track(self, name, since):
         return self._rows('SELECT ts, lat, lon FROM track WHERE name=? AND ts>=? ORDER BY ts', (name, since))

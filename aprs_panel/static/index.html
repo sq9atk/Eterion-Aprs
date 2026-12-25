@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<svg hidden>
+<svg hidden xmlns:xlink="http://www.w3.org/1999/xlink">
   <symbol id="i-radio" viewBox="0 0 16 16"><path d="M8 7v8M5.5 15h5M5.2 8.8a4 4 0 0 1 0-5.6M10.8 3.2a4 4 0 0 1 0 5.6M2.9 11a7 7 0 0 1 0-10M13.1 1a7 7 0 0 1 0 10"/><circle cx="8" cy="6" r="1.3"/></symbol>
   <symbol id="i-aprsis" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c-4 4-4 9 0 13M8 1.5c4 4 4 9 0 13"/></symbol>
   <symbol id="i-nadane" viewBox="0 0 16 16"><path d="M8 14V2.5M3 7.5l5-5 5 5"/></symbol>
@@ -95,7 +95,15 @@
     </div>
     <div class="tab" id="tab-frames" hidden>
       <button id="frames-new" class="main" hidden></button>
-      <p class="legend"><span class="radio"><svg><use href="#i-radio"/></svg> z eteru</span> <span class="aprsis"><svg><use href="#i-aprsis"/></svg> z internetu</span> <span class="nadane"><svg><use href="#i-nadane"/></svg> nadane</span></p>
+      <div id="frame-filter">
+        <div role="group" aria-label="Źródło ramek">
+          <button type="button" class="radio" data-hide="radio"><svg><use xlink:href="#i-radio"/></svg> z eteru</button><button type="button" class="aprsis" data-hide="aprsis"><svg><use xlink:href="#i-aprsis"/></svg> z internetu</button><button type="button" class="nadane" data-hide="nadane"><svg><use xlink:href="#i-nadane"/></svg> nadane</button>
+        </div>
+        <div role="group" aria-label="Rodzaj ramek">
+          <button type="button" data-hide="pozycja">pozycje</button><button type="button" data-hide="obiekt">obiekty</button><button type="button" data-hide="pogoda">pogoda</button><button type="button" data-hide="wiadomosc">wiadomości</button><button type="button" data-hide="biuletyn">biuletyny</button><button type="button" data-hide="status">statusy</button><button type="button" data-hide="telemetria">telemetria</button><button type="button" data-hide="inne">inne</button>
+        </div>
+        <small id="filter-info">Kliknij, żeby ukryć lub pokazać. <button type="button" id="filter-all" hidden>Pokaż wszystkie</button></small>
+      </div>
       <ul id="frames"></ul>
       <p id="frames-more" role="status"></p>
       <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnej ramki.</p>
@@ -172,6 +180,7 @@
     </form>
   </aside>
 </main>
+<script src="compat.js"></script>
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/protomaps-leaflet.js"></script>
 <script src="app.js"></script>

@@ -304,14 +304,14 @@ class Engine(object):
     def _learn_history(self):
         """Baza sprzed wersji 0.5 ma ramki, ale nie ma przekaźników."""
         for row in self.store.frames_oldest_first(20000):
-            if row['source'] not in ('radio', 'aprsis'):
-                continue
             try:
                 frame = parse_tnc2(row['raw'].encode('utf-8'))
             except FrameError:
                 continue
-            if frame.src != self.config['call']:
-                self.digis.learn(row['source'], frame.src, frame.info, frame.path, row['ts'])
+            if row['source'] == 'nadane':
+                self.own_paths[frame.info] = (row['ts'], frame.path)
+            else:
+                self._learn(row['source'], frame, row['ts'])
 
     def paths(self, peer=None):
         back = None
