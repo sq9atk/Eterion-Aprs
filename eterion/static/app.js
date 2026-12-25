@@ -436,7 +436,8 @@
     var mid = tone === 'srednia' || !tone && config.theme === 'sredni';
     // „morska” i „LCD” to osobne palety: z kolorów mapy albo, przy „jak wygląd”, z motywu
     var sea = tone === 'morska' || !tone && config.theme === 'morski', lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
-    var palette = army ? 'wojsko' : sea ? 'morski' : lcd ? 'lcd' : mid ? 'sredni' : dark ? 'ciemny' : 'jasny';
+    var gg = tone === 'gg' || !tone && config.theme === 'gg';  // kafelkom wystarcza ich własna jasna paleta
+    var palette = army ? 'wojsko' : sea ? 'morski' : lcd ? 'lcd' : gg ? 'gg' : mid ? 'sredni' : dark ? 'ciemny' : 'jasny';
     gridDark = dark;
     reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
     if (own !== vector) {
@@ -456,6 +457,7 @@
     document.documentElement.classList.toggle('mapa-lcd', lcd && !simple && !own);
     document.documentElement.classList.toggle('morski', config.theme === 'morski');
     document.documentElement.classList.toggle('lcd', config.theme === 'lcd');
+    document.documentElement.classList.toggle('gg', config.theme === 'gg');
     localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
     document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
@@ -1220,7 +1222,7 @@
   $('tab-settings').onsubmit = function (e) { e.preventDefault(); saveConfig(readSettings()); };
   // wybór wyglądu przestawia też kolory mapy; potem można je zmienić osobno
   field('theme').onchange = function () {
-    field('map_tone').value = { jasny: 'jasna', sredni: 'srednia', ciemny: 'ciemna', aprsdroid: 'jasna', wojskowy: '', morski: 'morska', lcd: 'lcd' }[this.value];
+    field('map_tone').value = { jasny: 'jasna', sredni: 'srednia', ciemny: 'ciemna', aprsdroid: 'jasna', wojskowy: '', morski: 'morska', lcd: 'lcd', gg: 'gg' }[this.value];
   };
   field('direwolf.type').onchange = function () {
     var port = field('direwolf.port');
