@@ -113,8 +113,8 @@
       <button role="tab" data-tab="stations" title="Słyszane stacje i obiekty"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-stations"/></svg>Stacje <b id="count">0</b></button>
       <button role="tab" data-tab="chats" title="Rozmowy z innymi stacjami"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-chats"/></svg>Wiadomości <b id="unread" class="badge" hidden></b></button>
       <button role="tab" data-tab="bulletins" title="Biuletyny: wiadomości do wszystkich"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-bulletins"/></svg>Biuletyn <b id="bulletin-count"></b></button>
-      <button role="tab" data-tab="frames" title="Odebrane i nadane ramki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>Ramki</button>
-      <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-console"/></svg>Monitor</button>
+      <button role="tab" data-tab="frames" title="Odebrane i nadane pakiety"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>Pakiety</button>
+      <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-console"/></svg>Direwolf</button>
       <button role="tab" data-tab="weather" title="Raporty pogodowe"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-weather"/></svg>Meteo</button>
       <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-telemetry"/></svg>Tele</button>
       <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Obciążenie</button>
@@ -185,17 +185,17 @@
       <button id="frames-new" class="main" hidden></button>
       <div class="bar"><button type="button" id="frames-clear">Wyczyść</button></div>
       <div id="frame-filter">
-        <div role="group" aria-label="Źródło ramek">
+        <div role="group" aria-label="Źródło pakietów">
           <button type="button" class="radio" data-hide="radio"><svg><use xlink:href="#i-radio"/></svg> eter</button><button type="button" class="aprsis" data-hide="aprsis"><svg><use xlink:href="#i-aprsis"/></svg> net</button><button type="button" class="nadane" data-hide="nadane"><svg><use xlink:href="#i-nadane"/></svg> nadane</button>
         </div>
-        <div role="group" aria-label="Rodzaj ramek">
+        <div role="group" aria-label="Rodzaj pakietów">
           <button type="button" data-hide="pozycja">pozycje</button><button type="button" data-hide="obiekt">obiekty</button><button type="button" data-hide="pogoda">pogoda</button><button type="button" data-hide="wiadomosc">wiadomości</button><button type="button" data-hide="biuletyn">biuletyny</button><button type="button" data-hide="status">statusy</button><button type="button" data-hide="telemetria">telemetria</button><button type="button" data-hide="inne">inne</button>
         </div>
         <small id="filter-info">Kliknij, żeby ukryć lub pokazać. <button type="button" id="filter-all" hidden>Pokaż wszystkie</button></small>
       </div>
       <ul id="frames"></ul>
       <p id="frames-more" role="status"></p>
-      <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnej ramki.</p>
+      <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnego pakietu.</p>
     </div>
     <div class="tab" id="tab-console" hidden>
       <p id="console-info" role="status"></p>
@@ -287,6 +287,7 @@
       <details class="section" id="set-wyglad">
         <summary>Wygląd</summary>
         <div class="radios" role="radiogroup" aria-label="Motyw"><span>Motyw</span><label><input type="radio" name="theme" value="jasny" checked> Jasny</label><label><input type="radio" name="theme" value="sredni"> Średni</label><label><input type="radio" name="theme" value="ciemny"> Ciemny</label><label><input type="radio" name="theme" value="aprsdroid"> APRSdroid</label><label><input type="radio" name="theme" value="wojskowy"> Wojskowy</label><label><input type="radio" name="theme" value="morski"> Morski</label><label><input type="radio" name="theme" value="lcd"> LCD</label></div>
+        <label class="check"><input type="checkbox" id="fale"> Fale i kreski na mapie przy ramkach</label>
         <label class="check"><input type="checkbox" id="dymki"> Dymki z podpowiedziami</label>
         <p class="hint">Po najechaniu myszą na przycisk. Działa od razu i dotyczy tego komputera. Wyłączone zostawia zwykłe podpowiedzi systemu.</p>
       </details>

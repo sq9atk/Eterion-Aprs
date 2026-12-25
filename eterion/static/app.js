@@ -574,6 +574,47 @@
     pings = pings.filter(function (p) { return t - p < 1200; });
     return pings.length < 3 && pings.push(t) > 0;
   }
+  // --- ramka na mapie: fala wokół nadającej stacji, kreski po drodze ramki i do adresata ---
+
+  var waves = 0;
+  $('fale').checked = localStorage.getItem('fale') !== '0';
+  $('fale').onchange = function () { localStorage.setItem('fale', this.checked ? '1' : '0'); };
+  function placeOf(call) {
+    if (config.lat !== null && call === config.call) return [config.lat, config.lon];
+    var s = stations[call];
+    return s && s.lat !== undefined ? [s.lat, s.lon] : null;
+  }
+  function radiate(f) {
+    // najwyżej trzy naraz: przy dużym ruchu z APRS-IS animacje zajęłyby cały procesor
+    if (!$('fale').checked || document.hidden || !config || waves >= 3) return;
+    if (f.source === 'radio' && !$('show-radio').checked || f.source === 'aprsis' && !$('show-aprsis').checked) return;
+    // nadający to nadawca z nagłówka ramki (przy obiektach i bramkach inny niż stacja z treści)
+    var path = f.raw.split(':')[0].split(/[>,]/), tx = path.shift(), from = placeOf(tx);
+    path.shift();  // adres docelowy to nazwa programu, nie stacja
+    if (!from) return;
+    var route = [from], last = -1, q = -1;
+    path.forEach(function (hop, i) {
+      if (hop.slice(-1) === '*') last = i;
+      if (/^qA/.test(hop)) q = i;
+    });
+    path.slice(0, last + 1).concat(q < 0 ? [] : path.slice(q + 1, q + 2)).forEach(function (hop) {
+      var at = placeOf(hop.replace('*', ''));
+      if (at) route.push(at);
+    });
+    if (f.source === 'radio' && tx !== config.call && config.lat !== null) route.push([config.lat, config.lon]);
+    var made = [], html = el('div');
+    html.appendChild(el('i'));
+    html.appendChild(el('i'));
+    made.push(G.marker(from, { icon: G.divIcon({ className: 'wave', iconSize: [0, 0], html: html }), keyboard: false, interactive: false }).addTo(map));
+    if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: 3, opacity: 0.85, interactive: false }).addTo(map));
+    var to = f.kind === 'wiadomosc' && f.to && placeOf(f.to), writer = placeOf(f.sender) || from;
+    if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: 3, dashArray: '6 6', interactive: false }).addTo(map));
+    waves++;
+    setTimeout(function () {
+      waves--;
+      made.forEach(function (layer) { map.removeLayer(layer); });
+    }, 2200);
+  }
   function growTrack(s) {
     var t = tracks[s.name], last = t && t.points[t.points.length - 1];
     if (!t) t = tracks[s.name] = { points: [], line: null };
@@ -925,11 +966,11 @@
   }
   function drawFramesInfo() {
     $('frames-empty').hidden = frames.length > 0 || !framesEnd;
-    $('frames-empty').textContent = Object.keys(hiddenKinds).length ? 'Żadna ramka od uruchomienia nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnej ramki.';
+    $('frames-empty').textContent = Object.keys(hiddenKinds).length ? 'Żaden pakiet od uruchomienia nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnego pakietu.';
     $('frames-new').hidden = !framesUnseen;
-    $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
+    $('frames-new').textContent = 'Nowe pakiety: ' + framesUnseen + ', pokaż';
     $('frames-more').hidden = !frames.length && framesEnd;
-    var text = framesError || (framesEnd ? 'To pierwsza ramka od uruchomienia. Wcześniejsze są w dzienniku w katalogu ~/.eterion/dziennik.' : '');
+    var text = framesError || (framesEnd ? 'To pierwszy pakiet od uruchomienia. Wcześniejsze są w dzienniku w katalogu ~/.eterion/dziennik.' : '');
     if (text || !framesBusy) $('frames-more').textContent = text;  // kręciołek tylko podczas wczytywania
     else if (!$('frames-more').querySelector('.spin')) {
       $('frames-more').textContent = '';
@@ -1047,7 +1088,7 @@
     row('Telemetria', s.telemetry && telemetryLines(s).join('; ') + (s.ts - (s.telemetry_ts || s.ts) >= 60 ? ' (' + ago(s.telemetry_ts) + ')' : ''));
     row('Ścieżka', s.path);
     row('Nadaje', s.sender !== s.name && s.sender);
-    row('Ramki', String(s.count));
+    row('Pakiety', String(s.count));
     box.appendChild(dl);
     if (s.kind !== 'obiekt') {
       var write = el('button', 'main', 'Napisz wiadomość');
@@ -1070,7 +1111,7 @@
     }
     if (rows) {
       old = el('div', 'rows');
-      old.appendChild(el('h3', '', 'Ostatnie ramki'));
+      old.appendChild(el('h3', '', 'Ostatnie pakiety'));
       if (rows.length) {
         var clear = old.appendChild(el('button', '', 'Wyczyść')), of = s.name;
         clear.type = 'button';
@@ -1978,7 +2019,7 @@
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
   var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Tele', spammers: 'Obciążenie', chats: 'Wiadomości', chat: 'Rozmowa z',
-    bulletins: 'Biuletyn', frames: 'Ramki', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia' };
+    bulletins: 'Biuletyn', frames: 'Pakiety', console: 'Direwolf', blocked: 'Blokady', settings: 'Ustawienia' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
@@ -2293,7 +2334,7 @@
     var handlers = {
       station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
       gone: removeStation,
-      frame: function (f) { dzwieki.play(f.source === 'nadane' ? 'nadawanie' : 'pakiet'); pasek.frame(f); addFrame(f); },
+      frame: function (f) { dzwieki.play(f.source === 'nadane' ? 'nadawanie' : 'pakiet'); pasek.frame(f); addFrame(f); radiate(f); },
       incoming: function () { dzwieki.play('wiadomosc'); },
       beacon: function (b) { beaconState = b; drawBeacon(); },
       bulletins: drawBulletins,

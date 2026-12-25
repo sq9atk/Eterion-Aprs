@@ -328,7 +328,10 @@ summary { cursor: pointer; }
   aside, .ciasne aside { width: 100%; max-width: none; min-width: 0; height: var(--side-h); }
   #pick { left: 50%; }
 }
-@media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after, .wave i { animation: none; } }
+.wave { pointer-events: none; }
+.wave i { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border: 3px solid #f2780c; border-radius: 50%; opacity: 0; animation: ping 1s steps(12) 2; }
+.wave i + i { -webkit-animation-delay: .35s; animation-delay: .35s; }
 
 /* Motyw ciemny i APRSdroid (Android Holo): tylko kolory i wygląd, bez zmian rozkładu */
 :root.aprsdroid {
