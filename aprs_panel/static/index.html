@@ -243,13 +243,14 @@
       </details>
       <details class="section" id="set-aprsis">
         <summary>APRS-IS (internet)</summary>
-        <label class="check"><input type="checkbox" name="aprsis.enabled"> Odbieraj z internetu</label>
+        <label class="check"><input type="checkbox" name="aprsis.enabled"> Łącz z APRS-IS</label>
         <div class="pair">
           <label>Serwer <input name="aprsis.host"></label>
           <label>Port <input name="aprsis.port" inputmode="numeric"></label>
         </div>
         <label>Promień wokół mojej stacji, km <input name="aprsis.radius" inputmode="numeric"></label>
-        <p class="hint">Tylko odbiór. Wymaga znaku i pozycji stacji.</p>
+        <label>Passcode Twojego znaku <input name="aprsis.passcode" type="password" inputmode="numeric" autocomplete="new-password"></label>
+        <p class="hint">Wymaga znaku i pozycji stacji. Żeby pracować bez radia, jak APRSdroid: wpisz passcode, włącz „Pozwól programowi nadawać” i wyłącz „Używaj radia” w sekcji Direwolf. Przy włączonym radiu program nadaje tylko przez radio. Bez passcode tylko odbiera. Daj inny numer po znaku (np. -5) niż na telefonie i pozostałych komputerach.</p>
       </details>
       <details class="section" id="set-maile">
         <summary>Maile z wiadomości</summary>

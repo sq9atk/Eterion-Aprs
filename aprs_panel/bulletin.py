@@ -41,7 +41,7 @@ class Bulletins(object):
         path = self.engine.config['path'] if path is None else cfg.valid_path(path)
         every, times = REPEATS[repeat]
         now = time.time()
-        self.store.add_bulletin('out', self.engine.config['call'], slot, text, path, 'radio', now, every, times, now)
+        self.store.add_bulletin('out', self.engine.config['call'], slot, text, path, self.engine.via(), now, every, times, now)
         self._publish()
 
     def stop(self, bulletin_id):

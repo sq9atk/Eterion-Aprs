@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.27.0_all.deb
+    sudo apt install ./aprs-panel_0.28.0_all.deb
 
 Potem uruchom „Eterion” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -17,6 +17,19 @@ Potem uruchom „Eterion” z menu programów albo wpisz `aprs-panel`. Strona ot
 1. Uruchom Direwolfa. Program łączy się z portem 8000 (AGWPE).
 2. W Ustawieniach wpisz znak i wskaż swoją stację na mapie.
 3. Kliknij „Pobierz mapę Polski” (około 1,5 GB). Pobieranie można przerwać i dokończyć później.
+
+## Praca bez radia, przez internet
+
+Program może działać sam przez APRS-IS, jak APRSdroid na telefonie:
+
+1. W Ustawieniach wpisz znak (z innym numerem po kresce niż na telefonie i pozostałych komputerach) i wskaż stację na mapie.
+2. W sekcji „APRS-IS (internet)” zaznacz „Łącz z APRS-IS” i wpisz passcode swojego znaku.
+3. W sekcji „Direwolf” odznacz „Używaj radia”.
+4. W sekcji „Nadawanie” zaznacz „Pozwól programowi nadawać”.
+
+Beacon, wiadomości, potwierdzenia, biuletyny i obrazki idą wtedy przez internet (ze ścieżką `TCPIP*`; ustawiona ścieżka radiowa nie jest używana). Odbierane są stacje z podanego promienia i wiadomości do Twojego znaku. Stan „nadano” znaczy tu tylko, że ramka poszła do serwera. Obrazek to wiele ramek; gdy odbiorca słucha radiem, bramki mogą je nadawać w eter.
+
+Przy włączonym radiu program nadaje wyłącznie przez radio, także gdy Direwolf nie odpowiada, więc nic nie idzie podwójnie. Panel nie jest bramką (iGate): tego, co usłyszy, nie przekazuje ani do internetu, ani w eter. Bez passcode z internetu tylko odbiera.
 
 ## Przyciski na mapie
 

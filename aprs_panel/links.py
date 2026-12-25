@@ -168,19 +168,53 @@ class AgwLink(Link):
 
 
 class AprsIsLink(Link):
-    """Tylko odbiór: logowanie z passcode -1."""
+    """APRS-IS. Bez passcode tylko odbiór (-1); z passcode, gdy serwer go przyjmie, także nadawanie.
+
+    Nadaje wyłącznie ramki własnego znaku, więc nie da się nim przekazać do internetu tego, co
+    przyszło z radia: panel nie jest bramką (iGate).
+    """
 
     source = 'aprsis'
     timeout = 90  # serwer odzywa się co ok. 20 s
 
-    def __init__(self, host, port, on_frame, on_state, call, lat, lon, radius):
+    def __init__(self, host, port, on_frame, on_state, call, lat, lon, radius, passcode=''):
         super(AprsIsLink, self).__init__(host, port, on_frame, on_state)
-        self.login = 'user {} pass -1 vers aprs-panel {} filter r/{:.3f}/{:.3f}/{}\r\n'.format(
-            call, VERSION, lat, lon, radius)
+        self.call = call
+        self.passcode = passcode
+        self.verified = False
+        self.login = 'user {} pass {} vers aprs-panel {} filter r/{:.3f}/{:.3f}/{}\r\n'.format(
+            call, passcode or -1, VERSION, lat, lon, radius)
 
     def hello(self, sock):
         self.buffer = bytearray()
+        self.verified = False
         sock.sendall(self.login.encode('ascii'))
+
+    def send(self, frame):
+        """Nadaje ramkę własnej stacji. Ścieżka radiowa nie ma w internecie sensu, więc idzie TCPIP*."""
+        if frame.src != self.call or b'\r' in frame.info or b'\n' in frame.info:
+            return False
+        line = '{}>{},TCPIP*:'.format(frame.src, frame.dst).encode('ascii') + frame.info + b'\r\n'
+        with self._lock:
+            if self._sock is None or not self.ready or not self.verified:
+                return False
+            try:
+                self._sock.sendall(line)
+                return True
+            except OSError:
+                return False
+
+    def _login_answer(self, line):
+        """`# logresp ZNAK verified, server X` albo `unverified`."""
+        words = line.decode('latin-1').split()
+        if words[1:2] != ['logresp'] or len(words) < 4:
+            return
+        self.verified = bool(self.passcode) and words[3].rstrip(',') == 'verified'
+        where = '{}:{}'.format(self.host, self.port)
+        if self.verified:
+            self._state('polaczono', 'Połączono z {}, można nadawać'.format(where))
+        elif self.passcode:
+            self._state('blad', where + ': serwer nie przyjął passcode, działa tylko odbiór')
 
     def feed(self, data):
         self.buffer += data
@@ -190,7 +224,10 @@ class AprsIsLink(Link):
             raise LinkError('to nie jest serwer APRS-IS')
         for line in lines:
             line = bytes(line).rstrip(b'\r')
-            if not line or line.startswith(b'#'):
+            if line.startswith(b'#'):
+                self._login_answer(line)
+                continue
+            if not line:
                 continue
             try:
                 frame = parse_tnc2(line)

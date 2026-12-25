@@ -99,7 +99,7 @@ class Engine(object):
         else:
             part = c['aprsis']
             kind = AprsIsLink
-            args = (c['call'], c['lat'], c['lon'], part['radius'])
+            args = (c['call'], c['lat'], c['lon'], part['radius'], part['passcode'])
         if not part['enabled']:
             self.on_state(source, 'wylaczono', 'Wyłączone')
             return
@@ -246,9 +246,16 @@ class Engine(object):
     def clean(self, text):
         return beacon.clean(text, self.config['ascii'])
 
+    def via(self):
+        """Którędy nadajemy. Zawsze jedną drogą, żeby nic nie szło podwójnie: przez radio, a gdy
+        radio jest wyłączone w ustawieniach, przez APRS-IS. Awaria Direwolfa nie przełącza na internet."""
+        return 'radio' if self.config['direwolf']['enabled'] else 'aprsis'
+
     def transmit(self, info, path, message_id=None):
-        """Oddaje ramkę Direwolfowi, który sam czeka na wolny kanał i kluczuje radio."""
-        link = self.links.get('radio')
+        """Oddaje ramkę Direwolfowi, który sam czeka na wolny kanał i kluczuje radio,
+        albo bez radia serwerowi APRS-IS."""
+        via = self.via()
+        link = self.links.get(via)
         if not link or not self.config['call'] or not self.config['transmit']:
             return False
         frame = Frame(self.config['call'], TOCALL, [p for p in path.split(',') if p], info.encode('utf-8'))
@@ -260,6 +267,8 @@ class Engine(object):
                 return False
             if len(self.own_paths) > 200:
                 self.own_paths = dict((k, v) for k, v in self.own_paths.items() if time.time() - v[0] < 60)
+            if via == 'aprsis':
+                frame.path = ['TCPIP*']  # tak poszło do serwera
             self.own_paths[frame.info] = (time.time(), frame.path)
             sent = decode(frame)
             row = {'kind': sent['kind'], 'app': sent.get('app'), 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
@@ -273,6 +282,9 @@ class Engine(object):
     def _may_transmit(self):
         if not self.config['transmit']:
             raise cfg.ConfigError('Nadawanie jest wyłączone. Włącz je w Ustawieniach')
+        part = self.config['aprsis']
+        if self.via() == 'aprsis' and not (part['enabled'] and part['passcode']):
+            raise cfg.ConfigError('Bez radia nadaje się przez internet: włącz APRS-IS i wpisz passcode w Ustawieniach')
 
     def on_sent(self, call, body):
         with self.lock:
@@ -313,11 +325,13 @@ class Engine(object):
             if not self.transmit(info, c['path']):
                 if self.beacon['next']:
                     self.beacon['next'] = max(self.beacon['next'], now + 10)
-                self._beacon_state('Brak połączenia z Direwolfem')
-                raise cfg.ConfigError('Brak połączenia z Direwolfem')
+                problem = 'Brak połączenia z ' + ('Direwolfem' if self.via() == 'radio' else 'APRS-IS')
+                self._beacon_state(problem)
+                raise cfg.ConfigError(problem)
             self.beacon['last'], self.beacon['echo'] = now, []
             self.beacon['next'] = now + c['beacon']['minutes'] * 60 if c['beacon']['enabled'] else None
-            self._beacon_state('przekazano')
+            # z internetu nie ma potwierdzeń nadania, więc wysłane to nadane
+            self._beacon_state('przekazano' if self.via() == 'radio' else 'nadano')
             return dict(self.beacon)
 
     def _heard_own(self, frame):

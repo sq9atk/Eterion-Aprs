@@ -20,7 +20,7 @@ DEFAULTS = {
     'lat': None,
     'lon': None,
     'direwolf': {'enabled': True, 'type': 'agwpe', 'host': '127.0.0.1', 'port': 8000},
-    'aprsis': {'enabled': False, 'host': 'euro.aprs2.net', 'port': 14580, 'radius': 100},
+    'aprsis': {'enabled': False, 'host': 'euro.aprs2.net', 'port': 14580, 'radius': 100, 'passcode': ''},
     'path': 'WIDE2-1',
     'ascii': True,
     'transmit': False,
@@ -85,6 +85,16 @@ def valid_call(value, name='Znak'):
     if not CALL.match(call):
         raise ConfigError(name + ': wpisz np. SP3ABC albo SP3ABC-7')
     return call
+
+
+def _passcode(value):
+    """Pusty (albo -1) znaczy tylko odbiór. Programu do liczenia kodu celowo tu nie ma."""
+    text = str('' if value is None else value).strip()
+    if text in ('', '-1'):
+        return ''
+    if not re.match(r'^[0-9]{1,5}$', text) or int(text) > 32767:
+        raise ConfigError('Passcode APRS-IS: wpisz liczbę przydzieloną do Twojego znaku albo zostaw puste')
+    return str(int(text))
 
 
 def parse_dsn(dsn):
@@ -192,6 +202,7 @@ def validate(raw, old=None):
             'host': _host(i['host'], 'Serwer APRS-IS'),
             'port': _number(i['port'], 1, 65535, 'Port APRS-IS'),
             'radius': _number(i['radius'], 1, 1000, 'Promień'),
+            'passcode': _passcode(i['passcode']),
         },
         'path': valid_path(c['path']),
         'ascii': bool(c['ascii']),

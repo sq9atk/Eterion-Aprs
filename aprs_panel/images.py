@@ -221,7 +221,7 @@ class Images(object):
         """True, gdy to ramka obrazka, a nie zwykła wiadomość."""
         start = START.match(text)
         if start:
-            if source == 'radio':  # przez internet nie mamy jak poprosić o części
+            if source == self.engine.via():  # o części prosimy tylko tam, gdzie nadajemy
                 self._offered(peer, start, now)
             return True
         found = OTHER.match(text)
