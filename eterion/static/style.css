@@ -588,3 +588,30 @@ input[type=checkbox], input[type=radio] { margin: calc(3px * var(--s)) calc(3px 
 .sredni #tab-console { background: #e2e6e8; color: #14262d; }
 .mapa-srednia .leaflet-tile-pane { -webkit-filter: brightness(.72) saturate(.85); filter: brightness(.72) saturate(.85); }
 .leaflet-bar a.map-button[aria-pressed=true] { background: var(--accent); color: var(--bg); }
+
+/* Morski: granat i turkus jak na mostku, mapa jak papierowa mapa morska */
+:root.morski { --bg: #0e2a3d; --soft: #16384f; --line: #2f5872; --ink: #e6f4fa; --dim: #97bccd; --bar: #071a29; --radio: #4fe0c0; --net: #aebcff; --accent: #ffc857; --bad: #ffab9a; }
+.morski header { box-shadow: inset 0 -2px #4fe0c0; }
+.morski .via { color: #06202e; }
+.morski #messages .out { background: #14495a; }
+.morski #tab-console { background: #e4eef2; color: #14262d; }
+.morski #pasek { --p-bg: #071a29; --p-ink: #e6f4fa; --p-dim: #86aec2; --p-glow: #5fd4f0; --p-line: #ffffff1f; }
+/* LCD: jeden zielonkawy ekran, ciemne znaki, proste rogi */
+:root.lcd { --bg: #b4c296; --soft: #a3b285; --line: #5f6d46; --ink: #111a08; --dim: #35422a; --bar: #2c3820; --radio: #1d4a14; --net: #2f2f5c; --accent: #3d3200; --bad: #6d1408; }
+.lcd body, .lcd .leaflet-container, .lcd .mark .call, .lcd button, .lcd input, .lcd textarea { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
+.lcd button, .lcd input, .lcd textarea, .lcd .dialog, .lcd #pick, .lcd .leaflet-tooltip, .lcd .badge, .lcd .via, .lcd .mark .call, .lcd #messages li { border-radius: 0; }
+.lcd input:not([type=checkbox]):not([type=radio]), .lcd textarea { background-color: #c3cfa8; color: var(--ink); border-color: var(--line); }
+.lcd header input#search { background: #b4c296; color: #111a08; }
+.lcd nav button { font-size: calc(12px * var(--t)); padding-left: 1px; padding-right: 1px; }
+.lcd #messages .out { background: #93a374; }
+.lcd #tab-console { background: #c3cfa8; color: #111a08; }
+.lcd #map { background: #a6b48a; }
+.lcd .mark .call, .lcd .mark.net .call { background: #1c2612; color: #c9d6a8; }
+.lcd #pasek { --p-bg: #9dad7c; --p-ink: #111a08; --p-dim: #2f3c22; --p-glow: #111a08; --p-line: #1c261255; --p-radio: #1d4a14; --p-aprsis: #2f2f5c; --p-nadane: #6d2a00; --p-off: #1c261226; }
+.mapa-morska .leaflet-tile-pane { -webkit-filter: sepia(.35) saturate(1.2); filter: sepia(.35) saturate(1.2); }
+.mapa-lcd .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); }
+.lcd header input#search::-webkit-input-placeholder { color: #35422a; }
+.lcd header input#search::placeholder { color: #35422a; }
+.lcd #beacon, .lcd #beacon-setup { background: #b4c296; color: #111a08; border-radius: 0; }
+.lcd #beacon { border-left: 2px solid #2c3820; }
+.lcd #beacon:hover, .lcd #beacon-setup:hover { background: #c3cfa8; }
