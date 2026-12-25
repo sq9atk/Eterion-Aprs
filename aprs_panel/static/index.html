@@ -78,6 +78,7 @@
       <button role="tab" data-tab="stations">Stacje <b id="count">0</b></button>
       <button role="tab" data-tab="chats">Czat <b id="unread" class="badge" hidden></b></button>
       <button role="tab" data-tab="frames">Ramki</button>
+      <button role="tab" data-tab="weather">Pogoda</button>
       <button role="tab" data-tab="settings">Ustawienia</button>
     </nav>
     <div class="tab" id="tab-stations">
@@ -90,6 +91,10 @@
       <p class="empty" id="stations-empty">Czekam na pierwszą stację.</p>
     </div>
     <div class="tab" id="tab-station" hidden></div>
+    <div class="tab" id="tab-weather" hidden>
+      <ul id="weather"></ul>
+      <p class="empty" id="weather-empty">Nie odebrano jeszcze żadnego raportu pogodowego.</p>
+    </div>
     <div class="tab" id="tab-chats" hidden>
       <form id="chat-new"><input name="to" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC-7" aria-label="Znak rozmówcy"><button>Nowa rozmowa</button></form>
       <div class="bar"><button type="button" id="open-bulletins">Biuletyny <b id="bulletin-count"></b></button></div>

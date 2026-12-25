@@ -5,7 +5,7 @@
   var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {};
   var $ = function (id) { return document.getElementById(id); };
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
-  var selected = null, tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
+  var selected = null, stationFrom = 'stations', tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
   var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null, bulletins = [];
   var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano',
     zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
@@ -88,6 +88,21 @@
     add('temperature', '°C'); add('humidity', '%', 'wilg. '); add('pressure', 'hPa');
     add('wind_speed', 'm/s', 'wiatr ' + (w.wind_direction !== undefined ? w.wind_direction + '° ' : '')); add('wind_gust', 'm/s', 'porywy '); add('rain_1h', 'mm/h', 'deszcz ');
     return out.join(', ');
+  }
+  var COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  function num(v) { return String(v).replace('.', ','); }
+  // pełny raport do zakładki pogody: temperatura osobno, reszta w wierszach
+  function weatherLines(w) {
+    var air = [], wind = [], rain = [];
+    if (w.humidity !== undefined) air.push('wilgotność ' + w.humidity + ' %');
+    if (w.pressure !== undefined) air.push('ciśnienie ' + num(w.pressure) + ' hPa');
+    if (w.wind_speed !== undefined) wind.push('wiatr ' + num(w.wind_speed) + ' m/s' +
+      (w.wind_speed && w.wind_direction !== undefined ? ' z ' + COMPASS[Math.round(w.wind_direction / 45) % 8] + ' (' + w.wind_direction + '°)' : ''));
+    if (w.wind_gust !== undefined) wind.push('porywy ' + num(w.wind_gust) + ' m/s');
+    if (w.rain_1h !== undefined) rain.push(num(w.rain_1h) + ' mm przez godzinę');
+    if (w.rain_24h !== undefined) rain.push(num(w.rain_24h) + ' mm przez dobę');
+    if (w.rain_since_midnight !== undefined) rain.push(num(w.rain_since_midnight) + ' mm od północy');
+    return [air.join(', '), wind.join(', '), rain.length ? 'deszcz: ' + rain.join(', ') : ''].filter(Boolean);
   }
   function motionText(s) {
     if (!s.speed) return '';
@@ -378,9 +393,9 @@
 
   function openTab(name) {
     tab = name;
-    ['stations', 'station', 'chats', 'chat', 'bulletins', 'frames', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'chats', 'chat', 'bulletins', 'frames', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
-      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === 'stations') || ((name === 'chat' || name === 'bulletins') && b.dataset.tab === 'chats'));
+      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || ((name === 'chat' || name === 'bulletins') && b.dataset.tab === 'chats'));
     });
     dirty.list = dirty.frames = true;
     schedule();
@@ -397,6 +412,15 @@
   function ageColor(seconds) {
     var f = Math.min(Math.max(seconds, 0) / 1800, 1);
     return 'rgb(' + [[255, 128], [255, 128], [232, 80]].map(function (c) { return Math.round(c[0] - (c[0] - c[1]) * f); }).join(',') + ')';
+  }
+
+  function place(ul, rows, before, used) {
+    Object.keys(before).forEach(function (n) { if (before[n] !== used[n] && before[n].parentNode === ul) ul.removeChild(before[n]); });
+    var next = ul.firstChild;
+    rows.forEach(function (row) {
+      if (row === next) next = next.nextSibling; else ul.insertBefore(row, next);
+    });
+    while (next) { var gone = next; next = next.nextSibling; ul.removeChild(gone); }
   }
 
   var stationRows = {};
@@ -449,19 +473,48 @@
     list.sort(function (a, b) { return b.ts - a.ts; });
     // Wiersze zostają między odświeżeniami; przestawiamy i zmieniamy tylko to, co się zmieniło
     var ul = $('stations'), used = {};
-    var rows = list.slice(0, LIST_LIMIT).map(function (s) {
-      var old = stationRows[s.name], row = stationRow(s);
-      if (old && old !== row && old.parentNode) ul.removeChild(old);
-      return (used[s.name] = row);
-    });
-    var next = ul.firstChild;
-    rows.forEach(function (row) {
-      if (row === next) next = next.nextSibling; else ul.insertBefore(row, next);
-    });
-    while (next) { var gone = next; next = next.nextSibling; ul.removeChild(gone); }
+    place(ul, list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = stationRow(s)); }), stationRows, used);
     stationRows = used;
     $('stations-empty').hidden = list.length > 0;
     $('stations-empty').textContent = all.length ? 'Żadna stacja nie pasuje.' : 'Czekam na pierwszą stację.';
+  }
+
+  var weatherRows = {};
+  function weatherRow(s) {
+    var row = weatherRows[s.name], w = s.weather, d = distance(s);
+    var when = (d ? kmText(d.km) + ', ' : '') + ago(s.weather_ts || s.ts);
+    var radio = isRadio(s), air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
+    var look = JSON.stringify([w, s.symbol, air, net, s.comment]);
+    if (!row || row.look !== look) {
+      row = el('li');
+      row.look = look;
+      var b = row.appendChild(el('button'));
+      b.dataset.name = s.name;
+      var head = b.appendChild(el('span', 'head'));
+      head.appendChild(symbol(s.symbol));
+      var title = head.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
+      if (air) title.appendChild(via('eter', 'radio', 'Odebrana z eteru'));
+      if (net) title.appendChild(via('net', 'aprsis', s.gate ? 'Z internetu, nadana w eter przez bramkę' : 'Odebrana z internetu'));
+      if (w.temperature !== undefined) head.appendChild(el('b', 'temp', num(w.temperature) + ' °C'));
+      row.when = b.appendChild(el('small', '', ''));
+      weatherLines(w).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
+      if (s.comment) b.appendChild(el('small', 'note', s.comment));
+    }
+    if (row.whenText !== when) row.when.textContent = row.whenText = when;
+    return row;
+  }
+
+  function drawWeather() {
+    if (tab !== 'weather') return;
+    var find = $('search').value.trim().toUpperCase();
+    var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.weather; });
+    var list = all.filter(function (s) { return !find || s.name.toUpperCase().indexOf(find) >= 0; });
+    list.sort(function (a, b) { return (b.weather_ts || b.ts) - (a.weather_ts || a.ts); });
+    var used = {};
+    place($('weather'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = weatherRow(s)); }), weatherRows, used);
+    weatherRows = used;
+    $('weather-empty').hidden = list.length > 0;
+    $('weather-empty').textContent = all.length ? 'Żaden raport nie pasuje.' : 'Nie odebrano jeszcze żadnego raportu pogodowego.';
   }
 
   function drawFrames() {
@@ -602,6 +655,7 @@
   function select(name, pan) {
     var before = selected;
     selected = name;
+    if (tab !== 'station') stationFrom = tab === 'weather' ? 'weather' : 'stations';
     [before, name].forEach(function (n) { if (n && stations[n]) dirty.map[n] = dirty.map[n] || 1; });
     openTab('station');
     drawDetails();
@@ -622,12 +676,12 @@
   function drawDetails(rows) {
     var s = stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
-    var back = el('button', '', 'Wszystkie stacje');
+    var back = el('button', '', stationFrom === 'weather' ? 'Raporty pogodowe' : 'Wszystkie stacje');
     back.onclick = function () {
       var was = selected;
       selected = null;
       if (was) dirty.map[was] = 1;
-      openTab('stations');
+      openTab(stationFrom);
     };
     box.appendChild(back);
     if (!s) { box.appendChild(el('p', 'empty', 'Tej stacji już nie ma na liście.')); return; }
@@ -644,7 +698,7 @@
     row('Pozycja', s.lat !== undefined && s.lat.toFixed(5) + ', ' + s.lon.toFixed(5));
     row('Ruch', motionText(s));
     row('Wysokość', s.altitude && s.altitude + ' m n.p.m.');
-    row('Pogoda', s.weather && weatherText(s.weather));
+    row('Pogoda', s.weather && weatherText(s.weather) + (s.ts - (s.weather_ts || s.ts) >= 60 ? ' (' + ago(s.weather_ts) + ')' : ''));
     row('Ścieżka', s.path);
     row('Nadaje', s.sender !== s.name && s.sender);
     row('Ramki', String(s.count));
@@ -1329,7 +1383,7 @@
       return;
     }
     listDrawn = Date.now();
-    if (dirty.list) drawList();
+    if (dirty.list) { drawList(); drawWeather(); }
     if (dirty.frames) drawFrames();
     dirty.list = dirty.frames = false;
   }
@@ -1448,7 +1502,7 @@
     var b = e.target.closest('button');
     if (b) openTab(b.dataset.tab);
   };
-  ['stations', 'frames'].forEach(function (id) {
+  ['stations', 'weather', 'frames'].forEach(function (id) {
     $(id).onclick = function (e) {
       var b = e.target.closest('button');
       if (!b) return;
@@ -1457,7 +1511,7 @@
   });
   ['radio', 'aprsis', 'mail'].forEach(function (s) { $('link-' + s).onclick = function () { openTab('settings'); }; });
   ['show-radio', 'show-aprsis', 'show-tracks'].forEach(function (id) { $(id).onchange = refresh; });
-  $('search').oninput = function () { if (tab !== 'stations') openTab('stations'); dirty.list = true; schedule(); };
+  $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather') openTab('stations'); dirty.list = true; schedule(); };
   openTab('stations');
   connect();
 }());
