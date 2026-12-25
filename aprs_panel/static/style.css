@@ -35,7 +35,19 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 .dialog .check input { display: inline-block; width: auto; margin: 0 4px 0 0; }
 .dialog input[type=range] { padding: 0; border: 0; }
 .dialog .row { margin-bottom: 8px; }
-#image-work .picture { display: flex; align-items: center; justify-content: center; height: 212px; margin-bottom: 8px; border-radius: 6px; background: var(--soft); }
+#image-dialog .dialog { width: 680px; }
+#image-picks { display: flex; flex-wrap: wrap; margin: 6px 0 4px; }
+#image-picks button { width: 46px; height: 46px; margin: 0 5px 5px 0; padding: 2px; font-size: 12px; line-height: 1.1; }
+#image-picks button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#image-picks img { display: block; width: 100%; height: 100%; background: #fff; }
+#image-work { display: flex; flex-wrap: wrap; }
+#image-work .picture { flex: none; display: flex; align-items: center; justify-content: center; width: 212px; height: 212px; margin: 0 16px 8px 0; border-radius: 6px; background: var(--soft); }
+#image-work .controls { flex: 1 1 260px; min-width: 0; }
+#image-work .caption { margin: -4px 0 8px; font-size: 13px; }
+#image-work .caption.bad { color: var(--bad); }
+#image-work .pair { display: flex; }
+#image-work .pair > * { flex: 1; min-width: 0; }
+#image-work .pair > * + * { margin-left: 8px; }
 #image-info { min-height: 1.4em; margin: 6px 0 10px; }
 #image-info.bad { color: var(--bad); }
 #image-invert[aria-pressed=true] { border-color: var(--accent); }

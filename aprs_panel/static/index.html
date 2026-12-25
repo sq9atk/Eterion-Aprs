@@ -42,16 +42,27 @@
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="image-title">
     <h2 id="image-title">Wyślij obrazek</h2>
     <button type="button" class="x" id="image-close" title="Zamknij bez wysyłania" aria-label="Zamknij bez wysyłania">✕</button>
-    <label>Plik z obrazkiem <input type="file" name="file" accept="image/*"></label>
+    <p class="caption">Wybierz gotowy obrazek</p>
+    <div id="image-picks"></div>
+    <label>albo własny plik <input type="file" name="file" accept="image/*"></label>
     <div id="image-work" hidden>
       <div class="picture"><canvas id="image-view"></canvas></div>
-      <label>Rozmiar <select name="side"><option value="32">Mały, do 32 punktów</option><option value="64" selected>Średni, do 64 punktów</option><option value="96">Duży, do 96 punktów</option></select></label>
-      <label>Rodzaj <select name="look"><option value="kreska">Rysunek, napis, schemat</option><option value="zdjecie">Zdjęcie (więcej ramek)</option></select></label>
-      <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
-      <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Zamień czerń z bielą</button></div>
-      <label class="check"><input type="checkbox" name="digi"> Przez przekaźniki, ścieżką tej rozmowy</label>
-      <p class="caption">Bez zaznaczenia obrazek idzie wprost do rozmówcy i mniej zajmuje kanał.</p>
+      <div class="controls">
+        <label>Tekst na obrazku <input name="caption" maxlength="200" autocomplete="off"></label>
+        <p class="caption" id="image-room"></p>
+        <div class="pair">
+          <label>Litery <select name="font"><option value="mala">Małe</option><option value="zwykla" selected>Zwykłe</option><option value="duza">Duże</option></select></label>
+          <label>Miejsce tekstu <select name="place"><option value="pod">Pod obrazkiem</option><option value="gora">Na górze</option><option value="srodek">Na środku</option><option value="dol">Na dole</option></select></label>
+        </div>
+        <div class="pair">
+          <label>Rozmiar <select name="side"><option value="32">Mały, do 32 punktów</option><option value="64" selected>Średni, do 64 punktów</option><option value="96">Duży, do 96 punktów</option></select></label>
+          <label>Rodzaj <select name="look"><option value="kreska">Rysunek, schemat</option><option value="zdjecie">Zdjęcie (więcej ramek)</option></select></label>
+        </div>
+        <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
+        <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Zamień czerń z bielą</button></div>
+      </div>
     </div>
+    <label class="check"><input type="checkbox" name="digi"> Przez przekaźniki, ścieżką tej rozmowy (bez zaznaczenia idzie wprost i mniej zajmuje kanał)</label>
     <p id="image-info" role="status"></p>
     <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-cancel">Anuluj</button></div>
   </form>
@@ -217,6 +228,8 @@
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/protomaps-leaflet.js"></script>
 <script src="prosta.js"></script>
+<script src="czcionka.js"></script>
+<script src="obrazki.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
