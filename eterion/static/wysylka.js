@@ -1,0 +1,247 @@
+'use strict';
+// Okienko wysyłania obrazka: wybór, zmniejszanie do czarnych i białych punktów, napisy (litery z czcionka.js), wysłanie.
+window.Wysylka = function () {
+  var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, choice = Pomoc.choice, paint = Pomoc.paint;
+  var imageForm = (function (f) {
+    return { caption: f.caption, file: f.file, light: f.light, digi: f.digi,
+      font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look) };
+  }($('image-dialog').querySelector('form').elements));
+  var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
+  function imageInfo(text, bad) { $('image-info').className = bad ? 'bad' : ''; $('image-info').textContent = text; }
+  function canvasOf(w, h) { var c = el('canvas'); c.width = w; c.height = h; return c; }
+  /* Zmniejsza po połowie, bo starsze przeglądarki przy dużej różnicy gubią cienkie linie */
+  function shrink(source, w, h) {
+    var sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height, first = true;
+    while (true) {
+      var last = sw <= w * 2 && sh <= h * 2;
+      var nw = last ? w : Math.max(w, Math.ceil(sw / 2)), nh = last ? h : Math.max(h, Math.ceil(sh / 2));
+      var c = canvasOf(nw, nh), g = c.getContext('2d');
+      if (first) { g.fillStyle = '#fff'; g.fillRect(0, 0, nw, nh); }
+      g.drawImage(source, 0, 0, nw, nh);
+      if (last) return c;
+      source = c; sw = nw; sh = nh; first = false;
+    }
+  }
+  /* Tekst literami z punktów: wiersze, które się mieszczą, i liczba znaków, które się nie zmieściły */
+  function layout(side) {
+    var big = imageForm.font.value === 'duza', font = CZCIONKA[big ? 'zwykla' : imageForm.font.value], zoom = big ? 2 : 1;
+    var step = (font.h + (font.h > 6 ? 1 : 0)) * zoom, columns = Math.floor(side / (font.w * zoom)), lines = [], line = '';
+    var most = Math.floor(side / step);
+    imageForm.caption.value.split(/\s+/).forEach(function (word) {
+      if (!word) return;
+      if (line && line.length + 1 + word.length > columns) { lines.push(line); line = ''; }
+      line += (line ? ' ' : '') + word;
+      while (line.length > columns) { lines.push(line.slice(0, columns)); line = line.slice(columns); }
+    });
+    if (line) lines.push(line);
+    return { font: font, zoom: zoom, step: step, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
+  }
+  function write(black, w, h, text, top) {
+    var font = text.font, zoom = text.zoom, dots = [];
+    text.lines.forEach(function (line, n) {
+      var left = Math.floor((w - line.length * font.w * zoom + zoom) / 2);
+      line.split('').forEach(function (c, k) {
+        var at = CZCIONKA.znaki.indexOf(c === ' ' ? c : CZCIONKA.znaki.indexOf(c) < 0 ? '?' : c) * font.h * 2;
+        for (var y = 0; at >= 0 && y < font.h * zoom; y++) {
+          var row = parseInt(font.rows.substr(at + Math.floor(y / zoom) * 2, 2), 16);
+          for (var x = 0; x < font.w * zoom; x++) {
+            if (row >> (font.w - 1 - Math.floor(x / zoom)) & 1) dots.push([left + k * font.w * zoom + x, top + n * text.step + y]);
+          }
+        }
+      });
+    });
+    function put(x, y, value) { if (x >= 0 && y >= 0 && x < w && y < h) black[y * w + x] = value; }
+    dots.forEach(function (d) {  // biała obwódka, żeby litery było widać na ciemnym tle
+      for (var i = 0; i < 9; i++) put(d[0] + i % 3 - 1, d[1] + Math.floor(i / 3) - 1, false);
+    });
+    dots.forEach(function (d) { put(d[0], d[1], true); });
+  }
+  /* Zdjęcie zmniejszone do pola, w odcieniach szarości */
+  function grays(maxW, maxH) {
+    var pw = photo.naturalWidth, ph = photo.naturalHeight, side = turned % 2;
+    var scale = Math.min((side ? maxH : maxW) / pw, (side ? maxW : maxH) / ph);
+    var w = Math.max(8, Math.round(pw * scale)), h = Math.max(8, Math.round(ph * scale)), c = shrink(photo, w, h);
+    if (turned) {
+      var t = side ? canvasOf(h, w) : canvasOf(w, h), g = t.getContext('2d');
+      g.translate(t.width / 2, t.height / 2);
+      g.rotate(turned * Math.PI / 2);
+      g.drawImage(c, -w / 2, -h / 2);
+      c = t;
+    }
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, out = [];
+    for (var i = 0; i < d.length; i += 4) out.push(d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114);
+    return { w: c.width, h: c.height, v: out };
+  }
+  /* Próg, który najlepiej dzieli punkty na ciemne i jasne (metoda Otsu) */
+  function threshold(v) {
+    var hist = [], sum = 0, i, dark = 0, darkSum = 0, best = -1, first = 128, last = 128;
+    for (i = 0; i < 256; i++) hist.push(0);
+    v.forEach(function (x) { x = Math.round(x); hist[x]++; sum += x; });
+    for (i = 0; i < 255; i++) {
+      dark += hist[i];
+      darkSum += i * hist[i];
+      if (!dark || dark === v.length) continue;
+      var d = darkSum / dark - (sum - darkSum) / (v.length - dark), score = dark * (v.length - dark) * d * d;
+      if (score > best) { best = score; first = last = i; } else if (score === best) last = i;
+    }
+    return (first + last) / 2 + .5;
+  }
+  function dots(maxW, maxH) {
+    var p = grays(maxW, maxH), w = p.w, v = p.v, light = +imageForm.light.value, black = [], n = w * p.h, i;
+    var limit = (imageForm.look.value === 'kreska' ? threshold(v) : 128) - light * 1.2;
+    for (i = 0; i < n; i++) {
+      black[i] = v[i] < limit;
+      if (imageForm.look.value === 'zdjecie') {  // rozprasza błąd na sąsiadów (Floyd-Steinberg)
+        var error = (v[i] - (black[i] ? 0 : 255)) / 16, x = i % w;
+        if (x < w - 1) v[i + 1] += error * 7;
+        if (x) v[i + w - 1] += error * 3;
+        v[i + w] += error * 5;
+        if (x < w - 1) v[i + w + 1] += error;
+      }
+      black[i] = black[i] !== inverted;
+    }
+    return { w: w, h: p.h, black: black };
+  }
+  function drawImage() {
+    if (!photo) return;
+    var side = +imageForm.side.value, text = layout(side), tall = text.lines.length * text.step, p, bytes = [], i;
+    var plain = photo === 'tekst', place = imageForm.place.value, room = $('image-room');
+    var under = !plain && place === 'pod' && tall > 0;
+    function fit(height) {  // zostawia tyle wierszy, ile wejdzie w podaną wysokość
+      text.most = Math.floor(height / text.step);
+      text.lost += text.lines.slice(text.most).join(' ').length;
+      text.lines = text.lines.slice(0, text.most);
+      tall = text.lines.length * text.step;
+    }
+    if (!plain && place === 'pod') fit(side / 2);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
+    imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
+    if (plain) {
+      p = { w: side, h: Math.max(8, tall + 1), black: [] };
+      p.h = Math.min(side, p.h);
+    } else p = dots(side, under ? side - tall : side);
+    if (!plain && place !== 'pod') fit(p.h);
+    room.className = 'caption' + (text.lost ? ' bad' : '');
+    room.textContent = (text.lost ? 'Nie zmieściło się znaków: ' + text.lost + '. ' : '') + 'Zmieści się znaków w wierszu: ' + text.columns + ', wierszy: ' + text.most + '.';
+    if (under) {  // obrazek na środku, tekst na białym pasku pod nim
+      var wide = { w: side, h: p.h + tall, black: [] }, shift = Math.floor((side - p.w) / 2);
+      for (i = 0; i < p.w * p.h; i++) if (p.black[i]) wide.black[Math.floor(i / p.w) * side + shift + i % p.w] = true;
+      p = wide;
+    }
+    if (tall) write(p.black, p.w, p.h, text, plain || place === 'gora' ? Math.min(1, p.h - tall) : place === 'srodek' ? Math.floor((p.h - tall) / 2) : p.h - tall + (text.step > text.font.h * text.zoom ? 1 : 0));
+    var w = p.w, black = p.black;
+    for (i = 0; i < w * p.h; i++) {
+      if (i % 8 === 0) bytes.push(0);
+      if (black[i]) bytes[bytes.length - 1] |= 128 >> i % 8;
+    }
+    paint($('image-view'), w, p.h, function (k) { return black[k]; });
+    ready = { w: w, h: p.h, bits: btoa(String.fromCharCode.apply(null, bytes)) };
+    $('image-ok').disabled = plain && !tall;
+    clearTimeout(sizeTimer);
+    sizeTimer = setTimeout(function () {
+      var asked = ready;
+      if (!asked) return;
+      api('/api/image/size', asked).then(function (r) {
+        if (asked === ready) imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + ', co najmniej ' + (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min') + ' nadawania');
+      }, function (e) { if (asked === ready) imageInfo(e.message, true); });
+    }, 250);
+  }
+  function closeImage() {
+    clearTimeout(sizeTimer);
+    wanted++;
+    photo = ready = null;
+    imageForm.file.value = '';
+    $('image-dialog').hidden = true;
+  }
+  function markPick(name) {
+    Array.prototype.forEach.call($('image-picks').children, function (b) { b.setAttribute('aria-pressed', b.dataset.name === name); });
+  }
+  function usePhoto(value) {
+    photo = value;
+    turned = 0;
+    $('image-work').hidden = false;
+    drawImage();
+  }
+  function loadPhoto(url, current, done) {
+    var img = new Image();
+    photo = ready = null;
+    $('image-ok').disabled = true;
+    imageInfo('Wczytuję obrazek');
+    img.onload = function () { done(); if (current()) usePhoto(img); };
+    img.onerror = function () {
+      done();
+      if (!current()) return;
+      $('image-work').hidden = true;
+      imageInfo('Nie umiem otworzyć tego pliku. Wybierz obrazek PNG albo JPG.', true);
+    };
+    img.src = url;
+  }
+  var wanted = 0;  // liczy się tylko ostatni wybór
+  function fillPicks() {
+    var first = el('button', '', 'Sam tekst');
+    first.type = 'button';
+    first.dataset.name = '';
+    $('image-picks').appendChild(first);
+    OBRAZKI.forEach(function (p) {
+      var b = el('button'), img = el('img');
+      b.type = 'button';
+      b.title = p[1];
+      b.dataset.name = p[0];
+      img.alt = p[1];
+      img.src = '/obrazki/' + p[0] + '.png';
+      b.appendChild(img);
+      $('image-picks').appendChild(b);
+    });
+  }
+  $('image-picks').onclick = function (e) {
+    var b = e.target.closest('button'), mine = ++wanted;
+    if (!b) return;
+    markPick(b.dataset.name);
+    imageForm.file.value = '';
+    imageForm.look.value = 'kreska';
+    imageForm.light.value = 0;
+    if (b.dataset.name) loadPhoto('/obrazki/' + b.dataset.name + '.png', function () { return mine === wanted; }, function () {});
+    else { ready = null; usePhoto('tekst'); imageForm.caption.focus(); }
+  };
+  function open(peer) {
+    if (!$('image-picks').firstChild) fillPicks();
+    markPick(null);
+    imageForm.caption.value = '';
+    imageTo = peer;
+    wanted++;
+    photo = ready = null;
+    turned = 0;
+    inverted = false;
+    $('image-invert').setAttribute('aria-pressed', false);
+    imageForm.light.value = 0;
+    imageForm.digi.checked = false;
+    $('image-title').textContent = 'Wyślij obrazek do ' + peer;
+    $('image-work').hidden = true;
+    $('image-ok').disabled = true;
+    imageInfo('Rozmówca też musi używać Eterion w wersji co najmniej 0.9.0.');
+    $('image-dialog').hidden = false;
+    $('image-picks').firstChild.focus();
+  }
+  imageForm.file.onchange = function () {
+    var file = this.files[0], mine = ++wanted;
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    markPick(null);
+    loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
+  };
+  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = drawImage;
+  $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
+  $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
+  $('image-close').onclick = $('image-cancel').onclick = closeImage;
+  $('image-dialog').onkeydown = function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeImage(); }
+  };
+  $('image-dialog').querySelector('form').onsubmit = function (e) {
+    e.preventDefault();
+    if (!ready) return;
+    $('image-ok').disabled = true;
+    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, bits: ready.bits, digi: imageForm.digi.checked })
+      .then(closeImage, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
+  };
+
+  return { open: open };
+};

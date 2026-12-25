@@ -1,0 +1,548 @@
+'use strict';
+// Mapa: tło i jego kolory, przyciski, siatka lokatorów, stacje z chmurkami, ślady, fale przy ramkach.
+// Rysuje Leaflet albo wektor.js; reszta programu używa tylko tego, co jest na końcu w „return”.
+window.Mapa = function (app) {
+  var OLD = 3600;
+  var $ = Pomoc.$, el = Pomoc.el, symbol = Pomoc.symbol, kmText = Pomoc.kmText;
+  var now = app.now, ago = app.ago, stamp = app.stamp, distance = app.distance, isRadio = app.isRadio, shown = app.shown, scales = app.scales;
+  var howHeard = app.howHeard, motionText = app.motionText, weatherText = app.weatherText, takesMessages = app.takesMessages, asks = app.asks;
+  var markers = {}, tracks = {}, baseLayer = null, baseKey = '', ownMarker = null, area = null, tilesTimer = 0;
+  function iconSize() { return [24 * scales.a, 24 * scales.a]; }
+  function tipOptions() { return { direction: 'top', offset: [0, -10 * scales.a] }; }
+
+  var view = {};
+  try { view = JSON.parse(localStorage.getItem('widok')) || {}; } catch (e) { /* brak zapisanego widoku */ }
+  // Ctrl i przeciągnięcie zaznacza obszar do pokazania; Leaflet zna to tylko z Shiftem
+  var boxDown = L.Map.BoxZoom.prototype._onMouseDown, dragDown = L.Draggable.prototype._onDown;
+  L.Map.BoxZoom.prototype._onMouseDown = function (e) {
+    return boxDown.call(this, { shiftKey: e.shiftKey || e.ctrlKey, which: e.which, button: e.button, clientX: e.clientX, clientY: e.clientY });
+  };
+  L.Draggable.prototype._onDown = function (e) {
+    if (!e.ctrlKey) dragDown.call(this, e);  // z Ctrl mapa ma stać w miejscu
+  };
+  // Mapa wektorowa (wektor.js) nie używa Leafleta; zmiana rodzaju wymaga wczytania strony od nowa
+  var vector = localStorage.getItem('mapa-silnik') === 'wektor', G = vector ? wektorSilnik : L;
+  var map = G.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 })
+    .setView([view.lat || 52.1, view.lon || 19.4], view.zoom || 6);
+  // wszystkie przyciski mapy w jednym słupku: pełny ekran, +, −, moja lokalizacja
+  var zoomBox = G.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map).getContainer();
+  function mapButton(title, icon, before, action) {
+    var a = L.DomUtil.create('a', 'map-button');
+    a.href = '#';
+    a.title = title;
+    a.setAttribute('role', 'button');
+    a.setAttribute('aria-label', title);
+    a.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + icon + '"/></svg>';  // stały napis
+    L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); action(); });
+    zoomBox.insertBefore(a, before);
+    return a;
+  }
+  mapButton('Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', zoomBox.firstChild, toggleFullscreen);
+  mapButton('Moja lokalizacja',
+    'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', null, showOwn);
+  var reliefButton = mapButton('Rzeźba terenu', 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', null, function () {
+    localStorage.setItem('rzezba', rzezba.on() ? '0' : '');
+    reliefButton.setAttribute('aria-pressed', rzezba.on());
+    setBase();
+  });
+  reliefButton.setAttribute('aria-pressed', rzezba.on());
+  G.control.scale({ imperial: false }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  var mapTimer = 0;
+  map.onBusy = function (on) {
+    clearTimeout(mapTimer);
+    if (on) mapTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
+    else $('map-busy').hidden = true;
+  };
+  map.on('moveend', function () {
+    var c = map.getCenter();
+    localStorage.setItem('widok', JSON.stringify({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }));
+    $('map').classList.toggle('far', map.getZoom() < 9);
+    area = null;
+    app.moved();
+    drawGrid();
+  });
+  $('map').classList.toggle('far', map.getZoom() < 9);
+
+  // --- siatka lokatorów (QTH): kwadraty jak JO90 (bliżej dzielone na 36 części), z bliska podkwadraty JO90mg ---
+
+  var gridLayers = [], gridDark = false, gridMode = +localStorage.getItem('siatka') || 0;  // 0 brak, 1 zwykła, 2 gęsta
+  function locator(lat, lon, level) {
+    var x = lon + 180, y = lat + 90, up = 'ABCDEFGHIJKLMNOPQR', low = 'abcdefghijklmnopqrstuvwx';
+    var name = up.charAt(Math.floor(x / 20)) + up.charAt(Math.floor(y / 10));
+    if (level > 0) name += '' + Math.floor(x % 20 / 2) + Math.floor(y % 10);
+    if (level > 1) name += low.charAt(Math.floor(x % 2 * 12)) + low.charAt(Math.floor(y % 1 * 24));
+    return name;
+  }
+  // pole 20x10°, kwadrat 2x1°, jego 1/36, podkwadrat, 1/100 podkwadratu
+  var GRID_LEVELS = [[20, 10], [2, 1], [1 / 3, 1 / 6], [1 / 12, 1 / 24], [1 / 120, 1 / 240]];
+  function drawGrid() {
+    gridLayers.forEach(function (l) { map.removeLayer(l); });
+    gridLayers = [];
+    if (!gridMode) return;
+    // Poziomy siatki są w sobie zagnieżdżone: przy przybliżaniu grubsze linie zostają na miejscu,
+    // a między nimi dochodzą drobniejsze. Dzięki temu siatka rośnie razem z mapą i nie przeskakuje.
+    var zoom = map.getZoom(), dense = gridMode === 2, perDegree = 256 * Math.pow(2, zoom) / 360;
+    var finest = 0, named = 0;
+    GRID_LEVELS.forEach(function (l, k) {
+      if (l[0] * perDegree >= (dense ? 30 : 100)) finest = k;
+      if (k < 4 && l[0] * perDegree >= 100) named = k;  // napisy: pole, kwadrat i podkwadrat, rzadziej niż linie
+    });
+    var b = map.getBounds().pad(0.3), inner = map.getBounds();  // zapas na przeciąganie
+    var nw = b.getNorthWest ? b.getNorthWest() : { lat: b.n, lng: b.w }, se = b.getSouthEast ? b.getSouthEast() : { lat: b.s, lng: b.e };
+    var south = Math.max(-80, se.lat), north = Math.min(80, nw.lat), west = Math.max(-180, nw.lng), east = Math.min(180, se.lng);
+    var color = gridDark ? '#a8c4d4' : '#2f5368';
+    function line(points, weight, opacity) {
+      gridLayers.push(G.polyline(points, { color: color, weight: weight, opacity: opacity, interactive: false }).addTo(map));
+    }
+    // od najdrobniejszych, żeby grubsze leżały na wierzchu
+    for (var k = finest; k >= 0; k--) {
+      var dx = GRID_LEVELS[k][0], dy = GRID_LEVELS[k][1], parts = k ? Math.round(GRID_LEVELS[k - 1][0] / dx) : 0;
+      // dwie grubości: najdrobniejszy widoczny poziom cienko, grubsze mocniej
+      var thin = k === finest && k > 0;
+      var weight = dense ? (thin ? 0.7 : 2) : (thin ? 1 : 1.5), opacity = dense ? (thin ? 0.45 : 0.7) : (thin ? 0.4 : 0.55);
+      var i0 = Math.ceil((west + 180) / dx), i1 = Math.floor((east + 180) / dx);
+      var j0 = Math.ceil((south + 90) / dy), j1 = Math.floor((north + 90) / dy), i, j;
+      if (i1 - i0 > 200 || j1 - j0 > 200) continue;
+      // linie wspólne z grubszym poziomem rysuje tylko on
+      for (i = i0; i <= i1; i++) if (!parts || i % parts) line([[south, i * dx - 180], [north, i * dx - 180]], weight, opacity);
+      for (j = j0; j <= j1; j++) if (!parts || j % parts) line([[j * dy - 90, west], [j * dy - 90, east]], weight, opacity);
+    }
+    var cx = GRID_LEVELS[named][0], cy = GRID_LEVELS[named][1], level = [0, 1, 1, 2][named];
+    for (var x = Math.floor((west + 180) / cx); x * cx - 180 < east; x++) {
+      for (var y = Math.floor((south + 90) / cy); y * cy - 90 < north; y++) {
+        var at = [y * cy - 90, x * cx - 180];  // lewy dolny róg kratki
+        if (!inner.contains([at[0] + cy / 4, at[1] + cx / 4])) continue;
+        var text = el('div');
+        text.appendChild(el('span', gridDark ? 'dark' : '', locator(at[0] + cy / 2, at[1] + cx / 2, level)));
+        gridLayers.push(G.marker(at, { icon: G.divIcon({ className: 'grid-label', iconSize: [0, 0], html: text }), keyboard: false, interactive: false }).addTo(map));
+      }
+    }
+  }
+  var GRID_ICONS = ['M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13',
+    'M1.5 1.5h13v13h-13zM4.8 1.5v13M8 1.5v13M11.2 1.5v13M1.5 4.8h13M1.5 8h13M1.5 11.2h13'];
+  var gridButton = mapButton('Siatka lokatorów', GRID_ICONS[0], null, function () {
+    gridMode = (gridMode + 1) % 3;
+    localStorage.setItem('siatka', gridMode || '');
+    showGridMode();
+    drawGrid();
+  });
+  function showGridMode() {
+    var title = 'Siatka lokatorów: ' + ['wyłączona', 'zwykła', 'gęsta'][gridMode];
+    gridButton.title = title;
+    gridButton.setAttribute('aria-label', title);
+    gridButton.setAttribute('aria-pressed', gridMode > 0);
+    gridButton.querySelector('path').setAttribute('d', GRID_ICONS[gridMode === 2 ? 1 : 0]);
+  }
+  showGridMode();
+
+  function showOwn() {
+    var config = app.config();
+    if (!config) return;
+    if (config.lat === null) return app.openSettings('set-stacja');  // nie ma pozycji: tam się ją ustawia
+    map.setView([config.lat, config.lon], Math.max(map.getZoom(), 13));
+  }
+
+  function toggleFullscreen() {
+    // okno programu (aprs-okno) samo przełącza pełny ekran po zmianie tytułu
+    if (window.aprsOkno) {
+      var title = document.title;
+      if (title === 'APRS-EKRAN') return;
+      document.title = 'APRS-EKRAN';
+      setTimeout(function () { document.title = title; }, 300);
+      return;
+    }
+    var root = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen).call(document);
+    } else {
+      var enter = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen;
+      if (enter) enter.call(root);
+    }
+  }
+
+  function setBase() {
+    var config = app.config(), mapState = app.mapState();
+    // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
+    var offline = config.map === 'offline' && !!mapState.version, army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
+    var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
+    // kolory mapy mogą iść swoją drogą: wtedy ani khaki, ani filtr motywu
+    var tone = config.map_tone || '';
+    if (tone) { army = false; dark = tone === 'ciemna'; }
+    // „morska” i „LCD” to osobne palety: z kolorów mapy albo, przy „jak wygląd”, z motywu
+    var sea = tone === 'morska' || !tone && config.theme === 'morski', lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
+    var palette = army ? 'wojsko' : sea ? 'morski' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
+    gridDark = dark;
+    app.details(simple || own);
+    reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
+    if (own !== vector) {
+      localStorage.setItem('mapa-silnik', own ? 'wektor' : '');
+      // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
+      if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
+    }
+    // kafelki z internetu mają napisy w obrazku: powyżej 100% „Nazw” idą w dwukrotnym powiększeniu
+    var big = !simple && !own && !offline && scales.n > 1;
+    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own || offline ? app.mapSize() : big, tone, rzezba.on(), simple || own ? scales.d : ''].join('|');
+    // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
+    document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
+    document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
+    document.documentElement.classList.toggle('wojsko', config.theme === 'wojskowy');
+    document.documentElement.classList.toggle('mapa-morska', sea && !simple && !own);
+    document.documentElement.classList.toggle('mapa-lcd', lcd && !simple && !own);
+    document.documentElement.classList.toggle('morski', config.theme === 'morski');
+    document.documentElement.classList.toggle('lcd', config.theme === 'lcd');
+    localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
+    document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
+    document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
+    // kafelki z internetu są jasne, ciemne robi z nich filtr
+    document.documentElement.classList.toggle('mapa-noc', dark && !army && !simple && !own && !offline);
+    drawGrid();
+    if (key === baseKey) return;
+    baseKey = key;
+    // warstwa zdjęta w trakcie rysowania nie zgłosi końca: jej licznik „Rysuję mapę” trzeba zatrzymać
+    clearTimeout(tilesTimer);
+    if (baseLayer) { baseLayer.off('loading').off('load'); map.removeLayer(baseLayer); }
+    baseLayer = null;
+    if (vector) return map.setStyle(palette, app.mapSize(), scales.d);
+    if (offline) {
+      baseLayer = protomapsL.leafletLayer({
+        url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
+        attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
+        updateWhenZooming: false, keepBuffer: 3
+      });
+      scaleLabels(baseLayer.labelRules, scales.n);
+    } else if (simple) {
+      baseLayer = prostaLayer(palette, app.mapSize(), scales.d);
+    } else {
+      baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: big ? 512 : 256, zoomOffset: big ? -1 : 0,
+        attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
+      });
+    }
+    $('map-busy').hidden = true;
+    if (!baseLayer) return;
+    baseLayer.on('loading', function () {
+      clearTimeout(tilesTimer);
+      tilesTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
+    });
+    baseLayer.on('load', function () { clearTimeout(tilesTimer); $('map-busy').hidden = true; });
+    baseLayer.addTo(map);
+  }
+
+  // mapa z pliku sama rysuje napisy: każdy krój w jej regułach powiększamy o tyle, ile mówią „Nazwy”
+  function scaleLabels(rules, k) {
+    var done = [];
+    function walk(o) {
+      if (!o || typeof o !== 'object' || done.indexOf(o) >= 0) return;
+      done.push(o);
+      if (o.font && typeof o.font.get === 'function' && done.indexOf(o.font) < 0) {
+        var get = o.font.get;
+        done.push(o.font);
+        o.font.get = function () {
+          return String(get.apply(this, arguments)).replace(/([\d.]+)px/, function (all, px) { return (px * k) + 'px'; });
+        };
+      }
+      Object.keys(o).forEach(function (name) { if (name !== 'font') walk(o[name]); });
+    }
+    (rules || []).forEach(walk);
+  }
+
+  // --- stacje ---
+
+  function tip(s) {
+    var box = el('div');
+    box.appendChild(el('b', isRadio(s) ? 'radio' : 'aprsis', s.name));
+    var d = distance(s), lines = [ago(s.ts) + ', ' + howHeard(s)];
+    if (d) lines.push(kmText(d.km) + ' od Ciebie, azymut ' + d.bearing + '°');
+    var motion = motionText(s);
+    if (motion || s.altitude) lines.push([motion, s.altitude ? s.altitude + ' m n.p.m.' : ''].filter(Boolean).join(', '));
+    if (s.weather) lines.push(weatherText(s.weather));
+    if (s.comment) lines.push(s.comment);
+    if (s.status) lines.push(s.status);
+    if (s.app) lines.push('Program: ' + s.app);
+    lines.forEach(function (t) { box.appendChild(el('div', '', t)); });
+    if (s.path) box.appendChild(el('code', 'raw', s.path));
+    if (takesMessages(s)) {
+      var write = box.appendChild(el('button', 'main write-tip', 'Depesza'));
+      L.DomEvent.disableClickPropagation(write);  // to nie jest kliknięcie w mapę
+      write.onclick = function () { closeTip(); app.openChat(s.name); };
+    }
+    if (asks(s)) {
+      var ask = box.appendChild(el('button', 'write-tip', 'Zapytaj'));
+      L.DomEvent.disableClickPropagation(ask);
+      ask.onclick = function () { closeTip(); app.ask(s.name); };
+    }
+    return box;
+  }
+
+  // Chmurka stacji na mapie tylko po kliknięciu (nie po najechaniu); zamyka ją klik w mapę albo Esc
+  var tipped = null;
+  function clickTip(m, content) {
+    m.bindTooltip(content, tipOptions());
+    if (!vector) m.off('mouseover').off('mouseout');  // Leaflet sam pokazuje po najechaniu
+  }
+  function openTip(m) {
+    if (tipped && tipped !== m) tipped.closeTooltip();
+    tipped = m;
+    showTipped();
+  }
+  // Leaflet zna tylko stałą stronę, więc miejsce wyliczamy sami i podajemy mu jako przesunięcie
+  function showTipped() {
+    if (!tipped) return;
+    tipped.openTooltip();
+    if (vector || !tipped.isTooltipOpen()) return;  // wektor.js ustawia chmurkę sam
+    var t = tipped.getTooltip(), node = t.getElement(), size = map.getSize();
+    var at = map.latLngToContainerPoint(tipped.getLatLng()), gap = 10 * scales.a;
+    var spot = window.ustawChmurke(node, at.x, at.y, gap, size.x, size.y);
+    t.options.offset = L.point(Math.round(spot[0] - at.x + node.offsetWidth / 2), Math.round(spot[1] - at.y + node.offsetHeight));
+    t.setLatLng(tipped.getLatLng());  // przelicza położenie bez budowania treści od nowa
+  }
+  function closeTip() {
+    if (tipped) tipped.closeTooltip();
+    tipped = null;
+  }
+  map.on('click', closeTip);
+  if (!vector) map.on('zoomend resize', showTipped);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') closeTip(); });
+
+  function drawStation(name, fresh) {
+    var config = app.config();
+    var s = app.stations()[name], m = markers[name];
+    if (!s || s.lat === undefined || !shown(s)) {
+      if (m) { map.removeLayer(m); delete markers[name]; }
+      dropTrack(name);
+      return;
+    }
+    growTrack(s);
+    if (config && config.lat !== null && name === config.call) {  // własną ikonę rysuje drawOwn
+      if (m) { map.removeLayer(m); delete markers[name]; }
+      return;
+    }
+    if (!area) area = map.getBounds().pad(0.3);
+    if (!area.contains([s.lat, s.lon])) {  // ikony spoza ekranu tylko spowalniałyby mapę
+      if (m) { map.removeLayer(m); delete markers[name]; }
+      return;
+    }
+    var look = s.symbol + (isRadio(s) ? 'r' : 'n');
+    if (!m) {
+      m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false });
+      clickTip(m, function () { return tip(app.stations()[name]); });
+      m.on('click', function () { app.select(name); openTip(m); });
+    } else if (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon) {
+      m.setLatLng([s.lat, s.lon]);
+    }
+    if (m.look !== look) {
+      m.look = look;
+      var html = el('div');
+      html.appendChild(symbol(s.symbol));
+      html.appendChild(el('span', 'call', s.name));
+      m.setIcon(G.divIcon({ className: 'mark' + (isRadio(s) ? '' : ' net'), iconSize: iconSize(), html: html }));
+    }
+    if (!map.hasLayer(m)) m.addTo(map);
+    if (tipped === m) showTipped();  // świeże dane w otwartej chmurce
+    var node = m.getElement();
+    node.classList.toggle('old', now() - s.ts > OLD);
+    if (fresh && mayPing()) {
+      m.odd = !m.odd;
+      node.classList.toggle('new', m.odd);
+      node.classList.toggle('again', !m.odd);
+    }
+  }
+  var pings = [];
+  function mayPing() {  // przy dużym ruchu ciągłe animacje zajęłyby cały procesor
+    var t = Date.now();
+    pings = pings.filter(function (p) { return t - p < 1200; });
+    return pings.length < 3 && pings.push(t) > 0;
+  }
+  // --- ramka na mapie: fala wokół nadającej stacji, kreski po drodze ramki i do adresata ---
+
+  var waves = 0;
+  $('fale').checked = localStorage.getItem('fale') !== '0';
+  $('fale').onchange = function () { localStorage.setItem('fale', this.checked ? '1' : '0'); };
+  function placeOf(call) {
+    var config = app.config();
+    if (config.lat !== null && call === config.call) return [config.lat, config.lon];
+    var s = app.stations()[call];
+    return s && s.lat !== undefined ? [s.lat, s.lon] : null;
+  }
+  function radiate(f) {
+    var config = app.config();
+    // najwyżej trzy naraz: przy dużym ruchu z APRS-IS animacje zajęłyby cały procesor
+    if (!$('fale').checked || document.hidden || !config || waves >= 3) return;
+    if (f.source === 'radio' && !$('show-radio').checked || f.source === 'aprsis' && !$('show-aprsis').checked) return;
+    // nadający to nadawca z nagłówka ramki (przy obiektach i bramkach inny niż stacja z treści)
+    var path = f.raw.split(':')[0].split(/[>,]/), tx = path.shift(), from = placeOf(tx);
+    path.shift();  // adres docelowy to nazwa programu, nie stacja
+    if (!from) return;
+    var route = [from], last = -1, q = -1;
+    path.forEach(function (hop, i) {
+      if (hop.slice(-1) === '*') last = i;
+      if (/^qA/.test(hop)) q = i;
+    });
+    path.slice(0, last + 1).concat(q < 0 ? [] : path.slice(q + 1, q + 2)).forEach(function (hop) {
+      var at = placeOf(hop.replace('*', ''));
+      if (at) route.push(at);
+    });
+    if (f.source === 'radio' && tx !== config.call && config.lat !== null) route.push([config.lat, config.lon]);
+    var made = [], html = el('div');
+    html.appendChild(el('i'));
+    html.appendChild(el('i'));
+    made.push(G.marker(from, { icon: G.divIcon({ className: 'wave', iconSize: [0, 0], html: html }), keyboard: false, interactive: false }).addTo(map));
+    if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: 3 * scales.l, opacity: 0.85, interactive: false }).addTo(map));
+    var to = f.kind === 'wiadomosc' && f.to && placeOf(f.to), writer = placeOf(f.sender) || from;
+    if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: 3 * scales.l, dashArray: '6 6', interactive: false }).addTo(map));
+    waves++;
+    setTimeout(function () {
+      waves--;
+      made.forEach(function (layer) { map.removeLayer(layer); });
+    }, 2200);
+  }
+  function growTrack(s) {
+    var t = tracks[s.name], last = t && t.points[t.points.length - 1];
+    if (!t) t = tracks[s.name] = { points: [], line: null };
+    if (!last || last[0] !== s.lat || last[1] !== s.lon) t.points.push([s.lat, s.lon, s.ts]);
+    if (t.points.length > 500) t.points.shift();
+    var want = t.points.length > 1 && ($('show-tracks').checked || s.name === app.selected());
+    if (want && !t.line) t.line = G.polyline(t.points, { interactive: false }).addTo(map);
+    else if (want) t.line.setLatLngs(t.points);
+    else if (t.line) { map.removeLayer(t.line); t.line = null; }
+    if (t.line) t.line.setStyle(s.name === app.selected() ? { color: '#e8590c', weight: 4 * scales.l, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5 * scales.l, opacity: .7 });
+  }
+  function dropTrack(name) {
+    if (tracks[name] && tracks[name].line) { map.removeLayer(tracks[name].line); tracks[name].line = null; }
+    if (tracks[name]) keepDots(tracks[name], {});
+  }
+
+  // --- punkty pośrednie śladów: kółka na załamaniach, po kliknięciu chmurka z godziną i prędkością ---
+
+  var DOT_GAP = 14, DOTS_PER_TRACK = 60, DOTS_ALL = 250;  // gęściej i więcej tylko zapychałoby ekran i wyse
+  function keepDots(t, wanted) {
+    Object.keys(t.dots || {}).forEach(function (key) {
+      if (!wanted[key]) { map.removeLayer(t.dots[key]); delete t.dots[key]; }
+    });
+  }
+  function between(a, b) {  // kilometry
+    var r = Math.PI / 180;
+    var h = Math.pow(Math.sin((b[0] - a[0]) * r / 2), 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.pow(Math.sin((b[1] - a[1]) * r / 2), 2);
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function pointTip(name, i) {
+    var t = tracks[name], p = t.points[i], before = t.points[i - 1], box = el('div');
+    var s = app.stations()[name];
+    box.appendChild(el('b', s && !isRadio(s) ? 'aprsis' : 'radio', name));
+    var lines = [p[2] ? stamp(p[2]) + ', ' + ago(p[2]) : ''];
+    if (before) {
+      var km = between(before, p), sec = p[2] - before[2];
+      // prędkość wynika z dwóch pozycji; przy odstępie kilku sekund byłaby przypadkowa
+      if (sec >= 5) lines.push('średnio ' + Math.round(km / sec * 3600) + ' km/h od poprzedniego punktu');
+      lines.push('odcinek ' + kmText(km) + (sec > 0 ? ' w ' + (sec < 90 ? Math.round(sec) + ' s' : Math.round(sec / 60) + ' min') : ''));
+    }
+    var far = distance({ lat: p[0], lon: p[1] });
+    if (far) lines.push(kmText(far.km) + ' od Ciebie, azymut ' + far.bearing + '°');
+    lines.push('punkt ' + (i + 1) + ' z ' + t.points.length);
+    lines.filter(Boolean).forEach(function (line) { box.appendChild(el('div', '', line)); });
+    return box;
+  }
+  function addDot(name, p, color) {
+    var dot = el('div');
+    dot.appendChild(el('i')).style.borderColor = color;
+    var m = G.marker([p[0], p[1]], { keyboard: false, zIndexOffset: vector ? 0 : -1000 });
+    m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18 * scales.l, 18 * scales.l], html: dot }));
+    clickTip(m, function () { return pointTip(name, Math.max(0, tracks[name].points.indexOf(p))); });
+    m.on('click', function () { openTip(m); });
+    return m.addTo(map);
+  }
+  function drawDots() {
+    var scale = 256 * Math.pow(2, map.getZoom()), view = map.getBounds().pad(0.1), left = DOTS_ALL;
+    function xy(p) {
+      var sin = Math.sin(p[0] * Math.PI / 180);
+      return [p[1] / 360 * scale, Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI) * scale];
+    }
+    // wybrana stacja pierwsza, żeby limit nie zabrał jej punktów
+    Object.keys(tracks).sort(function (a, b) { return (b === app.selected()) - (a === app.selected()); }).forEach(function (name) {
+      var t = tracks[name], wanted = {}, n = 0;
+      if (t.line) {
+        var color = t.line.style ? t.line.style.color : t.line.options.color;
+        var near = xy(t.points[t.points.length - 1]);  // najnowszy punkt zasłania ikona stacji
+        for (var i = t.points.length - 2; i >= 0 && n < DOTS_PER_TRACK && left > 0; i--) {
+          var p = t.points[i], at = xy(p);
+          if (Math.abs(at[0] - near[0]) < DOT_GAP && Math.abs(at[1] - near[1]) < DOT_GAP) continue;
+          near = at;
+          if (!view.contains([p[0], p[1]])) continue;
+          var key = p.join() + color;
+          wanted[key] = true;
+          n++;
+          left--;
+          t.dots = t.dots || {};
+          if (!t.dots[key]) t.dots[key] = addDot(name, p, color);
+        }
+      }
+      keepDots(t, wanted);
+    });
+  }
+
+  // własne ramki nie trafiają na listę stacji, więc chmurka bierze dane z ustawień
+  function ownTip() {
+    var config = app.config();
+    var box = el('div'), b = config.beacon;
+    box.appendChild(el('b', 'radio', config.call || 'Moja stacja'));
+    ['Twoja stacja', b.comment, config.lat.toFixed(5) + ', ' + config.lon.toFixed(5),
+      b.enabled ? 'Radiolatarnia co ' + b.minutes + ' min' : 'Radiolatarnia wyłączona'].forEach(function (line) {
+      if (line) box.appendChild(el('div', '', line));
+    });
+    return box;
+  }
+
+  function drawOwn() {
+    var config = app.config();
+    if (ownMarker) map.removeLayer(ownMarker);
+    ownMarker = null;
+    if (config.lat === null) return;
+    // własna stacja ma być widać zawsze, także zanim ktoś powtórzy nasz beacon
+    var call = config.call, html = el('div');
+    html.appendChild(symbol(config.beacon.symbol));
+    html.appendChild(el('span', 'call', call));
+    ownMarker = G.marker([config.lat, config.lon], {
+      icon: G.divIcon({ className: 'mark', iconSize: iconSize(), html: html }), keyboard: false, zIndexOffset: 1000
+    }).addTo(map);
+    var own = ownMarker;
+    clickTip(own, ownTip);
+    own.on('click', function () { if (app.stations()[call]) app.select(call); openTip(own); });
+  }
+
+  // --- droga ramki przy podpowiadaniu ścieżki ---
+
+  var pathLine = null;
+  function showPath(item, digis, peer) {
+    var config = app.config();
+    if (pathLine) { map.removeLayer(pathLine); pathLine = null; }
+    if (!item || config.lat === null) return;
+    var points = [[config.lat, config.lon]];
+    item.digis.forEach(function (n) { if (digis[n] && digis[n].lat !== undefined) points.push([digis[n].lat, digis[n].lon]); });
+    var end = peer && app.stations()[peer];
+    if (end && end.lat !== undefined) points.push([end.lat, end.lon]);
+    if (points.length < 2) return;
+    pathLine = G.polyline(points, { color: '#e8590c', weight: 4 * scales.l, dashArray: '8 7', interactive: false }).addTo(map);
+    if (!map.getBounds().contains(pathLine.getBounds())) map.fitBounds(pathLine.getBounds(), { padding: [40, 40], maxZoom: map.getZoom() });
+  }
+
+  // znaczniki mają rozmiar wpisany przy tworzeniu, więc po zmianie powiększenia powstają od nowa
+  function rescale() {
+    closeTip();
+    Object.keys(tracks).forEach(function (name) { keepDots(tracks[name], {}); });
+    if (pathLine) pathLine.setStyle({ weight: 4 * scales.l });
+    Object.keys(markers).forEach(function (name) { map.removeLayer(markers[name]); delete markers[name]; });
+    map.invalidateSize({ pan: false });
+  }
+  function setTrack(name, points) {
+    dropTrack(name);
+    tracks[name] = { points: points, line: null };
+  }
+  function forget(name) {
+    dropTrack(name);
+    delete tracks[name];
+  }
+
+  return { map: map, setBase: setBase, rescale: rescale, drawStation: drawStation, drawDots: drawDots, drawOwn: drawOwn,
+    radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath };
+};

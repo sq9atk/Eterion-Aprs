@@ -1,27 +1,18 @@
 'use strict';
 (function () {
-  var OLD = 3600, LIST_LIMIT = 200, KIND = { wiadomosc: 'depesza' };
+  var LIST_LIMIT = 200, KIND = { wiadomosc: 'depesza' };
   var SOURCE = { radio: 'Odebrana z eteru', aprsis: 'Odebrana z internetu', nadane: 'Nadana przez ten program' };
   var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {};
-  var $ = function (id) { return document.getElementById(id); };
-  var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
-  var selected = null, stationFrom = 'stations', tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
-  var tilesTimer = 0;
+  var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, symbol = Pomoc.symbol, kmText = Pomoc.kmText, choice = Pomoc.choice;
+  var symbolButtons = Pomoc.symbolButtons, twice = Pomoc.twice, failed = Pomoc.failed;
+  var stations = {}, frames = [], config = null, mapState = {}, clockShift = 0;
+  var selected = null, stationFrom = 'stations', tab = 'stations', picking = false;
   var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0, mode = 'normalny';
-  var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null, bulletins = [];
-  var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano', bez_odpowiedzi: 'nadano w całości, bez czekania na odpowiedź',
-    wyslano: 'nadano do siebie', wrocilo: 'wróciła z eteru', bez_nadawania: 'do siebie, bez nadawania',
-    zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
+  var beaconState = {}, version = null, bulletins = [];
   var dirty = { map: {}, list: false, frames: false }, scheduled = false;
 
   // --- pomocnicze ---
 
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined && text !== null) e.textContent = text;
-    return e;
-  }
   function now() { return Date.now() / 1000 + clockShift; }
   function ago(ts) {
     var s = Math.max(0, now() - ts);
@@ -34,48 +25,9 @@
     var d = new Date(ts * 1000);
     return d.toLocaleTimeString('pl-PL');
   }
-  var pending = 0, busyTimer = 0;
-  function spin(text) {
-    var p = el('p', 'empty');
-    p.appendChild(el('i', 'spin'));
-    p.appendChild(document.createTextNode(' ' + text));
-    return p;
-  }
   function stamp(ts) {
     var d = new Date(ts * 1000);
     return (d.toDateString() === new Date(now() * 1000).toDateString() ? '' : ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ') + clock(ts);
-  }
-  function api(path, data) {
-    var options = data === undefined ? {} : {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-    };
-    // Kręciołek dopiero po chwili, żeby nie migał przy szybkich odpowiedziach
-    if (!pending++) busyTimer = setTimeout(function () { document.body.classList.add('busy'); }, 120);
-    function done() {
-      if (--pending) return;
-      clearTimeout(busyTimer);
-      document.body.classList.remove('busy');
-    }
-    var answer = fetch(path, options).then(function (r) {
-      return r.json().then(function (body) {
-        if (!r.ok) throw new Error(body.error);
-        return body;
-      });
-    });
-    answer.then(done, done);
-    return answer;
-  }
-  function symbol(code) {
-    var box = el('span', 'sym'), table = (code || '//')[0], sym = (code || '//')[1] || '/';
-    function part(sheet, ch) {
-      var n = ch.charCodeAt(0) - 33, u = el('u', 's' + sheet);
-      if (n < 0 || n > 93) return;
-      u.style.backgroundPosition = -(n % 16) * 24 + 'px ' + -Math.floor(n / 16) * 24 + 'px';
-      box.appendChild(u);
-    }
-    part(table === '/' ? 0 : 1, sym);
-    if (table !== '/' && table !== '\\') part(2, table);
-    return box;
   }
   function distance(s) {
     if (!config || config.lat === null || s.lat === undefined) return null;
@@ -84,7 +36,6 @@
     var bearing = Math.atan2(Math.sin(d) * Math.cos(b), Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(d)) / r;
     return { km: 12742 * Math.asin(Math.min(1, Math.sqrt(h))), bearing: Math.round((bearing + 360) % 360) };
   }
-  function kmText(km) { return (km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)) + ' km'; }
   function weatherText(w) {
     var out = [];
     function add(key, unit, label) { if (w[key] !== undefined) out.push((label || '') + String(w[key]).replace('.', ',') + ' ' + unit); }
@@ -202,8 +153,6 @@
     if (SCALES[k].indexOf(saved) >= 0) scales[k] = saved;
   });
   applyScales();
-  function iconSize() { return [24 * scales.a, 24 * scales.a]; }
-  function tipOptions() { return { direction: 'top', offset: [0, -10 * scales.a] }; }
 
   // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby przycisk „Aa” został w oknie
   function fitBar() {
@@ -245,13 +194,8 @@
     showScales();
     fitBar();
     placeScales();
-    // znaczniki na mapie mają rozmiar wpisany przy tworzeniu, więc powstają od nowa
-    closeTip();
-    Object.keys(tracks).forEach(function (name) { keepDots(tracks[name], {}); });  // kółka na śladach też od nowa
-    if (pathLine) pathLine.setStyle({ weight: 4 * scales.l });
-    Object.keys(markers).forEach(function (name) { map.removeLayer(markers[name]); delete markers[name]; });
-    map.invalidateSize({ pan: false });
-    if (config) { setBase(); drawOwn(); }
+    mapa.rescale();
+    if (config) { mapa.setBase(); mapa.drawOwn(); }
     redrawAll();
     }
   function setScale(k, value) {
@@ -291,171 +235,18 @@
   showScales();
   fitBar();
 
-  // Grupa pól radio udaje jedno pole (stary WebKit na części systemów rysował listy wyboru nieczytelnie)
-  function choice(f) {
-    if (!f || f.tagName) return f;
-    var all = Array.prototype.slice.call(f);
-    function picked() { return all.filter(function (r) { return r.checked; })[0]; }
-    return {
-      get value() { var r = picked(); return r ? r.value : ''; },
-      set value(v) { all.forEach(function (r) { r.checked = r.value === String(v); }); },
-      set onchange(go) { all.forEach(function (r) { r.onchange = go; }); },
-      set disabled(off) { all.forEach(function (r) { r.disabled = off; }); }
-    };
-  }
-
   // --- mapa ---
 
-  var view = {};
-  try { view = JSON.parse(localStorage.getItem('widok')) || {}; } catch (e) { /* brak zapisanego widoku */ }
-  // Ctrl i przeciągnięcie zaznacza obszar do pokazania; Leaflet zna to tylko z Shiftem
-  var boxDown = L.Map.BoxZoom.prototype._onMouseDown, dragDown = L.Draggable.prototype._onDown;
-  L.Map.BoxZoom.prototype._onMouseDown = function (e) {
-    return boxDown.call(this, { shiftKey: e.shiftKey || e.ctrlKey, which: e.which, button: e.button, clientX: e.clientX, clientY: e.clientY });
-  };
-  L.Draggable.prototype._onDown = function (e) {
-    if (!e.ctrlKey) dragDown.call(this, e);  // z Ctrl mapa ma stać w miejscu
-  };
-  // Mapa wektorowa (wektor.js) nie używa Leafleta; zmiana rodzaju wymaga wczytania strony od nowa
-  var vector = localStorage.getItem('mapa-silnik') === 'wektor', G = vector ? wektorSilnik : L;
-  var map = G.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 })
-    .setView([view.lat || 52.1, view.lon || 19.4], view.zoom || 6);
-  // wszystkie przyciski mapy w jednym słupku: pełny ekran, +, −, moja lokalizacja
-  var zoomBox = G.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map).getContainer();
-  function mapButton(title, icon, before, action) {
-    var a = L.DomUtil.create('a', 'map-button');
-    a.href = '#';
-    a.title = title;
-    a.setAttribute('role', 'button');
-    a.setAttribute('aria-label', title);
-    a.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + icon + '"/></svg>';  // stały napis
-    L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); action(); });
-    zoomBox.insertBefore(a, before);
-    return a;
-  }
-  mapButton('Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', zoomBox.firstChild, toggleFullscreen);
-  mapButton('Moja lokalizacja',
-    'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', null, showOwn);
-  var reliefButton = mapButton('Rzeźba terenu', 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', null, function () {
-    localStorage.setItem('rzezba', rzezba.on() ? '0' : '');
-    reliefButton.setAttribute('aria-pressed', rzezba.on());
-    setBase();
+  var mapa = window.Mapa({
+    stations: function () { return stations; }, config: function () { return config; }, selected: function () { return selected; }, mapState: function () { return mapState; },
+    scales: scales, mapSize: mapSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown,
+    howHeard: howHeard, motionText: motionText, weatherText: weatherText, takesMessages: takesMessages, asks: asks,
+    select: select, openSettings: openSettings,
+    openChat: function (name) { depesze.open(name); }, ask: function (name) { zapytania.open(name); },
+    details: function (work) { detailsWork = work; showScales(); },
+    moved: function () { redrawAll(); tellView(); }
   });
-  reliefButton.setAttribute('aria-pressed', rzezba.on());
-  G.control.scale({ imperial: false }).addTo(map);
-  map.attributionControl.setPrefix(false);
-  var mapTimer = 0;
-  map.onBusy = function (on) {
-    clearTimeout(mapTimer);
-    if (on) mapTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
-    else $('map-busy').hidden = true;
-  };
-  map.on('moveend', function () {
-    var c = map.getCenter();
-    localStorage.setItem('widok', JSON.stringify({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }));
-    $('map').classList.toggle('far', map.getZoom() < 9);
-    area = null;
-    redrawAll();
-    tellView();
-    drawGrid();
-  });
-  $('map').classList.toggle('far', map.getZoom() < 9);
-
-  // --- siatka lokatorów (QTH): kwadraty jak JO90 (bliżej dzielone na 36 części), z bliska podkwadraty JO90mg ---
-
-  var gridLayers = [], gridDark = false, gridMode = +localStorage.getItem('siatka') || 0;  // 0 brak, 1 zwykła, 2 gęsta
-  function locator(lat, lon, level) {
-    var x = lon + 180, y = lat + 90, up = 'ABCDEFGHIJKLMNOPQR', low = 'abcdefghijklmnopqrstuvwx';
-    var name = up.charAt(Math.floor(x / 20)) + up.charAt(Math.floor(y / 10));
-    if (level > 0) name += '' + Math.floor(x % 20 / 2) + Math.floor(y % 10);
-    if (level > 1) name += low.charAt(Math.floor(x % 2 * 12)) + low.charAt(Math.floor(y % 1 * 24));
-    return name;
-  }
-  // pole 20x10°, kwadrat 2x1°, jego 1/36, podkwadrat, 1/100 podkwadratu
-  var GRID_LEVELS = [[20, 10], [2, 1], [1 / 3, 1 / 6], [1 / 12, 1 / 24], [1 / 120, 1 / 240]];
-  function drawGrid() {
-    gridLayers.forEach(function (l) { map.removeLayer(l); });
-    gridLayers = [];
-    if (!gridMode) return;
-    // Poziomy siatki są w sobie zagnieżdżone: przy przybliżaniu grubsze linie zostają na miejscu,
-    // a między nimi dochodzą drobniejsze. Dzięki temu siatka rośnie razem z mapą i nie przeskakuje.
-    var zoom = map.getZoom(), dense = gridMode === 2, perDegree = 256 * Math.pow(2, zoom) / 360;
-    var finest = 0, named = 0;
-    GRID_LEVELS.forEach(function (l, k) {
-      if (l[0] * perDegree >= (dense ? 30 : 100)) finest = k;
-      if (k < 4 && l[0] * perDegree >= 100) named = k;  // napisy: pole, kwadrat i podkwadrat, rzadziej niż linie
-    });
-    var b = map.getBounds().pad(0.3), inner = map.getBounds();  // zapas na przeciąganie
-    var nw = b.getNorthWest ? b.getNorthWest() : { lat: b.n, lng: b.w }, se = b.getSouthEast ? b.getSouthEast() : { lat: b.s, lng: b.e };
-    var south = Math.max(-80, se.lat), north = Math.min(80, nw.lat), west = Math.max(-180, nw.lng), east = Math.min(180, se.lng);
-    var color = gridDark ? '#a8c4d4' : '#2f5368';
-    function line(points, weight, opacity) {
-      gridLayers.push(G.polyline(points, { color: color, weight: weight, opacity: opacity, interactive: false }).addTo(map));
-    }
-    // od najdrobniejszych, żeby grubsze leżały na wierzchu
-    for (var k = finest; k >= 0; k--) {
-      var dx = GRID_LEVELS[k][0], dy = GRID_LEVELS[k][1], parts = k ? Math.round(GRID_LEVELS[k - 1][0] / dx) : 0;
-      // dwie grubości: najdrobniejszy widoczny poziom cienko, grubsze mocniej
-      var thin = k === finest && k > 0;
-      var weight = dense ? (thin ? 0.7 : 2) : (thin ? 1 : 1.5), opacity = dense ? (thin ? 0.45 : 0.7) : (thin ? 0.4 : 0.55);
-      var i0 = Math.ceil((west + 180) / dx), i1 = Math.floor((east + 180) / dx);
-      var j0 = Math.ceil((south + 90) / dy), j1 = Math.floor((north + 90) / dy), i, j;
-      if (i1 - i0 > 200 || j1 - j0 > 200) continue;
-      // linie wspólne z grubszym poziomem rysuje tylko on
-      for (i = i0; i <= i1; i++) if (!parts || i % parts) line([[south, i * dx - 180], [north, i * dx - 180]], weight, opacity);
-      for (j = j0; j <= j1; j++) if (!parts || j % parts) line([[j * dy - 90, west], [j * dy - 90, east]], weight, opacity);
-    }
-    var cx = GRID_LEVELS[named][0], cy = GRID_LEVELS[named][1], level = [0, 1, 1, 2][named];
-    for (var x = Math.floor((west + 180) / cx); x * cx - 180 < east; x++) {
-      for (var y = Math.floor((south + 90) / cy); y * cy - 90 < north; y++) {
-        var at = [y * cy - 90, x * cx - 180];  // lewy dolny róg kratki
-        if (!inner.contains([at[0] + cy / 4, at[1] + cx / 4])) continue;
-        var text = el('div');
-        text.appendChild(el('span', gridDark ? 'dark' : '', locator(at[0] + cy / 2, at[1] + cx / 2, level)));
-        gridLayers.push(G.marker(at, { icon: G.divIcon({ className: 'grid-label', iconSize: [0, 0], html: text }), keyboard: false, interactive: false }).addTo(map));
-      }
-    }
-  }
-  var GRID_ICONS = ['M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13',
-    'M1.5 1.5h13v13h-13zM4.8 1.5v13M8 1.5v13M11.2 1.5v13M1.5 4.8h13M1.5 8h13M1.5 11.2h13'];
-  var gridButton = mapButton('Siatka lokatorów', GRID_ICONS[0], null, function () {
-    gridMode = (gridMode + 1) % 3;
-    localStorage.setItem('siatka', gridMode || '');
-    showGridMode();
-    drawGrid();
-  });
-  function showGridMode() {
-    var title = 'Siatka lokatorów: ' + ['wyłączona', 'zwykła', 'gęsta'][gridMode];
-    gridButton.title = title;
-    gridButton.setAttribute('aria-label', title);
-    gridButton.setAttribute('aria-pressed', gridMode > 0);
-    gridButton.querySelector('path').setAttribute('d', GRID_ICONS[gridMode === 2 ? 1 : 0]);
-  }
-  showGridMode();
-
-  function showOwn() {
-    if (!config) return;
-    if (config.lat === null) return openSettings('set-stacja');  // nie ma pozycji: tam się ją ustawia
-    map.setView([config.lat, config.lon], Math.max(map.getZoom(), 13));
-  }
-
-  function toggleFullscreen() {
-    // okno programu (aprs-okno) samo przełącza pełny ekran po zmianie tytułu
-    if (window.aprsOkno) {
-      var title = document.title;
-      if (title === 'APRS-EKRAN') return;
-      document.title = 'APRS-EKRAN';
-      setTimeout(function () { document.title = title; }, 300);
-      return;
-    }
-    var root = document.documentElement;
-    if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement) {
-      (document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen).call(document);
-    } else {
-      var enter = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen;
-      if (enter) enter.call(root);
-    }
-  }
+  var map = mapa.map;
 
   // --- podział okna: szerokość panelu, a na wąskim ekranie jego wysokość ---
 
@@ -505,93 +296,6 @@
     if (step) { e.preventDefault(); setSplit(sideSize() + step); }
   };
 
-  function setBase() {
-    // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
-    var offline = config.map === 'offline' && !!mapState.version, army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
-    var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
-    // kolory mapy mogą iść swoją drogą: wtedy ani khaki, ani filtr motywu
-    var tone = config.map_tone || '';
-    if (tone) { army = false; dark = tone === 'ciemna'; }
-    // „morska” i „LCD” to osobne palety: z kolorów mapy albo, przy „jak wygląd”, z motywu
-    var sea = tone === 'morska' || !tone && config.theme === 'morski', lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
-    var palette = army ? 'wojsko' : sea ? 'morski' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
-    gridDark = dark;
-    detailsWork = simple || own;
-    showScales();
-    reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
-    if (own !== vector) {
-      localStorage.setItem('mapa-silnik', own ? 'wektor' : '');
-      // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
-      if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
-    }
-    // kafelki z internetu mają napisy w obrazku: powyżej 100% „Nazw” idą w dwukrotnym powiększeniu
-    var big = !simple && !own && !offline && scales.n > 1;
-    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own || offline ? mapSize() : big, tone, rzezba.on(), simple || own ? scales.d : ''].join('|');
-    // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
-    document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
-    document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
-    document.documentElement.classList.toggle('wojsko', config.theme === 'wojskowy');
-    document.documentElement.classList.toggle('mapa-morska', sea && !simple && !own);
-    document.documentElement.classList.toggle('mapa-lcd', lcd && !simple && !own);
-    document.documentElement.classList.toggle('morski', config.theme === 'morski');
-    document.documentElement.classList.toggle('lcd', config.theme === 'lcd');
-    localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
-    document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
-    document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
-    // kafelki z internetu są jasne, ciemne robi z nich filtr
-    document.documentElement.classList.toggle('mapa-noc', dark && !army && !simple && !own && !offline);
-    drawGrid();
-    showMapInfo();
-    if (key === baseKey) return;
-    baseKey = key;
-    // warstwa zdjęta w trakcie rysowania nie zgłosi końca: jej licznik „Rysuję mapę” trzeba zatrzymać
-    clearTimeout(tilesTimer);
-    if (baseLayer) { baseLayer.off('loading').off('load'); map.removeLayer(baseLayer); }
-    baseLayer = null;
-    if (vector) return map.setStyle(palette, mapSize(), scales.d);
-    if (offline) {
-      baseLayer = protomapsL.leafletLayer({
-        url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
-        attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
-        updateWhenZooming: false, keepBuffer: 3
-      });
-      scaleLabels(baseLayer.labelRules, scales.n);
-    } else if (simple) {
-      baseLayer = prostaLayer(palette, mapSize(), scales.d);
-    } else {
-      baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: big ? 512 : 256, zoomOffset: big ? -1 : 0,
-        attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
-      });
-    }
-    $('map-busy').hidden = true;
-    if (!baseLayer) return;
-    baseLayer.on('loading', function () {
-      clearTimeout(tilesTimer);
-      tilesTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
-    });
-    baseLayer.on('load', function () { clearTimeout(tilesTimer); $('map-busy').hidden = true; });
-    baseLayer.addTo(map);
-  }
-
-  // mapa z pliku sama rysuje napisy: każdy krój w jej regułach powiększamy o tyle, ile mówią „Nazwy”
-  function scaleLabels(rules, k) {
-    var done = [];
-    function walk(o) {
-      if (!o || typeof o !== 'object' || done.indexOf(o) >= 0) return;
-      done.push(o);
-      if (o.font && typeof o.font.get === 'function' && done.indexOf(o.font) < 0) {
-        var get = o.font.get;
-        done.push(o.font);
-        o.font.get = function () {
-          return String(get.apply(this, arguments)).replace(/([\d.]+)px/, function (all, px) { return (px * k) + 'px'; });
-        };
-      }
-      Object.keys(o).forEach(function (name) { if (name !== 'font') walk(o[name]); });
-    }
-    (rules || []).forEach(walk);
-  }
-
   function gb(n) { return (n / 1e9).toFixed(2).replace('.', ',') + ' GB'; }
   function showMapInfo() {
     var m = mapState;
@@ -602,7 +306,8 @@
   }
   function setMapState(state) {
     mapState = state;
-    if (config) setBase();
+    if (config) mapa.setBase();
+    showMapInfo();
     if (state.running) setTimeout(function () { api('/api/map').then(setMapState, function () {}); }, 1000);
   }
   function mapStart() { api('/api/map/start', {}).then(setMapState); }
@@ -611,262 +316,6 @@
   // ta sama reguła na liście stacji i w chmurce: tylko stacja, która przyjmuje wiadomości
   function takesMessages(s) { return s.msg === true && s.kind !== 'obiekt' && !!config && s.name !== config.call; }
   function asks(s) { return s.kind !== 'obiekt' && !!config && s.name !== config.call; }
-  function tip(s) {
-    var box = el('div');
-    box.appendChild(el('b', isRadio(s) ? 'radio' : 'aprsis', s.name));
-    var d = distance(s), lines = [ago(s.ts) + ', ' + howHeard(s)];
-    if (d) lines.push(kmText(d.km) + ' od Ciebie, azymut ' + d.bearing + '°');
-    var motion = motionText(s);
-    if (motion || s.altitude) lines.push([motion, s.altitude ? s.altitude + ' m n.p.m.' : ''].filter(Boolean).join(', '));
-    if (s.weather) lines.push(weatherText(s.weather));
-    if (s.comment) lines.push(s.comment);
-    if (s.status) lines.push(s.status);
-    if (s.app) lines.push('Program: ' + s.app);
-    lines.forEach(function (t) { box.appendChild(el('div', '', t)); });
-    if (s.path) box.appendChild(el('code', 'raw', s.path));
-    if (takesMessages(s)) {
-      var write = box.appendChild(el('button', 'main write-tip', 'Depesza'));
-      L.DomEvent.disableClickPropagation(write);  // to nie jest kliknięcie w mapę
-      write.onclick = function () { closeTip(); openChat(s.name); };
-    }
-    if (asks(s)) {
-      var ask = box.appendChild(el('button', 'write-tip', 'Zapytaj'));
-      L.DomEvent.disableClickPropagation(ask);
-      ask.onclick = function () { closeTip(); zapytania.open(s.name); };
-    }
-    return box;
-  }
-
-  // Chmurka stacji na mapie tylko po kliknięciu (nie po najechaniu); zamyka ją klik w mapę albo Esc
-  var tipped = null;
-  function clickTip(m, content) {
-    m.bindTooltip(content, tipOptions());
-    if (!vector) m.off('mouseover').off('mouseout');  // Leaflet sam pokazuje po najechaniu
-  }
-  function openTip(m) {
-    if (tipped && tipped !== m) tipped.closeTooltip();
-    tipped = m;
-    showTipped();
-  }
-  // Leaflet zna tylko stałą stronę, więc miejsce wyliczamy sami i podajemy mu jako przesunięcie
-  function showTipped() {
-    if (!tipped) return;
-    tipped.openTooltip();
-    if (vector || !tipped.isTooltipOpen()) return;  // wektor.js ustawia chmurkę sam
-    var t = tipped.getTooltip(), node = t.getElement(), size = map.getSize();
-    var at = map.latLngToContainerPoint(tipped.getLatLng()), gap = 10 * scales.a;
-    var spot = window.ustawChmurke(node, at.x, at.y, gap, size.x, size.y);
-    t.options.offset = L.point(Math.round(spot[0] - at.x + node.offsetWidth / 2), Math.round(spot[1] - at.y + node.offsetHeight));
-    t.setLatLng(tipped.getLatLng());  // przelicza położenie bez budowania treści od nowa
-  }
-  function closeTip() {
-    if (tipped) tipped.closeTooltip();
-    tipped = null;
-  }
-  map.on('click', closeTip);
-  if (!vector) map.on('zoomend resize', showTipped);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') closeTip(); });
-
-  function drawStation(name, fresh) {
-    var s = stations[name], m = markers[name];
-    if (!s || s.lat === undefined || !shown(s)) {
-      if (m) { map.removeLayer(m); delete markers[name]; }
-      dropTrack(name);
-      return;
-    }
-    growTrack(s);
-    if (config && config.lat !== null && name === config.call) {  // własną ikonę rysuje drawOwn
-      if (m) { map.removeLayer(m); delete markers[name]; }
-      return;
-    }
-    if (!area) area = map.getBounds().pad(0.3);
-    if (!area.contains([s.lat, s.lon])) {  // ikony spoza ekranu tylko spowalniałyby mapę
-      if (m) { map.removeLayer(m); delete markers[name]; }
-      return;
-    }
-    var look = s.symbol + (isRadio(s) ? 'r' : 'n');
-    if (!m) {
-      m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false });
-      clickTip(m, function () { return tip(stations[name]); });
-      m.on('click', function () { select(name); openTip(m); });
-    } else if (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon) {
-      m.setLatLng([s.lat, s.lon]);
-    }
-    if (m.look !== look) {
-      m.look = look;
-      var html = el('div');
-      html.appendChild(symbol(s.symbol));
-      html.appendChild(el('span', 'call', s.name));
-      m.setIcon(G.divIcon({ className: 'mark' + (isRadio(s) ? '' : ' net'), iconSize: iconSize(), html: html }));
-    }
-    if (!map.hasLayer(m)) m.addTo(map);
-    if (tipped === m) showTipped();  // świeże dane w otwartej chmurce
-    var node = m.getElement();
-    node.classList.toggle('old', now() - s.ts > OLD);
-    if (fresh && mayPing()) {
-      m.odd = !m.odd;
-      node.classList.toggle('new', m.odd);
-      node.classList.toggle('again', !m.odd);
-    }
-  }
-  var pings = [];
-  function mayPing() {  // przy dużym ruchu ciągłe animacje zajęłyby cały procesor
-    var t = Date.now();
-    pings = pings.filter(function (p) { return t - p < 1200; });
-    return pings.length < 3 && pings.push(t) > 0;
-  }
-  // --- ramka na mapie: fala wokół nadającej stacji, kreski po drodze ramki i do adresata ---
-
-  var waves = 0;
-  $('fale').checked = localStorage.getItem('fale') !== '0';
-  $('fale').onchange = function () { localStorage.setItem('fale', this.checked ? '1' : '0'); };
-  function placeOf(call) {
-    if (config.lat !== null && call === config.call) return [config.lat, config.lon];
-    var s = stations[call];
-    return s && s.lat !== undefined ? [s.lat, s.lon] : null;
-  }
-  function radiate(f) {
-    // najwyżej trzy naraz: przy dużym ruchu z APRS-IS animacje zajęłyby cały procesor
-    if (!$('fale').checked || document.hidden || !config || waves >= 3) return;
-    if (f.source === 'radio' && !$('show-radio').checked || f.source === 'aprsis' && !$('show-aprsis').checked) return;
-    // nadający to nadawca z nagłówka ramki (przy obiektach i bramkach inny niż stacja z treści)
-    var path = f.raw.split(':')[0].split(/[>,]/), tx = path.shift(), from = placeOf(tx);
-    path.shift();  // adres docelowy to nazwa programu, nie stacja
-    if (!from) return;
-    var route = [from], last = -1, q = -1;
-    path.forEach(function (hop, i) {
-      if (hop.slice(-1) === '*') last = i;
-      if (/^qA/.test(hop)) q = i;
-    });
-    path.slice(0, last + 1).concat(q < 0 ? [] : path.slice(q + 1, q + 2)).forEach(function (hop) {
-      var at = placeOf(hop.replace('*', ''));
-      if (at) route.push(at);
-    });
-    if (f.source === 'radio' && tx !== config.call && config.lat !== null) route.push([config.lat, config.lon]);
-    var made = [], html = el('div');
-    html.appendChild(el('i'));
-    html.appendChild(el('i'));
-    made.push(G.marker(from, { icon: G.divIcon({ className: 'wave', iconSize: [0, 0], html: html }), keyboard: false, interactive: false }).addTo(map));
-    if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: 3 * scales.l, opacity: 0.85, interactive: false }).addTo(map));
-    var to = f.kind === 'wiadomosc' && f.to && placeOf(f.to), writer = placeOf(f.sender) || from;
-    if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: 3 * scales.l, dashArray: '6 6', interactive: false }).addTo(map));
-    waves++;
-    setTimeout(function () {
-      waves--;
-      made.forEach(function (layer) { map.removeLayer(layer); });
-    }, 2200);
-  }
-  function growTrack(s) {
-    var t = tracks[s.name], last = t && t.points[t.points.length - 1];
-    if (!t) t = tracks[s.name] = { points: [], line: null };
-    if (!last || last[0] !== s.lat || last[1] !== s.lon) t.points.push([s.lat, s.lon, s.ts]);
-    if (t.points.length > 500) t.points.shift();
-    var want = t.points.length > 1 && ($('show-tracks').checked || s.name === selected);
-    if (want && !t.line) t.line = G.polyline(t.points, { interactive: false }).addTo(map);
-    else if (want) t.line.setLatLngs(t.points);
-    else if (t.line) { map.removeLayer(t.line); t.line = null; }
-    if (t.line) t.line.setStyle(s.name === selected ? { color: '#e8590c', weight: 4 * scales.l, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5 * scales.l, opacity: .7 });
-  }
-  function dropTrack(name) {
-    if (tracks[name] && tracks[name].line) { map.removeLayer(tracks[name].line); tracks[name].line = null; }
-    if (tracks[name]) keepDots(tracks[name], {});
-  }
-
-  // --- punkty pośrednie śladów: kółka na załamaniach, po kliknięciu chmurka z godziną i prędkością ---
-
-  var DOT_GAP = 14, DOTS_PER_TRACK = 60, DOTS_ALL = 250;  // gęściej i więcej tylko zapychałoby ekran i wyse
-  function keepDots(t, wanted) {
-    Object.keys(t.dots || {}).forEach(function (key) {
-      if (!wanted[key]) { map.removeLayer(t.dots[key]); delete t.dots[key]; }
-    });
-  }
-  function between(a, b) {  // kilometry
-    var r = Math.PI / 180;
-    var h = Math.pow(Math.sin((b[0] - a[0]) * r / 2), 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.pow(Math.sin((b[1] - a[1]) * r / 2), 2);
-    return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
-  }
-  function pointTip(name, i) {
-    var t = tracks[name], p = t.points[i], before = t.points[i - 1], box = el('div');
-    var s = stations[name];
-    box.appendChild(el('b', s && !isRadio(s) ? 'aprsis' : 'radio', name));
-    var lines = [p[2] ? stamp(p[2]) + ', ' + ago(p[2]) : ''];
-    if (before) {
-      var km = between(before, p), sec = p[2] - before[2];
-      // prędkość wynika z dwóch pozycji; przy odstępie kilku sekund byłaby przypadkowa
-      if (sec >= 5) lines.push('średnio ' + Math.round(km / sec * 3600) + ' km/h od poprzedniego punktu');
-      lines.push('odcinek ' + kmText(km) + (sec > 0 ? ' w ' + (sec < 90 ? Math.round(sec) + ' s' : Math.round(sec / 60) + ' min') : ''));
-    }
-    var far = distance({ lat: p[0], lon: p[1] });
-    if (far) lines.push(kmText(far.km) + ' od Ciebie, azymut ' + far.bearing + '°');
-    lines.push('punkt ' + (i + 1) + ' z ' + t.points.length);
-    lines.filter(Boolean).forEach(function (line) { box.appendChild(el('div', '', line)); });
-    return box;
-  }
-  function addDot(name, p, color) {
-    var dot = el('div');
-    dot.appendChild(el('i')).style.borderColor = color;
-    var m = G.marker([p[0], p[1]], { keyboard: false, zIndexOffset: vector ? 0 : -1000 });
-    m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18 * scales.l, 18 * scales.l], html: dot }));
-    clickTip(m, function () { return pointTip(name, Math.max(0, tracks[name].points.indexOf(p))); });
-    m.on('click', function () { openTip(m); });
-    return m.addTo(map);
-  }
-  function drawDots() {
-    var scale = 256 * Math.pow(2, map.getZoom()), view = map.getBounds().pad(0.1), left = DOTS_ALL;
-    function xy(p) {
-      var sin = Math.sin(p[0] * Math.PI / 180);
-      return [p[1] / 360 * scale, Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI) * scale];
-    }
-    // wybrana stacja pierwsza, żeby limit nie zabrał jej punktów
-    Object.keys(tracks).sort(function (a, b) { return (b === selected) - (a === selected); }).forEach(function (name) {
-      var t = tracks[name], wanted = {}, n = 0;
-      if (t.line) {
-        var color = t.line.style ? t.line.style.color : t.line.options.color;
-        var near = xy(t.points[t.points.length - 1]);  // najnowszy punkt zasłania ikona stacji
-        for (var i = t.points.length - 2; i >= 0 && n < DOTS_PER_TRACK && left > 0; i--) {
-          var p = t.points[i], at = xy(p);
-          if (Math.abs(at[0] - near[0]) < DOT_GAP && Math.abs(at[1] - near[1]) < DOT_GAP) continue;
-          near = at;
-          if (!view.contains([p[0], p[1]])) continue;
-          var key = p.join() + color;
-          wanted[key] = true;
-          n++;
-          left--;
-          t.dots = t.dots || {};
-          if (!t.dots[key]) t.dots[key] = addDot(name, p, color);
-        }
-      }
-      keepDots(t, wanted);
-    });
-  }
-
-  // własne ramki nie trafiają na listę stacji, więc chmurka bierze dane z ustawień
-  function ownTip() {
-    var box = el('div'), b = config.beacon;
-    box.appendChild(el('b', 'radio', config.call || 'Moja stacja'));
-    ['Twoja stacja', b.comment, config.lat.toFixed(5) + ', ' + config.lon.toFixed(5),
-      b.enabled ? 'Radiolatarnia co ' + b.minutes + ' min' : 'Radiolatarnia wyłączona'].forEach(function (line) {
-      if (line) box.appendChild(el('div', '', line));
-    });
-    return box;
-  }
-
-  function drawOwn() {
-    if (ownMarker) map.removeLayer(ownMarker);
-    ownMarker = null;
-    if (config.lat === null) return;
-    // własna stacja ma być widać zawsze, także zanim ktoś powtórzy nasz beacon
-    var call = config.call, html = el('div');
-    html.appendChild(symbol(config.beacon.symbol));
-    html.appendChild(el('span', 'call', call));
-    ownMarker = G.marker([config.lat, config.lon], {
-      icon: G.divIcon({ className: 'mark', iconSize: iconSize(), html: html }), keyboard: false, zIndexOffset: 1000
-    }).addTo(map);
-    var own = ownMarker;
-    clickTip(own, ownTip);
-    own.on('click', function () { if (stations[call]) select(call); openTip(own); });
-  }
-
   // --- panel ---
 
   function icon(name) {
@@ -1200,8 +649,7 @@
     api('/api/station/' + encodeURIComponent(name)).then(function (data) {
       if (selected !== name) return;
       if (data.track.length) {
-        dropTrack(name);
-        tracks[name] = { points: data.track.map(function (p) { return [p[1], p[2], p[0]]; }), line: null };
+        mapa.setTrack(name, data.track.map(function (p) { return [p[1], p[2], p[0]]; }));
         dirty.map[name] = 1;
         schedule();
       }
@@ -1229,7 +677,7 @@
     // na górze, żeby nie trzeba było przewijać; tu także do stacji, która nie zgłosiła obsługi wiadomości
     if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
       var write = box.appendChild(el('button', 'main write-top', 'Wyślij depeszę'));
-      write.onclick = function () { openChat(s.name); };
+      write.onclick = function () { depesze.open(s.name); };
       var ask = box.appendChild(el('button', 'ask-top', 'Zapytaj stację'));
       ask.onclick = function () { zapytania.open(s.name); };
     }
@@ -1316,8 +764,8 @@
       $('saved').className = 'bad';
       $('saved').textContent = 'Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.';
     }
-    setBase();
-    drawOwn();
+    mapa.setBase();
+    mapa.drawOwn();
     refresh();
   }
   function saveConfig(data) {
@@ -1352,25 +800,13 @@
     $('symbol-now').appendChild(symbol(field('beacon.symbol').value));
   }
   $('symbols').ontoggle = function () {
-    var list = $('symbol-list');
-    if (list.firstChild) return;
-    '/\\'.split('').forEach(function (table) {
-      for (var i = 33; i < 126; i++) {
-        var b = el('button');
-        b.type = 'button';
-        b.dataset.symbol = b.title = table + String.fromCharCode(i);
-        b.appendChild(symbol(b.dataset.symbol));
-        list.appendChild(b);
-      }
-    });
-    list.onclick = function (e) {
-      var b = e.target.closest('button');
-      if (!b) return;
-      field('beacon.symbol').value = b.dataset.symbol;
+    if ($('symbol-list').firstChild) return;
+    symbolButtons($('symbol-list'), function (code) {
+      field('beacon.symbol').value = code;
       formDirty = true;
       showSymbol();
       $('symbols').open = false;
-    };
+    });
   };
 
   $('mail-test').onclick = function () {
@@ -1529,486 +965,17 @@
       .then(function () { setTimeout(function () { button.disabled = false; }, 1500); });
   };
 
-  // --- czat ---
+  // --- wybór ścieżki ---
 
-  function drawChats() {
-    var list = Object.keys(chats).map(function (k) { return chats[k]; }), unread = 0, box = document.createDocumentFragment();
-    list.sort(function (a, b) { return (b.last ? b.last.ts : 0) - (a.last ? a.last.ts : 0); });
-    list.forEach(function (c) {
-      unread += c.unread;
-      var li = el('li'), b = el('button');
-      b.dataset.name = c.peer;
-      var cells = b.appendChild(el('span', 'cells'));
-      cells.appendChild(el('span', 'name', c.peer));
-      cells.appendChild(el('small', '', c.last ? ago(c.last.ts) : ''));
-      cells.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? 'Ty: ' : '') + c.last.text : 'pusta rozmowa'));
-      if (c.unread) cells.appendChild(el('b', 'badge', c.unread));
-      li.appendChild(b);
-      box.appendChild(li);
-    });
-    $('chats').textContent = '';
-    $('chats').appendChild(box);
-    $('chats-empty').hidden = list.length > 0;
-    $('chats-clear').parentNode.hidden = !list.length;
-    $('unread').hidden = !unread;
-    $('unread').textContent = unread;
-    document.title = (unread ? '(' + unread + ') ' : '') + (config && config.call ? config.call + ' Eterion' : 'Eterion');
-    if (chatPeer) drawPath();
-  }
-  function drawPath() {
-    var own = chats[chatPeer] ? chats[chatPeer].path : null;
-    $('chat-path').textContent = 'Ścieżka: ' + ((own === null ? config.path : own) || 'bez przekaźników') + (own === null ? ' (domyślna)' : ' (własna)');
-  }
-  function openChat(peer, quietly) {
-    chatPeer = peer;
-    chatRows = [];
-    pictures = {};
-    $('chat-peer').textContent = peer;
-    $('chat-options').open = false;
-    drawMessages();
-    drawPath();
-    var own = chats[peer] ? chats[peer].path : null, form = $('chat-path-form').elements;
-    form.own.checked = own !== null;
-    form.path.value = own === null ? config.path : own;
-    chatPaths.close();
-    openTab('chat');
-    $('messages').appendChild(spin('Wczytuję rozmowę'));
-    loadChat();
-    if (!quietly) $('chat-send').elements.text.focus();
-  }
-  function loadChat() {
-    var peer = chatPeer;
-    api('/api/chat/' + encodeURIComponent(peer)).then(function (data) {
-      if (peer !== chatPeer) return;
-      chatRows = data.messages;
-      drawMessages();
-      markRead();
-    }, function (e) { drawMessages(); chatError(e.message); });
-  }
-  function markRead() {
-    if (tab === 'chat' && !document.hidden && chats[chatPeer] && chats[chatPeer].unread) api('/api/chat', { action: 'read', peer: chatPeer });
-  }
-  function paint(canvas, w, h, black) {
-    var zoom = Math.floor(200 / Math.max(w, h)), g;
-    canvas.width = w * zoom;
-    canvas.height = h * zoom;
-    g = canvas.getContext('2d');
-    g.fillStyle = '#fff';
-    g.fillRect(0, 0, canvas.width, canvas.height);
-    g.fillStyle = '#000';
-    for (var i = 0; i < w * h; i++) if (black(i)) g.fillRect(i % w * zoom, Math.floor(i / w) * zoom, zoom, zoom);
-  }
-  var pictures = {};  // gotowe obrazki otwartej rozmowy, żeby nie malować ich przy każdej zmianie listy
-  function picture(m) {
-    if (!pictures[m.id]) {
-      var bytes = atob(m.image.bits), canvas = pictures[m.id] = el('canvas');
-      paint(canvas, m.image.w, m.image.h, function (i) { return bytes.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1; });
-      canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', m.text);
-    }
-    return pictures[m.id];
-  }
-  function progress(m) {
-    var got = m.image.count - m.image.left;
-    if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? ', zostało części: ' + m.image.left + ' z ' + m.image.count : ', czekam na potwierdzenie') : '';
-    return m.state === 'odebrano' ? '' : (STATE[m.state] ? ', ' + STATE[m.state] : '') + ', części: ' + got + ' z ' + m.image.count;
-  }
-  function drawMessages() {
-    var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
-    box.textContent = '';
-    chatRows.forEach(function (m) {
-      var li = el('li', m.dir), state = clock(m.ts).slice(0, 5);
-      li.appendChild(el('div', '', m.text));
-      if (m.image && m.image.bits) li.appendChild(picture(m));
-      if (m.dir === 'out') {
-        state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? ', próba ' + m.tries + ' z 5' : '');
-        li.classList.add(m.state);
-      } else if (m.source === 'aprsis') state += ', z internetu';
-      if (m.image) state += progress(m);
-      var small = el('small', '', state + ' ');
-      var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
-        { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
-      if (action) {
-        var b = el('button', '', action === 'cancel' ? 'Przerwij' : m.dir === 'in' ? 'Poproś o resztę' : 'Wyślij ponownie');
-        b.onclick = function () { api('/api/chat', { action: action, id: m.id }); };
-        small.appendChild(b);
-      }
-      if (m.image && m.dir === 'out' && /^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state)) {
-        var push = el('button', '', m.state === 'bez_odpowiedzi' ? '⏩ Nadaj jeszcze raz' : '⏩ Nie czekaj');
-        push.title = 'Nadaj zapowiedź i od razu wszystkie części, bez czekania na odpowiedź. Dla rozmówcy, który tylko odbiera.';
-        push.onclick = function () { api('/api/chat', { action: 'push', id: m.id }); };
-        small.appendChild(push);
-      }
-      li.appendChild(small);
-      box.appendChild(li);
-    });
-    if (bottom) box.scrollTop = box.scrollHeight;
-  }
-  function chatError(text) { $('chat-count').className = text ? 'bad' : ''; $('chat-count').textContent = text || ''; }
-  $('chat-new').onsubmit = function (e) {
-    e.preventDefault();
-    var peer = this.elements.to.value.trim().toUpperCase();
-    if (!peer) return;
-    this.elements.to.value = '';
-    openChat(peer);
-  };
-  $('chats').onclick = function (e) { var b = e.target.closest('button'); if (b) openChat(b.dataset.name); };
-  $('chat-back').onclick = function () { chatPeer = null; openTab('chats'); };
-  $('chat-path-form').onsubmit = function (e) {
-    e.preventDefault();
-    api('/api/chat', { action: 'path', peer: chatPeer, path: this.elements.own.checked ? this.elements.path.value : null })
-      .then(function () { $('chat-options').open = false; chatError(); }, function (e) { chatError(e.message); });
-  };
-  $('chat-path-form').elements.path.oninput = function () { $('chat-path-form').elements.own.checked = true; };
-  var deleteArmed = 0;
-  $('chat-delete').onclick = function () {
-    var b = this;
-    if (Date.now() - deleteArmed < 4000) {
-      deleteArmed = 0;
-      b.textContent = 'Usuń rozmowę';
-      api('/api/chat', { action: 'delete', peer: chatPeer }).then(function () { chatPeer = null; openTab('chats'); });
-      return;
-    }
-    deleteArmed = Date.now();
-    b.textContent = 'Kliknij jeszcze raz, żeby usunąć';
-    setTimeout(function () { b.textContent = 'Usuń rozmowę'; }, 4000);
-  };
-  var text = $('chat-send').elements.text;
-  text.oninput = function () {
-    var n = text.value.trim().length;
-    chatError();
-    $('chat-count').textContent = n > 67 ? n + ' znaków, pójdzie w ' + Math.ceil(n / 67) + ' lub więcej depeszach' : n ? n + ' z 67' : '';
-  };
-  text.onkeydown = function (e) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-send').onsubmit(e); }
-  };
-  $('chat-send').onsubmit = function (e) {
-    e.preventDefault();
-    var value = text.value;
-    if (!value.trim()) return;
-    text.value = '';
-    api('/api/message', { to: chatPeer, text: value }).then(function () { chatError(); }, function (e) { text.value = value; chatError(e.message); });
-  };
-  document.addEventListener('visibilitychange', markRead);
-
-  // --- wysyłanie obrazka ---
-
-  var imageForm = (function (f) {
-    return { caption: f.caption, file: f.file, light: f.light, digi: f.digi,
-      font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look) };
-  }($('image-dialog').querySelector('form').elements));
-  var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
-  function imageInfo(text, bad) { $('image-info').className = bad ? 'bad' : ''; $('image-info').textContent = text; }
-  function canvasOf(w, h) { var c = el('canvas'); c.width = w; c.height = h; return c; }
-  /* Zmniejsza po połowie, bo starsze przeglądarki przy dużej różnicy gubią cienkie linie */
-  function shrink(source, w, h) {
-    var sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height, first = true;
-    while (true) {
-      var last = sw <= w * 2 && sh <= h * 2;
-      var nw = last ? w : Math.max(w, Math.ceil(sw / 2)), nh = last ? h : Math.max(h, Math.ceil(sh / 2));
-      var c = canvasOf(nw, nh), g = c.getContext('2d');
-      if (first) { g.fillStyle = '#fff'; g.fillRect(0, 0, nw, nh); }
-      g.drawImage(source, 0, 0, nw, nh);
-      if (last) return c;
-      source = c; sw = nw; sh = nh; first = false;
-    }
-  }
-  /* Tekst literami z punktów: wiersze, które się mieszczą, i liczba znaków, które się nie zmieściły */
-  function layout(side) {
-    var big = imageForm.font.value === 'duza', font = CZCIONKA[big ? 'zwykla' : imageForm.font.value], zoom = big ? 2 : 1;
-    var step = (font.h + (font.h > 6 ? 1 : 0)) * zoom, columns = Math.floor(side / (font.w * zoom)), lines = [], line = '';
-    var most = Math.floor(side / step);
-    imageForm.caption.value.split(/\s+/).forEach(function (word) {
-      if (!word) return;
-      if (line && line.length + 1 + word.length > columns) { lines.push(line); line = ''; }
-      line += (line ? ' ' : '') + word;
-      while (line.length > columns) { lines.push(line.slice(0, columns)); line = line.slice(columns); }
-    });
-    if (line) lines.push(line);
-    return { font: font, zoom: zoom, step: step, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
-  }
-  function write(black, w, h, text, top) {
-    var font = text.font, zoom = text.zoom, dots = [];
-    text.lines.forEach(function (line, n) {
-      var left = Math.floor((w - line.length * font.w * zoom + zoom) / 2);
-      line.split('').forEach(function (c, k) {
-        var at = CZCIONKA.znaki.indexOf(c === ' ' ? c : CZCIONKA.znaki.indexOf(c) < 0 ? '?' : c) * font.h * 2;
-        for (var y = 0; at >= 0 && y < font.h * zoom; y++) {
-          var row = parseInt(font.rows.substr(at + Math.floor(y / zoom) * 2, 2), 16);
-          for (var x = 0; x < font.w * zoom; x++) {
-            if (row >> (font.w - 1 - Math.floor(x / zoom)) & 1) dots.push([left + k * font.w * zoom + x, top + n * text.step + y]);
-          }
-        }
-      });
-    });
-    function put(x, y, value) { if (x >= 0 && y >= 0 && x < w && y < h) black[y * w + x] = value; }
-    dots.forEach(function (d) {  // biała obwódka, żeby litery było widać na ciemnym tle
-      for (var i = 0; i < 9; i++) put(d[0] + i % 3 - 1, d[1] + Math.floor(i / 3) - 1, false);
-    });
-    dots.forEach(function (d) { put(d[0], d[1], true); });
-  }
-  /* Zdjęcie zmniejszone do pola, w odcieniach szarości */
-  function grays(maxW, maxH) {
-    var pw = photo.naturalWidth, ph = photo.naturalHeight, side = turned % 2;
-    var scale = Math.min((side ? maxH : maxW) / pw, (side ? maxW : maxH) / ph);
-    var w = Math.max(8, Math.round(pw * scale)), h = Math.max(8, Math.round(ph * scale)), c = shrink(photo, w, h);
-    if (turned) {
-      var t = side ? canvasOf(h, w) : canvasOf(w, h), g = t.getContext('2d');
-      g.translate(t.width / 2, t.height / 2);
-      g.rotate(turned * Math.PI / 2);
-      g.drawImage(c, -w / 2, -h / 2);
-      c = t;
-    }
-    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, out = [];
-    for (var i = 0; i < d.length; i += 4) out.push(d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114);
-    return { w: c.width, h: c.height, v: out };
-  }
-  /* Próg, który najlepiej dzieli punkty na ciemne i jasne (metoda Otsu) */
-  function threshold(v) {
-    var hist = [], sum = 0, i, dark = 0, darkSum = 0, best = -1, first = 128, last = 128;
-    for (i = 0; i < 256; i++) hist.push(0);
-    v.forEach(function (x) { x = Math.round(x); hist[x]++; sum += x; });
-    for (i = 0; i < 255; i++) {
-      dark += hist[i];
-      darkSum += i * hist[i];
-      if (!dark || dark === v.length) continue;
-      var d = darkSum / dark - (sum - darkSum) / (v.length - dark), score = dark * (v.length - dark) * d * d;
-      if (score > best) { best = score; first = last = i; } else if (score === best) last = i;
-    }
-    return (first + last) / 2 + .5;
-  }
-  function dots(maxW, maxH) {
-    var p = grays(maxW, maxH), w = p.w, v = p.v, light = +imageForm.light.value, black = [], n = w * p.h, i;
-    var limit = (imageForm.look.value === 'kreska' ? threshold(v) : 128) - light * 1.2;
-    for (i = 0; i < n; i++) {
-      black[i] = v[i] < limit;
-      if (imageForm.look.value === 'zdjecie') {  // rozprasza błąd na sąsiadów (Floyd-Steinberg)
-        var error = (v[i] - (black[i] ? 0 : 255)) / 16, x = i % w;
-        if (x < w - 1) v[i + 1] += error * 7;
-        if (x) v[i + w - 1] += error * 3;
-        v[i + w] += error * 5;
-        if (x < w - 1) v[i + w + 1] += error;
-      }
-      black[i] = black[i] !== inverted;
-    }
-    return { w: w, h: p.h, black: black };
-  }
-  function drawImage() {
-    if (!photo) return;
-    var side = +imageForm.side.value, text = layout(side), tall = text.lines.length * text.step, p, bytes = [], i;
-    var plain = photo === 'tekst', place = imageForm.place.value, room = $('image-room');
-    var under = !plain && place === 'pod' && tall > 0;
-    function fit(height) {  // zostawia tyle wierszy, ile wejdzie w podaną wysokość
-      text.most = Math.floor(height / text.step);
-      text.lost += text.lines.slice(text.most).join(' ').length;
-      text.lines = text.lines.slice(0, text.most);
-      tall = text.lines.length * text.step;
-    }
-    if (!plain && place === 'pod') fit(side / 2);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
-    imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
-    if (plain) {
-      p = { w: side, h: Math.max(8, tall + 1), black: [] };
-      p.h = Math.min(side, p.h);
-    } else p = dots(side, under ? side - tall : side);
-    if (!plain && place !== 'pod') fit(p.h);
-    room.className = 'caption' + (text.lost ? ' bad' : '');
-    room.textContent = (text.lost ? 'Nie zmieściło się znaków: ' + text.lost + '. ' : '') + 'Zmieści się znaków w wierszu: ' + text.columns + ', wierszy: ' + text.most + '.';
-    if (under) {  // obrazek na środku, tekst na białym pasku pod nim
-      var wide = { w: side, h: p.h + tall, black: [] }, shift = Math.floor((side - p.w) / 2);
-      for (i = 0; i < p.w * p.h; i++) if (p.black[i]) wide.black[Math.floor(i / p.w) * side + shift + i % p.w] = true;
-      p = wide;
-    }
-    if (tall) write(p.black, p.w, p.h, text, plain || place === 'gora' ? Math.min(1, p.h - tall) : place === 'srodek' ? Math.floor((p.h - tall) / 2) : p.h - tall + (text.step > text.font.h * text.zoom ? 1 : 0));
-    var w = p.w, black = p.black;
-    for (i = 0; i < w * p.h; i++) {
-      if (i % 8 === 0) bytes.push(0);
-      if (black[i]) bytes[bytes.length - 1] |= 128 >> i % 8;
-    }
-    paint($('image-view'), w, p.h, function (k) { return black[k]; });
-    ready = { w: w, h: p.h, bits: btoa(String.fromCharCode.apply(null, bytes)) };
-    $('image-ok').disabled = plain && !tall;
-    clearTimeout(sizeTimer);
-    sizeTimer = setTimeout(function () {
-      var asked = ready;
-      if (!asked) return;
-      api('/api/image/size', asked).then(function (r) {
-        if (asked === ready) imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + ', co najmniej ' + (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min') + ' nadawania');
-      }, function (e) { if (asked === ready) imageInfo(e.message, true); });
-    }, 250);
-  }
-  function closeImage() {
-    clearTimeout(sizeTimer);
-    wanted++;
-    photo = ready = null;
-    imageForm.file.value = '';
-    $('image-dialog').hidden = true;
-  }
-  function markPick(name) {
-    Array.prototype.forEach.call($('image-picks').children, function (b) { b.setAttribute('aria-pressed', b.dataset.name === name); });
-  }
-  function usePhoto(value) {
-    photo = value;
-    turned = 0;
-    $('image-work').hidden = false;
-    drawImage();
-  }
-  function loadPhoto(url, current, done) {
-    var img = new Image();
-    photo = ready = null;
-    $('image-ok').disabled = true;
-    imageInfo('Wczytuję obrazek');
-    img.onload = function () { done(); if (current()) usePhoto(img); };
-    img.onerror = function () {
-      done();
-      if (!current()) return;
-      $('image-work').hidden = true;
-      imageInfo('Nie umiem otworzyć tego pliku. Wybierz obrazek PNG albo JPG.', true);
-    };
-    img.src = url;
-  }
-  var wanted = 0;  // liczy się tylko ostatni wybór
-  function fillPicks() {
-    var first = el('button', '', 'Sam tekst');
-    first.type = 'button';
-    first.dataset.name = '';
-    $('image-picks').appendChild(first);
-    OBRAZKI.forEach(function (p) {
-      var b = el('button'), img = el('img');
-      b.type = 'button';
-      b.title = p[1];
-      b.dataset.name = p[0];
-      img.alt = p[1];
-      img.src = '/obrazki/' + p[0] + '.png';
-      b.appendChild(img);
-      $('image-picks').appendChild(b);
-    });
-  }
-  $('image-picks').onclick = function (e) {
-    var b = e.target.closest('button'), mine = ++wanted;
-    if (!b) return;
-    markPick(b.dataset.name);
-    imageForm.file.value = '';
-    imageForm.look.value = 'kreska';
-    imageForm.light.value = 0;
-    if (b.dataset.name) loadPhoto('/obrazki/' + b.dataset.name + '.png', function () { return mine === wanted; }, function () {});
-    else { ready = null; usePhoto('tekst'); imageForm.caption.focus(); }
-  };
-  $('chat-image').onclick = function () {
-    if (!$('image-picks').firstChild) fillPicks();
-    markPick(null);
-    imageForm.caption.value = '';
-    imageTo = chatPeer;
-    wanted++;
-    photo = ready = null;
-    turned = 0;
-    inverted = false;
-    $('image-invert').setAttribute('aria-pressed', false);
-    imageForm.light.value = 0;
-    imageForm.digi.checked = false;
-    $('image-title').textContent = 'Wyślij obrazek do ' + chatPeer;
-    $('image-work').hidden = true;
-    $('image-ok').disabled = true;
-    imageInfo('Rozmówca też musi używać Eterion w wersji co najmniej 0.9.0.');
-    $('image-dialog').hidden = false;
-    $('image-picks').firstChild.focus();
-  };
-  imageForm.file.onchange = function () {
-    var file = this.files[0], mine = ++wanted;
-    if (!file) return;
-    var url = URL.createObjectURL(file);
-    markPick(null);
-    loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
-  };
-  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = drawImage;
-  $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
-  $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
-  $('image-close').onclick = $('image-cancel').onclick = closeImage;
-  $('image-dialog').onkeydown = function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeImage(); }
-  };
-  $('image-dialog').querySelector('form').onsubmit = function (e) {
-    e.preventDefault();
-    if (!ready) return;
-    $('image-ok').disabled = true;
-    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, bits: ready.bits, digi: imageForm.digi.checked })
-      .then(closeImage, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
-  };
-
-  // --- wybór ścieżki: podstawowe i przez przekaźniki, które tu naprawdę słychać ---
-
-  var pathLine = null;
-  function showPathLine(item, digis, peer) {
-    if (pathLine) { map.removeLayer(pathLine); pathLine = null; }
-    if (!item || config.lat === null) return;
-    var points = [[config.lat, config.lon]];
-    item.digis.forEach(function (n) { if (digis[n] && digis[n].lat !== undefined) points.push([digis[n].lat, digis[n].lon]); });
-    var end = peer && stations[peer];
-    if (end && end.lat !== undefined) points.push([end.lat, end.lon]);
-    if (points.length < 2) return;
-    pathLine = G.polyline(points, { color: '#e8590c', weight: 4 * scales.l, dashArray: '8 7', interactive: false }).addTo(map);
-    if (!map.getBounds().contains(pathLine.getBounds())) map.fitBounds(pathLine.getBounds(), { padding: [40, 40], maxZoom: map.getZoom() });
-  }
-  function times(n) { return n === 1 ? 'raz' : n + ' razy'; }
-  function pathNote(item, part) {
-    if (part === 'basic') {
-      if (!item.skill) return item.note;
-      return item.note + (item.digis.length ? ' Tu obsługuje to: ' + item.digis.join(', ') + '.' : ' Nie wiadomo jeszcze, czy robi to któryś przekaźnik, który Cię słyszy.');
-    }
-    if (part === 'peer') return item.path ? 'Tędy przyszła ostatnia ramka rozmówcy, tylko w drugą stronę.' : 'Słyszysz rozmówcę bezpośrednio.';
-    if (item.then) return 'Najpierw ' + item.digis[0] + ', potem duży przekaźnik, na przykład ' + item.then.join(' albo ') + '.';
-    if (item.link) return item.digis[1] + ' słyszy ' + item.digis[0] + ' (' + times(item.link) + ').';
-    var s = stations[item.path], d = s && distance(s);
-    return 'Powtórzył Twoją ramkę ' + times(item.us) + (item.ts ? ', ostatnio ' + ago(item.ts) : '') + (d ? ', ' + kmText(d.km) + ' stąd' : '') + '.';
-  }
-  function pathPicker(after, input, peerOf) {
-    var box = el('div', 'paths'), toggle = el('button', '', 'Podpowiedz ścieżkę'), list = el('div', 'list');
-    toggle.type = 'button';
-    list.hidden = true;
-    box.appendChild(toggle);
-    box.appendChild(list);
-    after.parentNode.insertBefore(box, after.nextSibling);
-    function close() { list.hidden = true; toggle.textContent = 'Podpowiedz ścieżkę'; showPathLine(null); }
-    function fill(data, peer) {
-      list.textContent = '';
-      [['basic', 'Podstawowe'], ['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez przekaźniki, które Cię słyszą']].forEach(function (part) {
-        if (part[0] === 'peer' && !data.peer.length) return;
-        list.appendChild(el('h4', '', part[1]));
-        if (!data[part[0]].length) list.appendChild(el('p', '', 'Żaden przekaźnik nie powtórzył jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu radiolatarni.'));
-        data[part[0]].forEach(function (item) {
-          var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
-          b.type = 'button';
-          b.appendChild(el('b', '', item.path || 'bez przekaźników'));
-          if (item.path === data.default) b.appendChild(el('em', '', 'domyślna'));
-          if (digi && digi.wide1) b.appendChild(el('em', '', 'WIDE1-1'));
-          if (digi && digi.widen) b.appendChild(el('em', '', 'WIDE2'));
-          b.appendChild(el('small', '', pathNote(item, part[0])));
-          b.onmouseenter = b.onfocus = function () { showPathLine(item, data.digis, peer); };
-          b.onmouseleave = b.onblur = function () { showPathLine(null); };
-          b.onclick = function () {
-            input.value = item.path;
-            if (input === field('path')) formDirty = true;
-            if (input.oninput) input.oninput();
-            close();
-          };
-          list.appendChild(b);
-        });
-      });
-    }
-    toggle.onclick = function () {
-      if (!list.hidden) { close(); return; }
-      var peer = peerOf ? peerOf() : null;
-      list.hidden = false;
-      toggle.textContent = 'Zwiń podpowiedzi';
-      list.textContent = '';
-      list.appendChild(spin('Sprawdzam przekaźniki'));
-      api('/api/paths' + (peer ? '/' + encodeURIComponent(peer) : '')).then(function (data) {
-        if (!peerOf || peer === peerOf()) fill(data, peer);
-      }, function (e) { list.textContent = ''; list.appendChild(el('p', '', e.message)); });
-    };
-    return { close: close };
-  }
+  var pathPicker = window.Sciezki({ stations: function () { return stations; }, ago: ago, distance: distance, showPath: mapa.showPath });
+  field('path').oninput = function () { formDirty = true; };  // także po wybraniu z podpowiedzi
   pathPicker(field('path').closest('.pair'), field('path'));
-  var chatPaths = pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer; });
+
+  // --- depesze ---
+
+  var depesze = window.Depesze({
+    config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock
+  });
 
   // --- biuletyny ---
 
@@ -2054,21 +1021,6 @@
 
   var stationForm = $('station-dialog').querySelector('form').elements;
   var stationPaths = pathPicker(stationForm.path.parentNode, stationForm.path);
-  function symbolButtons(list, choose) {
-    '/\\'.split('').forEach(function (table) {
-      for (var i = 33; i < 126; i++) {
-        var b = el('button');
-        b.type = 'button';
-        b.dataset.symbol = b.title = table + String.fromCharCode(i);
-        b.appendChild(symbol(b.dataset.symbol));
-        list.appendChild(b);
-      }
-    });
-    list.onclick = function (e) {
-      var b = e.target.closest('button');
-      if (b) choose(b.dataset.symbol);
-    };
-  }
   var chosenSymbol = '';
   function chooseSymbol(code) {
     chosenSymbol = code;
@@ -2175,7 +1127,7 @@
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
       viewTimer = 0;
-      var c = map.getCenter(), data = JSON.stringify({ tab: tab, name: tab === 'station' ? selected : tab === 'chat' ? chatPeer : null,
+      var c = map.getCenter(), data = JSON.stringify({ tab: tab, name: tab === 'station' ? selected : tab === 'chat' ? depesze.peer() : null,
         map: [+c.lat.toFixed(5), +c.lng.toFixed(5), map.getZoom()] });
       if (data === toldView) return;
       toldView = data;
@@ -2221,7 +1173,7 @@
     if (view.map) map.setView([view.map[0], view.map[1]], view.map[2]);
     if (view.tab === before.tab && view.name === before.name) return;
     if (view.tab === 'station') { if (view.name) select(view.name, false); }
-    else if (view.tab === 'chat') { if (view.name) openChat(view.name, true); }
+    else if (view.tab === 'chat') { if (view.name) depesze.open(view.name, true); }
     else if (VIEWS[view.tab]) openTab(view.tab);
   }
   $('remote-follow').onclick = function () {
@@ -2271,23 +1223,7 @@
     $('pick').hidden = !on;
     document.body.classList.toggle('picking', on);
   }
-  // Przycisk kasujący działa dopiero po drugim kliknięciu
-  function twice(b, question, action) {
-    var label = b.textContent, timer = 0;
-    function reset() { clearTimeout(timer); timer = 0; b.textContent = label; b.classList.remove('armed'); }
-    b.onclick = function () {
-      if (timer) { reset(); action(b); return; }
-      b.textContent = question;
-      b.classList.add('armed');
-      timer = setTimeout(reset, 4000);
-    };
-  }
-  function failed(b) { return function (e) { b.title = e.message; b.textContent = 'Nie udało się'; }; }
   twice($('frames-clear'), 'Na pewno wyczyścić?', function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
-  twice($('chats-clear'), 'Usunąć wszystkie rozmowy?', function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
-  twice($('chat-clear'), 'Usunąć depesze?', function () {
-    api('/api/chat', { action: 'clear', peer: chatPeer }).catch(function (e) { chatError(e.message); });
-  });
 
   // --- tryb pracy w ustawieniach (zawsze tego komputera, także w trybie „interfejs”) ---
 
@@ -2429,8 +1365,8 @@
     scheduled = false;
     var changed = dirty.map;
     dirty.map = {};
-    Object.keys(changed).forEach(function (n) { drawStation(n, changed[n] === 2); });
-    if (Object.keys(changed).length) drawDots();
+    Object.keys(changed).forEach(function (n) { mapa.drawStation(n, changed[n] === 2); });
+    if (Object.keys(changed).length) mapa.drawDots();
     if (selected && changed[selected] === 2) drawDetails();
     if (!dirty.list && !dirty.frames) return;
     var wait = 700 - (Date.now() - listDrawn);
@@ -2447,7 +1383,7 @@
     Object.keys(stations).forEach(function (n) { dirty.map[n] = dirty.map[n] || 1; });
     schedule();
   }
-  function refresh() { if (tab === 'spammers') readSpammers(); drawAbout(); dirty.list = true; drawBeacon(); drawChats(); drawBulletins(); redrawAll(); }
+  function refresh() { if (tab === 'spammers') readSpammers(); drawAbout(); dirty.list = true; drawBeacon(); depesze.draw(); drawBulletins(); redrawAll(); }
   setInterval(refresh, 30000);
 
   // --- połączenie z programem ---
@@ -2475,8 +1411,7 @@
   }
   function removeStation(name) {
     delete stations[name];
-    dropTrack(name);
-    delete tracks[name];
+    mapa.forget(name);
     dirty.map[name] = 1;
     dirty.list = true;
     schedule();
@@ -2495,17 +1430,13 @@
     var handlers = {
       station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
       gone: removeStation,
-      frame: function (f) { dzwieki.play(f.source === 'nadane' ? 'nadawanie' : 'pakiet'); pasek.frame(f); addFrame(f); radiate(f); zapytania.frame(f); },
+      frame: function (f) { dzwieki.play(f.source === 'nadane' ? 'nadawanie' : 'pakiet'); pasek.frame(f); addFrame(f); mapa.radiate(f); zapytania.frame(f); },
       incoming: function () { dzwieki.play('wiadomosc'); },
       beacon: function (b) { beaconState = b; drawBeacon(); },
       bulletins: drawBulletins,
-      chat: function (c) { chats[c.peer] = c; drawChats(); if (c.peer === chatPeer) markRead(); },
-      'chat-gone': function (peer) {
-        delete chats[peer];
-        if (peer === chatPeer) { chatRows = []; drawMessages(); }
-        drawChats();
-      },
-      'chat-cleared': function (peer) { if (peer === chatPeer) { chatRows = []; pictures = {}; drawMessages(); } },
+      chat: depesze.changed,
+      'chat-gone': depesze.gone,
+      'chat-cleared': depesze.cleared,
       'frames-cleared': function (name) {
         framesAsk++;
         frames = name ? frames.filter(function (f) { return f.name !== name; }) : [];
@@ -2519,12 +1450,7 @@
         drawFramesInfo();
         if (tab === 'station' && (!name || name === selected)) drawDetails([]);
       },
-      message: function (m) {
-        if (m.peer !== chatPeer) return;
-        var i = chatRows.findIndex(function (r) { return r.id === m.id; });
-        if (i < 0) chatRows.push(m); else chatRows[i] = m;
-        drawMessages();
-      },
+      message: depesze.message,
       link: function (l) { setLink(l.source, l); },
       blocked: function (list) {
         config.blocked = list;  // listy pobieramy od nowa, już bez zablokowanych
@@ -2568,11 +1494,9 @@
         drawRemote(state.remote);
         toldView = '';  // serwer mógł ruszyć od nowa
         tellView();
-        chats = {};
-        state.chats.forEach(function (c) { chats[c.peer] = c; });
+        depesze.seed(state.chats);
         beaconState = state.beacon;
         bulletins = state.bulletins;
-        if (chatPeer) loadChat();
         var first = !config, firstVisit = !localStorage.getItem('widok');
         config = state.config;
         setMapState(state.map);
@@ -2605,7 +1529,7 @@
     $(id).onclick = function (e) {
       var b = e.target.closest('button');
       if (!b) return;
-      if (b.classList.contains('write')) openChat(b.dataset.name); else select(b.dataset.name, true);
+      if (b.classList.contains('write')) depesze.open(b.dataset.name); else select(b.dataset.name, true);
     };
   });
   [['radio', 'set-direwolf'], ['aprsis', 'set-aprsis'], ['mail', 'set-maile']].forEach(function (l) { $('link-' + l[0]).onclick = function () { openSettings(l[1]); }; });

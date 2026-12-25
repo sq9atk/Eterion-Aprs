@@ -1,0 +1,110 @@
+'use strict';
+// Małe narzędzia wspólne dla wszystkich części strony. Nie znają stanu programu.
+window.Pomoc = (function () {
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function spin(text) {
+    var p = el('p', 'empty');
+    p.appendChild(el('i', 'spin'));
+    p.appendChild(document.createTextNode(' ' + text));
+    return p;
+  }
+
+  var pending = 0, busyTimer = 0;
+  function api(path, data) {
+    var options = data === undefined ? {} : {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+    };
+    // Kręciołek dopiero po chwili, żeby nie migał przy szybkich odpowiedziach
+    if (!pending++) busyTimer = setTimeout(function () { document.body.classList.add('busy'); }, 120);
+    function done() {
+      if (--pending) return;
+      clearTimeout(busyTimer);
+      document.body.classList.remove('busy');
+    }
+    var answer = fetch(path, options).then(function (r) {
+      return r.json().then(function (body) {
+        if (!r.ok) throw new Error(body.error);
+        return body;
+      });
+    });
+    answer.then(done, done);
+    return answer;
+  }
+  function symbol(code) {
+    var box = el('span', 'sym'), table = (code || '//')[0], sym = (code || '//')[1] || '/';
+    function part(sheet, ch) {
+      var n = ch.charCodeAt(0) - 33, u = el('u', 's' + sheet);
+      if (n < 0 || n > 93) return;
+      u.style.backgroundPosition = -(n % 16) * 24 + 'px ' + -Math.floor(n / 16) * 24 + 'px';
+      box.appendChild(u);
+    }
+    part(table === '/' ? 0 : 1, sym);
+    if (table !== '/' && table !== '\\') part(2, table);
+    return box;
+  }
+  function kmText(km) { return (km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)) + ' km'; }
+
+  // Grupa pól radio udaje jedno pole (stary WebKit na części systemów rysował listy wyboru nieczytelnie)
+  function choice(f) {
+    if (!f || f.tagName) return f;
+    var all = Array.prototype.slice.call(f);
+    function picked() { return all.filter(function (r) { return r.checked; })[0]; }
+    return {
+      get value() { var r = picked(); return r ? r.value : ''; },
+      set value(v) { all.forEach(function (r) { r.checked = r.value === String(v); }); },
+      set onchange(go) { all.forEach(function (r) { r.onchange = go; }); },
+      set disabled(off) { all.forEach(function (r) { r.disabled = off; }); }
+    };
+  }
+
+  // wszystkie ikony APRS do wyboru
+  function symbolButtons(list, choose) {
+    '/\\'.split('').forEach(function (table) {
+      for (var i = 33; i < 126; i++) {
+        var b = el('button');
+        b.type = 'button';
+        b.dataset.symbol = b.title = table + String.fromCharCode(i);
+        b.appendChild(symbol(b.dataset.symbol));
+        list.appendChild(b);
+      }
+    });
+    list.onclick = function (e) {
+      var b = e.target.closest('button');
+      if (b) choose(b.dataset.symbol);
+    };
+  }
+
+  // Przycisk kasujący działa dopiero po drugim kliknięciu
+  function twice(b, question, action) {
+    var label = b.textContent, timer = 0;
+    function reset() { clearTimeout(timer); timer = 0; b.textContent = label; b.classList.remove('armed'); }
+    b.onclick = function () {
+      if (timer) { reset(); action(b); return; }
+      b.textContent = question;
+      b.classList.add('armed');
+      timer = setTimeout(reset, 4000);
+    };
+  }
+  function failed(b) { return function (e) { b.title = e.message; b.textContent = 'Nie udało się'; }; }
+
+  // obrazek z punktów, powiększony całkowitą liczbę razy; black(i) mówi, czy punkt jest czarny
+  function paint(canvas, w, h, black) {
+    var zoom = Math.floor(200 / Math.max(w, h)), g;
+    canvas.width = w * zoom;
+    canvas.height = h * zoom;
+    g = canvas.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#000';
+    for (var i = 0; i < w * h; i++) if (black(i)) g.fillRect(i % w * zoom, Math.floor(i / w) * zoom, zoom, zoom);
+  }
+
+  return { $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
+    symbolButtons: symbolButtons, twice: twice, failed: failed, paint: paint };
+}());

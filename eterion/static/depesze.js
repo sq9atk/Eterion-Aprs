@@ -1,0 +1,199 @@
+'use strict';
+// Zakładka „Depesze”: lista rozmów, otwarta rozmowa i jej ścieżka. Program przysyła zmiany zdarzeniami (changed, message…).
+window.Depesze = function (app) {
+  var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, failed = Pomoc.failed, paint = Pomoc.paint;
+  var ago = app.ago, clock = app.clock, wysylka = window.Wysylka();
+  var chats = {}, chatPeer = null, chatRows = [];
+  var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano', bez_odpowiedzi: 'nadano w całości, bez czekania na odpowiedź',
+    wyslano: 'nadano do siebie', wrocilo: 'wróciła z eteru', bez_nadawania: 'do siebie, bez nadawania',
+    zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
+
+  function drawChats() {
+    var list = Object.keys(chats).map(function (k) { return chats[k]; }), unread = 0, box = document.createDocumentFragment();
+    list.sort(function (a, b) { return (b.last ? b.last.ts : 0) - (a.last ? a.last.ts : 0); });
+    list.forEach(function (c) {
+      unread += c.unread;
+      var li = el('li'), b = el('button');
+      b.dataset.name = c.peer;
+      var cells = b.appendChild(el('span', 'cells'));
+      cells.appendChild(el('span', 'name', c.peer));
+      cells.appendChild(el('small', '', c.last ? ago(c.last.ts) : ''));
+      cells.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? 'Ty: ' : '') + c.last.text : 'pusta rozmowa'));
+      if (c.unread) cells.appendChild(el('b', 'badge', c.unread));
+      li.appendChild(b);
+      box.appendChild(li);
+    });
+    $('chats').textContent = '';
+    $('chats').appendChild(box);
+    $('chats-empty').hidden = list.length > 0;
+    $('chats-clear').parentNode.hidden = !list.length;
+    $('unread').hidden = !unread;
+    $('unread').textContent = unread;
+    document.title = (unread ? '(' + unread + ') ' : '') + (app.config() && app.config().call ? app.config().call + ' Eterion' : 'Eterion');
+    if (chatPeer) drawPath();
+  }
+  function drawPath() {
+    var own = chats[chatPeer] ? chats[chatPeer].path : null;
+    $('chat-path').textContent = 'Ścieżka: ' + ((own === null ? app.config().path : own) || 'bez przekaźników') + (own === null ? ' (domyślna)' : ' (własna)');
+  }
+  function openChat(peer, quietly) {
+    chatPeer = peer;
+    chatRows = [];
+    pictures = {};
+    $('chat-peer').textContent = peer;
+    $('chat-options').open = false;
+    drawMessages();
+    drawPath();
+    var own = chats[peer] ? chats[peer].path : null, form = $('chat-path-form').elements;
+    form.own.checked = own !== null;
+    form.path.value = own === null ? app.config().path : own;
+    chatPaths.close();
+    app.openTab('chat');
+    $('messages').appendChild(spin('Wczytuję rozmowę'));
+    loadChat();
+    if (!quietly) $('chat-send').elements.text.focus();
+  }
+  function loadChat() {
+    var peer = chatPeer;
+    api('/api/chat/' + encodeURIComponent(peer)).then(function (data) {
+      if (peer !== chatPeer) return;
+      chatRows = data.messages;
+      drawMessages();
+      markRead();
+    }, function (e) { drawMessages(); chatError(e.message); });
+  }
+  function markRead() {
+    if (app.tab() === 'chat' && !document.hidden && chats[chatPeer] && chats[chatPeer].unread) api('/api/chat', { action: 'read', peer: chatPeer });
+  }
+  var pictures = {};  // gotowe obrazki otwartej rozmowy, żeby nie malować ich przy każdej zmianie listy
+  function picture(m) {
+    if (!pictures[m.id]) {
+      var bytes = atob(m.image.bits), canvas = pictures[m.id] = el('canvas');
+      paint(canvas, m.image.w, m.image.h, function (i) { return bytes.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1; });
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', m.text);
+    }
+    return pictures[m.id];
+  }
+  function progress(m) {
+    var got = m.image.count - m.image.left;
+    if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? ', zostało części: ' + m.image.left + ' z ' + m.image.count : ', czekam na potwierdzenie') : '';
+    return m.state === 'odebrano' ? '' : (STATE[m.state] ? ', ' + STATE[m.state] : '') + ', części: ' + got + ' z ' + m.image.count;
+  }
+  function drawMessages() {
+    var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.textContent = '';
+    chatRows.forEach(function (m) {
+      var li = el('li', m.dir), state = clock(m.ts).slice(0, 5);
+      li.appendChild(el('div', '', m.text));
+      if (m.image && m.image.bits) li.appendChild(picture(m));
+      if (m.dir === 'out') {
+        state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? ', próba ' + m.tries + ' z 5' : '');
+        li.classList.add(m.state);
+      } else if (m.source === 'aprsis') state += ', z internetu';
+      if (m.image) state += progress(m);
+      var small = el('small', '', state + ' ');
+      var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
+        { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
+      if (action) {
+        var b = el('button', '', action === 'cancel' ? 'Przerwij' : m.dir === 'in' ? 'Poproś o resztę' : 'Wyślij ponownie');
+        b.onclick = function () { api('/api/chat', { action: action, id: m.id }); };
+        small.appendChild(b);
+      }
+      if (m.image && m.dir === 'out' && /^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state)) {
+        var push = el('button', '', m.state === 'bez_odpowiedzi' ? '⏩ Nadaj jeszcze raz' : '⏩ Nie czekaj');
+        push.title = 'Nadaj zapowiedź i od razu wszystkie części, bez czekania na odpowiedź. Dla rozmówcy, który tylko odbiera.';
+        push.onclick = function () { api('/api/chat', { action: 'push', id: m.id }); };
+        small.appendChild(push);
+      }
+      li.appendChild(small);
+      box.appendChild(li);
+    });
+    if (bottom) box.scrollTop = box.scrollHeight;
+  }
+  function chatError(text) { $('chat-count').className = text ? 'bad' : ''; $('chat-count').textContent = text || ''; }
+  $('chat-new').onsubmit = function (e) {
+    e.preventDefault();
+    var peer = this.elements.to.value.trim().toUpperCase();
+    if (!peer) return;
+    this.elements.to.value = '';
+    openChat(peer);
+  };
+  $('chats').onclick = function (e) { var b = e.target.closest('button'); if (b) openChat(b.dataset.name); };
+  $('chat-back').onclick = function () { chatPeer = null; app.openTab('chats'); };
+  $('chat-path-form').onsubmit = function (e) {
+    e.preventDefault();
+    api('/api/chat', { action: 'path', peer: chatPeer, path: this.elements.own.checked ? this.elements.path.value : null })
+      .then(function () { $('chat-options').open = false; chatError(); }, function (e) { chatError(e.message); });
+  };
+  $('chat-path-form').elements.path.oninput = function () { $('chat-path-form').elements.own.checked = true; };
+  var deleteArmed = 0;
+  $('chat-delete').onclick = function () {
+    var b = this;
+    if (Date.now() - deleteArmed < 4000) {
+      deleteArmed = 0;
+      b.textContent = 'Usuń rozmowę';
+      api('/api/chat', { action: 'delete', peer: chatPeer }).then(function () { chatPeer = null; app.openTab('chats'); });
+      return;
+    }
+    deleteArmed = Date.now();
+    b.textContent = 'Kliknij jeszcze raz, żeby usunąć';
+    setTimeout(function () { b.textContent = 'Usuń rozmowę'; }, 4000);
+  };
+  var text = $('chat-send').elements.text;
+  text.oninput = function () {
+    var n = text.value.trim().length;
+    chatError();
+    $('chat-count').textContent = n > 67 ? n + ' znaków, pójdzie w ' + Math.ceil(n / 67) + ' lub więcej depeszach' : n ? n + ' z 67' : '';
+  };
+  text.onkeydown = function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-send').onsubmit(e); }
+  };
+  $('chat-send').onsubmit = function (e) {
+    e.preventDefault();
+    var value = text.value;
+    if (!value.trim()) return;
+    text.value = '';
+    api('/api/message', { to: chatPeer, text: value }).then(function () { chatError(); }, function (e) { text.value = value; chatError(e.message); });
+  };
+  document.addEventListener('visibilitychange', markRead);
+  $('chat-image').onclick = function () { wysylka.open(chatPeer); };
+  var chatPaths = app.pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer; });
+  twice($('chats-clear'), 'Usunąć wszystkie rozmowy?', function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
+  twice($('chat-clear'), 'Usunąć depesze?', function () {
+    api('/api/chat', { action: 'clear', peer: chatPeer }).catch(function (e) { chatError(e.message); });
+  });
+
+  // --- zdarzenia z programu ---
+
+  function seed(list) {
+    chats = {};
+    list.forEach(function (c) { chats[c.peer] = c; });
+    if (chatPeer) loadChat();
+  }
+  function changed(c) {
+    chats[c.peer] = c;
+    drawChats();
+    if (c.peer === chatPeer) markRead();
+  }
+  function gone(peer) {
+    delete chats[peer];
+    if (peer === chatPeer) { chatRows = []; drawMessages(); }
+    drawChats();
+  }
+  function cleared(peer) {
+    if (peer !== chatPeer) return;
+    chatRows = [];
+    pictures = {};
+    drawMessages();
+  }
+  function message(m) {
+    if (m.peer !== chatPeer) return;
+    var i = chatRows.findIndex(function (r) { return r.id === m.id; });
+    if (i < 0) chatRows.push(m); else chatRows[i] = m;
+    drawMessages();
+  }
+
+  return { open: openChat, draw: drawChats, peer: function () { return chatPeer; },
+    seed: seed, changed: changed, gone: gone, cleared: cleared, message: message };
+};
