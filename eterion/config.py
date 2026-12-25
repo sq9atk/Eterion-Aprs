@@ -27,7 +27,7 @@ DEFAULTS = {
     'beacon': {'enabled': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
              'from': '', 'to': ''},
-    'map': 'offline',
+    'map': 'prosta',  # wbudowana: świeża instalacja ma mapę bez internetu
     'theme': 'jasny',
     'station_hours': 24,
     'spam_count': 15,  # od tylu pakietów w spam_minutes minut stacja trafia do zakładki Obciążenie

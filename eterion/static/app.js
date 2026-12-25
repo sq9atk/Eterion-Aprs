@@ -320,8 +320,9 @@
   };
 
   function setBase() {
-    var offline = config.map === 'offline', army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
-    var simple = config.map === 'prosta', own = config.map === 'wektor';
+    // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
+    var offline = config.map === 'offline' && !!mapState.version, army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
+    var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
     if (own !== vector) {
       localStorage.setItem('mapa-silnik', own ? 'wektor' : '');
       // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
@@ -335,13 +336,13 @@
     localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
     document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
-    showNotice();
+    showMapInfo();
     if (key === baseKey) return;
     baseKey = key;
     if (baseLayer) map.removeLayer(baseLayer);
     baseLayer = null;
     if (vector) return map.setStyle(army ? 'wojsko' : dark ? 'ciemny' : 'jasny', scales.t);
-    if (offline && mapState.version) {
+    if (offline) {
       baseLayer = protomapsL.leafletLayer({
         url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
@@ -349,7 +350,7 @@
       });
     } else if (simple) {
       baseLayer = prostaLayer(army ? 'wojsko' : dark, scales.t);
-    } else if (!offline) {
+    } else {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -367,17 +368,10 @@
   }
 
   function gb(n) { return (n / 1e9).toFixed(2).replace('.', ',') + ' GB'; }
-  function showNotice() {
-    var m = mapState, need = config.map === 'offline' && !m.size;
-    $('notice').hidden = !need;
-    $('notice-bar').hidden = !m.total;
-    if (m.total) $('notice-bar').value = m.done / m.total;
+  function showMapInfo() {
+    var m = mapState;
     var text = m.running && m.total ? m.message + ': ' + gb(m.done) + ' z ' + gb(m.total) : m.message;
-    $('notice-text').textContent = text || 'Cała Polska z ulicami to jeden plik, około 1,5 GB. Pobiera się go raz, potem mapa działa bez internetu.';
-    $('map-get').hidden = m.running;
-    $('map-get').textContent = m.partial ? 'Pobieraj dalej' : 'Pobierz mapę Polski';
-    $('map-stop').hidden = !m.running;
-    $('map-info').textContent = m.running ? text : (m.message && !need ? m.message + '. ' : '') +
+    $('map-info').textContent = m.running ? text : (m.message ? m.message + '. ' : '') +
       (m.size ? 'Mapa na dysku: ' + gb(m.size) + ', z dnia ' + new Date(m.version * 1000).toLocaleDateString('pl-PL') + '.' : 'Nie ma mapy na dysku.');
     $('map-update').textContent = m.running ? 'Wstrzymaj pobieranie' : m.partial ? 'Pobieraj mapę dalej' : m.size ? 'Pobierz nowszą mapę' : 'Pobierz mapę Polski';
   }
@@ -1919,11 +1913,7 @@
     $('saved').className = '';
     $('saved').textContent = 'Kliknij „Zapisz”, żeby zachować pozycję';
   });
-  $('map-get').onclick = mapStart;
-  $('map-stop').onclick = mapStop;
   $('map-update').onclick = function () { (mapState.running ? mapStop : mapStart)(); };
-  $('map-simple').onclick = function () { saveConfig(Object.assign({}, config, { map: 'prosta' })); };
-  $('map-online').onclick = function () { saveConfig(Object.assign({}, config, { map: 'online' })); };
 
   // --- konsola Direwolfa: dopytujemy o nowe linie tylko, gdy zakładka jest widoczna ---
 

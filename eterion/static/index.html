@@ -96,17 +96,6 @@
 <main>
   <section id="map" aria-label="Mapa stacji"></section>
   <div id="map-busy" hidden><i class="spin"></i> Rysuję mapę</div>
-  <div id="notice" hidden>
-    <h2>Nie ma jeszcze mapy offline</h2>
-    <p id="notice-text"></p>
-    <progress id="notice-bar" max="1" value="0" hidden></progress>
-    <div class="row">
-      <button id="map-get" class="main">Pobierz mapę Polski</button>
-      <button id="map-stop" hidden>Wstrzymaj</button>
-      <button id="map-simple">Użyj prostej mapy</button>
-      <button id="map-online">Użyj mapy online</button>
-    </div>
-  </div>
   <div id="pick" hidden>Kliknij na mapie miejsce swojej stacji <button id="pick-cancel">Anuluj</button></div>
   <div id="split" role="separator" tabindex="0" aria-label="Podział okna" title="Przeciągnij, żeby zmienić podział. Dwa kliknięcia przywracają domyślny"></div>
   <aside>
@@ -284,7 +273,7 @@
       <details class="section" id="set-mapa">
         <summary>Mapa</summary>
         <label>Mapa
-          <select name="map"><option value="prosta">Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: miasta i główne drogi, bez Leafleta</option><option value="offline">Dokładna, offline z dysku</option><option value="online">OpenStreetMap z internetu</option></select>
+          <select name="map"><option value="prosta">Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: miasta i główne drogi, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select>
         </label>
         <label>Pamiętaj stacje przez, godz. <input name="station_hours" inputmode="numeric"></label>
         <p class="hint" id="map-info"></p>

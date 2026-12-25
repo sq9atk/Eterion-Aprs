@@ -192,10 +192,7 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 .save { position: sticky; bottom: calc(-14px * var(--s)); padding: calc(12px * var(--s)) 0; background: var(--bg); }
 #saved.bad { color: var(--bad); }
 
-#notice, #pick { position: absolute; z-index: 1000; left: calc((100% - var(--side)) / 2); transform: translateX(-50%); background: var(--bg); border-radius: 10px; box-shadow: 0 6px 28px #0005; }
-#notice { top: 18%; width: calc(380px * var(--m)); max-width: calc(100% - 24px); padding: calc(16px * var(--s)) calc(20px * var(--s)) calc(20px * var(--s)); }
-#notice h2 { margin: 0; font-size: calc(18px * var(--t)); }
-#notice progress { width: 100%; margin-bottom: calc(12px * var(--s)); }
+#pick { position: absolute; z-index: 1000; left: calc((100% - var(--side)) / 2); transform: translateX(-50%); background: var(--bg); border-radius: 10px; box-shadow: 0 6px 28px #0005; }
 .row { display: flex; }
 .row > * + * { margin-left: calc(8px * var(--s)); }
 #pick { top: calc(14px * var(--u)); padding: calc(8px * var(--s)) calc(8px * var(--s)) calc(8px * var(--s)) calc(16px * var(--s)); }
@@ -313,8 +310,7 @@ summary { cursor: pointer; }
   #split { width: 100%; height: calc(11px * var(--u)); cursor: row-resize; }
   #split::after { width: calc(34px * var(--u)); height: calc(3px * var(--u)); margin: -1.5px 0 0 calc(-17px * var(--u)); }
   aside { width: 100%; max-width: none; min-width: 0; height: var(--side-h); }
-  #notice, #pick { left: 50%; }
-  #notice { top: calc(10px * var(--u)); }
+  #pick { left: 50%; }
   #search { width: calc(120px * var(--m)); }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after { animation: none; } }
@@ -382,7 +378,7 @@ summary { cursor: pointer; }
 .aprsdroid #messages li.odrzucono { color: #b03030; }
 .aprsdroid #messages li.brak { color: #a08080; }
 .aprsdroid .symbols button[aria-pressed=true] { border-color: #33b5e5; background: #12404f; }
-.aprsdroid .dialog, .aprsdroid #notice, .aprsdroid #pick { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
+.aprsdroid .dialog, .aprsdroid #pick { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
 
 /* jasna mapa: znaki czarne z zieloną poświatą */
 .aprsdroid #map { background: #d6e0df; }
@@ -407,7 +403,7 @@ summary { cursor: pointer; }
   --bar: #35341b; --radio: #8fd14f; --net: #d8b56a; --accent: #8b0000; --bad: #ffa000;
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
-.wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #notice, .wojsko #pick, .wojsko .leaflet-tooltip,
+.wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #pick, .wojsko .leaflet-tooltip,
 .wojsko .paths .list, .wojsko #messages li, .wojsko .badge, .wojsko .via { border-radius: 0; }
 .wojsko input:not([type=checkbox]), .wojsko textarea, .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
 .wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #8b0000; border-color: #8b0000; color: #f2ead0; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }

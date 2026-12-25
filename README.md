@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./eterion_0.33.0_all.deb
+    sudo apt install ./eterion_0.34.0_all.deb
 
 Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
@@ -16,7 +16,11 @@ Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Program otwo
 
 1. Uruchom Direwolfa. Program łączy się z portem 8000 (AGWPE).
 2. W Ustawieniach wpisz znak i wskaż swoją stację na mapie.
-3. Kliknij „Pobierz mapę Polski” (około 1,5 GB). Pobieranie można przerwać i dokończyć później.
+3. Mapa jest od razu: prosta, wbudowana w program. Dokładniejszą z ulicami (około 1,5 GB, wymaga internetu, raz) można pobrać w Ustawieniach, w sekcji „Mapa”.
+
+## Bez internetu
+
+Po instalacji program działa bez sieci: mapy prosta i wektorowa, ikony, obrazki, spis urządzeń, własne okno i ikona przy zegarze są w paczce albo w standardowym pulpicie Ubuntu. Internetu wymagają tylko: APRS-IS, mapa „OpenStreetMap z internetu”, pobranie mapy dokładnej i maile (serwer SMTP może być w sieci lokalnej). Radio wymaga zainstalowanego Direwolfa, którego w paczce nie ma.
 
 ## Praca bez radia, przez internet
 
