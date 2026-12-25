@@ -603,7 +603,7 @@ var wektorSilnik = (function () {
       var r = box.getBoundingClientRect();
       return [e.clientX - r.left, e.clientY - r.top];
     }
-    function outside(target) { return !controls.contains(target); }
+    function outside(target) { return !controls.contains(target) && !tip.contains(target); }
     function start(at, select) {
       map.dragged = false;
       drag = { from: at, to: at, box: select ? el('div', 'leaflet-zoom-box', box) : null };

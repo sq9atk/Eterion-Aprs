@@ -504,6 +504,8 @@
   function mapStart() { api('/api/map/start', {}).then(setMapState); }
   function mapStop() { api('/api/map/stop', {}).then(setMapState); }
 
+  // ta sama reguła na liście stacji i w chmurce: tylko stacja, która przyjmuje wiadomości
+  function takesMessages(s) { return s.msg === true && s.kind !== 'obiekt' && !!config && s.name !== config.call; }
   function tip(s) {
     var box = el('div');
     box.appendChild(el('b', isRadio(s) ? 'radio' : 'aprsis', s.name));
@@ -517,6 +519,11 @@
     if (s.app) lines.push('Program: ' + s.app);
     lines.forEach(function (t) { box.appendChild(el('div', '', t)); });
     if (s.path) box.appendChild(el('code', 'raw', s.path));
+    if (takesMessages(s)) {
+      var write = box.appendChild(el('button', 'main write-tip', 'Wiadomość'));
+      L.DomEvent.disableClickPropagation(write);  // to nie jest kliknięcie w mapę
+      write.onclick = function () { closeTip(); openChat(s.name); };
+    }
     return box;
   }
 
@@ -797,7 +804,7 @@
     var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? 'bez pozycji' : '');
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
     var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
-    var write = s.msg === true && s.kind !== 'obiekt' && !!config;
+    var write = takesMessages(s);
     var look = [s.symbol, air, net, write].join('|');
     if (!row || row.look !== look) {
       row = el('li');
@@ -1099,6 +1106,11 @@
     h.appendChild(el('span', '', s.name));
     box.appendChild(h);
     box.appendChild(el('p', '', ago(s.ts) + ', ' + howHeard(s)));
+    // na górze, żeby nie trzeba było przewijać; tu także do stacji, która nie zgłosiła obsługi wiadomości
+    if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
+      var write = box.appendChild(el('button', 'main write-top', 'Wyślij wiadomość'));
+      write.onclick = function () { openChat(s.name); };
+    }
     var dl = el('dl'), d = distance(s);
     function row(label, value) { if (value) { dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', '', value)); } }
     row('Opis', s.comment);
@@ -1114,12 +1126,6 @@
     row('Nadaje', s.sender !== s.name && s.sender);
     row('Pakiety', String(s.count));
     box.appendChild(dl);
-    if (s.kind !== 'obiekt') {
-      var write = el('button', 'main', 'Napisz wiadomość');
-      write.style.margin = '12px 8px 0 0';
-      write.onclick = function () { openChat(s.name); };
-      box.appendChild(write);
-    }
     var from = s.sender || s.name;
     if (from !== config.call) {
       var hide = el('button', '', 'Zablokuj ' + from);

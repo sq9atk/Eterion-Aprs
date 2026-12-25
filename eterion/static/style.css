@@ -625,3 +625,4 @@ input[type=checkbox], input[type=radio] { margin: calc(3px * var(--s)) calc(3px 
 .lcd #beacon, .lcd #beacon-setup { background: #b4c296; color: #111a08; border-radius: 0; }
 .lcd #beacon { border-left: 2px solid #2c3820; }
 .lcd #beacon:hover, .lcd #beacon-setup:hover { background: #c3cfa8; }
+.leaflet-tooltip .write-tip { display: block; margin-top: calc(7px * var(--s)); pointer-events: auto; cursor: pointer; }
