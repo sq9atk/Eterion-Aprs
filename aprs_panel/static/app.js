@@ -1002,7 +1002,7 @@
     $('station-dialog').hidden = false;
     stationForm.call.focus();
   };
-  $('station-cancel').onclick = closeStationDialog;
+  $('station-cancel').onclick = $('station-close').onclick = closeStationDialog;
   $('station-dialog').onkeydown = function (e) {
     if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeStationDialog(); }
   };
