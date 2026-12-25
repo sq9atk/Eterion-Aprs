@@ -685,6 +685,8 @@
   }
 
   function openTab(name) {
+    // wyjście z Ustawień zwija sekcje; przeładowanie po zmianie mapy to nie wyjście
+    if (tab === 'settings' && name !== 'settings') sections().forEach(function (d) { d.open = false; });
     tab = name;
     ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
