@@ -118,6 +118,63 @@
     return s.direct ? 'z radia, bezpośrednio' : 'z radia, przez przekaźnik';
   }
 
+  // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
+
+  var SCALES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], scales = { t: 1, u: 1 };
+  function applyScales() {
+    var root = document.documentElement;
+    root.style.setProperty('--t', scales.t);
+    root.style.setProperty('--u', scales.u);
+    var m = Math.max(scales.t, scales.u);
+    root.style.setProperty('--m', m);
+    // panel boczny rośnie razem z napisami, ale nie zabiera mapie więcej niż 55% okna
+    root.style.setProperty('--ms', Math.min(m, Math.max(1, innerWidth * 0.55 / 375)));
+    root.classList.toggle('ostre-ikony', scales.u > 1);  // powiększone ikony biorą dokładniejszy arkusz
+  }
+  Object.keys(scales).forEach(function (k) {
+    var saved = parseFloat(localStorage.getItem('skala-' + k));
+    if (SCALES.indexOf(saved) >= 0) scales[k] = saved;
+  });
+  applyScales();
+  function iconSize() { return [24 * scales.u, 24 * scales.u]; }
+  function tipOptions() { return { direction: 'top', offset: [0, -10 * scales.u] }; }
+
+  // kontrolki na pasku statusu: minus, plus i kliknięcie w procent wraca do 100%
+  // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby kontrolki zostały w oknie
+  function fitBar() {
+    var bar = $('pasek'), boxes = ['.p-traffic', '#p-range', '.p-lamps', '.p-clock', '#p-beacon', '#p-last'].map(function (q) { return bar.querySelector(q); });
+    boxes.forEach(function (b) { b.classList.remove('ciasno'); });
+    for (var i = 0; i < boxes.length && bar.scrollWidth > bar.clientWidth; i++) boxes[i].classList.add('ciasno');
+  }
+  window.addEventListener('resize', fitBar);
+  function showScales() {
+    Object.keys(scales).forEach(function (k) {
+      $('scale-' + k).textContent = Math.round(scales[k] * 100) + '%';
+      $('scale-' + k + '-less').disabled = scales[k] === SCALES[0];
+      $('scale-' + k + '-more').disabled = scales[k] === SCALES[SCALES.length - 1];
+    });
+  }
+  function setScale(k, value) {
+    if (value === undefined || value === scales[k]) return;
+    scales[k] = value;
+    localStorage.setItem('skala-' + k, value);
+    applyScales();
+    showScales();
+    fitBar();
+    // znaczniki na mapie mają rozmiar wpisany przy tworzeniu, więc powstają od nowa
+    Object.keys(markers).forEach(function (name) { map.removeLayer(markers[name]); delete markers[name]; });
+    map.invalidateSize({ pan: false });
+    if (config) { setBase(); drawOwn(); }
+    redrawAll();
+  }
+  Object.keys(scales).forEach(function (k) {
+    $('scale-' + k).onclick = function () { setScale(k, 1); };
+    $('scale-' + k + '-less').onclick = function () { setScale(k, SCALES[SCALES.indexOf(scales[k]) - 1]); };
+    $('scale-' + k + '-more').onclick = function () { setScale(k, SCALES[SCALES.indexOf(scales[k]) + 1]); };
+  });
+  showScales();
+  fitBar();
+
   // --- mapa ---
 
   var view = {};
@@ -237,7 +294,7 @@
   function setBase() {
     var offline = config.map === 'offline', army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
     var simple = config.map === 'prosta';
-    var key = [config.map, config.theme, offline ? mapState.version : ''].join('|');
+    var key = [config.map, config.theme, offline ? mapState.version : '', simple ? scales.t : ''].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
     document.documentElement.classList.toggle('mapa-ciemna', config.theme === 'ciemny' && (offline || simple));
@@ -256,7 +313,7 @@
         updateWhenZooming: false, keepBuffer: 3
       });
     } else if (simple) {
-      baseLayer = prostaLayer(army ? 'wojsko' : dark);
+      baseLayer = prostaLayer(army ? 'wojsko' : dark, scales.t);
     } else if (!offline) {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
@@ -332,7 +389,7 @@
     var look = s.symbol + (isRadio(s) ? 'r' : 'n');
     if (!m) {
       m = markers[name] = L.marker([s.lat, s.lon], { keyboard: false });
-      m.bindTooltip(function () { return tip(stations[name]); }, { direction: 'top', offset: [0, -10] });
+      m.bindTooltip(function () { return tip(stations[name]); }, tipOptions());
       m.on('click', function () { select(name); });
     } else if (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon) {
       m.setLatLng([s.lat, s.lon]);
@@ -342,7 +399,7 @@
       var html = el('div');
       html.appendChild(symbol(s.symbol));
       html.appendChild(el('span', 'call', s.name));
-      m.setIcon(L.divIcon({ className: 'mark' + (isRadio(s) ? '' : ' net'), iconSize: [24, 24], html: html }));
+      m.setIcon(L.divIcon({ className: 'mark' + (isRadio(s) ? '' : ' net'), iconSize: iconSize(), html: html }));
     }
     if (!map.hasLayer(m)) m.addTo(map);
     var node = m.getElement();
@@ -383,9 +440,9 @@
     html.appendChild(symbol(config.beacon.symbol));
     html.appendChild(el('span', 'call', call));
     ownMarker = L.marker([config.lat, config.lon], {
-      icon: L.divIcon({ className: 'mark', iconSize: [24, 24], html: html }), keyboard: false, zIndexOffset: 1000
+      icon: L.divIcon({ className: 'mark', iconSize: iconSize(), html: html }), keyboard: false, zIndexOffset: 1000
     }).addTo(map);
-    ownMarker.bindTooltip(function () { return stations[call] ? tip(stations[call]) : el('b', '', call || 'Moja stacja'); }, { direction: 'top', offset: [0, -10] });
+    ownMarker.bindTooltip(function () { return stations[call] ? tip(stations[call]) : el('b', '', call || 'Moja stacja'); }, tipOptions());
     ownMarker.on('click', function () { if (stations[call]) select(call); });
   }
 

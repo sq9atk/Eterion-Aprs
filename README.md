@@ -22,6 +22,9 @@ Pod przyciskami zoomu jest „Moja lokalizacja”: pokazuje Twoją stację. W pr
 
 Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć zaznaczony obszar.
 
+## Powiększanie
+Na pasku statusu, po prawej, są dwie kontrolki: „Tekst” (litery w panelu i nazwy na prostej mapie) i „Ikony” (przyciski, ikony stacji, odstępy), każda od 80% do 200%. Kliknięcie w procent wraca do 100%. Ustawienie pamięta przeglądarka na danym komputerze. Nazwy na mapie dokładnej i internetowej się nie powiększają.
+
 ## Nadawanie
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól programowi nadawać”.
