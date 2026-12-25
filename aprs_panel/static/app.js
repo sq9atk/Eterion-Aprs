@@ -1605,6 +1605,22 @@
   // --- konsola Direwolfa: dopytujemy o nowe linie tylko, gdy zakładka jest widoczna ---
 
   var consolePos = null, consoleId = '', consoleTimer = 0, consoleBusy = false, CONSOLE_LINES = 1500;
+  var consoleColor = null;  // kolor z ostatniego kodu ANSI; obowiązuje też w następnych liniach
+
+  // Direwolf koloruje kodami ANSI, np. ESC[0;32m; resztę kodów (tło, czyszczenie ekranu) pomijamy
+  function consoleLine(line) {
+    var row = el('div'), parts = line.split(/\x1b\[([0-9;]*[A-Za-z])/);
+    parts.forEach(function (part, i) {
+      if (i % 2) {
+        if (part.slice(-1) !== 'm') return;
+        part.slice(0, -1).split(';').forEach(function (n) { if (/^3[0-7]$/.test(n)) consoleColor = 'c' + n; });
+      } else if (part) {
+        // bez kolorów w logu (direwolf -t 0) wyróżniamy tylko nadane ramki
+        row.appendChild(el('span', consoleColor || (/^\[\d[HL]\]/.test(part) ? 'c35' : ''), part));
+      }
+    });
+    return row;
+  }
   function readConsole(opened) {
     clearTimeout(consoleTimer);
     if (consoleBusy || tab !== 'console' || document.hidden) return;
@@ -1618,14 +1634,13 @@
       consoleBusy = false;
       consolePos = data.exists ? data.pos : null;
       consoleId = data.id;
+      if (data.reset) consoleColor = null;
       if (data.reset || box.querySelector('.empty')) box.textContent = '';
       var part = document.createDocumentFragment();
-      data.lines.forEach(function (line) {
-        part.appendChild(el('div', /^\[\d[HL]\]/.test(line) ? 'sent' : '', line));
-      });
+      data.lines.forEach(function (line) { part.appendChild(consoleLine(line)); });
       box.appendChild(part);
       while (box.childNodes.length > CONSOLE_LINES) box.removeChild(box.firstChild);
-      $('console-info').textContent = data.exists ? 'Direwolf, ostatni wpis: ' + stamp(data.time)
+      $('console-info').textContent = data.exists ? 'Direwolf, ostatni wpis: ' + stamp(data.time) + (consoleColor || !box.firstChild ? '' : ' · log bez kolorów')
         : 'Brak pliku ' + data.path + '. Pojawi się, gdy Direwolfa uruchomi skrypt aprs-start.';
       if (follow) view.scrollTop = view.scrollHeight;
       consoleTimer = setTimeout(readConsole, 2000);
