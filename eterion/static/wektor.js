@@ -7,7 +7,7 @@ var wektorSilnik = (function () {
   var COLORS = {
     jasny: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4'] },
     ciemny: { land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478'] },
-    wojsko: { land: '#10160b', border: '#8b0000', text: '#d6cc9c', road: ['#8b0000', '#74201a', '#a89a62', '#6f6a3e'] }
+    wojsko: { land: '#10160b', border: '#c89a2e', text: '#d6cc9c', road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---
