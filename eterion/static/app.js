@@ -255,6 +255,7 @@
     a.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + icon + '"/></svg>';  // stały napis
     L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); action(); });
     zoomBox.insertBefore(a, before);
+    return a;
   }
   mapButton('Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', zoomBox.firstChild, toggleFullscreen);
   mapButton('Moja lokalizacja',
@@ -317,20 +318,13 @@
       }
     }
   }
-  (function () {
-    var corner = el('div', 'leaflet-top leaflet-right'), box = corner.appendChild(el('label', 'leaflet-control grid-toggle'));
-    var check = box.appendChild(el('input'));
-    check.type = 'checkbox';
-    check.checked = gridOn;
-    box.appendChild(document.createTextNode(' pokaż siatkę'));
-    $('map').querySelector('.leaflet-control-container').appendChild(corner);
-    L.DomEvent.disableClickPropagation(box);
-    check.onchange = function () {
-      gridOn = check.checked;
-      localStorage.setItem('siatka', gridOn ? '1' : '');
-      drawGrid();
-    };
-  }());
+  var gridButton = mapButton('Siatka lokatorów', 'M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13', null, function () {
+    gridOn = !gridOn;
+    localStorage.setItem('siatka', gridOn ? '1' : '');
+    gridButton.setAttribute('aria-pressed', gridOn);
+    drawGrid();
+  });
+  gridButton.setAttribute('aria-pressed', gridOn);
 
   function showOwn() {
     if (!config) return;
@@ -410,6 +404,7 @@
     // kolory mapy mogą iść swoją drogą: wtedy ani khaki, ani filtr motywu
     var tone = config.map_tone || '';
     if (tone) { army = false; dark = tone === 'ciemna'; }
+    var mid = tone === 'srednia' || !tone && config.theme === 'sredni';
     gridDark = dark;
     if (own !== vector) {
       localStorage.setItem('mapa-silnik', own ? 'wektor' : '');
@@ -421,6 +416,9 @@
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
     document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
     document.documentElement.classList.toggle('wojsko', config.theme === 'wojskowy');
+    document.documentElement.classList.toggle('sredni', config.theme === 'sredni');
+    // kafelki (z internetu i z pliku) nie mają średniej palety, przygasza je filtr
+    document.documentElement.classList.toggle('mapa-srednia', mid && !simple && !own);
     localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
     document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
@@ -432,7 +430,7 @@
     baseKey = key;
     if (baseLayer) map.removeLayer(baseLayer);
     baseLayer = null;
-    if (vector) return map.setStyle(army ? 'wojsko' : dark ? 'ciemny' : 'jasny', mapSize());
+    if (vector) return map.setStyle(army ? 'wojsko' : mid ? 'sredni' : dark ? 'ciemny' : 'jasny', mapSize());
     if (offline) {
       baseLayer = protomapsL.leafletLayer({
         url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
@@ -440,7 +438,7 @@
         updateWhenZooming: false, keepBuffer: 3
       });
     } else if (simple) {
-      baseLayer = prostaLayer(army ? 'wojsko' : dark, mapSize());
+      baseLayer = prostaLayer(army ? 'wojsko' : mid ? 'sredni' : dark, mapSize());
     } else {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
@@ -1122,6 +1120,10 @@
     });
   }
   $('tab-settings').onsubmit = function (e) { e.preventDefault(); saveConfig(readSettings()); };
+  // wybór wyglądu przestawia też kolory mapy; potem można je zmienić osobno
+  field('theme').onchange = function () {
+    field('map_tone').value = { jasny: 'jasna', sredni: 'srednia', ciemny: 'ciemna', aprsdroid: 'jasna', wojskowy: '' }[this.value];
+  };
   field('direwolf.type').onchange = function () {
     var port = field('direwolf.port');
     if (port.value === '8000' || port.value === '8001') port.value = this.value === 'kiss' ? '8001' : '8000';

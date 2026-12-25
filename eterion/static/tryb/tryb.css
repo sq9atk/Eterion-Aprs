@@ -7,6 +7,7 @@
 @font-face { font-family: "IBM Plex Mono"; font-weight: 700; src: url(/vendor/fonts/IBMPlexMono-Bold.woff) format("woff"); }
 :root { --page: #eef3f3; --bg: #fff; --soft: #eef3f3; --line: #c6d2d2; --ink: #14262d; --dim: #5a6e74; --main: #12303b; --link: #0b6a66; --accent: #b35300; --bad: #b3261e; }
 /* kolory jak w style.css */
+:root.sredni { --page: #3b464d; --bg: #47535b; --soft: #54616a; --line: #6d7b84; --ink: #f4f7f8; --dim: #c6d0d5; --main: #2c373f; --link: #6fe0c8; --accent: #ffb454; --bad: #ffc0b6; }
 :root.aprsdroid { --page: #000; --bg: #222; --soft: #333; --line: #555; --ink: #fff; --dim: #b0b0b0; --main: #15566f; --link: #33b5e5; --accent: #33b5e5; --bad: #ffb0b0; }
 :root.wojsko { --page: #0e1309; --bg: #0e1309; --soft: #1b2411; --line: #47562a; --ink: #d3e0ac; --dim: #93a26c; --main: #20290f; --link: #ffb000; --accent: #ffb000; --bad: #ff6b4a; }
 * { box-sizing: border-box; }

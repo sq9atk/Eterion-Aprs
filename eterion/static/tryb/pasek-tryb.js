@@ -22,7 +22,7 @@
   box.onclick = function () {
     // starszy panel na serwerze sam nie zapisuje wyglądu dla strony wyboru
     var look = document.documentElement.classList;
-    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('aprsdroid') ? 'aprsdroid' : 'jasny');
+    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('aprsdroid') ? 'aprsdroid' : look.contains('sredni') ? 'sredni' : 'jasny');
     location.href = '/tryb/';
   };
   bar.insertBefore(box, bar.firstChild);

@@ -10,6 +10,9 @@ var prostaLayer = (function () {
   var ARMY = { land: '#10160b', water: '#0c2320', country: '#c89a2e', region: '#6b5a24', text: '#d6cc9c', halo: '#10160b',
     road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] };
 
+  var MID = { land: '#a9b0b0', water: '#6d93ab', country: '#5d3f78', region: '#7a6690', text: '#101a1f', halo: '#a9b0b0',
+    road: ['#a8431a', '#b0621a', '#e9c65a', '#eef0ee', '#d9dcda'] };
+
   function get(url) {
     return fetch(url).then(function (r) {
       if (!r.ok) throw new Error(url);
@@ -175,7 +178,7 @@ var prostaLayer = (function () {
 
   return function (dark, size) {
     return new Layer({
-      colors: dark === 'wojsko' ? ARMY : dark ? DARK : LIGHT, size: size || 1, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+      colors: dark === 'wojsko' ? ARMY : dark === 'sredni' ? MID : dark ? DARK : LIGHT, size: size || 1, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>'
     });
   };
