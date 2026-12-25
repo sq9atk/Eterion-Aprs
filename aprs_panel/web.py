@@ -67,6 +67,8 @@ class Server(ThreadingMixIn, HTTPServer):
     def __init__(self, address, engine, map_path):
         self.engine = engine  # None w trybie „interfejs” i przed wyborem trybu
         self.tunnel = None
+        self.remote = 0  # otwarte strony interfejsów z innych komputerów
+        self.remote_lock = threading.Lock()
         self.panel = None  # modes.Panel, gdy można zmieniać tryb pracy
         self.map = MapFile(map_path)
         self.console_path = os.path.join(DATA_DIR, 'direwolf.log')
@@ -112,7 +114,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/tryb':
             return self.redirect('/tryb/')
         if path == '/tryb/stan' and self.server.panel:
-            return self._send(200, dict(self.server.panel.status(), version=VERSION))
+            return self._send(200, dict(self.server.panel.status(), version=VERSION,
+                                        port=self.server.server_address[1], remote=self.server.remote))
         if path.startswith('/tryb/'):  # zawsze z tego komputera, także gdy reszta strony idzie z serwera
             return self._static('/tryb/index.html' if path == '/tryb/' else path)
         if self._remote():
@@ -258,8 +261,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {'error': str(e)})
 
     def _events(self):
-        q = self.server.engine.subscribe()
+        engine = self.server.engine
+        q = engine.subscribe()
         self.close_connection = True
+        remote = 1 if self.headers.get(tunnel.MARK) else 0
+        with self.server.remote_lock:
+            self.server.remote += remote
         try:
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream')
@@ -279,7 +286,9 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             pass
         finally:
-            self.server.engine.unsubscribe(q)
+            engine.unsubscribe(q)
+            with self.server.remote_lock:
+                self.server.remote -= remote
 
     def _map(self):
         match = RANGE.match(self.headers.get('Range', ''))

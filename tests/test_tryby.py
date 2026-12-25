@@ -89,6 +89,7 @@ class Tryby(unittest.TestCase):
         near.panel.mode = 'interfejs'
         page = self.ask(near, 'GET', '/')
         self.assertIn(b'/tryb/wstawka.js', page[1])
+        self.assertIn(b'/tryb/pasek-tryb.js', page[1])
         self.assertEqual(len(page[1]), int(page[2].getheader('Content-Length')))
         self.assertIn("default-src 'self'", page[2].getheader('Content-Security-Policy'))
         self.assertEqual(self.ask(near, 'GET', '/style.css')[1], self.ask(far, 'GET', '/style.css')[1])
@@ -113,6 +114,8 @@ class Tryby(unittest.TestCase):
         r.readline()
         far.engine._publish('gone', 'SP9ABC')
         self.assertEqual(r.readline(), b'event: gone\n')
+        status = json.loads(self.ask(far, 'GET', '/tryb/stan')[1].decode('utf-8'))
+        self.assertEqual((status['remote'], status['port']), (1, far.server_address[1]))
 
     def test_serwer_znika(self):
         near = self.server(engine=False)

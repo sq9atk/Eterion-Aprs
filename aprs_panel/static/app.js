@@ -165,7 +165,7 @@
   // kontrolki na pasku statusu: minus, plus i kliknięcie w procent wraca do 100%
   // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby kontrolki zostały w oknie
   function fitBar() {
-    var bar = $('pasek'), boxes = ['.p-traffic', '#p-range', '.p-lamps', '.p-clock', '#p-beacon', '#p-last'].map(function (q) { return bar.querySelector(q); });
+    var bar = $('pasek'), boxes = ['.p-traffic', '#p-range', '.p-lamps', '.p-clock', '#p-beacon', '#p-mode', '#p-last'].map(function (q) { return bar.querySelector(q); }).filter(Boolean);
     boxes.forEach(function (b) { b.classList.remove('ciasno'); });
     for (var i = 0; i < boxes.length && bar.scrollWidth > bar.clientWidth; i++) boxes[i].classList.add('ciasno');
   }
