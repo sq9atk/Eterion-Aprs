@@ -145,7 +145,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {'error': str(e)})
             except OSError as e:
                 return self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
-        if self.path in ('/api/beacon', '/api/message', '/api/chat'):
+        if self.path in ('/api/beacon', '/api/message', '/api/chat', '/api/mail/test'):
             return self._transmit(self.path, data if isinstance(data, dict) else {})
         if self.path == '/api/map/start':
             self.server.map.start()
@@ -160,6 +160,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == '/api/beacon':
                 return self._send(200, engine.send_beacon())
+            if path == '/api/mail/test':
+                engine.mail_test()
+                return self._send(200, {})
             if path == '/api/message':
                 return self._send(200, engine.chat_send(data.get('to'), data.get('text') or ''))
             if data.get('action') not in ('path', 'read', 'delete', 'cancel', 'retry'):

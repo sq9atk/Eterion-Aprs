@@ -352,7 +352,7 @@
     ['call', 'lat', 'lon', 'path', 'map', 'theme', 'station_hours'].forEach(function (k) { field(k).value = config[k] === null ? '' : config[k]; });
     field('ascii').checked = config.ascii;
     field('transmit').checked = config.transmit;
-    ['direwolf', 'aprsis', 'beacon'].forEach(function (g) {
+    ['direwolf', 'aprsis', 'beacon', 'mail'].forEach(function (g) {
       Object.keys(config[g]).forEach(function (k) {
         var f = field(g + '.' + k);
         if (f.type === 'checkbox') f.checked = config[g][k]; else f.value = config[g][k];
@@ -363,7 +363,7 @@
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
     var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, theme: field('theme').value, station_hours: field('station_hours').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked };
-    ['direwolf', 'aprsis', 'beacon'].forEach(function (g) {
+    ['direwolf', 'aprsis', 'beacon', 'mail'].forEach(function (g) {
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
     });
@@ -416,6 +416,10 @@
       showSymbol();
       $('symbols').open = false;
     };
+  };
+
+  $('mail-test').onclick = function () {
+    api('/api/mail/test', {}).catch(function (e) { $('mail-state').textContent = e.message; });
   };
 
   // --- beacon ---
@@ -617,6 +621,10 @@
     b.className = 'link ' + state.state;
     b.title = state.text;
     b.setAttribute('aria-label', b.textContent + ': ' + state.text);
+    if (source === 'mail') {
+      b.hidden = state.state === 'wylaczono';
+      $('mail-state').textContent = state.text;
+    }
   }
   function addFrame(f) {
     frames.unshift(f);
@@ -704,7 +712,7 @@
       if (b) select(b.dataset.name, true);
     };
   });
-  ['radio', 'aprsis'].forEach(function (s) { $('link-' + s).onclick = function () { openTab('settings'); }; });
+  ['radio', 'aprsis', 'mail'].forEach(function (s) { $('link-' + s).onclick = function () { openTab('settings'); }; });
   ['show-radio', 'show-aprsis', 'show-tracks'].forEach(function (id) { $(id).onchange = refresh; });
   $('search').oninput = function () { if (tab !== 'stations') openTab('stations'); dirty.list = true; schedule(); };
   openTab('stations');

@@ -10,6 +10,7 @@ from .ax25 import Frame, FrameError
 from .chat import Chat
 from .decode import decode
 from .links import AgwLink, AprsIsLink, KissLink
+from .mail import Mail
 
 DUPLICATE_SECONDS = 30
 TOCALL = 'APZPNL'  # zakres APZ: programy w fazie prób
@@ -45,6 +46,7 @@ class Engine(object):
         self.beacon = {'last': None, 'state': '', 'echo': [], 'next': None}
         self.beacon_info = None
         self.chat = Chat(self)
+        self.mail = Mail(self)
         self.stations = dict((s['name'], s) for s in store.stations(self._since()))
 
     def _since(self):
@@ -56,6 +58,7 @@ class Engine(object):
         for source in ('radio', 'aprsis'):
             self._start_link(source)
         self._plan_beacon()
+        self.mail.start()
         thread = threading.Thread(target=self._maintain, name='porzadki')
         thread.daemon = True
         thread.start()
@@ -64,6 +67,7 @@ class Engine(object):
         self._stop.set()
         for link in list(self.links.values()):
             link.stop()
+        self.mail.stop()
         self.store.close()
 
     def _start_link(self, source):
@@ -100,6 +104,10 @@ class Engine(object):
                 self._start_link('aprsis')
             if any(old[k] != new[k] for k in ('call', 'beacon', 'transmit')):
                 self._plan_beacon()
+            if old['mail'] != new['mail']:
+                self.mail.error = ''
+                self.mail.report()
+                self.mail.wake.set()
         self._publish('config', new)
         return new
 
@@ -257,6 +265,11 @@ class Engine(object):
                 self.beacon['echo'] = self.beacon['echo'] + [digi]
                 self._publish('beacon', dict(self.beacon))
 
+    def mail_test(self):
+        if not self.config['mail']['enabled']:
+            raise cfg.ConfigError('Najpierw włącz maile i zapisz ustawienia')
+        self.mail.test()
+
     # --- rozmowy ---
 
     def chat_messages(self, peer):
@@ -323,6 +336,7 @@ class Engine(object):
                 return
             if report['kind'] == 'wiadomosc':
                 self.chat.receive(source, report['sender'], report['body'], now)
+                self.mail.receive(report['sender'], report['body'], row['raw'], now)
             station = self._update_station(source, frame, report, now, repeated)
             if station:
                 self.store.save_station(station)

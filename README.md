@@ -6,7 +6,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat wiadomościami APRS. Radio 
 
 ## Instalacja
 
-    sudo apt install ./aprs-panel_0.2.0_all.deb
+    sudo apt install ./aprs-panel_0.3.0_all.deb
 
 Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otworzy się sama pod adresem http://127.0.0.1:8073/.
 
@@ -22,6 +22,10 @@ Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otwor
 - Beacon co ustalony czas jest na początku wyłączony. Włącza się go w Ustawieniach.
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio. Nie uruchamiaj obok Xastira z tym samym znakiem, bo potwierdzą oba.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
+
+## Maile z wiadomości
+
+W Ustawieniach można włączyć przekazywanie wiadomości do Ciebie na serwer, który wysyła z nich maile. Program wysyła POST z polami `line1` (nagłówek z czasem, jak w dzienniku Xastira) i `line2` (pakiet). Potwierdzeń nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Skrypt `aprs_msg.py` trzeba wtedy wyłączyć, bo maile przyjdą podwójnie.
 
 ## Mapa z innego komputera
 

@@ -15,6 +15,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `aprs_panel/ax25.py` ramki AX.25 · `links.py` AGWPE, KISS, APRS-IS · `decode.py` treść APRS
 - `aprs_panel/core.py` logika, stacje, zdarzenia. Nie zna przeglądarki; konsola ma użyć tej samej klasy `Engine`
 - `aprs_panel/chat.py` rozmowy, potwierdzenia, ponawianie · `beacon.py` ramka z pozycją. Nadawanie idzie tylko przez `Engine.transmit`
+- `aprs_panel/mail.py` wiadomości na adres WWW, który robi z nich maile. W testach tylko fałszywy serwer, nigdy prawdziwy
 - `aprs_panel/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
 - `aprs_panel/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj
 - `tests/` testy · `tools/deb.sh` buduje paczkę

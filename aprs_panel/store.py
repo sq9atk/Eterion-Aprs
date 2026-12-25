@@ -27,6 +27,9 @@ class Store(object):
                 id INTEGER PRIMARY KEY AUTOINCREMENT, peer TEXT, dir TEXT, ts REAL, text TEXT, number TEXT,
                 state TEXT, source TEXT, tries INTEGER DEFAULT 0, due REAL DEFAULT 0);
             CREATE INDEX IF NOT EXISTS messages_peer ON messages(peer, id);
+            CREATE TABLE IF NOT EXISTS mail(
+                id INTEGER PRIMARY KEY, ts REAL, sender TEXT, addressee TEXT, text TEXT, number TEXT,
+                line1 TEXT, line2 TEXT, state TEXT DEFAULT 'czeka', tries INTEGER DEFAULT 0, due REAL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS chats(peer TEXT PRIMARY KEY, path TEXT, seen INTEGER DEFAULT 0);
         ''')
 
@@ -137,6 +140,35 @@ class Store(object):
             self.db.execute('DELETE FROM chats WHERE peer=?', (peer,))
             self.db.commit()
 
+    # --- maile ---
+
+    def add_mail(self, ts, sender, addressee, text, number, line1, line2, since):
+        """Zwraca False, gdy ta sama wiadomość przyszła już po `since`."""
+        with self.lock:
+            if self.db.execute('SELECT 1 FROM mail WHERE sender=? AND addressee=? AND text=? AND number IS ? AND ts>=?',
+                               (sender, addressee, text, number, since)).fetchone():
+                return False
+            self.db.execute('INSERT INTO mail(ts, sender, addressee, text, number, line1, line2) VALUES(?,?,?,?,?,?,?)',
+                            (ts, sender, addressee, text, number, line1, line2))
+            self.db.commit()
+        return True
+
+    def mail_next(self):
+        rows = self._rows("SELECT id, ts, line1, line2, tries, due FROM mail WHERE state='czeka' "
+                          "ORDER BY due, id LIMIT 1", ())
+        return dict(zip(('id', 'ts', 'line1', 'line2', 'tries', 'due'), rows[0])) if rows else None
+
+    def mail_waiting(self):
+        return self._rows("SELECT COUNT(*) FROM mail WHERE state='czeka'", ())[0][0]
+
+    def mail_last(self):
+        return self._rows("SELECT MAX(due) FROM mail WHERE state='wyslano'", ())[0][0]
+
+    def update_mail(self, mail_id, state, due):
+        with self.lock:
+            self.db.execute('UPDATE mail SET state=?, due=?, tries=tries+1 WHERE id=?', (state, due, mail_id))
+            self.db.commit()
+
     def commit(self):
         with self.lock:
             self.db.commit()
@@ -144,6 +176,7 @@ class Store(object):
     def purge(self, now, station_since):
         with self.lock:
             self.db.execute('DELETE FROM frames WHERE ts<?', (now - FRAME_DAYS * 86400,))
+            self.db.execute("DELETE FROM mail WHERE ts<? AND state!='czeka'", (now - FRAME_DAYS * 86400,))
             self.db.execute('DELETE FROM stations WHERE ts<?', (station_since,))
             self.db.execute('DELETE FROM track WHERE ts<?', (station_since,))
             self.db.commit()

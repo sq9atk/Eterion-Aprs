@@ -13,6 +13,7 @@
   <strong id="own">APRS</strong>
   <button class="link" id="link-radio" title="Direwolf"><i></i><span>Radio</span></button>
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>Internet</span></button>
+  <button class="link" id="link-mail" title="Maile" hidden><i></i><span>Maile</span></button>
   <button id="beacon" title="Nadaj teraz swoją pozycję">Nadaj beacon</button>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
@@ -118,6 +119,13 @@
         </div>
         <label>Promień wokół mojej stacji, km <input name="aprsis.radius" inputmode="numeric"></label>
         <p class="hint">Tylko odbiór. Wymaga znaku i pozycji stacji.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Maile z wiadomości</legend>
+        <label class="check"><input type="checkbox" name="mail.enabled"> Przekazuj wiadomości do mnie na maila</label>
+        <label>Adres serwera <input name="mail.url" autocomplete="off" placeholder="https://"></label>
+        <p class="hint">Serwer dostaje znak nadawcy i treść każdej wiadomości do Twojego znaku, także z innym SSID. Gdy nie ma internetu, program ponawia przez 3 dni. Wyłącz wtedy skrypt aprs_msg.py, bo maile przyjdą podwójnie.</p>
+        <div class="row"><button type="button" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
       </fieldset>
       <fieldset>
         <legend>Mapa i wygląd</legend>

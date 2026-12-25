@@ -17,12 +17,14 @@ DEFAULTS = {
     'ascii': True,
     'transmit': False,
     'beacon': {'enabled': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},
+    'mail': {'enabled': False, 'url': ''},
     'map': 'offline',
     'theme': 'jasny',
     'station_hours': 24,
 }
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
 HOP = re.compile(r'^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$')
+URL = re.compile(r'^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[!-~]*)?$')
 HOST = re.compile(r'^[A-Za-z0-9.:_-]{1,253}$')
 
 
@@ -77,7 +79,7 @@ def validate(raw):
     if not isinstance(raw, dict):
         raise ConfigError('Złe ustawienia')
     parts = {}
-    for key in ('direwolf', 'aprsis', 'beacon'):
+    for key in ('direwolf', 'aprsis', 'beacon', 'mail'):
         part = raw.get(key, {})
         if not isinstance(part, dict):
             raise ConfigError('Złe ustawienia')
@@ -90,6 +92,11 @@ def validate(raw):
         raise ConfigError('Ikona: nieznany symbol')
     if len(comment) > 43:
         raise ConfigError('Opis beacona: najwyżej 43 znaki')
+    mail = {'enabled': bool(parts['mail']['enabled']), 'url': str(parts['mail']['url'] or '').strip()}
+    if mail['url'] and not URL.match(mail['url']):
+        raise ConfigError('Adres maili: wpisz pełny adres, zaczynający się od https://')
+    if mail['enabled'] and not (call and mail['url']):
+        raise ConfigError('Maile wymagają znaku i adresu')
     lat = lon = None
     if c['lat'] is not None and c['lon'] is not None:
         lat = round(_number(c['lat'], -90, 90, 'Szerokość', float), 6)
@@ -117,6 +124,7 @@ def validate(raw):
             'symbol': symbol,
             'comment': comment,
         },
+        'mail': mail,
         'map': _choice(c['map'], ('offline', 'online'), 'Mapa'),
         'theme': _choice(c['theme'], ('jasny', 'ciemny'), 'Wygląd'),
         'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),
