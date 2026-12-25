@@ -276,7 +276,7 @@ summary { cursor: pointer; }
 /* Motyw ciemny i APRSdroid (Android Holo): tylko kolory i wygląd, bez zmian rozkładu */
 :root.aprsdroid {
   --bg: #000; --soft: #1c1c1c; --line: #333; --ink: #fff; --dim: #b0b0b0;
-  --bar: #222; --radio: #30b030; --net: #8080b0; --accent: #33b5e5; --bad: #ffb0b0;
+  --bar: #222; --radio: #1fd11f; --net: #8080b0; --accent: #33b5e5; --bad: #ffb0b0;
 }
 .aprsdroid body { font-family: "Roboto", "Droid Sans", "Ubuntu", "Noto Sans", "DejaVu Sans", sans-serif; }
 .aprsdroid button { border-color: #3d3d3d; border-radius: 2px; background: #333; }
@@ -308,7 +308,7 @@ summary { cursor: pointer; }
 .aprsdroid #stations button.write { background: #333; }
 .aprsdroid .name, .aprsdroid #tab-station h2, .aprsdroid #chat-peer { font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .name { color: #ffffe8; font-size: 16px; }
-.aprsdroid #stations li.mine button:first-child { background: #104410; }
+.aprsdroid #stations li.mine button:first-child { background: #0b560b; }
 .aprsdroid #stations small { color: #d0d0b0; }
 .aprsdroid #stations .note { color: #8080b0; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .path { color: #b0b080; }
@@ -322,7 +322,7 @@ summary { cursor: pointer; }
 .aprsdroid #frames button { background: none; color: #c0c080; font-family: "Droid Sans Mono", "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #frames .path { color: #b0b080; }
 .aprsdroid #frames code, .aprsdroid .raw { color: #8080b0; }
-.aprsdroid #frames .nadane code { color: #30b030; }
+.aprsdroid #frames .nadane code { color: #1fd11f; }
 .aprsdroid #frame-filter button[aria-pressed=false] { background: none; }
 .aprsdroid #filter-all, .aprsdroid #messages small button, .aprsdroid #bulletins small button { border: 0; background: none; }
 .aprsdroid #chats button { background: transparent; }
@@ -331,7 +331,7 @@ summary { cursor: pointer; }
 .aprsdroid #messages li { border-radius: 2px; background: #1c1c1c; color: #80a080; }
 .aprsdroid #messages li.in { color: #8080b0; }
 .aprsdroid #messages li.out { background: #10252d; }
-.aprsdroid #messages li.potwierdzono { color: #30b030; }
+.aprsdroid #messages li.potwierdzono { color: #1fd11f; }
 .aprsdroid #messages li.odrzucono { color: #b03030; }
 .aprsdroid #messages li.brak { color: #a08080; }
 .aprsdroid .symbols button[aria-pressed=true] { border-color: #33b5e5; background: #12404f; }
