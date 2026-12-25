@@ -109,6 +109,25 @@
   try { view = JSON.parse(localStorage.getItem('widok')) || {}; } catch (e) { /* brak zapisanego widoku */ }
   var map = L.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 })
     .setView([view.lat || 52.1, view.lon || 19.4], view.zoom || 6);
+  function mapButton(position, title, icon, action) {
+    var control = L.control({ position: position });
+    control.onAdd = function () {
+      var box = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', 'map-button', box);
+      a.href = '#';
+      a.title = title;
+      a.setAttribute('role', 'button');
+      a.setAttribute('aria-label', title);
+      a.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + icon + '"/></svg>';  // stały napis
+      L.DomEvent.disableClickPropagation(box);
+      L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); action(); });
+      return box;
+    };
+    control.addTo(map);
+  }
+  // w dolnym rogu dodany wcześniej leży niżej, więc lokalizacja przed zoomem
+  mapButton('bottomright', 'Moja lokalizacja',
+    'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', showOwn);
+  mapButton('topright', 'Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', toggleFullscreen);
   L.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map);
   L.control.scale({ imperial: false }).addTo(map);
   map.attributionControl.setPrefix(false);
@@ -120,6 +139,30 @@
     redrawAll();
   });
   $('map').classList.toggle('far', map.getZoom() < 9);
+
+  function showOwn() {
+    if (!config) return;
+    if (config.lat === null) return openTab('settings');  // nie ma pozycji: tam się ją ustawia
+    map.setView([config.lat, config.lon], Math.max(map.getZoom(), 13));
+  }
+
+  function toggleFullscreen() {
+    // okno programu (aprs-okno) samo przełącza pełny ekran po zmianie tytułu
+    if (window.aprsOkno) {
+      var title = document.title;
+      if (title === 'APRS-EKRAN') return;
+      document.title = 'APRS-EKRAN';
+      setTimeout(function () { document.title = title; }, 300);
+      return;
+    }
+    var root = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen).call(document);
+    } else {
+      var enter = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen;
+      if (enter) enter.call(root);
+    }
+  }
 
   // --- podział okna: szerokość panelu, a na wąskim ekranie jego wysokość ---
 
@@ -169,12 +212,15 @@
   };
 
   function setBase() {
-    var offline = config.map === 'offline', dark = config.theme === 'ciemny';
+    var offline = config.map === 'offline', army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
     var simple = config.map === 'prosta';
     var key = [config.map, config.theme, offline ? mapState.version : ''].join('|');
-    var droid = config.theme === 'aprsdroid';  // ciemne okna jak w telefonie, ale mapa jasna
-    document.documentElement.classList.toggle('dark', dark || droid);
-    document.documentElement.classList.toggle('aprsdroid', droid);
+    // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
+    document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
+    document.documentElement.classList.toggle('mapa-ciemna', config.theme === 'ciemny' && (offline || simple));
+    document.documentElement.classList.toggle('wojsko', army);
+    document.documentElement.classList.toggle('mapa-filtr', army && !simple);  // prosta mapa ma własne kolory
+    document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
     showNotice();
     if (key === baseKey) return;
     baseKey = key;
@@ -187,7 +233,7 @@
         updateWhenZooming: false, keepBuffer: 3
       });
     } else if (simple) {
-      baseLayer = prostaLayer(dark);
+      baseLayer = prostaLayer(army ? 'wojsko' : dark);
     } else if (!offline) {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
@@ -251,6 +297,10 @@
       return;
     }
     growTrack(s);
+    if (config && config.lat !== null && name === config.call) {  // własną ikonę rysuje drawOwn
+      if (m) { map.removeLayer(m); delete markers[name]; }
+      return;
+    }
     if (!area) area = map.getBounds().pad(0.3);
     if (!area.contains([s.lat, s.lon])) {  // ikony spoza ekranu tylko spowalniałyby mapę
       if (m) { map.removeLayer(m); delete markers[name]; }
@@ -305,9 +355,15 @@
     if (ownMarker) map.removeLayer(ownMarker);
     ownMarker = null;
     if (config.lat === null) return;
+    // własna stacja ma być widać zawsze, także zanim ktoś powtórzy nasz beacon
+    var call = config.call, html = el('div');
+    html.appendChild(symbol(config.beacon.symbol));
+    html.appendChild(el('span', 'call', call));
     ownMarker = L.marker([config.lat, config.lon], {
-      icon: L.divIcon({ className: 'own-pos', iconSize: [16, 16] }), interactive: false, zIndexOffset: -1000
+      icon: L.divIcon({ className: 'mark', iconSize: [24, 24], html: html }), keyboard: false, zIndexOffset: 1000
     }).addTo(map);
+    ownMarker.bindTooltip(function () { return stations[call] ? tip(stations[call]) : el('b', '', call || 'Moja stacja'); }, { direction: 'top', offset: [0, -10] });
+    ownMarker.on('click', function () { if (stations[call]) select(call); });
   }
 
   // --- panel ---
@@ -338,6 +394,11 @@
     return tag;
   }
 
+  function ageColor(seconds) {
+    var f = Math.min(Math.max(seconds, 0) / 1800, 1);
+    return 'rgb(' + [[255, 128], [255, 128], [232, 80]].map(function (c) { return Math.round(c[0] - (c[0] - c[1]) * f); }).join(',') + ')';
+  }
+
   var stationRows = {};
   function stationRow(s) {
     var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
@@ -365,7 +426,10 @@
         send.dataset.name = s.name;
       }
     }
-    row.classList.toggle('old', now() - s.ts > OLD);  // styl APRSdroid przygasza dawno słyszane
+    // jak w APRSdroidzie: znak i odległość blakną przez 30 minut, moja stacja ma zielone tło
+    var color = document.documentElement.classList.contains('aprsdroid') ? ageColor(now() - s.ts) : '';
+    if (row.color !== color) row.firstChild.querySelector('.name').style.color = row.when.style.color = row.color = color;
+    row.classList.toggle('mine', !!config && s.name === config.call);
     if (row.whenText !== when) row.when.textContent = row.whenText = when;
     if (row.noteText !== note) row.note.textContent = row.noteText = note;
     var path = s.path + '|' + (s.gate || '') + '|' + s.direct;

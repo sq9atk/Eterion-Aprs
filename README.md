@@ -16,6 +16,10 @@ Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otwor
 2. W Ustawieniach wpisz znak i wskaż swoją stację na mapie.
 3. Kliknij „Pobierz mapę Polski” (około 1,5 GB). Pobieranie można przerwać i dokończyć później.
 
+## Przyciski na mapie
+
+Pod przyciskami zoomu jest „Moja lokalizacja”: pokazuje Twoją stację. W prawym górnym rogu mapy jest przełącznik pełnego ekranu.
+
 ## Nadawanie
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól programowi nadawać”.
