@@ -211,10 +211,16 @@
     boxes.forEach(function (b) { b.classList.remove('ciasno'); });
     for (var i = 0; i < boxes.length && bar.scrollWidth > bar.clientWidth; i++) boxes[i].classList.add('ciasno');
   }
-  function placeScales() {  // okienko siedzi tuż nad paskiem i nie wychodzi poza okno
-    var box = $('scales'), bar = $('pasek').offsetHeight;
-    box.style.bottom = (bar + 2) + 'px';
-    box.style.maxHeight = (innerHeight - bar - 6) + 'px';
+  function placeScales() {  // okienko siedzi nad mapą: panelu obok (albo pod nią) nie zasłania, żeby było widać efekt
+    var box = $('scales'), bar = $('pasek').offsetHeight, split = $('split');
+    var side = document.querySelector('aside').getBoundingClientRect();
+    var beside = side.left - split.offsetWidth, above = side.top - split.offsetHeight;
+    var left = beside >= 185, under = !left && side.left < 1 && above >= 180;  // panel obok albo pod mapą
+    var bottom = under ? innerHeight - above + 2 : bar + 2;
+    box.style.width = left ? Math.min(560, beside - 4) + 'px' : '';
+    box.style.bottom = bottom + 'px';
+    box.style.maxHeight = (innerHeight - bottom - 4) + 'px';
+    box.classList.toggle('waskie', left && beside < 270);  // wąska mapa: nazwa nad przyciskami
   }
   function openScales(open) {
     $('scales').hidden = !open;
@@ -273,7 +279,7 @@
       button('scale-' + k + '-more', '+', k === 'd' ? 'więcej' : 'powiększ', 1);
     });
   });
-  var reset = $('scales').appendChild(el('button', 'all', 'Wszystko na zwykłe'));
+  var reset = $('scales').appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Wszystko na zwykłe'));
   reset.type = 'button';
   reset.onclick = function () {
     Object.keys(scales).forEach(function (k) { scales[k] = usual(k); localStorage.setItem(storeKey(k), usual(k)); });
@@ -281,11 +287,7 @@
   };
   window.addEventListener('resize', function () { applyScales(); fitBar(); placeScales(); });
   $('scale-open').onclick = function () { openScales($('scales').hidden); };
-  // zamyka je klik obok albo Esc
-  document.addEventListener('mousedown', function (e) {
-    if (!$('scales').hidden && !$('scales').contains(e.target) && !$('scale-open').contains(e.target)) openScales(false);
-  }, true);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') openScales(false); });
+  // zamyka je tylko drugie kliknięcie „Aa”: można klikać w programie i patrzeć na efekt
   showScales();
   fitBar();
 

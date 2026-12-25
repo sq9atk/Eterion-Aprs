@@ -663,11 +663,11 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 
 /* Rozwijane powiększanie nad paskiem. Stały rozmiar, żeby zawsze dało się wrócić */
 #scale-open { font: 700 18px/1 "IBM Plex Sans", sans-serif; }
-#pasek #scale-open { flex-direction: row; min-width: 54px; padding: 0 10px; border-right: 0; font-size: 18px; font-weight: 700; }
+#pasek #scale-open { -webkit-order: -1; order: -1; flex-direction: row; min-width: 54px; padding: 0 10px; font-size: 18px; font-weight: 700; }
 #scale-open i { margin-left: 5px; font-style: normal; font-size: 12px; }
 #scale-open[aria-expanded=true] { background: #ffffff24; }
-#scales { position: fixed; z-index: 1600; right: 2px; max-width: calc(100% - 4px); overflow-y: auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; width: 560px; padding: 4px 8px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); box-shadow: 0 4px 24px #0006; font: 14px/1.2 "IBM Plex Sans", "DejaVu Sans", sans-serif; }
-#scales .group { flex: 1 1 260px; margin: 0 4px; }
+#scales { position: fixed; z-index: 1600; left: 2px; box-sizing: border-box; max-width: calc(100% - 4px); overflow-y: auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; width: 560px; padding: 4px 8px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); box-shadow: 0 4px 24px #0006; font: 14px/1.2 "IBM Plex Sans", "DejaVu Sans", sans-serif; }
+#scales .group { flex: 1 1 225px; margin: 0 4px; }
 #scales h3 { margin: 6px 0 2px; font-size: 13px; text-transform: uppercase; color: var(--dim); }
 #scales .line { display: flex; align-items: center; min-height: 32px; border-top: 1px solid var(--line); }
 #scales .name { flex: 1; min-width: 0; margin-right: 6px; }
@@ -676,8 +676,11 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #scales button.step { width: 34px; height: 28px; }
 #scales button.now { width: 52px; height: 28px; margin: 0 2px; border-color: transparent; background: none; font-size: 13px; }
 #scales button:disabled { opacity: .35; }
+#scales .foot { flex: 1 1 100%; text-align: right; }
 #scales button.all { margin: 8px 4px 0; padding: 0 12px; height: 28px; font-family: inherit; font-size: 13px; }
 .ciasne #scales small { display: none; }
+#scales.waskie .line { flex-wrap: wrap; justify-content: flex-end; padding-bottom: 3px; }
+#scales.waskie .name { flex-basis: 100%; }
 .ciasne #scales .line { min-height: 30px; }
 
 /* zapytania APRS */
