@@ -1192,7 +1192,21 @@
 
   // --- beacon ---
 
+  // Za wcześnie na ręczne nadanie: sekundy z odpowiedzi programu odliczamy na żywo.
+  var beaconWaitEnd = 0, beaconTick = 0;
   function drawBeacon(error) {
+    var wait = /można znów nadać za (\d+) s/.exec(error || '');
+    if (wait) {
+      beaconWaitEnd = Date.now() + wait[1] * 1000;
+      if (!beaconTick) beaconTick = setInterval(drawBeacon, 1000);
+    } else if (error) beaconWaitEnd = 0;
+    var left = Math.ceil((beaconWaitEnd - Date.now()) / 1000);
+    if (left > 0) {
+      $('beacon-state').textContent = $('beacon-state').title = 'Radiolatarnię można znów nadać za ' + left + ' s';
+      return;
+    }
+    clearInterval(beaconTick);
+    beaconTick = 0;
     var b = beaconState, text = error || b.state || '';
     if (!error && b.last && (b.state === 'nadano' || b.state === 'przekazano')) {
       text = (b.state === 'nadano' ? 'Nadano ' : 'Przekazano do Direwolfa ') + ago(b.last) +
