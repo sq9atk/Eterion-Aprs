@@ -542,7 +542,7 @@
     document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
     // kafelki z internetu są jasne, ciemne robi z nich filtr
-    document.documentElement.classList.toggle('mapa-noc', tone === 'ciemna' && config.map === 'online');
+    document.documentElement.classList.toggle('mapa-noc', dark && !army && !simple && !own && !offline);
     drawGrid();
     showMapInfo();
     if (key === baseKey) return;
