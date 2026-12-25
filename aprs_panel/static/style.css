@@ -128,7 +128,17 @@ nav b { font-weight: normal; color: var(--dim); }
 #console-info { margin: 0; padding: calc(8px * var(--u)) calc(12px * var(--u)); border-bottom: 1px solid var(--line); color: var(--dim); font-size: calc(12.5px * var(--t)); overflow-wrap: anywhere; }
 #console { padding: calc(6px * var(--u)) calc(12px * var(--u)); font: calc(12px * var(--t))/1.4 "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 #console div { min-height: 1.4em; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
-#console .sent { color: var(--accent); }
+/* jak terminal Direwolfa: białe tło w każdym motywie, kolory z palety Tango (domyślna w MATE) */
+#tab-console { background: #fff; }
+#console { color: #000; }
+#console .c30 { color: #000; }
+#console .c31 { color: #c00; }
+#console .c32 { color: #4e9a06; }
+#console .c33 { color: #a07800; }
+#console .c34 { color: #3465a4; }
+#console .c35 { color: #75507b; }
+#console .c36 { color: #06989a; }
+#console-info { background: var(--bg); }
 #frames li { padding: calc(6px * var(--u)) calc(12px * var(--u)) calc(6px * var(--u)) calc(9px * var(--u)); border-bottom: 1px solid var(--line); border-left: 3px solid; }
 #frames button { color: inherit; }
 #frames .path { color: var(--ink); font-size: calc(12.5px * var(--t)); overflow-wrap: anywhere; word-break: break-word; }
