@@ -6,6 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, stationFrom = 'stations', tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
+  var tilesTimer = 0;
   var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0, mode = 'normalny';
   var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null, bulletins = [];
   var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano', bez_odpowiedzi: 'nadano w całości, bez czekania na odpowiedź',
@@ -523,8 +524,8 @@
       // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
       if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
     }
-    // kafelki z internetu mają napisy w obrazku: od 150% „Nazw” idą w dwukrotnym powiększeniu
-    var big = !simple && !own && !offline && scales.n >= 1.5;
+    // kafelki z internetu mają napisy w obrazku: powyżej 100% „Nazw” idą w dwukrotnym powiększeniu
+    var big = !simple && !own && !offline && scales.n > 1;
     var key = [config.map, config.theme, offline ? mapState.version : '', simple || own || offline ? mapSize() : big, tone, rzezba.on(), simple || own ? scales.d : ''].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
@@ -547,7 +548,9 @@
     showMapInfo();
     if (key === baseKey) return;
     baseKey = key;
-    if (baseLayer) map.removeLayer(baseLayer);
+    // warstwa zdjęta w trakcie rysowania nie zgłosi końca: jej licznik „Rysuję mapę” trzeba zatrzymać
+    clearTimeout(tilesTimer);
+    if (baseLayer) { baseLayer.off('loading').off('load'); map.removeLayer(baseLayer); }
     baseLayer = null;
     if (vector) return map.setStyle(palette, mapSize(), scales.d);
     if (offline) {
@@ -567,12 +570,11 @@
     }
     $('map-busy').hidden = true;
     if (!baseLayer) return;
-    var timer = 0;
     baseLayer.on('loading', function () {
-      clearTimeout(timer);
-      timer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
+      clearTimeout(tilesTimer);
+      tilesTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
     });
-    baseLayer.on('load', function () { clearTimeout(timer); $('map-busy').hidden = true; });
+    baseLayer.on('load', function () { clearTimeout(tilesTimer); $('map-busy').hidden = true; });
     baseLayer.addTo(map);
   }
 
