@@ -102,8 +102,8 @@ class Engine(object):
 
     def set_config(self, raw):
         """Zgłasza ConfigError, gdy ustawienia są złe."""
-        new = cfg.validate(raw)
         with self.config_lock:
+            new = cfg.validate(raw, self.config)
             old, self.config = self.config, new
             if self.config_path:
                 cfg.save(self.config_path, new)
@@ -114,12 +114,12 @@ class Engine(object):
                 self._start_link('aprsis')
             if any(old[k] != new[k] for k in ('call', 'beacon', 'transmit')):
                 self._plan_beacon()
-            if old['mail'] != new['mail']:
+            if old['smtp'] != new['smtp']:
                 self.mail.error = ''
                 self.mail.report()
                 self.mail.wake.set()
-        self._publish('config', new)
-        return new
+        self._publish('config', cfg.public(new))
+        return cfg.public(new)
 
     def _maintain(self):
         next_purge = 0
@@ -174,7 +174,7 @@ class Engine(object):
     def snapshot(self):
         with self.lock:
             return {
-                'config': self.config,
+                'config': cfg.public(self.config),
                 'links': dict(self.states),
                 'stations': [dict(s) for s in self.stations.values()],
                 'frames': self.store.frames(200),
@@ -283,7 +283,7 @@ class Engine(object):
                 self._publish('beacon', dict(self.beacon))
 
     def mail_test(self):
-        if not self.config['mail']['enabled']:
+        if not self.config['smtp']['enabled']:
             raise cfg.ConfigError('Najpierw włącz maile i zapisz ustawienia')
         self.mail.test()
 

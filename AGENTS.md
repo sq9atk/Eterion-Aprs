@@ -18,7 +18,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `aprs_panel/chat.py` rozmowy, potwierdzenia, ponawianie · `beacon.py` ramka z pozycją. Nadawanie idzie tylko przez `Engine.transmit`
 - `aprs_panel/digis.py` przekaźniki i podpowiedzi ścieżek z odebranych ramek · `bulletin.py` biuletyny
 - `aprs_panel/images.py` przesyłanie obrazków (opis ramek na początku pliku) · `bitmap.py` ich kompresja · `static/obrazki/` gotowe obrazki (rysuje je `tools/obrazki.py`) · `static/czcionka.js` litery na obrazkach
-- `aprs_panel/mail.py` wiadomości na adres WWW, który robi z nich maile. W testach tylko fałszywy serwer, nigdy prawdziwy
+- `aprs_panel/mail.py` wiadomości mailem przez SMTP. W testach tylko fałszywy serwer, nigdy prawdziwy
 - `aprs_panel/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
 - `aprs_panel/journal.py` dziennik w `~/aprs-panel` · `static/prosta.js` i `static/mapa-prosta/` prosta mapa (danych nie czytaj; robi je `tools/mapa_prosta.py`)
 - `aprs_panel/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj

@@ -234,7 +234,7 @@ class ImageTest(unittest.TestCase):
         self.assertEqual(self.log, [])
 
     def test_mail_pomija_ramki_obrazka(self):
-        self.a.config = dict(self.a.config, mail={'enabled': True, 'url': 'http://127.0.0.1:1/'})
+        self.a.config = dict(self.a.config, smtp={'enabled': True, 'host': '127.0.0.1', 'port': 1, 'encryption': 'none', 'from': 'a@b.pl', 'to': 'c@d.pl'})
         for text in ('#%zz:!abc', 'Obrazek 64x64 z aprs-panel #%zz=051b00000000'):
             self.a.on_frame('radio', Frame('SQ9XYZ', 'APRS', [], (':SP3ABC-1 :' + text).encode()))
         self.assertEqual(self.a.store.mail_waiting(), 0)

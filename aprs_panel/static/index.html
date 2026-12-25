@@ -208,9 +208,21 @@
       </fieldset>
       <fieldset>
         <legend>Maile z wiadomości</legend>
-        <label class="check"><input type="checkbox" name="mail.enabled"> Przekazuj wiadomości do mnie na maila</label>
-        <label>Adres serwera <input name="mail.url" autocomplete="off" placeholder="https://"></label>
-        <p class="hint">Serwer dostaje znak nadawcy i treść każdej wiadomości do Twojego znaku, także z innym SSID. Gdy nie ma internetu, program ponawia przez 3 dni. Wyłącz wtedy skrypt aprs_msg.py, bo maile przyjdą podwójnie.</p>
+        <label class="check"><input type="checkbox" name="smtp.enabled"> Przekazuj wiadomości do mnie na maila</label>
+        <label>Gotowy MAILER_DSN albo MAIL_URL (nieobowiązkowo) <input name="smtp.dsn" type="password" autocomplete="new-password" placeholder="smtp://login:haslo@serwer:587"></label>
+        <p class="hint">Po zapisaniu wypełni pola poniżej.</p>
+        <div class="pair">
+          <label>Serwer SMTP <input name="smtp.host" autocomplete="off"></label>
+          <label>Port <input name="smtp.port" inputmode="numeric"></label>
+        </div>
+        <label>Szyfrowanie
+          <select name="smtp.encryption"><option value="starttls">STARTTLS (zwykle port 587)</option><option value="ssl">SSL/TLS (zwykle port 465)</option><option value="none">Bez szyfrowania (hasło idzie otwarcie)</option></select>
+        </label>
+        <label>Login <input name="smtp.user" autocomplete="off"></label>
+        <label>Hasło <input name="smtp.password" type="password" autocomplete="new-password"></label>
+        <label>Adres nadawcy <input name="smtp.from" autocomplete="off" placeholder="taki jak login"></label>
+        <label>Wyślij na adres <input name="smtp.to" autocomplete="off"></label>
+        <p class="hint">Mailem idzie każda wiadomość do Twojego znaku, także z innym SSID. Gdy nie ma internetu, program ponawia przez 3 dni. Wyłącz wtedy skrypt aprs_msg.py, bo maile przyjdą podwójnie.</p>
         <div class="row"><button type="button" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
       </fieldset>
       <fieldset>

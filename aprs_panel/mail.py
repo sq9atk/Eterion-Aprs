@@ -1,10 +1,12 @@
-"""Przekazywanie odebranych wiadomości na adres WWW, który robi z nich maile."""
+"""Przekazywanie odebranych wiadomości mailem, przez serwer SMTP."""
+import email.header
+import email.mime.text
+import email.utils
+import smtplib
+import ssl
 import threading
 import time
 import traceback
-import urllib.error
-import urllib.parse
-import urllib.request
 
 from .chat import parse
 from .images import ours
@@ -17,11 +19,8 @@ DAYS = ('pon', 'wto', 'śro', 'czw', 'pią', 'sob', 'nie')
 MONTHS = ('sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru')
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Przekierowany POST zamienia się w GET i gubi treść, więc to błąd, a nie sukces."""
-
-    def redirect_request(self, *args, **kwargs):
-        return None
+class Refused(Exception):
+    """Błąd z gotowym opisem dla użytkownika."""
 
 
 def header(ts):
@@ -31,11 +30,59 @@ def header(ts):
                                       time.strftime('%d %H:%M:%S', t), time.strftime('%Z %Y', t))
 
 
-def post(url, line1, line2):
-    data = urllib.parse.urlencode({'line1': line1, 'line2': line2}).encode('ascii')
-    request = urllib.request.Request(url, data, {'User-Agent': 'aprs-panel'})
-    with urllib.request.build_opener(NoRedirect).open(request, timeout=TIMEOUT) as r:
-        r.read(65536)
+def compose(c, row):
+    sender = ''.join(ch for ch in row['sender'] if ch.isprintable())  # z eteru, a trafia do nagłówka
+    body = '{}\n\nNadawca: {}\n\n{}\n{}\n'.format(row['text'], sender, row['line1'], row['line2'])
+    message = email.mime.text.MIMEText(body.encode('utf-8', 'replace').decode('utf-8'), 'plain', 'utf-8')
+    message['Subject'] = email.header.Header('APRS: wiadomość od ' + sender, 'utf-8')
+    message['From'] = c['from']
+    message['To'] = c['to']
+    message['Date'] = email.utils.formatdate(row['ts'], localtime=True)
+    # ten sam przy ponowieniu, więc skrzynka może odrzucić powtórkę
+    message['Message-ID'] = '<aprs-{}-{}@{}>'.format(row['id'], int(row['ts']), c['from'].rpartition('@')[2])
+    return message.as_string()
+
+
+def send(c, message):
+    context = ssl.create_default_context()  # sprawdza certyfikat i nazwę serwera
+    if c['encryption'] == 'ssl':
+        server = smtplib.SMTP_SSL(c['host'], c['port'], timeout=TIMEOUT, context=context)
+    else:
+        server = smtplib.SMTP(c['host'], c['port'], timeout=TIMEOUT)
+    try:
+        server.ehlo()
+        if c['encryption'] == 'starttls':
+            if not server.has_extn('starttls'):  # nigdy nie wysyłamy hasła otwartym tekstem po cichu
+                raise Refused('Serwer nie obsługuje STARTTLS, zmień port albo szyfrowanie')
+            server.starttls(context=context)
+            server.ehlo()
+        if c['user']:
+            if not server.has_extn('auth'):
+                raise Refused('Serwer nie przyjmuje logowania przy tym porcie i szyfrowaniu')
+            server.login(c['user'], c['password'])
+        server.sendmail(c['from'], [c['to']], message)
+    finally:
+        try:
+            server.quit()  # błąd po przyjęciu wiadomości nie może wywołać powtórki
+        except Exception:
+            server.close()
+
+
+def describe(e):
+    """Opis błędu po polsku. SMTPException dziedziczy po OSError, więc kolejność ma znaczenie."""
+    if isinstance(e, Refused):
+        return str(e)
+    if isinstance(e, smtplib.SMTPAuthenticationError):
+        return 'Serwer odrzucił login lub hasło ({})'.format(e.smtp_code)
+    if isinstance(e, smtplib.SMTPRecipientsRefused):
+        return 'Serwer odrzucił adres odbiorcy'
+    if isinstance(e, smtplib.SMTPSenderRefused):
+        return 'Serwer odrzucił adres nadawcy ({})'.format(e.smtp_code)
+    if isinstance(e, smtplib.SMTPResponseException):
+        return 'Serwer odpowiedział błędem {}'.format(e.smtp_code)
+    if isinstance(e, (ssl.SSLError, ssl.CertificateError)):
+        return 'Błąd szyfrowania, sprawdź port, szyfrowanie i nazwę serwera: {}'.format(e)
+    return 'Brak połączenia z serwerem: {}'.format(e or type(e).__name__)
 
 
 class Mail(object):
@@ -65,7 +112,7 @@ class Mail(object):
         """Przyjmuje wiadomość do naszego znaku, z dowolnym SSID. Potwierdzeń nie przekazuje."""
         c = self.engine.config
         parsed = parse(body)
-        if not c['mail']['enabled'] or not parsed or parsed[1] != 'tekst' or not parsed[2] or ours(parsed[2]):
+        if not c['smtp']['enabled'] or not parsed or parsed[1] != 'tekst' or not parsed[2] or ours(parsed[2]):
             return
         to, _, text, number = parsed
         if to.partition('-')[0] != c['call'].partition('-')[0]:
@@ -76,13 +123,13 @@ class Mail(object):
     def test(self):
         call, now = self.engine.config['call'], time.time()
         raw = '{}>APZPNL::{:<9}:Wiadomosc probna z aprs-panel'.format(call, call)
-        self.store.add_mail(now, call, call, 'proba', None, header(now), raw, now)
+        self.store.add_mail(now, call, call, 'Wiadomość próbna z aprs-panel', None, header(now), raw, now)
         self.wake.set()
 
     def report(self):
         """Stan pokazywany w nagłówku strony."""
         waiting = self.store.mail_waiting()
-        if not self.engine.config['mail']['enabled']:
+        if not self.engine.config['smtp']['enabled']:
             state, text = 'wylaczono', 'Wyłączone'
         elif self.error:
             state, text = 'blad', self.error + ('. Czeka: {}'.format(waiting) if waiting else '')
@@ -106,29 +153,25 @@ class Mail(object):
 
     def step(self, now):
         """Wysyła jedną wiadomość. Zwraca, ile sekund czekać do następnej próby."""
-        c = self.engine.config['mail']
+        c = self.engine.config['smtp']
         row = self.store.mail_next() if c['enabled'] else None
         if not row:
             return 3600
         if row['due'] > now:
             return row['due'] - now
         self.report()
-        error, final = '', now - row['ts'] > GIVE_UP
+        error, final, locked = '', now - row['ts'] > GIVE_UP, False
         try:
-            post(c['url'], row['line1'], row['line2'])
-        except urllib.error.HTTPError as e:
-            error = 'Serwer odpowiedział błędem {}'.format(e.code)
-            if 300 <= e.code < 400:  # nie wiadomo, czy przyjął; powtórki mogłyby dać wiele maili
-                error, final = 'Serwer przekierował na inny adres, wiadomość pominięta', True
+            send(c, compose(c, row))
         except Exception as e:
-            error = 'Brak połączenia z serwerem: {}'.format(getattr(e, 'reason', None) or e or type(e).__name__)
+            error, locked = describe(e), isinstance(e, smtplib.SMTPAuthenticationError)
         self.error = error
+        delay = RETRY[row['tries']] if row['tries'] < len(RETRY) else 3600
         if not error:
             self.store.update_mail(row['id'], 'wyslano', now)
         elif final:
             self.store.update_mail(row['id'], 'porzucono', now)
         else:
-            delay = RETRY[row['tries']] if row['tries'] < len(RETRY) else 3600
             self.store.update_mail(row['id'], 'czeka', now + delay)
         self.report()
-        return 1
+        return delay if locked else 1  # seria złych haseł z kolejki mogłaby zablokować konto

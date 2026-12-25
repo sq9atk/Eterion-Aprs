@@ -43,7 +43,7 @@ Do wyboru jest 30 gotowych obrazków, własny plik albo sam tekst. Na obrazku ś
 
 ## Maile z wiadomości
 
-W Ustawieniach można włączyć przekazywanie wiadomości do Ciebie na serwer, który wysyła z nich maile. Program wysyła POST z polami `line1` (nagłówek z czasem, jak w dzienniku Xastira) i `line2` (pakiet). Potwierdzeń nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Skrypt `aprs_msg.py` trzeba wtedy wyłączyć, bo maile przyjdą podwójnie.
+W Ustawieniach można włączyć przekazywanie wiadomości do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki. Skrypt `aprs_msg.py` trzeba wyłączyć, bo maile przyjdą podwójnie.
 
 ## Prosta mapa
 

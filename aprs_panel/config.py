@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import urllib.parse
 
 HOME = os.path.expanduser('~')
 CONFIG_DIR = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.join(HOME, '.config'), 'aprs-panel')
@@ -20,14 +21,15 @@ DEFAULTS = {
     'ascii': True,
     'transmit': False,
     'beacon': {'enabled': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},
-    'mail': {'enabled': False, 'url': ''},
+    'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
+             'from': '', 'to': ''},
     'map': 'offline',
     'theme': 'jasny',
     'station_hours': 24,
 }
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
 HOP = re.compile(r'^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$')
-URL = re.compile(r'^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[!-~]*)?$')
+ADDRESS = re.compile(r'^[!#-+\--9=?A-~.]+@[A-Za-z0-9.-]+$')
 HOST = re.compile(r'^[A-Za-z0-9.:_-]{1,253}$')
 
 
@@ -77,12 +79,67 @@ def valid_call(value, name='Znak'):
     return call
 
 
-def validate(raw):
+def parse_dsn(dsn):
+    """MAILER_DSN albo MAIL_URL z Symfony. Błędy nie mogą zawierać adresu, bo jest w nim hasło."""
+    wrong = ConfigError('MAILER_DSN: wpisz np. smtp://login:haslo@serwer:587 (znaki specjalne w haśle jako %XX)')
+    try:
+        url = urllib.parse.urlsplit(str(dsn).strip().strip('"\''))
+        host, port = url.hostname, url.port
+        if url.scheme not in ('smtp', 'smtps') or not host or (port is None and url.netloc.rpartition(':')[2].isdigit()):
+            raise wrong
+    except ValueError:
+        raise wrong
+    query = dict(urllib.parse.parse_qsl(url.query))
+    ssl = url.scheme == 'smtps' or query.get('encryption') == 'ssl' or port == 465
+    return {'host': host, 'port': port or (465 if ssl else 587), 'encryption': 'ssl' if ssl else 'starttls',
+            'user': urllib.parse.unquote(url.username or '') or query.get('username', ''),
+            'password': urllib.parse.unquote(url.password or '') or query.get('password', '')}
+
+
+def _smtp(part, call, old):
+    if str(part.get('dsn') or '').strip():
+        part = dict(part, **parse_dsn(part['dsn']))
+    s = {'enabled': bool(part['enabled']), 'host': str(part['host'] or '').strip(),
+         'port': _number(part['port'], 1, 65535, 'Port serwera poczty'),
+         'user': str(part['user'] or '').strip(), 'password': str(part['password'] or ''),
+         'encryption': _choice(part['encryption'], ('starttls', 'ssl', 'none'), 'Szyfrowanie'),
+         'from': str(part['from'] or '').strip(), 'to': str(part['to'] or '').strip()}
+    if s['host'] and not HOST.match(s['host']):
+        raise ConfigError('Serwer poczty: zły adres')
+    # strona nie dostaje hasła, więc puste pole znaczy „bez zmian”, ale tylko dla tego samego konta
+    if not s['password'] and old and (old['host'], old['user']) == (s['host'], s['user']):
+        s['password'] = old['password']
+    if not s['user']:
+        s['password'] = ''
+    try:
+        (s['user'] + s['password']).encode('ascii')
+    except UnicodeEncodeError:
+        raise ConfigError('Login i hasło poczty: bez polskich liter i innych znaków spoza ASCII')
+    if not s['from'] and ADDRESS.match(s['user']):
+        s['from'] = s['user']
+    for key, name in (('from', 'Adres nadawcy'), ('to', 'Adres odbiorcy')):
+        if s[key] and not ADDRESS.match(s[key]):
+            raise ConfigError(name + ': wpisz adres e-mail')
+    if s['enabled']:
+        if not (call and s['host'] and s['from'] and s['to']):
+            raise ConfigError('Maile wymagają znaku, serwera, adresu nadawcy i odbiorcy')
+        if s['user'] and not s['password']:
+            raise ConfigError('Wpisz hasło poczty')
+    return s
+
+
+def public(config):
+    """Ustawienia dla strony: bez hasła."""
+    smtp = dict(config['smtp'], password='', password_set=bool(config['smtp']['password']))
+    return dict(config, smtp=smtp)
+
+
+def validate(raw, old=None):
     """Zwraca pełne, sprawdzone ustawienia. Brakujące pola dostają wartości domyślne."""
     if not isinstance(raw, dict):
         raise ConfigError('Złe ustawienia')
     parts = {}
-    for key in ('direwolf', 'aprsis', 'beacon', 'mail'):
+    for key in ('direwolf', 'aprsis', 'beacon', 'smtp'):
         part = raw.get(key, {})
         if not isinstance(part, dict):
             raise ConfigError('Złe ustawienia')
@@ -95,11 +152,6 @@ def validate(raw):
         raise ConfigError('Ikona: nieznany symbol')
     if len(comment) > 43:
         raise ConfigError('Opis beacona: najwyżej 43 znaki')
-    mail = {'enabled': bool(parts['mail']['enabled']), 'url': str(parts['mail']['url'] or '').strip()}
-    if mail['url'] and not URL.match(mail['url']):
-        raise ConfigError('Adres maili: wpisz pełny adres, zaczynający się od https://')
-    if mail['enabled'] and not (call and mail['url']):
-        raise ConfigError('Maile wymagają znaku i adresu')
     lat = lon = None
     if c['lat'] is not None and c['lon'] is not None:
         lat = round(_number(c['lat'], -90, 90, 'Szerokość', float), 6)
@@ -127,7 +179,7 @@ def validate(raw):
             'symbol': symbol,
             'comment': comment,
         },
-        'mail': mail,
+        'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'map': _choice(c['map'], ('offline', 'online', 'prosta'), 'Mapa'),
         'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy'), 'Wygląd'),
         'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),
@@ -155,6 +207,8 @@ def load(path):
 def save(path, config):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # w pliku jest hasło poczty
+    os.chmod(tmp, 0o600)
+    with open(fd, 'w', encoding='utf-8') as f:
         json.dump(config, f, indent=2, ensure_ascii=False)
     os.replace(tmp, path)

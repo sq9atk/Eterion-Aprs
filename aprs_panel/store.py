@@ -269,9 +269,9 @@ class Store(object):
         return True
 
     def mail_next(self):
-        rows = self._rows("SELECT id, ts, line1, line2, tries, due FROM mail WHERE state='czeka' "
+        rows = self._rows("SELECT id, ts, sender, text, line1, line2, tries, due FROM mail WHERE state='czeka' "
                           "ORDER BY due, id LIMIT 1", ())
-        return dict(zip(('id', 'ts', 'line1', 'line2', 'tries', 'due'), rows[0])) if rows else None
+        return dict(zip(('id', 'ts', 'sender', 'text', 'line1', 'line2', 'tries', 'due'), rows[0])) if rows else None
 
     def mail_waiting(self):
         return self._rows("SELECT COUNT(*) FROM mail WHERE state='czeka'", ())[0][0]
