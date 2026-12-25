@@ -112,11 +112,13 @@
   <aside>
     <nav role="tablist">
       <button role="tab" data-tab="stations">Stacje <b id="count">0</b></button>
-      <button role="tab" data-tab="chats">Czat <b id="unread" class="badge" hidden></b></button>
+      <button role="tab" data-tab="chats">Wiadomości <b id="unread" class="badge" hidden></b></button>
+      <button role="tab" data-tab="bulletins">Biuletyn <b id="bulletin-count"></b></button>
       <button role="tab" data-tab="frames">Ramki</button>
       <button role="tab" data-tab="console">Konsola</button>
       <button role="tab" data-tab="weather">Pogoda</button>
-      <button role="tab" data-tab="telemetry">Telemetria</button>
+      <button role="tab" data-tab="telemetry">Tele</button>
+      <button role="tab" data-tab="spammers">Obciążenie</button>
       <button role="tab" data-tab="blocked">Blokady</button>
       <button role="tab" data-tab="settings">Ustawienia</button>
     </nav>
@@ -143,7 +145,7 @@
     </div>
     <div class="tab" id="tab-chats" hidden>
       <form id="chat-new"><input name="to" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC-7" aria-label="Znak rozmówcy"><button>Nowa rozmowa</button></form>
-      <div class="bar"><button type="button" id="open-bulletins">Biuletyny <b id="bulletin-count"></b></button> <button type="button" id="chats-clear" hidden>Wyczyść</button></div>
+      <div class="bar" hidden><button type="button" id="chats-clear">Wyczyść</button></div>
       <ul id="chats"></ul>
       <p class="empty" id="chats-empty">Nie ma jeszcze rozmów. Wpisz znak i napisz pierwszą wiadomość.</p>
     </div>
@@ -161,7 +163,6 @@
         <div><small id="chat-count"></small><button type="button" id="chat-image">Obrazek</button><button class="main">Wyślij</button></div></form>
     </div>
     <div class="tab" id="tab-bulletins" hidden>
-      <div class="chat-head"><button id="bulletins-back" type="button">Wszystkie rozmowy</button><strong>Biuletyny</strong></div>
       <form id="bulletin-form">
         <p class="hint">Biuletyn trafia do wszystkich w zasięgu i nie ma potwierdzeń. Nowa treść z tym samym numerem zastępuje poprzednią.</p>
         <textarea name="text" rows="2" maxlength="67" aria-label="Treść biuletynu" placeholder="Treść, do 67 znaków"></textarea>
@@ -176,6 +177,11 @@
       </form>
       <ul id="bulletins"></ul>
       <p class="empty" id="bulletins-empty">Nie odebrano jeszcze żadnego biuletynu.</p>
+    </div>
+    <div class="tab" id="tab-spammers" hidden>
+      <div class="bar"><small id="spammers-rule"></small> <button type="button" id="spammers-set">Zmień próg</button></div>
+      <ul id="spammers"></ul>
+      <p class="empty" id="spammers-empty">Nikt nie nadaje za często.</p>
     </div>
     <div class="tab" id="tab-frames" hidden>
       <button id="frames-new" class="main" hidden></button>
@@ -286,6 +292,14 @@
         <label>Pamiętaj stacje przez, godz. <input name="station_hours" inputmode="numeric"></label>
         <p class="hint" id="map-info"></p>
         <button type="button" id="map-update">Pobierz mapę Polski</button>
+      </details>
+      <details class="section" id="set-zamulacze">
+        <summary>Obciążenie</summary>
+        <div class="pair">
+          <label>Od ilu pakietów <input name="spam_count" inputmode="numeric"></label>
+          <label>W ciągu ilu minut <input name="spam_minutes" inputmode="numeric"></label>
+        </div>
+        <p class="hint">Liczą się nadania odebrane przez radio. Powtórzenia przez przekaźniki i ramki z internetu się nie liczą.</p>
       </details>
       <details class="section" id="set-tryb">
         <summary>Tryb pracy</summary>

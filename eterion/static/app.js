@@ -494,14 +494,20 @@
 
   function openTab(name) {
     tab = name;
-    ['stations', 'station', 'weather', 'telemetry', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
-      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || ((name === 'chat' || name === 'bulletins') && b.dataset.tab === 'chats'));
+      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || (name === 'chat' && b.dataset.tab === 'chats'));
     });
     dirty.list = dirty.frames = true;
     schedule();
     tellView();
     if (name === 'console') readConsole(true);
+    if (name === 'bulletins') {
+      if (!bulletinForm.path.value && config) bulletinForm.path.value = config.path;
+      bulletinPaths.close();
+      drawBulletins();
+    }
+    if (name === 'spammers') { if (!$('spammers').firstChild) { $('spammers-empty').hidden = true; $('spammers').appendChild(spin('Liczę pakiety')); } readSpammers(); }
   }
 
   function via(text, name, title) {
@@ -798,7 +804,7 @@
   function select(name, pan) {
     var before = selected;
     selected = name;
-    if (tab !== 'station') stationFrom = tab === 'weather' || tab === 'telemetry' ? tab : 'stations';
+    if (tab !== 'station') stationFrom = tab === 'weather' || tab === 'telemetry' || tab === 'spammers' ? tab : 'stations';
     [before, name].forEach(function (n) { if (n && stations[n]) dirty.map[n] = dirty.map[n] || 1; });
     openTab('station');
     drawDetails();
@@ -819,7 +825,7 @@
   function drawDetails(rows) {
     var s = stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
-    var back = el('button', '', { weather: 'Raporty pogodowe', telemetry: 'Telemetria' }[stationFrom] || 'Wszystkie stacje');
+    var back = el('button', '', { weather: 'Raporty pogodowe', telemetry: 'Tele', spammers: 'Obciążenie' }[stationFrom] || 'Wszystkie stacje');
     back.onclick = function () {
       var was = selected;
       selected = null;
@@ -887,7 +893,7 @@
 
   function field(name) { return $('tab-settings').elements[name]; }
   function fillSettings() {
-    ['call', 'lat', 'lon', 'path', 'map', 'theme', 'station_hours'].forEach(function (k) { field(k).value = config[k] === null ? '' : config[k]; });
+    ['call', 'lat', 'lon', 'path', 'map', 'theme', 'station_hours', 'spam_count', 'spam_minutes'].forEach(function (k) { field(k).value = config[k] === null ? '' : config[k]; });
     field('ascii').checked = config.ascii;
     field('transmit').checked = config.transmit;
     ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
@@ -903,7 +909,7 @@
   }
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
-    var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, theme: field('theme').value, station_hours: field('station_hours').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked };
+    var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, theme: field('theme').value, station_hours: field('station_hours').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked };
     ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); if (f) out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
@@ -978,6 +984,48 @@
   $('mail-test').onclick = function () {
     api('/api/mail/test', {}).catch(function (e) { $('mail-state').textContent = e.message; });
   };
+
+  // --- obciążenie kanału ---
+
+  var spammersAsk = 0;
+  function readSpammers() {
+    var ask = ++spammersAsk;
+    api('/api/spammers').then(function (data) {
+      if (ask === spammersAsk) drawSpammers(data);
+    }, function (e) {
+      if (ask !== spammersAsk) return;
+      $('spammers').textContent = '';
+      $('spammers-empty').textContent = e.message;
+      $('spammers-empty').hidden = false;
+    });
+  }
+  function drawSpammers(data) {
+    var box = document.createDocumentFragment();
+    $('spammers-rule').textContent = 'Od ' + data.count + ' pakietów przez radio w ' + data.minutes + ' min.';
+    data.list.forEach(function (s) {
+      var li = el('li'), who = el('button', 'who'), hide = el('button', '', 'Zablokuj');
+      who.type = hide.type = 'button';
+      who.appendChild(el('span', 'name', s.name));
+      who.appendChild(el('small', '', s.count + ' pakietów, średnio co ' + (s.every < 120 ? Math.round(s.every) + ' s' : Math.round(s.every / 60) + ' min') + ', ostatni ' + ago(s.last)));
+      if (stations[s.name]) who.onclick = function () { select(s.name, true); };
+      else who.disabled = true;  // nadaje tylko obiekty: nie ma własnej stacji do pokazania
+      hide.onclick = function () {
+        hide.disabled = true;
+        block(s.name, true).then(function (ok) {
+          if (ok) readSpammers();
+          else { hide.disabled = false; openTab('blocked'); }  // tam widać, czemu się nie udało
+        });
+      };
+      li.appendChild(who);
+      li.appendChild(hide);
+      box.appendChild(li);
+    });
+    $('spammers').textContent = '';
+    $('spammers').appendChild(box);
+    $('spammers-empty').textContent = 'Nikt nie nadaje za często.';
+    $('spammers-empty').hidden = data.list.length > 0;
+  }
+  $('spammers-set').onclick = function () { openSettings('set-zamulacze'); };
 
   // --- blokady ---
 
@@ -1075,7 +1123,7 @@
     $('chats').textContent = '';
     $('chats').appendChild(box);
     $('chats-empty').hidden = list.length > 0;
-    $('chats-clear').hidden = !list.length;
+    $('chats-clear').parentNode.hidden = !list.length;
     $('unread').hidden = !unread;
     $('unread').textContent = unread;
     document.title = (unread ? '(' + unread + ') ' : '') + (config && config.call ? config.call + ' Eterion' : 'Eterion');
@@ -1560,13 +1608,6 @@
     $('bulletins').appendChild(box);
     $('bulletins-empty').hidden = bulletins.length > 0;
   }
-  $('open-bulletins').onclick = function () {
-    if (!bulletinForm.path.value) bulletinForm.path.value = config.path;
-    bulletinPaths.close();
-    openTab('bulletins');
-    drawBulletins();
-  };
-  $('bulletins-back').onclick = function () { bulletinPaths.close(); openTab('chats'); };
   bulletinForm.text.oninput = function () {
     $('bulletin-state').className = '';
     $('bulletin-state').textContent = this.value ? this.value.length + ' z 67' : '';
@@ -1700,8 +1741,8 @@
   // --- podgląd zdalnego sterowania ---
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
-  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Pogoda', telemetry: 'Telemetria', chats: 'Czat', chat: 'Rozmowa z',
-    bulletins: 'Biuletyny', frames: 'Ramki', console: 'Konsola', blocked: 'Blokady', settings: 'Ustawienia' };
+  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Pogoda', telemetry: 'Tele', spammers: 'Obciążenie', chats: 'Wiadomości', chat: 'Rozmowa z',
+    bulletins: 'Biuletyn', frames: 'Ramki', console: 'Konsola', blocked: 'Blokady', settings: 'Ustawienia' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
@@ -1956,7 +1997,7 @@
     Object.keys(stations).forEach(function (n) { dirty.map[n] = dirty.map[n] || 1; });
     schedule();
   }
-  function refresh() { drawAbout(); dirty.list = true; drawBeacon(); drawChats(); drawBulletins(); redrawAll(); }
+  function refresh() { if (tab === 'spammers') readSpammers(); drawAbout(); dirty.list = true; drawBeacon(); drawChats(); drawBulletins(); redrawAll(); }
   setInterval(refresh, 30000);
 
   // --- połączenie z programem ---

@@ -30,6 +30,8 @@ DEFAULTS = {
     'map': 'offline',
     'theme': 'jasny',
     'station_hours': 24,
+    'spam_count': 15,  # od tylu pakietów w spam_minutes minut stacja trafia do zakładki Obciążenie
+    'spam_minutes': 30,
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
 }
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
@@ -218,6 +220,8 @@ def validate(raw, old=None):
         'map': _choice(c['map'], ('offline', 'online', 'prosta', 'wektor'), 'Mapa'),
         'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy'), 'Wygląd'),
         'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),
+        'spam_count': _number(c['spam_count'], 3, 1000, 'Obciążenie: liczba pakietów'),
+        'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Obciążenie: czas w minutach'),
     }
     if out['aprsis']['enabled'] and (not call or lat is None):
         raise ConfigError('APRS-IS wymaga znaku i pozycji stacji')

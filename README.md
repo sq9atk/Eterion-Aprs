@@ -51,9 +51,9 @@ Na pasku statusu, po prawej, są trzy kontrolki: „Tekst” (litery w panelu i 
 
 Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę”. Lista zawiera ścieżki podstawowe i tylko te przekaźniki, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy przekaźnik obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
 
-Biuletyny są w zakładce Czat. Można je nadać raz albo z powtórkami, które da się przerwać.
+Biuletyny są w zakładce „Biuletyn”. Można je nadać raz albo z powtórkami, które da się przerwać.
 
-W zakładce „Telemetria” są stacje, które nadały telemetrię (ramki `T#` albo dane w komentarzu pozycji), z ostatnim odczytem każdej. Nazwy kanałów, jednostki i przeliczniki pokazują się po odebraniu od stacji ramek `PARM`, `UNIT`, `EQNS` i `BITS`; do tego czasu widać surowe liczby.
+W zakładce „Tele” są stacje, które nadały telemetrię (ramki `T#` albo dane w komentarzu pozycji), z ostatnim odczytem każdej. Nazwy kanałów, jednostki i przeliczniki pokazują się po odebraniu od stacji ramek `PARM`, `UNIT`, `EQNS` i `BITS`; do tego czasu widać surowe liczby.
 
 Wiadomość można wysłać także na własny znak. Idzie w eter raz, bez ponawiania i potwierdzeń, i od razu pokazuje się jako odebrana; gdy powtórzy ją przekaźnik, stan zmienia się na „wróciła z eteru”. Obrazek do siebie tylko pojawia się w rozmowie, bez nadawania.
 
@@ -64,6 +64,9 @@ W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej
 Gdy rozmówca tylko odbiera, nie poprosi o części. Przy wysłanym obrazku kliknij wtedy „⏩ Nie czekaj”: pójdzie zapowiedź i od razu wszystkie części. Zgubionych nikt nie zamówi, ale „⏩ Nadaj jeszcze raz” uzupełni u odbiorcy to, czego brakuje. Przycisk jest w programie nadawcy od wersji 0.19.0, odbiorcy wystarczy 0.9.0.
 
 Do wyboru jest 30 gotowych obrazków, własny plik albo sam tekst. Na obrazku średnim (64 punkty) mieści się w wierszu 16 małych, 12 zwykłych albo 6 dużych liter, także polskich; na małym (32) 8, 6 albo 3, na dużym (96) 24, 19 albo 9. Domyślnie tekst jest pod obrazkiem i zajmuje najwyżej połowę wysokości.
+
+## Obciążenie
+W zakładce „Obciążenie” są stacje, które same nadały przez radio za dużo pakietów: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Obciążenie”). Powtórzenia przez przekaźniki i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
 
 ## Blokady
 W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę. Panel nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego wiadomości i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.

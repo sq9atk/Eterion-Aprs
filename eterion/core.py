@@ -241,6 +241,25 @@ class Engine(object):
         return {'station': station, 'track': self.store.track(name, self._since()),
                 'frames': self.store.frames(30, name)}
 
+    def spammers(self, now=None):
+        """Stacje, które same nadały przez radio za dużo pakietów w ostatnich spam_minutes minutach."""
+        now = now or time.time()
+        limit, minutes = self.config['spam_count'], self.config['spam_minutes']
+        heard = {}  # znak -> czasy kolejnych nadań
+        for row in self.store.frames_since(now - minutes * 60):
+            # ramka z internetu przez bramkę ('gate') nie jest nadaniem tej stacji w eterze
+            if row['source'] != 'radio' or 'gate' in row:
+                continue
+            # ta sama ramka powtórzona przez przekaźnik to nie nowe nadanie
+            if row.get('repeated') and '*' in row['raw'].partition(':')[0]:
+                continue
+            heard.setdefault(row['sender'], []).append(row['ts'])
+        out = [{'name': name, 'count': len(times), 'every': (times[-1] - times[0]) / (len(times) - 1), 'last': times[-1]}
+               for name, times in heard.items()
+               if len(times) >= limit and name != self.config['call'] and not self.hidden(name)]
+        out.sort(key=lambda s: (-s['count'], s['name']))
+        return {'list': out, 'count': limit, 'minutes': minutes}
+
     def clear_frames(self, name=None):
         """Czyści listę ramek (całą albo jednej stacji). Dziennik na dysku zostaje."""
         with self.lock:

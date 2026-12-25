@@ -84,3 +84,22 @@ class Restart(unittest.TestCase):
             self.assertEqual(json.loads(r.read().decode()), {})
         thread.join(5)
         self.assertFalse(thread.is_alive())
+
+
+class Zamulacze(unittest.TestCase):
+    def test_prog_powtorki_i_blokada(self):
+        engine = Engine(Store(':memory:'), config.validate({'call': 'SP9ME', 'spam_count': 3}))
+        for n in range(3):
+            direct = frame('>status {}'.format(n))
+            engine.on_frame('radio', direct)
+            digi = frame('>status {}'.format(n))
+            digi.path = ['SR9X*']
+            engine.on_frame('radio', digi)  # powtórka przez przekaźnik
+            engine.on_frame('radio', frame('>to samo', src='SP3RET'))  # sam powtarza: liczy się
+            engine.on_frame('radio', frame('>ja {}'.format(n), src='SP9ME'))
+            engine.on_frame('aprsis', frame('>net {}'.format(n), src='SP3NET'))
+        got = engine.spammers()
+        self.assertEqual([(s['name'], s['count']) for s in got['list']], [('SP3ABC', 3), ('SP3RET', 3)])
+        engine.block('SP3ABC')
+        self.assertEqual([s['name'] for s in engine.spammers()['list']], ['SP3RET'])
+        self.assertEqual(engine.spammers(now=10 ** 10)['list'], [])

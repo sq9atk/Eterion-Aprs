@@ -142,6 +142,8 @@ class Handler(BaseHTTPRequestHandler):
             frames, following = self.server.engine.store.older_frames(
                 int(before), hidden, skip=self.server.engine._hidden_row)
             return self._send(200, {'frames': frames, 'next': following})
+        if path == '/api/spammers':
+            return self._send(200, self.server.engine.spammers())
         if path == '/api/console':
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             position = query.get('od', [''])[0]

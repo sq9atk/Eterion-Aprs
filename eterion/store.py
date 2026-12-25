@@ -89,6 +89,10 @@ class Store(object):
         rows = self._rows(sql + ' ORDER BY id DESC LIMIT ?', args + (limit,))
         return [dict(json.loads(data), id=i) for i, data in rows]
 
+    def frames_since(self, since):
+        """Od najstarszych."""
+        return [json.loads(r[0]) for r in self._rows('SELECT data FROM frames WHERE ts>=? ORDER BY id', (since,))]
+
     def older_frames(self, before, hidden=(), limit=200, scan=3000, skip=None):
         """Ramki starsze niż `before` bez ukrytych źródeł i rodzajów. Drugi wynik: skąd czytać dalej, None na końcu.
 
