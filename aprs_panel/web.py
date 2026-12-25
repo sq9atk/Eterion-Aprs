@@ -205,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, engine.image_send(data.get('to'), data))
             if path == '/api/message':
                 return self._send(200, engine.chat_send(data.get('to'), data.get('text') or ''))
-            if data.get('action') not in ('path', 'read', 'delete', 'cancel', 'retry'):
+            if data.get('action') not in ('path', 'read', 'delete', 'cancel', 'retry', 'push'):
                 return self._send(400, {'error': 'Złe zapytanie'})
             message_id = data.get('id')
             engine.chat_action(data['action'], data.get('peer'), data.get('path'),

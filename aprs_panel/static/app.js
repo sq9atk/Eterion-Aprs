@@ -7,7 +7,7 @@
   var stations = {}, markers = {}, tracks = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, stationFrom = 'stations', tab = 'stations', baseLayer = null, baseKey = '', ownMarker = null, picking = false, area = null;
   var chats = {}, chatPeer = null, chatRows = [], beaconState = {}, version = null, bulletins = [];
-  var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano',
+  var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano', bez_odpowiedzi: 'nadano w całości, bez czekania na odpowiedź',
     wyslano: 'nadano do siebie', wrocilo: 'wróciła z eteru', bez_nadawania: 'do siebie, bez nadawania',
     zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
   var dirty = { map: {}, list: false, frames: false }, scheduled = false;
@@ -1065,6 +1065,12 @@
         var b = el('button', '', action === 'cancel' ? 'Przerwij' : m.dir === 'in' ? 'Poproś o resztę' : 'Wyślij ponownie');
         b.onclick = function () { api('/api/chat', { action: action, id: m.id }); };
         small.appendChild(b);
+      }
+      if (m.image && m.dir === 'out' && /^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state)) {
+        var push = el('button', '', m.state === 'bez_odpowiedzi' ? '⏩ Nadaj jeszcze raz' : '⏩ Nie czekaj');
+        push.title = 'Nadaj zapowiedź i od razu wszystkie części, bez czekania na odpowiedź. Dla rozmówcy, który tylko odbiera.';
+        push.onclick = function () { api('/api/chat', { action: 'push', id: m.id }); };
+        small.appendChild(push);
       }
       li.appendChild(small);
       box.appendChild(li);

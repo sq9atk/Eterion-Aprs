@@ -427,11 +427,11 @@ class Engine(object):
 
     def chat_action(self, action, peer=None, path=None, message_id=None):
         with self.lock:
-            if action == 'retry':
+            if action in ('retry', 'push'):
                 row = self.store.message(message_id)
                 if row:
                     self._not_blocked(row['peer'])
-            if action in ('cancel', 'retry'):
+            if action in ('cancel', 'retry', 'push'):
                 getattr(self.chat, action)(message_id)
                 return
             peer = self._peer(peer)

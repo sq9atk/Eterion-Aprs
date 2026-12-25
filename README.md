@@ -44,6 +44,8 @@ Wiadomość można wysłać także na własny znak. Idzie w eter raz, bez ponawi
 
 W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika aprs-panel 0.9.0 lub nowszego. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
 
+Gdy rozmówca tylko odbiera, nie poprosi o części. Przy wysłanym obrazku kliknij wtedy „⏩ Nie czekaj”: pójdzie zapowiedź i od razu wszystkie części. Zgubionych nikt nie zamówi, ale „⏩ Nadaj jeszcze raz” uzupełni u odbiorcy to, czego brakuje. Przycisk jest w programie nadawcy od wersji 0.19.0, odbiorcy wystarczy 0.9.0.
+
 Do wyboru jest 30 gotowych obrazków, własny plik albo sam tekst. Na obrazku średnim (64 punkty) mieści się w wierszu 16 małych, 12 zwykłych albo 6 dużych liter, także polskich; na małym (32) 8, 6 albo 3, na dużym (96) 24, 19 albo 9. Domyślnie tekst jest pod obrazkiem i zajmuje najwyżej połowę wysokości.
 
 ## Blokady

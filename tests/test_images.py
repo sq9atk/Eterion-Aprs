@@ -229,6 +229,52 @@ class ImageTest(unittest.TestCase):
         self.assertEqual(self.texts('SQ9XYZ'), [])
         self.assertEqual(self.row(self.b)['state'], 'niepelny')
 
+    def test_bez_czekania_na_odpowiedz(self):
+        self.b.config = dict(self.b.config, transmit=False)
+        lost = []
+
+        def lose(me, info):  # druga część ginie za pierwszym razem
+            lost.append(info[15:17] == ':' + bitmap.ALPHABET[1])
+            return lost[-1] and sum(lost) == 1
+        self.lose = lose
+        sent = picture(noise=0.05)
+        self.a.image_send('SQ9XYZ', sent)
+        self.run_for(10)
+        self.a.chat_action('push', message_id=self.row(self.a)['id'])
+        self.run_for(1000)
+        parts = self.a.image_size(sent)['parts']
+        self.assertEqual(len(self.log), 1 + 1 + parts)
+        self.assertEqual(self.row(self.a)['state'], 'bez_odpowiedzi')
+        self.assertEqual((self.row(self.b)['state'], self.row(self.b)['image']['left']), ('odbieranie', 1))
+        self.a.chat_action('push', message_id=self.row(self.a)['id'])
+        self.run_for(200)
+        got = self.row(self.b)
+        self.assertEqual((got['state'], got['image']['bits']), ('odebrano', sent['bits']))
+        self.assertEqual(len(self.log), 2 * (1 + parts) + 1)
+        self.assertEqual(len(self.b.store.messages('SP3ABC-1')), 1)
+        self.assertEqual(self.texts('SQ9XYZ'), [])
+
+    def test_bez_czekania_gdy_rozmowca_jednak_odpowiada(self):
+        sent = picture(noise=0.05)
+        self.lose = lambda me, info: me == 'SQ9XYZ' and len(self.log) < 8
+        self.a.image_send('SQ9XYZ', sent)
+        self.run_for(3)
+        self.a.chat_action('push', message_id=self.row(self.a)['id'])
+        self.run_for(300)
+        self.check_arrived(sent)
+
+    def test_bez_czekania_mozna_przerwac(self):
+        self.b.config = dict(self.b.config, transmit=False)
+        self.a.image_send('SQ9XYZ', picture(noise=0.05))
+        self.run_for(3)
+        self.a.chat_action('push', message_id=self.row(self.a)['id'])
+        self.run_for(12)
+        self.a.chat_action('cancel', message_id=self.row(self.a)['id'])
+        self.run_for(20)
+        count = len(self.log)
+        self.run_for(600)
+        self.assertEqual((len(self.log), self.row(self.a)['state']), (count, 'anulowano'))
+
     def test_zle_dane_ze_strony(self):
         good = picture()
         for bad in ({}, dict(good, w=200), dict(good, bits='x'), dict(good, bits=None), dict(good, h=8)):

@@ -165,3 +165,8 @@ class Chat(object):
             self.images.retry(row)
         elif row and row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):
             self._publish(self.store.update_message(message_id, state='czeka', tries=0, due=0))
+
+    def push(self, message_id):
+        row = self.store.message(message_id)
+        if row and 'image' in row:
+            self.images.push(row)

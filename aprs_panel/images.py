@@ -8,6 +8,7 @@ Wszystkie ramki to zwykłe wiadomości bez numeru, więc inne programy ich nie p
     #%k7+    #%k7!    #%k7-                        mam cały / nie chcę / nadawca przerwał
 
 Części idą dopiero po prośbie. Gdy rozmówca nie ma tego programu albo nie słyszy, w eter idzie tylko zapowiedź.
+Z przycisku „Nie czekaj” (`blind`) idzie zapowiedź i od razu wszystkie części, żeby odebrała je stacja, która nie nadaje.
 """
 import base64
 import re
@@ -97,12 +98,15 @@ class Images(object):
             self._save(row, image)
         return self.store.message(row['id'])
 
+    def _announce(self, row, image):
+        text = 'Obrazek {w}x{h} z aprs-panel #%{ref}={n:02d}{codec}{via}{crc}'.format(n=len(image['parts']), **image)
+        return self._transmit(row['peer'], self._path(row['peer'], image), text)
+
     def _offer(self, row, image, now):
         if image['tries'] >= len(OFFER):
             self._save(row, image, 'brak')
             return False
-        text = 'Obrazek {w}x{h} z aprs-panel #%{ref}={n:02d}{codec}{via}{crc}'.format(n=len(image['parts']), **image)
-        if not self._transmit(row['peer'], self._path(row['peer'], image), text):
+        if not self._announce(row, image):
             return None
         image.update(due=now + OFFER[image['tries']], tries=image['tries'] + 1, last=now)
         self._save(row, image)
@@ -113,6 +117,12 @@ class Images(object):
         if image['last'] < now - EXPIRE:
             self._save(row, image, 'brak')
             return False
+        if image.get('blind') == 'zapowiedz':  # bez niej odbiorca nie wie, co składa
+            if not self._announce(row, image):
+                return None
+            image.update(blind='czesci', last=now)
+            self._save(row, image)
+            return True
         if not image['want']:
             return self._offer(row, image, now) if image['due'] <= now else False
         for i in image['want']:
@@ -127,7 +137,8 @@ class Images(object):
         image['sent'][str(i)] = image['last'] = now
         image['left'] = len(image['want'])
         image.update(due=now + AFTER, tries=0)
-        self._save(row, image)
+        # bez czekania na odpowiedź po ostatniej części nie ma już nic do zrobienia
+        self._save(row, image, 'bez_odpowiedzi' if image.get('blind') and not image['want'] else None)
         return True
 
     def _asked(self, peer, ref, mask, now):
@@ -137,7 +148,7 @@ class Images(object):
             self._answer(peer, image or {'ref': ref, 'via': 'b'}, '-', now)
         elif want and row['state'] != 'potwierdzono' and not (  # kopia tej samej prośby z przekaźnika
                 mask == image.get('mask') and now - image['asked'] < ANSWER_GAP):
-            image.update(want=want, left=len(want), mask=mask, asked=now, last=now, tries=0)
+            image.update(want=want, left=len(want), mask=mask, asked=now, last=now, tries=0, blind='')
             self._save(row, image, 'wysylanie')
 
     # --- odbiorca ---
@@ -227,7 +238,7 @@ class Images(object):
                 self._save(row, image, 'niepelny')
         else:
             row, image = self.store.find_image(peer, 'out', ref)
-            if row and row['state'] in OUT + ('brak',):
+            if row and row['state'] in OUT + ('brak', 'bez_odpowiedzi'):
                 image.update(want=[], left=0 if sign == '+' else image['left'])
                 self._save(row, image, 'potwierdzono' if sign == '+' else 'odrzucono')
         return True
@@ -266,8 +277,16 @@ class Images(object):
     def retry(self, row):
         image, now = self.store.image(row['id']), time.time()
         if row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):
-            image.update(tries=0, due=0, want=[], last=now)
+            image.update(tries=0, due=0, want=[], last=now, blind='')
             self._save(row, image, 'zapowiedz')
         elif row['dir'] == 'in' and row['state'] in ('niepelny', 'anulowano'):
             image.update(tries=0, due=0, last=now, broken=0)
             self._save(row, image, 'odbieranie')
+
+    def push(self, row):
+        """Wysyła wszystkie części od razu, także do kogoś, kto tylko odbiera i o nie nie poprosi."""
+        image, now = self.store.image(row['id']), time.time()
+        if row['dir'] == 'out' and row['state'] in ('zapowiedz', 'brak', 'bez_odpowiedzi'):
+            want = list(range(len(image['parts'])))
+            image.update(blind='zapowiedz', want=want, left=len(want), tries=0, due=0, last=now)
+            self._save(row, image, 'wysylanie')
