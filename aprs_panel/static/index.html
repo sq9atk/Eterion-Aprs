@@ -239,12 +239,27 @@
     </form>
   </aside>
 </main>
+<footer id="pasek" aria-label="Pasek statusu">
+  <div id="p-sweep"></div>
+  <div class="p-box p-lamps" title="Lampki: ramka z radia, z internetu, nadana">
+    <span id="p-rx"><i></i>RX</span><span id="p-net"><i></i>NET</span><span id="p-tx"><i></i>TX</span>
+  </div>
+  <div class="p-box p-clock"><b id="p-time">--:--:--</b><small id="p-utc">--:-- UTC</small></div>
+  <div class="p-box p-traffic" title="Ruch z ostatnich 30 minut, słupek to minuta"><canvas id="p-chart" width="179" height="32"></canvas><small id="p-total">ramki z 30 min: 0</small></div>
+  <button type="button" class="p-box" id="p-last" title="Ostatnio słyszana stacja i kierunek do niej">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5"/><path class="north" d="M16 1.5v4"/><path id="p-arrow" d="M16 5l6 18-6-4-6 4z" style="display:none"/></svg>
+    <span><b id="p-call">–</b><small id="p-info">czekam na stację</small></span>
+  </button>
+  <button type="button" class="p-box" id="p-range" title="Najdalsza stacja odebrana dziś z radia"><small>Zasięg dziś</small><b id="p-km">–</b><small id="p-far"></small></button>
+  <button type="button" class="p-box" id="p-beacon" title="Czas do następnego beacona"><small>Beacon za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
+</footer>
 <script src="compat.js"></script>
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/protomaps-leaflet.js"></script>
 <script src="prosta.js"></script>
 <script src="czcionka.js"></script>
 <script src="obrazki.js"></script>
+<script src="pasek.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
