@@ -3,3 +3,6 @@ __pycache__/
 *.pmtiles
 *.db
 *.whl
+*.deb
+*.bundle
+konfiguracja/
