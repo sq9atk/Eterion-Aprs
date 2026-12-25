@@ -23,6 +23,7 @@
   function draw(s) {
     var t = s.tunnel, first = !filled;
     current = s;
+    window.wyglad(s.theme);
     if (first) {
       filled = true;
       form.querySelector('[value=' + s.mode + ']').checked = true;

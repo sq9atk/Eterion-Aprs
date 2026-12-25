@@ -295,6 +295,7 @@
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
     document.documentElement.classList.toggle('mapa-ciemna', config.theme === 'ciemny' && (offline || simple));
     document.documentElement.classList.toggle('wojsko', army);
+    localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
     document.documentElement.classList.toggle('mapa-filtr', army && !simple);  // prosta mapa ma własne kolory
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
     showNotice();

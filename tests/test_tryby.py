@@ -76,7 +76,10 @@ class Tryby(unittest.TestCase):
         self.assertEqual((status, r.getheader('Location')), (302, '/tryb/?czekam'))
         self.assertEqual(self.ask(s, 'GET', '/api/state')[0], 503)
         self.assertEqual(self.ask(s, 'GET', '/tryb/')[0], 200)
-        self.assertFalse(json.loads(self.ask(s, 'GET', '/tryb/stan')[1].decode())['ready'])
+        config.save(os.path.join(self.dir, 'ustawienia.json'), config.validate({'theme': 'wojskowy'}))
+        state = json.loads(self.ask(s, 'GET', '/tryb/stan')[1].decode())
+        self.assertFalse(state['ready'])
+        self.assertEqual(state['theme'], 'wojskowy')
         self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'normalny'})
         self.assertEqual(self.ask(s, 'GET', '/api/state')[0], 200)
 

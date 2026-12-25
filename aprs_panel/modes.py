@@ -32,10 +32,14 @@ class Panel(object):
         except (OSError, ValueError, KeyError, TypeError) as e:
             print('Pomijam uszkodzony plik {}: {}'.format(self.path, e))
 
+    def theme(self):
+        engine = self.server.engine
+        return (engine.config if engine else config.load(os.path.join(self.directory, 'ustawienia.json')))['theme']
+
     def status(self):
         t = self.server.tunnel
         return {'mode': self.mode, 'ready': self.ready, 'ssh': self.ssh, 'tunnel': t and t.status(),
-                'engine': self.server.engine is not None}
+                'engine': self.server.engine is not None, 'theme': self.theme()}
 
     def start(self, mode=None, password=None, remember=False):
         """Uruchamia tryb. Przejście między normalnym a serwerem nie przerywa odbioru."""

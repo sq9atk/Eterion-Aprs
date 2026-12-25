@@ -1,32 +1,45 @@
+:root { --page: #eef3f3; --bg: #fff; --soft: #eef3f3; --line: #c6d2d2; --ink: #14262d; --dim: #5a6e74; --main: #12303b; --link: #0b6a66; --accent: #b35300; --bad: #b3261e; }
+/* kolory jak w style.css */
+:root.aprsdroid { --page: #000; --bg: #222; --soft: #333; --line: #555; --ink: #fff; --dim: #b0b0b0; --main: #15566f; --link: #33b5e5; --accent: #33b5e5; --bad: #ffb0b0; }
+:root.wojsko { --page: #0e1309; --bg: #0e1309; --soft: #1b2411; --line: #47562a; --ink: #d3e0ac; --dim: #93a26c; --main: #20290f; --link: #ffb000; --accent: #ffb000; --bad: #ff6b4a; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; padding: 24px 12px; background: #eef3f3; color: #14262d; cursor: default; font: 15px/1.45 "Ubuntu", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
-main { max-width: 560px; margin: 0 auto; padding: 20px 24px 24px; border-radius: 12px; background: #fff; }
+body { min-height: 100vh; margin: 0; padding: 24px 12px; background: var(--page); color: var(--ink); cursor: default; font: 15px/1.45 "Ubuntu", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 20px 24px 24px; border-radius: 12px; background: var(--bg); }
 h1 { margin: 0 0 12px; font-size: 22px; }
-label { display: block; margin-bottom: 10px; color: #5a6e74; }
+label { display: block; margin-bottom: 10px; color: var(--dim); }
 input { font: inherit; }
-input:not([type=radio]):not([type=checkbox]) { display: block; width: 100%; margin-top: 2px; padding: 7px 9px; border: 1px solid #b9c8c8; border-radius: 6px; background: #fff; color: #14262d; cursor: text; }
-.mode { display: flex; align-items: flex-start; padding: 10px 12px; border: 1px solid #d3dddd; border-radius: 8px; color: #14262d; cursor: pointer; }
-.mode:hover { background: #eef3f3; }
+input:not([type=radio]):not([type=checkbox]) { display: block; width: 100%; margin-top: 2px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); cursor: text; }
+.mode { display: flex; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); cursor: pointer; }
+.mode:hover { background: var(--soft); }
 .mode input { flex: none; margin: 4px 10px 0 0; cursor: pointer; }
 .mode b, .mode small { display: block; }
-.mode small, .hint { color: #5a6e74; font-size: 13.5px; }
+.mode small, .hint { color: var(--dim); font-size: 13.5px; }
 fieldset { margin: 0 0 12px; padding: 4px 0 0; border: 0; }
 .pair { display: flex; }
 .pair > * { flex: 1; min-width: 0; }
 .pair > .short { flex: 0 0 110px; margin-left: 10px; }
-.check { color: #14262d; cursor: pointer; }
+.check { color: var(--ink); cursor: pointer; }
 .check input { cursor: pointer; }
 .hint { margin: -4px 0 12px; }
-button { padding: 8px 16px; border: 1px solid #12303b; border-radius: 6px; background: #12303b; color: #fff; font: inherit; cursor: pointer; }
+button { padding: 8px 16px; border: 1px solid var(--main); border-radius: 6px; background: var(--main); color: #fff; font: inherit; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
-a { margin-left: 12px; color: #0b6a66; cursor: pointer; }
-#state { margin: 0 0 14px; padding: 9px 12px; border-left: 4px solid #7d9198; background: #eef3f3; overflow-wrap: anywhere; }
+a { margin-left: 12px; color: var(--link); cursor: pointer; }
+#state { margin: 0 0 14px; padding: 9px 12px; border-left: 4px solid #7d9198; background: var(--soft); overflow-wrap: anywhere; }
 #state.polaczono { border-color: #2c9c58; }
 #state.laczenie { border-color: #d99a00; }
-#state.blad { border-color: #b3261e; }
+#state.blad { border-color: var(--bad); }
 #state:empty, #error:empty, #warning:empty { display: none; }
-#error { color: #b3261e; }
+#error { color: var(--bad); }
 #trust { margin-bottom: 16px; }
 code { cursor: text; overflow-wrap: anywhere; }
-:focus-visible { outline: 2px solid #b35300; outline-offset: 1px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.aprsdroid main { border-top: 2px solid #33b5e5; border-radius: 2px; }
+.aprsdroid button { border-color: #33b5e5; }
+.wojsko body { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+.wojsko main { border: 1px solid var(--line); }
+.wojsko main, .wojsko button, .wojsko input, .wojsko .mode { border-radius: 0 !important; }
+.wojsko h1, .wojsko b, .wojsko button { text-transform: uppercase; letter-spacing: .08em; }
+.wojsko h1 { color: var(--accent); }
+.wojsko button { border-color: var(--accent); color: var(--accent); }
+.wojsko input[type=radio], .wojsko input[type=checkbox] { -webkit-filter: sepia(1) hue-rotate(40deg); filter: sepia(1) hue-rotate(40deg); }
