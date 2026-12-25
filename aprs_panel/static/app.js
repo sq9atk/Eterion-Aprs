@@ -1719,7 +1719,7 @@
     schedule();
   }
   var pasek = window.Pasek({
-    stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; },
+    stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; }, version: function () { return version; },
     now: now, ago: ago, distance: distance, kmText: kmText, openSettings: openSettings,
     select: function (name) { select(name, true); }
   });

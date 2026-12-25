@@ -5,7 +5,7 @@ window.Pasek = function (app) {
   var MINUTES = 30, KINDS = ['radio', 'aprsis', 'nadane'];
   var $ = function (id) { return document.getElementById(id); };
   var buckets = {}, lastId = 0, drawn = '', colors = null, theme = null;
-  var heard = { radio: null, aprsis: null }, lampTimers = {}, swept = 0, best = null;
+  var heard = { radio: null, aprsis: null }, lampTimers = {}, best = null;
   try { best = JSON.parse(localStorage.getItem('zasieg')); } catch (e) { /* brak zapisu */ }
 
   function text(id, value) { var e = $(id); if (e.textContent !== value) e.textContent = value; }
@@ -27,15 +27,6 @@ window.Pasek = function (app) {
     clearTimeout(lampTimers[id]);
     lampTimers[id] = setTimeout(function () { e.classList.remove('on'); }, 400);
   }
-  // błysk wzdłuż paska po ramce z radia, nie częściej niż co 2 sekundy
-  function sweep() {
-    var e = $('p-sweep'), t = Date.now();
-    if (t - swept < 2000) return;
-    swept = t;
-    e.classList.remove('run');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('run'); }); });
-  }
-
   function chart() {
     var minute = Math.floor(app.now() / 60), canvas = $('p-chart'), rows = [], total = 0, top = 4, i, b;
     var look = document.documentElement.className.replace(/\b(leaflet|splitting|picking)\S*/g, '');
@@ -118,7 +109,7 @@ window.Pasek = function (app) {
     if (document.hidden) return;
     var d = new Date(app.now() * 1000);
     text('p-time', two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()));
-    text('p-utc', two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ' UTC');
+    text('p-utc', two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ' UTC' + (app.version() ? ' · v' + app.version() : ''));
     beacon();
     last();
     chart();
@@ -139,7 +130,7 @@ window.Pasek = function (app) {
     frame: function (f) {
       if (!add(f)) return;
       if (f.source === 'nadane') lamp('p-tx');
-      else if (f.source === 'radio') { lamp('p-rx'); sweep(); }
+      else if (f.source === 'radio') lamp('p-rx');
       else lamp('p-net');
     }
   };

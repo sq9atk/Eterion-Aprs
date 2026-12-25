@@ -457,14 +457,9 @@ summary { cursor: pointer; }
 .p-bar { display: block; width: calc(80px * var(--u)); height: calc(6px * var(--u)); margin-top: 2px; background: var(--p-off); }
 .p-bar i { display: block; width: 0; height: 100%; background: var(--p-nadane); }
 #pasek .ciasno { display: none; }  /* nie mieści się przy tym powiększeniu */
-#p-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; pointer-events: none; visibility: hidden; }
-#p-sweep::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(90px * var(--u)); background: linear-gradient(90deg, #ffffff00, var(--p-glow)); opacity: .28; }
-#p-sweep.run { animation: p-sweep .9s steps(18); }
-@keyframes p-sweep { 0% { visibility: visible; transform: translateX(-90px); } 100% { visibility: visible; transform: translateX(100%); } }
 .aprsdroid #pasek { --p-bg: #111; --p-ink: #fff; --p-dim: #b0b0b0; --p-glow: #33b5e5; --p-line: #333; --p-radio: #30d030; --p-aprsis: #a0a0e0; --p-nadane: #ffbb33; }
 .wojsko #pasek { --p-bg: #0e1309; --p-ink: #d3e0ac; --p-dim: #93a26c; --p-glow: #ffb000; --p-line: #47562a; --p-radio: #8fd14f; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #d3e0ac1a; }
 .wojsko #pasek, .wojsko .p-lamps i { border-radius: 0; }
 .wojsko #pasek small { text-transform: uppercase; letter-spacing: .04em; }
 @media (max-width: 1000px) { #pasek #p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 calc(8px * var(--u)); } }
 @media (max-width: 760px) { #pasek .p-traffic, #pasek .p-lamps { display: none; } #pasek .p-clock { min-width: 0; } #pasek .p-clock small { display: none; } .p-clock b { font-size: calc(17px * var(--t)); } #p-call { font-size: calc(17px * var(--t)); } #pasek #p-beacon { min-width: 0; } .p-bar { width: calc(56px * var(--u)); } }
-@media (prefers-reduced-motion: reduce) { #p-sweep.run { animation: none; } }
