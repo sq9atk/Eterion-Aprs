@@ -15,6 +15,7 @@ DEFAULTS = {
     'aprsis': {'enabled': False, 'host': 'euro.aprs2.net', 'port': 14580, 'radius': 100},
     'path': 'WIDE2-1',
     'ascii': True,
+    'transmit': False,
     'beacon': {'enabled': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},
     'map': 'offline',
     'theme': 'jasny',
@@ -109,6 +110,7 @@ def validate(raw):
         },
         'path': valid_path(c['path']),
         'ascii': bool(c['ascii']),
+        'transmit': bool(c['transmit']),
         'beacon': {
             'enabled': bool(b['enabled']),
             'minutes': _number(b['minutes'], 10, 1440, 'Odstęp beacona'),
@@ -121,6 +123,8 @@ def validate(raw):
     }
     if out['aprsis']['enabled'] and (not call or lat is None):
         raise ConfigError('APRS-IS wymaga znaku i pozycji stacji')
+    if out['transmit'] and not call:
+        raise ConfigError('Nadawanie wymaga znaku')
     if out['beacon']['enabled'] and (not call or lat is None):
         raise ConfigError('Beacon wymaga znaku i pozycji stacji')
     return out

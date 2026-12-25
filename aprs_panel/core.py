@@ -98,7 +98,7 @@ class Engine(object):
             place = ('call', 'lat', 'lon', 'aprsis')
             if [old[k] for k in place] != [new[k] for k in place]:
                 self._start_link('aprsis')
-            if (old['call'], old['beacon']) != (new['call'], new['beacon']):
+            if any(old[k] != new[k] for k in ('call', 'beacon', 'transmit')):
                 self._plan_beacon()
         self._publish('config', new)
         return new
@@ -180,7 +180,7 @@ class Engine(object):
     def transmit(self, info, path, message_id=None):
         """Oddaje ramkę Direwolfowi, który sam czeka na wolny kanał i kluczuje radio."""
         link = self.links.get('radio')
-        if not link or not self.config['call']:
+        if not link or not self.config['call'] or not self.config['transmit']:
             return False
         frame = Frame(self.config['call'], TOCALL, [p for p in path.split(',') if p], info.encode('utf-8'))
         with self.lock:
@@ -194,6 +194,10 @@ class Engine(object):
             row['id'] = self.store.add_frame(row)
             self._publish('frame', row)
         return True
+
+    def _may_transmit(self):
+        if not self.config['transmit']:
+            raise cfg.ConfigError('Nadawanie jest wyłączone. Włącz je w Ustawieniach')
 
     def on_sent(self, call, body):
         with self.lock:
@@ -210,7 +214,7 @@ class Engine(object):
         with self.lock:
             b = self.config['beacon']
             due = None
-            if b['enabled']:
+            if b['enabled'] and self.config['transmit']:
                 due = max(time.time() + FIRST_BEACON, (self.beacon['last'] or 0) + b['minutes'] * 60)
             self.beacon['next'] = due
             self._publish('beacon', dict(self.beacon))
@@ -222,6 +226,7 @@ class Engine(object):
     def send_beacon(self):
         """Nadaje beacon. Zgłasza ConfigError z powodem, gdy się nie da."""
         c, now = self.config, time.time()
+        self._may_transmit()
         with self.lock:
             if not c['call'] or c['lat'] is None:
                 raise cfg.ConfigError('Najpierw wpisz znak i wskaż pozycję stacji')
@@ -259,8 +264,7 @@ class Engine(object):
 
     def chat_send(self, peer, text):
         peer = self._peer(peer)
-        if not self.config['call']:
-            raise cfg.ConfigError('Najpierw wpisz swój znak w ustawieniach')
+        self._may_transmit()
         if len(str(text)) > 500:
             raise cfg.ConfigError('Wiadomość jest za długa')
         with self.lock:

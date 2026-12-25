@@ -351,6 +351,7 @@
   function fillSettings() {
     ['call', 'lat', 'lon', 'path', 'map', 'theme', 'station_hours'].forEach(function (k) { field(k).value = config[k] === null ? '' : config[k]; });
     field('ascii').checked = config.ascii;
+    field('transmit').checked = config.transmit;
     ['direwolf', 'aprsis', 'beacon'].forEach(function (g) {
       Object.keys(config[g]).forEach(function (k) {
         var f = field(g + '.' + k);
@@ -361,7 +362,7 @@
   }
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
-    var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, theme: field('theme').value, station_hours: field('station_hours').value, path: field('path').value, ascii: field('ascii').checked };
+    var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, theme: field('theme').value, station_hours: field('station_hours').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked };
     ['direwolf', 'aprsis', 'beacon'].forEach(function (g) {
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });

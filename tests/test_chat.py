@@ -32,7 +32,7 @@ class ChatTest(unittest.TestCase):
             self.addCleanup(setattr, module, 'time', module.time)
             module.time = self.clock
         self.engine = core.Engine(Store(':memory:'), config.validate(
-            {'call': 'SP3ABC-1', 'lat': 52.4, 'lon': 16.9, 'path': 'WIDE2-1'}))
+            {'call': 'SP3ABC-1', 'lat': 52.4, 'lon': 16.9, 'path': 'WIDE2-1', 'transmit': True}))
         self.addCleanup(self.engine.store.close)
         self.link = self.engine.links['radio'] = FakeLink()
 
@@ -142,6 +142,16 @@ class ChatTest(unittest.TestCase):
         self.clock.now += 31
         self.link.up = False
         self.assertRaises(config.ConfigError, self.engine.send_beacon)
+
+    def test_nadawanie_wylaczone(self):
+        self.engine.config = dict(self.engine.config, transmit=False)
+        self.assertRaises(config.ConfigError, self.engine.send_beacon)
+        self.assertRaises(config.ConfigError, self.engine.chat_send, 'SQ9XYZ', 'raz')
+        self.hear(':SP3ABC-1 :Hej{1')
+        self.run_for(60)
+        self.assertEqual(self.sent(), [])
+        self.assertEqual(self.rows(), [('in', 'Hej', 'odebrano')])
+        self.assertFalse(config.validate({})['transmit'])
 
     def test_harmonogram(self):
         c = dict(self.engine.config, beacon={'enabled': True, 'minutes': 20})

@@ -18,6 +18,7 @@ Potem uruchom „APRS” z menu programów albo wpisz `aprs-panel`. Strona otwor
 
 ## Nadawanie
 
+- Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól programowi nadawać”.
 - Beacon co ustalony czas jest na początku wyłączony. Włącza się go w Ustawieniach.
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio. Nie uruchamiaj obok Xastira z tym samym znakiem, bo potwierdzą oba.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
