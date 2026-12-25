@@ -208,6 +208,19 @@
   showScales();
   fitBar();
 
+  // Grupa pól radio udaje jedno pole (stary WebKit na części systemów rysował listy wyboru nieczytelnie)
+  function choice(f) {
+    if (!f || f.tagName) return f;
+    var all = Array.prototype.slice.call(f);
+    function picked() { return all.filter(function (r) { return r.checked; })[0]; }
+    return {
+      get value() { var r = picked(); return r ? r.value : ''; },
+      set value(v) { all.forEach(function (r) { r.checked = r.value === String(v); }); },
+      set onchange(go) { all.forEach(function (r) { r.onchange = go; }); },
+      set disabled(off) { all.forEach(function (r) { r.disabled = off; }); }
+    };
+  }
+
   // --- mapa ---
 
   var view = {};
@@ -254,8 +267,63 @@
     area = null;
     redrawAll();
     tellView();
+    drawGrid();
   });
   $('map').classList.toggle('far', map.getZoom() < 9);
+
+  // --- siatka lokatorów (QTH): kwadraty jak JO90 (bliżej dzielone na 36 części), z bliska podkwadraty JO90mg ---
+
+  var gridLayers = [], gridDark = false, gridOn = localStorage.getItem('siatka') === '1';
+  function locator(lat, lon, level) {
+    var x = lon + 180, y = lat + 90, up = 'ABCDEFGHIJKLMNOPQR', low = 'abcdefghijklmnopqrstuvwx';
+    var name = up.charAt(Math.floor(x / 20)) + up.charAt(Math.floor(y / 10));
+    if (level > 0) name += '' + Math.floor(x % 20 / 2) + Math.floor(y % 10);
+    if (level > 1) name += low.charAt(Math.floor(x % 2 * 12)) + low.charAt(Math.floor(y % 1 * 24));
+    return name;
+  }
+  function drawGrid() {
+    gridLayers.forEach(function (l) { map.removeLayer(l); });
+    gridLayers = [];
+    if (!gridOn) return;
+    // kratki: pole, kwadrat, 1/36 kwadratu, podkwadrat; na ekranie mają po 100-500 pikseli
+    var zoom = map.getZoom(), step = zoom < 6 ? 0 : zoom < 9 ? 1 : zoom < 12 ? 2 : 3, level = [0, 1, 1, 2][step];
+    var dx = [20, 2, 1 / 3, 1 / 12][step], dy = [10, 1, 1 / 6, 1 / 24][step];
+    var b = map.getBounds().pad(0.3), inner = map.getBounds();  // zapas na przeciąganie
+    var nw = b.getNorthWest ? b.getNorthWest() : { lat: b.n, lng: b.w }, se = b.getSouthEast ? b.getSouthEast() : { lat: b.s, lng: b.e };
+    var south = Math.max(-80, se.lat), north = Math.min(80, nw.lat), west = Math.max(-180, nw.lng), east = Math.min(180, se.lng);
+    var color = gridDark ? '#a8c4d4' : '#2f5368';
+    function line(points) {
+      gridLayers.push(G.polyline(points, { color: color, weight: 1, opacity: 0.45, interactive: false }).addTo(map));
+    }
+    var i0 = Math.floor((west + 180) / dx), i1 = Math.ceil((east + 180) / dx);
+    var j0 = Math.floor((south + 90) / dy), j1 = Math.ceil((north + 90) / dy), i, j;
+    if (i1 - i0 > 60 || j1 - j0 > 60) return;
+    for (i = i0; i <= i1; i++) line([[south, i * dx - 180], [north, i * dx - 180]]);
+    for (j = j0; j <= j1; j++) line([[j * dy - 90, west], [j * dy - 90, east]]);
+    for (i = i0; i < i1; i++) {
+      for (j = j0; j < j1; j++) {
+        var at = [j * dy - 90, i * dx - 180];  // lewy dolny róg kratki
+        if (!inner.contains([at[0] + dy / 4, at[1] + dx / 4])) continue;
+        var text = el('div');
+        text.appendChild(el('span', gridDark ? 'dark' : '', locator(at[0] + dy / 2, at[1] + dx / 2, level)));
+        gridLayers.push(G.marker(at, { icon: G.divIcon({ className: 'grid-label', iconSize: [0, 0], html: text }), keyboard: false, interactive: false }).addTo(map));
+      }
+    }
+  }
+  (function () {
+    var corner = el('div', 'leaflet-top leaflet-right'), box = corner.appendChild(el('label', 'leaflet-control grid-toggle'));
+    var check = box.appendChild(el('input'));
+    check.type = 'checkbox';
+    check.checked = gridOn;
+    box.appendChild(document.createTextNode(' pokaż siatkę'));
+    $('map').querySelector('.leaflet-control-container').appendChild(corner);
+    L.DomEvent.disableClickPropagation(box);
+    check.onchange = function () {
+      gridOn = check.checked;
+      localStorage.setItem('siatka', gridOn ? '1' : '');
+      drawGrid();
+    };
+  }());
 
   function showOwn() {
     if (!config) return;
@@ -332,19 +400,26 @@
     // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
     var offline = config.map === 'offline' && !!mapState.version, army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
     var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
+    // kolory mapy mogą iść swoją drogą: wtedy ani khaki, ani filtr motywu
+    var tone = config.map_tone || '';
+    if (tone) { army = false; dark = tone === 'ciemna'; }
+    gridDark = dark;
     if (own !== vector) {
       localStorage.setItem('mapa-silnik', own ? 'wektor' : '');
       // bez zapisu w przeglądarce przeładowanie kręciłoby się w kółko
       if ((localStorage.getItem('mapa-silnik') === 'wektor') === own) return location.reload();
     }
-    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? scales.t : ''].join('|');
+    var key = [config.map, config.theme, offline ? mapState.version : '', simple || own ? scales.t : '', tone].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
-    document.documentElement.classList.toggle('mapa-ciemna', config.theme === 'ciemny' && (offline || simple || own));
-    document.documentElement.classList.toggle('wojsko', army);
+    document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
+    document.documentElement.classList.toggle('wojsko', config.theme === 'wojskowy');
     localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
     document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
+    // kafelki z internetu są jasne, ciemne robi z nich filtr
+    document.documentElement.classList.toggle('mapa-noc', tone === 'ciemna' && config.map === 'online');
+    drawGrid();
     showMapInfo();
     if (key === baseKey) return;
     baseKey = key;
@@ -895,9 +970,9 @@
 
   // --- ustawienia ---
 
-  function field(name) { return $('tab-settings').elements[name]; }
+  function field(name) { return choice($('tab-settings').elements[name]); }
   function fillSettings() {
-    ['call', 'lat', 'lon', 'path', 'map', 'theme', 'station_hours', 'spam_count', 'spam_minutes'].forEach(function (k) { field(k).value = config[k] === null ? '' : config[k]; });
+    ['call', 'lat', 'lon', 'path', 'map', 'map_tone', 'theme', 'station_hours', 'spam_count', 'spam_minutes'].forEach(function (k) { field(k).value = config[k] === null || config[k] === undefined ? '' : config[k]; });
     field('ascii').checked = config.ascii;
     field('transmit').checked = config.transmit;
     ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
@@ -913,7 +988,7 @@
   }
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
-    var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, theme: field('theme').value, station_hours: field('station_hours').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked };
+    var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value, station_hours: field('station_hours').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked };
     ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); if (f) out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
@@ -1271,7 +1346,10 @@
 
   // --- wysyłanie obrazka ---
 
-  var imageForm = $('image-dialog').querySelector('form').elements;
+  var imageForm = (function (f) {
+    return { caption: f.caption, file: f.file, light: f.light, digi: f.digi,
+      font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look) };
+  }($('image-dialog').querySelector('form').elements));
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
   function imageInfo(text, bad) { $('image-info').className = bad ? 'bad' : ''; $('image-info').textContent = text; }
   function canvasOf(w, h) { var c = el('canvas'); c.width = w; c.height = h; return c; }
@@ -1620,7 +1698,7 @@
     e.preventDefault();
     var button = this.querySelector('button.main'), state = $('bulletin-state');
     button.disabled = true;
-    api('/api/bulletin', { slot: bulletinForm.slot.value, text: bulletinForm.text.value, path: bulletinForm.path.value, repeat: bulletinForm.repeat.value })
+    api('/api/bulletin', { slot: bulletinForm.slot.value, text: bulletinForm.text.value, path: bulletinForm.path.value, repeat: choice(bulletinForm.repeat).value })
       .then(function () { bulletinForm.text.value = ''; state.className = ''; state.textContent = 'Przekazano do nadania'; },
         function (e) { state.className = 'bad'; state.textContent = e.message; })
       .then(function () { button.disabled = false; });

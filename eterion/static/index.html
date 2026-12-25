@@ -59,7 +59,7 @@
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-title" novalidate>
     <h2 id="beacon-title">Radiolatarnia</h2>
     <button type="button" class="x" id="beacon-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
-    <label class="check"><input type="checkbox" name="enabled"> Nadawaj sam, co ustalony czas</label>
+    <label class="check"><input type="checkbox" name="enabled"> Włącz radiolatarnię</label>
     <div class="pair">
       <label>Co ile minut <input name="minutes" inputmode="numeric"></label>
       <label>Domyślna ścieżka <input name="path" autocomplete="off"></label>
@@ -86,12 +86,12 @@
         <label>Tekst na obrazku <input name="caption" maxlength="200" autocomplete="off"></label>
         <p class="caption" id="image-room"></p>
         <div class="pair">
-          <label>Litery <select name="font"><option value="mala">Małe</option><option value="zwykla" selected>Zwykłe</option><option value="duza">Duże</option></select></label>
-          <label>Miejsce tekstu <select name="place"><option value="pod">Pod obrazkiem</option><option value="gora">Na górze</option><option value="srodek">Na środku</option><option value="dol">Na dole</option></select></label>
+          <div class="radios" role="radiogroup" aria-label="Litery"><span>Litery</span><label><input type="radio" name="font" value="mala"> Małe</label><label><input type="radio" name="font" value="zwykla" checked> Zwykłe</label><label><input type="radio" name="font" value="duza"> Duże</label></div>
+          <div class="radios" role="radiogroup" aria-label="Miejsce tekstu"><span>Miejsce tekstu</span><label><input type="radio" name="place" value="pod" checked> Pod obrazkiem</label><label><input type="radio" name="place" value="gora"> Na górze</label><label><input type="radio" name="place" value="srodek"> Na środku</label><label><input type="radio" name="place" value="dol"> Na dole</label></div>
         </div>
         <div class="pair">
-          <label>Rozmiar <select name="side"><option value="32">Mały, do 32 punktów</option><option value="64" selected>Średni, do 64 punktów</option><option value="96">Duży, do 96 punktów</option></select></label>
-          <label>Rodzaj <select name="look"><option value="kreska">Rysunek, schemat</option><option value="zdjecie">Zdjęcie (więcej ramek)</option></select></label>
+          <div class="radios" role="radiogroup" aria-label="Rozmiar"><span>Rozmiar</span><label><input type="radio" name="side" value="32"> Mały, do 32 punktów</label><label><input type="radio" name="side" value="64" checked> Średni, do 64 punktów</label><label><input type="radio" name="side" value="96"> Duży, do 96 punktów</label></div>
+          <div class="radios" role="radiogroup" aria-label="Rodzaj"><span>Rodzaj</span><label><input type="radio" name="look" value="kreska" checked> Rysunek, schemat</label><label><input type="radio" name="look" value="zdjecie"> Zdjęcie (więcej ramek)</label></div>
         </div>
         <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
         <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Zamień czerń z bielą</button></div>
@@ -168,9 +168,7 @@
         <textarea name="text" rows="2" maxlength="67" aria-label="Treść biuletynu" placeholder="Treść, do 67 znaków"></textarea>
         <div class="pair">
           <label>Numer <input name="slot" maxlength="6" value="1" autocomplete="off"></label>
-          <label>Powtarzanie
-            <select name="repeat"><option value="0x1">nadaj raz</option><option value="30x4">4 razy co 30 minut</option><option value="60x12">12 razy co godzinę</option></select>
-          </label>
+          <div class="radios" role="radiogroup" aria-label="Powtarzanie"><span>Powtarzanie</span><label><input type="radio" name="repeat" value="0x1" checked> nadaj raz</label><label><input type="radio" name="repeat" value="30x4"> 4 razy co 30 minut</label><label><input type="radio" name="repeat" value="60x12"> 12 razy co godzinę</label></div>
         </div>
         <label>Ścieżka <input name="path" autocomplete="off"></label>
         <div class="row"><button class="main">Nadaj biuletyn</button> <small id="bulletin-state" role="status"></small></div>
@@ -229,7 +227,7 @@
       </details>
       <details class="section" id="set-beacon">
         <summary>Radiolatarnia</summary>
-        <label class="check"><input type="checkbox" name="beacon.enabled"> Nadawaj sam, co ustalony czas</label>
+        <label class="check"><input type="checkbox" name="beacon.enabled"> Włącz radiolatarnię</label>
         <div class="pair">
           <label>Co ile minut <input name="beacon.minutes" inputmode="numeric"></label>
           <label>Domyślna ścieżka <input name="path" autocomplete="off"></label>
@@ -243,9 +241,7 @@
       <details class="section" id="set-direwolf">
         <summary>Direwolf</summary>
         <label class="check"><input type="checkbox" name="direwolf.enabled"> Używaj radia</label>
-        <label>Połączenie
-          <select name="direwolf.type"><option value="agwpe">AGWPE</option><option value="kiss">KISS po TCP</option></select>
-        </label>
+        <div class="radios" role="radiogroup" aria-label="Połączenie"><span>Połączenie</span><label><input type="radio" name="direwolf.type" value="agwpe" checked> AGWPE</label><label><input type="radio" name="direwolf.type" value="kiss"> KISS po TCP</label></div>
         <div class="pair">
           <label>Adres <input name="direwolf.host"></label>
           <label>Port <input name="direwolf.port" inputmode="numeric"></label>
@@ -271,9 +267,7 @@
           <label>Serwer SMTP <input name="smtp.host" autocomplete="off"></label>
           <label>Port <input name="smtp.port" inputmode="numeric"></label>
         </div>
-        <label>Szyfrowanie
-          <select name="smtp.encryption"><option value="starttls">STARTTLS (zwykle port 587)</option><option value="ssl">SSL/TLS (zwykle port 465)</option><option value="none">Bez szyfrowania (hasło idzie otwarcie)</option></select>
-        </label>
+        <div class="radios" role="radiogroup" aria-label="Szyfrowanie"><span>Szyfrowanie</span><label><input type="radio" name="smtp.encryption" value="starttls" checked> STARTTLS (zwykle port 587)</label><label><input type="radio" name="smtp.encryption" value="ssl"> SSL/TLS (zwykle port 465)</label><label><input type="radio" name="smtp.encryption" value="none"> Bez szyfrowania (hasło idzie otwarcie)</label></div>
         <label>Login <input name="smtp.user" autocomplete="off"></label>
         <label>Hasło <input name="smtp.password" type="password" autocomplete="new-password"></label>
         <label>Adres nadawcy <input name="smtp.from" autocomplete="off" placeholder="taki jak login"></label>
@@ -283,18 +277,15 @@
       </details>
       <details class="section" id="set-mapa">
         <summary>Mapa</summary>
-        <label>Mapa
-          <select name="map"><option value="prosta">Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: drogi z numerami i nazwami, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select>
-        </label>
+        <div class="radios" role="radiogroup" aria-label="Mapa"><span>Mapa</span><label><input type="radio" name="map" value="prosta" checked> Prosta, wbudowana (najszybsza)</label><label><input type="radio" name="map" value="wektor"> Wektorowa: drogi z numerami i nazwami, bez Leafleta</label><label><input type="radio" name="map" value="offline"> Dokładna, z pliku (pobierany raz z internetu)</label><label><input type="radio" name="map" value="online"> OpenStreetMap z internetu</label></div>
+        <div class="radios" role="radiogroup" aria-label="Kolory mapy"><span>Kolory mapy</span><label><input type="radio" name="map_tone" value="" checked> jak wygląd</label><label><input type="radio" name="map_tone" value="jasna"> jasna</label><label><input type="radio" name="map_tone" value="ciemna"> ciemna</label></div>
         <label>Pamiętaj stacje przez, godz. <input name="station_hours" inputmode="numeric"></label>
         <p class="hint" id="map-info"></p>
         <button type="button" id="map-update">Pobierz mapę Polski</button>
       </details>
       <details class="section" id="set-wyglad">
         <summary>Wygląd</summary>
-        <label>Motyw
-          <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option></select>
-        </label>
+        <div class="radios" role="radiogroup" aria-label="Motyw"><span>Motyw</span><label><input type="radio" name="theme" value="jasny" checked> Jasny</label><label><input type="radio" name="theme" value="ciemny"> Ciemny</label><label><input type="radio" name="theme" value="aprsdroid"> APRSdroid</label><label><input type="radio" name="theme" value="wojskowy"> Wojskowy</label></div>
         <label class="check"><input type="checkbox" id="dymki"> Dymki z podpowiedziami</label>
         <p class="hint">Po najechaniu myszą na przycisk. Działa od razu i dotyczy tego komputera. Wyłączone zostawia zwykłe podpowiedzi systemu.</p>
       </details>
