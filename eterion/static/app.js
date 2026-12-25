@@ -156,7 +156,7 @@
   SCALE_GROUPS.forEach(function (group) {
     group[1].forEach(function (row) {
       scales[row[0]] = usual(row[0]);
-      SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2] : row[0] === 's' ? SPACES : row[0] === 'u' ? SIZES.slice(1) : SIZES;
+      SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2] : row[0] === 's' ? SPACES : row[0] === 'u' ? SIZES.slice(1) : row[0] === 'g' ? [0.55, 0.6].concat(SIZES) : SIZES;
       if (row[3]) FROM[row[0]] = row[3];
     });
   });
