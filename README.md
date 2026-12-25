@@ -67,7 +67,7 @@ Wiadomość można wysłać także na własny znak. Idzie w eter raz, bez ponawi
 
 ## Obrazki
 
-W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika Eteriona (dawniej aprs-panel) 0.9.0 lub nowszego. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
+W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika Eteriona (dawniej aprs-panel) 0.9.0 lub nowszego. Obrazek wysłany z wersji 0.37.2 lub nowszej odbierze tylko wersja 0.37.2 lub nowsza. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
 
 Gdy rozmówca tylko odbiera, nie poprosi o części. Przy wysłanym obrazku kliknij wtedy „⏩ Nie czekaj”: pójdzie zapowiedź i od razu wszystkie części. Zgubionych nikt nie zamówi, ale „⏩ Nadaj jeszcze raz” uzupełni u odbiorcy to, czego brakuje. Przycisk jest w programie nadawcy od wersji 0.19.0, odbiorcy wystarczy 0.9.0.
 

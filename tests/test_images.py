@@ -292,3 +292,9 @@ class ImageTest(unittest.TestCase):
         for text in ('#%zz:!abc', 'Obrazek 64x64 z aprs-panel #%zz=051b00000000'):
             self.a.on_frame('radio', Frame('SQ9XYZ', 'APRS', [], (':SP3ABC-1 :' + text).encode()))
         self.assertEqual(self.a.store.mail_waiting(), 0)
+
+
+class Announcement(unittest.TestCase):
+    def test_old_and_new_name(self):
+        for name in ('Eterion', 'aprs-panel'):
+            self.assertTrue(images.START.match('Obrazek 64x64 z {} #%k7=052d1a2b3c4d'.format(name)), name)
