@@ -57,9 +57,9 @@ class Paths(unittest.TestCase):
         out = self.engine.paths()
         basic = dict((p['path'], p['digis']) for p in out['basic'])
         self.assertEqual(basic['WIDE1-1'], ['SR9NSK'])
-        self.assertEqual(basic['WIDE2-1'], ['SR9DUZ'])
+        self.assertEqual(basic['WIDE2-1'], [])  # SR9DUZ nas nie potwierdził
         paths = [p['path'] for p in out['heard']]
-        self.assertEqual(paths, ['SR9NSK', 'SR9NSK,SR9DUZ', 'SR9NSK,WIDE2-1', 'SR9DUZ'])
+        self.assertEqual(paths, ['SR9NSK', 'SR9NSK,SR9DUZ', 'SR9NSK,WIDE2-1'])
         self.assertEqual(out['digis']['SR9NSK']['us'], 1)
         for path in paths + list(basic):
             self.assertEqual(config.valid_path(path), path)
@@ -68,10 +68,18 @@ class Paths(unittest.TestCase):
 
     def test_droga_do_rozmowcy(self):
         self.hear('SR9DUZ,WIDE1,SR9NSK*,WIDE2-1')
+        self.assertEqual(self.engine.paths('SP9XYZ')['peer'], [])  # SR9NSK jeszcze nas nie słyszał
+        self.engine.send_beacon()
+        self.hear('SR9NSK*', self.link.out[0].info.decode(), 'SQ9ATK')
         self.assertEqual(self.engine.paths('SP9XYZ')['peer'][0]['path'], 'SR9NSK,SR9DUZ')
         self.hear('', '>bezposrednio')
         self.assertEqual(self.engine.paths('SP9XYZ')['peer'][0]['path'], '')
         self.assertEqual(self.engine.paths('SP1NIC')['peer'], [])
+
+    def test_tylko_bezposredni_odbior(self):
+        self.engine.send_beacon()
+        self.hear('WIDE1*,SR9DUZ*', self.link.out[0].info.decode(), 'SQ9ATK')  # przed SR9DUZ ktoś nieznany
+        self.assertEqual(self.engine.paths()['heard'], [])
 
     def test_nauka_ze_starej_bazy(self):
         self.store.add_frame({'ts': time.time(), 'name': 'SP9XYZ', 'sender': 'SP9XYZ', 'source': 'radio',

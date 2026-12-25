@@ -36,7 +36,7 @@ Na pasku statusu, po prawej, są trzy kontrolki: „Tekst” (litery w panelu i 
 
 ## Ścieżki i biuletyny
 
-Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę”. Lista zawiera ścieżki podstawowe i przekaźniki odebrane przez Twoje radio. To, czy przekaźnik obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. „Słyszy Cię” znaczy, że powtórzył Twoją ramkę. Najechanie na ścieżkę rysuje ją na mapie.
+Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę”. Lista zawiera ścieżki podstawowe i tylko te przekaźniki, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy przekaźnik obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
 
 Biuletyny są w zakładce Czat. Można je nadać raz albo z powtórkami, które da się przerwać.
 

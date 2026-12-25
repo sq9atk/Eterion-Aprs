@@ -1392,13 +1392,13 @@
   function pathNote(item, part) {
     if (part === 'basic') {
       if (!item.skill) return item.note;
-      return item.note + (item.digis.length ? ' Tu obsługuje to: ' + item.digis.join(', ') + '.' : ' Nie wiadomo jeszcze, który przekaźnik w okolicy to obsługuje.');
+      return item.note + (item.digis.length ? ' Tu obsługuje to: ' + item.digis.join(', ') + '.' : ' Nie wiadomo jeszcze, czy robi to któryś przekaźnik, który Cię słyszy.');
     }
     if (part === 'peer') return item.path ? 'Tędy przyszła ostatnia ramka rozmówcy, tylko w drugą stronę.' : 'Słyszysz rozmówcę bezpośrednio.';
     if (item.then) return 'Najpierw ' + item.digis[0] + ', potem duży przekaźnik, na przykład ' + item.then.join(' albo ') + '.';
     if (item.link) return item.digis[1] + ' słyszy ' + item.digis[0] + ' (' + times(item.link) + ').';
     var s = stations[item.path], d = s && distance(s);
-    return 'Odebrany ' + times(item.heard) + (item.ts ? ', ostatnio ' + ago(item.ts) : '') + (d ? ', ' + kmText(d.km) + ' stąd' : '') + '.';
+    return 'Powtórzył Twoją ramkę ' + times(item.us) + (item.ts ? ', ostatnio ' + ago(item.ts) : '') + (d ? ', ' + kmText(d.km) + ' stąd' : '') + '.';
   }
   function pathPicker(after, input, peerOf) {
     var box = el('div', 'paths'), toggle = el('button', '', 'Podpowiedz ścieżkę'), list = el('div', 'list');
@@ -1410,16 +1410,15 @@
     function close() { list.hidden = true; toggle.textContent = 'Podpowiedz ścieżkę'; showPathLine(null); }
     function fill(data, peer) {
       list.textContent = '';
-      [['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez przekaźniki odebrane tutaj'], ['basic', 'Podstawowe']].forEach(function (part) {
+      [['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez przekaźniki, które Cię słyszą'], ['basic', 'Podstawowe']].forEach(function (part) {
         if (part[0] === 'peer' && !data.peer.length) return;
         list.appendChild(el('h4', '', part[1]));
-        if (!data[part[0]].length) list.appendChild(el('p', '', 'Nie odebrano jeszcze żadnego przekaźnika z radia. Lista uzupełni się sama.'));
+        if (!data[part[0]].length) list.appendChild(el('p', '', 'Żaden przekaźnik nie powtórzył jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po beaconie.'));
         data[part[0]].forEach(function (item) {
           var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
           b.type = 'button';
           b.appendChild(el('b', '', item.path || 'bez przekaźników'));
           if (item.path === data.default) b.appendChild(el('em', '', 'domyślna'));
-          if (digi && digi.us) b.appendChild(el('em', 'good', 'słyszy Cię'));
           if (digi && digi.wide1) b.appendChild(el('em', '', 'WIDE1-1'));
           if (digi && digi.widen) b.appendChild(el('em', '', 'WIDE2'));
           b.appendChild(el('small', '', pathNote(item, part[0])));

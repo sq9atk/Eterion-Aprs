@@ -104,7 +104,7 @@ class Digis(object):
                 last = self._row(names[-1], now)
                 last['heard'] += 1
                 last['heard_ts'] = now
-            if own is not None:
+            if own is not None and used[0] == names[0]:  # przed nim nikt, więc usłyszał nas wprost
                 first = self._row(names[0], now)
                 first['us'] += 1
                 first['us_ts'] = now
@@ -118,12 +118,16 @@ class Digis(object):
         return row
 
     def suggest(self, now, mine, peer=None, peer_path=None):
-        """Ścieżki do wyboru. `peer_path` to ścieżka ostatniej ramki rozmówcy odebranej z radia."""
+        """Ścieżki do wyboru, tylko przez przekaźniki, które potwierdziły, że słyszą nas wprost.
+
+        `peer_path` to ścieżka ostatniej ramki rozmówcy odebranej z radia.
+        """
         with self.lock:
-            near = [d for d in self.known.values() if d['name'] != mine and now - max(d['heard_ts'], d['us_ts']) < MEMORY]
+            near = [d for d in self.known.values() 
+                    if d['name'] != mine and d['us'] > 0 and now - d['us_ts'] < MEMORY]
             links = dict((k, v[0]) for k, v in self.links.items() if now - v[1] < MEMORY)
             known = dict((k, dict(v)) for k, v in self.known.items())
-        near.sort(key=lambda d: (d['us'] > 0, d['us'], d['heard']), reverse=True)
+        near.sort(key=lambda d: (d['us'], d['heard']), reverse=True)
 
         def able(name, skill):
             return known.get(name, {}).get(skill, 0) >= SURE
@@ -134,7 +138,7 @@ class Digis(object):
                                  'digis': [d['name'] for d in near if skill and able(d['name'], skill)][:4]})
         for d in near[:5]:
             name = d['name']
-            out['heard'].append({'path': name, 'digis': [name], 'us': d['us'], 'heard': d['heard'], 'ts': d['heard_ts']})
+            out['heard'].append({'path': name, 'digis': [name], 'us': d['us'], 'ts': d['us_ts']})
             onward = sorted(((n, b) for (a, b), n in links.items() if a == name and b != mine and b != peer), reverse=True)
             if onward:
                 count, second = onward[0]
@@ -144,7 +148,7 @@ class Digis(object):
                 out['heard'].append({'path': name + ',WIDE2-1', 'digis': [name, big[0]], 'then': big[:3]})
         if peer_path is not None:
             back = [h for h in reversed(real(used_hops(peer_path)[0])) if h != mine]
-            if len(back) <= 3:
+            if len(back) <= 3 and (not back or any(d['name'] == back[0] for d in near)):
                 out['peer'].append({'path': ','.join(back), 'digis': back})
         for part in ('basic', 'heard', 'peer'):
             for item in out[part]:
