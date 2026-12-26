@@ -38,6 +38,9 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj
 - `tests/` testy · `tools/deb.sh` buduje paczkę
 
+## Porządek w kodzie
+- Do każdej zmiany mała refaktoryzacja: usuń to, co przez nią stało się zbędne (stare klasy, reguły CSS, warunki, pliki, komentarze), i nie zostawiaj dwóch miejsc robiących to samo.
+
 ## Sprawdzanie
 - Testy: `python3 -m unittest discover -s tests -q`. Po poprawce puszczaj tylko test, który padł.
 - Po zmianie w Pythonie uruchom testy także na 3.5, jeśli masz takie środowisko.
