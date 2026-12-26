@@ -1560,6 +1560,16 @@
     };
   });
   $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather' && tab !== 'telemetry') openTab('stations'); dirty.list = true; schedule(); };
+  // Lupa albo Enter: jedna pasująca stacja (albo dokładny znak) od razu się otwiera, przy kilku zostaje lista
+  $('search-box').onsubmit = function (e) {
+    e.preventDefault();
+    var find = $('search').value.trim().toUpperCase();
+    if (!find) { $('search').focus(); return; }
+    var fit = Object.keys(stations).filter(function (n) { return shown(stations[n]) && n.toUpperCase().indexOf(find) >= 0; });
+    var exact = fit.filter(function (n) { return n.toUpperCase() === find; });
+    if (exact.length || fit.length === 1) select(exact[0] || fit[0], true);
+    else openTab('stations');
+  };
   openTab('stations');
   connect();
 }());

@@ -85,7 +85,10 @@ header .link:hover { background: #ffffff1c; }
 #remote button { margin-left: calc(6px * var(--s)); padding: calc(3px * var(--s)) calc(10px * var(--s)); }
 #remote-follow[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 #remote-log { flex: 1 0 100%; max-height: 24vh; overflow-y: auto; list-style: none; margin: calc(5px * var(--s)) 0 0; padding: calc(5px * var(--s)) 0 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; cursor: text; }
-header #search { margin-left: auto; width: calc(190px * var(--m)); padding: calc(4px * var(--s)) calc(10px * var(--s)); border: 0; border-radius: 6px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
+#search-box { display: flex; align-items: stretch; margin: 0 0 0 auto; }
+header #search-go { display: flex; align-items: center; justify-content: center; flex: none; margin: 0; padding: 0 calc(9px * var(--s)); border: 0; border-left: 1px solid #ffffff40; border-radius: 0 6px 6px 0; background: #ffffff24; color: #fff; }
+header #search-go .ico { display: block; margin: 0; }
+header #search { width: calc(190px * var(--m)); min-width: 0; padding: calc(4px * var(--s)) calc(10px * var(--s)); border: 0; border-radius: 6px 0 0 6px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
 #search::placeholder { color: #c6d3d6; }
 
 main { flex: 1; display: flex; position: relative; min-height: 0; }
@@ -358,6 +361,7 @@ summary { cursor: pointer; }
 .aprsdroid header .link, .aprsdroid header #quit { background: none; }
 .aprsdroid header .link:hover { background: #ffffff1c; }
 .aprsdroid header #quit:hover, .aprsdroid header #quit.armed { border-color: #c0392b; background: #c0392b; }
+.aprsdroid header #search-go { border: 0; border-bottom: 1px solid #888; border-radius: 0; background: none; }
 .aprsdroid header input#search { border: 0; border-bottom: 1px solid #888; background: none; }
 .aprsdroid #beacon, .aprsdroid #beacon-setup { background: #444; color: #fff; }
 .aprsdroid #beacon { border-left: 2px solid #33b5e5; }
@@ -544,7 +548,8 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .ciasne header .link { min-height: calc(26px * var(--u)); }
 .ciasne #beacon-setup { font-size: 0; }
 .ciasne #beacon-setup .ico { display: inline-block; }
-.ciasne header #search { width: calc(110px * var(--m)); flex: 0 1 auto; min-width: 60px; }
+.ciasne #search-box { flex: 0 1 auto; min-width: 90px; }
+.ciasne header #search { width: calc(110px * var(--m)); flex: 0 1 auto; }
 .ciasne aside { min-width: 220px; }
 .ciasne { --side: calc(290px * var(--ms, 1)); }
 .ciasne .dialog { max-width: calc(100% - 8px); max-height: calc(100% - 8px); }
@@ -598,7 +603,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .lcd body, .lcd .leaflet-container, .lcd .mark .call, .lcd button, .lcd input, .lcd textarea { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .lcd button, .lcd input, .lcd textarea, .lcd .dialog, .lcd #pick, .lcd .leaflet-tooltip, .lcd .badge, .lcd .via, .lcd .mark .call, .lcd #messages li { border-radius: 0; }
 .lcd input:not([type=checkbox]):not([type=radio]), .lcd textarea { background-color: #c3cfa8; color: var(--ink); border-color: var(--line); }
-.lcd header input#search { background: #b4c296; color: #111a08; }
+.lcd header input#search, .lcd header #search-go { background: #b4c296; color: #111a08; }
 .lcd:not(.ciasne) nav button { font-size: calc(12px * var(--t)); padding-left: 1px; padding-right: 1px; }
 .lcd #messages .out { background: #93a374; }
 .lcd #tab-console { background: #c3cfa8; color: #111a08; }

@@ -13,6 +13,7 @@
   <symbol id="i-radio" viewBox="0 0 16 16"><path d="M8 7v8M5.5 15h5M5.2 8.8a4 4 0 0 1 0-5.6M10.8 3.2a4 4 0 0 1 0 5.6M2.9 11a7 7 0 0 1 0-10M13.1 1a7 7 0 0 1 0 10"/><circle cx="8" cy="6" r="1.3"/></symbol>
   <symbol id="i-aprsis" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c-4 4-4 9 0 13M8 1.5c4 4 4 9 0 13"/></symbol>
   <symbol id="i-nadane" viewBox="0 0 16 16"><path d="M8 14V2.5M3 7.5l5-5 5 5"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 16 16"><path d="M7 1.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11M11 11l3.500 3.500"/></symbol>
   <symbol id="i-z-stations" viewBox="0 0 16 16"><path d="M8 7v8M5.5 15h5M5.2 8.8a4 4 0 0 1 0-5.6M10.8 3.2a4 4 0 0 1 0 5.6M2.9 11a7 7 0 0 1 0-10M13.1 1a7 7 0 0 1 0 10"/></symbol>
   <symbol id="i-z-chats" viewBox="0 0 16 16"><path d="M1.5 2.5h13v9h-7l-3.5 3v-3h-2.5z"/></symbol>
   <symbol id="i-z-bulletins" viewBox="0 0 16 16"><path d="M2 6v4h2.5l7 4V2l-7 4zM14 6v4M4.5 10v4"/></symbol>
@@ -33,7 +34,7 @@
   <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia radiolatarni"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Radiolatarnia</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję">TX</button></span>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
-  <input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji">
+  <form id="search-box" role="search"><input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji"><button id="search-go" title="Szukaj stacji" aria-label="Szukaj"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg></button></form>
   <button id="quit" type="button" title="Zamknij program" aria-label="Zamknij program">✕</button>
 </header>
 <div id="nowy-serwer" hidden role="status">
