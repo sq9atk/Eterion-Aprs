@@ -31,13 +31,20 @@ DEFAULTS = {
              'from': '', 'to': ''},
     'map': 'prosta',  # wbudowana: świeża instalacja ma mapę bez internetu
     'theme': 'jasny',
-    'map_tone': '',  # '' jak wygląd, 'jasna' albo 'ciemna' niezależnie od niego
+    'map_tone': 'jasna',  # kolory mapy, niezależne od motywu
+    'theme_maps': {},  # motyw -> ostatnio wybrana przy nim mapa; uzupełnia validate()
     'spam_count': 15,  # od tylu pakietów w spam_minutes minut stacja trafia do zakładki Obciążenie
     'spam_minutes': 30,
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
 }
 # wyglądy usunięte w wersji 0.57 i to, co dostaje w zamian ten, kto ich używał
-REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'morska': 'jasna'}}
+# (tak samo „Pustynna burza” i „Moro” z 0.81-0.84)
+REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'morska': 'jasna'}}
+MAPS = ('offline', 'online', 'prosta', 'wektor')
+TONES = ('jasna', 'ciemna', 'wojskowa', 'lcd', 'oscyloskop', 'abc')
+THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'lab')
+# do 0.88 puste „Kolory mapy” znaczyły „jak wygląd”: tak wyglądała wtedy mapa przy każdym motywie
+OLD_TONES = {'ciemny': 'ciemna', 'wojskowy': 'wojskowa', 'lcd': 'lcd', 'lab': 'oscyloskop'}
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
 HOP = re.compile(r'^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$')
 ADDRESS = re.compile(r'^[!#-+\--9=?A-~.]+@[A-Za-z0-9.-]+$')
@@ -160,15 +167,30 @@ def public(config):
 
 def valid_blocked(value):
     name = str(value or '').strip().upper()
-    if not BLOCKED.match(name):
-        raise ConfigError('Blokada: wpisz znak, np. SP3ABC albo SP3ABC-7')
+    if not BLOCKED.match(name) or not re.search('[0-9A-Z]', name):  # same gwiazdki blokowałyby wszystkich
+        raise ConfigError('Blokada: wpisz znak, np. SP3ABC, SP3ABC-7 albo SP3*')
     return name
 
 
 def is_blocked(blocked, name):
-    """Wpis bez końcówki (SP3ABC) obejmuje wszystkie SSID, z końcówką tylko tę jedną."""
+    """Wpis bez końcówki (SP3ABC) obejmuje wszystkie SSID, z końcówką tylko tę jedną.
+    Gwiazdka zastępuje dowolny ciąg, także pusty (SP3*)."""
     name = str(name or '').upper()
-    return bool(name) and (name in blocked or name.partition('-')[0] in blocked)
+    if not name:
+        return False
+    forms = (name, name.partition('-')[0])
+    return any(f in blocked for f in forms) or any(
+        re.match(re.escape(entry).replace('\\*', '.*') + r'\Z', f) for entry in blocked if '*' in entry for f in forms)
+
+
+def _theme_maps(saved, theme, current):
+    """Mapa zapamiętana przy każdym motywie; bieżący motyw ma zawsze bieżącą."""
+    out = {}
+    for name, m in (saved.items() if isinstance(saved, dict) else ()):
+        if name in THEMES and isinstance(m, dict) and m.get('map') in MAPS and m.get('map_tone') in TONES:
+            out[name] = {'map': m['map'], 'map_tone': m['map_tone']}
+    out[theme] = current
+    return out
 
 
 def validate(raw, old=None):
@@ -185,6 +207,8 @@ def validate(raw, old=None):
     for key, names in REPLACED.items():
         if isinstance(c[key], str):
             c[key] = names.get(c[key], c[key])
+    if not raw.get('map_tone'):
+        c['map_tone'] = OLD_TONES.get(str(c['theme']), 'jasna')
     d, i, b = parts['direwolf'], parts['aprsis'], parts['beacon']
     call = valid_call(c['call']) if str(c['call'] or '').strip() else ''
     symbol, comment = str(b['symbol']), str(b['comment'] or '').strip()
@@ -226,12 +250,13 @@ def validate(raw, old=None):
         },
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
-        'map': _choice(c['map'], ('offline', 'online', 'prosta', 'wektor'), 'Mapa'),
-        'map_tone': _choice(c['map_tone'], ('', 'jasna', 'ciemna', 'lcd'), 'Kolory mapy'),
-        'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd'), 'Wygląd'),
+        'map': _choice(c['map'], MAPS, 'Mapa'),
+        'map_tone': _choice(c['map_tone'], TONES, 'Kolory mapy'),
+        'theme': _choice(c['theme'], THEMES, 'Wygląd'),
         'spam_count': _number(c['spam_count'], 3, 1000, 'Obciążenie: liczba pakietów'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Obciążenie: czas w minutach'),
     }
+    out['theme_maps'] = _theme_maps(c['theme_maps'], out['theme'], {'map': out['map'], 'map_tone': out['map_tone']})
     if out['aprsis']['enabled'] and (not call or lat is None):
         raise ConfigError('APRS-IS wymaga znaku i pozycji stacji')
     if out['transmit'] and not call:

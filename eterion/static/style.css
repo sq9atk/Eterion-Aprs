@@ -101,7 +101,7 @@ header #search { width: calc(190px * var(--m)); min-width: 0; padding: calc(4px 
 #search::placeholder { color: #c6d3d6; }
 
 main { flex: 1; display: flex; position: relative; min-height: 0; }
-#map { flex: 1; min-width: 0; background: #d6e0df; }
+#map { flex: 1; min-width: 0; background: var(--mapa-tlo, #d6e0df); }  /* kolor lądu bieżącej mapy, ustawia wyglad.js */
 #split { position: relative; z-index: 1001; flex: none; width: calc(7px * var(--u)); background: var(--line); cursor: col-resize; touch-action: none; }
 #split::after { content: ""; position: absolute; top: 50%; left: 50%; width: calc(3px * var(--u)); height: calc(34px * var(--u)); margin: calc(-17px * var(--u)) 0 0 -1.5px; border-radius: 2px; background: var(--dim); }
 #split:focus { outline: none; background: var(--accent); }
@@ -200,7 +200,8 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 #tab-station h3 { margin: calc(18px * var(--s)) 0 calc(4px * var(--s)); font-size: calc(14px * var(--t)); }
 .raw { padding: calc(5px * var(--s)) 0; border-top: 1px solid var(--line); }
 
-#tab-settings { padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s)); }
+#tab-settings:not([hidden]) { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+#tab-settings .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s)); }
 .section { border-bottom: 1px solid var(--line); }
 .section > summary { padding: calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0; font-weight: 600; font-size: calc(15px * var(--t)); }
 .section[open] { padding-bottom: calc(14px * var(--s)); }
@@ -217,7 +218,10 @@ option { background-color: var(--bg); color: var(--ink); }
 .pair > * + * { margin-left: calc(10px * var(--s)); }
 .pair label { flex: 1; min-width: 0; }
 .hint { margin: calc(4px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
-.save { position: sticky; bottom: calc(-14px * var(--s)); padding: calc(12px * var(--s)) 0; background: var(--bg); }
+/* „Zapisz” pływa nad prawym górnym rogiem i stoi w miejscu; przewija się tylko lista */
+.save { position: absolute; z-index: 5; top: calc(6px * var(--s)); right: calc(22px * var(--s)); pointer-events: none; }
+.save > * { pointer-events: auto; }
+.save output:not(:empty) { margin-right: 8px; background: var(--bg); }
 #saved.bad { color: var(--bad); }
 
 #pick { position: absolute; z-index: 1000; left: calc((100% - var(--side)) / 2); transform: translateX(-50%); background: var(--bg); border-radius: 10px; box-shadow: 0 6px 28px #0005; }
@@ -233,6 +237,11 @@ option { background-color: var(--bg); color: var(--ink); }
 .track-dot { --u: var(--lu, 1); }
 .grid-label { --t: var(--gt, 1.3); }  /* siatka lokatorów idzie z nazwami mapy */
 .mark { transition: opacity .3s; }
+.mark .temp { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); padding: 0 calc(4px * var(--s)); border-radius: 4px; white-space: nowrap; font: 700 calc(11px * var(--t))/calc(15px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif; color: #fff; }
+.mark .temp.cold { background: #1d4ed8; }
+.mark .temp.cool { background: #0e7490; }
+.mark .temp.mild { background: #3f7d20; }
+.mark .temp.hot { background: #c2410c; }
 .mark .call { position: absolute; left: calc(25px * var(--u)); top: calc(12px * var(--u) - 8px * var(--t)); padding: 0 calc(5px * var(--s)); border-radius: 4px; white-space: nowrap; font: 600 calc(11px * var(--t))/calc(16px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif;
   background: #0b5f5bea; color: #fff; }
 .mark.net .call { background: #573d9fea; }
@@ -431,7 +440,6 @@ summary { cursor: pointer; }
 .aprsdroid .dialog, .aprsdroid #pick { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
 
 /* jasna mapa: znaki czarne z zieloną poświatą */
-.aprsdroid #map { background: #d6e0df; }
 .aprsdroid .mark .call, .aprsdroid .mark.net .call { padding: 0 2px; background: none; color: #000; font: 700 calc(13px * var(--t))/calc(16px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace;
   text-shadow: 0 0 3px #c8ffc8, 0 0 3px #c8ffc8, 0 0 2px #c8ffc8, 0 0 2px #c8ffc8; }
 .aprsdroid .mark.net .call { color: #30307a; }
@@ -440,24 +448,22 @@ summary { cursor: pointer; }
 .aprsdroid .leaflet-control-attribution a { color: #0078a8; }
 .aprsdroid .leaflet-tooltip { border-radius: 2px; background: #222; }
 /* ciemna mapa: nocne znaki APRSdroida, jasnozielone z czarnym cieniem */
-.aprsdroid.mapa-ciemna #map { background: #2b3135; }
 .aprsdroid.mapa-ciemna .mark .call, .aprsdroid.mapa-ciemna .mark.net .call { color: #c8ffc8; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
 .aprsdroid.mapa-ciemna .mark.net .call { color: #c8c8ff; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution { background: #000000cc; color: #b0b0b0; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution a { color: #33b5e5; }
-.aprsdroid.mapa-ciemna .leaflet-control-scale-line { background: #000000cc; color: #b0b0b0; border-color: #b0b0b0; text-shadow: none; }
 
-/* Styl wojskowy (mapa taktyczna): oliwkowa czerń, khaki i bursztyn, proste rogi. Tylko kolory i wygląd */
+/* Styl wojskowy (mapa taktyczna): oliwkowa czerń i szarawe khaki, proste rogi. Tylko kolory i wygląd */
 :root.wojsko {
   --bg: #111208; --soft: #222313; --line: #5e5a32; --ink: #ddd6a8; --dim: #a8a075;
-  --bar: #35341b; --radio: #8fd14f; --net: #d8b56a; --accent: #ffb000; --bad: #ff6b4a;
+  --bar: #35341b; --radio: #c6c3ae; --net: #d8b56a; --accent: #bdb9a1; --bad: #ff6b4a;
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #pick, .wojsko .leaflet-tooltip,
 .wojsko .paths .list, .wojsko #messages li, .wojsko .badge, .wojsko .via { border-radius: 0; }
 .wojsko input:not([type=checkbox]):not([type=radio]), .wojsko textarea, .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
-.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #ffb000; border-color: #ffb000; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #ffc233; }
+.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #bdb9a1; border-color: #bdb9a1; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #d0cdb8; }
 .wojsko #beacon { border-left: 2px solid #14180a; }
 .wojsko header { box-shadow: inset 0 -3px var(--accent); }
 .wojsko header #own { color: var(--accent); letter-spacing: .14em; }
@@ -467,13 +473,12 @@ summary { cursor: pointer; }
 .wojsko nav button[aria-selected=true] { background: var(--soft); color: var(--accent); }
 .wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2 { color: var(--accent); }
 .wojsko #messages .out { background: #2b3514; }
-.wojsko #map { background: #10160b; }
-.wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #8fd14f; border-radius: 0; background: #0e1309e6; color: #b9f27c; }
+.wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #c6c3ae; border-radius: 0; background: #0e1309e6; color: #dedbc8; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
-.wojsko .leaflet-control-attribution, .wojsko .leaflet-control-scale-line { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
+.wojsko .leaflet-control-attribution { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
 .wojsko .leaflet-control-attribution a { color: var(--ink); }
-.mapa-filtr .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); }
-.mapa-filtr.mapa-offline .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(40deg); filter: grayscale(1) sepia(1) hue-rotate(40deg); }
+.mapa-osm.kolor-wojskowa .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); }
+.mapa-plik.kolor-wojskowa .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(40deg); filter: grayscale(1) sepia(1) hue-rotate(40deg); }
 
 #spammers li { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding-right: calc(12px * var(--s)); }
 #spammers .who { flex: 1; min-width: 0; margin-right: calc(8px * var(--s)); padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-radius: 0; background: none; color: inherit; text-align: left; }
@@ -532,7 +537,7 @@ summary { cursor: pointer; }
 #podsluch-stan { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #pasek .ciasno { display: none; }  /* nie mieści się przy tym powiększeniu */
 .aprsdroid #pasek { --p-bg: #111; --p-ink: #fff; --p-dim: #b0b0b0; --p-glow: #33b5e5; --p-line: #333; --p-radio: #30d030; --p-aprsis: #a0a0e0; --p-nadane: #ffbb33; }
-.wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #ffb000; --p-line: #5e5a32; --p-radio: #8fd14f; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #ddd6a81a; }
+.wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #bdb9a1; --p-line: #5e5a32; --p-radio: #c6c3ae; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #ddd6a81a; }
 .wojsko #pasek, .wojsko .p-lamps i { border-radius: 0; }
 .wojsko #pasek small { text-transform: uppercase; letter-spacing: .04em; }
 @media (max-width: 1000px) { #pasek #p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 calc(8px * var(--s)); } }
@@ -552,9 +557,28 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .leaflet-right .leaflet-control { margin-right: calc(10px * var(--s)); }
 .leaflet-top .leaflet-control { margin-top: calc(10px * var(--s)); }
 .leaflet-bottom .leaflet-control { margin-bottom: calc(10px * var(--s)); }
-.leaflet-bottom .leaflet-control-scale { margin-bottom: calc(5px * var(--s)); margin-left: calc(5px * var(--s)); }
 .leaflet-bottom.leaflet-right .leaflet-control-attribution { margin: 0; padding: 0 calc(5px * var(--s)); }
-.leaflet-control-scale-line { padding: 2px calc(5px * var(--s)) 1px; }
+/* Podziałka: same kreski i liczby bez tła. Kolor i obwódka zależą od kolorów mapy, nie od motywu */
+.skala { --kreska: #14242b; --obwodka: #fff; font-size: calc(13px * var(--t)); line-height: 1.2; white-space: nowrap; color: var(--kreska); pointer-events: none;
+  text-shadow: 1px 0 1px var(--obwodka), -1px 0 1px var(--obwodka), 0 1px 1px var(--obwodka), 0 -1px 1px var(--obwodka), 0 0 3px var(--obwodka); }
+.kolor-ciemna .skala { --kreska: #eef4f6; --obwodka: #000; }
+.kolor-wojskowa .skala { --kreska: #ece3b0; --obwodka: #000; }
+.kolor-oscyloskop .skala { --kreska: #ffd27a; --obwodka: #000; }
+.kolor-lcd .skala { --kreska: #0b1006; --obwodka: #d3e0b6; }
+.kolor-abc .skala { --kreska: #1f1d12; --obwodka: #fbffe8; }
+.leaflet-bottom.leaflet-left .skala { float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
+.skala > div { position: relative; height: calc(1.2em + 12px); }
+.skala > div::before, .skala i { content: ""; position: absolute; background: var(--kreska); box-shadow: 0 0 0 1px var(--obwodka); }
+.skala > div::before { left: 0; right: -2px; height: 2px; z-index: 1; }
+.skala i { width: 2px; height: 5px; }
+.skala i.duza { height: 11px; }
+.skala span { position: absolute; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+.skala-km::before { bottom: 0; }
+.skala-km i { bottom: 0; }
+.skala-km span { top: 0; }
+.skala-mile { margin-top: 7px; }
+.skala-mile::before, .skala-mile i { top: 0; }
+.skala-mile span { bottom: 0; }
 
 /* Ikony zakładek i przycisków: widać je dopiero w małym oknie, zamiast napisów */
 .ico { display: none; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -590,7 +614,6 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .ciasne #pasek #p-last { min-width: calc(100px * var(--m)); }
 .ciasne #p-last svg { width: calc(28px * var(--u)); height: calc(28px * var(--u)); }
 .ciasne .p-traffic canvas { width: calc(90px * var(--u)); height: calc(24px * var(--u)); }
-@media (max-height: 420px) { .save { position: static; } }
 
 /* Stopniowe chowanie (klasy ustawia app.js). Pełne dane zostają w widoku stacji */
 .zwarte #stations .path, .zwarte #stations button.write { display: none; }
@@ -644,10 +667,9 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .lcd:not(.ciasne) nav button { font-size: calc(12px * var(--t)); padding-left: 1px; padding-right: 1px; }
 .lcd #messages .out { background: #93a374; }
 .lcd #tab-console { background: #c3cfa8; color: #111a08; }
-.lcd #map { background: #a6b48a; }
 .lcd .mark .call, .lcd .mark.net .call { background: #1c2612; color: #c9d6a8; }
 .lcd #pasek { --p-bg: #9dad7c; --p-ink: #111a08; --p-dim: #2f3c22; --p-glow: #111a08; --p-line: #1c261255; --p-radio: #1d4a14; --p-aprsis: #2f2f5c; --p-nadane: #6d2a00; --p-off: #1c261226; }
-.mapa-lcd .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); }
+.mapa-osm.kolor-lcd .leaflet-tile-pane, .mapa-plik.kolor-lcd .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); }
 .lcd header input#search::-webkit-input-placeholder { color: #35422a; }
 .lcd header input#search::placeholder { color: #35422a; }
 .lcd #beacon, .lcd #beacon-setup { background: #b4c296; color: #111a08; border-radius: 0; }
@@ -664,28 +686,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #tab-console { --t: var(--kt, 1.3); font-size: calc(14px * var(--t)); }
 
 /* Rozwijane powiększanie nad paskiem. Stały rozmiar, żeby zawsze dało się wrócić */
-#scale-open { font: 700 18px/1 "IBM Plex Sans", sans-serif; }
-#pasek #scale-open { -webkit-order: -1; order: -1; flex-direction: row; min-width: 54px; padding: 0 10px; font-size: 18px; font-weight: 700; }
-#scale-open i { margin-left: 5px; font-style: normal; font-size: 12px; }
-#scale-open[aria-expanded=true] { background: #ffffff24; }
-#scales { position: fixed; z-index: 1600; left: 2px; box-sizing: border-box; max-width: calc(100% - 4px); overflow-y: auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; width: 560px; padding: 4px 8px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); box-shadow: 0 4px 24px #0006; font: 14px/1.2 "IBM Plex Sans", "DejaVu Sans", sans-serif; }
-#scales .group { flex: 1 1 225px; margin: 0 4px; }
-#scales .head { flex: 1 1 100%; height: 0; z-index: 1; position: -webkit-sticky; position: sticky; top: 0; text-align: right; }
-#scales .head button.x { width: 26px; height: 22px; margin: 3px 4px 0 0; }
-#scales h3 { margin: 6px 0 2px; font-size: 13px; text-transform: uppercase; color: var(--dim); }
-#scales .line { display: flex; align-items: center; min-height: 32px; border-top: 1px solid var(--line); }
-#scales .name { flex: 1; min-width: 0; margin-right: 6px; }
-#scales small { display: block; color: var(--dim); font-size: 11px; }
-#scales button { flex: none; padding: 0; border: 1px solid var(--line); border-radius: 4px; font: 700 15px/1 "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-#scales button.step { width: 34px; height: 28px; }
-#scales button.now { width: 52px; height: 28px; margin: 0 2px; border-color: transparent; background: none; font-size: 13px; }
-#scales button:disabled { opacity: .35; }
-#scales .foot { flex: 1 1 100%; text-align: right; }
-#scales button.all { margin: 8px 4px 0; padding: 0 12px; height: 28px; font-family: inherit; font-size: 13px; }
-.ciasne #scales small { display: none; }
-#scales.waskie .line { flex-wrap: wrap; justify-content: flex-end; padding-bottom: 3px; }
-#scales.waskie .name { flex-basis: 100%; }
-.ciasne #scales .line { min-height: 30px; }
 
 /* zapytania APRS */
 .ask-top { display: block; width: 100%; margin-top: calc(6px * var(--s)); }
@@ -696,10 +696,10 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #query-status:empty, #query-answers-title:empty, #query-answers:empty, #query-note:empty { display: none; }
 #query-answers li { padding: calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0; border-top: 1px solid var(--line); word-break: break-word; }
 .dialog label[hidden] { display: none; }
+#sort-stations { flex-wrap: wrap; }  /* szerokie czcionki motywów: przyciski schodzą niżej */
 #sort-stations #ask-air, #sort-stations #stations-clear { flex: 0 0 auto; white-space: nowrap; }
 /* ciemna mapa z internetu: odwrócone jasności, obrót barw zostawia wodę niebieską, a lasy zielone */
-.mapa-noc .leaflet-tile-pane { -webkit-filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); }
-.mapa-noc #map { background: #222a2e; }
+.mapa-osm.kolor-ciemna .leaflet-tile-pane { -webkit-filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); }
 
 /* apla pod znakiem (Ustawienia -> Mapa): wyglądy, które ją mają od początku, zmieniają tylko kolor w Morskim */
 .apla.morski .mark .call { background: #071a29ea; color: #e6f4fa; }
@@ -710,10 +710,10 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 /* bez apli: sam znak z poświatą w kolorze tła (APRSdroid ma tak od początku) */
 :root.bez-apli:not(.aprsdroid) .mark .call { border: 0; background: none; color: #0b4a47; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 2px #fff; }
 :root.bez-apli:not(.aprsdroid) .mark.net .call { color: #3f2b80; }
-:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark .call, :root.bez-apli.wojsko .mark .call { color: #e8f4f2; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
-:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark.net .call, :root.bez-apli.wojsko .mark.net .call { color: #d6ccff; }
-:root.bez-apli.wojsko .mark .call { color: #b9f27c; }
-:root.bez-apli.wojsko .mark.net .call { color: #f0cf85; }
+:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark .call { color: #e8f4f2; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
+:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark.net .call { color: #d6ccff; }
+:root.bez-apli.wojsko.mapa-ciemna .mark .call { color: #dedbc8; }
+:root.bez-apli.wojsko.mapa-ciemna .mark.net .call { color: #f0cf85; }
 :root.bez-apli.lcd:not(.mapa-ciemna) .mark .call, :root.bez-apli.lcd:not(.mapa-ciemna) .mark.net .call { color: #111a08; text-shadow: 0 0 3px #c3cfa8, 0 0 3px #c3cfa8, 0 0 2px #c3cfa8, 0 0 2px #c3cfa8; }
 
 /* Motyw APRSdroid ze zrzutów z telefonu (klasa droid; motywu ciemnego nie zmienia) */
@@ -759,3 +759,126 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .droid #pasek { --p-bg: #000; --p-line: #2e3236; --p-radio: #30b030; --p-aprsis: #8080b0; background-image: none; }
 .droid .mark .call, .droid .mark.net .call { font-weight: 400; font-size: calc(15px * var(--t)); text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .droid .mark.net .call { color: #000; }
+
+/* Wąska bezszeryfowa do mapy „ABC krótkofalowca” (OFL, vendor/LICENSE-ptsansnarrow) */
+@font-face { font-family: "PT Sans Narrow"; font-weight: 400; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Regular.woff) format("woff"); }
+@font-face { font-family: "PT Sans Narrow"; font-weight: 700; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Bold.woff) format("woff"); }
+
+/* Czcionki „Instytutu 1975”: lampy nixie, wyświetlacz 7 segmentów (DSEG), matryca LED (Doto); licencje w vendor/ */
+@font-face { font-family: "Nixie One"; src: url(/vendor/fonts/NixieOne.woff) format("woff"); }
+@font-face { font-family: "DSEG7"; src: url(/vendor/fonts/DSEG7Classic-Bold.woff) format("woff"); }
+@font-face { font-family: "Doto"; src: url(/vendor/fonts/Doto-Bold.woff) format("woff"); }
+/* Instytut 1975: przyrząd z laboratorium. Aluminiowe płyty czołowe, klawisze, lampki, ekran oscyloskopu. Tylko wygląd */
+:root.lab { --bg: #1e2325; --soft: #2a3033; --line: #4a5256; --ink: #e9e3cf; --dim: #a3aaa2; --bar: #b9bcb4; --radio: #6dff7a; --net: #7fd4ff; --accent: #ff9a2e; --bad: #ff5a44; }
+.lab body, .lab .leaflet-container, .lab button, .lab input, .lab textarea, .lab select { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
+.lab button, .lab input, .lab textarea, .lab select, .lab .dialog, .lab #pick, .lab .leaflet-tooltip, .lab .badge, .lab .via, .lab .mark .call, .lab #messages li { border-radius: 2px; }
+.lab input:not([type=checkbox]):not([type=radio]), .lab textarea, .lab select { background-color: #0c1210; color: #9dffa8; border: 1px solid #5d676b; box-shadow: inset 0 1px 4px #000; }
+/* klawisze: kremowy plastik z cieniem, wciśnięty siada */
+.lab button { border: 1px solid #5c594d; background: #d8d2bd; color: #1c1d1a; box-shadow: inset 0 1px #fff9, 0 2px 0 #0008; }
+.lab button:hover { background: #e7e1cc; }
+.lab button:active { box-shadow: inset 0 2px 4px #0008; }
+.lab button.now { color: var(--ink); box-shadow: none; }  /* wartość w wierszu wielkości: ciemne tło, więc jasne cyfry */
+.lab .filters button[aria-pressed=true] { background: #3a3f41; color: #ffb45e; border-color: #111; box-shadow: inset 0 2px 5px #000c; }
+
+/* płyta czołowa: szczotkowane aluminium ze śrubami */
+.lab header { background: radial-gradient(circle at 6px 6px, #555 0, #888 2px, #ddd 3px, transparent 4px), linear-gradient(#cfd2ca, #a9ada5); box-shadow: inset 0 -2px #5d615b; color: #1c1d1a; }
+.lab header button, .lab header .link { background: #d8d2bd; border-color: #5c594d; color: #1c1d1a; }
+.lab header #own { border: 2px solid #55524a; background: #140605; box-shadow: inset 0 0 8px #000; color: #ff3b24; font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(21px * var(--t)); text-shadow: 0 0 7px #ff3b24; }
+.lab header input#search { background: #0c1210; border: 1px solid #55524a; color: #9dffa8; }
+.lab header input#search::-webkit-input-placeholder { color: #5c9a66; }
+.lab header input#search::placeholder { color: #5c9a66; }
+.lab header #beacon, .lab header #beacon-setup { background: #a8261a; border-color: #3d0d08; color: #ffeede; }
+.lab header #beacon-state, .lab header #lost { color: #1c1d1a; font-weight: 700; }
+.lab .link i { width: 11px; height: 11px; border: 1px solid #333; background: radial-gradient(circle at 35% 35%, #fff8, #444 60%); }
+.lab .link.polaczono i { background: radial-gradient(circle at 35% 35%, #fff, #2fe04a 45%, #0b5c18); box-shadow: 0 0 9px 2px #2fe04a; }
+.lab .link.laczenie i { background: radial-gradient(circle at 35% 35%, #fff, #ffb020 45%, #7a4a00); box-shadow: 0 0 9px 2px #ffb020; }
+.lab .link.blad i { background: radial-gradient(circle at 35% 35%, #fff, #ff3b24 45%, #6a0d05); box-shadow: 0 0 9px 2px #ff3b24; }
+
+/* zakładki jak przełączniki Isostat z lampką nad wybranym */
+.lab nav { background: #15191a; border-bottom: 2px solid #000; }
+.lab nav button { position: relative; margin: 2px; border: 1px solid #5c594d; border-bottom-width: 3px; background: #cfc9b3; color: #23241f; font-weight: 700; text-transform: uppercase; }
+.lab nav button { padding-top: calc(11px + 3px * var(--s)); padding-bottom: calc(2px + 3px * var(--s)); }  /* napis pod lampką */
+.lab:not(.ciasne) nav button { flex-basis: 17%; font-size: calc(10px * var(--t)); padding-left: 1px; padding-right: 1px; }
+.lab nav button::before { content: ""; position: absolute; top: 3px; left: 50%; width: 14px; height: 4px; margin-left: -7px; border-radius: 2px; background: #5a1a12; }
+.lab nav button[aria-selected=true] { background: #a9a492; border-color: #222; box-shadow: inset 0 2px 5px #0009; }
+.lab nav button[aria-selected=true]::before { background: #ff3b24; box-shadow: 0 0 7px 2px #ff3b24; }
+.lab nav b { color: inherit; }
+.lab .section > summary, .lab #tab-station h3, .lab .dialog h2 { color: var(--accent); text-transform: uppercase; letter-spacing: .1em; }
+
+/* dane: matryca LED */
+.lab .name, .lab #tab-station h2, .lab #chat-peer { font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(18px * var(--t)); color: #ffb03a; text-shadow: 0 0 6px #ff8a1a99; }
+.lab #stations button, .lab #chats button, .lab #weather button, .lab #telemetry button { background: transparent; border: 0; box-shadow: none; color: var(--ink); }
+.lab #stations button:hover, .lab #chats button:hover { background: #ffffff0f; }
+.lab #stations button.write, .lab .filters button { background: #d8d2bd; color: #1c1d1a; border: 1px solid #5c594d; }
+.lab #frames button { background: none; border: 0; box-shadow: none; color: #ffb03a; }
+.lab #frames code, .lab .raw, .lab #console { color: #8dff9a; text-shadow: 0 0 5px #2fe04a66; }
+.lab #messages .out { background: #33291a; }
+
+/* mapa: ekran oscyloskopu z podziałką */
+.kolor-oscyloskop #map::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 450; pointer-events: none; background-image: linear-gradient(#7dff8a17 1px, transparent 1px), linear-gradient(90deg, #7dff8a17 1px, transparent 1px); background-size: 56px 56px; box-shadow: inset 0 0 60px #000d; }
+.lab .mark .call, .lab .mark.net .call { border: 1px solid #ffb040; background: #120c02e6; color: #ffc766; text-shadow: 0 0 5px #ff8a1a; }
+.lab .mark.net .call { border-color: #7fd4ff; color: #bfeaff; text-shadow: 0 0 5px #2a9ad0; }
+.lab .leaflet-control-attribution { background: #06130ce6; color: #a8f0b0; border-color: #a8f0b0; text-shadow: none; }
+.lab .leaflet-control-attribution a { color: #ffc766; }
+.lab .leaflet-bar a { background: #d8d2bd; color: #1c1d1a; border-color: #5c594d; }
+.lab .leaflet-bar a.map-button[aria-pressed=true] { background: #3a3f41; color: #ffb45e; }
+.mapa-osm.kolor-oscyloskop .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(70deg) saturate(2) brightness(.7); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(70deg) saturate(2) brightness(.7); }
+/* mapa z pliku jest już ciemna, jej nie odwracać */
+.mapa-plik.kolor-oscyloskop .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2); filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2); }
+
+/* dolny pasek: płyta z okienkami wyświetlaczy */
+.lab #pasek { --p-bg: #b4b7af; --p-ink: #ffb45e; --p-dim: #9aa39c; --p-glow: #ff8a1a; --p-line: #55524a; --p-radio: #3dff62; --p-aprsis: #7fd4ff; --p-nadane: #ff3b24; --p-off: #ffffff12; border-top: 2px solid #5d615b; background-image: linear-gradient(#d0d3cb, #a2a69e); }
+.lab #pasek .p-box { margin: 4px 3px; border: 2px solid #55524a; border-radius: 4px; background: #101312; box-shadow: inset 0 0 10px #000; color: var(--p-ink); }
+.lab #pasek button.p-box:hover { background: #191d1b; }
+.lab #pasek small { text-transform: uppercase; letter-spacing: .06em; }
+.lab #pasek b { font-family: "Doto", "IBM Plex Mono", monospace; text-shadow: 0 0 6px currentColor; }
+/* zegar: jedno prostokątne okienko z cyframi lamp nixie */
+.lab #pasek .p-clock b { display: inline-block; align-self: center; padding: 0 6px; border: 1px solid #6a5a48; border-radius: 2px; background: #150a04; box-shadow: inset 0 0 8px #5a220066; font-family: "Nixie One", "IBM Plex Mono", monospace; text-shadow: none; }
+.lab .p-clock .lampa { display: inline-block; width: calc(17px * var(--t)); text-align: center; font-size: calc(27px * var(--t)); line-height: calc(34px * var(--t)); color: #ffb066; text-shadow: 0 0 4px #ff7a1a, 0 0 11px #ff5a00; }
+.lab .p-clock .dwukropek { display: inline-block; width: calc(8px * var(--t)); text-align: center; color: #ff8a2a; text-shadow: 0 0 6px #ff6a00; }
+.lab .p-clock small { font-size: calc(10px * var(--t)); }
+/* znaki matrycą LED: na wyświetlaczu 14 segmentów Q, O i 0 są nie do odróżnienia */
+.lab #pasek #p-call { font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(23px * var(--t)); }
+.lab #pasek #p-version { font-family: "DSEG7", "IBM Plex Mono", monospace; font-size: calc(13px * var(--t)); color: #ff3b24; }
+.lab .p-lamps i { width: 12px; height: 12px; border: 1px solid #666; background: radial-gradient(circle at 35% 35%, #fff6, #333 60%); }
+.lab #p-rx.on i { background: radial-gradient(circle at 35% 35%, #fff, #2fe04a 45%, #0b5c18); box-shadow: 0 0 10px 3px #2fe04a; }
+.lab #p-net.on i { background: radial-gradient(circle at 35% 35%, #fff, #3ab8ff 45%, #06456a); box-shadow: 0 0 10px 3px #3ab8ff; }
+.lab #p-tx.on i { background: radial-gradient(circle at 35% 35%, #fff, #ff3b24 45%, #6a0d05); box-shadow: 0 0 10px 3px #ff3b24; }
+.lab #pasek .p-scale button { background: #d8d2bd; border-color: #5c594d; color: #1c1d1a; }
+/* Ciemny: ten sam rozkład co APRSdroid, ale bursztyn zamiast niebieskiego i listy w ciepłej szarości */
+:root.aprsdroid.ciemny { --accent: #ffab40; --bg: #16181a; --soft: #222528; --line: #33373b; --ink: #e8e4dc; --dim: #a29d94; --radio: #8fbf6a; --net: #c79ac0; }
+.ciemny button:active { background: #8a6014; }
+.ciemny button.main { border-color: #ffab40; background: #6b4a0f; }
+.ciemny input:focus, .ciemny textarea:focus, .ciemny select:focus { border-color: #ffab40; }
+.ciemny header { box-shadow: inset 0 -2px #ffab40; }
+.ciemny #beacon { border-left-color: #ffab40; }
+.ciemny nav button[aria-selected=true] { border-color: #ffab40; }
+.ciemny .section > summary, .ciemny #tab-station h3 { color: #ffab40; }
+.ciemny #stations button:hover, .ciemny #weather button:hover, .ciemny #telemetry button:hover, .ciemny #chats button:hover { background: #3d2d0e; }
+.ciemny #messages li.out { background: #2a2110; }
+.ciemny .symbols button[aria-pressed=true] { border-color: #ffab40; background: #3d2d0e; }
+.ciemny .dialog, .ciemny #pick { border-top-color: #ffab40; }
+.ciemny.mapa-ciemna .leaflet-control-attribution a { color: #ffab40; }
+.ciemny #pasek { --p-glow: #ffab40; --p-nadane: #ff7043; }
+.ciemny aside { background: var(--bg); }
+.ciemny .name, .ciemny #tab-station h2, .ciemny #chat-peer { font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif; }
+.ciemny #stations .name, .ciemny #weather .name, .ciemny #telemetry .name, .ciemny #chats .name, .ciemny #bulletins .name { color: #ffc680; }
+.ciemny #stations small, .ciemny #weather small, .ciemny #telemetry small { color: var(--dim); }
+.ciemny #stations .note, .ciemny #weather .note, .ciemny #telemetry .note { color: var(--ink); font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif; }
+.ciemny #stations .path { color: #8d887f; }
+.ciemny #stations li.mine button:first-child { background: #33291a; }
+.ciemny #frames button { color: var(--ink); }
+.ciemny #frames .path { color: var(--dim); }
+.ciemny #frames code, .ciemny .raw { color: #b9b2a4; }
+.ciemny #frames .nadane code { color: #ffab40; }
+.ciemny #messages li { background: var(--soft); color: var(--ink); }
+.ciemny #messages li.potwierdzono { color: var(--radio); }
+
+/* wielkości w Ustawieniach (sekcje Interfejs i Mapa): wiersz −, wartość, + */
+.sizes .line { display: flex; align-items: center; margin: 4px 0; }
+.sizes .what { flex: 1; min-width: 0; margin-right: 6px; }
+.sizes small { display: block; color: var(--dim); font-size: calc(11px * var(--t)); }
+.sizes button { flex: none; min-width: calc(34px * var(--m)); min-height: calc(28px * var(--m)); padding: 0; }
+.sizes button.now { min-width: calc(46px * var(--m)); margin: 0 2px; border-color: transparent; background: none; }
+.sizes button:disabled { opacity: .35; }
+.sizes button.all { padding: 0 12px; }

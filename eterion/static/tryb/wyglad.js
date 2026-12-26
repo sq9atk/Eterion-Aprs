@@ -3,6 +3,7 @@ window.wyglad = function (theme) {
   var saved = null;
   try { saved = localStorage.getItem('wyglad'); } catch (e) { /* zablokowana pamięć strony */ }
   theme = saved || theme;
-  document.documentElement.className = theme === 'aprsdroid' ? 'aprsdroid droid' : theme === 'wojskowy' ? 'wojsko' : theme === 'morski' || theme === 'lcd' ? theme : theme === 'ciemny' || theme === 'aprsdroid' ? 'aprsdroid' : '';
+  // te same klasy co THEMES w ../wyglad.js; osobno, bo ta strona jest zawsze z tego komputera, a panel bywa z serwera
+  document.documentElement.className = { ciemny: 'aprsdroid ciemny', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', lcd: 'lcd', lab: 'lab' }[theme] || '';
 };
 window.wyglad();

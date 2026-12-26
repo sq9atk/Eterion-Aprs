@@ -5,12 +5,13 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 
 ## Twarde zasady
 - Python 3.4 (Ubuntu 14.04; komputer z radiem to 16.04, także 32-bit), tylko biblioteka standardowa. Bez `%` na `bytes`, `*a, *b` w wywołaniach i `subprocess.run`. Bez f-stringów, adnotacji zmiennych, `dataclasses`, `asyncio.run`, `ThreadingHTTPServer`. Nie dodawaj zależności z pip.
-- Interfejs działa na słabym komputerze: zmieniaj tylko to, co się zmieniło, bez wymuszania przeliczeń strony w pętli. Przy każdym wczytywaniu kręciołek (`api()` robi to samo z siebie, w listach `spin()`).
+- Szybkość ma zawsze pierwszeństwo (stare komputerki i terminale o małej mocy); ozdoby, które spowalniają, odpadają. Interfejs działa na słabym komputerze: zmieniaj tylko to, co się zmieniło, bez wymuszania przeliczeń strony w pętli. Przy każdym wczytywaniu kręciołek (`api()` robi to samo z siebie, w listach `spin()`).
 - JS bez budowania i bez WebGL, działa w Firefoksie 60+ i w WebKitGTK 2.20 z Ubuntu 16.04 (okno na komputerze z radiem, odpowiednik Safari 11): bez zdarzeń pointer, bez `gap` we flex (użyj marginesów), bez siatki na `button`. Bez `?.` i `??`.
 - Bez internetu wszystko ma działać: żadnych CDN.
 - Radio kluczuje Direwolf, nigdy ten program.
 - Dane z eteru są niezaufane: w JS tylko `textContent`, nigdy `innerHTML`.
 - Serwer słucha na 127.0.0.1.
+- Po każdej zmianie mała refaktoryzacja: poprawki wracają do swoich reguł i funkcji, bez dopisywania nadpisań na końcu plików i bez martwego kodu.
 
 ## Gdzie co jest
 - `eterion/ax25.py` ramki AX.25 · `links.py` AGWPE, KISS, APRS-IS · `decode.py` treść APRS
@@ -32,10 +33,14 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/podsluch.py` podsłuch radia: serwer nagrywa (parec), program przy interfejsie gra (pacat) · `komputer.py` restart komputera przez logind · `static/serwer.js` ich przyciski
 - `eterion/console.py` zakładka „Konsola”: czyta `direwolf.log` zapisywany przez skrypt `aprs-start`
 - `eterion/journal.py` dziennik w `~/.eterion/dziennik` · `migrate.py` przenosiny ze starych katalogów · `static/prosta.js` i `static/mapa-prosta/` prosta mapa · `static/wektor.js` mapa wektorowa bez Leafleta (te same dane; udaje użyty w app.js kawałek API Leafleta) (danych nie czytaj; robi je `tools/mapa_prosta.py`)
-- `static/app.js` łączy całość: listy, pakiety, ustawienia, zdarzenia z programu. Działy mają własne pliki i dostają od niego funkcje: `mapa.js` mapa, stacje i ślady · `depesze.js` rozmowy · `wysylka.js` okienko obrazka (`foto.js` przygotowuje zdjęcie: HDR, jasność, kropki albo próg) · `sciezki.js` podpowiedzi ścieżek · `pomoc.js` wspólne drobiazgi (`$`, `el`, `api`, ikony)
+- `static/app.js` łączy całość: listy, pakiety, ustawienia, zdarzenia z programu. Działy mają własne pliki i dostają od niego funkcje: `mapa.js` mapa, stacje i ślady (`skala.js` podziałka km/mile) · `depesze.js` rozmowy · `wysylka.js` okienko obrazka (`foto.js` przygotowuje zdjęcie: HDR, jasność, kropki albo próg) · `sciezki.js` podpowiedzi ścieżek · `pomoc.js` wspólne drobiazgi (`$`, `el`, `api`, ikony)
+- `static/wyglad.js` klasy motywu na `<html>`, w `<head>`, żeby strona od razu miała ostatni wygląd. Motyw nie wpływa na mapę: mapa ma własne kolory (`map_tone`: palety w `prosta.js` i `wektor.js`, filtry kafelków `.kolor-…` w `style.css`), a program tylko pamięta mapę ostatnio użytą przy każdym motywie (`theme_maps`). Nowy motyw: wpis tam i w `THEMES` w `config.py`; nowe kolory mapy: `TONES` w `config.py`, `ALL` w `wyglad.js` i palety. Zmiana motywu albo mapy nie może przeładowywać strony: `mapa.js` podmienia sam silnik (`useEngine`), a reszta programu używa mapy tylko przez `front`
 - Nowy adres HTTP: wpis w tabeli na początku `web.py` i metoda `_get_…` albo `_post_…`
 - `eterion/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj
 - `tests/` testy · `tools/deb.sh` buduje paczkę
+
+## Porządek w kodzie
+- Do każdej zmiany mała refaktoryzacja: usuń to, co przez nią stało się zbędne (stare klasy, reguły CSS, warunki, pliki, komentarze), i nie zostawiaj dwóch miejsc robiących to samo.
 
 ## Sprawdzanie
 - Testy: `python3 -m unittest discover -s tests -q`. Po poprawce puszczaj tylko test, który padł.

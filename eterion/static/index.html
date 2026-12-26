@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eterion APRS</title>
 <link rel="icon" href="icon.svg">
+<script src="wyglad.js"></script>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -234,14 +235,16 @@
     </div>
     <div class="tab" id="tab-blocked" hidden>
       <form id="block-form">
-        <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC" aria-label="Znak do zablokowania"><button>Zablokuj</button>
+        <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC albo SP3*" aria-label="Znak do zablokowania"><button>Zablokuj</button>
       </form>
       <p id="block-error" role="status"></p>
-      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Liczy się tylko nadawca ramki: blokada przekaźnika nie ukrywa cudzych ramek, które przez niego przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
+      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Gwiazdka zastępuje dowolny ciąg: SP3* blokuje wszystkie znaki od SP3, Twojego własnego nie obejmie. Liczy się tylko nadawca ramki: blokada przekaźnika nie ukrywa cudzych ramek, które przez niego przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu, a jego ramki nie pikają. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
       <ul id="blocked"></ul>
       <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
     </div>
     <form class="tab" id="tab-settings" hidden novalidate>
+      <div class="save"><output id="saved"></output> <button class="main">Zapisz</button></div>
+      <div class="scroll">
       <details class="section" id="set-stacja">
         <summary>Moja stacja</summary>
         <label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label>
@@ -312,18 +315,27 @@
       <details class="section" id="set-mapa">
         <summary>Mapa</summary>
         <label>Mapa <select name="map"><option value="prosta" selected>Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: drogi z numerami i nazwami, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
-        <label>Kolory mapy <select name="map_tone"><option value="" selected>jak wygląd</option><option value="jasna">jasna</option><option value="ciemna">ciemna</option><option value="lcd">LCD</option></select></label>
+        <label>Kolory mapy <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option><option value="lcd">LCD</option><option value="oscyloskop">zielony oscyloskop</option><option value="abc">ABC krótkofalowca (strefy CQ)</option></select></label>
+        <div class="sizes" id="map-sizes"></div>
+        <label>Cieniowanie terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>
+        <label class="check"><input type="checkbox" id="temperatury"> Temperatury na mapie</label>
+        <p class="hint">Cieniowanie jest na mapie prostej i wektorowej; wyłączone rysuje się najszybciej. Temperatury pochodzą ze stacji pogodowych odebranych w ostatniej godzinie.</p>
         <label class="check"><input type="checkbox" id="apla"> Apla pod znakiem stacji</label>
-        <p class="hint">Kolor apli zależy od wyglądu. Działa od razu i dotyczy tego komputera.</p>
+        <p class="hint">Program pamięta mapę i jej kolory osobno dla każdego motywu. Kolor apli zależy od motywu. Działa od razu i dotyczy tego komputera.</p>
         <p class="hint" id="map-info"></p>
         <button type="button" id="map-update">Pobierz mapę Polski</button>
       </details>
       <details class="section" id="set-wyglad">
         <summary>Wygląd</summary>
-        <label>Motyw <select name="theme"><option value="jasny" selected>Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option><option value="morski">Morski</option><option value="lcd">LCD</option></select></label>
+        <label>Motyw <select name="theme"><option value="jasny" selected>Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option><option value="lab">Instytut 1975</option><option value="morski">Morski</option><option value="lcd">LCD</option></select></label>
         <label class="check"><input type="checkbox" id="fale"> Fale i kreski na mapie przy ramkach</label>
         <label class="check"><input type="checkbox" id="dymki"> Dymki z podpowiedziami</label>
         <p class="hint">Po najechaniu myszą na przycisk. Działa od razu i dotyczy tego komputera. Wyłączone zostawia zwykłe podpowiedzi systemu.</p>
+      </details>
+      <details class="section" id="set-interfejs">
+        <summary>Interfejs</summary>
+        <p class="hint">Wielkości działają od razu i dotyczą tego komputera. Wielkości rzeczy na mapie są w sekcji „Mapa”.</p>
+        <div class="sizes" id="interface-sizes"></div>
       </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>
@@ -383,12 +395,11 @@
         </dl>
         <p class="hint">Korzysta z: aprslib (GPL 2), Leaflet (BSD-2), protomaps-leaflet (BSD-3), jQuery (MIT), opTooltip (SQ9ATK), ikon hessu/aprs-symbols i spisu urządzeń aprs-deviceid (CC BY-SA 2.0). Mapy: © OpenStreetMap (ODbL), prosta mapa z Overture Maps.</p>
       </details>
-      <div class="save"><button class="main">Zapisz</button> <output id="saved"></output></div>
+      </div>
     </form>
   </aside>
 </main>
 <footer id="pasek" aria-label="Pasek statusu">
-  <button type="button" class="p-box" id="scale-open" title="Powiększanie: otwórz i zamknij" aria-label="Powiększanie" aria-expanded="false">Aa <i>▴</i></button>
   <div class="p-box p-lamps" title="Lampki: ramka z radia, z internetu, nadana">
     <span id="p-rx"><i></i>RX</span><span id="p-net"><i></i>NET</span><span id="p-tx"><i></i>TX</span>
   </div>
@@ -405,7 +416,6 @@
   <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania radiolatarni"><small>Radiolatarnia za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
   <button type="button" class="p-box" id="p-ver" title="O programie"><small>Wersja</small><b id="p-version">–</b></button>
 </footer>
-<div id="scales" role="dialog" aria-label="Powiększanie" hidden></div>
 <script src="compat.js"></script>
 <script src="pomoc.js"></script>
 <script src="/tryb/widok.js"></script>
@@ -426,6 +436,7 @@
 <script src="wysylka.js"></script>
 <script src="depesze.js"></script>
 <script src="zakladki.js"></script>
+<script src="skala.js"></script>
 <script src="mapa.js"></script>
 <script src="app.js"></script>
 <script src="vendor/jquery.min.js"></script>

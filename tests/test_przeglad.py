@@ -183,7 +183,8 @@ class FilesTest(unittest.TestCase):
             'aprsis': {'enabled': True, 'passcode': '123'}, 'beacon': {'enabled': True, 'minutes': 45},
             'smtp': {'enabled': True, 'host': 'a.pl', 'user': 'b@a.pl', 'password': 'tajne', 'to': 'c@a.pl'}})
         config.save(path, dict(good, theme='z przyszłości', beacon=dict(good['beacon'], minutes=1)))
-        self.assertEqual(config.load(path), dict(good, theme='jasny', beacon=dict(good['beacon'], minutes=30)))
+        maps = dict(good['theme_maps'], jasny={'map': good['map'], 'map_tone': good['map_tone']})
+        self.assertEqual(config.load(path), dict(good, theme='jasny', theme_maps=maps, beacon=dict(good['beacon'], minutes=30)))
         self.assertEqual(os.stat(path + '.zle').st_mode & 0o777, 0o600)
         for text in ('{', '[]', '{"call": 5, "smtp": 3, "blocked": 1}'):
             with open(path, 'w') as f:
@@ -245,6 +246,18 @@ class PageTest(unittest.TestCase):
                 names += re.findall(r'(?:^|, )(\w+) = (?!=)', re.sub(r'\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]', '', line))
             self.assertTrue(names, script)
             self.assertEqual([n for n, count in collections.Counter(names).items() if count > 1], [], script)
+
+    def test_zmiana_wygladu_i_mapy_nie_przeladowuje_strony(self):
+        self.assertNotIn('location.reload', self.scripts['mapa'])
+        with open(os.path.join(STATIC, 'index.html'), encoding='utf-8') as f:
+            head = f.read().split('</head>')[0]
+        self.assertIn('<script src="wyglad.js"></script>', head)  # klasy motywu przed pierwszym rysowaniem
+        with open(os.path.join(STATIC, 'wyglad.js'), encoding='utf-8') as f:
+            look = f.read()
+        for theme in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'lab'):
+            self.assertRegex(look, theme + ": '")
+        for name in re.findall(r"look\.push\('([\w-]+)'\)", self.scripts['mapa']):
+            self.assertIn("'" + name + "'", look)
 
 
 if __name__ == '__main__':

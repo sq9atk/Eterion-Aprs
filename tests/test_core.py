@@ -111,7 +111,8 @@ class BlockTest(unittest.TestCase):
         self.assertEqual(self.names('frames'), ['SP3XYZ'])
         self.assertEqual(self.engine.snapshot()['chats'], [])
         self.assertEqual(self.engine.snapshot()['bulletins'], [])
-        self.assertEqual([e[0] for e in list(events.queue) if e[0] in ('station', 'frame', 'message')], [])
+        # „frame” i „incoming” to jedyne zdarzenia, po których strona pika
+        self.assertEqual([e[0] for e in list(events.queue) if e[0] in ('station', 'frame', 'message', 'incoming')], [])
         self.assertIsNone(self.engine.station('SP3ABC-7'))
         self.assertRaises(config.ConfigError, self.engine.chat_send, 'SP3ABC-7', 'x')
         self.engine.block('SP3ABC', False)
@@ -123,6 +124,18 @@ class BlockTest(unittest.TestCase):
         self.assertRaises(config.ConfigError, self.engine.block, 'SQ9ATK')
         self.engine.set_config({'call': 'SQ9ATK'})
         self.assertEqual(self.engine.config['blocked'], ['SP3ABC-7'])
+
+    def test_gwiazdka(self):
+        self.engine.set_config({'call': 'SQ9ATK'})
+        self.assertEqual(self.engine.block('sp3*'), ['SP3*'])
+        self.engine.block('SQ9*')
+        self.assertTrue(self.engine.hidden('SP3ABC-7'))
+        self.assertFalse(self.engine.hidden('SP9ABC'))
+        self.assertFalse(self.engine.hidden('SQ9ATK'))
+        self.assertTrue(config.is_blocked(['*-9'], 'SP9ABC-9'))
+        self.assertTrue(config.is_blocked(['SP*ABC'], 'SP9ABC-7'))
+        self.assertFalse(config.is_blocked(['SP3.*'], 'SP3ABC'))
+        self.assertRaises(config.ConfigError, self.engine.block, '*')
 
     def test_czekajaca_wiadomosc(self):
         self.engine.chat_send('SP3ABC', 'hej')

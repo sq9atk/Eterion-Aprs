@@ -55,9 +55,9 @@ Lupa (albo Enter) w polu „Szukaj stacji” otwiera stację, jeśli pasuje tylk
 
 ## Powiększanie
 
-Przycisk „Aa” po lewej stronie paska statusu rozwija listę wielkości nad mapą; lista zostaje otwarta, aż klikniesz „Aa” drugi raz. Okno: tekst, elementy, odstępy, górna belka, pasek statusu, depesze i monitor. Mapa: ikony stacji, znaki, chmurki, ślady, nazwy (na mapie prostej i wektorowej) i przyciski oraz „Detale” (więcej albo mniej dróg i nazw). Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: do 105% zwykłe, powyżej cała mapa w dwukrotnym powiększeniu. Każdą zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej, a „Wszystko na zwykłe” zeruje całość.
+Wielkości zmienia się w Ustawieniach, od razu. Sekcja „Interfejs”: tekst, elementy, odstępy, górna belka, pasek statusu, depesze i monitor. Sekcja „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw). Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: do 105% zwykłe, powyżej cała mapa w dwukrotnym powiększeniu. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
 
-„100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia „Aa” zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
+„100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia wielkości zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 
 W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji chowa ścieżki i przycisk depeszy (są w widoku stacji). Do 820 × 540 px zamiast nazw zakładek są ikony, odstępy są o połowę mniejsze, pasek statusu jest niższy. Do 520 × 420 px na listach zostają tylko najważniejsze dane.
 
@@ -100,7 +100,7 @@ Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion
 W zakładce „Obciążenie” są stacje, które same nadały przez radio za dużo pakietów: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Obciążenie”). Powtórzenia przez przekaźniki i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
 
 ## Blokady
-W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę. Panel nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
+W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę, a `SP3*` wszystkie znaki zaczynające się od SP3 (Twojego własnego gwiazdka nie obejmuje). Panel nie pika i nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
 
 ## Tryby pracy
 
@@ -170,4 +170,4 @@ SQ9ATK, https://vhf.com.pl, sq9atk@vhf.com.pl
 
 ## Licencje
 
-Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Spis programów i urządzeń APRS: [aprs-deviceid](https://github.com/aprsorg/aprs-deviceid) (Hessu OH7LZB i inni), CC BY-SA 2.0; plik `vendor/aprs_deviceid/tocalls.json` to jego skrót na tej samej licencji. Czcionki na obrazkach: X11 misc-fixed (domena publiczna). Czcionka programu: IBM Plex Sans i Mono, OFL 1.1 (`static/vendor/LICENSE-ibm-plex`). Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL); prosta mapa z wydania Overture Maps 2026-12-16.
+Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Spis programów i urządzeń APRS: [aprs-deviceid](https://github.com/aprsorg/aprs-deviceid) (Hessu OH7LZB i inni), CC BY-SA 2.0; plik `vendor/aprs_deviceid/tocalls.json` to jego skrót na tej samej licencji. Czcionki na obrazkach: X11 misc-fixed (domena publiczna). Czcionka programu: IBM Plex Sans i Mono, OFL 1.1 (`static/vendor/LICENSE-ibm-plex`). Motyw „Pustynna burza”: Saira Stencil One, PT Sans Narrow i Courier Prime, OFL 1.1 (`static/vendor/LICENSE-*`). Motyw „Instytut 1975”: Nixie One, DSEG i Doto, OFL 1.1. Kolory mapy „ABC krótkofalowca”: świat z Natural Earth (world-atlas), strefy CQ z HB9HIL/hamradio-zones-geojson (MIT, `static/vendor/LICENSE-cqzones`). Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL); prosta mapa z wydania Overture Maps 2026-12-16.

@@ -5,10 +5,12 @@
 var wektorSilnik = (function () {
   var DIR = 'mapa-prosta/', MARGIN = 128, MINZ = 4, MAXZ = 18, DETAIL = 10, STREETS = 12;
   var COLORS = {
-    jasny: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
-    ciemny: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
+    jasna: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
+    ciemna: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
     lcd: { land: '#a6b48a', border: '#1c2612', text: '#10170a', road: ['#1c2612', '#2a361c', '#45532f', '#66754a', '#74835a'] },
-    wojsko: { dark: true, land: '#10160b', border: '#c89a2e', text: '#d6cc9c', road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] }
+    oscyloskop: { dark: true, land: '#06130c', border: '#ffb040', text: '#a8f0b0', road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] },
+    abc: { land: '#dcedab', border: '#e4572e', text: '#1f1d12', road: ['#d9542f', '#c07a2c', '#877a38', '#96936c', '#aeab88'] },
+    wojskowa: { dark: true, land: '#10160b', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---
@@ -42,7 +44,8 @@ var wektorSilnik = (function () {
 
   // --- dane ---
 
-  var index = null, cells = {};
+  var index = null, info = null, cells = {};  // spis i komórki wspólne dla każdej kolejnej mapy
+  var repaint = function () {};  // odrysowanie bieżącej mapy: dane mogą dojść już po jej podmianie na nową
   function get(name) {
     return fetch(DIR + name + '.json').then(function (r) {
       if (!r.ok) throw new Error(name);
@@ -166,16 +169,6 @@ var wektorSilnik = (function () {
         return api;
       };
       return api;
-    },
-    scale: function () {
-      return {
-        addTo: function (map) {
-          var box = el('div', 'leaflet-control-scale leaflet-control');
-          map.scaleLine = el('div', 'leaflet-control-scale-line', box);
-          map.corner.left.appendChild(box);
-          map.drawScale();
-        }
-      };
     }
   };
 
@@ -201,13 +194,13 @@ var wektorSilnik = (function () {
         right: el('div', 'leaflet-bottom leaflet-right', controls),
         left: el('div', 'leaflet-bottom leaflet-left', controls)
       },
-      attributionControl: { setPrefix: function () {} }, dragged: false, scaleLine: null, onBusy: null
+      attributionControl: { setPrefix: function () {} }, dragged: false, onBusy: null
     };
     el('div', 'leaflet-control-attribution leaflet-control', map.corner.right).textContent = '© OpenStreetMap, Overture Maps';
 
     var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0, ratio = Math.min(2, window.devicePixelRatio || 1);
-    var detail = 0;  // „Detale” z listy „Aa”: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
-    var colors = COLORS.jasny, size = 1, markers = [], lines = [], events = { moveend: [], click: [] }, queued = false, loading = 0;
+    var detail = 0;  // „Detale” z Ustawień → Mapa: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
+    var colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { move: [], moveend: [], click: [] }, queued = false, loading = 0, gone = false;
 
     function scale() { return Math.pow(2, zoom); }
     function screen(lat, lng) {
@@ -259,10 +252,9 @@ var wektorSilnik = (function () {
       get(name).then(function (d) {
         return index.then(function (info) { entry.data = prepare(d, info.k); });
       }).then(done, function () { delete cells[name]; loading--; busy(); });
-      function done() { loading--; busy(); redraw(); }
+      function done() { loading--; busy(); repaint(); }
       return null;
     }
-    var info = null;
     // Przy oddaleniu jeden plik przeglądowy, z bliska komórki, które widać
     // przy „Detalach” na plus dokładne komórki wchodzą wcześniej; na minus zostają, tylko rysujemy mniej
     function nearFrom() { return DETAIL - Math.max(0, detail); }
@@ -272,7 +264,7 @@ var wektorSilnik = (function () {
     function visible() {
       if (!index) {
         index = get('spis');
-        index.then(function (i) { info = i; redraw(); }, function () { index = null; });
+        index.then(function (i) { info = i; repaint(); }, function () { index = null; });
       }
       if (!info) return [];
       var names = [];
@@ -455,7 +447,7 @@ var wektorSilnik = (function () {
     function redraw() {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(function () { queued = false; draw(); });
+      requestAnimationFrame(function () { queued = false; if (!gone) draw(); });
     }
 
     // siatka dodaje dziesiątki linii naraz, więc rysujemy je razem w następnej klatce
@@ -482,15 +474,6 @@ var wektorSilnik = (function () {
         ctx.stroke();
       });
     }
-    map.drawScale = function () {
-      if (!map.scaleLine) return;
-      var metres = 40075016 * Math.cos(toLat(cy) * Math.PI / 180) / (256 * scale()) * 100;  // w 100 px
-      var unit = Math.pow(10, Math.floor(Math.log(metres) / Math.LN10)), d = metres / unit;
-      var round = unit * (d >= 5 ? 5 : d >= 3 ? 3 : d >= 2 ? 2 : 1);
-      map.scaleLine.style.width = Math.round(100 * round / metres) + 'px';
-      map.scaleLine.textContent = round < 1000 ? round + ' m' : round / 1000 + ' km';
-    };
-
     map.place = function (m) {
       var at = screen(m.point.lat, m.point.lng), n = m.getElement();
       n.style.left = Math.round(at[0]) + 'px';
@@ -551,7 +534,7 @@ var wektorSilnik = (function () {
       markers.forEach(map.place);
       if (tipFor) map.showTip(tipFor);  // otwarta chmurka jedzie za stacją
       paintLines();
-      map.drawScale();
+      fire('move');
       redraw();
     }
     function moved(x, y, z) {
@@ -595,11 +578,10 @@ var wektorSilnik = (function () {
       update();
       fire('moveend');
     };
-    map.setStyle = function (theme, textSize, more) {
+    map.setStyle = function (tone, textSize, more) {
       detail = more || 0;
-      colors = COLORS[theme] || COLORS.jasny;
+      colors = COLORS[tone] || COLORS.jasna;
       size = textSize || 1;
-      box.style.background = colors.land;
       redraw();
     };
     map.on = function (type, f) { events[type].push(f); return map; };
@@ -718,13 +700,24 @@ var wektorSilnik = (function () {
       else return;
       e.preventDefault();
     });
-    window.addEventListener('resize', function () { map.invalidateSize(); });
+    function resized() { map.invalidateSize(); }
+    window.addEventListener('resize', resized);
+    // Koniec tej mapy (zmiana na Leafleta); element strony wymienia mapa.js, razem ze zdarzeniami na nim
+    map.remove = function () {
+      window.removeEventListener('resize', resized);
+      document.removeEventListener('mousemove', mouseMove);
+      document.removeEventListener('mouseup', mouseUp);
+      map.onBusy = null;
+      gone = true;
+    };
 
+    repaint = redraw;
     measure();
     return map;
   }
 
   return {
+    land: function (tone) { return (COLORS[tone] || COLORS.jasna).land; },
     map: create, marker: marker, polyline: polyline, control: control,
     divIcon: function (options) { return options; }
   };

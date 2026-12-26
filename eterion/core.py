@@ -132,8 +132,8 @@ class Engine(object):
     def set_config(self, raw):
         """Zgłasza ConfigError, gdy ustawienia są złe."""
         with self.config_lock:
-            if isinstance(raw, dict):  # blokady zmienia tylko block(), stary formularz ich nie skasuje
-                raw = dict(raw, blocked=self.config['blocked'])
+            if isinstance(raw, dict):  # formularz ich nie wysyła: blokady zmienia tylko block(), mapy motywów validate()
+                raw = dict(raw, blocked=self.config['blocked'], theme_maps=self.config['theme_maps'])
             new = cfg.validate(raw, self.config)
             old, self.config = self.config, new
             if self.config_path:
@@ -173,7 +173,8 @@ class Engine(object):
         """Dodaje albo zdejmuje blokadę. Zwraca nową listę."""
         name = cfg.valid_blocked(name)
         with self.config_lock:
-            if on and cfg.is_blocked([name], self.config['call']):
+            # wzór z gwiazdką może pasować do własnego znaku: hidden() i tak go przepuszcza
+            if on and '*' not in name and cfg.is_blocked([name], self.config['call']):
                 raise cfg.ConfigError('To Twój własny znak')
             names = set(self.config['blocked']) - {name}
             if on:

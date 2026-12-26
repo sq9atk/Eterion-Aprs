@@ -9,12 +9,7 @@
     b.id = 'zdalny';
     b.textContent = '⇄ ' + s.ssh.user + '@' + s.ssh.host;
     b.title = 'To panel z innego komputera: nadaje jego radio. Kliknij, żeby zmienić tryb pracy.';
-    b.onclick = function () {
-      // starszy panel na serwerze sam nie zapisuje wyglądu
-      var look = document.documentElement.classList;
-      localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : look.contains('lcd') ? 'lcd' : 'jasny');
-      location.href = '/tryb/';
-    };
+    b.onclick = function () { location.href = '/tryb/'; };
     var beacon = document.getElementById('beacon');
     if (beacon) beacon.parentNode.insertBefore(b, beacon);
     if (quit) quit.title = 'Zamknij interfejs, serwer działa dalej';

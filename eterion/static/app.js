@@ -94,13 +94,15 @@
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
-  // Powiększanie: każda rzecz osobno. Lista rozwija się z przycisku „Aa” na pasku statusu.
+  // Powiększanie: każda rzecz osobno, wiersz −, wartość, +. Interfejs w Ustawieniach → Interfejs,
+  // rzeczy na mapie w Ustawieniach → Mapa.
   // klucz, nazwa, co obejmuje
-  var SCALE_GROUPS = [
-    ['Okno', [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
-      ['g', 'Górna belka', ''], ['b', 'Pasek statusu', ''], ['w', 'Depesze', 'czat i rozmowy'], ['k', 'Monitor', 'dziennik Direwolfa']]],
-    ['Mapa', [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
-      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]]];
+  var SCALE_ROWS = {
+    interface: [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
+      ['g', 'Górna belka', ''], ['b', 'Pasek statusu', ''], ['w', 'Depesze', 'czat i rozmowy'], ['k', 'Monitor', 'dziennik Direwolfa']],
+    map: [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
+      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]
+  };
   function sizes(from) {  // od podanych procent do 200, co 5
     var out = [];
     for (var n = from; n <= 250; n += 5) out.push(n / 100);
@@ -111,8 +113,8 @@
   var BASE = { t: 0.8, u: 0.8, s: 0.9, g: 1, b: 0.9, w: 0.85, k: 0.85, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, p: 1.1 };
   var real = {};  // wielkości po przeliczeniu przez BASE; z nich rysują strona i mapa
   function usual(k) { return k === 'd' ? 0 : 1; }  // „Detale” to nie procent, tylko ile więcej albo mniej
-  SCALE_GROUPS.forEach(function (group) {
-    group[1].forEach(function (row) {
+  Object.keys(SCALE_ROWS).forEach(function (place) {
+    SCALE_ROWS[place].forEach(function (row) {
       scales[row[0]] = usual(row[0]);
       SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2] : sizes({ s: 25, u: 80, g: 55 }[row[0]] || 70);
     });
@@ -157,27 +159,11 @@
   });
   applyScales();
 
-  // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby przycisk „Aa” został w oknie
+  // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby reszta została w oknie
   function fitBar() {
     var bar = $('pasek'), boxes = ['.p-traffic', '#p-range', '.p-lamps', '.p-clock', '#p-beacon', '#p-mode', '#p-last'].map(function (q) { return bar.querySelector(q); }).filter(Boolean);
     boxes.forEach(function (b) { b.classList.remove('ciasno'); });
     for (var i = 0; i < boxes.length && bar.scrollWidth > bar.clientWidth; i++) boxes[i].classList.add('ciasno');
-  }
-  function placeScales() {  // okienko siedzi nad mapą: panelu obok (albo pod nią) nie zasłania, żeby było widać efekt
-    var box = $('scales'), bar = $('pasek').offsetHeight, split = $('split');
-    var side = document.querySelector('aside').getBoundingClientRect();
-    var beside = side.left - split.offsetWidth, above = side.top - split.offsetHeight;
-    var left = beside >= 185, under = !left && side.left < 1 && above >= 180;  // panel obok albo pod mapą
-    var bottom = under ? innerHeight - above + 2 : bar + 2;
-    box.style.width = left ? Math.min(560, beside - 4) + 'px' : '';
-    box.style.bottom = bottom + 'px';
-    box.style.maxHeight = (innerHeight - bottom - 4) + 'px';
-    box.classList.toggle('waskie', left && beside < 270);  // wąska mapa: nazwa nad przyciskami
-  }
-  function openScales(open) {
-    $('scales').hidden = !open;
-    $('scale-open').setAttribute('aria-expanded', open);
-    if (open) placeScales();
   }
   var detailsWork = true;  // „Detale” rysujemy tylko sami (mapa prosta i wektorowa), gotowych kafelków nie ruszą
   function showScales() {
@@ -196,7 +182,6 @@
     applyScales();
     showScales();
     fitBar();
-    placeScales();
     mapa.rescale();
     if (config) { mapa.setBase(); mapa.drawOwn(); }
     redrawAll();
@@ -207,40 +192,34 @@
     localStorage.setItem(storeKey(k), value);
     redrawScaled();
   }
-  SCALE_GROUPS.forEach(function (group) {
-    var box = $('scales').appendChild(el('div', 'group', ''));
-    box.appendChild(el('h3', '', group[0]));
-    group[1].forEach(function (row) {
-      var k = row[0], line = box.appendChild(el('div', 'line', '')), label = line.appendChild(el('span', 'name', row[1]));
-      if (row[2]) label.appendChild(el('small', '', row[2]));
-      function button(id, text, title, step) {
-        var b = line.appendChild(el('button', step ? 'step' : 'now', text));
-        b.type = 'button';
-        b.id = id;
-        b.title = row[1] + ': ' + title;
-        b.setAttribute('aria-label', b.title);
-        b.onclick = function () { setScale(k, step ? SCALES[k][SCALES[k].indexOf(scales[k]) + step] : usual(k)); };
-      }
-      button('scale-' + k + '-less', '−', k === 'd' ? 'mniej' : 'pomniejsz', -1);
-      button('scale-' + k, '', k === 'd' ? 'wróć do zwykłych' : 'wróć do 100%', 0);
-      button('scale-' + k + '-more', '+', k === 'd' ? 'więcej' : 'powiększ', 1);
-    });
-  });
-  var head = $('scales').insertBefore(el('div', 'head', ''), $('scales').firstChild);
-  var cross = head.appendChild(el('button', 'x', '✕'));
-  cross.type = 'button';
-  cross.title = 'Zamknij';
-  cross.setAttribute('aria-label', cross.title);
-  cross.onclick = function () { openScales(false); };
-  var reset = $('scales').appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Wszystko na zwykłe'));
-  reset.type = 'button';
-  reset.onclick = function () {
-    Object.keys(scales).forEach(function (k) { scales[k] = usual(k); localStorage.setItem(storeKey(k), usual(k)); });
-    redrawScaled();
-  };
-  window.addEventListener('resize', function () { applyScales(); fitBar(); placeScales(); });
-  $('scale-open').onclick = function () { openScales($('scales').hidden); };
-  // zamyka je krzyżyk albo drugie kliknięcie „Aa”: można klikać w programie i patrzeć na efekt
+  function scaleRow(box, row) {
+    var k = row[0], line = box.appendChild(el('div', 'line', '')), label = line.appendChild(el('span', 'what', row[1]));
+    if (row[2]) label.appendChild(el('small', '', row[2]));
+    function button(id, text, title, step) {
+      var b = line.appendChild(el('button', step ? 'step' : 'now', text));
+      b.type = 'button';
+      b.id = id;
+      b.title = row[1] + ': ' + title;
+      b.setAttribute('aria-label', b.title);
+      b.onclick = function () { setScale(k, step ? SCALES[k][SCALES[k].indexOf(scales[k]) + step] : usual(k)); };
+    }
+    button('scale-' + k + '-less', '−', k === 'd' ? 'mniej' : 'pomniejsz', -1);
+    button('scale-' + k, '', k === 'd' ? 'wróć do zwykłych' : 'wróć do 100%', 0);
+    button('scale-' + k + '-more', '+', k === 'd' ? 'więcej' : 'powiększ', 1);
+  }
+  // wiersze jednego miejsca, a pod nimi przycisk zerujący tylko je
+  function scaleList(box, rows) {
+    rows.forEach(function (row) { scaleRow(box, row); });
+    var reset = box.appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Domyślne'));
+    reset.type = 'button';
+    reset.onclick = function () {
+      rows.forEach(function (row) { scales[row[0]] = usual(row[0]); localStorage.setItem(storeKey(row[0]), usual(row[0])); });
+      redrawScaled();
+    };
+  }
+  scaleList($('interface-sizes'), SCALE_ROWS.interface);
+  scaleList($('map-sizes'), SCALE_ROWS.map);
+  window.addEventListener('resize', function () { applyScales(); fitBar(); });
   showScales();
   fitBar();
 
@@ -336,7 +315,7 @@
   }
 
   function openTab(name) {
-    // wyjście z Ustawień zwija sekcje; przeładowanie po zmianie mapy to nie wyjście
+    // wyjście z Ustawień zwija sekcje; odtwarzanie miejsca po przeładowaniu to nie wyjście
     if (tab === 'settings' && name !== 'settings') sections().forEach(function (d) { d.open = false; });
     tab = name;
     ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
@@ -797,9 +776,12 @@
     });
   }
   $('tab-settings').onsubmit = function (e) { e.preventDefault(); saveConfig(readSettings()); };
-  // wybór wyglądu przestawia też kolory mapy; potem można je zmienić osobno
+  // motyw nie narzuca mapy: wraca tylko ta, którą ostatnio miał, a nowy motyw zostaje przy bieżącej
   field('theme').onchange = function () {
-    field('map_tone').value = { jasny: 'jasna', ciemny: 'ciemna', aprsdroid: 'jasna', wojskowy: '', morski: 'jasna', lcd: 'lcd' }[this.value];
+    var last = (config.theme_maps || {})[this.value];
+    if (!last) return;
+    field('map').value = last.map;
+    field('map_tone').value = last.map_tone;
   };
   field('direwolf.type').onchange = function () {
     var port = field('direwolf.port');
@@ -914,7 +896,9 @@
     $(section).scrollIntoView();
   }
 
-  // --- po przeładowaniu strony (zmiana mapy, trybu, wersji) zostajemy tam, gdzie byliśmy ---
+  // --- po przeładowaniu strony (zmiana trybu, wersji) zostajemy tam, gdzie byliśmy ---
+
+  function scroller(name) { var t = $('tab-' + name); return t.querySelector('.scroll') || t; }
 
   var placed = false;  // dopóki nie odtworzone, nie nadpisujemy zapisanego miejsca
   window.addEventListener('beforeunload', function () {
@@ -922,7 +906,7 @@
     var open = Array.prototype.map.call(document.querySelectorAll('#tab-settings details.section[open]'), function (d) { return d.id; });
     // stacja i rozmowa zależą od danych, więc wracamy na ich listy
     var at = tab === 'station' ? stationFrom : tab === 'chat' ? 'chats' : tab;
-    sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: $('tab-' + at).scrollTop }));
+    sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop }));
   });
   function restorePlace() {
     var was = null;
@@ -931,7 +915,7 @@
     if (!was || !$('tab-' + was.tab)) return;
     was.open.forEach(function (id) { if ($(id)) $(id).open = true; });
     openTab(was.tab);
-    setTimeout(function () { $('tab-' + was.tab).scrollTop = was.top; }, 100);
+    setTimeout(function () { scroller(was.tab).scrollTop = was.top; }, 100);
   }
 
   // --- o programie ---
