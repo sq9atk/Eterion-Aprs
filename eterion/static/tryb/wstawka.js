@@ -12,7 +12,7 @@
     b.onclick = function () {
       // starszy panel na serwerze sam nie zapisuje wyglądu
       var look = document.documentElement.classList;
-      localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : look.contains('lcd') ? 'lcd' : 'jasny');
+      localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : look.contains('lcd') ? 'lcd' : look.contains('moro') ? 'moro' : 'jasny');
       location.href = '/tryb/';
     };
     var beacon = document.getElementById('beacon');

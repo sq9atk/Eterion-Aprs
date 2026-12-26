@@ -176,7 +176,8 @@ window.Mapa = function (app) {
     if (tone) { army = false; dark = tone === 'ciemna'; }
     // „LCD” to osobna paleta: z kolorów mapy albo, przy „jak wygląd”, z motywu
     var lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
-    var palette = army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
+    var moro = !tone && config.theme === 'moro';  // papierowa mapa sztabowa
+    var palette = moro ? 'moro' : army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
     gridDark = dark;
     app.details(simple || own);
     reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
@@ -196,6 +197,8 @@ window.Mapa = function (app) {
     document.documentElement.classList.toggle('mapa-lcd', lcd && !simple && !own);
     document.documentElement.classList.toggle('morski', config.theme === 'morski');
     document.documentElement.classList.toggle('lcd', config.theme === 'lcd');
+    document.documentElement.classList.toggle('moro', config.theme === 'moro');
+    document.documentElement.classList.toggle('mapa-moro', moro && !simple && !own);
     localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
     document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać

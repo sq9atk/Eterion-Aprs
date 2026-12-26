@@ -67,3 +67,15 @@ code { cursor: text; overflow-wrap: anywhere; }
 .wojsko h1 { color: var(--accent); }
 .wojsko button { border-color: var(--accent); color: var(--accent); }
 .wojsko input[type=radio], .wojsko input[type=checkbox] { -webkit-filter: sepia(1) hue-rotate(40deg); filter: sepia(1) hue-rotate(40deg); }
+/* Czcionki motywu moro (OFL, vendor/LICENSE-*): szablonowa, wąska bezszeryfowa i maszynowa */
+@font-face { font-family: "Saira Stencil One"; src: url(/vendor/fonts/SairaStencilOne-Regular.woff) format("woff"); }
+@font-face { font-family: "PT Sans Narrow"; font-weight: 400; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Regular.woff) format("woff"); }
+@font-face { font-family: "PT Sans Narrow"; font-weight: 700; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Bold.woff) format("woff"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; src: url(/vendor/fonts/CourierPrime-Regular.woff) format("woff"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url(/vendor/fonts/CourierPrime-Bold.woff) format("woff"); }
+:root.moro { --page: #7d7a4f; --bg: #cfc497; --soft: #beb282; --line: #6e6638; --ink: #22200f; --dim: #494424; --main: #3c4224; --link: #7a2a12; --accent: #7a2a12; --bad: #8a1c0c; }
+.moro body { background: #7d7a4f url(/moro.png); font-family: "PT Sans Narrow", "DejaVu Sans Condensed", sans-serif; }
+.moro main { border: 3px solid #22200f; }
+.moro main, .moro button, .moro input, .moro .mode { border-radius: 0 !important; }
+.moro h1, .moro button { font-family: "Saira Stencil One", "PT Sans Narrow", sans-serif; font-weight: 400; text-transform: uppercase; }
+.moro h1 { color: var(--accent); }
