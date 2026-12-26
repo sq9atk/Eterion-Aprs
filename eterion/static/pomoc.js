@@ -63,23 +63,6 @@ window.Pomoc = (function () {
     };
   }
 
-  // wszystkie ikony APRS do wyboru
-  function symbolButtons(list, choose) {
-    '/\\'.split('').forEach(function (table) {
-      for (var i = 33; i < 126; i++) {
-        var b = el('button');
-        b.type = 'button';
-        b.dataset.symbol = b.title = table + String.fromCharCode(i);
-        b.appendChild(symbol(b.dataset.symbol));
-        list.appendChild(b);
-      }
-    });
-    list.onclick = function (e) {
-      var b = e.target.closest('button');
-      if (b) choose(b.dataset.symbol);
-    };
-  }
-
   // Przycisk kasujący działa dopiero po drugim kliknięciu
   function twice(b, question, action) {
     var label = b.textContent, timer = 0;
@@ -133,5 +116,5 @@ window.Pomoc = (function () {
   }
 
   return { $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
-    symbolButtons: symbolButtons, twice: twice, cross: cross, failed: failed, paint: paint };
+    twice: twice, cross: cross, failed: failed, paint: paint };
 }());

@@ -4,7 +4,7 @@
   var SOURCE = { radio: 'Odebrana z eteru', aprsis: 'Odebrana z internetu', nadane: 'Nadana przez ten program' };
   var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {};
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, symbol = Pomoc.symbol, kmText = Pomoc.kmText, choice = Pomoc.choice;
-  var symbolButtons = Pomoc.symbolButtons, twice = Pomoc.twice, failed = Pomoc.failed;
+  var twice = Pomoc.twice, failed = Pomoc.failed;
   var stations = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, stationFrom = 'stations', tab = 'stations', picking = false;
   var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0, mode = 'normalny';
@@ -827,7 +827,7 @@
     });
     field('smtp.dsn').value = '';
     field('smtp.password').placeholder = config.smtp.password_set ? 'zapisane, puste = bez zmian' : '';
-    showSymbol();
+    symbols.show(config.beacon.symbol);
   }
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
@@ -895,19 +895,12 @@
     var port = field('smtp.port');
     if (port.value === '587' || port.value === '465') port.value = this.value === 'ssl' ? '465' : '587';
   };
-  function showSymbol() {
-    $('symbol-now').textContent = '';
-    $('symbol-now').appendChild(symbol(field('beacon.symbol').value));
-  }
-  $('symbols').ontoggle = function () {
-    if ($('symbol-list').firstChild) return;
-    symbolButtons($('symbol-list'), function (code) {
-      field('beacon.symbol').value = code;
-      formDirty = true;
-      showSymbol();
-      $('symbols').open = false;
-    });
-  };
+  var symbols = Ikony.picker($('symbol-list'), $('symbol-now'), function (code, closing) {
+    field('beacon.symbol').value = code;
+    formDirty = true;
+    if (closing) $('symbols').open = false;
+  });
+  $('symbols').ontoggle = symbols.build;
 
   $('mail-test').onclick = function () {
     api('/api/mail/test', {}).catch(function (e) { $('mail-state').textContent = e.message; });
@@ -1128,25 +1121,18 @@
 
   var stationForm = $('station-dialog').querySelector('form').elements;
   var stationPaths = pathPicker(stationForm.path.parentNode, stationForm.path);
-  var chosenSymbol = '';
-  function chooseSymbol(code) {
-    chosenSymbol = code;
-    $('station-symbol').textContent = '';
-    $('station-symbol').appendChild(symbol(code));
-    var buttons = $('station-symbols').children;
-    for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].dataset.symbol === code);
-  }
+  var stationSymbols = Ikony.picker($('station-symbols'), $('station-symbol'));
   function closeStationDialog() {
     stationPaths.close();
     $('station-dialog').hidden = true;
   }
   $('own').onclick = function () {
     if (!config) return;
-    if (!$('station-symbols').firstChild) symbolButtons($('station-symbols'), chooseSymbol);
+    stationSymbols.build();
     stationForm.call.value = config.call;
     stationForm.path.value = config.path;
     $('station-error').textContent = '';
-    chooseSymbol(config.beacon.symbol);
+    stationSymbols.show(config.beacon.symbol);
     $('station-dialog').hidden = false;
     stationForm.call.focus();
   };
@@ -1158,7 +1144,7 @@
     e.preventDefault();
     var data = Object.assign({}, config, {
       call: stationForm.call.value, path: stationForm.path.value,
-      beacon: Object.assign({}, config.beacon, { symbol: chosenSymbol })
+      beacon: Object.assign({}, config.beacon, { symbol: stationSymbols.value })
     });
     saving = true;
     api('/api/config', data).then(function (c) {
@@ -1175,28 +1161,21 @@
 
   var beaconForm = $('beacon-dialog').querySelector('form').elements;
   var beaconPaths = pathPicker(beaconForm.path.closest('.pair'), beaconForm.path, null, true);
-  var beaconSymbol = '';
-  function chooseBeaconSymbol(code) {
-    beaconSymbol = code;
-    $('beacon-symbol').textContent = '';
-    $('beacon-symbol').appendChild(symbol(code));
-    var buttons = $('beacon-symbols').children;
-    for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].dataset.symbol === code);
-  }
+  var beaconSymbols = Ikony.picker($('beacon-symbols'), $('beacon-symbol'));
   function closeBeaconDialog() {
     beaconPaths.close();
     $('beacon-dialog').hidden = true;
   }
   function openBeaconDialog() {
     if (!config) return;
-    if (!$('beacon-symbols').firstChild) symbolButtons($('beacon-symbols'), chooseBeaconSymbol);
+    beaconSymbols.build();
     beaconForm.enabled.checked = config.beacon.enabled;
     beaconForm.minutes.value = config.beacon.minutes;
     beaconForm.comment.value = config.beacon.comment;
     beaconForm.path.value = config.beacon.path;
     beaconForm.ascii.checked = config.ascii;
     $('beacon-error').textContent = '';
-    chooseBeaconSymbol(config.beacon.symbol);
+    beaconSymbols.show(config.beacon.symbol);
     $('beacon-dialog').hidden = false;
     $('beacon-close').focus();
   }
@@ -1211,7 +1190,7 @@
       ascii: beaconForm.ascii.checked,
       beacon: Object.assign({}, config.beacon, {
         enabled: beaconForm.enabled.checked, minutes: beaconForm.minutes.value.trim(),
-        comment: beaconForm.comment.value.trim(), symbol: beaconSymbol, path: beaconForm.path.value
+        comment: beaconForm.comment.value.trim(), symbol: beaconSymbols.value, path: beaconForm.path.value
       })
     });
     saving = true;
