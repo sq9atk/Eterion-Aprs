@@ -179,7 +179,7 @@ window.Mapa = function (app) {
     var moro = !tone && (config.theme === 'moro' || config.theme === 'las');  // papierowa mapa sztabowa
     var lab = !tone && config.theme === 'lab';  // zielony ekran oscyloskopu
     if (lab || moro && config.theme === 'las') dark = true;  // „Moro” ma ciemną mapę jak motyw Ciemny
-    var palette = lab ? 'lab' : moro ? config.theme : army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
+    var palette = tone === 'abc' ? 'abc' : lab ? 'lab' : moro ? config.theme : army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
     gridDark = dark;
     app.details(simple || own);
     reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło

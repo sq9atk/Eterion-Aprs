@@ -11,6 +11,7 @@ var wektorSilnik = (function () {
     moro: { land: '#d3c99b', border: '#7a2a12', text: '#2b2710', road: ['#7a2a12', '#99501f', '#6f6427', '#817a52', '#a19a70'] },
     las: { dark: true, land: '#262e1f', border: '#98604a', text: '#d8dcc0', road: ['#a9673d', '#99833f', '#838d55', '#626c4b', '#4c553b'] },
     lab: { dark: true, land: '#06130c', border: '#ffb040', text: '#a8f0b0', road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] },
+    abc: { land: '#dcedab', border: '#e4572e', text: '#1f1d12', road: ['#d9542f', '#c07a2c', '#877a38', '#96936c', '#aeab88'] },
     wojsko: { dark: true, land: '#10160b', border: '#c89a2e', text: '#d6cc9c', road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] }
   };
 
