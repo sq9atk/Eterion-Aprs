@@ -52,7 +52,7 @@ class Wyglad(unittest.TestCase):
     def test_usuniete_wyglady_maja_zamiennik(self):
         for old, new in (('sredni', 'ciemny'), ('gg', 'jasny')):
             self.assertEqual(config.validate({'theme': old, 'call': 'SP3ABC'})['theme'], new)
-        for old, new in (('srednia', 'ciemna'), ('gg', 'jasna')):
+        for old, new in (('srednia', 'ciemna'), ('gg', 'jasna'), ('morska', 'jasna')):
             self.assertEqual(config.validate({'map_tone': old})['map_tone'], new)
 
 

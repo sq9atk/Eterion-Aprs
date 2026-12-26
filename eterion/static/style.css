@@ -598,7 +598,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 
 .leaflet-bar a.map-button[aria-pressed=true] { background: var(--accent); color: var(--bg); }
 
-/* Morski: granat i turkus jak na mostku, mapa jak papierowa mapa morska */
+/* Morski: granat i turkus jak na mostku */
 :root.morski { --bg: #0e2a3d; --soft: #16384f; --line: #2f5872; --ink: #e6f4fa; --dim: #97bccd; --bar: #071a29; --radio: #4fe0c0; --net: #aebcff; --accent: #ffc857; --bad: #ffab9a; }
 .morski header { box-shadow: inset 0 -2px #4fe0c0; }
 .morski .via { color: #06202e; }
@@ -617,7 +617,6 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .lcd #map { background: #a6b48a; }
 .lcd .mark .call, .lcd .mark.net .call { background: #1c2612; color: #c9d6a8; }
 .lcd #pasek { --p-bg: #9dad7c; --p-ink: #111a08; --p-dim: #2f3c22; --p-glow: #111a08; --p-line: #1c261255; --p-radio: #1d4a14; --p-aprsis: #2f2f5c; --p-nadane: #6d2a00; --p-off: #1c261226; }
-.mapa-morska .leaflet-tile-pane { -webkit-filter: sepia(.35) saturate(1.2); filter: sepia(.35) saturate(1.2); }
 .mapa-lcd .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); }
 .lcd header input#search::-webkit-input-placeholder { color: #35422a; }
 .lcd header input#search::placeholder { color: #35422a; }

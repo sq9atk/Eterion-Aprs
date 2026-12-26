@@ -169,9 +169,9 @@ window.Mapa = function (app) {
     // kolory mapy mogą iść swoją drogą: wtedy ani khaki, ani filtr motywu
     var tone = config.map_tone || '';
     if (tone) { army = false; dark = tone === 'ciemna'; }
-    // „morska” i „LCD” to osobne palety: z kolorów mapy albo, przy „jak wygląd”, z motywu
-    var sea = tone === 'morska' || !tone && config.theme === 'morski', lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
-    var palette = army ? 'wojsko' : sea ? 'morski' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
+    // „LCD” to osobna paleta: z kolorów mapy albo, przy „jak wygląd”, z motywu
+    var lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
+    var palette = army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
     gridDark = dark;
     app.details(simple || own);
     reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
@@ -187,7 +187,6 @@ window.Mapa = function (app) {
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
     document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
     document.documentElement.classList.toggle('wojsko', config.theme === 'wojskowy');
-    document.documentElement.classList.toggle('mapa-morska', sea && !simple && !own);
     document.documentElement.classList.toggle('mapa-lcd', lcd && !simple && !own);
     document.documentElement.classList.toggle('morski', config.theme === 'morski');
     document.documentElement.classList.toggle('lcd', config.theme === 'lcd');
