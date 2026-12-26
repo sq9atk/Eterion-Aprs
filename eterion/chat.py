@@ -95,8 +95,8 @@ class Chat(object):
                     self._publish(self.store.update_message(row['id'], state='wrocilo'))
 
     def _ack(self, source, peer, number, now):
-        # potwierdzamy tą drogą, którą nadajemy; przy włączonym radiu nie odpowiadamy na ramki z internetu
-        if source != self.engine.via() or now - self.acked.get((peer, number), 0) < ACK_GAP:
+        # potwierdzamy tylko to, co przyszło drogą, którą sami nadajemy
+        if source not in self.engine.ways() or now - self.acked.get((peer, number), 0) < ACK_GAP:
             return
         if self.engine.transmit(':{:<9}:ack{}'.format(peer, number), self.path(peer)):
             self.acked[peer, number] = now
@@ -137,7 +137,8 @@ class Chat(object):
                 self._publish(self.store.update_message(row['id'], state='brak'))
                 continue
             info = ':{:<9}:{}{{{}'.format(row['peer'], row['text'], row['number'])
-            if not self.engine.transmit(info, self.path(row['peer']), row['id']):
+            used = self.engine.transmit(info, self.path(row['peer']), row['id'])
+            if not used:
                 self.next_send = now + 5
                 return
             if row['peer'] == self.engine.config['call']:
@@ -147,7 +148,7 @@ class Chat(object):
                     row['peer'], 'in', now, row['text'], row['number'], 'odebrano', 'wlasne'))
             else:
                 self._publish(self.store.update_message(
-                    row['id'], state='przekazano' if self.engine.via() == 'radio' else 'nadano',
+                    row['id'], state='przekazano' if 'radio' in used else 'nadano',
                     tries=row['tries'] + 1, due=now + RETRY[row['tries']]))
             self.next_send = now + 3
             return

@@ -24,6 +24,10 @@ Na Ubuntu 14.04 zamiast `apt install ./…` użyj `sudo dpkg -i eterion_*.deb`. 
 
 Po instalacji program działa bez sieci: mapy prosta i wektorowa, ikony, obrazki, spis urządzeń, własne okno i ikona przy zegarze są w paczce albo w standardowym pulpicie Ubuntu. Internetu wymagają tylko: APRS-IS, mapa „OpenStreetMap z internetu”, pobranie mapy dokładnej i maile (serwer SMTP może być w sieci lokalnej). Radio wymaga zainstalowanego Direwolfa, którego w paczce nie ma.
 
+## Radio i internet jednocześnie
+
+Gdy radio jest włączone, a w sekcji „APRS-IS (internet)” jest passcode, własne ramki (beacon, depesze, potwierdzenia, biuletyny i obrazki) idą jednocześnie w eter i prosto do APRS-IS. W pakietach widać obie. Zapytanie do wszystkich idzie tylko w eter. Program nie jest bramką: cudzych ramek nie przekazuje w żadną stronę. Gdy Direwolf nie odpowiada, ramki idą samym internetem.
+
 ## Praca bez radia, przez internet
 
 Program może działać sam przez APRS-IS, jak APRSdroid na telefonie:

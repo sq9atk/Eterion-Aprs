@@ -108,11 +108,7 @@ class Engine(object):
         else:
             part = c['aprsis']
             kind = AprsIsLink
-            # Z passcode tylko bez radia, gdy przez internet nadajemy. Serwer APRS-IS odrzuca ramki znaku, który
-            # jest u niego zalogowany z passcode, gdy przychodzą od bramek, więc to, co nadaliśmy przez radio,
-            # nie doszłoby do nikogo na tym samym serwerze.
-            passcode = part['passcode'] if self.via() == 'aprsis' else ''
-            args = (c['call'], c['lat'], c['lon'], part['radius'], passcode)
+            args = (c['call'], c['lat'], c['lon'], part['radius'], part['passcode'])
         if not part['enabled']:
             self.on_state(source, 'wylaczono', 'Wyłączone')
             return
@@ -132,9 +128,7 @@ class Engine(object):
             if old['direwolf'] != new['direwolf']:
                 self._start_link('radio')
             place = ('call', 'lat', 'lon', 'aprsis')
-            # włączenie albo wyłączenie radia zmienia sposób logowania, patrz _start_link
-            if ([old[k] for k in place] != [new[k] for k in place]
-                    or old['direwolf']['enabled'] != new['direwolf']['enabled']):
+            if [old[k] for k in place] != [new[k] for k in place]:
                 self._start_link('aprsis')
             # dopiero po rozłączeniu radia, i tylko gdy zmieniło się coś, od czego Direwolf zależy
             if self.direwolf and (old['direwolf'] != new['direwolf']
@@ -319,39 +313,57 @@ class Engine(object):
         return beacon.clean(text, self.config['ascii'])
 
     def via(self):
-        """Którędy nadajemy. Zawsze jedną drogą, żeby nic nie szło podwójnie: przez radio, a gdy
-        radio jest wyłączone w ustawieniach, przez APRS-IS. Awaria Direwolfa nie przełącza na internet."""
+        """Główna droga nadawania: radio, a gdy jest wyłączone w ustawieniach, APRS-IS."""
         return 'radio' if self.config['direwolf']['enabled'] else 'aprsis'
 
-    def transmit(self, info, path, message_id=None):
-        """Oddaje ramkę Direwolfowi, który sam czeka na wolny kanał i kluczuje radio,
-        albo bez radia serwerowi APRS-IS."""
-        via = self.via()
-        link = self.links.get(via)
-        if not link or not self.config['call'] or not self.config['transmit']:
-            return False
+    def ways(self):
+        """Wszystkie drogi nadawania. Przy włączonym radiu własne ramki idą też prosto do APRS-IS, jeżeli serwer
+        przyjął passcode. Nie wystarczy liczyć na bramki: serwer odrzuca przyniesione przez nie ramki znaku,
+        który jest u niego zalogowany z passcode."""
+        if self.via() == 'aprsis':
+            return ['aprsis']
+        return ['radio', 'aprsis'] if getattr(self.links.get('aprsis'), 'verified', False) else ['radio']
+
+    def transmit(self, info, path, message_id=None, ways=None):
+        """Oddaje własną ramkę Direwolfowi, który sam czeka na wolny kanał i kluczuje radio, i serwerowi
+        APRS-IS. Zwraca drogi, którymi poszła; pusta lista znaczy, że żadną."""
+        if not self.config['call'] or not self.config['transmit']:
+            return []
         frame = Frame(self.config['call'], TOCALL, [p for p in path.split(',') if p], info.encode('utf-8'))
-        # przez internet ramka idzie bez ścieżki radiowej
-        shown = Frame(frame.src, frame.dst, ['TCPIP*'] if via == 'aprsis' else frame.path, frame.info)
-        sent = decode(shown)
+        used = []
         with self.lock:
-            row = {'kind': sent['kind'], 'app': sent.get('app'), 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
-                   'source': 'nadane', 'raw': shown.tnc2(), 'repeated': False}
-            # najpierw zapis: gdy baza nie działa, ramka nie wychodzi, bo program nie pamiętałby, że ją nadał
-            row['id'] = self.store.add_frame(row)
-            self.store.commit()
-            entry = (frame.info, message_id)
+            for way in ways or self.ways():
+                if self._transmit_by(way, frame, message_id, bool(used)):
+                    used.append(way)
+        return used
+
+    def _transmit_by(self, way, frame, message_id, again):
+        link = self.links.get(way)
+        if not link:
+            return False
+        # przez internet ramka idzie bez ścieżki radiowej
+        shown = Frame(frame.src, frame.dst, ['TCPIP*'] if way == 'aprsis' else frame.path, frame.info)
+        sent = decode(shown)
+        row = {'kind': sent['kind'], 'app': sent.get('app'), 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
+               'source': 'nadane', 'raw': shown.tnc2(), 'repeated': again}
+        # najpierw zapis: gdy baza nie działa, ramka nie wychodzi, bo program nie pamiętałby, że ją nadał
+        row['id'] = self.store.add_frame(row)
+        self.store.commit()
+        entry = (frame.info, message_id)
+        if way == 'radio':
             self.sending = self.sending[-50:] + [entry]
-            if not link.send(frame):
+        if not link.send(frame):
+            if way == 'radio':
                 self.sending.remove(entry)
-                self.store.drop_frame(row['id'])
-                return False
+            self.store.drop_frame(row['id'])
+            return False
+        if not again:  # ścieżka radiowa, jeżeli ramka poszła przez radio
             if len(self.own_paths) > 200:
                 self.own_paths = dict((k, v) for k, v in self.own_paths.items() if time.time() - v[0] < 60)
             self.own_paths[frame.info] = (time.time(), shown.path)
-            if self.journal:
-                self.journal.frame(row['ts'], 'nadane', row['raw'])
-            self._publish('frame', row)
+        if self.journal:
+            self.journal.frame(row['ts'], 'nadane', row['raw'])
+        self._publish('frame', row)
         return True
 
     def _may_transmit(self):
@@ -385,7 +397,8 @@ class Engine(object):
             left = query.wait(self.queries, code, to, now)
             if left:
                 raise cfg.ConfigError('To zapytanie można znów nadać za {} s'.format(left))
-            if not self.transmit(info, path):
+            # pytanie do wszystkich ma sens tylko w zasięgu radia
+            if not self.transmit(info, path, ways=['radio'] if to is None else None):
                 raise cfg.ConfigError('Brak połączenia z ' + ('Direwolfem' if self.via() == 'radio' else 'APRS-IS'))
             self.queries = dict((k, t) for k, t in self.queries.items() if now - t < query.GENERAL_SAME)
             self.queries[code, to] = now
@@ -427,7 +440,8 @@ class Engine(object):
                 raise cfg.ConfigError('Radiolatarnię można znów nadać za {} s'.format(int(wait) + 1))
             info = beacon.position(c['lat'], c['lon'], c['beacon']['symbol'], self.clean(c['beacon']['comment']))
             self.beacon_info = info.encode('utf-8')
-            if not self.transmit(info, c['path']):
+            used = self.transmit(info, c['path'])
+            if not used:
                 if self.beacon['next']:
                     self.beacon['next'] = max(self.beacon['next'], now + 10)
                 problem = 'Brak połączenia z ' + ('Direwolfem' if self.via() == 'radio' else 'APRS-IS')
@@ -436,7 +450,7 @@ class Engine(object):
             self.beacon['last'], self.beacon['echo'] = now, []
             self.beacon['next'] = now + c['beacon']['minutes'] * 60 if c['beacon']['enabled'] else None
             # z internetu nie ma potwierdzeń nadania, więc wysłane to nadane
-            self._beacon_state('przekazano' if self.via() == 'radio' else 'nadano')
+            self._beacon_state('przekazano' if 'radio' in used else 'nadano')
             return dict(self.beacon)
 
     def _heard_own(self, frame):

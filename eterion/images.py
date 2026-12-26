@@ -225,7 +225,7 @@ class Images(object):
 
     def receive(self, source, peer, text, now):
         """True, gdy to ramka obrazka, a nie zwykła wiadomość."""
-        ours_way = source == self.engine.via()  # odpowiadamy tylko tam, gdzie nadajemy: internet nie kluczuje radia
+        ours_way = source in self.engine.ways()  # odpowiadamy tylko na to, co przyszło drogą, którą nadajemy
         start = START.match(text)
         if start:
             if ours_way:
