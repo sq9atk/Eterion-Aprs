@@ -979,7 +979,9 @@
 
   var pathPicker = window.Sciezki({ stations: function () { return stations; }, ago: ago, distance: distance, showPath: mapa.showPath });
   field('path').oninput = function () { formDirty = true; };  // także po wybraniu z podpowiedzi
-  pathPicker(field('path').closest('.pair'), field('path'));
+  pathPicker(field('path').parentNode, field('path'));
+  field('beacon.path').oninput = field('path').oninput;
+  pathPicker(field('beacon.path').closest('.pair'), field('beacon.path'), null, true);
 
   // --- depesze ---
 
@@ -1080,7 +1082,7 @@
   // --- okienko beacona ---
 
   var beaconForm = $('beacon-dialog').querySelector('form').elements;
-  var beaconPaths = pathPicker(beaconForm.path.closest('.pair'), beaconForm.path);
+  var beaconPaths = pathPicker(beaconForm.path.closest('.pair'), beaconForm.path, null, true);
   var beaconSymbol = '';
   function chooseBeaconSymbol(code) {
     beaconSymbol = code;
@@ -1099,7 +1101,7 @@
     beaconForm.enabled.checked = config.beacon.enabled;
     beaconForm.minutes.value = config.beacon.minutes;
     beaconForm.comment.value = config.beacon.comment;
-    beaconForm.path.value = config.path;
+    beaconForm.path.value = config.beacon.path;
     beaconForm.ascii.checked = config.ascii;
     $('beacon-error').textContent = '';
     chooseBeaconSymbol(config.beacon.symbol);
@@ -1114,10 +1116,10 @@
   $('beacon-dialog').querySelector('form').onsubmit = function (e) {
     e.preventDefault();
     var data = Object.assign({}, config, {
-      path: beaconForm.path.value, ascii: beaconForm.ascii.checked,
+      ascii: beaconForm.ascii.checked,
       beacon: Object.assign({}, config.beacon, {
         enabled: beaconForm.enabled.checked, minutes: beaconForm.minutes.value.trim(),
-        comment: beaconForm.comment.value.trim(), symbol: beaconSymbol
+        comment: beaconForm.comment.value.trim(), symbol: beaconSymbol, path: beaconForm.path.value
       })
     });
     saving = true;

@@ -16,7 +16,8 @@ window.Sciezki = function (app) {
     var s = app.stations()[item.path], d = s && distance(s);
     return 'Powtórzył Twoją ramkę ' + times(item.us) + (item.ts ? ', ostatnio ' + ago(item.ts) : '') + (d ? ', ' + kmText(d.km) + ' stąd' : '') + '.';
   }
-  function pathPicker(after, input, peerOf) {
+  // `beacon`: pole radiolatarni, więc bez znaczka „domyślna”, który dotyczy depesz
+  function pathPicker(after, input, peerOf, beacon) {
     var box = el('div', 'paths'), toggle = el('button', '', 'Podpowiedz ścieżkę'), list = el('div', 'list');
     toggle.type = 'button';
     list.hidden = true;
@@ -34,7 +35,7 @@ window.Sciezki = function (app) {
           var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
           b.type = 'button';
           b.appendChild(el('b', '', item.path || 'bez przekaźników'));
-          if (item.path === data.default) b.appendChild(el('em', '', 'domyślna'));
+          if (!beacon && item.path === data.default) b.appendChild(el('em', '', 'domyślna'));
           if (digi && digi.wide1) b.appendChild(el('em', '', 'WIDE1-1'));
           if (digi && digi.widen) b.appendChild(el('em', '', 'WIDE2'));
           b.appendChild(el('small', '', pathNote(item, part[0])));

@@ -460,7 +460,7 @@ class Engine(object):
                 raise cfg.ConfigError('Radiolatarnię można znów nadać za {} s'.format(int(wait) + 1))
             info = beacon.position(c['lat'], c['lon'], c['beacon']['symbol'], self.clean(c['beacon']['comment']))
             self.beacon_info = info.encode('utf-8')
-            used = self.transmit(info, c['path'])
+            used = self.transmit(info, c['beacon']['path'])
             if not used:
                 if self.beacon['next']:
                     self.beacon['next'] = max(self.beacon['next'], now + 10)

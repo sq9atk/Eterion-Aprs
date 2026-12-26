@@ -23,7 +23,7 @@ DEFAULTS = {
     'lon': None,
     'direwolf': {'enabled': True, 'type': 'agwpe', 'host': '127.0.0.1', 'port': 8000},
     'aprsis': {'enabled': False, 'host': 'euro.aprs2.net', 'port': 14580, 'radius': 100, 'passcode': ''},
-    'path': 'WIDE2-1',
+    'path': 'WIDE2-1',  # depesze, biuletyny, zapytania; radiolatarnia ma własną w 'beacon'
     'ascii': True,
     'transmit': False,
     'beacon': {'enabled': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},
@@ -221,6 +221,8 @@ def validate(raw, old=None):
             'minutes': _number(b['minutes'], 10, 1440, 'Odstęp radiolatarni'),
             'symbol': symbol,
             'comment': comment,
+            # do 0.68 była jedna wspólna ścieżka, więc bez własnej radiolatarnia dostaje tamtą
+            'path': valid_path(b.get('path', c['path']), 'Ścieżka radiolatarni'),
         },
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),

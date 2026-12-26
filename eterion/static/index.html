@@ -26,7 +26,7 @@
   <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
 </svg>
 <header>
-  <button id="own" type="button" title="Zmień znak, ikonkę i domyślną ścieżkę">Eterion APRS</button>
+  <button id="own" type="button" title="Zmień znak, ikonkę i ścieżkę depesz">Eterion APRS</button>
   <button class="link" id="link-radio" title="Direwolf"><i></i><span>eter</span></button>
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>net</span></button>
   <button class="link" id="link-mail" title="Powiadomienia e-mail" hidden><i></i><span>e-mail</span></button>
@@ -53,7 +53,7 @@
     <h2 id="station-title">Moja stacja</h2>
     <button type="button" class="x" id="station-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
     <label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label>
-    <label>Domyślna ścieżka <input name="path" autocomplete="off"></label>
+    <label>Ścieżka depesz <input name="path" autocomplete="off"></label>
     <p class="caption">Ikonka <span id="station-symbol"></span></p>
     <div id="station-symbols" class="symbols"></div>
     <p id="station-error" role="status"></p>
@@ -67,13 +67,13 @@
     <label class="check"><input type="checkbox" name="enabled"> Włącz radiolatarnię</label>
     <div class="pair">
       <label>Co ile minut <input name="minutes" inputmode="numeric"></label>
-      <label>Domyślna ścieżka <input name="path" autocomplete="off"></label>
+      <label>Ścieżka radiolatarni <input name="path" autocomplete="off"></label>
     </div>
     <label>Opis <input name="comment" maxlength="43"></label>
     <p class="caption">Ikonka <span id="beacon-symbol"></span></p>
     <div id="beacon-symbols" class="symbols"></div>
     <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
-    <p class="hint">Dla stacji domowej zwykle wystarczy WIDE2-1 i 30 minut. Tej samej ścieżki używa czat, jeśli rozmowa nie ma własnej.</p>
+    <p class="hint">Dla stacji domowej zwykle wystarczy WIDE2-1 i 30 minut. Ścieżkę depesz ustawia się osobno, w „Moja stacja” po kliknięciu znaku.</p>
     <p id="beacon-error" role="status"></p>
     <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-cancel">Anuluj</button></div>
   </form>
@@ -251,19 +251,21 @@
         <summary>Nadawanie</summary>
         <label class="check"><input type="checkbox" name="transmit"> Pozwól programowi nadawać</label>
         <p class="hint">Dotyczy radiolatarni, czatu i potwierdzeń, które program odsyła sam. Zostaw wyłączone, dopóki obok działa Xastir z tym samym znakiem.</p>
+        <label>Ścieżka depesz <input name="path" autocomplete="off"></label>
+        <p class="hint">Tędy idą depesze, jeśli rozmowa nie ma własnej ścieżki, a także biuletyny i zapytania. Radiolatarnia ma swoją, w sekcji „Radiolatarnia”.</p>
       </details>
       <details class="section" id="set-beacon">
         <summary>Radiolatarnia</summary>
         <label class="check"><input type="checkbox" name="beacon.enabled"> Włącz radiolatarnię</label>
         <div class="pair">
           <label>Co ile minut <input name="beacon.minutes" inputmode="numeric"></label>
-          <label>Domyślna ścieżka <input name="path" autocomplete="off"></label>
+          <label>Ścieżka radiolatarni <input name="beacon.path" autocomplete="off"></label>
         </div>
         <label>Opis <input name="beacon.comment" maxlength="43"></label>
         <input type="hidden" name="beacon.symbol">
         <details id="symbols"><summary>Ikona <span id="symbol-now"></span></summary><div id="symbol-list" class="symbols"></div></details>
         <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
-        <p class="hint">Dla stacji domowej zwykle wystarczy WIDE2-1 i 30 minut. Tej samej ścieżki używa czat, jeśli rozmowa nie ma własnej.</p>
+        <p class="hint">Dla stacji domowej zwykle wystarczy WIDE2-1 i 30 minut.</p>
       </details>
       <details class="section" id="set-direwolf">
         <summary>Direwolf</summary>
