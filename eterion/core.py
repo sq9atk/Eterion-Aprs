@@ -108,7 +108,11 @@ class Engine(object):
         else:
             part = c['aprsis']
             kind = AprsIsLink
-            args = (c['call'], c['lat'], c['lon'], part['radius'], part['passcode'])
+            # Z passcode tylko bez radia, gdy przez internet nadajemy. Serwer APRS-IS odrzuca ramki znaku, który
+            # jest u niego zalogowany z passcode, gdy przychodzą od bramek, więc to, co nadaliśmy przez radio,
+            # nie doszłoby do nikogo na tym samym serwerze.
+            passcode = part['passcode'] if self.via() == 'aprsis' else ''
+            args = (c['call'], c['lat'], c['lon'], part['radius'], passcode)
         if not part['enabled']:
             self.on_state(source, 'wylaczono', 'Wyłączone')
             return
@@ -128,7 +132,9 @@ class Engine(object):
             if old['direwolf'] != new['direwolf']:
                 self._start_link('radio')
             place = ('call', 'lat', 'lon', 'aprsis')
-            if [old[k] for k in place] != [new[k] for k in place]:
+            # włączenie albo wyłączenie radia zmienia sposób logowania, patrz _start_link
+            if ([old[k] for k in place] != [new[k] for k in place]
+                    or old['direwolf']['enabled'] != new['direwolf']['enabled']):
                 self._start_link('aprsis')
             # dopiero po rozłączeniu radia, i tylko gdy zmieniło się coś, od czego Direwolf zależy
             if self.direwolf and (old['direwolf'] != new['direwolf']

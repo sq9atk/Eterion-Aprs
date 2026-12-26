@@ -98,9 +98,19 @@ class AprsIsSendTest(unittest.TestCase):
         self.assertFalse(engine.transmit('>x', ''))
 
     def test_radio_enabled_never_sends_to_internet(self):
-        engine = self.engine(radio=True)
-        self.ready(engine)
+        engine = self.engine(radio=True, answer=b'unverified')
+        wait(lambda: engine.states['aprsis']['state'] == 'polaczono')
         self.assertFalse(engine.transmit('>x', 'WIDE1-1'))  # Direwolfa nie ma, internet nie zastępuje
+
+    def test_passcode_only_without_radio(self):
+        # serwer odrzuca ramki znaku zalogowanego z passcode, które przyszły od bramek
+        engine = self.engine(radio=True, answer=b'unverified')
+        self.assertIn(b' pass -1 ', self.login)
+        self.assertEqual(engine.config['aprsis']['passcode'], '12345')
+        self.server.answer = b'verified'
+        engine.set_config(dict(engine.config, direwolf=dict(engine.config['direwolf'], enabled=False)))
+        self.assertIn(b' pass 12345 ', self.server.accept())
+        self.ready(engine)
 
     def test_without_passcode(self):
         engine = self.engine(passcode='')
