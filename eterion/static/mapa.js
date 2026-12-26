@@ -114,7 +114,8 @@ window.Mapa = function (app) {
     reliefButton.title = title;
     reliefButton.setAttribute('aria-label', title);
     reliefButton.setAttribute('aria-pressed', level !== '0');
-    $('cieniowanie').value = level;
+    // na mapie bez cieniowania lista pokazuje „wyłączone”; wybór zostaje zapamiętany na powrót
+    $('cieniowanie').value = $('cieniowanie').disabled ? '0' : level;
   }
   $('cieniowanie').onchange = function () { setRelief(this.value); };
   showRelief();
@@ -243,6 +244,7 @@ window.Mapa = function (app) {
     app.details(simple || own);
     reliefButton.hidden = $('cieniowanie').disabled = tiles;  // kafelki z internetu i z pliku mają swoje tło
     $('cieniowanie-blokada').hidden = !tiles;
+    showRelief();
     var look = ['kolor-' + tone];
     if (dark) look.push('mapa-ciemna');
     if (tiles) look.push(offline ? 'mapa-plik' : 'mapa-osm');
