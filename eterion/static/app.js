@@ -951,7 +951,7 @@
     beaconTick = 0;
     var b = beaconState, text = error || b.state || '';
     if (!error && b.last && (b.state === 'nadano' || b.state === 'przekazano')) {
-      text = (b.state === 'nadano' ? 'Nadano ' : 'Przekazano do Direwolfa ') + ago(b.last) +
+      text = 'Wysłano ' + ago(b.last) +
         (b.echo.length ? ', powtórzył ' + b.echo.join(', ') : '');
     }
     if (!error && b.next) text += (text ? '. ' : '') + 'Następna o ' + clock(b.next).slice(0, 5);
