@@ -19,6 +19,59 @@ mimetypes.add_type('application/javascript', '.js')
 mimetypes.add_type('font/woff', '.woff')
 RANGE = re.compile(r'^bytes=(\d+)-(\d*)$')
 
+# Adresy i metody klasy Handler. HERE: zawsze odpowiada ten komputer, także w trybie „interfejs”;
+# pozostałe w tym trybie idą tunelem do serwera. Nowy adres wystarczy dopisać tutaj.
+GET_HERE = {
+    '/tryb': '_get_mode_page',
+    '/tryb/stan': '_get_mode',
+    '/tryb/dzwiek': '_get_sounds',
+    '/tryb/podsluch': '_get_listen',
+    '/tryb/widok.js': '_get_view',
+}
+GET = {
+    '/api/state': '_get_state',
+    '/api/events': '_get_events',
+    '/api/podsluch': '_get_radio',
+    '/api/serwer': '_get_abilities',
+    '/api/spammers': '_get_spammers',
+    '/api/console': '_get_console',
+    '/api/map': '_get_map_state',
+    '/api/paths': '_get_paths',
+    '/map.pmtiles': '_get_map',
+}
+GET_UNDER = (  # reszta adresu jest argumentem metody
+    ('/api/frames/', '_get_frames'),
+    ('/api/station/', '_get_station'),
+    ('/api/paths/', '_get_paths'),
+    ('/api/chat/', '_get_chat'),
+)
+POST_HERE = {
+    '/api/quit': '_post_quit',
+    '/tryb/widok': '_post_view',
+    '/tryb/autostart': '_post_autostart',
+    '/tryb/dzwiek': '_post_sound',
+    '/tryb/szukaj': '_post_search',
+    '/tryb/ustaw': '_post_mode',
+    '/tryb/zaufaj': '_post_mode',
+}
+POST = {
+    '/api/remote': '_post_look',
+    '/api/serwer': '_post_restart',
+    '/api/clear': '_post_clear',
+    '/api/config': '_post_config',
+    '/api/block': '_post_block',
+    '/api/beacon': '_post_beacon',
+    '/api/message': '_post_message',
+    '/api/chat': '_post_chat',
+    '/api/image': '_post_image',
+    '/api/image/size': '_post_image_size',
+    '/api/mail/test': '_post_mail_test',
+    '/api/bulletin': '_post_bulletin',
+    '/api/query': '_post_query',
+    '/api/map/start': '_post_map_start',
+    '/api/map/stop': '_post_map_stop',
+}
+
 
 class MapFile(object):
     """Plik mapy offline i jego pobieranie."""
@@ -118,64 +171,19 @@ class Handler(BaseHTTPRequestHandler):
         if not self._allowed():
             return self._send(403, {'error': 'Niedozwolony adres'})
         path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
-        if path == '/tryb':
-            return self.redirect('/tryb/')
-        if path == '/tryb/stan' and self.server.panel:
-            return self._send(200, dict(self.server.panel.status(), version=VERSION,
-                                        port=self.server.server_address[1], remote=self.server.remote.windows,
-                                        autostart=autostart.enabled()))
-        if path == '/tryb/dzwiek':
-            panel = self.server.panel
-            return self._send(200, dict(dzwiek.status(), mode=panel.mode if panel else 'normalny'))
-        if path == '/tryb/podsluch':
-            return self._listen()
-        if path == '/tryb/widok.js':  # zapisany stan kontrolek, a za nim skrypt, który go przywraca
-            with open(os.path.join(STATIC, 'tryb', 'widok.js'), 'rb') as f:
-                body = 'window.zapisanyWidok = {};\n'.format(json.dumps(widok.load())).encode('utf-8') + f.read()
-            return self._send(200, body, 'application/javascript; charset=utf-8')
+        action = GET_HERE.get(path)
+        if action:
+            return getattr(self, action)()
         if path.startswith('/tryb/'):  # zawsze z tego komputera, także gdy reszta strony idzie z serwera
             return self._static('/tryb/index.html' if path == '/tryb/' else path)
         if self._remote():
             return
-        if path == '/api/state':
-            panel = self.server.panel
-            return self._send(200, dict(
-                self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION, boot=modes.BOOT,
-                mode=panel.mode if panel else 'normalny',
-                remote=dict(self.server.remote.snapshot(), me=self._client())))
-        if path == '/api/events':
-            return self._events()
-        if path == '/api/podsluch':
-            return self._sound()
-        if path == '/api/serwer':
-            return self._send(200, self._abilities())
-        if path.startswith('/api/frames/'):  # starsze ramki przy przewijaniu listy
-            before = path[len('/api/frames/'):]
-            if not re.match(r'^[0-9]{1,15}$', before):
-                return self._send(404, {'error': 'Nie ma takiej ramki'})
-            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            hidden = query.get('ukryte', [''])[0].split(',')
-            frames, following = self.server.engine.store.older_frames(
-                int(before), hidden, skip=self.server.engine._hidden_row)
-            return self._send(200, {'frames': frames, 'next': following})
-        if path == '/api/spammers':
-            return self._send(200, self.server.engine.spammers())
-        if path == '/api/console':
-            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            position = query.get('od', [''])[0]
-            position = int(position) if re.match(r'^[0-9]{1,15}$', position) else None
-            return self._send(200, console.read(self.server.console_path, position, query.get('plik', [''])[0]))
-        if path == '/api/map':
-            return self._send(200, self.server.map.status())
-        if path.startswith('/api/station/'):
-            data = self.server.engine.station(path[len('/api/station/'):])
-            return self._send(200 if data else 404, data or {'error': 'Nie ma takiej stacji'})
-        if path == '/api/paths' or path.startswith('/api/paths/'):
-            return self._send(200, self.server.engine.paths(path[len('/api/paths/'):].upper() or None))
-        if path.startswith('/api/chat/'):
-            return self._send(200, self.server.engine.chat_messages(path[len('/api/chat/'):]))
-        if path == '/map.pmtiles':
-            return self._map()
+        action = GET.get(path)
+        if action:
+            return getattr(self, action)()
+        for start, action in GET_UNDER:
+            if path.startswith(start):
+                return getattr(self, action)(path[len(start):])
         self._static(path)
 
     do_HEAD = do_GET
@@ -208,76 +216,192 @@ class Handler(BaseHTTPRequestHandler):
             data = self.posted = json.loads(body.decode('utf-8'))
         except ValueError:
             return self._send(400, {'error': 'Złe zapytanie'})
-        if self.path == '/api/quit':  # w trybie „interfejs” zamyka tylko interfejs, serwer działa dalej
-            self._send(200, {})
-            threading.Thread(target=self.server.shutdown).start()
-            return
-        if self.path == '/tryb/widok':  # stan kontrolek tego komputera
-            try:
-                widok.save(data)
-            except OSError as e:
-                return self._send(500, {'error': 'Nie udało się zapisać: {}'.format(e)})
-            return self._send(200, {})
-        if self.path == '/tryb/autostart' and self.server.panel:  # zawsze tego komputera
-            try:
-                autostart.set_enabled(isinstance(data, dict) and data.get('on') is True)
-            except OSError as e:
-                return self._send(500, {'error': 'Nie udało się zapisać autostartu: {}'.format(e)})
-            return self._send(200, {'autostart': autostart.enabled()})
-        if self.path == '/tryb/dzwiek':  # gra na tym komputerze, nie na serwerze
-            data = data if isinstance(data, dict) else {}
-            played = dzwiek.play(data.get('kind'), data.get('speaker') is True)
-            return self._send(200, {'played': played})
-        if self.path == '/tryb/szukaj':  # serwery w sieci, dla strony wyboru trybu
-            try:
-                return self._send(200, {'servers': szukaj.search()})
-            except OSError:
-                return self._send(503, {'error': 'Ten komputer nie jest podłączony do sieci'})
-        if self.path in ('/tryb/ustaw', '/tryb/zaufaj') and self.server.panel:
-            return self._mode(data if isinstance(data, dict) else {})
+        if self.path in POST_HERE:
+            return getattr(self, POST_HERE[self.path])(data if isinstance(data, dict) else {})
         if self._remote(body):
             return
-        if self.path == '/api/remote':  # co ma otwarte interfejs z innego komputera
-            if self._client() and isinstance(data, dict):
-                self.server.remote.look(self._client(), data)
-            return self._send(200, {})
-        if self.path == '/api/serwer':
-            return self._restart(data.get('what') if isinstance(data, dict) else None)
-        if self.path == '/api/clear':
-            data = data if isinstance(data, dict) else {}
-            if data.get('what') == 'frames':
-                name = data.get('name')
-                self.server.engine.clear_frames(name if isinstance(name, str) else None)
-                return self._send(200, {})
-            if data.get('what') == 'chats':
-                self.server.engine.clear_chats()
-                return self._send(200, {})
+        if self.path not in POST:
+            return self._send(404, {'error': 'Nie ma takiego adresu'})
+        try:
+            getattr(self, POST[self.path])(data if isinstance(data, dict) else {})
+        except ConfigError as e:
+            self._send(400, {'error': str(e)})
+
+    def _query(self, name):
+        """Parametr z adresu, '' gdy go nie ma."""
+        return urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get(name, [''])[0]
+
+    # --- GET: ten komputer ---
+
+    def _get_mode_page(self):
+        self.redirect('/tryb/')
+
+    def _get_mode(self):
+        panel = self.server.panel
+        if not panel:
+            return self._send(404, {'error': 'Nie ma takiej strony'})
+        self._send(200, dict(panel.status(), version=VERSION, port=self.server.server_address[1],
+                             remote=self.server.remote.windows, autostart=autostart.enabled()))
+
+    def _get_sounds(self):
+        self._send(200, dict(dzwiek.status(), mode=self._mode_name()))
+
+    def _get_view(self):
+        """Zapisany stan kontrolek, a za nim skrypt, który go przywraca."""
+        with open(os.path.join(STATIC, 'tryb', 'widok.js'), 'rb') as f:
+            body = 'window.zapisanyWidok = {};\n'.format(json.dumps(widok.load())).encode('utf-8') + f.read()
+        self._send(200, body, 'application/javascript; charset=utf-8')
+
+    # --- GET: program z radiem ---
+
+    def _get_state(self):
+        self._send(200, dict(
+            self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION, boot=modes.BOOT,
+            mode=self._mode_name(), remote=dict(self.server.remote.snapshot(), me=self._client())))
+
+    def _get_abilities(self):
+        self._send(200, self._abilities())
+
+    def _get_spammers(self):
+        self._send(200, self.server.engine.spammers())
+
+    def _get_console(self):
+        position = self._query('od')
+        position = int(position) if re.match(r'^[0-9]{1,15}$', position) else None
+        self._send(200, console.read(self.server.console_path, position, self._query('plik')))
+
+    def _get_map_state(self):
+        self._send(200, self.server.map.status())
+
+    def _get_paths(self, peer=''):
+        self._send(200, self.server.engine.paths(peer.upper() or None))
+
+    def _get_frames(self, before):
+        """Starsze ramki przy przewijaniu listy."""
+        if not re.match(r'^[0-9]{1,15}$', before):
+            return self._send(404, {'error': 'Nie ma takiej ramki'})
+        engine = self.server.engine
+        frames, following = engine.store.older_frames(int(before), self._query('ukryte').split(','), skip=engine._hidden_row)
+        self._send(200, {'frames': frames, 'next': following})
+
+    def _get_station(self, name):
+        data = self.server.engine.station(name)
+        self._send(200 if data else 404, data or {'error': 'Nie ma takiej stacji'})
+
+    def _get_chat(self, peer):
+        self._send(200, self.server.engine.chat_messages(peer))
+
+    # --- POST: ten komputer ---
+
+    def _post_quit(self, data):  # w trybie „interfejs” zamyka tylko interfejs, serwer działa dalej
+        self._send(200, {})
+        self._shutdown()
+
+    def _post_view(self, data):
+        try:
+            widok.save(data)
+        except OSError as e:
+            return self._send(500, {'error': 'Nie udało się zapisać: {}'.format(e)})
+        self._send(200, {})
+
+    def _post_autostart(self, data):
+        if not self.server.panel:
+            return self._send(404, {'error': 'Nie ma takiego adresu'})
+        try:
+            autostart.set_enabled(data.get('on') is True)
+        except OSError as e:
+            return self._send(500, {'error': 'Nie udało się zapisać autostartu: {}'.format(e)})
+        self._send(200, {'autostart': autostart.enabled()})
+
+    def _post_sound(self, data):  # gra na tym komputerze, nie na serwerze
+        self._send(200, {'played': dzwiek.play(data.get('kind'), data.get('speaker') is True)})
+
+    def _post_search(self, data):  # serwery w sieci, dla strony wyboru trybu
+        try:
+            self._send(200, {'servers': szukaj.search()})
+        except OSError:
+            self._send(503, {'error': 'Ten komputer nie jest podłączony do sieci'})
+
+    # --- POST: program z radiem. ConfigError zamienia na odpowiedź _post ---
+
+    def _post_look(self, data):  # co ma otwarte interfejs z innego komputera
+        if self._client() and isinstance(self.posted, dict):
+            self.server.remote.look(self._client(), data)
+        self._send(200, {})
+
+    def _post_clear(self, data):
+        if data.get('what') == 'frames':
+            name = data.get('name')
+            self.server.engine.clear_frames(name if isinstance(name, str) else None)
+        elif data.get('what') == 'chats':
+            self.server.engine.clear_chats()
+        else:
             return self._send(400, {'error': 'Złe zapytanie'})
-        if self.path == '/api/config':
-            try:
-                return self._send(200, self.server.engine.set_config(data))
-            except ConfigError as e:
-                return self._send(400, {'error': str(e)})
-            except OSError as e:
-                return self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
-        if self.path == '/api/block':
-            data = data if isinstance(data, dict) else {}
-            try:
-                return self._send(200, {'blocked': self.server.engine.block(data.get('call'), data.get('on') is not False)})
-            except ConfigError as e:
-                return self._send(400, {'error': str(e)})
-            except OSError as e:
-                return self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
-        if self.path in ('/api/beacon', '/api/message', '/api/chat', '/api/image', '/api/image/size',
-                         '/api/mail/test', '/api/bulletin', '/api/query'):
-            return self._transmit(self.path, data if isinstance(data, dict) else {})
-        if self.path == '/api/map/start':
-            self.server.map.start()
-            return self._send(200, self.server.map.status())
-        if self.path == '/api/map/stop':
-            self.server.map.cancel = True
-            return self._send(200, self.server.map.status())
-        self._send(404, {'error': 'Nie ma takiego adresu'})
+        self._send(200, {})
+
+    def _save_settings(self, action):
+        try:
+            self._send(200, action())
+        except OSError as e:
+            self._send(500, {'error': 'Nie udało się zapisać ustawień: {}'.format(e)})
+
+    def _post_config(self, data):
+        self._save_settings(lambda: self.server.engine.set_config(self.posted))
+
+    def _post_block(self, data):
+        self._save_settings(lambda: {'blocked': self.server.engine.block(data.get('call'), data.get('on') is not False)})
+
+    def _post_beacon(self, data):
+        self._send(200, self.server.engine.send_beacon())
+
+    def _post_message(self, data):
+        self._send(200, self.server.engine.chat_send(data.get('to'), data.get('text') or ''))
+
+    def _post_chat(self, data):
+        if data.get('action') not in ('path', 'read', 'clear', 'delete', 'cancel', 'retry', 'push'):
+            return self._send(400, {'error': 'Złe zapytanie'})
+        message_id = data.get('id')
+        self.server.engine.chat_action(data['action'], data.get('peer'), data.get('path'),
+                                       message_id if isinstance(message_id, int) else None)
+        self._send(200, {})
+
+    def _post_image(self, data):
+        self._send(200, self.server.engine.image_send(data.get('to'), data))
+
+    def _post_image_size(self, data):
+        self._send(200, self.server.engine.image_size(data))
+
+    def _post_mail_test(self, data):
+        self.server.engine.mail_test()
+        self._send(200, {})
+
+    def _post_bulletin(self, data):
+        engine = self.server.engine
+        if data.get('action') == 'stop':
+            engine.bulletin_stop(data.get('id') if isinstance(data.get('id'), int) else None)
+        else:
+            engine.bulletin_send(data.get('slot'), data.get('text'), data.get('path'), data.get('repeat'))
+        self._send(200, {})
+
+    def _post_query(self, data):
+        self._send(200, self.server.engine.query(str(data.get('code')), data.get('to'), data.get('heard'),
+                                                 data.get('digi') is True))
+
+    def _post_map_start(self, data):
+        self.server.map.start()
+        self._get_map_state()
+
+    def _post_map_stop(self, data):
+        self.server.map.cancel = True
+        self._get_map_state()
+
+    # --- wspólne ---
+
+    def _mode_name(self):
+        return self.server.panel.mode if self.server.panel else 'normalny'
+
+    def _shutdown(self):
+        threading.Thread(target=self.server.shutdown).start()
 
     def redirect(self, where):
         self._send(302, b'', 'text/plain', [('Location', where), ('Cache-Control', 'no-store')])
@@ -296,7 +420,9 @@ class Handler(BaseHTTPRequestHandler):
             tunnel.forward(self, there, body)
         return True
 
-    def _mode(self, data):
+    def _post_mode(self, data):
+        if not self.server.panel:
+            return self._send(404, {'error': 'Nie ma takiego adresu'})
         try:
             restart = False
             if self.path == '/tryb/zaufaj':
@@ -305,46 +431,13 @@ class Handler(BaseHTTPRequestHandler):
                 restart = self.server.panel.choose(data)
             self._send(200, dict(self.server.panel.status(), restart=restart))
             if restart:
-                threading.Thread(target=self.server.shutdown).start()
-            return
+                self._shutdown()
         except ConfigError as e:
             return self._send(400, {'error': str(e)})
         except Exception as e:  # np. baza albo zapis pliku: powód ma zobaczyć użytkownik
             return self._send(500, {'error': 'Nie udało się zmienić trybu: {}'.format(e)})
 
-    def _transmit(self, path, data):
-        engine = self.server.engine
-        try:
-            if path == '/api/beacon':
-                return self._send(200, engine.send_beacon())
-            if path == '/api/mail/test':
-                engine.mail_test()
-                return self._send(200, {})
-            if path == '/api/bulletin':
-                if data.get('action') == 'stop':
-                    engine.bulletin_stop(data.get('id') if isinstance(data.get('id'), int) else None)
-                else:
-                    engine.bulletin_send(data.get('slot'), data.get('text'), data.get('path'), data.get('repeat'))
-                return self._send(200, {})
-            if path == '/api/query':
-                return self._send(200, engine.query(str(data.get('code')), data.get('to'), data.get('heard'),
-                                                    data.get('digi') is True))
-            if path == '/api/image/size':
-                return self._send(200, engine.image_size(data))
-            if path == '/api/image':
-                return self._send(200, engine.image_send(data.get('to'), data))
-            if path == '/api/message':
-                return self._send(200, engine.chat_send(data.get('to'), data.get('text') or ''))
-            if data.get('action') not in ('path', 'read', 'clear', 'delete', 'cancel', 'retry', 'push'):
-                return self._send(400, {'error': 'Złe zapytanie'})
-            message_id = data.get('id')
-            engine.chat_action(data['action'], data.get('peer'), data.get('path'),
-                               message_id if isinstance(message_id, int) else None)
-            return self._send(200, {})
-        except ConfigError as e:
-            return self._send(400, {'error': str(e)})
-
-    def _events(self):
+    def _get_events(self):
         engine = self.server.engine
         q = engine.subscribe()
         self.close_connection = True
@@ -383,7 +476,8 @@ class Handler(BaseHTTPRequestHandler):
                                                                'z pulpitu zalogowanego użytkownika',
                 'autostart': autostart.enabled()}
 
-    def _restart(self, what):
+    def _post_restart(self, data):
+        what = data.get('what')
         able = self._abilities()
         if what not in ('direwolf', 'program', 'komputer'):
             return self._send(400, {'error': 'Złe zapytanie'})
@@ -396,9 +490,9 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {'boot': modes.BOOT})
         if what == 'program':
             self.server.panel.restart(None, False)
-            threading.Thread(target=self.server.shutdown).start()
+            self._shutdown()
 
-    def _sound(self):
+    def _get_radio(self):
         """Dźwięk z radia dla programu na innym komputerze."""
         try:
             recording = podsluch.Recording()
@@ -426,7 +520,7 @@ class Handler(BaseHTTPRequestHandler):
             if name:
                 self.server.remote.note(name, 'Przestał słuchać radia')
 
-    def _listen(self):
+    def _get_listen(self):
         """Gra tutaj dźwięk z serwera, dopóki strona trzyma to połączenie; w nim idzie poziom dźwięku."""
         if self.command != 'GET' or self.headers.get('Accept') != 'text/event-stream':  # nie z obrazka na obcej stronie
             return self._send(400, {'error': 'Złe zapytanie'})
@@ -448,7 +542,7 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             pass  # zamknięta strona
 
-    def _map(self):
+    def _get_map(self):
         match = RANGE.match(self.headers.get('Range', ''))
         try:
             f = open(self.server.map.path, 'rb')
