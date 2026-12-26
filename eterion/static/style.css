@@ -200,7 +200,8 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 #tab-station h3 { margin: calc(18px * var(--s)) 0 calc(4px * var(--s)); font-size: calc(14px * var(--t)); }
 .raw { padding: calc(5px * var(--s)) 0; border-top: 1px solid var(--line); }
 
-#tab-settings { padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s)); }
+#tab-settings:not([hidden]) { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+#tab-settings .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s)); }
 .section { border-bottom: 1px solid var(--line); }
 .section > summary { padding: calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0; font-weight: 600; font-size: calc(15px * var(--t)); }
 .section[open] { padding-bottom: calc(14px * var(--s)); }
@@ -217,9 +218,10 @@ option { background-color: var(--bg); color: var(--ink); }
 .pair > * + * { margin-left: calc(10px * var(--s)); }
 .pair label { flex: 1; min-width: 0; }
 .hint { margin: calc(4px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
-/* u góry po prawej i przyklejony: przy przewijaniu ustawień nie znika (stary WebKit zna tylko -webkit-sticky) */
-.save { position: -webkit-sticky; position: sticky; top: calc(-4px * var(--s)); z-index: 5; padding: calc(6px * var(--s)) 0; background: var(--bg); text-align: right; }
-.save output { margin-right: 8px; }
+/* „Zapisz” pływa nad prawym górnym rogiem i stoi w miejscu; przewija się tylko lista */
+.save { position: absolute; z-index: 5; top: calc(6px * var(--s)); right: calc(22px * var(--s)); pointer-events: none; }
+.save > * { pointer-events: auto; }
+.save output:not(:empty) { margin-right: 8px; background: var(--bg); }
 #saved.bad { color: var(--bad); }
 
 #pick { position: absolute; z-index: 1000; left: calc((100% - var(--side)) / 2); transform: translateX(-50%); background: var(--bg); border-radius: 10px; box-shadow: 0 6px 28px #0005; }

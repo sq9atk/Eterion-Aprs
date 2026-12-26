@@ -899,13 +899,15 @@
 
   // --- po przeładowaniu strony (zmiana trybu, wersji) zostajemy tam, gdzie byliśmy ---
 
+  function scroller(name) { var t = $('tab-' + name); return t.querySelector('.scroll') || t; }
+
   var placed = false;  // dopóki nie odtworzone, nie nadpisujemy zapisanego miejsca
   window.addEventListener('beforeunload', function () {
     if (!placed) return;
     var open = Array.prototype.map.call(document.querySelectorAll('#tab-settings details.section[open]'), function (d) { return d.id; });
     // stacja i rozmowa zależą od danych, więc wracamy na ich listy
     var at = tab === 'station' ? stationFrom : tab === 'chat' ? 'chats' : tab;
-    sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: $('tab-' + at).scrollTop }));
+    sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop }));
   });
   function restorePlace() {
     var was = null;
@@ -914,7 +916,7 @@
     if (!was || !$('tab-' + was.tab)) return;
     was.open.forEach(function (id) { if ($(id)) $(id).open = true; });
     openTab(was.tab);
-    setTimeout(function () { $('tab-' + was.tab).scrollTop = was.top; }, 100);
+    setTimeout(function () { scroller(was.tab).scrollTop = was.top; }, 100);
   }
 
   // --- o programie ---
