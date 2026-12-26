@@ -158,7 +158,7 @@ class Direwolf(object):
                 return
             if os.path.exists(self.log):
                 os.replace(self.log, self.log + '.1')
-            command = [program, '-t', '1', '-c', self.conf]  # -t 1: kolory dla zakładki Konsola
+            command = [program, '-t', '1', '-c', self.conf]  # -t 1: kolory dla zakładki Monitor
             if shutil.which('stdbuf'):
                 command = ['stdbuf', '-oL'] + command
             with open(self.log, 'a') as out:

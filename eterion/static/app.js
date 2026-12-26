@@ -1230,7 +1230,7 @@
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
   var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Telemetria', spammers: 'Obciążenie', chats: 'Depesze', chat: 'Rozmowa z',
-    bulletins: 'Biuletyn', frames: 'Pakiety', console: 'Direwolf', blocked: 'Blokady', settings: 'Ustawienia' };
+    bulletins: 'Biuletyn', frames: 'Pakiety', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
