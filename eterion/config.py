@@ -32,7 +32,6 @@ DEFAULTS = {
     'map': 'prosta',  # wbudowana: świeża instalacja ma mapę bez internetu
     'theme': 'jasny',
     'map_tone': '',  # '' jak wygląd, 'jasna' albo 'ciemna' niezależnie od niego
-    'station_hours': 24,
     'spam_count': 15,  # od tylu pakietów w spam_minutes minut stacja trafia do zakładki Obciążenie
     'spam_minutes': 30,
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
@@ -228,7 +227,6 @@ def validate(raw, old=None):
         'map': _choice(c['map'], ('offline', 'online', 'prosta', 'wektor'), 'Mapa'),
         'map_tone': _choice(c['map_tone'], ('', 'jasna', 'ciemna', 'morska', 'lcd'), 'Kolory mapy'),
         'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd'), 'Wygląd'),
-        'station_hours': _number(c['station_hours'], 1, 168, 'Czas pamiętania stacji'),
         'spam_count': _number(c['spam_count'], 3, 1000, 'Obciążenie: liczba pakietów'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Obciążenie: czas w minutach'),
     }

@@ -19,6 +19,7 @@ from .mail import Mail
 
 DUPLICATE_SECONDS = 30
 TOCALL = 'APZPNL'  # zakres APZ: programy w fazie prób
+STATION_HOURS = 24  # tyle cicha stacja zostaje na liście i mapie
 BEACON_GAP = 30  # najkrótszy odstęp między beaconami, tyle przekaźniki pamiętają powtórki
 FIRST_BEACON = 30  # po starcie dajemy chwilę na sprawdzenie ustawień
 JUMP_KMH = 1500  # szybszy ruch to błąd dekodowania albo GPS
@@ -79,7 +80,7 @@ class Engine(object):
         self.tdefs = {}  # opisy kanałów telemetrii, także dla stacji jeszcze niesłyszanych
 
     def _since(self):
-        return time.time() - self.config['station_hours'] * 3600
+        return time.time() - STATION_HOURS * 3600
 
     # --- uruchamianie ---
 
