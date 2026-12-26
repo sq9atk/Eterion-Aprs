@@ -79,3 +79,5 @@ code { cursor: text; overflow-wrap: anywhere; }
 .moro main, .moro button, .moro input, .moro .mode { border-radius: 0 !important; }
 .moro h1, .moro button { font-family: "Saira Stencil One", "PT Sans Narrow", sans-serif; font-weight: 400; text-transform: uppercase; }
 .moro h1 { color: var(--accent); }
+:root.moro.las { --page: #545c44; --bg: #9aa088; --soft: #8a9179; --line: #4a5440; --ink: #12170f; --dim: #2e3627; --main: #2f3a2a; --link: #55231a; --accent: #55231a; --bad: #6e150c; }
+.moro.las body { background: #545c44 url(/moro-las.png); }

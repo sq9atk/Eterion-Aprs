@@ -803,3 +803,27 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .moro #pasek button.p-box:hover { background: #3c4224; }
 .moro #pasek button { border-color: #6e6638; background: none; color: var(--p-ink); }
 .moro #frames code { font-family: "Courier Prime", "DejaVu Sans Mono", monospace; font-size: calc(13px * var(--t)); color: var(--ink); }
+
+/* Moro: ten sam krój co „Pustynna burza”, przygaszone zielenie */
+:root.moro.las { --bg: #9aa088; --soft: #8a9179; --line: #4a5440; --ink: #12170f; --dim: #2e3627; --bar: #2f3a2a; --radio: #203c14; --net: #3f2e4c; --accent: #55231a; --bad: #6e150c; }
+.moro.las button { background: #a9ae97; }
+.moro.las button:hover { background: #b7bca5; }
+.moro.las input:not([type=checkbox]):not([type=radio]), .moro.las textarea, .moro.las select { background-color: #b4b9a2; }
+.moro.las header, .moro.las nav, .moro.las #pasek { background-image: url(moro-las.png); }
+.moro.las header button, .moro.las header input#search, .moro.las header #search-go, .moro.las header #own { background: #222a1fe6; border-color: #8a9179; color: #dde0c8; }
+.moro.las header button:hover { background: #35412f; }
+.moro.las header #beacon, .moro.las header #beacon-setup { background: #55231a; border-color: #12170f; color: #e6e0c6; }
+.moro.las header #beacon-state, .moro.las header #lost { background: #222a1fe6; color: #dde0c8; }
+.moro.las nav button { background: #222a1fe6; color: #c3c8ab; }
+.moro.las nav button[aria-selected=true] { background: #9aa088; color: #12170f; }
+.moro.las #messages .out { background: #828b6b; }
+.moro.las #map { background: #a7ac93; }
+.moro.las .mark .call, .moro.las .mark.net .call { background: #bcc1aa; color: #12170f; }
+.moro.las .mark.net .call { color: #3f2e4c; }
+.moro.las .leaflet-control-attribution, .moro.las .leaflet-control-scale-line { background: #9aa088d9; }
+.moro.las.mapa-moro .leaflet-tile-pane { -webkit-filter: grayscale(.6) sepia(.5) hue-rotate(35deg) brightness(.8); filter: grayscale(.6) sepia(.5) hue-rotate(35deg) brightness(.8); }
+.moro.las #pasek { --p-bg: #222a1f; --p-ink: #dde0c8; --p-dim: #aab093; --p-glow: #c9b978; --p-line: #4a5440; --p-radio: #93b06a; --p-aprsis: #b9a6c8; --p-nadane: #d08060; --p-off: #dde0c81f; }
+.moro.las #pasek .p-box { background: #222a1fe0; }
+.moro.las #pasek button.p-box:hover { background: #35412f; }
+.moro.las #pasek button { background: none; }
+.moro.las .filters button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
