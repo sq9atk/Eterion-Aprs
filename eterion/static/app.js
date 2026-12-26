@@ -1283,7 +1283,7 @@
       }, function (e) { $('mode-info').textContent = e.message; });
     });
   });
-  var serwer = window.Serwer({ api: api, twice: twice });
+  var serwer = window.Serwer({ api: api, twice: twice, fit: fitBar });
   $('pick-start').onclick = function () { pick(true); };
   $('pick-cancel').onclick = function () { pick(false); };
   map.on('click', function (e) {

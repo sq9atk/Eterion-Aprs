@@ -4,14 +4,20 @@
 window.Serwer = function (env) {
   var $ = function (id) { return document.getElementById(id); };
   var far = false, source = null, wanted = false, timer = 0;
-  var bar = $('podsluch-poziom').firstChild;
+  var bar = $('podsluch-poziom').firstChild, HINT = 'Podsłuch radia: na tym komputerze słychać to, co odbiera radio na serwerze';
 
   // --- podsłuch ---
 
   function drawLevel(value) { bar.style.transform = 'scaleX(' + value / 100 + ')'; }
   function drawButton() {
-    $('podsluch-graj').setAttribute('aria-pressed', wanted);
+    $('podsluch').setAttribute('aria-pressed', wanted);
     $('podsluch-graj').textContent = wanted ? 'Nie słuchaj' : 'Słuchaj radia';
+  }
+  // opis na pasku jest krótki i w małym oknie znika, więc całość jest też w dymku
+  function tell(text, bad) {
+    $('podsluch-stan').textContent = text;
+    $('podsluch').classList.toggle('blad', !!bad);
+    $('podsluch').title = text || HINT;
   }
   function hang() {
     clearTimeout(timer);
@@ -19,21 +25,21 @@ window.Serwer = function (env) {
     source = null;
     drawLevel(0);
   }
-  function stop(text) {
+  function stop(problem) {
     wanted = false;
     hang();
     drawButton();
-    $('podsluch-stan').textContent = text || '';
+    tell(problem || '', !!problem);
   }
   function start(again) {  // again: grało i się urwało, więc próbujemy, aż użytkownik wyłączy
     var played = false;
     hang();
     wanted = true;
     drawButton();
-    $('podsluch-stan').textContent = again ? 'Łączę ponownie…' : 'Łączę…';
+    tell(again ? 'Łączę ponownie…' : 'Łączę…');
     source = new EventSource('/tryb/podsluch');
     source.addEventListener('poziom', function (e) {
-      if (!played) $('podsluch-stan').textContent = 'Gra na tym komputerze';
+      if (!played) tell('gra tutaj');
       played = true;
       drawLevel(JSON.parse(e.data));
     });
@@ -41,14 +47,14 @@ window.Serwer = function (env) {
       var text = JSON.parse(e.data);
       if (!played && !again) { stop(text); return; }
       hang();
-      $('podsluch-stan').textContent = text + '. Próbuję ponownie…';
+      tell(text + '. Próbuję ponownie…', true);
       timer = setTimeout(function () { start(true); }, 5000);
     });
     source.onerror = function () {
       if (source && source.readyState === 2) stop('Ten komputer ma starszą wersję Eteriona, bez podsłuchu');
     };
   }
-  $('podsluch-graj').onclick = function () { if (wanted) stop(); else start(false); };
+  $('podsluch').onclick = function () { if (wanted) stop(); else start(false); };
 
   // --- ponowne uruchamianie ---
 
@@ -103,7 +109,8 @@ window.Serwer = function (env) {
       far = on;
       $('podsluch').hidden = !on;
       $('serwer-kto').textContent = on ? 'Przyciski dotyczą serwera, nie komputera, przy którym siedzisz.' : 'Przyciski dotyczą tego komputera.';
-      if (!on) stop();
+      stop();
+      env.fit();
     }
   };
 };

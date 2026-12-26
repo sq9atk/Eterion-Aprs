@@ -163,13 +163,6 @@ nav b { font-weight: normal; color: var(--dim); }
 #console .c35 { color: #75507b; }
 #console .c36 { color: #06989a; }
 #console-top { position: -webkit-sticky; position: sticky; top: 0; z-index: 1; background: var(--bg); color: var(--ink); }
-#podsluch { display: flex; align-items: center; padding: calc(6px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }
-#podsluch[hidden] { display: none; }
-#podsluch button { flex: none; }
-#podsluch button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-#podsluch-poziom { flex: none; width: calc(80px * var(--u)); height: calc(8px * var(--u)); margin: 0 calc(10px * var(--s)); border: 1px solid var(--line); overflow: hidden; }
-#podsluch-poziom b { display: block; height: 100%; background: var(--accent); -webkit-transform-origin: 0 0; transform-origin: 0 0; transform: scaleX(0); }
-#podsluch-stan { color: var(--dim); font-size: calc(12.5px * var(--t)); }
 #frames li { padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(9px * var(--s)); border-bottom: 1px solid var(--line); border-left: 3px solid; }
 #frames button { color: inherit; }
 #frames .path { color: var(--ink); font-size: calc(12.5px * var(--t)); overflow-wrap: anywhere; word-break: break-word; }
@@ -503,6 +496,14 @@ summary { cursor: pointer; }
 #p-left { font-size: calc(18px * var(--t)); line-height: calc(22px * var(--t)); }
 .p-bar { display: block; width: calc(80px * var(--u)); height: calc(6px * var(--u)); margin-top: 2px; background: var(--p-off); }
 .p-bar i { display: block; width: 0; height: 100%; background: var(--p-nadane); }
+#pasek #podsluch { width: calc(132px * var(--m)); }  /* stała szerokość, żeby pasek nie skakał przy zmianie opisu */
+#pasek #podsluch[hidden] { display: none; }
+#podsluch-graj { font-size: calc(13px * var(--t)); }
+#podsluch[aria-pressed=true] #podsluch-graj { color: var(--p-radio); }
+#podsluch.blad #podsluch-graj { color: var(--p-nadane); }
+#podsluch-poziom { display: block; width: 100%; height: calc(6px * var(--u)); margin: 2px 0; background: var(--p-off); overflow: hidden; }
+#podsluch-poziom b { display: block; height: 100%; background: var(--p-radio); -webkit-transform-origin: 0 0; transform-origin: 0 0; transform: scaleX(0); }
+#podsluch-stan { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #pasek .ciasno { display: none; }  /* nie mieści się przy tym powiększeniu */
 .aprsdroid #pasek { --p-bg: #111; --p-ink: #fff; --p-dim: #b0b0b0; --p-glow: #33b5e5; --p-line: #333; --p-radio: #30d030; --p-aprsis: #a0a0e0; --p-nadane: #ffbb33; }
 .wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #ffb000; --p-line: #5e5a32; --p-radio: #8fd14f; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #ddd6a81a; }
