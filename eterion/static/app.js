@@ -336,7 +336,7 @@
   }
 
   function openTab(name) {
-    // wyjście z Ustawień zwija sekcje; przeładowanie po zmianie mapy to nie wyjście
+    // wyjście z Ustawień zwija sekcje; odtwarzanie miejsca po przeładowaniu to nie wyjście
     if (tab === 'settings' && name !== 'settings') sections().forEach(function (d) { d.open = false; });
     tab = name;
     ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
@@ -914,7 +914,7 @@
     $(section).scrollIntoView();
   }
 
-  // --- po przeładowaniu strony (zmiana mapy, trybu, wersji) zostajemy tam, gdzie byliśmy ---
+  // --- po przeładowaniu strony (zmiana trybu, wersji) zostajemy tam, gdzie byliśmy ---
 
   var placed = false;  // dopóki nie odtworzone, nie nadpisujemy zapisanego miejsca
   window.addEventListener('beforeunload', function () {

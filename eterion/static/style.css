@@ -101,7 +101,7 @@ header #search { width: calc(190px * var(--m)); min-width: 0; padding: calc(4px 
 #search::placeholder { color: #c6d3d6; }
 
 main { flex: 1; display: flex; position: relative; min-height: 0; }
-#map { flex: 1; min-width: 0; background: #d6e0df; }
+#map { flex: 1; min-width: 0; background: var(--mapa-tlo, #d6e0df); }  /* kolor lądu bieżącej mapy, ustawia wyglad.js */
 #split { position: relative; z-index: 1001; flex: none; width: calc(7px * var(--u)); background: var(--line); cursor: col-resize; touch-action: none; }
 #split::after { content: ""; position: absolute; top: 50%; left: 50%; width: calc(3px * var(--u)); height: calc(34px * var(--u)); margin: calc(-17px * var(--u)) 0 0 -1.5px; border-radius: 2px; background: var(--dim); }
 #split:focus { outline: none; background: var(--accent); }
@@ -431,7 +431,6 @@ summary { cursor: pointer; }
 .aprsdroid .dialog, .aprsdroid #pick { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
 
 /* jasna mapa: znaki czarne z zieloną poświatą */
-.aprsdroid #map { background: #d6e0df; }
 .aprsdroid .mark .call, .aprsdroid .mark.net .call { padding: 0 2px; background: none; color: #000; font: 700 calc(13px * var(--t))/calc(16px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace;
   text-shadow: 0 0 3px #c8ffc8, 0 0 3px #c8ffc8, 0 0 2px #c8ffc8, 0 0 2px #c8ffc8; }
 .aprsdroid .mark.net .call { color: #30307a; }
@@ -440,7 +439,6 @@ summary { cursor: pointer; }
 .aprsdroid .leaflet-control-attribution a { color: #0078a8; }
 .aprsdroid .leaflet-tooltip { border-radius: 2px; background: #222; }
 /* ciemna mapa: nocne znaki APRSdroida, jasnozielone z czarnym cieniem */
-.aprsdroid.mapa-ciemna #map { background: #2b3135; }
 .aprsdroid.mapa-ciemna .mark .call, .aprsdroid.mapa-ciemna .mark.net .call { color: #c8ffc8; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
 .aprsdroid.mapa-ciemna .mark.net .call { color: #c8c8ff; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution { background: #000000cc; color: #b0b0b0; }
@@ -467,7 +465,6 @@ summary { cursor: pointer; }
 .wojsko nav button[aria-selected=true] { background: var(--soft); color: var(--accent); }
 .wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2 { color: var(--accent); }
 .wojsko #messages .out { background: #2b3514; }
-.wojsko #map { background: #10160b; }
 .wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #8fd14f; border-radius: 0; background: #0e1309e6; color: #b9f27c; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
 .wojsko .leaflet-control-attribution, .wojsko .leaflet-control-scale-line { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
@@ -644,7 +641,6 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .lcd:not(.ciasne) nav button { font-size: calc(12px * var(--t)); padding-left: 1px; padding-right: 1px; }
 .lcd #messages .out { background: #93a374; }
 .lcd #tab-console { background: #c3cfa8; color: #111a08; }
-.lcd #map { background: #a6b48a; }
 .lcd .mark .call, .lcd .mark.net .call { background: #1c2612; color: #c9d6a8; }
 .lcd #pasek { --p-bg: #9dad7c; --p-ink: #111a08; --p-dim: #2f3c22; --p-glow: #111a08; --p-line: #1c261255; --p-radio: #1d4a14; --p-aprsis: #2f2f5c; --p-nadane: #6d2a00; --p-off: #1c261226; }
 .mapa-lcd .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); }
@@ -699,7 +695,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #sort-stations #ask-air, #sort-stations #stations-clear { flex: 0 0 auto; white-space: nowrap; }
 /* ciemna mapa z internetu: odwrócone jasności, obrót barw zostawia wodę niebieską, a lasy zielone */
 .mapa-noc .leaflet-tile-pane { -webkit-filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); }
-.mapa-noc #map { background: #222a2e; }
 
 /* apla pod znakiem (Ustawienia -> Mapa): wyglądy, które ją mają od początku, zmieniają tylko kolor w Morskim */
 .apla.morski .mark .call { background: #071a29ea; color: #e6f4fa; }
@@ -792,7 +787,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .moro .section > summary, .moro #tab-station h3, .moro .dialog h2 { color: var(--accent); }
 .moro aside { background: var(--bg); }
 .moro #messages .out { background: #a9a873; }
-.moro #map { background: #d3c99b; }
 .moro .mark .call, .moro .mark.net .call { border: 1px solid #22200f; background: #e3dab4; color: #22200f; text-shadow: none; }
 .moro .mark.net .call { color: #54345e; }
 .moro .leaflet-control-attribution, .moro .leaflet-control-scale-line { background: #cfc497d9; color: #22200f; border-color: #22200f; text-shadow: none; }
@@ -817,7 +811,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .moro.las nav button { background: #222a1fe6; color: #c3c8ab; }
 .moro.las nav button[aria-selected=true] { background: #9aa088; color: #12170f; }
 .moro.las #messages .out { background: #828b6b; }
-.moro.las #map { background: #a7ac93; }
 .moro.las .mark .call, .moro.las .mark.net .call { background: #bcc1aa; color: #12170f; }
 .moro.las .mark.net .call { color: #3f2e4c; }
 .moro.las .leaflet-control-attribution, .moro.las .leaflet-control-scale-line { background: #9aa088d9; }
@@ -876,7 +869,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .lab #messages .out { background: #33291a; }
 
 /* mapa: ekran oscyloskopu z podziałką */
-.lab #map { background: #06130c; }
 .lab #map::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 450; pointer-events: none; background-image: linear-gradient(#7dff8a17 1px, transparent 1px), linear-gradient(90deg, #7dff8a17 1px, transparent 1px); background-size: 56px 56px; box-shadow: inset 0 0 60px #000d; }
 .lab .mark .call, .lab .mark.net .call { border: 1px solid #ffb040; background: #120c02e6; color: #ffc766; text-shadow: 0 0 5px #ff8a1a; }
 .lab .mark.net .call { border-color: #7fd4ff; color: #bfeaff; text-shadow: 0 0 5px #2a9ad0; }

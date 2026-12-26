@@ -1,13 +1,13 @@
 'use strict';
 // Zakładki mapy: zapamiętane miejsce i przybliżenie. Najczęściej używane są na górze, najwyżej 10,
 // przy jedenastej wypada ta najdłużej nieużywana. Trzymane w przeglądarce i w widok.json (tryb/widok.js).
+// Okienko („panel”) wkłada na mapę mapa.js, bo przy zmianie jej rodzaju przenosi je na nową.
 window.Zakladki = function (map, button, locator) {
   var el = Pomoc.el, cross = Pomoc.cross, MAX = 10;
   var panel = el('div', 'bookmarks'), editing = null, made = 0;
   panel.hidden = true;
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Zakładki mapy');
-  map.getContainer().querySelector('.leaflet-control-container').appendChild(panel);
   // kliknięcia, kółko i strzałki w okienku nie mogą ruszać mapy pod spodem
   L.DomEvent.disableClickPropagation(panel);
   L.DomEvent.disableScrollPropagation(panel);
@@ -131,6 +131,7 @@ window.Zakladki = function (map, button, locator) {
   map.on('click', close);
 
   return {
+    panel: panel,
     toggle: function () {
       if (!panel.hidden) return close();
       draw();

@@ -46,7 +46,8 @@ var wektorSilnik = (function () {
 
   // --- dane ---
 
-  var index = null, cells = {};
+  var index = null, info = null, cells = {};  // spis i komórki wspólne dla każdej kolejnej mapy
+  var repaint = function () {};  // odrysowanie bieżącej mapy: dane mogą dojść już po jej podmianie na nową
   function get(name) {
     return fetch(DIR + name + '.json').then(function (r) {
       if (!r.ok) throw new Error(name);
@@ -211,7 +212,7 @@ var wektorSilnik = (function () {
 
     var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0, ratio = Math.min(2, window.devicePixelRatio || 1);
     var detail = 0;  // „Detale” z listy „Aa”: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
-    var colors = COLORS.jasny, size = 1, markers = [], lines = [], events = { moveend: [], click: [] }, queued = false, loading = 0;
+    var colors = COLORS.jasny, size = 1, markers = [], lines = [], events = { moveend: [], click: [] }, queued = false, loading = 0, gone = false;
 
     function scale() { return Math.pow(2, zoom); }
     function screen(lat, lng) {
@@ -263,10 +264,9 @@ var wektorSilnik = (function () {
       get(name).then(function (d) {
         return index.then(function (info) { entry.data = prepare(d, info.k); });
       }).then(done, function () { delete cells[name]; loading--; busy(); });
-      function done() { loading--; busy(); redraw(); }
+      function done() { loading--; busy(); repaint(); }
       return null;
     }
-    var info = null;
     // Przy oddaleniu jeden plik przeglądowy, z bliska komórki, które widać
     // przy „Detalach” na plus dokładne komórki wchodzą wcześniej; na minus zostają, tylko rysujemy mniej
     function nearFrom() { return DETAIL - Math.max(0, detail); }
@@ -276,7 +276,7 @@ var wektorSilnik = (function () {
     function visible() {
       if (!index) {
         index = get('spis');
-        index.then(function (i) { info = i; redraw(); }, function () { index = null; });
+        index.then(function (i) { info = i; repaint(); }, function () { index = null; });
       }
       if (!info) return [];
       var names = [];
@@ -459,7 +459,7 @@ var wektorSilnik = (function () {
     function redraw() {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(function () { queued = false; draw(); });
+      requestAnimationFrame(function () { queued = false; if (!gone) draw(); });
     }
 
     // siatka dodaje dziesiątki linii naraz, więc rysujemy je razem w następnej klatce
@@ -603,7 +603,6 @@ var wektorSilnik = (function () {
       detail = more || 0;
       colors = COLORS[theme] || COLORS.jasny;
       size = textSize || 1;
-      box.style.background = colors.land;
       redraw();
     };
     map.on = function (type, f) { events[type].push(f); return map; };
@@ -722,13 +721,24 @@ var wektorSilnik = (function () {
       else return;
       e.preventDefault();
     });
-    window.addEventListener('resize', function () { map.invalidateSize(); });
+    function resized() { map.invalidateSize(); }
+    window.addEventListener('resize', resized);
+    // Koniec tej mapy (zmiana na Leafleta); element strony wymienia mapa.js, razem ze zdarzeniami na nim
+    map.remove = function () {
+      window.removeEventListener('resize', resized);
+      document.removeEventListener('mousemove', mouseMove);
+      document.removeEventListener('mouseup', mouseUp);
+      map.onBusy = null;
+      gone = true;
+    };
 
+    repaint = redraw;
     measure();
     return map;
   }
 
   return {
+    land: function (palette) { return (COLORS[palette] || COLORS.jasny).land; },
     map: create, marker: marker, polyline: polyline, control: control,
     divIcon: function (options) { return options; }
   };

@@ -246,6 +246,18 @@ class PageTest(unittest.TestCase):
             self.assertTrue(names, script)
             self.assertEqual([n for n, count in collections.Counter(names).items() if count > 1], [], script)
 
+    def test_zmiana_wygladu_i_mapy_nie_przeladowuje_strony(self):
+        self.assertNotIn('location.reload', self.scripts['mapa'])
+        with open(os.path.join(STATIC, 'index.html'), encoding='utf-8') as f:
+            head = f.read().split('</head>')[0]
+        self.assertIn('<script src="wyglad.js"></script>', head)  # klasy motywu przed pierwszym rysowaniem
+        with open(os.path.join(STATIC, 'wyglad.js'), encoding='utf-8') as f:
+            look = f.read()
+        for theme in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'moro', 'las', 'lab'):
+            self.assertRegex(look, theme + ": '")
+        for name in re.findall(r"look\.push\('([\w-]+)'\)", self.scripts['mapa']):
+            self.assertIn("'" + name + "'", look)
+
 
 if __name__ == '__main__':
     unittest.main()
