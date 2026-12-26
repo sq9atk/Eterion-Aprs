@@ -137,8 +137,11 @@ class SerwerTest(Baza):
         wait(wolf.running)
         old = wolf.running()
         self.assertEqual(self.ask(self.near, 'POST', '/api/serwer', {'what': 'direwolf'})[0], 200)
-        wait(lambda: wolf.running() and wolf.running() != old)
-        self.assertEqual(len(wolf.running()), 1)
+
+        def replaced():  # jeden odczyt: między dwoma stary proces może zniknąć, zanim ruszy nowy
+            now = wolf.running()
+            return len(now) == 1 and now[0] not in old
+        wait(replaced)
         wolf.apply(settings(False))
         self.assertEqual(self.ask(self.near, 'POST', '/api/serwer', {'what': 'direwolf'})[0], 400)
 
