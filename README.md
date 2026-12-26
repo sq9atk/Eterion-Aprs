@@ -82,6 +82,8 @@ Gdy rozmówca tylko odbiera, nie poprosi o części. Przy wysłanym obrazku klik
 
 Do wyboru jest 30 gotowych obrazków, własny plik albo sam tekst. Na obrazku średnim (64 punkty) mieści się w wierszu 16 małych, 12 zwykłych albo 6 dużych liter, także polskich; na małym (32) 8, 6 albo 3, na dużym (96) 24, 19 albo 9. Domyślnie tekst jest pod obrazkiem i zajmuje najwyżej połowę wysokości.
 
+Do własnych zdjęć są dwa rodzaje. „Zdjęcie w kropkach” oddaje odcienie szarości rozsianymi punktami (Floyd-Steinberg). „Zdjęcie w plamach” dzieli obraz na czerń i biel progiem liczonym osobno dla każdej okolicy: jest wyraźniejsze i ma zwykle mniej ramek. W obu program sam rozciąga kontrast i wyostrza, a suwak „Szczegóły zdjęcia (HDR)” wyrównuje cienie i światła. „Jasność” działa we wszystkich rodzajach.
+
 ## Obciążenie
 W zakładce „Obciążenie” są stacje, które same nadały przez radio za dużo pakietów: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Obciążenie”). Powtórzenia przez przekaźniki i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
 

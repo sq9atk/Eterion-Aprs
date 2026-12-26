@@ -32,7 +32,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/podsluch.py` podsłuch radia: serwer nagrywa (parec), program przy interfejsie gra (pacat) · `komputer.py` restart komputera przez logind · `static/serwer.js` ich przyciski
 - `eterion/console.py` zakładka „Konsola”: czyta `direwolf.log` zapisywany przez skrypt `aprs-start`
 - `eterion/journal.py` dziennik w `~/.eterion/dziennik` · `migrate.py` przenosiny ze starych katalogów · `static/prosta.js` i `static/mapa-prosta/` prosta mapa · `static/wektor.js` mapa wektorowa bez Leafleta (te same dane; udaje użyty w app.js kawałek API Leafleta) (danych nie czytaj; robi je `tools/mapa_prosta.py`)
-- `static/app.js` łączy całość: listy, pakiety, ustawienia, zdarzenia z programu. Działy mają własne pliki i dostają od niego funkcje: `mapa.js` mapa, stacje i ślady · `depesze.js` rozmowy · `wysylka.js` okienko obrazka · `sciezki.js` podpowiedzi ścieżek · `pomoc.js` wspólne drobiazgi (`$`, `el`, `api`, ikony)
+- `static/app.js` łączy całość: listy, pakiety, ustawienia, zdarzenia z programu. Działy mają własne pliki i dostają od niego funkcje: `mapa.js` mapa, stacje i ślady · `depesze.js` rozmowy · `wysylka.js` okienko obrazka (`foto.js` przygotowuje zdjęcie: HDR, jasność, kropki albo próg) · `sciezki.js` podpowiedzi ścieżek · `pomoc.js` wspólne drobiazgi (`$`, `el`, `api`, ikony)
 - Nowy adres HTTP: wpis w tabeli na początku `web.py` i metoda `_get_…` albo `_post_…`
 - `eterion/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj
 - `tests/` testy · `tools/deb.sh` buduje paczkę

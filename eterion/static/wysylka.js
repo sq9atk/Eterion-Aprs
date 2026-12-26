@@ -3,7 +3,7 @@
 window.Wysylka = function () {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, choice = Pomoc.choice, paint = Pomoc.paint;
   var imageForm = (function (f) {
-    return { caption: f.caption, file: f.file, light: f.light, digi: f.digi,
+    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, digi: f.digi,
       font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look) };
   }($('image-dialog').querySelector('form').elements));
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
@@ -87,20 +87,12 @@ window.Wysylka = function () {
     return (first + last) / 2 + .5;
   }
   function dots(maxW, maxH) {
-    var p = grays(maxW, maxH), w = p.w, v = p.v, light = +imageForm.light.value, black = [], n = w * p.h, i;
-    var limit = (imageForm.look.value === 'kreska' ? threshold(v) : 128) - light * 1.2;
-    for (i = 0; i < n; i++) {
-      black[i] = v[i] < limit;
-      if (imageForm.look.value === 'zdjecie') {  // rozprasza błąd na sąsiadów (Floyd-Steinberg)
-        var error = (v[i] - (black[i] ? 0 : 255)) / 16, x = i % w;
-        if (x < w - 1) v[i + 1] += error * 7;
-        if (x) v[i + w - 1] += error * 3;
-        v[i + w] += error * 5;
-        if (x < w - 1) v[i + w + 1] += error;
-      }
-      black[i] = black[i] !== inverted;
-    }
-    return { w: w, h: p.h, black: black };
+    var p = grays(maxW, maxH), look = imageForm.look.value, light = +imageForm.light.value, black;
+    if (look === 'kreska') {
+      var limit = threshold(p.v) - light * 1.2;
+      black = p.v.map(function (x) { return x < limit; });
+    } else black = Foto.dots(p.v, p.w, p.h, look, light, +imageForm.hdr.value);
+    return { w: p.w, h: p.h, black: black.map(function (x) { return x !== inverted; }) };
   }
   function drawImage() {
     if (!photo) return;
@@ -115,6 +107,7 @@ window.Wysylka = function () {
     }
     if (!plain && place === 'pod') fit(side / 2);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
     imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
+    imageForm.hdr.disabled = plain || imageForm.look.value === 'kreska';
     if (plain) {
       p = { w: side, h: Math.max(8, tall + 1), black: [] };
       p.h = Math.min(side, p.h);
@@ -213,6 +206,7 @@ window.Wysylka = function () {
     inverted = false;
     $('image-invert').setAttribute('aria-pressed', false);
     imageForm.light.value = 0;
+    imageForm.hdr.value = 50;
     imageForm.digi.checked = false;
     $('image-title').textContent = 'Wyślij obrazek do ' + peer;
     $('image-work').hidden = true;
@@ -228,7 +222,7 @@ window.Wysylka = function () {
     markPick(null);
     loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
   };
-  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = drawImage;
+  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = drawImage;
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
   $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
   $('image-close').onclick = $('image-cancel').onclick = closeImage;

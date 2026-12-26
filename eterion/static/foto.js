@@ -1,0 +1,89 @@
+'use strict';
+// Przygotowanie zdjęcia do czarnych i białych punktów. Dostaje odcienie szarości (0-255, wierszami) już po zmniejszeniu.
+window.Foto = (function () {
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  /* Średnia z kwadratu o promieniu r, na brzegach tylko z tego, co jest w obrazku */
+  function mean(v, w, h, r) {
+    var sums = [], out = [], x, y;
+    for (x = 0; x <= w; x++) sums.push(0);
+    for (y = 0; y < h; y++) {
+      var line = 0;
+      sums.push(0);
+      for (x = 0; x < w; x++) {
+        line += v[y * w + x];
+        sums.push(sums[y * (w + 1) + x + 1] + line);
+      }
+    }
+    for (y = 0; y < h; y++) {
+      var top = Math.max(0, y - r), end = Math.min(h, y + r + 1);
+      for (x = 0; x < w; x++) {
+        var left = Math.max(0, x - r), right = Math.min(w, x + r + 1);
+        out.push((sums[end * (w + 1) + right] - sums[top * (w + 1) + right] - sums[end * (w + 1) + left] + sums[top * (w + 1) + left]) / ((end - top) * (right - left)));
+      }
+    }
+    return out;
+  }
+  /* Rozmycie, które zostawia krawędzie (filtr prowadzony), żeby wokół postaci nie było poświaty */
+  function smooth(v, w, h, r) {
+    var m = mean(v, w, h, r), mm = mean(v.map(function (x) { return x * x; }), w, h, r), a = [], b = [];
+    m.forEach(function (x, i) {
+      var spread = Math.max(0, mm[i] - x * x);
+      a.push(spread / (spread + .02));
+      b.push(x * (1 - a[i]));
+    });
+    a = mean(a, w, h, r);
+    b = mean(b, w, h, r);
+    return v.map(function (x, i) { return a[i] * x + b[i]; });
+  }
+  /* Rozciąga odcienie na całą skalę, pomijając pojedyncze skrajne punkty */
+  function stretch(v) {
+    var s = v.slice().sort(function (a, b) { return a - b; }), low = s[Math.floor((s.length - 1) * .01)], high = s[Math.ceil((s.length - 1) * .99)];
+    if (high - low < .04) return v.map(clamp);  // jednolita plama: nie ma czego wydobywać
+    return v.map(function (x) { return clamp((x - low) / (high - low)); });
+  }
+  /* „HDR”: wyrównuje duże plamy światła i cienia, a drobne szczegóły wzmacnia. power 0-1 */
+  function even(v, w, h, power) {
+    if (!power || Math.max.apply(null, v) - Math.min.apply(null, v) < .04) return v;
+    var base = smooth(v, w, h, Math.max(2, Math.round(Math.min(w, h) / 8))), middle = 0;
+    base.forEach(function (x) { middle += x / base.length; });
+    var goal = middle + (.5 - middle) * .6 * power;  // za ciemne zdjęcie rozjaśnia, za jasne przyciemnia
+    return v.map(function (x, i) { return goal + (base[i] - middle) * (1 - .55 * power) + (x - base[i]) * (1 + 2.2 * power); });
+  }
+  function sharpen(v, w, h, power) {
+    var soft = mean(v, w, h, 1);
+    return v.map(function (x, i) { return clamp(x + (x - soft[i]) * power); });
+  }
+  /* light od -1 do 1. Krzywa zmienia środek skali, przesunięcie także czystą czerń i biel */
+  function lighten(v, light) {
+    var gamma = Math.pow(2, -light * 1.3);
+    return v.map(function (x) { return clamp(Math.pow(x, gamma) + light * .25); });
+  }
+  /* Rozprasza błąd na sąsiadów (Floyd-Steinberg), co drugi wiersz od prawej, żeby nie robiły się robaczki */
+  function scatter(v, w, h) {
+    var black = [];
+    v = v.slice();
+    for (var y = 0; y < h; y++) {
+      var way = y % 2 ? -1 : 1;
+      for (var k = 0; k < w; k++) {
+        var x = way > 0 ? k : w - 1 - k, i = y * w + x, ahead = x + way >= 0 && x + way < w, behind = x - way >= 0 && x - way < w;
+        black[i] = v[i] < .5;
+        var error = (v[i] - (black[i] ? 0 : 1)) / 16;
+        if (ahead) v[i + way] += error * 7;
+        if (y + 1 === h) continue;
+        if (behind) v[i + w - way] += error * 3;
+        v[i + w] += error * 5;
+        if (ahead) v[i + w + way] += error;
+      }
+    }
+    return black;
+  }
+  /* Punkty czarne (true). way: „zdjecie” kropki, „plamy” próg liczony osobno dla każdej okolicy; light od -100 do 100, hdr od 0 do 100 */
+  function dots(gray, w, h, way, light, hdr) {
+    var v = stretch(even(stretch(gray.map(function (x) { return x / 255; })), w, h, hdr / 100));
+    light /= 100;
+    if (way !== 'plamy') return scatter(lighten(sharpen(v, w, h, .6), light), w, h);
+    var near = mean(v, w, h, Math.max(3, Math.round(Math.min(w, h) / 6)));  // przed zmianą jasności, inaczej próg by ją zniósł
+    return lighten(sharpen(v, w, h, .3), light).map(function (x, i) { return x < .5 + (near[i] - .5) * (.4 + .4 * hdr / 100); });
+  }
+  return { dots: dots };
+}());

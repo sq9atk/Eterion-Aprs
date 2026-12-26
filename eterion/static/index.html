@@ -96,9 +96,10 @@
         </div>
         <div class="pair">
           <div class="radios" role="radiogroup" aria-label="Rozmiar"><span>Rozmiar</span><label><input type="radio" name="side" value="32"> Mały, do 32 punktów</label><label><input type="radio" name="side" value="64" checked> Średni, do 64 punktów</label><label><input type="radio" name="side" value="96"> Duży, do 96 punktów</label></div>
-          <div class="radios" role="radiogroup" aria-label="Rodzaj"><span>Rodzaj</span><label><input type="radio" name="look" value="kreska" checked> Rysunek, schemat</label><label><input type="radio" name="look" value="zdjecie"> Zdjęcie (więcej ramek)</label></div>
+          <div class="radios" role="radiogroup" aria-label="Rodzaj"><span>Rodzaj</span><label><input type="radio" name="look" value="kreska" checked> Rysunek, schemat</label><label><input type="radio" name="look" value="zdjecie"> Zdjęcie w kropkach</label><label><input type="radio" name="look" value="plamy"> Zdjęcie w plamach (mniej ramek)</label></div>
         </div>
         <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
+        <label title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa przy zdjęciach.">Szczegóły zdjęcia (HDR) <input type="range" name="hdr" min="0" max="100" value="50"></label>
         <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Zamień czerń z bielą</button></div>
       </div>
     </div>
@@ -407,6 +408,7 @@
 <script src="/tryb/pasek-tryb.js"></script>
 <script src="zapytania.js"></script>
 <script src="sciezki.js"></script>
+<script src="foto.js"></script>
 <script src="wysylka.js"></script>
 <script src="depesze.js"></script>
 <script src="mapa.js"></script>
