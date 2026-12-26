@@ -274,6 +274,10 @@ header button { flex: none; }
 #chats button { display: block; width: 100%; padding: calc(9px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)) calc(9px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; }
 #chats small { color: var(--dim); font-size: calc(12.5px * var(--t)); }
 #chats .note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#chats li { display: flex; border-bottom: 1px solid var(--line); }
+#chats li > button:first-child { flex: 1; min-width: 0; border-bottom: 0; }
+#chats button.del, #bulletins button.del { flex: none; width: auto; border: 0; border-radius: 0; color: var(--dim); }
+#chats button.del.armed, #bulletins button.del.armed { background: #c0392b; color: #fff; }
 #tab-chat { display: flex; flex-direction: column; overflow: hidden; }
 .chat-head { display: flex; align-items: center; padding: calc(10px * var(--s)) calc(12px * var(--s)); }
 .chat-head > * + * { margin-left: calc(12px * var(--s)); }
@@ -321,7 +325,9 @@ summary { cursor: pointer; }
 #bulletin-form input:not([type=radio]), #bulletin-form textarea { display: block; width: 100%; margin-top: 2px; padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; resize: none; }
 #bulletin-form .row { align-items: center; margin-top: calc(10px * var(--s)); }
 #bulletin-state.bad { color: var(--bad); }
-#bulletins li { padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }
+#bulletins li { position: relative; padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }
+#bulletins .name { display: inline-block; padding-right: calc(52px * var(--t)); }
+#bulletins button.del { position: absolute; top: 2px; right: 2px; }
 #bulletins small { color: var(--dim); font-size: calc(12.5px * var(--t)); }
 #bulletins small button { padding: 0; border: 0; background: none; text-decoration: underline; font-size: calc(12.5px * var(--t)); }
 
@@ -670,7 +676,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #query-status:empty, #query-answers-title:empty, #query-answers:empty, #query-note:empty { display: none; }
 #query-answers li { padding: calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0; border-top: 1px solid var(--line); word-break: break-word; }
 .dialog label[hidden] { display: none; }
-#sort-stations #ask-air { flex: 0 0 auto; white-space: nowrap; }
+#sort-stations #ask-air, #sort-stations #stations-clear { flex: 0 0 auto; white-space: nowrap; }
 /* ciemna mapa z internetu: odwrócone jasności, obrót barw zostawia wodę niebieską, a lasy zielone */
 .mapa-noc .leaflet-tile-pane { -webkit-filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); }
 .mapa-noc #map { background: #222a2e; }

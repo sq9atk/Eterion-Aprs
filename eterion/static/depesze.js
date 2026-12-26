@@ -1,7 +1,7 @@
 'use strict';
 // Zakładka „Depesze”: lista rozmów, otwarta rozmowa i jej ścieżka. Program przysyła zmiany zdarzeniami (changed, message…).
 window.Depesze = function (app) {
-  var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, failed = Pomoc.failed, paint = Pomoc.paint;
+  var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, cross = Pomoc.cross, failed = Pomoc.failed, paint = Pomoc.paint;
   var ago = app.ago, clock = app.clock, wysylka = window.Wysylka();
   var chats = {}, chatPeer = null, chatRows = [];
   var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano', bez_odpowiedzi: 'nadano w całości, bez czekania na odpowiedź',
@@ -21,6 +21,9 @@ window.Depesze = function (app) {
       cells.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? 'Ty: ' : '') + c.last.text : 'pusta rozmowa'));
       if (c.unread) cells.appendChild(el('b', 'badge', c.unread));
       li.appendChild(b);
+      li.appendChild(cross('rozmowa ' + c.peer, 'Usuń rozmowę z ' + c.peer, function (x) {
+        api('/api/chat', { action: 'delete', peer: c.peer }).catch(failed(x));
+      }));
       box.appendChild(li);
     });
     $('chats').textContent = '';

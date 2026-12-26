@@ -9,6 +9,7 @@ SLOT = re.compile(r'^[0-9A-Z][A-Z0-9]{0,5}$')
 REPEATS = {'0x1': (0, 1), '30x4': (30, 4), '60x12': (60, 12)}  # odstęp w minutach i liczba nadań
 MAX_TEXT = 67
 LATE = 3600  # po dłuższej przerwie treść może być nieaktualna, więc nie wznawiamy
+FORGET = 86400  # tyle skasowany biuletyn nie wraca z powtórkami (najdłuższa seria trwa 12 godzin)
 
 
 class Bulletins(object):
@@ -17,6 +18,7 @@ class Bulletins(object):
     def __init__(self, engine):
         self.engine = engine
         self.store = engine.store
+        self.deleted = {}  # (nadawca, numer, treść) odebranego i skasowanego -> kiedy
 
     def _publish(self):
         self.engine._publish('bulletins', self.store.bulletins())
@@ -25,8 +27,14 @@ class Bulletins(object):
         m = HEAD.match(body)
         if not m or not m.group(2).strip():
             return
-        self.store.add_bulletin('in', sender, m.group(1)[3:].strip(), m.group(2).strip(), path, source, now)
+        slot, text = m.group(1)[3:].strip(), m.group(2).strip()
+        if now - self.deleted.get((sender, slot, text), 0) < FORGET:
+            return
+        old = self.store.received_bulletin(sender, slot)
+        self.store.add_bulletin('in', sender, slot, text, path, source, now)
         self._publish()
+        if (not old or old['text'] != text) and not self.engine.hidden(sender):
+            self.engine._publish('incoming', sender)  # tylko dla dźwięku: nowy, nie powtórka
 
     def send(self, slot, text, path, repeat):
         slot, text = str(slot or '').strip().upper(), ' '.join(self.engine.clean(str(text or '')).split())
@@ -46,6 +54,14 @@ class Bulletins(object):
 
     def stop(self, bulletin_id):
         self.store.update_bulletin(bulletin_id, 0, 0)
+        self._publish()
+
+    def delete(self, bulletin_id):
+        """Usuwa z listy; własny przestaje być nadawany."""
+        row = self.store.bulletin(bulletin_id)
+        if row and row['dir'] == 'in':
+            self.deleted[row['sender'], row['slot'], row['text']] = time.time()
+        self.store.delete_bulletin(bulletin_id)
         self._publish()
 
     def tick(self, now):

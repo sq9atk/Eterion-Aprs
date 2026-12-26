@@ -91,6 +91,28 @@ window.Pomoc = (function () {
       timer = setTimeout(reset, 4000);
     };
   }
+  // Krzyżyk kasowania na liście: pierwsze kliknięcie pyta, drugie usuwa. Pytanie przetrwa przerysowanie listy.
+  var armed = {};
+  function cross(key, title, action) {
+    var b = el('button', 'del');
+    b.type = 'button';
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    function show() {
+      var left = (armed[key] || 0) - Date.now();
+      b.textContent = left > 0 ? 'Usuń?' : '✕';
+      b.classList.toggle('armed', left > 0);
+      if (left > 0) setTimeout(show, left + 20);
+    }
+    b.onclick = function (e) {
+      e.stopPropagation();
+      if (armed[key] > Date.now()) { delete armed[key]; action(b); return; }
+      armed[key] = Date.now() + 4000;
+      show();
+    };
+    show();
+    return b;
+  }
   function failed(b) { return function (e) { b.title = e.message; b.textContent = 'Nie udało się'; }; }
 
   // obrazek z punktów, powiększony całkowitą liczbę razy; black(i) mówi, czy punkt jest czarny
@@ -106,5 +128,5 @@ window.Pomoc = (function () {
   }
 
   return { $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
-    symbolButtons: symbolButtons, twice: twice, failed: failed, paint: paint };
+    symbolButtons: symbolButtons, twice: twice, cross: cross, failed: failed, paint: paint };
 }());

@@ -314,6 +314,13 @@ class Engine(object):
             self.store.clear_frames(name)
             self._publish('frames-cleared', name or '')
 
+    def clear_stations(self):
+        """Czyści listę stacji i ślady. Ramki, rozmowy i biuletyny zostają."""
+        with self.lock:
+            self.stations.clear()
+            self.store.clear_stations()
+            self._publish('stations-cleared', '')
+
     def clear_chats(self):
         with self.lock:
             for chat in self.store.chats():
@@ -491,6 +498,10 @@ class Engine(object):
     def bulletin_stop(self, bulletin_id):
         with self.lock:
             self.bulletins.stop(bulletin_id)
+
+    def bulletin_delete(self, bulletin_id):
+        with self.lock:
+            self.bulletins.delete(bulletin_id)
 
     # --- ścieżki ---
 

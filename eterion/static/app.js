@@ -432,6 +432,7 @@
     place(ul, list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = stationRow(s)); }), stationRows, used);
     stationRows = used;
     $('stations-empty').hidden = list.length > 0;
+    $('stations-clear').hidden = !all.length;
     $('stations-empty').textContent = all.length ? 'Żadna stacja nie pasuje.' : 'Czekam na pierwszą stację.';
   }
 
@@ -1006,6 +1007,9 @@
         small.appendChild(stop);
       }
       li.appendChild(small);
+      li.appendChild(Pomoc.cross('biuletyn ' + [b.dir, b.sender, b.slot, b.text].join(' '),
+        mine && b.left ? 'Usuń biuletyn i przestań go nadawać' : 'Usuń biuletyn',
+        function (x) { api('/api/bulletin', { action: 'delete', id: b.id }).catch(failed(x)); }));
       box.appendChild(li);
     });
     $('bulletins').textContent = '';
@@ -1232,6 +1236,7 @@
     $('pick').hidden = !on;
     document.body.classList.toggle('picking', on);
   }
+  twice($('stations-clear'), 'Na pewno?', function (b) { api('/api/clear', { what: 'stations' }).catch(failed(b)); });
   twice($('frames-clear'), 'Na pewno wyczyścić?', function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
 
   // --- tryb pracy w ustawieniach (zawsze tego komputera, także w trybie „interfejs”) ---
@@ -1439,6 +1444,7 @@
     var handlers = {
       station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
       gone: removeStation,
+      'stations-cleared': function () { Object.keys(stations).forEach(removeStation); },
       frame: function (f) {
         // pyknięcie tylko dla pakietów, które przepuszcza filtr zakładki „Pakiety”; nadawanie słychać zawsze
         if (f.source === 'nadane') dzwieki.play('nadawanie');

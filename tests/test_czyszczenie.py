@@ -1,9 +1,10 @@
 import shutil
 import tempfile
+import time
 import unittest
 from unittest import mock
 
-from eterion import __main__ as main, config
+from eterion import __main__ as main, config, core
 from eterion.store import Store
 
 
@@ -26,6 +27,40 @@ class Czyszczenie(unittest.TestCase):
         store.clear_chat('SP1AAA')
         self.assertEqual(store.messages('SP1AAA'), [])
         self.assertEqual((store.chat('SP1AAA')['path'], store.chat('SP1AAA')['unread']), ('WIDE2-1', 0))
+
+
+class Kasowanie(unittest.TestCase):
+    def setUp(self):
+        self.engine = core.Engine(Store(':memory:'), config.validate({'call': 'SP9XXX'}))
+        self.addCleanup(self.engine.store.close)
+        self.events = self.engine.subscribe()
+
+    def kinds(self):
+        out = []
+        while not self.events.empty():
+            out.append(self.events.get()[0])
+        return out
+
+    def receive(self, text, now):
+        self.engine.bulletins.receive('radio', 'SP1AAA', text, '', now)
+        return 'incoming' in self.kinds()
+
+    def test_biuletyn_dzwoni_raz_i_skasowany_nie_wraca(self):
+        now = time.time()
+        self.assertTrue(self.receive(':BLN1     :spotkanie', now))
+        self.assertFalse(self.receive(':BLN1     :spotkanie', now + 60))
+        self.assertTrue(self.receive(':BLN1     :odwolane', now + 120))
+        self.engine.bulletin_delete(self.engine.store.bulletins()[0]['id'])
+        self.assertFalse(self.receive(':BLN1     :odwolane', time.time() + 180))
+        self.assertEqual(self.engine.store.bulletins(), [])
+        self.assertTrue(self.receive(':BLN1     :nowe', now + 240))
+
+    def test_lista_stacji(self):
+        self.engine.stations['SP1AAA'] = station = {'name': 'SP1AAA', 'ts': time.time()}
+        self.engine.store.save_station(station)
+        self.engine.clear_stations()
+        self.assertEqual((self.engine.stations, self.engine.store.stations(0)), ({}, []))
+        self.assertIn('stations-cleared', self.kinds())
 
 
 class JednaKopia(unittest.TestCase):

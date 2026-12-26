@@ -55,6 +55,12 @@ class Store(object):
                 self.db.execute('DELETE FROM ' + table)
             self.db.commit()
 
+    def clear_stations(self):
+        with self.lock:
+            for table in ('stations', 'track'):
+                self.db.execute('DELETE FROM ' + table)
+            self.db.commit()
+
     def clear_frames(self, name=None):
         with self.lock:
             if name is None:
@@ -267,6 +273,19 @@ class Store(object):
 
     def bulletins(self):
         return self._bulletins('ORDER BY ts DESC LIMIT 100', ())
+
+    def bulletin(self, bulletin_id):
+        rows = self._bulletins('WHERE id=?', (bulletin_id,))
+        return rows[0] if rows else None
+
+    def received_bulletin(self, sender, slot):
+        rows = self._bulletins("WHERE dir='in' AND sender=? AND slot=?", (sender, slot))
+        return rows[0] if rows else None
+
+    def delete_bulletin(self, bulletin_id):
+        with self.lock:
+            self.db.execute('DELETE FROM bulletins WHERE id=?', (bulletin_id,))
+            self.db.commit()
 
     def bulletins_due(self, now):
         return self._bulletins('WHERE "left">0 AND due<=? ORDER BY due', (now,))

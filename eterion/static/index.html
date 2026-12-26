@@ -151,6 +151,7 @@
         <button type="button" id="sort-time" aria-pressed="true" title="Od najnowszej">CZAS</button>
         <button type="button" id="sort-near" aria-pressed="false" title="Od najbliższej">ODLEGŁOŚĆ</button>
         <button type="button" id="ask-air" title="Zapytania do wszystkich stacji w zasięgu">Zapytaj eter</button>
+        <button type="button" id="stations-clear" title="Czyści listę stacji i ślady na mapie" hidden>Wyczyść</button>
       </div>
       <ul id="stations"></ul>
       <p class="empty" id="stations-empty">Czekam na pierwszą stację.</p>
@@ -317,7 +318,7 @@
       </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>
-        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-wiadomosc"> Otrzymana depesza</label><button type="button" id="dzwiek-test-wiadomosc">Odsłuchaj</button></div>
+        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-wiadomosc"> Otrzymana depesza lub biuletyn</label><button type="button" id="dzwiek-test-wiadomosc">Odsłuchaj</button></div>
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-pakiet"> Odebrany pakiet (pyknięcie), według filtra z zakładki „Pakiety”</label><button type="button" id="dzwiek-test-pakiet">Odsłuchaj</button></div>
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-nadawanie"> Nadawanie ramki</label><button type="button" id="dzwiek-test-nadawanie">Odsłuchaj</button></div>
         <label class="check"><input type="checkbox" id="dzwiek-karta"> Graj przez kartę dźwiękową (głośniki)</label>

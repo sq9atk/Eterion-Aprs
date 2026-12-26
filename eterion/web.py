@@ -333,6 +333,8 @@ class Handler(BaseHTTPRequestHandler):
         if data.get('what') == 'frames':
             name = data.get('name')
             self.server.engine.clear_frames(name if isinstance(name, str) else None)
+        elif data.get('what') == 'stations':
+            self.server.engine.clear_stations()
         elif data.get('what') == 'chats':
             self.server.engine.clear_chats()
         else:
@@ -377,8 +379,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post_bulletin(self, data):
         engine = self.server.engine
-        if data.get('action') == 'stop':
-            engine.bulletin_stop(data.get('id') if isinstance(data.get('id'), int) else None)
+        action, bulletin_id = data.get('action'), data.get('id') if isinstance(data.get('id'), int) else None
+        if action == 'stop':
+            engine.bulletin_stop(bulletin_id)
+        elif action == 'delete':
+            engine.bulletin_delete(bulletin_id)
         else:
             engine.bulletin_send(data.get('slot'), data.get('text'), data.get('path'), data.get('repeat'))
         self._send(200, {})
