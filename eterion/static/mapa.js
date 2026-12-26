@@ -242,6 +242,7 @@ window.Mapa = function (app) {
     gridDark = dark;
     app.details(simple || own);
     reliefButton.hidden = $('cieniowanie').disabled = tiles;  // kafelki z internetu i z pliku mają swoje tło
+    $('cieniowanie-blokada').hidden = !tiles;
     var look = ['kolor-' + tone];
     if (dark) look.push('mapa-ciemna');
     if (tiles) look.push(offline ? 'mapa-plik' : 'mapa-osm');
