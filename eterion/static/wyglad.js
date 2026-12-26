@@ -1,12 +1,12 @@
 'use strict';
 // Wygląd strony: klasy motywu na <html> i kolor pod mapą. Wczytywany w <head>, przed treścią, żeby strona
 // od pierwszej chwili miała ostatni wygląd, a nie jasny aż do nadejścia ustawień z programu.
-// Klasy liczy mapa.js (setBase), bo część zależy od rodzaju mapy.
+// Klasy motywu zależą tylko od motywu, a „mapa-…” i „kolor-…” (z mapa.js, setBase) tylko od mapy.
 window.Wyglad = (function () {
   var root = document.documentElement;
   var THEMES = { ciemny: 'aprsdroid', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', lcd: 'lcd', lab: 'lab' };
-  var ALL = ['aprsdroid', 'droid', 'wojsko', 'morski', 'lcd',  'lab',
-    'mapa-ciemna', 'mapa-lcd', 'mapa-lab', 'mapa-filtr', 'mapa-offline', 'mapa-noc'];
+  var ALL = ['aprsdroid', 'droid', 'wojsko', 'morski', 'lcd', 'lab', 'mapa-ciemna', 'mapa-osm', 'mapa-plik',
+    'kolor-jasna', 'kolor-ciemna', 'kolor-wojskowa', 'kolor-lcd', 'kolor-oscyloskop', 'kolor-abc'];
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function paint(classes, land) {
     ALL.forEach(function (name) {
@@ -15,14 +15,14 @@ window.Wyglad = (function () {
     });
     if (land) root.style.setProperty('--mapa-tlo', land);
   }
-  // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa
+  // Ciemny i APRSdroid to te same okna jak w telefonie
   function classesOf(theme) { return (THEMES[theme] || '').split(' '); }
 
   var saved = read('wyglad-klasy');
   paint(saved === null ? classesOf(read('wyglad')) : saved.split(' '), read('wyglad-tlo'));
 
   return {
-    // map: klasy „mapa-…”, land: kolor lądu, widoczny, zanim mapa się narysuje
+    // map: klasy mapy, land: kolor lądu, widoczny, zanim mapa się narysuje
     set: function (theme, map, land) {
       var classes = classesOf(theme).concat(map);
       paint(classes, land);

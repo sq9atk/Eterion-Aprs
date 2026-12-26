@@ -5,12 +5,12 @@
 var wektorSilnik = (function () {
   var DIR = 'mapa-prosta/', MARGIN = 128, MINZ = 4, MAXZ = 18, DETAIL = 10, STREETS = 12;
   var COLORS = {
-    jasny: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
-    ciemny: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
+    jasna: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
+    ciemna: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
     lcd: { land: '#a6b48a', border: '#1c2612', text: '#10170a', road: ['#1c2612', '#2a361c', '#45532f', '#66754a', '#74835a'] },
-    lab: { dark: true, land: '#06130c', border: '#ffb040', text: '#a8f0b0', road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] },
+    oscyloskop: { dark: true, land: '#06130c', border: '#ffb040', text: '#a8f0b0', road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] },
     abc: { land: '#dcedab', border: '#e4572e', text: '#1f1d12', road: ['#d9542f', '#c07a2c', '#877a38', '#96936c', '#aeab88'] },
-    wojsko: { dark: true, land: '#10160b', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] }
+    wojskowa: { dark: true, land: '#10160b', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---
@@ -210,7 +210,7 @@ var wektorSilnik = (function () {
 
     var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0, ratio = Math.min(2, window.devicePixelRatio || 1);
     var detail = 0;  // „Detale” z listy „Aa”: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
-    var colors = COLORS.jasny, size = 1, markers = [], lines = [], events = { moveend: [], click: [] }, queued = false, loading = 0, gone = false;
+    var colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { moveend: [], click: [] }, queued = false, loading = 0, gone = false;
 
     function scale() { return Math.pow(2, zoom); }
     function screen(lat, lng) {
@@ -597,9 +597,9 @@ var wektorSilnik = (function () {
       update();
       fire('moveend');
     };
-    map.setStyle = function (theme, textSize, more) {
+    map.setStyle = function (tone, textSize, more) {
       detail = more || 0;
-      colors = COLORS[theme] || COLORS.jasny;
+      colors = COLORS[tone] || COLORS.jasna;
       size = textSize || 1;
       redraw();
     };
@@ -736,7 +736,7 @@ var wektorSilnik = (function () {
   }
 
   return {
-    land: function (palette) { return (COLORS[palette] || COLORS.jasny).land; },
+    land: function (tone) { return (COLORS[tone] || COLORS.jasna).land; },
     map: create, marker: marker, polyline: polyline, control: control,
     divIcon: function (options) { return options; }
   };

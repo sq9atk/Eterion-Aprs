@@ -309,9 +309,9 @@ var prostaLayer = (function () {
     }
   });
 
-  return function (palette, size, detail) {
+  return function (tone, size, detail) {
     return new Layer({
-      colors: { jasny: LIGHT, ciemny: DARK, wojsko: ARMY, lcd: LCD, lab: LAB, abc: ABC }[palette], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+      colors: { jasna: LIGHT, ciemna: DARK, wojskowa: ARMY, lcd: LCD, oscyloskop: LAB, abc: ABC }[tone], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>'
     });
   };

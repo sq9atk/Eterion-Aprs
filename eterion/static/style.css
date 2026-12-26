@@ -471,8 +471,8 @@ summary { cursor: pointer; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
 .wojsko .leaflet-control-attribution, .wojsko .leaflet-control-scale-line { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
 .wojsko .leaflet-control-attribution a { color: var(--ink); }
-.mapa-filtr .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); }
-.mapa-filtr.mapa-offline .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(40deg); filter: grayscale(1) sepia(1) hue-rotate(40deg); }
+.mapa-osm.kolor-wojskowa .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); }
+.mapa-plik.kolor-wojskowa .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(40deg); filter: grayscale(1) sepia(1) hue-rotate(40deg); }
 
 #spammers li { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding-right: calc(12px * var(--s)); }
 #spammers .who { flex: 1; min-width: 0; margin-right: calc(8px * var(--s)); padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-radius: 0; background: none; color: inherit; text-align: left; }
@@ -644,7 +644,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .lcd #tab-console { background: #c3cfa8; color: #111a08; }
 .lcd .mark .call, .lcd .mark.net .call { background: #1c2612; color: #c9d6a8; }
 .lcd #pasek { --p-bg: #9dad7c; --p-ink: #111a08; --p-dim: #2f3c22; --p-glow: #111a08; --p-line: #1c261255; --p-radio: #1d4a14; --p-aprsis: #2f2f5c; --p-nadane: #6d2a00; --p-off: #1c261226; }
-.mapa-lcd .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); }
+.mapa-osm.kolor-lcd .leaflet-tile-pane, .mapa-plik.kolor-lcd .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); filter: grayscale(1) sepia(1) hue-rotate(30deg) brightness(.82) contrast(1.1); }
 .lcd header input#search::-webkit-input-placeholder { color: #35422a; }
 .lcd header input#search::placeholder { color: #35422a; }
 .lcd #beacon, .lcd #beacon-setup { background: #b4c296; color: #111a08; border-radius: 0; }
@@ -695,7 +695,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .dialog label[hidden] { display: none; }
 #sort-stations #ask-air, #sort-stations #stations-clear { flex: 0 0 auto; white-space: nowrap; }
 /* ciemna mapa z internetu: odwrócone jasności, obrót barw zostawia wodę niebieską, a lasy zielone */
-.mapa-noc .leaflet-tile-pane { -webkit-filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); }
+.mapa-osm.kolor-ciemna .leaflet-tile-pane { -webkit-filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); }
 
 /* apla pod znakiem (Ustawienia -> Mapa): wyglądy, które ją mają od początku, zmieniają tylko kolor w Morskim */
 .apla.morski .mark .call { background: #071a29ea; color: #e6f4fa; }
@@ -706,10 +706,10 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 /* bez apli: sam znak z poświatą w kolorze tła (APRSdroid ma tak od początku) */
 :root.bez-apli:not(.aprsdroid) .mark .call { border: 0; background: none; color: #0b4a47; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 2px #fff; }
 :root.bez-apli:not(.aprsdroid) .mark.net .call { color: #3f2b80; }
-:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark .call, :root.bez-apli.wojsko .mark .call { color: #e8f4f2; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
-:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark.net .call, :root.bez-apli.wojsko .mark.net .call { color: #d6ccff; }
-:root.bez-apli.wojsko .mark .call { color: #dedbc8; }
-:root.bez-apli.wojsko .mark.net .call { color: #f0cf85; }
+:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark .call { color: #e8f4f2; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
+:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark.net .call { color: #d6ccff; }
+:root.bez-apli.wojsko.mapa-ciemna .mark .call { color: #dedbc8; }
+:root.bez-apli.wojsko.mapa-ciemna .mark.net .call { color: #f0cf85; }
 :root.bez-apli.lcd:not(.mapa-ciemna) .mark .call, :root.bez-apli.lcd:not(.mapa-ciemna) .mark.net .call { color: #111a08; text-shadow: 0 0 3px #c3cfa8, 0 0 3px #c3cfa8, 0 0 2px #c3cfa8, 0 0 2px #c3cfa8; }
 
 /* Motyw APRSdroid ze zrzutów z telefonu (klasa droid; motywu ciemnego nie zmienia) */
@@ -808,14 +808,16 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .lab #messages .out { background: #33291a; }
 
 /* mapa: ekran oscyloskopu z podziałką */
-.lab #map::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 450; pointer-events: none; background-image: linear-gradient(#7dff8a17 1px, transparent 1px), linear-gradient(90deg, #7dff8a17 1px, transparent 1px); background-size: 56px 56px; box-shadow: inset 0 0 60px #000d; }
+.kolor-oscyloskop #map::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 450; pointer-events: none; background-image: linear-gradient(#7dff8a17 1px, transparent 1px), linear-gradient(90deg, #7dff8a17 1px, transparent 1px); background-size: 56px 56px; box-shadow: inset 0 0 60px #000d; }
 .lab .mark .call, .lab .mark.net .call { border: 1px solid #ffb040; background: #120c02e6; color: #ffc766; text-shadow: 0 0 5px #ff8a1a; }
 .lab .mark.net .call { border-color: #7fd4ff; color: #bfeaff; text-shadow: 0 0 5px #2a9ad0; }
 .lab .leaflet-control-attribution, .lab .leaflet-control-scale-line { background: #06130ce6; color: #a8f0b0; border-color: #a8f0b0; text-shadow: none; }
 .lab .leaflet-control-attribution a { color: #ffc766; }
 .lab .leaflet-bar a { background: #d8d2bd; color: #1c1d1a; border-color: #5c594d; }
 .lab .leaflet-bar a.map-button[aria-pressed=true] { background: #3a3f41; color: #ffb45e; }
-.lab.mapa-lab .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(70deg) saturate(2) brightness(.7); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(70deg) saturate(2) brightness(.7); }
+.mapa-osm.kolor-oscyloskop .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(70deg) saturate(2) brightness(.7); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(70deg) saturate(2) brightness(.7); }
+/* mapa z pliku jest już ciemna, jej nie odwracać */
+.mapa-plik.kolor-oscyloskop .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2); filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2); }
 
 /* dolny pasek: płyta z okienkami wyświetlaczy */
 .lab #pasek { --p-bg: #b4b7af; --p-ink: #ffb45e; --p-dim: #9aa39c; --p-glow: #ff8a1a; --p-line: #55524a; --p-radio: #3dff62; --p-aprsis: #7fd4ff; --p-nadane: #ff3b24; --p-off: #ffffff12; border-top: 2px solid #5d615b; background-image: linear-gradient(#d0d3cb, #a2a69e); }

@@ -183,7 +183,8 @@ class FilesTest(unittest.TestCase):
             'aprsis': {'enabled': True, 'passcode': '123'}, 'beacon': {'enabled': True, 'minutes': 45},
             'smtp': {'enabled': True, 'host': 'a.pl', 'user': 'b@a.pl', 'password': 'tajne', 'to': 'c@a.pl'}})
         config.save(path, dict(good, theme='z przyszłości', beacon=dict(good['beacon'], minutes=1)))
-        self.assertEqual(config.load(path), dict(good, theme='jasny', beacon=dict(good['beacon'], minutes=30)))
+        maps = dict(good['theme_maps'], jasny={'map': good['map'], 'map_tone': good['map_tone']})
+        self.assertEqual(config.load(path), dict(good, theme='jasny', theme_maps=maps, beacon=dict(good['beacon'], minutes=30)))
         self.assertEqual(os.stat(path + '.zle').st_mode & 0o777, 0o600)
         for text in ('{', '[]', '{"call": 5, "smtp": 3, "blocked": 1}'):
             with open(path, 'w') as f:

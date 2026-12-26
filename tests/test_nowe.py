@@ -55,6 +55,20 @@ class Wyglad(unittest.TestCase):
         for old, new in (('srednia', 'ciemna'), ('gg', 'jasna'), ('morska', 'jasna')):
             self.assertEqual(config.validate({'map_tone': old})['map_tone'], new)
 
+    def test_kolory_jak_wyglad_zostaja_takie_jak_byly(self):
+        for theme, tone in (('jasny', 'jasna'), ('ciemny', 'ciemna'), ('wojskowy', 'wojskowa'), ('lcd', 'lcd'), ('lab', 'oscyloskop'), ('morski', 'jasna')):
+            self.assertEqual(config.validate({'theme': theme, 'map_tone': ''})['map_tone'], tone)
+        self.assertEqual(config.validate({'theme': 'ciemny', 'map_tone': 'abc'})['map_tone'], 'abc')
+
+    def test_kazdy_motyw_pamieta_swoja_mape(self):
+        engine = Engine(Store(':memory:'), config.validate({}))
+        self.addCleanup(engine.store.close)
+        engine.set_config({'theme': 'ciemny', 'map': 'wektor', 'map_tone': 'abc'})
+        out = engine.set_config({'theme': 'lab', 'map': 'online', 'map_tone': 'lcd'})
+        self.assertEqual(out['theme_maps'], {'jasny': {'map': 'prosta', 'map_tone': 'jasna'}, 'ciemny': {'map': 'wektor', 'map_tone': 'abc'},
+                                             'lab': {'map': 'online', 'map_tone': 'lcd'}})
+        self.assertEqual(config.validate({'theme_maps': {'inny': 1, 'lcd': {'map': 'x'}}})['theme_maps'], {'jasny': {'map': 'prosta', 'map_tone': 'jasna'}})
+
 
 class Restart(unittest.TestCase):
     def setUp(self):

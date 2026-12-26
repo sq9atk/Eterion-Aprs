@@ -216,36 +216,24 @@ window.Mapa = function (app) {
   function setBase() {
     var config = app.config(), mapState = app.mapState();
     // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
-    var offline = config.map === 'offline' && !!mapState.version, army = config.theme === 'wojskowy', dark = config.theme === 'ciemny' || army;
+    var offline = config.map === 'offline' && !!mapState.version;
     var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
-    // kolory mapy mogą iść swoją drogą: wtedy ani khaki, ani filtr motywu
-    var tone = config.map_tone || '';
-    if (tone) { army = false; dark = tone === 'ciemna'; }
-    // „LCD” to osobna paleta: z kolorów mapy albo, przy „jak wygląd”, z motywu
-    var lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
-    var lab = !tone && config.theme === 'lab';  // zielony ekran oscyloskopu
-    if (lab) dark = true;
-    var palette = tone === 'abc' ? 'abc' : lab ? 'lab' : army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
+    var tiles = !simple && !own;  // gotowe obrazki kolorują filtry z style.css; mapa prosta i wektorowa mają palety
+    var tone = config.map_tone, dark = tone === 'ciemna' || tone === 'wojskowa' || tone === 'oscyloskop';
     gridDark = dark;
     app.details(simple || own);
-    reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
-    var tiles = !simple && !own;  // gotowe obrazki; mapa prosta i wektorowa mają własne kolory
-    var look = [];
-    // kafelki z internetu są jasne, ciemne robi z nich filtr; mapa z pliku jest już ciemna, jej nie odwracać
-    if (tone ? dark : config.theme === 'ciemny' && (offline || !tiles)) look.push('mapa-ciemna');
-    if (tiles && lcd) look.push('mapa-lcd');
-    if (tiles && lab) look.push('mapa-lab');
-    if (tiles && army) look.push('mapa-filtr');
-    if (offline) look.push('mapa-offline');
-    if (tiles && dark && !army && !lab && !offline) look.push('mapa-noc');
-    window.Wyglad.set(config.theme, look, wektorSilnik.land(palette));
+    reliefButton.hidden = tiles;  // kafelki z internetu i z pliku mają swoje tło
+    var look = ['kolor-' + tone];
+    if (dark) look.push('mapa-ciemna');
+    if (tiles) look.push(offline ? 'mapa-plik' : 'mapa-osm');
+    window.Wyglad.set(config.theme, look, wektorSilnik.land(tone));
     localStorage.setItem('mapa-silnik', own ? 'wektor' : '');  // od tego silnika strona zacznie następnym razem
     if (own !== vector) useEngine(own);
     // kafelki z internetu mają napisy w obrazku: powyżej 100% „Nazw” idą w dwukrotnym powiększeniu
     var big = tiles && !offline && scales.n > 1;
-    // Klucz ma tylko to, od czego zależy sam obrazek: zmiana motywu, która go nie zmienia, nie rusza mapy
+    // Klucz ma tylko to, od czego zależy sam obrazek: zmiana samego motywu nie rusza mapy
     var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
-    var key = [kind].concat(offline ? [mapState.version, dark, app.mapSize()] : tiles ? [big] : [palette, app.mapSize(), scales.d, rzezba.on()]).join('|');
+    var key = [kind].concat(offline ? [mapState.version, dark, app.mapSize()] : tiles ? [big] : [tone, app.mapSize(), scales.d, rzezba.on()]).join('|');
     drawPlate();
     drawGrid();
     if (key === baseKey) return;
@@ -254,11 +242,11 @@ window.Mapa = function (app) {
     dropBase(oldLayer);
     oldLayer = null;
     // Ta sama mapa w innych kolorach: stara zostaje pod spodem, aż nowa się narysuje. Inny rodzaj znika od razu,
-    // bo filtry motywu działają na wszystkie kafelki naraz i stare mignęłyby w złych kolorach.
+    // bo filtry kolorów działają na wszystkie kafelki naraz i stare mignęłyby w złych kolorach.
     if (sameKind && baseLayer) { quiet(baseLayer); oldLayer = baseLayer; } else dropBase(baseLayer);
     baseLayer = null;
     showBusy(false);
-    if (vector) return map.setStyle(palette, app.mapSize(), scales.d);
+    if (vector) return map.setStyle(tone, app.mapSize(), scales.d);
     if (offline) {
       baseLayer = protomapsL.leafletLayer({
         url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
@@ -267,7 +255,7 @@ window.Mapa = function (app) {
       });
       scaleLabels(baseLayer.labelRules, scales.n);
     } else if (simple) {
-      baseLayer = prostaLayer(palette, app.mapSize(), scales.d);
+      baseLayer = prostaLayer(tone, app.mapSize(), scales.d);
     } else {
       baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: big ? 512 : 256, zoomOffset: big ? -1 : 0,

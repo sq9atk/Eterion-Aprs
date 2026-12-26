@@ -798,9 +798,12 @@
     });
   }
   $('tab-settings').onsubmit = function (e) { e.preventDefault(); saveConfig(readSettings()); };
-  // wybór wyglądu przestawia też kolory mapy; potem można je zmienić osobno
+  // motyw nie narzuca mapy: wraca tylko ta, którą ostatnio miał, a nowy motyw zostaje przy bieżącej
   field('theme').onchange = function () {
-    field('map_tone').value = { jasny: 'jasna', ciemny: 'ciemna', aprsdroid: 'jasna', wojskowy: '', lab: '', morski: 'jasna', lcd: 'lcd' }[this.value];
+    var last = (config.theme_maps || {})[this.value];
+    if (!last) return;
+    field('map').value = last.map;
+    field('map_tone').value = last.map_tone;
   };
   field('direwolf.type').onchange = function () {
     var port = field('direwolf.port');
