@@ -86,7 +86,7 @@
     <div id="image-picks"></div>
     <label>albo własny plik <input type="file" name="file" accept="image/*"></label>
     <div id="image-work" hidden>
-      <div class="picture"><canvas id="image-view"></canvas></div>
+      <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas></div>
       <div class="controls">
         <label>Tekst na obrazku <input name="caption" maxlength="200" autocomplete="off"></label>
         <p class="caption" id="image-room"></p>
@@ -100,6 +100,7 @@
         </div>
         <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
         <label title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa przy zdjęciach.">Szczegóły zdjęcia (HDR) <input type="range" name="hdr" min="0" max="100" value="50"></label>
+        <div class="zoom"><label title="Kadrowanie. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki.">Powiększenie <input type="range" name="zoom" min="100" max="800" value="100"></label><button type="button" id="image-zoom-out" title="Pomniejsz" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" title="Powiększ" aria-label="Powiększ">+</button></div>
         <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Zamień czerń z bielą</button></div>
       </div>
     </div>

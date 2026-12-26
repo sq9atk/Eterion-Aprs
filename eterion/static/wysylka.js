@@ -3,21 +3,24 @@
 window.Wysylka = function () {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, choice = Pomoc.choice, paint = Pomoc.paint;
   var imageForm = (function (f) {
-    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, digi: f.digi,
+    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi,
       font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look) };
   }($('image-dialog').querySelector('form').elements));
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
+  var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
+  var view = null;  // ostatni kadr: rozmiar w punktach zdjęcia i ile ich przypada na punkt obrazka
   function imageInfo(text, bad) { $('image-info').className = bad ? 'bad' : ''; $('image-info').textContent = text; }
   function canvasOf(w, h) { var c = el('canvas'); c.width = w; c.height = h; return c; }
   /* Zmniejsza po połowie, bo starsze przeglądarki przy dużej różnicy gubią cienkie linie */
-  function shrink(source, w, h) {
-    var sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height, first = true;
+  function shrink(source, box, w, h) {
+    var sw = box[2], sh = box[3], first = true;
     while (true) {
       var last = sw <= w * 2 && sh <= h * 2;
       var nw = last ? w : Math.max(w, Math.ceil(sw / 2)), nh = last ? h : Math.max(h, Math.ceil(sh / 2));
       var c = canvasOf(nw, nh), g = c.getContext('2d');
       if (first) { g.fillStyle = '#fff'; g.fillRect(0, 0, nw, nh); }
-      g.drawImage(source, 0, 0, nw, nh);
+      if (first) g.drawImage(source, box[0], box[1], sw, sh, 0, 0, nw, nh);
+      else g.drawImage(source, 0, 0, nw, nh);
       if (last) return c;
       source = c; sw = nw; sh = nh; first = false;
     }
@@ -56,11 +59,17 @@ window.Wysylka = function () {
     });
     dots.forEach(function (d) { put(d[0], d[1], true); });
   }
-  /* Zdjęcie zmniejszone do pola, w odcieniach szarości */
+  /* Kadr zmniejszony do pola, w odcieniach szarości. Przy powiększeniu kadr wypełnia całe pole, jeśli zdjęcia starcza */
   function grays(maxW, maxH) {
     var pw = photo.naturalWidth, ph = photo.naturalHeight, side = turned % 2;
-    var scale = Math.min((side ? maxH : maxW) / pw, (side ? maxW : maxH) / ph);
-    var w = Math.max(8, Math.round(pw * scale)), h = Math.max(8, Math.round(ph * scale)), c = shrink(photo, w, h);
+    var boxW = side ? maxH : maxW, boxH = side ? maxW : maxH;
+    var scale = Math.min(boxW / pw, boxH / ph) * imageForm.zoom.value / 100;
+    var cw = Math.min(pw, boxW / scale), ch = Math.min(ph, boxH / scale);
+    centerX = Math.min(1 - cw / pw / 2, Math.max(cw / pw / 2, centerX));
+    centerY = Math.min(1 - ch / ph / 2, Math.max(ch / ph / 2, centerY));
+    view = { w: cw, h: ch, per: 1 / scale };
+    var w = Math.max(8, Math.round(cw * scale)), h = Math.max(8, Math.round(ch * scale));
+    var c = shrink(photo, [Math.max(0, centerX * pw - cw / 2), Math.max(0, centerY * ph - ch / 2), cw, ch], w, h);
     if (turned) {
       var t = side ? canvasOf(h, w) : canvasOf(w, h), g = t.getContext('2d');
       g.translate(t.width / 2, t.height / 2);
@@ -107,11 +116,13 @@ window.Wysylka = function () {
     }
     if (!plain && place === 'pod') fit(side / 2);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
     imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
+    imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
     imageForm.hdr.disabled = plain || imageForm.look.value === 'kreska';
     if (plain) {
       p = { w: side, h: Math.max(8, tall + 1), black: [] };
       p.h = Math.min(side, p.h);
     } else p = dots(side, under ? side - tall : side);
+    $('image-view').className = !plain && (view.w < photo.naturalWidth - .5 || view.h < photo.naturalHeight - .5) ? 'movable' : '';
     if (!plain && place !== 'pod') fit(p.h);
     room.className = 'caption' + (text.lost ? ' bad' : '');
     room.textContent = (text.lost ? 'Nie zmieściło się znaków: ' + text.lost + '. ' : '') + 'Zmieści się znaków w wierszu: ' + text.columns + ', wierszy: ' + text.most + '.';
@@ -138,6 +149,59 @@ window.Wysylka = function () {
       }, function (e) { if (asked === ready) imageInfo(e.message, true); });
     }, 250);
   }
+  function resetZoom() {
+    imageForm.zoom.value = 100;
+    centerX = centerY = .5;
+  }
+  var waiting = false;  // przy przeciąganiu najwyżej jedno przerysowanie na klatkę
+  function redrawSoon() {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(function () { waiting = false; drawImage(); });
+  }
+  /* Przesuwa zdjęcie pod kadrem o dx, dy punktów obrazka (tak jak na ekranie, także po obróceniu) */
+  function move(dx, dy) {
+    if (!photo || photo === 'tekst') return;
+    var x = [dx, dy, -dx, -dy][turned] * view.per, y = [dy, -dx, -dy, dx][turned] * view.per;
+    centerX -= x / photo.naturalWidth;
+    centerY -= y / photo.naturalHeight;
+    redrawSoon();
+  }
+  function zoomBy(times) {
+    if (!photo || photo === 'tekst') return;
+    imageForm.zoom.value = Math.round(Math.min(800, Math.max(100, imageForm.zoom.value * times)));
+    redrawSoon();
+  }
+  var held = null;  // gdzie ostatnio był wciśnięty kursor albo palec
+  function grab(e) { held = { x: e.clientX, y: e.clientY }; }
+  function drag(e) {
+    if (!held || !ready) return;
+    var per = ready.w / $('image-view').getBoundingClientRect().width;  // punktów obrazka na punkt ekranu
+    move((e.clientX - held.x) * per, (e.clientY - held.y) * per);
+    grab(e);
+  }
+  function drop() { held = null; }
+  (function (c) {
+    c.onmousedown = function (e) { if (e.button === 0) { e.preventDefault(); c.focus(); grab(e); } };
+    window.addEventListener('mousemove', drag);
+    window.addEventListener('mouseup', drop);
+    c.addEventListener('touchstart', function (e) { if (c.className) grab(e.touches[0]); });
+    c.addEventListener('touchmove', function (e) { if (held) { e.preventDefault(); drag(e.touches[0]); } }, { passive: false });
+    c.addEventListener('touchend', drop);
+    c.addEventListener('touchcancel', drop);
+    c.addEventListener('wheel', function (e) {
+      if (imageForm.zoom.disabled || !e.deltaY) return;
+      e.preventDefault();
+      zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15);
+    }, { passive: false });
+    c.onkeydown = function (e) {
+      var way = { ArrowLeft: [1, 0], Left: [1, 0], ArrowRight: [-1, 0], Right: [-1, 0], ArrowUp: [0, 1], Up: [0, 1], ArrowDown: [0, -1], Down: [0, -1] }[e.key];
+      if (!way || !ready) return;
+      e.preventDefault();
+      var step = Math.max(1, ready.w / 16);
+      move(way[0] * step, way[1] * step);
+    };
+  }($('image-view')));
   function closeImage() {
     clearTimeout(sizeTimer);
     wanted++;
@@ -151,6 +215,7 @@ window.Wysylka = function () {
   function usePhoto(value) {
     photo = value;
     turned = 0;
+    resetZoom();
     $('image-work').hidden = false;
     drawImage();
   }
@@ -207,6 +272,7 @@ window.Wysylka = function () {
     $('image-invert').setAttribute('aria-pressed', false);
     imageForm.light.value = 0;
     imageForm.hdr.value = 50;
+    resetZoom();
     imageForm.digi.checked = false;
     $('image-title').textContent = 'Wyślij obrazek do ' + peer;
     $('image-work').hidden = true;
@@ -222,7 +288,9 @@ window.Wysylka = function () {
     markPick(null);
     loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
   };
-  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = drawImage;
+  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
+  $('image-zoom-in').onclick = function () { zoomBy(1.25); };
+  $('image-zoom-out').onclick = function () { zoomBy(.8); };
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
   $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
   $('image-close').onclick = $('image-cancel').onclick = closeImage;

@@ -56,7 +56,11 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 #image-picks button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 #image-picks img { display: block; width: 100%; height: 100%; background: #fff; }
 #image-work { display: flex; flex-wrap: wrap; }
-#image-work .picture { flex: none; display: flex; align-items: center; justify-content: center; width: calc(212px * var(--u)); height: calc(212px * var(--u)); margin: 0 calc(16px * var(--s)) calc(8px * var(--s)) 0; border-radius: 6px; background: var(--soft); }
+#image-work .picture { flex: none; display: flex; align-items: center; justify-content: center; width: calc(212px * var(--u)); height: calc(212px * var(--u)); min-width: 200px; min-height: 200px; margin: 0 calc(16px * var(--s)) calc(8px * var(--s)) 0; border-radius: 6px; background: var(--soft); }
+#image-work .zoom { display: flex; align-items: flex-end; }
+#image-work .zoom label { flex: 1; min-width: 0; }
+#image-work .zoom button { flex: none; width: calc(34px * var(--m)); margin: 0 0 calc(10px * var(--s)) calc(6px * var(--s)); padding-left: 0; padding-right: 0; }
+#image-view.movable { cursor: move; touch-action: none; }
 #image-work .controls { flex: 1 1 calc(260px * var(--u)); min-width: 0; }
 #image-work .caption { margin: calc(-4px * var(--s)) 0 calc(8px * var(--s)); font-size: calc(13px * var(--t)); }
 #image-work .caption.bad { color: var(--bad); }
