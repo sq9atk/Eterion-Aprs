@@ -100,12 +100,24 @@ window.Mapa = function (app) {
   }
   var ownButton = mapButton('Moja lokalizacja',
     'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', showOwn);
-  var reliefButton = mapButton('Rzeźba terenu', 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', function () {
-    localStorage.setItem('rzezba', rzezba.on() ? '0' : '');
-    reliefButton.setAttribute('aria-pressed', rzezba.on());
-    setBase();
+  // cieniowanie: przycisk na mapie chodzi w kółko (wyłączone, zwykłe, mocne), to samo wybiera się w Ustawieniach
+  var reliefButton = mapButton('Cieniowanie terenu', 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', function () {
+    setRelief({ '0': '', '': '2', '2': '0' }[rzezba.level()]);
   });
-  reliefButton.setAttribute('aria-pressed', rzezba.on());
+  function setRelief(level) {
+    localStorage.setItem('rzezba', level);
+    showRelief();
+    setBase();
+  }
+  function showRelief() {
+    var level = rzezba.level(), title = 'Cieniowanie terenu: ' + { '0': 'wyłączone', '': 'zwykłe', '2': 'mocne' }[level];
+    reliefButton.title = title;
+    reliefButton.setAttribute('aria-label', title);
+    reliefButton.setAttribute('aria-pressed', level !== '0');
+    $('cieniowanie').value = level;
+  }
+  $('cieniowanie').onchange = function () { setRelief(this.value); };
+  showRelief();
   var bookmarkButton = mapButton('Zakładki mapy', 'M4 1.5h8v13l-4-3.500-4 3.500z', function () { bookmarks.toggle(); });
   var bookmarks = window.Zakladki(front, bookmarkButton, locator);
   var fullBox = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
@@ -229,7 +241,7 @@ window.Mapa = function (app) {
     var tone = config.map_tone, dark = tone === 'ciemna' || tone === 'wojskowa' || tone === 'oscyloskop';
     gridDark = dark;
     app.details(simple || own);
-    reliefButton.hidden = tiles;  // kafelki z internetu i z pliku mają swoje tło
+    reliefButton.hidden = $('cieniowanie').disabled = tiles;  // kafelki z internetu i z pliku mają swoje tło
     var look = ['kolor-' + tone];
     if (dark) look.push('mapa-ciemna');
     if (tiles) look.push(offline ? 'mapa-plik' : 'mapa-osm');
@@ -240,7 +252,7 @@ window.Mapa = function (app) {
     var big = tiles && !offline && scales.n > 1;
     // Klucz ma tylko to, od czego zależy sam obrazek: zmiana samego motywu nie rusza mapy
     var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
-    var key = [kind].concat(offline ? [mapState.version, dark, app.mapSize()] : tiles ? [big] : [tone, app.mapSize(), scales.d, rzezba.on()]).join('|');
+    var key = [kind].concat(offline ? [mapState.version, dark, app.mapSize()] : tiles ? [big] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
     drawPlate();
     drawGrid();
     if (key === baseKey) return;
@@ -406,7 +418,8 @@ window.Mapa = function (app) {
       if (m) { map.removeLayer(m); delete markers[name]; }
       return;
     }
-    var look = s.symbol + (isRadio(s) ? 'r' : 'n');
+    var temp = temperature(s);
+    var look = s.symbol + (isRadio(s) ? 'r' : 'n') + (temp === null ? '' : temp);
     if (!m) {
       m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false });
       clickTip(m, function () { return tip(app.stations()[name]); });
@@ -419,6 +432,7 @@ window.Mapa = function (app) {
       var html = el('div');
       html.appendChild(symbol(s.symbol));
       html.appendChild(el('span', 'call', s.name));
+      if (temp !== null) html.appendChild(el('span', 'temp ' + (temp <= 0 ? 'cold' : temp < 10 ? 'cool' : temp < 25 ? 'mild' : 'hot'), temp + '°'));
       m.setIcon(G.divIcon({ className: 'mark' + (isRadio(s) ? '' : ' net'), iconSize: iconSize(), html: html }));
     }
     if (!map.hasLayer(m)) m.addTo(map);
@@ -431,6 +445,17 @@ window.Mapa = function (app) {
       node.classList.toggle('again', !m.odd);
     }
   }
+  // temperatura do pokazania przy stacji (całe stopnie) albo null; starszy niż godzina raport już nic nie mówi
+  function temperature(s) {
+    var w = s.weather;
+    if (!$('temperatury').checked || !w || w.temperature === undefined || now() - (s.weather_ts || s.ts) > OLD) return null;
+    return Math.round(w.temperature);
+  }
+  $('temperatury').checked = localStorage.getItem('temperatury') === '1';
+  $('temperatury').onchange = function () {
+    localStorage.setItem('temperatury', this.checked ? '1' : '0');
+    app.moved();
+  };
   var pings = [];
   function mayPing() {  // przy dużym ruchu ciągłe animacje zajęłyby cały procesor
     var t = Date.now();

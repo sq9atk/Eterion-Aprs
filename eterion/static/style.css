@@ -235,6 +235,11 @@ option { background-color: var(--bg); color: var(--ink); }
 .track-dot { --u: var(--lu, 1); }
 .grid-label { --t: var(--gt, 1.3); }  /* siatka lokatorów idzie z nazwami mapy */
 .mark { transition: opacity .3s; }
+.mark .temp { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); padding: 0 calc(4px * var(--s)); border-radius: 4px; white-space: nowrap; font: 700 calc(11px * var(--t))/calc(15px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif; color: #fff; }
+.mark .temp.cold { background: #1d4ed8; }
+.mark .temp.cool { background: #0e7490; }
+.mark .temp.mild { background: #3f7d20; }
+.mark .temp.hot { background: #c2410c; }
 .mark .call { position: absolute; left: calc(25px * var(--u)); top: calc(12px * var(--u) - 8px * var(--t)); padding: 0 calc(5px * var(--s)); border-radius: 4px; white-space: nowrap; font: 600 calc(11px * var(--t))/calc(16px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif;
   background: #0b5f5bea; color: #fff; }
 .mark.net .call { background: #573d9fea; }

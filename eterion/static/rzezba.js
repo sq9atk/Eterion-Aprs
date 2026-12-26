@@ -3,7 +3,12 @@
 // w mapa-prosta, przy oddaleniu jeden przeglądowy. To sam cień i światło z przezroczystością, więc pasują do palet.
 var rzezba = (function () {
   var cache = {};
-  function on() { return localStorage.getItem('rzezba') !== '0'; }
+  // '0' wyłączone (domyślnie, bo szybkość ważniejsza), '' zwykłe, '2' mocne
+  function level() {
+    var v = localStorage.getItem('rzezba');
+    return v === '' || v === '2' ? v : '0';
+  }
+  function on() { return level() !== '0'; }
   // obrazek albo null, gdy go nie ma; obietnica, bo kafelek prostej mapy czeka na komplet
   function load(name) {
     if (!cache[name]) {
@@ -26,11 +31,13 @@ var rzezba = (function () {
     var strips = Math.round((n - s) / 0.5) || 1, high = img.height / strips;
     var left = Math.round(x(w)), wide = Math.round(x(e)) - left;
     ctx.globalAlpha = dark ? 0.6 : 0.8;
+    // mocne to ten sam obrazek położony dwa razy: w większości Polski teren jest płaski i cień ledwo widać
+    var times = level() === '2' ? 2 : 1;
     for (var i = 0; i < strips; i++) {
       var top = Math.round(y(n - i * (n - s) / strips)), bottom = Math.round(y(n - (i + 1) * (n - s) / strips));
-      if (bottom > top && wide > 0) ctx.drawImage(img, 0, i * high, img.width, high, left, top, wide, bottom - top);
+      for (var k = 0; k < times && bottom > top && wide > 0; k++) ctx.drawImage(img, 0, i * high, img.width, high, left, top, wide, bottom - top);
     }
     ctx.globalAlpha = 1;
   }
-  return { on: on, load: load, paint: paint };
+  return { level: level, on: on, load: load, paint: paint };
 }());
