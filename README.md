@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat depeszami APRS. Radio klucz
 
 ## Instalacja
 
-    sudo apt install ./eterion_0.99.1_all.deb
+    sudo apt install ./eterion_0.99.2_all.deb
 
 Potem uruchom „Eterion APRS” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
