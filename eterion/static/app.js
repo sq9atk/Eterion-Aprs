@@ -101,13 +101,17 @@
       ['g', 'Górna belka', '', 't'], ['b', 'Pasek statusu', '', 't'], ['w', 'Depesze', 'czat i rozmowy', 't'], ['k', 'Monitor', 'dziennik Direwolfa', 't']]],
     ['Mapa', [['a', 'Ikony stacji', '', 'm'], ['c', 'Znaki', 'przy ikonach', 'a'], ['h', 'Chmurki', 'po kliknięciu stacji', 'a'],
       ['l', 'Ślady', 'linie i kropki trasy', 'a'], ['n', 'Nazwy', 'miejscowości i ulice', 'm'], ['p', 'Przyciski', 'na mapie', 'u'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]]];
-  var SIZES = [0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2], SPACES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+  function sizes(from) {  // od podanych procent do 200, co 5
+    var out = [];
+    for (var n = from; n <= 200; n += 5) out.push(n / 100);
+    return out;
+  }
   var scales = {}, SCALES = {}, FROM = {};
   function usual(k) { return k === 'd' ? 0 : 1; }  // „Detale” to nie procent, tylko ile więcej albo mniej
   SCALE_GROUPS.forEach(function (group) {
     group[1].forEach(function (row) {
       scales[row[0]] = usual(row[0]);
-      SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2] : row[0] === 's' ? SPACES : row[0] === 'u' ? SIZES.slice(1) : row[0] === 'g' ? [0.55, 0.6].concat(SIZES) : SIZES;
+      SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2] : sizes({ s: 25, u: 80, g: 55 }[row[0]] || 70);
       if (row[3]) FROM[row[0]] = row[3];
     });
   });

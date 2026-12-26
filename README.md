@@ -46,7 +46,7 @@ Przyciski mapy stoją w jednym słupku w prawym dolnym rogu: pełny ekran, przyb
 Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć zaznaczony obszar.
 
 ## Powiększanie
-Przycisk „Aa” po lewej stronie paska statusu rozwija listę wielkości nad mapą; lista zostaje otwarta, aż klikniesz „Aa” drugi raz. Okno: tekst, elementy, odstępy, górna belka, pasek statusu, depesze i monitor. Mapa: ikony stacji, znaki, chmurki, ślady, nazwy (na mapie prostej i wektorowej) i przyciski oraz „Detale” (więcej albo mniej dróg i nazw). Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: do 100% zwykłe, powyżej cała mapa w dwukrotnym powiększeniu. Każdą zmienia się osobno; kliknięcie w wartość wraca do zwykłej, a „Wszystko na zwykłe” zeruje całość.
+Przycisk „Aa” po lewej stronie paska statusu rozwija listę wielkości nad mapą; lista zostaje otwarta, aż klikniesz „Aa” drugi raz. Okno: tekst, elementy, odstępy, górna belka, pasek statusu, depesze i monitor. Mapa: ikony stacji, znaki, chmurki, ślady, nazwy (na mapie prostej i wektorowej) i przyciski oraz „Detale” (więcej albo mniej dróg i nazw). Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: do 100% zwykłe, powyżej cała mapa w dwukrotnym powiększeniu. Każdą zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej, a „Wszystko na zwykłe” zeruje całość.
 
 „100%” przy tekście to domyślna, powiększona wielkość. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 
