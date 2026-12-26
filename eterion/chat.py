@@ -31,6 +31,12 @@ def parse(text):
     return to, 'tekst', body.strip(), None
 
 
+def add_route(old, new):
+    """Drogi jednej depeszy po przecinku, bez powtórek."""
+    routes = old.split(',') if old else []
+    return ','.join(routes + [r for r in new.split(',') if r not in routes])
+
+
 def split(text, limit=MAX_TEXT):
     """Dzieli tekst na wiadomości, najchętniej na spacjach."""
     out = []
@@ -66,7 +72,7 @@ class Chat(object):
 
     # --- odbiór ---
 
-    def receive(self, source, sender, text, now):
+    def receive(self, source, sender, text, now, route=None):
         parsed = parse(text)
         mine = self.engine.config['call']
         if not parsed or not mine or parsed[0] != mine or sender == mine:
@@ -81,9 +87,15 @@ class Chat(object):
             if '}' in number and number.partition('}')[2]:  # potwierdzenie doklejone do odpowiedzi
                 self._answered(sender, number.partition('}')[2], 'potwierdzono')
             self._ack(source, sender, number, now)
-        if not body or self.store.seen_message(sender, body, number, now - (3600 if number else 60)):
+        if not body:
             return
-        self._publish(self.store.add_message(sender, 'in', now, body, number, 'odebrano', source))
+        seen = self.store.seen_message(sender, body, number, now - (3600 if number else 60))
+        if seen:  # ta sama depesza drugą drogą: dopisujemy tylko drogę
+            row = self.store.message(seen)
+            if route and add_route(row['route'], route) != row['route']:
+                self._publish(self.store.update_message(seen, route=add_route(row['route'], route)))
+            return
+        self._publish(self.store.add_message(sender, 'in', now, body, number, 'odebrano', source, route))
         self.engine._publish('incoming', sender)  # tylko dla dźwięku: nowa, nie powtórka
 
     def heard_own(self, text):
@@ -149,6 +161,7 @@ class Chat(object):
             else:
                 self._publish(self.store.update_message(
                     row['id'], state='przekazano' if 'radio' in used else 'nadano',
+                    route=add_route(row['route'], '+'.join('eter' if way == 'radio' else 'net' for way in used)),
                     tries=row['tries'] + 1, due=now + RETRY[row['tries']]))
             self.next_send = now + 3
             return

@@ -86,13 +86,17 @@ window.Depesze = function (app) {
     chatRows.forEach(function (m) {
       var li = el('li', m.dir), state = clock(m.ts).slice(0, 5);
       // czyja to depesza: strzałka i znak nadawcy, moje w prawo, rozmówcy w lewo
-      li.appendChild(el('b', 'kto', m.dir === 'out' ? app.config().call + ' →' : '← ' + chatPeer));
+      // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
+      var route = m.route ? m.route.split(',').join(', ') : '';
+      if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
+      else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? 'net' : 'eter');
+      li.appendChild(el('b', 'kto', (m.dir === 'out' ? app.config().call + ' →' : '← ' + chatPeer) + (route ? ' · ' + route : '')));
       li.appendChild(el('div', '', m.text));
       if (m.image && m.image.bits) li.appendChild(picture(m));
       if (m.dir === 'out') {
         state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? ', próba ' + m.tries + ' z 5' : '');
         li.classList.add(m.state);
-      } else if (m.source === 'aprsis') state += ', z internetu';
+      }
       if (m.image) state += progress(m);
       var small = el('small', '', state + ' ');
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||

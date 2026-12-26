@@ -37,6 +37,18 @@ def distance(lat1, lon1, lat2, lon2):
     return km, math.degrees(math.atan2(y, x)) % 360
 
 
+def _route(source, frame, report):
+    """Skąd depesza wyszła i którędy do nas dotarła, np. „net→eter”; „?”, gdy ramka tego nie mówi."""
+    if source == 'radio':
+        # bramka z internetu pakuje ramkę w „}ZNAK>CEL,TCPIP,BRAMKA*:treść”
+        header = frame.info.partition(b':')[0] if 'gate' in report else b''
+        return ('net' if b'TCPIP' in header or b'TCPXX' in header else 'eter') + '→eter'
+    if any(hop.startswith(('TCPIP', 'TCPXX')) for hop in frame.path):
+        return 'net→net'
+    gated = any(hop in ('qAR', 'qAr', 'qAO', 'qAo') for hop in frame.path)
+    return ('eter' if gated else '?') + '→net'
+
+
 class Engine(object):
     def __init__(self, store, config, config_path=None, journal=None, direwolf=None):
         self.direwolf = direwolf  # None: nie uruchamiamy i nie zatrzymujemy Direwolfa
@@ -626,7 +638,7 @@ class Engine(object):
                 return
             blocked = self.hidden(report['sender'])
             if report['kind'] == 'wiadomosc' and not blocked:
-                self.chat.receive(source, report['sender'], report['body'], now)
+                self.chat.receive(source, report['sender'], report['body'], now, _route(source, frame, report))
                 self.mail.receive(report['sender'], report['body'], row['raw'], now)
             if report['kind'] == 'biuletyn':
                 self.bulletins.receive(source, report['sender'], report['body'], ','.join(frame.path), now)

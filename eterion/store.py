@@ -43,6 +43,10 @@ class Store(object):
                 ts REAL, every INTEGER, "left" INTEGER, due REAL, UNIQUE(dir, sender, slot));
             CREATE TABLE IF NOT EXISTS chats(peer TEXT PRIMARY KEY, path TEXT, seen INTEGER DEFAULT 0);
         ''')
+        try:  # bazy sprzed 0.60 nie mają drogi depeszy
+            self.db.execute('ALTER TABLE messages ADD COLUMN route TEXT')
+        except sqlite3.OperationalError:
+            pass
 
     def clear_heard(self):
         """Czyści listy ramek i stacji. Rozmowy, biuletyny i przekaźniki zostają."""
@@ -123,7 +127,7 @@ class Store(object):
 
     # --- rozmowy ---
 
-    COLUMNS = ('id', 'peer', 'dir', 'ts', 'text', 'number', 'state', 'source', 'tries', 'due')
+    COLUMNS = ('id', 'peer', 'dir', 'ts', 'text', 'number', 'state', 'source', 'tries', 'due', 'route')
 
     def _messages(self, where, args):
         rows = self._rows('SELECT {}, (SELECT data FROM images WHERE message_id=messages.id) FROM messages {}'.format(
@@ -147,12 +151,12 @@ class Store(object):
         return self._messages('WHERE dir=\'out\' AND state IN ({}) ORDER BY id'.format(
             ','.join('?' * len(states))), tuple(states))
 
-    def add_message(self, peer, direction, ts, text, number, state, source):
+    def add_message(self, peer, direction, ts, text, number, state, source, route=None):
         with self.lock:
             self.db.execute('INSERT OR IGNORE INTO chats(peer) VALUES(?)', (peer,))
             cur = self.db.execute(
-                'INSERT INTO messages(peer, dir, ts, text, number, state, source) VALUES(?,?,?,?,?,?,?)',
-                (peer, direction, ts, text, number, state, source))
+                'INSERT INTO messages(peer, dir, ts, text, number, state, source, route) VALUES(?,?,?,?,?,?,?,?)',
+                (peer, direction, ts, text, number, state, source, route))
             self.db.commit()
         return self.message(cur.lastrowid)
 
@@ -185,8 +189,10 @@ class Store(object):
         return [(row, self.image(row['id'])) for row in rows]
 
     def seen_message(self, peer, text, number, since):
-        return bool(self._rows("SELECT 1 FROM messages WHERE peer=? AND dir='in' AND text=? AND number IS ? AND ts>=?",
-                               (peer, text, number, since)))
+        """Id ostatniej takiej samej odebranej depeszy albo None."""
+        rows = self._rows("SELECT MAX(id) FROM messages WHERE peer=? AND dir='in' AND text=? AND number IS ? AND ts>=?",
+                          (peer, text, number, since))
+        return rows[0][0]
 
     def next_number(self):
         """Kolejny numer 1-99999, ciągły także po ponownym uruchomieniu."""

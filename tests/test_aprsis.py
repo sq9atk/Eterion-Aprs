@@ -62,6 +62,28 @@ def wait(test):
         time.sleep(0.02)
 
 
+class RouteTest(unittest.TestCase):
+    def test_droga_depeszy(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        store = Store(os.path.join(folder.name, 'h.db'))
+        c = config.load(os.path.join(folder.name, 'u.json'))
+        c.update(call='SP3ABC-5')
+        engine = Engine(store, c, os.path.join(folder.name, 'u.json'))
+
+        def hear(source, number, path=(), info=None):
+            info = info or ':SP3ABC-5 :tekst {}{{{}'.format(number, number)
+            engine.on_frame(source, Frame('SP1AAA', 'APRS', list(path), info.encode()))
+
+        hear('radio', 1)
+        hear('aprsis', 2, ['qAR', 'SR9X'])
+        hear('aprsis', 3, ['TCPIP*', 'qAC', 'T2'])
+        hear('radio', 3)  # druga droga tej samej depeszy dopisuje się do dymka
+        hear('radio', 4, info='}SP1AAA>APRS,TCPIP,SR9X*::SP3ABC-5 :tekst 4{4')
+        self.assertEqual([m['route'] for m in store.messages('SP1AAA')],
+                         ['eter→eter', 'eter→net', 'net→net,eter→eter', 'net→eter'])
+
+
 class AprsIsSendTest(unittest.TestCase):
     def engine(self, answer=b'verified', radio=False, passcode='12345'):
         self.server = Server(answer)
