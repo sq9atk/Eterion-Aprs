@@ -100,7 +100,7 @@ Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion
 W zakładce „Obciążenie” są stacje, które same nadały przez radio za dużo pakietów: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Obciążenie”). Powtórzenia przez przekaźniki i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
 
 ## Blokady
-W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę. Panel nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
+W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę, a `SP3*` wszystkie znaki zaczynające się od SP3 (Twojego własnego gwiazdka nie obejmuje). Panel nie pika i nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
 
 ## Tryby pracy
 

@@ -235,10 +235,10 @@
     </div>
     <div class="tab" id="tab-blocked" hidden>
       <form id="block-form">
-        <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC" aria-label="Znak do zablokowania"><button>Zablokuj</button>
+        <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC albo SP3*" aria-label="Znak do zablokowania"><button>Zablokuj</button>
       </form>
       <p id="block-error" role="status"></p>
-      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Liczy się tylko nadawca ramki: blokada przekaźnika nie ukrywa cudzych ramek, które przez niego przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
+      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Gwiazdka zastępuje dowolny ciąg: SP3* blokuje wszystkie znaki od SP3, Twojego własnego nie obejmie. Liczy się tylko nadawca ramki: blokada przekaźnika nie ukrywa cudzych ramek, które przez niego przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu, a jego ramki nie pikają. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
       <ul id="blocked"></ul>
       <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
     </div>

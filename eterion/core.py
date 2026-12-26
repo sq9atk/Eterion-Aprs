@@ -173,7 +173,8 @@ class Engine(object):
         """Dodaje albo zdejmuje blokadę. Zwraca nową listę."""
         name = cfg.valid_blocked(name)
         with self.config_lock:
-            if on and cfg.is_blocked([name], self.config['call']):
+            # wzór z gwiazdką może pasować do własnego znaku: hidden() i tak go przepuszcza
+            if on and '*' not in name and cfg.is_blocked([name], self.config['call']):
                 raise cfg.ConfigError('To Twój własny znak')
             names = set(self.config['blocked']) - {name}
             if on:

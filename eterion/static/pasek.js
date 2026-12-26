@@ -92,7 +92,7 @@ window.Pasek = function (app) {
     var found = false;
     Object.keys(stations).forEach(function (n) {
       var s = stations[n];
-      if (n === config.call || !s.heard.radio || s.gate || (config.blocked || []).indexOf(n) >= 0) return;
+      if (n === config.call || !s.heard.radio || s.gate) return;
       var d = app.distance(s);
       if (d && d.km > best.km) { best.km = d.km; best.name = n; found = true; }
     });

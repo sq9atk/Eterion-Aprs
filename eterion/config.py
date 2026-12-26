@@ -167,15 +167,20 @@ def public(config):
 
 def valid_blocked(value):
     name = str(value or '').strip().upper()
-    if not BLOCKED.match(name):
-        raise ConfigError('Blokada: wpisz znak, np. SP3ABC albo SP3ABC-7')
+    if not BLOCKED.match(name) or not re.search('[0-9A-Z]', name):  # same gwiazdki blokowałyby wszystkich
+        raise ConfigError('Blokada: wpisz znak, np. SP3ABC, SP3ABC-7 albo SP3*')
     return name
 
 
 def is_blocked(blocked, name):
-    """Wpis bez końcówki (SP3ABC) obejmuje wszystkie SSID, z końcówką tylko tę jedną."""
+    """Wpis bez końcówki (SP3ABC) obejmuje wszystkie SSID, z końcówką tylko tę jedną.
+    Gwiazdka zastępuje dowolny ciąg, także pusty (SP3*)."""
     name = str(name or '').upper()
-    return bool(name) and (name in blocked or name.partition('-')[0] in blocked)
+    if not name:
+        return False
+    forms = (name, name.partition('-')[0])
+    return any(f in blocked for f in forms) or any(
+        re.match(re.escape(entry).replace('\\*', '.*') + r'\Z', f) for entry in blocked if '*' in entry for f in forms)
 
 
 def _theme_maps(saved, theme, current):
