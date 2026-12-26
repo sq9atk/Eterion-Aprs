@@ -108,18 +108,18 @@ class AprsIsSendTest(unittest.TestCase):
         self.assertIn(b'user SP3ABC-5 pass 12345 vers', self.login)
         self.ready(engine)
         self.assertEqual(engine.send_beacon()['state'], 'nadano')
-        self.assertTrue(self.server.line().startswith(b'SP3ABC-5>APZPNL,TCPIP*:=5224.00N'))
+        self.assertTrue(self.server.line().startswith(b'SP3ABC-5>APZETR,TCPIP*:=5224.00N'))
         engine.chat_send('SP9XYZ', 'cześć')
         with engine.lock:
             engine.chat.tick(time.time())
-        self.assertTrue(self.server.line().startswith(b'SP3ABC-5>APZPNL,TCPIP*::SP9XYZ   :czesc{'))
+        self.assertTrue(self.server.line().startswith(b'SP3ABC-5>APZETR,TCPIP*::SP9XYZ   :czesc{'))
         self.assertEqual(engine.store.messages('SP9XYZ')[0]['state'], 'nadano')
 
     def test_ack_goes_back_over_internet(self):
         engine = self.engine()
         self.ready(engine)
         self.server.conn.sendall(b'SP9XYZ>APRS,TCPIP*,qAC,T2::SP3ABC-5 :hej{7\r\n')
-        self.assertEqual(self.server.line(), b'SP3ABC-5>APZPNL,TCPIP*::SP9XYZ   :ack7')
+        self.assertEqual(self.server.line(), b'SP3ABC-5>APZETR,TCPIP*::SP9XYZ   :ack7')
 
     def test_no_gate_of_foreign_frames(self):
         engine = self.engine()
@@ -143,18 +143,18 @@ class AprsIsSendTest(unittest.TestCase):
         engine.chat_send('SP9XYZ', 'hej')
         with engine.lock:
             engine.chat.tick(time.time())
-        self.assertEqual([f.tnc2() for f in self.radio.sent], ['SP3ABC-5>APZPNL,WIDE2-1::SP9XYZ   :hej{1'])
-        self.assertEqual(self.server.line(), b'SP3ABC-5>APZPNL,TCPIP*::SP9XYZ   :hej{1')
+        self.assertEqual([f.tnc2() for f in self.radio.sent], ['SP3ABC-5>APZETR,WIDE2-1::SP9XYZ   :hej{1'])
+        self.assertEqual(self.server.line(), b'SP3ABC-5>APZETR,TCPIP*::SP9XYZ   :hej{1')
         self.assertEqual(engine.store.messages('SP9XYZ')[0]['state'], 'przekazano')
         self.assertEqual(engine.send_beacon()['state'], 'przekazano')
-        self.assertTrue(self.server.line().startswith(b'SP3ABC-5>APZPNL,TCPIP*:='))
+        self.assertTrue(self.server.line().startswith(b'SP3ABC-5>APZETR,TCPIP*:='))
         self.assertEqual(len(self.radio.sent), 2)
 
     def test_ack_goes_both_ways_once(self):
         engine = self.both()
         self.ready(engine)
         self.server.conn.sendall(b'SP9XYZ>APRS,TCPIP*,qAC,T2::SP3ABC-5 :hej{7\r\n')
-        self.assertEqual(self.server.line(), b'SP3ABC-5>APZPNL,TCPIP*::SP9XYZ   :ack7')
+        self.assertEqual(self.server.line(), b'SP3ABC-5>APZETR,TCPIP*::SP9XYZ   :ack7')
         # ta sama depesza nadana w eter przez bramkę
         engine.on_frame('radio', Frame('SP9XYZ', 'APRS', ['WIDE1*'], b':SP3ABC-5 :hej{7'))
         self.assertEqual([f.info for f in self.radio.sent], [b':SP9XYZ   :ack7'])
@@ -170,7 +170,7 @@ class AprsIsSendTest(unittest.TestCase):
             engine.chat.tick(time.time())
         self.assertEqual(self.radio.sent, [])
         self.assertEqual(engine.transmit('>koniec', ''), ['radio', 'aprsis'])  # pierwsze, co dostał serwer
-        self.assertEqual(self.server.line(), b'SP3ABC-5>APZPNL,TCPIP*:>koniec')
+        self.assertEqual(self.server.line(), b'SP3ABC-5>APZETR,TCPIP*:>koniec')
 
     def test_one_way_down(self):
         engine = self.both()
@@ -195,7 +195,7 @@ class AprsIsSendTest(unittest.TestCase):
         engine.query('APRS')
         engine.transmit('>x', '')
         self.assertEqual(len(self.radio.sent), 2)
-        self.assertEqual(self.server.line(), b'SP3ABC-5>APZPNL,TCPIP*:>x')
+        self.assertEqual(self.server.line(), b'SP3ABC-5>APZETR,TCPIP*:>x')
 
     def test_without_passcode(self):
         engine = self.engine(passcode='')

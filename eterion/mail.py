@@ -13,6 +13,7 @@ import traceback
 
 from .chat import parse
 from .images import ours
+from .programs import TOCALL
 
 # Odstępy po kolejnych nieudanych próbach, potem co godzinę
 RETRY = (30, 120, 600, 1800)
@@ -146,7 +147,7 @@ class Mail(object):
 
     def test(self):
         call, now = self.engine.config['call'], time.time()
-        raw = '{}>APZPNL::{:<9}:Depesza probna z Eterion APRS'.format(call, call)
+        raw = '{}>{}::{:<9}:Depesza probna z Eterion APRS'.format(call, TOCALL, call)
         self.store.add_mail(now, call, call, 'Depesza próbna z Eterion APRS', None, header(now), raw, now)
         self.wake.set()
 
