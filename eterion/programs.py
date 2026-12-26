@@ -12,6 +12,8 @@ CLASSES = {
     'service': 'usługa', 'network': 'urządzenie sieciowe', 'digi': 'przekaźnik', 'igate': 'bramka iGate',
     'dstar': 'radio D-Star', 'satellite': 'satelita',
 }
+TOCALL = 'APZETR'  # nasz znak w ramkach; zakres APZ: programy w fazie prób
+OWN_TOCALLS = (TOCALL, 'APZPNL')  # APZPNL: wersje do 0.95; spis nie rozróżnia zakresu APZ
 WILDCARDS = {'?': '.', 'n': '[0-9]', '*': '.*'}
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vendor', 'aprs_deviceid', 'tocalls.json'),
@@ -33,7 +35,7 @@ def program(dst, text):
     if text[:1] in ('`', "'", '\x1c', '\x1d'):  # Mic-E: adres docelowy to pozycja, nie tocall
         return _label(_mice(text[9:].rstrip('\r\n')))
     name = dst.partition('-')[0]
-    if name == 'APZPNL':  # my sami; zakresu APZ spis nie rozróżnia
+    if name in OWN_TOCALLS:
         return 'Eterion APRS'
     return _label(next((found for pattern, found in _TOCALLS if pattern.match(name)), None))
 

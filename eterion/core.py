@@ -16,9 +16,9 @@ from .digis import Digis
 from .images import GAP, MAX_PARTS, part_count
 from .links import AgwLink, AprsIsLink, KissLink
 from .mail import Mail
+from .programs import TOCALL
 
 DUPLICATE_SECONDS = 30
-TOCALL = 'APZPNL'  # zakres APZ: programy w fazie prób
 STATION_HOURS = 24  # tyle cicha stacja zostaje na liście i mapie
 BEACON_GAP = 30  # najkrótszy odstęp między beaconami, tyle przekaźniki pamiętają powtórki
 FIRST_BEACON = 30  # po starcie dajemy chwilę na sprawdzenie ustawień

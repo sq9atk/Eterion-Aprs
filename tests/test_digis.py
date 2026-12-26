@@ -84,7 +84,7 @@ class Paths(unittest.TestCase):
     def test_nauka_ze_starej_bazy(self):
         self.store.add_frame({'ts': time.time(), 'name': 'SP9XYZ', 'sender': 'SP9XYZ', 'source': 'radio',
                               'raw': 'SP9XYZ>APRS,SR9NSK,WIDE1*:>zażółć'})
-        for source, raw in (('nadane', 'SQ9ATK>APZPNL,WIDE1-1:>moja'), ('radio', 'SQ9ATK>APZPNL,SR9DUZ*:>moja')):
+        for source, raw in (('nadane', 'SQ9ATK>APZETR,WIDE1-1:>moja'), ('radio', 'SQ9ATK>APZETR,SR9DUZ*:>moja')):
             self.store.add_frame({'ts': time.time(), 'name': 'SQ9ATK', 'sender': 'SQ9ATK', 'source': source, 'raw': raw})
         known = core.Engine(self.store, self.config).digis.known
         self.assertIn('SR9NSK', known)
