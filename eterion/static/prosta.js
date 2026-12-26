@@ -7,18 +7,12 @@ var prostaLayer = (function () {
     road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] };
   var DARK = { dark: true, land: '#232a2e', water: '#16405a', country: '#9b7fb0', region: '#594a68', text: '#dbe5e7', halo: '#232a2e',
     road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] };
-  var ARMY = { dark: true, land: '#10160b', water: '#0c2320', country: '#c89a2e', region: '#6b5a24', text: '#d6cc9c', halo: '#10160b',
-    road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] };
+  var ARMY = { dark: true, land: '#10160b', water: '#0c2320', country: '#8fae3a', region: '#4f5e28', text: '#d6cc9c', halo: '#10160b',
+    road: ['#9dbf3a', '#83a232', '#a89a62', '#6f6a3e', '#4b4a2c'] };
 
 
   var LCD = { land: '#a6b48a', water: '#849468', country: '#1c2612', region: '#55633f', text: '#10170a', halo: '#a6b48a',
     road: ['#1c2612', '#2a361c', '#45532f', '#66754a', '#74835a'] };
-
-  var MORO = { land: '#d3c99b', water: '#8fa49a', country: '#7a2a12', region: '#a08a5c', text: '#2b2710', halo: '#d3c99b',
-    road: ['#7a2a12', '#99501f', '#6f6427', '#817a52', '#a19a70'] };
-
-  var LAS = { dark: true, land: '#262e1f', water: '#1e3a39', country: '#98604a', region: '#5c6442', text: '#d8dcc0', halo: '#262e1f',
-    road: ['#a9673d', '#99833f', '#838d55', '#626c4b', '#4c553b'] };
 
   var LAB = { dark: true, land: '#06130c', water: '#0a2b2c', country: '#ffb040', region: '#6a5424', text: '#a8f0b0', halo: '#06130c',
     road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] };
@@ -317,7 +311,7 @@ var prostaLayer = (function () {
 
   return function (palette, size, detail) {
     return new Layer({
-      colors: { jasny: LIGHT, ciemny: DARK, wojsko: ARMY, lcd: LCD, moro: MORO, las: LAS, lab: LAB, abc: ABC }[palette], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+      colors: { jasny: LIGHT, ciemny: DARK, wojsko: ARMY, lcd: LCD, lab: LAB, abc: ABC }[palette], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>'
     });
   };

@@ -799,7 +799,7 @@
   $('tab-settings').onsubmit = function (e) { e.preventDefault(); saveConfig(readSettings()); };
   // wybór wyglądu przestawia też kolory mapy; potem można je zmienić osobno
   field('theme').onchange = function () {
-    field('map_tone').value = { jasny: 'jasna', ciemny: 'ciemna', aprsdroid: 'jasna', wojskowy: '', moro: '', las: '', lab: '', morski: 'jasna', lcd: 'lcd' }[this.value];
+    field('map_tone').value = { jasny: 'jasna', ciemny: 'ciemna', aprsdroid: 'jasna', wojskowy: '', lab: '', morski: 'jasna', lcd: 'lcd' }[this.value];
   };
   field('direwolf.type').onchange = function () {
     var port = field('direwolf.port');

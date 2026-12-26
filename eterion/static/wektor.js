@@ -8,11 +8,9 @@ var wektorSilnik = (function () {
     jasny: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
     ciemny: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
     lcd: { land: '#a6b48a', border: '#1c2612', text: '#10170a', road: ['#1c2612', '#2a361c', '#45532f', '#66754a', '#74835a'] },
-    moro: { land: '#d3c99b', border: '#7a2a12', text: '#2b2710', road: ['#7a2a12', '#99501f', '#6f6427', '#817a52', '#a19a70'] },
-    las: { dark: true, land: '#262e1f', border: '#98604a', text: '#d8dcc0', road: ['#a9673d', '#99833f', '#838d55', '#626c4b', '#4c553b'] },
     lab: { dark: true, land: '#06130c', border: '#ffb040', text: '#a8f0b0', road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] },
     abc: { land: '#dcedab', border: '#e4572e', text: '#1f1d12', road: ['#d9542f', '#c07a2c', '#877a38', '#96936c', '#aeab88'] },
-    wojsko: { dark: true, land: '#10160b', border: '#c89a2e', text: '#d6cc9c', road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] }
+    wojsko: { dark: true, land: '#10160b', border: '#8fae3a', text: '#d6cc9c', road: ['#9dbf3a', '#83a232', '#a89a62', '#6f6a3e', '#4b4a2c'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---

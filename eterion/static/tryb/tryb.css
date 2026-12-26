@@ -10,7 +10,7 @@
 :root.morski { --page: #071a29; --bg: #0e2a3d; --soft: #16384f; --line: #2f5872; --ink: #e6f4fa; --dim: #97bccd; --main: #16495f; --link: #4fe0c0; --accent: #ffc857; --bad: #ffab9a; }
 :root.lcd { --page: #a3b285; --bg: #b4c296; --soft: #a3b285; --line: #5f6d46; --ink: #111a08; --dim: #35422a; --main: #2c3820; --link: #1d4a14; --accent: #3d3200; --bad: #6d1408; }
 :root.aprsdroid { --page: #000; --bg: #222; --soft: #333; --line: #555; --ink: #fff; --dim: #b0b0b0; --main: #15566f; --link: #33b5e5; --accent: #33b5e5; --bad: #ffb0b0; }
-:root.wojsko { --page: #0e1309; --bg: #0e1309; --soft: #1b2411; --line: #47562a; --ink: #d3e0ac; --dim: #93a26c; --main: #20290f; --link: #ffb000; --accent: #ffb000; --bad: #ff6b4a; }
+:root.wojsko { --page: #0e1309; --bg: #0e1309; --soft: #1b2411; --line: #47562a; --ink: #d3e0ac; --dim: #93a26c; --main: #20290f; --link: #a4d037; --accent: #a4d037; --bad: #ff6b4a; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { min-height: 100vh; margin: 0; padding: 24px 12px; background: var(--page); color: var(--ink); cursor: default; font: 15px/1.45 "IBM Plex Sans", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
@@ -67,21 +67,6 @@ code { cursor: text; overflow-wrap: anywhere; }
 .wojsko h1 { color: var(--accent); }
 .wojsko button { border-color: var(--accent); color: var(--accent); }
 .wojsko input[type=radio], .wojsko input[type=checkbox] { -webkit-filter: sepia(1) hue-rotate(40deg); filter: sepia(1) hue-rotate(40deg); }
-/* Czcionki motywu moro (OFL, vendor/LICENSE-*): szablonowa, wąska bezszeryfowa i maszynowa */
-@font-face { font-family: "Saira Stencil One"; src: url(/vendor/fonts/SairaStencilOne-Regular.woff) format("woff"); }
-@font-face { font-family: "PT Sans Narrow"; font-weight: 400; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Regular.woff) format("woff"); }
-@font-face { font-family: "PT Sans Narrow"; font-weight: 700; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Bold.woff) format("woff"); }
-@font-face { font-family: "Courier Prime"; font-weight: 400; src: url(/vendor/fonts/CourierPrime-Regular.woff) format("woff"); }
-@font-face { font-family: "Courier Prime"; font-weight: 700; src: url(/vendor/fonts/CourierPrime-Bold.woff) format("woff"); }
-:root.moro { --page: #7d7a4f; --bg: #cfc497; --soft: #beb282; --line: #6e6638; --ink: #22200f; --dim: #494424; --main: #3c4224; --link: #7a2a12; --accent: #7a2a12; --bad: #8a1c0c; }
-.moro body { background: #7d7a4f url(/moro.png); font-family: "PT Sans Narrow", "DejaVu Sans Condensed", sans-serif; }
-.moro main { border: 3px solid #22200f; }
-.moro main, .moro button, .moro input, .moro .mode { border-radius: 0 !important; }
-.moro h1, .moro button { font-family: "Saira Stencil One", "PT Sans Narrow", sans-serif; font-weight: 400; text-transform: uppercase; }
-.moro h1 { color: var(--accent); }
-:root.moro.las { --page: #545c44; --bg: #9aa088; --soft: #8a9179; --line: #4a5440; --ink: #12170f; --dim: #2e3627; --main: #2f3a2a; --link: #55231a; --accent: #55231a; --bad: #6e150c; }
-.moro.las body { background: #545c44 url(/moro-las.png); }
-
 /* Czcionki „Instytutu 1975”: lampy nixie, wyświetlacze 7 i 14 segmentów (DSEG), matryca LED (Doto); licencje w vendor/ */
 @font-face { font-family: "Nixie One"; src: url(/vendor/fonts/NixieOne.woff) format("woff"); }
 @font-face { font-family: "DSEG7"; src: url(/vendor/fonts/DSEG7Classic-Bold.woff) format("woff"); }
@@ -91,3 +76,6 @@ code { cursor: text; overflow-wrap: anywhere; }
 .lab main { border: 3px solid #55524a; }
 .lab main, .lab button, .lab input, .lab .mode { border-radius: 3px !important; }
 .lab h1 { font-family: "Doto", "IBM Plex Mono", monospace; text-transform: uppercase; }
+:root.aprsdroid:not(.droid) { --main: #6b4a0f; --link: #ffab40; --accent: #ffab40; }
+.aprsdroid:not(.droid) main { border-top-color: #ffab40; }
+.aprsdroid:not(.droid) button { border-color: #ffab40; }

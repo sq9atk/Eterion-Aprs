@@ -223,10 +223,9 @@ window.Mapa = function (app) {
     if (tone) { army = false; dark = tone === 'ciemna'; }
     // „LCD” to osobna paleta: z kolorów mapy albo, przy „jak wygląd”, z motywu
     var lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
-    var moro = !tone && (config.theme === 'moro' || config.theme === 'las');  // papierowa mapa sztabowa
     var lab = !tone && config.theme === 'lab';  // zielony ekran oscyloskopu
-    if (lab || moro && config.theme === 'las') dark = true;  // „Moro” ma ciemną mapę jak motyw Ciemny
-    var palette = tone === 'abc' ? 'abc' : lab ? 'lab' : moro ? config.theme : army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
+    if (lab) dark = true;
+    var palette = tone === 'abc' ? 'abc' : lab ? 'lab' : army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
     gridDark = dark;
     app.details(simple || own);
     reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
@@ -235,7 +234,6 @@ window.Mapa = function (app) {
     // kafelki z internetu są jasne, ciemne robi z nich filtr; mapa z pliku jest już ciemna, jej nie odwracać
     if (tone ? dark : config.theme === 'ciemny' && (offline || !tiles)) look.push('mapa-ciemna');
     if (tiles && lcd) look.push('mapa-lcd');
-    if (tiles && moro) look.push('mapa-moro');
     if (tiles && lab) look.push('mapa-lab');
     if (tiles && army) look.push('mapa-filtr');
     if (offline) look.push('mapa-offline');

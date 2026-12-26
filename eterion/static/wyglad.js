@@ -4,9 +4,9 @@
 // Klasy liczy mapa.js (setBase), bo część zależy od rodzaju mapy.
 window.Wyglad = (function () {
   var root = document.documentElement;
-  var THEMES = { ciemny: 'aprsdroid', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', lcd: 'lcd', moro: 'moro', las: 'moro las', lab: 'lab' };
-  var ALL = ['aprsdroid', 'droid', 'wojsko', 'morski', 'lcd', 'moro', 'las', 'lab',
-    'mapa-ciemna', 'mapa-lcd', 'mapa-moro', 'mapa-lab', 'mapa-filtr', 'mapa-offline', 'mapa-noc'];
+  var THEMES = { ciemny: 'aprsdroid', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', lcd: 'lcd', lab: 'lab' };
+  var ALL = ['aprsdroid', 'droid', 'wojsko', 'morski', 'lcd',  'lab',
+    'mapa-ciemna', 'mapa-lcd', 'mapa-lab', 'mapa-filtr', 'mapa-offline', 'mapa-noc'];
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function paint(classes, land) {
     ALL.forEach(function (name) {

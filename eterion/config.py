@@ -37,7 +37,8 @@ DEFAULTS = {
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
 }
 # wyglądy usunięte w wersji 0.57 i to, co dostaje w zamian ten, kto ich używał
-REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'morska': 'jasna'}}
+# (tak samo „Pustynna burza” i „Moro” z 0.81-0.84)
+REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'morska': 'jasna'}}
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
 HOP = re.compile(r'^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$')
 ADDRESS = re.compile(r'^[!#-+\--9=?A-~.]+@[A-Za-z0-9.-]+$')
@@ -228,7 +229,7 @@ def validate(raw, old=None):
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
         'map': _choice(c['map'], ('offline', 'online', 'prosta', 'wektor'), 'Mapa'),
         'map_tone': _choice(c['map_tone'], ('', 'jasna', 'ciemna', 'lcd', 'abc'), 'Kolory mapy'),
-        'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'moro', 'las', 'lab'), 'Wygląd'),
+        'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'lab'), 'Wygląd'),
         'spam_count': _number(c['spam_count'], 3, 1000, 'Obciążenie: liczba pakietów'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Obciążenie: czas w minutach'),
     }

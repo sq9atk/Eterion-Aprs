@@ -445,17 +445,17 @@ summary { cursor: pointer; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution a { color: #33b5e5; }
 .aprsdroid.mapa-ciemna .leaflet-control-scale-line { background: #000000cc; color: #b0b0b0; border-color: #b0b0b0; text-shadow: none; }
 
-/* Styl wojskowy (mapa taktyczna): oliwkowa czerń, khaki i bursztyn, proste rogi. Tylko kolory i wygląd */
+/* Styl wojskowy (mapa taktyczna): oliwkowa czerń, khaki i zieleń, proste rogi. Tylko kolory i wygląd */
 :root.wojsko {
   --bg: #111208; --soft: #222313; --line: #5e5a32; --ink: #ddd6a8; --dim: #a8a075;
-  --bar: #35341b; --radio: #8fd14f; --net: #d8b56a; --accent: #ffb000; --bad: #ff6b4a;
+  --bar: #35341b; --radio: #8fd14f; --net: #d8b56a; --accent: #a4d037; --bad: #ff6b4a;
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #pick, .wojsko .leaflet-tooltip,
 .wojsko .paths .list, .wojsko #messages li, .wojsko .badge, .wojsko .via { border-radius: 0; }
 .wojsko input:not([type=checkbox]):not([type=radio]), .wojsko textarea, .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
-.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #ffb000; border-color: #ffb000; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #ffc233; }
+.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #a4d037; border-color: #a4d037; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #b8e255; }
 .wojsko #beacon { border-left: 2px solid #14180a; }
 .wojsko header { box-shadow: inset 0 -3px var(--accent); }
 .wojsko header #own { color: var(--accent); letter-spacing: .14em; }
@@ -529,7 +529,7 @@ summary { cursor: pointer; }
 #podsluch-stan { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #pasek .ciasno { display: none; }  /* nie mieści się przy tym powiększeniu */
 .aprsdroid #pasek { --p-bg: #111; --p-ink: #fff; --p-dim: #b0b0b0; --p-glow: #33b5e5; --p-line: #333; --p-radio: #30d030; --p-aprsis: #a0a0e0; --p-nadane: #ffbb33; }
-.wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #ffb000; --p-line: #5e5a32; --p-radio: #8fd14f; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #ddd6a81a; }
+.wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #a4d037; --p-line: #5e5a32; --p-radio: #8fd14f; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #ddd6a81a; }
 .wojsko #pasek, .wojsko .p-lamps i { border-radius: 0; }
 .wojsko #pasek small { text-transform: uppercase; letter-spacing: .04em; }
 @media (max-width: 1000px) { #pasek #p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 calc(8px * var(--s)); } }
@@ -755,71 +755,9 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .droid .mark .call, .droid .mark.net .call { font-weight: 400; font-size: calc(15px * var(--t)); text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .droid .mark.net .call { color: #000; }
 
-/* Czcionki motywu moro (OFL, vendor/LICENSE-*): szablonowa, wąska bezszeryfowa i maszynowa */
-@font-face { font-family: "Saira Stencil One"; src: url(/vendor/fonts/SairaStencilOne-Regular.woff) format("woff"); }
+/* Wąska bezszeryfowa do mapy „ABC krótkofalowca” (OFL, vendor/LICENSE-ptsansnarrow) */
 @font-face { font-family: "PT Sans Narrow"; font-weight: 400; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Regular.woff) format("woff"); }
 @font-face { font-family: "PT Sans Narrow"; font-weight: 700; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Bold.woff) format("woff"); }
-@font-face { font-family: "Courier Prime"; font-weight: 400; src: url(/vendor/fonts/CourierPrime-Regular.woff) format("woff"); }
-@font-face { font-family: "Courier Prime"; font-weight: 700; src: url(/vendor/fonts/CourierPrime-Bold.woff) format("woff"); }
-/* Pustynna burza (w kodzie „moro”): łaciata rama, papier khaki jak mapa sztabowa, maszynopis i szablon. Tylko kolory i wygląd */
-:root.moro { --bg: #cfc497; --soft: #beb282; --line: #6e6638; --ink: #22200f; --dim: #494424; --bar: #3c4224; --radio: #2c5214; --net: #54345e; --accent: #7a2a12; --bad: #8a1c0c; }
-.moro body, .moro .leaflet-container, .moro button, .moro input, .moro textarea, .moro select { font-family: "PT Sans Narrow", "DejaVu Sans Condensed", sans-serif; }
-.moro button, .moro input, .moro textarea, .moro select, .moro .dialog, .moro #pick, .moro .leaflet-tooltip, .moro .badge, .moro .via, .moro .mark .call, .moro #messages li, .moro .paths .list { border-radius: 0; }
-.moro button { border-color: var(--line); background: #d9cfa6; }
-.moro button:hover { background: #e6ddb8; }
-.moro input:not([type=checkbox]):not([type=radio]), .moro textarea, .moro select { background-color: #e3dab4; color: var(--ink); border-color: var(--line); }
-.moro nav button, .moro .section > summary, .moro h2, .moro h3, .moro #own, .moro #beacon, .moro #beacon-setup, .moro button.main { font-family: "Saira Stencil One", "PT Sans Narrow", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .04em; }
-.moro .name, .moro code, .moro .raw, .moro #stations .note, .moro .mark .call, .moro #messages li, .moro #console, .moro #pasek b { font-family: "Courier Prime", "DejaVu Sans Mono", monospace; font-weight: 700; }
-.moro header, .moro nav, .moro #pasek { background: url(moro.png); }
-.moro header { box-shadow: inset 0 -3px #22200f; }
-.moro header button, .moro header input#search, .moro header #search-go { background: #262a14e6; border-color: #b0a26b; color: #eee4bb; }
-.moro header #own { background: #262a14e6; border-color: #b0a26b; color: #eee4bb; }
-.moro header button:hover { background: #3c4224; }
-.moro header input#search::-webkit-input-placeholder { color: #c4b988; }
-.moro header input#search::placeholder { color: #c4b988; }
-.moro header #beacon, .moro header #beacon-setup { background: #7a2a12; border-color: #22200f; color: #f1e7c0; }
-.moro header #beacon-state, .moro header #lost { background: #262a14e6; color: #eee4bb; }
-.moro nav { border-bottom: 3px solid #22200f; }
-.moro nav button { margin: 2px; border: 1px solid #22200f; background: #262a14e6; color: #d8cd9c; }
-.moro:not(.ciasne) nav button { font-size: calc(11px * var(--t)); padding-left: 1px; padding-right: 1px; flex-basis: 17%; }
-.moro nav button[aria-selected=true] { border-color: #22200f; background: #cfc497; color: #22200f; }
-.moro nav b { color: inherit; }
-.moro .section > summary, .moro #tab-station h3, .moro .dialog h2 { color: var(--accent); }
-.moro aside { background: var(--bg); }
-.moro #messages .out { background: #a9a873; }
-.moro .mark .call, .moro .mark.net .call { border: 1px solid #22200f; background: #e3dab4; color: #22200f; text-shadow: none; }
-.moro .mark.net .call { color: #54345e; }
-.moro .leaflet-control-attribution, .moro .leaflet-control-scale-line { background: #cfc497d9; color: #22200f; border-color: #22200f; text-shadow: none; }
-.moro .leaflet-control-attribution a { color: #7a2a12; }
-.mapa-moro .leaflet-tile-pane { -webkit-filter: sepia(.75) contrast(.9) brightness(.95); filter: sepia(.75) contrast(.9) brightness(.95); }
-.moro #pasek { --p-bg: #262a14; --p-ink: #eee4bb; --p-dim: #c4b988; --p-glow: #e0a84a; --p-line: #6e6638; --p-radio: #9cc24f; --p-aprsis: #d3b0dc; --p-nadane: #ee7a4a; --p-off: #eee4bb1f; border-top: 3px solid #22200f; }
-.moro #pasek .p-box { background: #262a14e0; margin: 3px 2px; }
-.moro #pasek button.p-box:hover { background: #3c4224; }
-.moro #pasek button { border-color: #6e6638; background: none; color: var(--p-ink); }
-.moro #frames code { font-family: "Courier Prime", "DejaVu Sans Mono", monospace; font-size: calc(13px * var(--t)); color: var(--ink); }
-
-/* Moro: ten sam krój co „Pustynna burza”, przygaszone zielenie */
-:root.moro.las { --bg: #9aa088; --soft: #8a9179; --line: #4a5440; --ink: #12170f; --dim: #2e3627; --bar: #2f3a2a; --radio: #203c14; --net: #3f2e4c; --accent: #55231a; --bad: #6e150c; }
-.moro.las button { background: #a9ae97; }
-.moro.las button:hover { background: #b7bca5; }
-.moro.las input:not([type=checkbox]):not([type=radio]), .moro.las textarea, .moro.las select { background-color: #b4b9a2; }
-.moro.las header, .moro.las nav, .moro.las #pasek { background-image: url(moro-las.png); }
-.moro.las header button, .moro.las header input#search, .moro.las header #search-go, .moro.las header #own { background: #222a1fe6; border-color: #8a9179; color: #dde0c8; }
-.moro.las header button:hover { background: #35412f; }
-.moro.las header #beacon, .moro.las header #beacon-setup { background: #55231a; border-color: #12170f; color: #e6e0c6; }
-.moro.las header #beacon-state, .moro.las header #lost { background: #222a1fe6; color: #dde0c8; }
-.moro.las nav button { background: #222a1fe6; color: #c3c8ab; }
-.moro.las nav button[aria-selected=true] { background: #9aa088; color: #12170f; }
-.moro.las #messages .out { background: #828b6b; }
-.moro.las .mark .call, .moro.las .mark.net .call { background: #bcc1aa; color: #12170f; }
-.moro.las .mark.net .call { color: #3f2e4c; }
-.moro.las .leaflet-control-attribution, .moro.las .leaflet-control-scale-line { background: #9aa088d9; }
-.moro.las.mapa-moro .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.9) sepia(.6) hue-rotate(35deg) brightness(.8); filter: grayscale(1) invert(.9) sepia(.6) hue-rotate(35deg) brightness(.8); }
-.moro.las #pasek { --p-bg: #222a1f; --p-ink: #dde0c8; --p-dim: #aab093; --p-glow: #c9b978; --p-line: #4a5440; --p-radio: #93b06a; --p-aprsis: #b9a6c8; --p-nadane: #d08060; --p-off: #dde0c81f; }
-.moro.las #pasek .p-box { background: #222a1fe0; }
-.moro.las #pasek button.p-box:hover { background: #35412f; }
-.moro.las #pasek button { background: none; }
-.moro.las .filters button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 /* Czcionki „Instytutu 1975”: lampy nixie, wyświetlacze 7 i 14 segmentów (DSEG), matryca LED (Doto); licencje w vendor/ */
 @font-face { font-family: "Nixie One"; src: url(/vendor/fonts/NixieOne.woff) format("woff"); }
@@ -905,3 +843,20 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .lab .p-clock b { display: inline-block; align-self: center; padding: 0 6px; border: 1px solid #6a5a48; border-radius: 2px; background: #150a04; box-shadow: inset 0 0 8px #5a220066; }
 .lab .p-clock .lampa { width: calc(17px * var(--t)); margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .lab nav button { padding-top: calc(11px + 3px * var(--s)); padding-bottom: calc(2px + 3px * var(--s)); }
+
+/* Ciemny: bursztyn zamiast niebieskiego, żeby różnił się od motywu APRSdroid */
+:root.aprsdroid:not(.droid) { --accent: #ffab40; }
+.aprsdroid:not(.droid) button:active { background: #8a6014; }
+.aprsdroid:not(.droid) button.main { border-color: #ffab40; background: #6b4a0f; }
+.aprsdroid:not(.droid) input:focus, .aprsdroid:not(.droid) textarea:focus, .aprsdroid:not(.droid) select:focus { border-color: #ffab40; }
+.aprsdroid:not(.droid) header { box-shadow: inset 0 -2px #ffab40; }
+.aprsdroid:not(.droid) #beacon { border-left-color: #ffab40; }
+.aprsdroid:not(.droid) nav button[aria-selected=true] { border-color: #ffab40; }
+.aprsdroid:not(.droid) .section > summary, .aprsdroid:not(.droid) #tab-station h3 { color: #ffab40; }
+.aprsdroid:not(.droid) #stations button:hover, .aprsdroid:not(.droid) #weather button:hover, .aprsdroid:not(.droid) #telemetry button:hover, .aprsdroid:not(.droid) #chats button:hover { background: #3d2d0e; }
+.aprsdroid:not(.droid) #messages li.out { background: #2a2110; }
+.aprsdroid:not(.droid) .symbols button[aria-pressed=true] { border-color: #ffab40; background: #3d2d0e; }
+.aprsdroid:not(.droid) .dialog, .aprsdroid:not(.droid) #pick { border-top-color: #ffab40; }
+.aprsdroid:not(.droid).mapa-ciemna .leaflet-control-attribution a { color: #ffab40; }
+.aprsdroid:not(.droid) #pasek { --p-glow: #ffab40; --p-nadane: #ff7043; }
+.wojsko #sort-stations { flex-wrap: wrap; }

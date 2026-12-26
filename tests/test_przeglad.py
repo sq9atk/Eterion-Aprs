@@ -253,7 +253,7 @@ class PageTest(unittest.TestCase):
         self.assertIn('<script src="wyglad.js"></script>', head)  # klasy motywu przed pierwszym rysowaniem
         with open(os.path.join(STATIC, 'wyglad.js'), encoding='utf-8') as f:
             look = f.read()
-        for theme in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'moro', 'las', 'lab'):
+        for theme in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'lab'):
             self.assertRegex(look, theme + ": '")
         for name in re.findall(r"look\.push\('([\w-]+)'\)", self.scripts['mapa']):
             self.assertIn("'" + name + "'", look)
