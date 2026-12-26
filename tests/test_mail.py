@@ -140,6 +140,24 @@ class MailTest(unittest.TestCase):
         self.assertEqual(self.server.logins[0], ('ja@example.pl', 'ta jne@', False))
         self.assertEqual(self.state()['state'], 'polaczono')
 
+    def test_obrazek_w_zalaczniku(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.engine = core.Engine(Store(os.path.join(folder.name, 'historia.db')), config.validate(self.raw))
+        self.addCleanup(self.engine.store.close)
+        self.mail = self.engine.mail
+        for _ in range(2):  # dwa takie same to dwa maile
+            self.engine.chat.images.send('SQ9ABC', 32, 32, bytes(bytearray(128)), 'b')
+        self.flush(time.time() + 5)
+        self.assertEqual(len(self.server.got), 2)
+        first = self.server.got[0]
+        words, picture = first.get_payload()
+        self.assertEqual(str(email.header.make_header(email.header.decode_header(first['Subject']))),
+                         'APRS: obrazek od SQ9ABC')
+        self.assertIn('Obrazek 32x32', text(words))
+        self.assertTrue(picture.get_filename().endswith('_SQ9ABC.png'))
+        self.assertTrue(picture.get_payload(decode=True).startswith(b'\x89PNG'))
+
     def test_logowanie_login(self):
         self.server.auth = 'LOGIN'
         self.hear(':SQ9ABC   :raz')

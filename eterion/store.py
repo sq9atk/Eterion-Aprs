@@ -48,6 +48,10 @@ class Store(object):
             self.db.execute('ALTER TABLE messages ADD COLUMN route TEXT')
         except sqlite3.OperationalError:
             pass
+        try:  # bazy sprzed 0.76 nie mają załącznika maila
+            self.db.execute('ALTER TABLE mail ADD COLUMN file TEXT')
+        except sqlite3.OperationalError:
+            pass
 
     def clear_heard(self):
         """Czyści listy ramek i stacji. Rozmowy, biuletyny i przekaźniki zostają."""
@@ -307,21 +311,21 @@ class Store(object):
 
     # --- maile ---
 
-    def add_mail(self, ts, sender, addressee, text, number, line1, line2, since):
+    def add_mail(self, ts, sender, addressee, text, number, line1, line2, since, file=None):
         """Zwraca False, gdy ta sama wiadomość przyszła już po `since`."""
         with self.lock:
             if self.db.execute('SELECT 1 FROM mail WHERE sender=? AND addressee=? AND text=? AND number IS ? AND ts>=?',
                                (sender, addressee, text, number, since)).fetchone():
                 return False
-            self.db.execute('INSERT INTO mail(ts, sender, addressee, text, number, line1, line2) VALUES(?,?,?,?,?,?,?)',
-                            (ts, sender, addressee, text, number, line1, line2))
+            self.db.execute('INSERT INTO mail(ts, sender, addressee, text, number, line1, line2, file) '
+                            'VALUES(?,?,?,?,?,?,?,?)', (ts, sender, addressee, text, number, line1, line2, file))
             self.db.commit()
         return True
 
     def mail_next(self):
-        rows = self._rows("SELECT id, ts, sender, text, line1, line2, tries, due FROM mail WHERE state='czeka' "
+        rows = self._rows("SELECT id, ts, sender, text, line1, line2, tries, due, file FROM mail WHERE state='czeka' "
                           "ORDER BY due, id LIMIT 1", ())
-        return dict(zip(('id', 'ts', 'sender', 'text', 'line1', 'line2', 'tries', 'due'), rows[0])) if rows else None
+        return dict(zip(('id', 'ts', 'sender', 'text', 'line1', 'line2', 'tries', 'due', 'file'), rows[0])) if rows else None
 
     def mail_waiting(self):
         return self._rows("SELECT COUNT(*) FROM mail WHERE state='czeka'", ())[0][0]

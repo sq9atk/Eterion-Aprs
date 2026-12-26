@@ -126,7 +126,7 @@ Ustawienia → „Komputer z radiem” ma przyciski ponownego uruchomienia Direw
 
 ## Maile z depesz
 
-W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki. Skrypt `aprs_msg.py` trzeba wyłączyć, bo maile przyjdą podwójnie.
+W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Odebrany obrazek przychodzi osobnym mailem „APRS: obrazek od …” z plikiem PNG w załączniku. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki. Skrypt `aprs_msg.py` trzeba wyłączyć, bo maile przyjdą podwójnie.
 
 ## Mapa wektorowa
 

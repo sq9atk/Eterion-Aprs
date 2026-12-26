@@ -89,6 +89,8 @@ class Images(object):
         """Zapisuje i pokazuje zmianę. Bez `state` stan rozmowy zostaje."""
         if row['dir'] == 'in' and state == 'odebrano':
             self._export(row, image)
+            if image.get('file'):
+                self.engine.mail.image(row['peer'], row['text'], os.path.join(self.folder, image['file']), time.time())
         self.store.save_image(row['id'], image)
         self.engine.chat._publish(self.store.update_message(row['id'], state=state or row['state']))
 

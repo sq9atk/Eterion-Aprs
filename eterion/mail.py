@@ -1,7 +1,10 @@
-"""Przekazywanie odebranych wiadomości mailem, przez serwer SMTP."""
+"""Przekazywanie odebranych wiadomości i obrazków mailem, przez serwer SMTP."""
 import email.header
+import email.mime.image
+import email.mime.multipart
 import email.mime.text
 import email.utils
+import os
 import smtplib
 import ssl
 import threading
@@ -33,8 +36,21 @@ def header(ts):
 def compose(c, row):
     sender = ''.join(ch for ch in row['sender'] if ch.isprintable())  # z eteru, a trafia do nagłówka
     body = '{}\n\nNadawca: {}\n\n{}\n{}\n'.format(row['text'], sender, row['line1'], row['line2'])
+    picture = None
+    if row.get('file'):
+        try:
+            with open(row['file'], 'rb') as file:
+                picture = email.mime.image.MIMEImage(file.read(), 'png')
+            picture.add_header('Content-Disposition', 'attachment', filename=os.path.basename(row['file']))
+        except OSError:  # skasowany, zanim mail wyszedł
+            body += '\nPliku z obrazkiem już nie ma, więc nie ma załącznika.\n'
     message = email.mime.text.MIMEText(body.encode('utf-8', 'replace').decode('utf-8'), 'plain', 'utf-8')
-    message['Subject'] = email.header.Header('APRS: depesza od ' + sender, 'utf-8')
+    if picture:
+        message, words = email.mime.multipart.MIMEMultipart(), message
+        message.attach(words)
+        message.attach(picture)
+    subject = 'APRS: obrazek od ' if row.get('file') else 'APRS: depesza od '
+    message['Subject'] = email.header.Header(subject + sender, 'utf-8')
     message['From'] = c['from']
     message['To'] = c['to']
     message['Date'] = email.utils.formatdate(row['ts'], localtime=True)
@@ -118,6 +134,14 @@ class Mail(object):
         if to.partition('-')[0] != c['call'].partition('-')[0]:
             return
         if self.store.add_mail(now, sender, to, text, number, header(now), raw, now - (3600 if number else 60)):
+            self.wake.set()
+
+    def image(self, sender, title, path, now):
+        """Odebrany obrazek, z plikiem PNG w załączniku."""
+        c = self.engine.config
+        if c['smtp']['enabled']:
+            # każdy obrazek to osobny mail, stąd `since` w przyszłości: dwa takie same nie są powtórką
+            self.store.add_mail(now, sender, c['call'], title, None, header(now), '', now + 1, path)
             self.wake.set()
 
     def test(self):
