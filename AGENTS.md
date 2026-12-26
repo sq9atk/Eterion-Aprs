@@ -5,7 +5,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 
 ## Twarde zasady
 - Python 3.4 (Ubuntu 14.04; komputer z radiem to 16.04, także 32-bit), tylko biblioteka standardowa. Bez `%` na `bytes`, `*a, *b` w wywołaniach i `subprocess.run`. Bez f-stringów, adnotacji zmiennych, `dataclasses`, `asyncio.run`, `ThreadingHTTPServer`. Nie dodawaj zależności z pip.
-- Interfejs działa na słabym komputerze: zmieniaj tylko to, co się zmieniło, bez wymuszania przeliczeń strony w pętli. Przy każdym wczytywaniu kręciołek (`api()` robi to samo z siebie, w listach `spin()`).
+- Szybkość ma zawsze pierwszeństwo (stare komputerki i terminale o małej mocy); ozdoby, które spowalniają, odpadają. Interfejs działa na słabym komputerze: zmieniaj tylko to, co się zmieniło, bez wymuszania przeliczeń strony w pętli. Przy każdym wczytywaniu kręciołek (`api()` robi to samo z siebie, w listach `spin()`).
 - JS bez budowania i bez WebGL, działa w Firefoksie 60+ i w WebKitGTK 2.20 z Ubuntu 16.04 (okno na komputerze z radiem, odpowiednik Safari 11): bez zdarzeń pointer, bez `gap` we flex (użyj marginesów), bez siatki na `button`. Bez `?.` i `??`.
 - Bez internetu wszystko ma działać: żadnych CDN.
 - Radio kluczuje Direwolf, nigdy ten program.
