@@ -11,6 +11,8 @@ mkdir -p "$R/DEBIAN" "$R/usr/bin" "$R/usr/share/eterion" "$R/usr/share/applicati
   "$R/usr/share/icons/hicolor/scalable/apps" "$R/usr/share/doc/eterion" dist
 cp -r eterion "$R/usr/share/eterion/"
 find "$R" -name __pycache__ -prune -exec rm -r {} +
+mkdir -p "$R/usr/share/metainfo"
+cp tools/eterion.metainfo.xml "$R/usr/share/metainfo/"
 cp eterion/static/icon.svg "$R/usr/share/icons/hicolor/scalable/apps/eterion.svg"
 cp README.md "$R/usr/share/doc/eterion/"
 cp LICENSE "$R/usr/share/doc/eterion/copyright"

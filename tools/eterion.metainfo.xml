@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>eterion.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0+</project_license>
+  <name>Eterion APRS</name>
+  <summary>Mapa stacji APRS z radia i z sieci</summary>
+  <developer_name>SQ9ATK</developer_name>
+  <description>
+    <p>Eterion APRS pokazuje na mapie stacje odebrane przez radio (Direwolf) albo z APRS-IS.</p>
+    <ul>
+      <li>depesze, biuletyny i obrazki</li>
+      <li>pogoda, telemetria i podgląd pakietów</li>
+      <li>mapa działa bez internetu</li>
+      <li>praca jako serwer albo interfejs na drugim komputerze</li>
+    </ul>
+    <p>Autor: SQ9ATK.</p>
+  </description>
+  <launchable type="desktop-id">eterion.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Mapa stacji i lista odebranych z radia i z sieci</caption>
+      <image type="source" width="1280" height="800">file:///usr/share/eterion/eterion/zrzuty/mapa.jpg</image>
+    </screenshot>
+    <screenshot>
+      <caption>Motyw ciemny</caption>
+      <image type="source" width="1280" height="800">file:///usr/share/eterion/eterion/zrzuty/ciemny.jpg</image>
+    </screenshot>
+    <screenshot>
+      <caption>Motyw wojskowy</caption>
+      <image type="source" width="1280" height="800">file:///usr/share/eterion/eterion/zrzuty/wojskowy.jpg</image>
+    </screenshot>
+    <screenshot>
+      <caption>Motyw LCD</caption>
+      <image type="source" width="1280" height="800">file:///usr/share/eterion/eterion/zrzuty/lcd.jpg</image>
+    </screenshot>
+  </screenshots>
+</component>
