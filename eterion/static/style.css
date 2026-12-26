@@ -445,17 +445,17 @@ summary { cursor: pointer; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution a { color: #33b5e5; }
 .aprsdroid.mapa-ciemna .leaflet-control-scale-line { background: #000000cc; color: #b0b0b0; border-color: #b0b0b0; text-shadow: none; }
 
-/* Styl wojskowy (mapa taktyczna): oliwkowa czerń, khaki i zieleń, proste rogi. Tylko kolory i wygląd */
+/* Styl wojskowy (mapa taktyczna): oliwkowa czerń i szarawe khaki, proste rogi. Tylko kolory i wygląd */
 :root.wojsko {
   --bg: #111208; --soft: #222313; --line: #5e5a32; --ink: #ddd6a8; --dim: #a8a075;
-  --bar: #35341b; --radio: #8fd14f; --net: #d8b56a; --accent: #a4d037; --bad: #ff6b4a;
+  --bar: #35341b; --radio: #c6c3ae; --net: #d8b56a; --accent: #bdb9a1; --bad: #ff6b4a;
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #pick, .wojsko .leaflet-tooltip,
 .wojsko .paths .list, .wojsko #messages li, .wojsko .badge, .wojsko .via { border-radius: 0; }
 .wojsko input:not([type=checkbox]):not([type=radio]), .wojsko textarea, .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
-.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #a4d037; border-color: #a4d037; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #b8e255; }
+.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #bdb9a1; border-color: #bdb9a1; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #d0cdb8; }
 .wojsko #beacon { border-left: 2px solid #14180a; }
 .wojsko header { box-shadow: inset 0 -3px var(--accent); }
 .wojsko header #own { color: var(--accent); letter-spacing: .14em; }
@@ -465,7 +465,7 @@ summary { cursor: pointer; }
 .wojsko nav button[aria-selected=true] { background: var(--soft); color: var(--accent); }
 .wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2 { color: var(--accent); }
 .wojsko #messages .out { background: #2b3514; }
-.wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #8fd14f; border-radius: 0; background: #0e1309e6; color: #b9f27c; }
+.wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #c6c3ae; border-radius: 0; background: #0e1309e6; color: #dedbc8; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
 .wojsko .leaflet-control-attribution, .wojsko .leaflet-control-scale-line { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
 .wojsko .leaflet-control-attribution a { color: var(--ink); }
@@ -529,7 +529,7 @@ summary { cursor: pointer; }
 #podsluch-stan { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #pasek .ciasno { display: none; }  /* nie mieści się przy tym powiększeniu */
 .aprsdroid #pasek { --p-bg: #111; --p-ink: #fff; --p-dim: #b0b0b0; --p-glow: #33b5e5; --p-line: #333; --p-radio: #30d030; --p-aprsis: #a0a0e0; --p-nadane: #ffbb33; }
-.wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #a4d037; --p-line: #5e5a32; --p-radio: #8fd14f; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #ddd6a81a; }
+.wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #bdb9a1; --p-line: #5e5a32; --p-radio: #c6c3ae; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #ddd6a81a; }
 .wojsko #pasek, .wojsko .p-lamps i { border-radius: 0; }
 .wojsko #pasek small { text-transform: uppercase; letter-spacing: .04em; }
 @media (max-width: 1000px) { #pasek #p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 calc(8px * var(--s)); } }
@@ -707,7 +707,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 :root.bez-apli:not(.aprsdroid) .mark.net .call { color: #3f2b80; }
 :root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark .call, :root.bez-apli.wojsko .mark .call { color: #e8f4f2; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
 :root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark.net .call, :root.bez-apli.wojsko .mark.net .call { color: #d6ccff; }
-:root.bez-apli.wojsko .mark .call { color: #b9f27c; }
+:root.bez-apli.wojsko .mark .call { color: #dedbc8; }
 :root.bez-apli.wojsko .mark.net .call { color: #f0cf85; }
 :root.bez-apli.lcd:not(.mapa-ciemna) .mark .call, :root.bez-apli.lcd:not(.mapa-ciemna) .mark.net .call { color: #111a08; text-shadow: 0 0 3px #c3cfa8, 0 0 3px #c3cfa8, 0 0 2px #c3cfa8, 0 0 2px #c3cfa8; }
 

@@ -10,7 +10,7 @@ var wektorSilnik = (function () {
     lcd: { land: '#a6b48a', border: '#1c2612', text: '#10170a', road: ['#1c2612', '#2a361c', '#45532f', '#66754a', '#74835a'] },
     lab: { dark: true, land: '#06130c', border: '#ffb040', text: '#a8f0b0', road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] },
     abc: { land: '#dcedab', border: '#e4572e', text: '#1f1d12', road: ['#d9542f', '#c07a2c', '#877a38', '#96936c', '#aeab88'] },
-    wojsko: { dark: true, land: '#10160b', border: '#8fae3a', text: '#d6cc9c', road: ['#9dbf3a', '#83a232', '#a89a62', '#6f6a3e', '#4b4a2c'] }
+    wojsko: { dark: true, land: '#10160b', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---

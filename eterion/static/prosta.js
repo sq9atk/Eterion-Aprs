@@ -7,8 +7,8 @@ var prostaLayer = (function () {
     road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] };
   var DARK = { dark: true, land: '#232a2e', water: '#16405a', country: '#9b7fb0', region: '#594a68', text: '#dbe5e7', halo: '#232a2e',
     road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] };
-  var ARMY = { dark: true, land: '#10160b', water: '#0c2320', country: '#8fae3a', region: '#4f5e28', text: '#d6cc9c', halo: '#10160b',
-    road: ['#9dbf3a', '#83a232', '#a89a62', '#6f6a3e', '#4b4a2c'] };
+  var ARMY = { dark: true, land: '#10160b', water: '#0c2320', country: '#9c9882', region: '#55523f', text: '#d6cc9c', halo: '#10160b',
+    road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] };
 
 
   var LCD = { land: '#a6b48a', water: '#849468', country: '#1c2612', region: '#55633f', text: '#10170a', halo: '#a6b48a',
