@@ -56,3 +56,4 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 | Protokoły AX.25/APRS, nadawanie i PTT, współbieżność, architektura, błąd bez znanej przyczyny | najmocniejszy (Opus) |
 
 Zaczynaj od tańszego. Przejdź na mocniejszy po dwóch nieudanych próbach. Podagenta uruchamiaj tylko do dużej, osobnej pracy, bo sam start kosztuje.
+- `eterion/powitanie.txt` grafika ASCII wyświetlana przy instalacji (postinst w `tools/deb.sh`); tylko ASCII, do 80 kolumn
