@@ -211,8 +211,10 @@ class PageTest(unittest.TestCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        with open(os.path.join(STATIC, 'app.js'), encoding='utf-8') as f:
-            self.script = f.read()
+        self.scripts = {}
+        for name in ('app', 'mapa', 'depesze', 'wysylka', 'sciezki', 'pomoc'):
+            with open(os.path.join(STATIC, name + '.js'), encoding='utf-8') as f:
+                self.scripts[name] = f.read()
 
     def post(self, path, data):
         c = http.client.HTTPConnection('127.0.0.1', self.server.server_address[1], timeout=10)
@@ -225,7 +227,7 @@ class PageTest(unittest.TestCase):
         self.engine.store.add_message('SQ9XYZ', 'in', time.time(), 'x', '1', 'odebrano', 'radio')
         self.assertEqual(self.post('/api/chat', {'action': 'clear', 'peer': 'SQ9XYZ'})[0], 200)
         self.assertEqual(self.engine.store.messages('SQ9XYZ'), [])
-        actions = set(re.findall(r"'/api/chat', \{ action: '(\w+)'", self.script))
+        actions = set(re.findall(r"'/api/chat', \{ action: '(\w+)'", self.scripts['depesze']))
         self.assertIn('clear', actions)
         for action in actions:
             self.assertEqual(self.post('/api/chat', {'action': action, 'peer': 'SQ9XYZ', 'id': 1})[0], 200, action)
@@ -237,11 +239,12 @@ class PageTest(unittest.TestCase):
         self.assertIn('disk is full', answer['error'])
 
     def test_zmienne_skryptu_sie_nie_powtarzaja(self):
-        names = []
-        for line in re.findall(r'^  var (.*)$', self.script, re.M):  # wspólny zakres całego pliku
-            names += re.findall(r'(?:^|, )(\w+) = (?!=)', re.sub(r'\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]', '', line))
-        self.assertIn('mapTimer', names)
-        self.assertEqual([n for n, count in collections.Counter(names).items() if count > 1], [])
+        for script in sorted(self.scripts):
+            names = []
+            for line in re.findall(r'^  var (.*)$', self.scripts[script], re.M):  # wspólny zakres całego pliku
+                names += re.findall(r'(?:^|, )(\w+) = (?!=)', re.sub(r'\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]', '', line))
+            self.assertTrue(names, script)
+            self.assertEqual([n for n, count in collections.Counter(names).items() if count > 1], [], script)
 
 
 if __name__ == '__main__':
