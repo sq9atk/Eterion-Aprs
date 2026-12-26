@@ -226,6 +226,12 @@
       button('scale-' + k + '-more', '+', k === 'd' ? 'więcej' : 'powiększ', 1);
     });
   });
+  var head = $('scales').insertBefore(el('div', 'head', ''), $('scales').firstChild);
+  var cross = head.appendChild(el('button', 'x', '✕'));
+  cross.type = 'button';
+  cross.title = 'Zamknij';
+  cross.setAttribute('aria-label', cross.title);
+  cross.onclick = function () { openScales(false); };
   var reset = $('scales').appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Wszystko na zwykłe'));
   reset.type = 'button';
   reset.onclick = function () {
@@ -234,7 +240,7 @@
   };
   window.addEventListener('resize', function () { applyScales(); fitBar(); placeScales(); });
   $('scale-open').onclick = function () { openScales($('scales').hidden); };
-  // zamyka je tylko drugie kliknięcie „Aa”: można klikać w programie i patrzeć na efekt
+  // zamyka je krzyżyk albo drugie kliknięcie „Aa”: można klikać w programie i patrzeć na efekt
   showScales();
   fitBar();
 

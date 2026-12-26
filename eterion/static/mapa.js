@@ -287,8 +287,18 @@ window.Mapa = function (app) {
 
   // Chmurka stacji na mapie tylko po kliknięciu (nie po najechaniu); zamyka ją klik w mapę albo Esc
   var tipped = null;
+  function withClose(box) {  // krzyżyk w rogu chmurki; ma stać przed treścią, żeby tekst go opływał
+    var x = el('button', 'x-tip', '✕');
+    x.type = 'button';
+    x.title = 'Zamknij';
+    x.setAttribute('aria-label', x.title);
+    L.DomEvent.disableClickPropagation(x);
+    x.onclick = closeTip;
+    box.insertBefore(x, box.firstChild);
+    return box;
+  }
   function clickTip(m, content) {
-    m.bindTooltip(content, tipOptions());
+    m.bindTooltip(function () { return withClose(content()); }, tipOptions());
     if (!vector) m.off('mouseover').off('mouseout');  // Leaflet sam pokazuje po najechaniu
   }
   function openTip(m) {
