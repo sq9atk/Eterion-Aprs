@@ -27,7 +27,7 @@ class Refused(Exception):
 
 
 def header(ts):
-    """Nagłówek jak w dzienniku wiadomości Xastira. Nazwy na stałe, bo zależą od języka systemu."""
+    """Nagłówek z datą i czasem depeszy. Nazwy na stałe, bo zależą od języka systemu."""
     t = time.localtime(ts)
     return '# {}  {} {} {} {}'.format(int(ts), DAYS[t.tm_wday], MONTHS[t.tm_mon - 1],
                                       time.strftime('%d %H:%M:%S', t), time.strftime('%Z %Y', t))

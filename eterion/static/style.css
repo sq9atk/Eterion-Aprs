@@ -608,6 +608,20 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .wektor .track-dot { z-index: 1; }
 
 .leaflet-bar a.map-button[aria-pressed=true] { background: var(--accent); color: var(--bg); }
+.leaflet-bar a.map-button[aria-expanded=true] { background: var(--accent); color: var(--bg); }
+
+/* Zakładki mapy: okienko obok słupka przycisków */
+.bookmarks { position: absolute; z-index: 1150; right: calc(10px * var(--s) + 30px * var(--pu, 1) + 8px); bottom: calc(26px * var(--t)); display: flex; flex-direction: column; box-sizing: border-box; width: calc(260px * var(--m)); max-width: calc(100% - 30px * var(--pu, 1) - 30px); max-height: calc(100% - 36px * var(--t)); padding: calc(8px * var(--s)) calc(10px * var(--s)) calc(10px * var(--s)); border-radius: 10px; background: var(--bg); color: var(--ink); box-shadow: 0 6px 28px #0005; cursor: default; pointer-events: auto; }
+.bookmarks[hidden] { display: none; }
+.bookmarks .head, .bookmarks li, .bookmarks form { display: flex; align-items: center; }
+.bookmarks .head b { flex: 1; }
+.bookmarks ul { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: calc(6px * var(--s)) 0; padding: 0; list-style: none; }
+.bookmarks li + li { margin-top: calc(3px * var(--s)); }
+.bookmarks li form { flex: 1; min-width: 0; }
+.bookmarks button { flex: none; min-height: 0; margin-left: calc(4px * var(--s)); padding: calc(3px * var(--s)) calc(8px * var(--s)); }
+.bookmarks button.name { flex: 1; min-width: 0; margin-left: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.bookmarks input { flex: 1; min-width: 0; width: 100%; }
+.bookmarks p { margin: calc(8px * var(--s)) 0; color: var(--dim); }
 
 /* Morski: granat i turkus jak na mostku */
 :root.morski { --bg: #0e2a3d; --soft: #16384f; --line: #2f5872; --ink: #e6f4fa; --dim: #97bccd; --bar: #071a29; --radio: #4fe0c0; --net: #aebcff; --accent: #ffc857; --bad: #ffab9a; }

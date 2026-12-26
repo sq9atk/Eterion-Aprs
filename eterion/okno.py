@@ -2,7 +2,9 @@
 
 Biblioteki GTK są z systemu i mogą ich nie być: wtedy run() zgłasza NoWindow i zostaje przeglądarka.
 """
+import http.client
 import os
+import urllib.request
 
 from . import VERSION, config
 
@@ -39,6 +41,16 @@ def _data_dir():
     # okno aprs-okno sprzed 0.30 trzymało tu rozmiary i ustawienia widoku: nie gubimy ich
     old = os.path.expanduser('~/.cache/aprs-okno')
     return old if os.path.isdir(old) else os.path.join(config.DIR, 'okno')
+
+
+def tell_closed(port):
+    """Mówi programowi, że użytkownik zamknął okno. Gdy go już nie ma, nie ma komu mówić."""
+    request = urllib.request.Request('http://127.0.0.1:{}/tryb/okno-zamkniete'.format(port), b'{}',
+                                     {'Content-Type': 'application/json'})
+    try:
+        urllib.request.urlopen(request, timeout=3).close()
+    except (OSError, http.client.HTTPException) as e:
+        print('Nie udało się zakończyć programu: {}'.format(e))
 
 
 def run(url, port, fullscreen=False):
@@ -86,6 +98,7 @@ def run(url, port, fullscreen=False):
             self.view.connect('web-process-crashed', self.crashed)
             self.connect('key-press-event', self.key)
             self.connect('window-state-event', self.state)
+            self.connect('delete-event', self.closed_by_user)
             self.add(self.view)
             self.view.load_uri(url)
             self.show_all()
@@ -110,6 +123,11 @@ def run(url, port, fullscreen=False):
             else:
                 self.fullscreen()
 
+        def closed_by_user(self, *args):
+            """Krzyżyk okna (i Ctrl+Q). Program sam rozstrzyga, czy ma się z tym zakończyć."""
+            tell_closed(port)
+            return False
+
         def state(self, _, event):
             self.full = bool(event.new_window_state & Gdk.WindowState.FULLSCREEN)
 
@@ -133,7 +151,7 @@ def run(url, port, fullscreen=False):
             if uri.startswith(base) or uri == 'about:blank':
                 return False
             decision.ignore()
-            if uri.startswith(('http://', 'https://')):
+            if uri.startswith(('http://', 'https://', 'mailto:')):
                 Gio.AppInfo.launch_default_for_uri(uri, None)
             return True
 

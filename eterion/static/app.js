@@ -1206,6 +1206,8 @@
   // --- zamykanie programu ---
 
   var quitArmed = 0;
+  // w oknie programu krzyżyk okna wystarcza; w zwykłej przeglądarce zamknięcie karty nie kończy programu
+  if (window.aprsOkno) $('quit').hidden = true;
   function windowOnly() { return mode === 'serwer' && !remoteMe; }
   function disarmQuit() {
     quitArmed = 0;

@@ -45,7 +45,9 @@ Przy włączonym radiu program nadaje wyłącznie przez radio, także gdy Direwo
 
 ## Przyciski na mapie
 
-Przyciski mapy stoją w jednym słupku w prawym dolnym rogu: pełny ekran, przybliżanie i oddalanie oraz „Moja lokalizacja”, która pokazuje Twoją stację.
+Przycisk pełnego ekranu jest w prawym górnym rogu mapy. Pozostałe stoją w słupku w prawym dolnym rogu: przybliżanie i oddalanie, „Moja lokalizacja”, która pokazuje Twoją stację, oraz „Zakładki mapy”.
+
+Zakładka zapamiętuje miejsce i przybliżenie mapy. Można ją nazwać (bez nazwy dostaje lokator środka mapy), przemianować i usunąć. Na górze są najczęściej używane. Jest ich najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zakładki zapisują się na komputerze, na którym otwarte jest okno.
 
 Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć zaznaczony obszar.
 
@@ -63,7 +65,7 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól programowi nadawać”.
 - Beacon co ustalony czas jest na początku wyłączony. Włącza się go w Ustawieniach.
-- Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio. Nie uruchamiaj obok Xastira z tym samym znakiem, bo potwierdzą oba.
+- Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
 
 ## Ścieżki i biuletyny
@@ -105,8 +107,8 @@ Tryb wybiera się w Ustawieniach („Tryb pracy”) albo prawym przyciskiem na i
 Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie normalnym i serwer port panelu i liczbę zdalnych okien (otwartych interfejsów z innych komputerów), w trybie interfejs serwer i stan połączenia. Kliknięcie otwiera wybór trybu.
 
 - **Normalnie**: program z radiem i strona na tym samym komputerze.
-- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion APRS” ją otworzy. Po przełączeniu okno zostaje otwarte i mówi, że program pracuje w tle; po starcie komputera się nie otwiera. Krzyżyk zamyka wtedy samo okno, serwer działa dalej; żeby go wyłączyć, zmień tryb na normalny i zamknij program.
-- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073); „Szukaj w sieci” pokazuje serwery z sieci lokalnej i po kliknięciu wpisuje wszystko poza użytkownikiem. Ten komputer nie używa wtedy swojego radia: beacon, depesze i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
+- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion APRS” ją otworzy. Po przełączeniu okno zostaje otwarte i mówi, że program pracuje w tle; po starcie komputera się nie otwiera. Krzyżyk okna zamyka wtedy samo okno, serwer działa dalej; żeby go wyłączyć, wybierz „Zakończ Eterion APRS” z ikony przy zegarze.
+- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073); „Szukaj w sieci” pokazuje serwery z sieci lokalnej i po kliknięciu wpisuje wszystko poza użytkownikiem. Ten komputer nie używa wtedy swojego radia: beacon, depesze i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk okna zamyka sam interfejs.
 
 Na serwerze musi działać Eterion APRS (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `eterion` (klucze założone przed 0.29: `aprs-panel`); pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
 
@@ -126,7 +128,7 @@ Ustawienia → „Komputer z radiem” ma przyciski ponownego uruchomienia Direw
 
 ## Maile z depesz
 
-W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Odebrany obrazek przychodzi osobnym mailem „APRS: obrazek od …” z plikiem PNG w załączniku. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki. Skrypt `aprs_msg.py` trzeba wyłączyć, bo maile przyjdą podwójnie.
+W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Odebrany obrazek przychodzi osobnym mailem „APRS: obrazek od …” z plikiem PNG w załączniku. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki.
 
 ## Mapa wektorowa
 
@@ -140,7 +142,7 @@ W Ustawieniach „Mapa: Prosta, wbudowana”. Drogi do powiatowych, rzeki, jezio
 
 Przyciski „Wyczyść” (nad listą ramek, w szczegółach stacji, nad listą rozmów i w rozmowie) kasują po drugim kliknięciu to, co pokazuje program. Dziennik na dysku zostaje.
 
-Krzyżyk w prawym górnym rogu (dwa kliknięcia) zamyka program. Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
+Krzyżyk okna zamyka program (w trybie serwer tylko okno). W przeglądarce, gdzie zamknięcie karty nie kończy programu, służy do tego ✕ na górnej belce (dwa kliknięcia). Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
 
 ## Mapa z innego komputera
 
@@ -159,6 +161,10 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 - `eterion --pobierz-mape` pobiera mapę w terminalu
 
 Ustawienia (także poczty), historia, mapa i dziennik są w katalogu `~/.eterion`. Przy pierwszym uruchomieniu program przenosi tam dane z `~/.config/aprs-panel`, `~/.local/share/aprs-panel` i dziennik z `~/aprs-panel`. W miejscu dwóch pierwszych katalogów zostają dowiązania do `~/.eterion`. Usunięcie programu: `sudo apt remove eterion`.
+
+## Autor
+
+SQ9ATK, https://vhf.com.pl, sq9atk@vhf.com.pl
 
 ## Licencje
 

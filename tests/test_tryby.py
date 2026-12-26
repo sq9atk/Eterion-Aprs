@@ -187,6 +187,16 @@ class Tryby(unittest.TestCase):
             self.assertTrue(here.called)
             self.assertFalse(there.called)
 
+    def test_krzyzyk_okna_konczy_program_poza_serwerem(self):
+        server = self.server()
+        for mode, ends in (('normalny', True), ('interfejs', True), ('serwer', False)):
+            server.panel = mock.Mock(mode=mode, ready=True)
+            with mock.patch.object(server, 'shutdown') as shutdown:
+                self.assertEqual(self.ask(server, 'POST', '/tryb/okno-zamkniete', {})[0], 200)
+                time.sleep(.1)
+                self.assertEqual(shutdown.called, ends, mode)
+        server.panel = None
+
     def test_polaczony_sam_ze_soba(self):
         near = self.server(engine=False)
         near.tunnel = FakeTunnel(near.server_address[1])

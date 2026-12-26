@@ -250,7 +250,7 @@
       <details class="section" id="set-nadawanie">
         <summary>Nadawanie</summary>
         <label class="check"><input type="checkbox" name="transmit"> Pozwól programowi nadawać</label>
-        <p class="hint">Dotyczy radiolatarni, czatu i potwierdzeń, które program odsyła sam. Zostaw wyłączone, dopóki obok działa Xastir z tym samym znakiem.</p>
+        <p class="hint">Dotyczy radiolatarni, czatu i potwierdzeń, które program odsyła sam.</p>
         <label>Ścieżka depesz <input name="path" autocomplete="off"></label>
         <p class="hint">Tędy idą depesze, jeśli rozmowa nie ma własnej ścieżki, a także biuletyny i zapytania. Radiolatarnia ma swoją, w sekcji „Radiolatarnia”.</p>
       </details>
@@ -302,7 +302,7 @@
         <label>Hasło <input name="smtp.password" type="password" autocomplete="new-password"></label>
         <label>Adres nadawcy <input name="smtp.from" autocomplete="off" placeholder="taki jak login"></label>
         <label>Wyślij na adres <input name="smtp.to" autocomplete="off"></label>
-        <p class="hint">Mailem idzie każda depesza do Twojego znaku, także z innym SSID. Gdy nie ma internetu, program ponawia przez 3 dni. Wyłącz wtedy skrypt aprs_msg.py, bo maile przyjdą podwójnie.</p>
+        <p class="hint">Mailem idzie każda depesza do Twojego znaku, także z innym SSID. Gdy nie ma internetu, program ponawia przez 3 dni.</p>
         <div class="row"><button type="button" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
       </details>
       <details class="section" id="set-mapa">
@@ -366,6 +366,7 @@
       <details class="section" id="set-about">
         <summary>O programie</summary>
         <p class="about-name">Eterion APRS <b id="about-version">–</b></p>
+        <p>Autor: SQ9ATK · <a href="https://vhf.com.pl" target="_blank" rel="noopener">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></p>
         <p>Klient APRS / APRS-IS: mapa stacji, depesze, obrazki i podgląd ramek z Direwolfa albo z internetu. Radiem kluczuje Direwolf, nigdy sam panel.</p>
         <p class="hint">Rzeźba terenu: Copernicus DEM, © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, udostępniane przez Unię Europejską i ESA.</p>
         <dl>
@@ -420,6 +421,7 @@
 <script src="foto.js"></script>
 <script src="wysylka.js"></script>
 <script src="depesze.js"></script>
+<script src="zakladki.js"></script>
 <script src="mapa.js"></script>
 <script src="app.js"></script>
 <script src="vendor/jquery.min.js"></script>

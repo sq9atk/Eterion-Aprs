@@ -197,6 +197,7 @@ var wektorSilnik = (function () {
     var controls = el('div', 'leaflet-control-container', box);
     var map = {
       corner: {
+        top: el('div', 'leaflet-top leaflet-right', controls),
         right: el('div', 'leaflet-bottom leaflet-right', controls),
         left: el('div', 'leaflet-bottom leaflet-left', controls)
       },
@@ -580,6 +581,7 @@ var wektorSilnik = (function () {
       var z = Math.log(Math.min((width - 2 * pad[0]) / (w || 1e-9), (height - 2 * pad[1]) / (h || 1e-9))) / Math.LN2;
       moved((toX(b.w) + toX(b.e)) / 2, (toY(b.n) + toY(b.s)) / 2, clamp(Math.min(Math.floor(z), options && options.maxZoom || MAXZ)));
     };
+    map.getContainer = function () { return box; };
     map.getCenter = function () { return latLng([toLat(cy), toLng(cx)]); };
     map.getZoom = function () { return zoom; };
     map.getBounds = function () {

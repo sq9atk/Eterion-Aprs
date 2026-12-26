@@ -47,6 +47,7 @@ GET_UNDER = (  # reszta adresu jest argumentem metody
 )
 POST_HERE = {
     '/api/quit': '_post_quit',
+    '/tryb/okno-zamkniete': '_post_window_closed',
     '/tryb/widok': '_post_view',
     '/tryb/autostart': '_post_autostart',
     '/tryb/dzwiek': '_post_sound',
@@ -296,6 +297,14 @@ class Handler(BaseHTTPRequestHandler):
     def _post_quit(self, data):  # w trybie „interfejs” zamyka tylko interfejs, serwer działa dalej
         self._send(200, {})
         self._shutdown()
+
+    def _post_window_closed(self, data):
+        """Krzyżyk okna programu kończy program. Serwer ma działać dalej w tle, więc tam zamyka się samo okno."""
+        panel = self.server.panel
+        stays = bool(panel and panel.ready and panel.mode == 'serwer')
+        self._send(200, {'stays': stays})
+        if not stays:
+            self._shutdown()
 
     def _post_view(self, data):
         try:

@@ -58,7 +58,8 @@ cat > "$R/DEBIAN/control" <<X
 Package: eterion
 Version: $V
 Architecture: all
-Maintainer: eterion <eterion@localhost>
+Maintainer: SQ9ATK <sq9atk@vhf.com.pl>
+Homepage: https://vhf.com.pl
 Installed-Size: $(du -sk "$R/usr" | cut -f1)
 Conflicts: aprs-panel
 Replaces: aprs-panel
