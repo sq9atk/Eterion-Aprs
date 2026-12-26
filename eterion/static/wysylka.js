@@ -156,7 +156,7 @@ window.Wysylka = function () {
         var big = r.parts > r.max;
         $('image-ok').disabled = big || plain && !tall;
         imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + ', co najmniej ' + (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min') + ' nadawania' +
-          (big ? '. Za dużo, najwięcej ' + r.max + ': zmniejsz rozmiar albo liczbę stopni.' : long && r.parts > 1 ? '. Odbiorca musi mieć Eterion APRS co najmniej 0.67.0.' : levels > 2 || w > 96 || p.h > 96 ? '. Odbiorca musi mieć Eterion APRS co najmniej 0.65.0.' : ''), big);
+          (big ? '. Za dużo, najwięcej ' + r.max + ': zmniejsz rozmiar albo liczbę stopni.' : ''), big);
       }, function (e) { if (asked === ready) imageInfo(e.message, true); });
     }, 250);
   }
@@ -288,7 +288,7 @@ window.Wysylka = function () {
     $('image-title').textContent = 'Wyślij obrazek do ' + peer;
     $('image-work').hidden = true;
     $('image-ok').disabled = true;
-    imageInfo('Rozmówca też musi używać Eterion APRS w wersji co najmniej 0.9.0.');
+    imageInfo('Rozmówca też musi używać aktualnego Eterion APRS.');
     $('image-dialog').hidden = false;
     $('image-picks').firstChild.focus();
   }

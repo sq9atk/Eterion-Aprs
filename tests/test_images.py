@@ -108,7 +108,7 @@ class ImageTest(unittest.TestCase):
 
     def test_najwiekszy_szum(self):
         sent = picture(96, 96, 0.5)
-        self.assertEqual(self.a.image_size(sent)['parts'], images.MAX_PARTS)
+        self.assertEqual(self.a.image_size(sent)['parts'], 24)
         self.a.image_send('SQ9XYZ', sent)
         self.run_for(300)
         self.check_arrived(sent)
@@ -205,15 +205,15 @@ class ImageTest(unittest.TestCase):
     def test_smieci_z_eteru(self):
         def hear(text, source='radio', src='SQ9XYZ'):
             self.a.on_frame(source, Frame(src, 'APRS', [], (':SP3ABC-1 :' + text).encode()))
-        for text in ('#%zz?f', '#%zz+', '#%zz!', '#%zz-', '#%zz:!abc', 'Obrazek 199x99 z aprs-panel #%zz=051b00000000',
-                     'Obrazek 64x64 z aprs-panel #%zz=001b00000000', 'Obrazek 64x64 z aprs-panel #%zz=991b00000000'):
+        for text in ('#%zz?f', '#%zz+', '#%zz!', '#%zz-', '#%zz:!abc', 'Obrazek 199x99 z Eterion #%zz=051b00000000',
+                     'Obrazek 64x64 z Eterion #%zz=001b00000000', 'Obrazek 64x64 z Eterion #%zz=991b00000000'):
             hear(text)
-        hear('Obrazek 64x64 z aprs-panel #%zz=051b00000000', 'aprsis')
+        hear('Obrazek 64x64 z Eterion #%zz=051b00000000', 'aprsis')
         self.assertEqual(self.a.store.messages('SQ9XYZ'), [])
         self.run_for(30)
         self.assertEqual(self.texts('SP3ABC-1'), ['#%zz-'])
         for i in range(8):  # nikt nie zajmie stacji wieloma obrazkami naraz
-            hear('Obrazek 64x64 z aprs-panel #%z{}=011b00000000'.format(i))
+            hear('Obrazek 64x64 z Eterion #%z{}=011b00000000'.format(i))
         self.assertEqual(len(self.a.store.messages('SQ9XYZ')), images.MAX_INCOMING)
         hear('#%z0:!zzzzzz')  # zła suma: prosi od nowa, ale nie bez końca
         self.assertEqual(self.a.store.messages('SQ9XYZ')[0]['state'], 'odbieranie')
@@ -289,15 +289,9 @@ class ImageTest(unittest.TestCase):
 
     def test_mail_pomija_ramki_obrazka(self):
         self.a.config = dict(self.a.config, smtp={'enabled': True, 'host': '127.0.0.1', 'port': 1, 'encryption': 'none', 'from': 'a@b.pl', 'to': 'c@d.pl'})
-        for text in ('#%zz:!abc', 'Obrazek 64x64 z aprs-panel #%zz=051b00000000'):
+        for text in ('#%zz:!abc', 'Obrazek 64x64 z Eterion #%zz=051b00000000'):
             self.a.on_frame('radio', Frame('SQ9XYZ', 'APRS', [], (':SP3ABC-1 :' + text).encode()))
         self.assertEqual(self.a.store.mail_waiting(), 0)
-
-
-class Announcement(unittest.TestCase):
-    def test_old_and_new_name(self):
-        for name in ('Eterion', 'aprs-panel'):
-            self.assertTrue(images.START.match('Obrazek 64x64 z {} #%k7=052d1a2b3c4d'.format(name)), name)
 
 
 def gray(width, height, levels, seed=1, noise=False):
@@ -330,7 +324,7 @@ class GrayTest(unittest.TestCase):
 
     def test_duzo_czesci(self):
         data = picture(128, 128, noise=.2)
-        self.assertGreater(self.a.image_size(data)['parts'], images.MAX_PARTS)
+        self.assertGreater(self.a.image_size(data)['parts'], 24)
         row = self.send_and_get(data)
         self.assertEqual((row['state'], row['image']['bits']), ('odebrano', data['bits']))
 
@@ -340,15 +334,6 @@ class GrayTest(unittest.TestCase):
         self.assertGreater(size['parts'], size['max'])
         with self.assertRaises(config.ConfigError):
             self.a.image_send('SQ9XYZ', data)
-
-    def test_starsza_wersja_nie_bierze_nowego_za_stary(self):
-        old = images.re.compile(r'^Obrazek (\d{1,2})x(\d{1,2}) z (?:Eterion|aprs-panel) #%')
-        self.a.image_send('SQ9XYZ', gray(64, 64, 4))
-        self.a.image_send('SQ9XYZ', picture(128, 128))
-        self.run_for(20)
-        offers = [f.info.decode()[11:] for _, me, f in self.log if me == 'SP3ABC-1' and b'Obrazek' in f.info]
-        self.assertGreaterEqual(len(offers), 2)
-        self.assertFalse([t for t in offers if old.match(t)])
 
 
 class LongTest(unittest.TestCase):
@@ -366,7 +351,17 @@ class LongTest(unittest.TestCase):
         self.assertEqual(max(map(len, sent)), 11 + 6 + images.LONG_PART)
         self.assertIn('Obrazek 64x64+ z Eterion', sent[0])
 
-    def test_jedna_ramka_idzie_po_staremu(self):
-        self.a.image_send('SQ9XYZ', dict(picture(16, 16), long=True))
-        self.run_for(5)
-        self.assertIn('Obrazek 16x16 z Eterion', self.log[0][2].info.decode())
+    def test_dosyla_zgubione_dlugie_ramki(self):
+        lost = []
+
+        def lose(me, info):
+            if ':' + bitmap.ALPHABET[1] in info[14:17]:
+                lost.append(info)
+                return len(lost) == 1
+        self.lose = lose
+        data = dict(picture(noise=.1), long=True)
+        self.a.image_send('SQ9XYZ', data)
+        self.run_for(400)
+        row = self.b.store.messages('SP3ABC-1')[-1]
+        self.assertEqual((row['state'], row['image']['bits']), ('odebrano', data['bits']))
+        self.assertEqual(len(lost), 2)  # zgubiona i dosłana

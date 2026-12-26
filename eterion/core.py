@@ -13,7 +13,7 @@ from .bulletin import Bulletins
 from .chat import Chat
 from .decode import decode
 from .digis import Digis
-from .images import GAP, limit, part_count
+from .images import GAP, MAX_PARTS, part_count
 from .links import AgwLink, AprsIsLink, KissLink
 from .mail import Mail
 
@@ -578,7 +578,7 @@ class Engine(object):
         """Ile ramek zajmie obrazek i ile sekund potrwa, bez powtórek."""
         width, height, bits, levels = self._picture(data)
         parts = part_count(bitmap.encode(width, height, bits, levels)[1], data.get('long') is True)
-        return {'parts': parts, 'seconds': parts * GAP, 'max': limit(width, height, levels)}
+        return {'parts': parts, 'seconds': parts * GAP, 'max': MAX_PARTS}
 
     def image_send(self, peer, data):
         peer = self._peer(peer)
@@ -586,7 +586,7 @@ class Engine(object):
         self._not_blocked(peer)
         width, height, bits, levels = self._picture(data)
         long = data.get('long') is True
-        if part_count(bitmap.encode(width, height, bits, levels)[1], long) > limit(width, height, levels):
+        if part_count(bitmap.encode(width, height, bits, levels)[1], long) > MAX_PARTS:
             raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
         with self.lock:
             return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b', levels, long)

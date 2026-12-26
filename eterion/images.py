@@ -7,8 +7,7 @@ Wszystkie ramki to zwykłe wiadomości bez numeru, więc inne programy ich nie p
     #%k7:!....                                     jedna część: jej numer i treść
     #%k7+    #%k7!    #%k7-                        mam cały / nie chcę / nadawca przerwał
 
-W szarościach zapowiedź ma po rozmiarze liczbę odcieni: „Obrazek 64x64/4 z Eterion …”. Takiej zapowiedzi i boku
-ponad 96 starsze wersje nie rozpoznają (pokazują ją jako zwykłą depeszę), więc nie złożą z części błędnego obrazka.
+W szarościach zapowiedź ma po rozmiarze liczbę odcieni: „Obrazek 64x64/4 z Eterion …”.
 
 Długie ramki (wybór nadawcy) niosą po 200 znaków treści zamiast 61. To więcej niż 67 znaków wiadomości ze specyfikacji
 APRS, ale ramka AX.25 i APRS-IS to mieszczą. W zapowiedzi jest wtedy „+” po rozmiarze: „Obrazek 64x64+ z Eterion …”.
@@ -27,8 +26,7 @@ from . import bitmap, png
 
 PART = 61  # znaków treści w jednej wiadomości: 67 bez #%k7:!
 LONG_PART = 200  # w długiej ramce
-MAX_PARTS = 24  # czarno-biały do 96 punktów, tyle przyjmują też starsze wersje
-BIG_PARTS = 90  # szarości i bok ponad 96; numer części musi zmieścić się w jednym znaku
+MAX_PARTS = 90  # numer części musi zmieścić się w jednym znaku
 GAP = 5  # przerwa między częściami, żeby inni też mogli nadawać
 SAME_GAP = 30  # przekaźniki odrzucają szybsze powtórki tej samej treści
 OFFER = (30, 60, 120, 240)  # odstępy po kolejnych zapowiedziach
@@ -42,14 +40,9 @@ MAX_INCOMING = 4  # odbierane naraz, żeby nikt nie zmusił stacji do ciągłego
 OUT, IN = ('zapowiedz', 'wysylanie'), ('odbieranie',)
 DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
-# nazwa w zapowiedzi to część protokołu; „aprs-panel” wysyłają starsze wersje i nadal to przyjmujemy
-START = re.compile(r'^Obrazek (\d{1,3})x(\d{1,3})(?:/([3-6]))?(\+)? z (?:Eterion|aprs-panel) #%([0-9a-z]{2})=(\d\d)([0-3])([db])([0-9a-f]{8})$')
+# nazwa w zapowiedzi to część protokołu
+START = re.compile(r'^Obrazek (\d{1,3})x(\d{1,3})(?:/([3-6]))?(\+)? z Eterion #%([0-9a-z]{2})=(\d\d)([0-3])([db])([0-9a-f]{8})$')
 OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,23})|:([!-z}])([!-z}]{1,200}))$')
-
-
-def limit(width, height, levels):
-    """Ile części może mieć obrazek."""
-    return MAX_PARTS if levels == 2 and max(width, height) <= 96 else BIG_PARTS
 
 
 def part_count(text, long=False):
@@ -124,7 +117,6 @@ class Images(object):
         now = time.time()
         codec, text = bitmap.encode(width, height, bits, levels)
         title = _title(width, height, levels)
-        long = long and len(text) > PART  # krótki obrazek idzie po staremu, odbiorą go też starsze wersje
         row = self.store.add_message(peer, 'out', now, title, None, 'zapowiedz', 'radio')
         image = {
             'ref': DIGITS[row['id'] // 36 % 36] + DIGITS[row['id'] % 36], 'w': width, 'h': height, 'codec': codec,
@@ -206,7 +198,7 @@ class Images(object):
         width, height, levels, count = (int(found.group(n) or 2) for n in (1, 2, 3, 6))
         long, ref, codec, via, crc = (found.group(n) for n in (4, 5, 7, 8, 9))
         if not (all(bitmap.MIN_SIDE <= s <= bitmap.MAX_SIDE for s in (width, height))
-                and 1 <= count <= (BIG_PARTS if long else limit(width, height, levels))):
+                and 1 <= count <= MAX_PARTS):
             return
         row, image = self.store.find_image(peer, 'in', ref)
         same = image and (image['crc'], image['codec'], image['w'], image['h'], len(image['parts']),
