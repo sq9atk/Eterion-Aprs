@@ -116,15 +116,20 @@ window.Pomoc = (function () {
   function failed(b) { return function (e) { b.title = e.message; b.textContent = 'Nie udało się'; }; }
 
   // obrazek z punktów, powiększony całkowitą liczbę razy; black(i) mówi, czy punkt jest czarny
-  function paint(canvas, w, h, black) {
-    var zoom = Math.floor(200 / Math.max(w, h)), g;
+  /* shade(i): 0 albo false to biały punkt, levels - 1 (przy czarno-białym true) to czarny */
+  function paint(canvas, w, h, shade, levels) {
+    var zoom = Math.max(w, h) > 100 ? 2 : Math.floor(200 / Math.max(w, h)), top = (levels || 2) - 1, g;
     canvas.width = w * zoom;
     canvas.height = h * zoom;
     g = canvas.getContext('2d');
     g.fillStyle = '#fff';
     g.fillRect(0, 0, canvas.width, canvas.height);
-    g.fillStyle = '#000';
-    for (var i = 0; i < w * h; i++) if (black(i)) g.fillRect(i % w * zoom, Math.floor(i / w) * zoom, zoom, zoom);
+    for (var i = 0; i < w * h; i++) {
+      var v = +shade(i), tone = Math.round(255 - v * 255 / top);
+      if (!v) continue;
+      g.fillStyle = 'rgb(' + tone + ',' + tone + ',' + tone + ')';
+      g.fillRect(i % w * zoom, Math.floor(i / w) * zoom, zoom, zoom);
+    }
   }
 
   return { $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,

@@ -56,7 +56,7 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 #image-picks button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 #image-picks img { display: block; width: 100%; height: 100%; background: #fff; }
 #image-work { display: flex; flex-wrap: wrap; }
-#image-work .picture { flex: none; display: flex; align-items: center; justify-content: center; width: calc(212px * var(--u)); height: calc(212px * var(--u)); min-width: 200px; min-height: 200px; margin: 0 calc(16px * var(--s)) calc(8px * var(--s)) 0; border-radius: 6px; background: var(--soft); }
+#image-work .picture { flex: none; display: flex; align-items: center; justify-content: center; width: calc(212px * var(--u)); height: calc(212px * var(--u)); min-width: 256px; min-height: 256px; margin: 0 calc(16px * var(--s)) calc(8px * var(--s)) 0; border-radius: 6px; background: var(--soft); }
 #image-work .zoom { display: flex; align-items: flex-end; }
 #image-work .zoom label { flex: 1; min-width: 0; }
 #image-work .zoom button { flex: none; width: calc(34px * var(--m)); margin: 0 0 calc(10px * var(--s)) calc(6px * var(--s)); padding-left: 0; padding-right: 0; }
@@ -292,7 +292,7 @@ summary { cursor: pointer; }
 #messages .out .kto { text-align: right; }
 #messages .kto, #messages small { opacity: .8; }
 .lcd #messages .kto, .lcd #messages small { opacity: .9; }
-#messages canvas { display: block; margin: calc(4px * var(--s)) 0; }
+#messages canvas { display: block; max-width: 100%; height: auto; margin: calc(4px * var(--s)) 0; }
 #messages li:first-child { margin-top: auto; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 3px; }
 #messages .out { align-self: flex-end; border-bottom-right-radius: 3px; background: #cfe8e4; }
@@ -599,6 +599,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .radios { margin: calc(8px * var(--s)) 0; }
 .radios > span { display: block; }
 .section .radios label, .dialog .radios label, #bulletin-form .radios label { display: block; margin: 0; cursor: pointer; }
+.dialog .radios.levels label { display: inline-block; margin-right: calc(12px * var(--s)); }
 .grid-label { pointer-events: none; }
 .grid-label span { position: absolute; left: 4px; bottom: 2px; white-space: nowrap; font: 600 calc(11px * var(--t)) "IBM Plex Sans", "DejaVu Sans", sans-serif; color: #2f5368; opacity: .8; text-shadow: 0 0 3px #fff, 0 0 2px #fff; }
 .grid-label span.dark { color: #a8c4d4; text-shadow: 0 0 3px #000, 0 0 2px #000; }

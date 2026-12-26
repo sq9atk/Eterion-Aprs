@@ -12,7 +12,7 @@ global.window = {};
 require(process.argv[1]);
 var jobs = JSON.parse(process.argv[2]);
 console.log(JSON.stringify(jobs.map(function (j) {
-  return window.Foto.dots(j[0], %d, %d, j[1], j[2], j[3]).map(Number);
+  return window.Foto.dots(j[0], %d, %d, j[1], j[2], j[3], j[4]).map(Number);
 })));
 """ % (W, H)
 
@@ -34,6 +34,14 @@ class FotoTest(unittest.TestCase):
                 self.assertEqual(count, sorted(count, reverse=True))
                 self.assertGreater(count[0], count[2])
                 self.assertGreater(count[2], count[4])
+
+    def test_stopnie_szarosci(self):
+        ramp = [x * 255 // (W - 1) for _ in range(H) for x in range(W)]
+        for way in ('zdjecie', 'plamy'):
+            for levels in (3, 6):
+                got = self.dots([[ramp, way, 0, 0, levels]])[0]
+                self.assertEqual(sorted(set(got)), list(range(levels)))
+                self.assertGreater(sum(got[::W]), sum(got[W - 1::W]))  # 0 biały, więc ciemny brzeg ma więcej
 
     def test_szczegoly_w_cieniu(self):
         # lewa połowa w cieniu, prawa w słońcu, w obu te same słabe paski

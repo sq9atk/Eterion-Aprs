@@ -59,15 +59,16 @@ window.Foto = (function () {
     return v.map(function (x) { return clamp(Math.pow(x, gamma) + light * .25); });
   }
   /* Rozprasza błąd na sąsiadów (Floyd-Steinberg), co drugi wiersz od prawej, żeby nie robiły się robaczki */
-  function scatter(v, w, h) {
+  function level(x, top) { return Math.round((1 - clamp(x)) * top); }  // jasność 0-1 na odcień: 0 biały, top czarny
+  function scatter(v, w, h, top) {
     var black = [];
     v = v.slice();
     for (var y = 0; y < h; y++) {
       var way = y % 2 ? -1 : 1;
       for (var k = 0; k < w; k++) {
         var x = way > 0 ? k : w - 1 - k, i = y * w + x, ahead = x + way >= 0 && x + way < w, behind = x - way >= 0 && x - way < w;
-        black[i] = v[i] < .5;
-        var error = (v[i] - (black[i] ? 0 : 1)) / 16;
+        black[i] = top > 1 ? level(v[i], top) : +(v[i] < .5);
+        var error = (v[i] - (1 - black[i] / top)) / 16;
         if (ahead) v[i + way] += error * 7;
         if (y + 1 === h) continue;
         if (behind) v[i + w - way] += error * 3;
@@ -77,13 +78,15 @@ window.Foto = (function () {
     }
     return black;
   }
-  /* Punkty czarne (true). way: „zdjecie” kropki, „plamy” próg liczony osobno dla każdej okolicy; light od -100 do 100, hdr od 0 do 100 */
-  function dots(gray, w, h, way, light, hdr) {
+  /* Odcienie punktów, od 0 (biały) do levels - 1 (czarny). way: „zdjecie” kropki, „plamy” próg liczony osobno dla każdej okolicy; light od -100 do 100, hdr od 0 do 100 */
+  function dots(gray, w, h, way, light, hdr, levels) {
+    var top = (levels || 2) - 1;
     var v = stretch(even(stretch(gray.map(function (x) { return x / 255; })), w, h, hdr / 100));
     light /= 100;
-    if (way !== 'plamy') return scatter(lighten(sharpen(v, w, h, .6), light), w, h);
+    if (way !== 'plamy') return scatter(lighten(sharpen(v, w, h, .6), light), w, h, top);
+    if (top > 1) return lighten(sharpen(smooth(v, w, h, 1), w, h, .3), light).map(function (x) { return level(x, top); });
     var near = mean(v, w, h, Math.max(3, Math.round(Math.min(w, h) / 6)));  // przed zmianą jasności, inaczej próg by ją zniósł
-    return lighten(sharpen(v, w, h, .3), light).map(function (x, i) { return x < .5 + (near[i] - .5) * (.4 + .4 * hdr / 100); });
+    return lighten(sharpen(v, w, h, .3), light).map(function (x, i) { return +(x < .5 + (near[i] - .5) * (.4 + .4 * hdr / 100)); });
   }
   return { dots: dots };
 }());

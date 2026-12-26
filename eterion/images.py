@@ -7,6 +7,9 @@ Wszystkie ramki to zwykłe wiadomości bez numeru, więc inne programy ich nie p
     #%k7:!....                                     jedna część: jej numer i treść
     #%k7+    #%k7!    #%k7-                        mam cały / nie chcę / nadawca przerwał
 
+W szarościach zapowiedź ma po rozmiarze liczbę odcieni: „Obrazek 64x64/4 z Eterion …”. Takiej zapowiedzi i boku
+ponad 96 starsze wersje nie rozpoznają (pokazują ją jako zwykłą depeszę), więc nie złożą z części błędnego obrazka.
+
 Części idą dopiero po prośbie. Gdy rozmówca nie ma tego programu albo nie słyszy, w eter idzie tylko zapowiedź.
 Z przycisku „Nie czekaj” (`blind`) idzie zapowiedź i od razu wszystkie części, żeby odebrała je stacja, która nie nadaje.
 """
@@ -17,7 +20,8 @@ import time
 from . import bitmap
 
 PART = 61  # znaków treści w jednej wiadomości: 67 bez #%k7:!
-MAX_PARTS = 24
+MAX_PARTS = 24  # czarno-biały do 96 punktów, tyle przyjmują też starsze wersje
+BIG_PARTS = 90  # szarości i bok ponad 96; numer części musi zmieścić się w jednym znaku
 GAP = 5  # przerwa między częściami, żeby inni też mogli nadawać
 SAME_GAP = 30  # przekaźniki odrzucają szybsze powtórki tej samej treści
 OFFER = (30, 60, 120, 240)  # odstępy po kolejnych zapowiedziach
@@ -32,8 +36,21 @@ OUT, IN = ('zapowiedz', 'wysylanie'), ('odbieranie',)
 DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 # nazwa w zapowiedzi to część protokołu; „aprs-panel” wysyłają starsze wersje i nadal to przyjmujemy
-START = re.compile(r'^Obrazek (\d{1,2})x(\d{1,2}) z (?:Eterion|aprs-panel) #%([0-9a-z]{2})=(\d\d)([0-3])([db])([0-9a-f]{8})$')
-OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,6})|:([!-z}])([!-z}]{1,61}))$')
+START = re.compile(r'^Obrazek (\d{1,3})x(\d{1,3})(?:/([3-6]))? z (?:Eterion|aprs-panel) #%([0-9a-z]{2})=(\d\d)([0-3])([db])([0-9a-f]{8})$')
+OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,23})|:([!-z}])([!-z}]{1,61}))$')
+
+
+def limit(width, height, levels):
+    """Ile części może mieć obrazek."""
+    return MAX_PARTS if levels == 2 and max(width, height) <= 96 else BIG_PARTS
+
+
+def part_count(text):
+    return -(-len(text) // PART)
+
+
+def _title(width, height, levels):
+    return 'Obrazek {}x{}'.format(width, height) + (', odcieni: {}'.format(levels) if levels > 2 else '')
 
 
 def ours(text):
@@ -80,14 +97,14 @@ class Images(object):
 
     # --- nadawca ---
 
-    def send(self, peer, width, height, bits, via):
+    def send(self, peer, width, height, bits, via, levels=2):
         now = time.time()
-        codec, text = bitmap.encode(width, height, bits)
-        title = 'Obrazek {}x{}'.format(width, height)
+        codec, text = bitmap.encode(width, height, bits, levels)
+        title = _title(width, height, levels)
         row = self.store.add_message(peer, 'out', now, title, None, 'zapowiedz', 'radio')
         image = {
             'ref': DIGITS[row['id'] // 36 % 36] + DIGITS[row['id'] % 36], 'w': width, 'h': height, 'codec': codec,
-            'via': via, 'crc': bitmap.checksum(width, height, bits), 'parts': _parts(text), 'want': [], 'sent': {},
+            'levels': levels, 'via': via, 'crc': bitmap.checksum(width, height, bits, levels), 'parts': _parts(text), 'want': [], 'sent': {},
             'tries': 0, 'due': 0, 'last': now, 'bits': base64.b64encode(bits).decode('ascii')}
         image['left'] = len(image['parts'])
         if peer == self.engine.config['call']:
@@ -101,7 +118,9 @@ class Images(object):
         return self.store.message(row['id'])
 
     def _announce(self, row, image):
-        text = 'Obrazek {w}x{h} z Eterion #%{ref}={n:02d}{codec}{via}{crc}'.format(n=len(image['parts']), **image)
+        levels = image.get('levels', 2)
+        text = 'Obrazek {w}x{h}{gray} z Eterion #%{ref}={n:02d}{codec}{via}{crc}'.format(
+            n=len(image['parts']), gray='/{}'.format(levels) if levels > 2 else '', **image)
         return self._transmit(row['peer'], self._path(row['peer'], image), text)
 
     def _offer(self, row, image, now):
@@ -159,13 +178,14 @@ class Images(object):
     # --- odbiorca ---
 
     def _offered(self, peer, found, now):
-        width, height, count = int(found.group(1)), int(found.group(2)), int(found.group(4))
-        ref, codec, via, crc = found.group(3), found.group(5), found.group(6), found.group(7)
-        if not (all(bitmap.MIN_SIDE <= s <= bitmap.MAX_SIDE for s in (width, height)) and 1 <= count <= MAX_PARTS):
+        width, height, levels, count = (int(found.group(n) or 2) for n in (1, 2, 3, 5))
+        ref, codec, via, crc = (found.group(n) for n in (4, 6, 7, 8))
+        if not (all(bitmap.MIN_SIDE <= s <= bitmap.MAX_SIDE for s in (width, height))
+                and 1 <= count <= limit(width, height, levels)):
             return
         row, image = self.store.find_image(peer, 'in', ref)
-        same = image and (image['crc'], image['codec'], image['w'], image['h'], len(image['parts'])) == (
-            crc, codec, width, height, count)
+        same = image and (image['crc'], image['codec'], image['w'], image['h'], len(image['parts']),
+                          image.get('levels', 2)) == (crc, codec, width, height, count, levels)
         if same and row['state'] == 'odebrano':
             return self._answer(peer, image, '+', now)
         if same and row['state'] == 'anulowano':
@@ -175,9 +195,10 @@ class Images(object):
                 return
         if not same:
             row = self.store.add_message(
-                peer, 'in', now, 'Obrazek {}x{}'.format(width, height), None, 'odbieranie', 'radio')
+                peer, 'in', now, _title(width, height, levels), None, 'odbieranie', 'radio')
             self.engine._publish('incoming', peer)
-            image = {'ref': ref, 'w': width, 'h': height, 'codec': codec, 'crc': crc, 'parts': [None] * count,
+            image = {'ref': ref, 'w': width, 'h': height, 'levels': levels, 'codec': codec, 'crc': crc,
+                     'parts': [None] * count,
                      'left': count, 'asked': 0, 'bits': None}
         if now - image['asked'] < ANSWER_GAP:
             return
@@ -196,11 +217,12 @@ class Images(object):
             # po ostatniej z zamówionych części nie ma na co czekać
             image['due'] = now + (SILENCE if None in image['parts'][index:] else 3)
             return self._save(row, image, 'odbieranie')
+        levels = image.get('levels', 2)
         try:
-            bits = bitmap.decode(image['w'], image['h'], image['codec'], ''.join(image['parts']))
+            bits = bitmap.decode(image['w'], image['h'], image['codec'], ''.join(image['parts']), levels)
         except (ValueError, OverflowError):
             bits = b''
-        if bitmap.checksum(image['w'], image['h'], bits) != image['crc']:
+        if bitmap.checksum(image['w'], image['h'], bits, levels) != image['crc']:
             image.update(parts=[None] * len(image['parts']), left=len(image['parts']), due=now + 3)
             image['broken'] = image.get('broken', 0) + 1
             return self._save(row, image, 'odbieranie' if image['broken'] < 3 else 'niepelny')

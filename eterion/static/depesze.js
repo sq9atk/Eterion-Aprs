@@ -72,7 +72,10 @@ window.Depesze = function (app) {
   function picture(m) {
     if (!pictures[m.id]) {
       var bytes = atob(m.image.bits), canvas = pictures[m.id] = el('canvas');
-      paint(canvas, m.image.w, m.image.h, function (i) { return bytes.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1; });
+      var levels = m.image.levels || 2;
+      paint(canvas, m.image.w, m.image.h, function (i) {
+        return levels > 2 ? bytes.charCodeAt(i) : bytes.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1;
+      }, levels);
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', m.text);
     }

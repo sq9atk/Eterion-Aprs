@@ -205,7 +205,7 @@ class ImageTest(unittest.TestCase):
     def test_smieci_z_eteru(self):
         def hear(text, source='radio', src='SQ9XYZ'):
             self.a.on_frame(source, Frame(src, 'APRS', [], (':SP3ABC-1 :' + text).encode()))
-        for text in ('#%zz?f', '#%zz+', '#%zz!', '#%zz-', '#%zz:!abc', 'Obrazek 99x99 z aprs-panel #%zz=051b00000000',
+        for text in ('#%zz?f', '#%zz+', '#%zz!', '#%zz-', '#%zz:!abc', 'Obrazek 199x99 z aprs-panel #%zz=051b00000000',
                      'Obrazek 64x64 z aprs-panel #%zz=001b00000000', 'Obrazek 64x64 z aprs-panel #%zz=991b00000000'):
             hear(text)
         hear('Obrazek 64x64 z aprs-panel #%zz=051b00000000', 'aprsis')
@@ -298,3 +298,54 @@ class Announcement(unittest.TestCase):
     def test_old_and_new_name(self):
         for name in ('Eterion', 'aprs-panel'):
             self.assertTrue(images.START.match('Obrazek 64x64 z {} #%k7=052d1a2b3c4d'.format(name)), name)
+
+
+def gray(width, height, levels, seed=1, noise=False):
+    r = random.Random(seed)
+    pixels = bytes(r.randrange(levels) if noise else (x + y) * levels // (width + height)
+                   for y in range(height) for x in range(width))
+    return {'w': width, 'h': height, 'levels': levels, 'bits': base64.b64encode(pixels).decode()}
+
+
+class GrayTest(unittest.TestCase):
+    setUp, make, run_for = ImageTest.setUp, ImageTest.make, ImageTest.run_for
+
+    def send_and_get(self, data):
+        self.a.image_send('SQ9XYZ', data)
+        self.run_for(900)
+        return self.b.store.messages('SP3ABC-1')[-1]
+
+    def test_zapis(self):
+        for levels in (3, 4, 5, 6):
+            for noise in (False, True):
+                pixels = base64.b64decode(gray(40, 24, levels, noise=noise)['bits'])
+                codec, text = bitmap.encode(40, 24, pixels, levels)
+                self.assertEqual(bitmap.decode(40, 24, codec, text, levels), pixels)
+
+    def test_szary_dochodzi(self):
+        data = gray(128, 128, 6)
+        row = self.send_and_get(data)
+        self.assertEqual((row['state'], row['text']), ('odebrano', 'Obrazek 128x128, odcieni: 6'))
+        self.assertEqual((row['image']['levels'], row['image']['bits']), (6, data['bits']))
+
+    def test_duzo_czesci(self):
+        data = picture(128, 128, noise=.2)
+        self.assertGreater(self.a.image_size(data)['parts'], images.MAX_PARTS)
+        row = self.send_and_get(data)
+        self.assertEqual((row['state'], row['image']['bits']), ('odebrano', data['bits']))
+
+    def test_za_duzy(self):
+        data = gray(128, 128, 6, noise=True)
+        size = self.a.image_size(data)
+        self.assertGreater(size['parts'], size['max'])
+        with self.assertRaises(config.ConfigError):
+            self.a.image_send('SQ9XYZ', data)
+
+    def test_starsza_wersja_nie_bierze_nowego_za_stary(self):
+        old = images.re.compile(r'^Obrazek (\d{1,2})x(\d{1,2}) z (?:Eterion|aprs-panel) #%')
+        self.a.image_send('SQ9XYZ', gray(64, 64, 4))
+        self.a.image_send('SQ9XYZ', picture(128, 128))
+        self.run_for(20)
+        offers = [f.info.decode()[11:] for _, me, f in self.log if me == 'SP3ABC-1' and b'Obrazek' in f.info]
+        self.assertGreaterEqual(len(offers), 2)
+        self.assertFalse([t for t in offers if old.match(t)])

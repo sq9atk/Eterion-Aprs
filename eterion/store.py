@@ -142,7 +142,7 @@ class Store(object):
         for row, r in zip(out, rows):
             if r[-1]:  # interfejsowi wystarczy wygląd i postęp
                 image = json.loads(r[-1])
-                row['image'] = {'w': image['w'], 'h': image['h'], 'bits': image['bits'],
+                row['image'] = {'w': image['w'], 'h': image['h'], 'bits': image['bits'], 'levels': image.get('levels', 2),
                                 'left': image['left'], 'count': len(image['parts'])}
         return out
 

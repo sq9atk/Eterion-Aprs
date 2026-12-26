@@ -4,7 +4,8 @@ window.Wysylka = function () {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, choice = Pomoc.choice, paint = Pomoc.paint;
   var imageForm = (function (f) {
     return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi,
-      font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look) };
+      font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look),
+      levels: choice(f.levels) };
   }($('image-dialog').querySelector('form').elements));
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
   var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
@@ -39,7 +40,7 @@ window.Wysylka = function () {
     if (line) lines.push(line);
     return { font: font, zoom: zoom, step: step, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
   }
-  function write(black, w, h, text, top) {
+  function write(black, w, h, text, top, ink) {
     var font = text.font, zoom = text.zoom, dots = [];
     text.lines.forEach(function (line, n) {
       var left = Math.floor((w - line.length * font.w * zoom + zoom) / 2);
@@ -55,9 +56,9 @@ window.Wysylka = function () {
     });
     function put(x, y, value) { if (x >= 0 && y >= 0 && x < w && y < h) black[y * w + x] = value; }
     dots.forEach(function (d) {  // biała obwódka, żeby litery było widać na ciemnym tle
-      for (var i = 0; i < 9; i++) put(d[0] + i % 3 - 1, d[1] + Math.floor(i / 3) - 1, false);
+      for (var i = 0; i < 9; i++) put(d[0] + i % 3 - 1, d[1] + Math.floor(i / 3) - 1, 0);
     });
-    dots.forEach(function (d) { put(d[0], d[1], true); });
+    dots.forEach(function (d) { put(d[0], d[1], ink); });
   }
   /* Kadr zmniejszony do pola, w odcieniach szarości. Przy powiększeniu kadr wypełnia całe pole, jeśli zdjęcia starcza */
   function grays(maxW, maxH) {
@@ -97,15 +98,18 @@ window.Wysylka = function () {
   }
   function dots(maxW, maxH) {
     var p = grays(maxW, maxH), look = imageForm.look.value, light = +imageForm.light.value, black;
-    if (look === 'kreska') {
+    var top = imageForm.levels.value - 1;  // najciemniejszy odcień
+    if (look === 'kreska' && top === 1) {
       var limit = threshold(p.v) - light * 1.2;
-      black = p.v.map(function (x) { return x < limit; });
-    } else black = Foto.dots(p.v, p.w, p.h, look, light, +imageForm.hdr.value);
-    return { w: p.w, h: p.h, black: black.map(function (x) { return x !== inverted; }) };
+      black = p.v.map(function (x) { return +(x < limit); });
+    } else if (look === 'kreska') {
+      black = p.v.map(function (x) { return Math.round((1 - Math.min(1, Math.max(0, (x + light * 1.2) / 255))) * top); });
+    } else black = Foto.dots(p.v, p.w, p.h, look, light, +imageForm.hdr.value, top + 1);
+    return { w: p.w, h: p.h, black: black.map(function (x) { return inverted ? top - x : x; }) };
   }
   function drawImage() {
     if (!photo) return;
-    var side = +imageForm.side.value, text = layout(side), tall = text.lines.length * text.step, p, bytes = [], i;
+    var side = +imageForm.side.value, levels = +imageForm.levels.value, text = layout(side), tall = text.lines.length * text.step, p, bytes = [], i;
     var plain = photo === 'tekst', place = imageForm.place.value, room = $('image-room');
     var under = !plain && place === 'pod' && tall > 0;
     function fit(height) {  // zostawia tyle wierszy, ile wejdzie w podaną wysokość
@@ -119,8 +123,8 @@ window.Wysylka = function () {
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
     imageForm.hdr.disabled = plain || imageForm.look.value === 'kreska';
     if (plain) {
-      p = { w: side, h: Math.max(8, tall + 1), black: [] };
-      p.h = Math.min(side, p.h);
+      p = { w: side, h: Math.min(side, Math.max(8, tall + 1)), black: [] };
+      for (i = 0; i < p.w * p.h; i++) p.black.push(0);
     } else p = dots(side, under ? side - tall : side);
     $('image-view').className = !plain && (view.w < photo.naturalWidth - .5 || view.h < photo.naturalHeight - .5) ? 'movable' : '';
     if (!plain && place !== 'pod') fit(p.h);
@@ -128,24 +132,30 @@ window.Wysylka = function () {
     room.textContent = (text.lost ? 'Nie zmieściło się znaków: ' + text.lost + '. ' : '') + 'Zmieści się znaków w wierszu: ' + text.columns + ', wierszy: ' + text.most + '.';
     if (under) {  // obrazek na środku, tekst na białym pasku pod nim
       var wide = { w: side, h: p.h + tall, black: [] }, shift = Math.floor((side - p.w) / 2);
-      for (i = 0; i < p.w * p.h; i++) if (p.black[i]) wide.black[Math.floor(i / p.w) * side + shift + i % p.w] = true;
+      for (i = 0; i < wide.w * wide.h; i++) wide.black.push(0);
+      for (i = 0; i < p.w * p.h; i++) wide.black[Math.floor(i / p.w) * side + shift + i % p.w] = p.black[i];
       p = wide;
     }
-    if (tall) write(p.black, p.w, p.h, text, plain || place === 'gora' ? Math.min(1, p.h - tall) : place === 'srodek' ? Math.floor((p.h - tall) / 2) : p.h - tall + (text.step > text.font.h * text.zoom ? 1 : 0));
+    if (tall) write(p.black, p.w, p.h, text, plain || place === 'gora' ? Math.min(1, p.h - tall) : place === 'srodek' ? Math.floor((p.h - tall) / 2) : p.h - tall + (text.step > text.font.h * text.zoom ? 1 : 0), levels - 1);
     var w = p.w, black = p.black;
     for (i = 0; i < w * p.h; i++) {
+      if (levels > 2) { bytes.push(black[i]); continue; }
       if (i % 8 === 0) bytes.push(0);
       if (black[i]) bytes[bytes.length - 1] |= 128 >> i % 8;
     }
-    paint($('image-view'), w, p.h, function (k) { return black[k]; });
-    ready = { w: w, h: p.h, bits: btoa(String.fromCharCode.apply(null, bytes)) };
+    paint($('image-view'), w, p.h, function (k) { return black[k]; }, levels);
+    ready = { w: w, h: p.h, levels: levels, bits: btoa(String.fromCharCode.apply(null, bytes)) };
     $('image-ok').disabled = plain && !tall;
     clearTimeout(sizeTimer);
     sizeTimer = setTimeout(function () {
       var asked = ready;
       if (!asked) return;
       api('/api/image/size', asked).then(function (r) {
-        if (asked === ready) imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + ', co najmniej ' + (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min') + ' nadawania');
+        if (asked !== ready) return;
+        var big = r.parts > r.max;
+        $('image-ok').disabled = big || plain && !tall;
+        imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + ', co najmniej ' + (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min') + ' nadawania' +
+          (big ? '. Za dużo, najwięcej ' + r.max + ': zmniejsz rozmiar albo liczbę stopni.' : levels > 2 || w > 96 || p.h > 96 ? '. Odbiorca musi mieć Eterion APRS co najmniej 0.65.0.' : ''), big);
       }, function (e) { if (asked === ready) imageInfo(e.message, true); });
     }, 250);
   }
@@ -288,7 +298,7 @@ window.Wysylka = function () {
     markPick(null);
     loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
   };
-  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
+  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
   $('image-zoom-in').onclick = function () { zoomBy(1.25); };
   $('image-zoom-out').onclick = function () { zoomBy(.8); };
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
@@ -301,7 +311,7 @@ window.Wysylka = function () {
     e.preventDefault();
     if (!ready) return;
     $('image-ok').disabled = true;
-    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, bits: ready.bits, digi: imageForm.digi.checked })
+    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, bits: ready.bits, digi: imageForm.digi.checked })
       .then(closeImage, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
   };
 

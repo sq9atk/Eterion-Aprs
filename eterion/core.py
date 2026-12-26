@@ -13,7 +13,7 @@ from .bulletin import Bulletins
 from .chat import Chat
 from .decode import decode
 from .digis import Digis
-from .images import GAP, PART
+from .images import GAP, limit, part_count
 from .links import AgwLink, AprsIsLink, KissLink
 from .mail import Mail
 
@@ -561,29 +561,34 @@ class Engine(object):
 
     @staticmethod
     def _picture(data):
-        """(szerokość, wysokość, bajty) z tego, co przysłała strona."""
+        """(szerokość, wysokość, bajty, odcienie) z tego, co przysłała strona."""
         width, height = (cfg._number(data.get(k), bitmap.MIN_SIDE, bitmap.MAX_SIDE, 'Rozmiar obrazka') for k in 'wh')
+        levels = cfg._number(data.get('levels', 2), 2, bitmap.MAX_LEVELS, 'Liczba odcieni')
         try:
             bits = bytearray(base64.b64decode(str(data.get('bits')), validate=True))
         except ValueError:
             bits = b''
-        if len(bits) != bitmap.size(width, height):
+        if len(bits) != bitmap.size(width, height, levels) or levels > 2 and max(bits) >= levels:
             raise cfg.ConfigError('Zły obrazek')
-        bits[-1] &= 0xff << (-width * height % 8) & 0xff  # punkty za końcem obrazka nie istnieją
-        return width, height, bytes(bits)
+        if levels == 2:
+            bits[-1] &= 0xff << (-width * height % 8) & 0xff  # punkty za końcem obrazka nie istnieją
+        return width, height, bytes(bits), levels
 
     def image_size(self, data):
         """Ile ramek zajmie obrazek i ile sekund potrwa, bez powtórek."""
-        parts = -(-len(bitmap.encode(*self._picture(data))[1]) // PART)
-        return {'parts': parts, 'seconds': parts * GAP}
+        width, height, bits, levels = self._picture(data)
+        parts = part_count(bitmap.encode(width, height, bits, levels)[1])
+        return {'parts': parts, 'seconds': parts * GAP, 'max': limit(width, height, levels)}
 
     def image_send(self, peer, data):
         peer = self._peer(peer)
         self._may_transmit()
         self._not_blocked(peer)
-        width, height, bits = self._picture(data)
+        width, height, bits, levels = self._picture(data)
+        if part_count(bitmap.encode(width, height, bits, levels)[1]) > limit(width, height, levels):
+            raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
         with self.lock:
-            return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b')
+            return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b', levels)
 
     def _not_blocked(self, peer):
         if self.hidden(peer):

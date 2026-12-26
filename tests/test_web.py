@@ -170,7 +170,7 @@ class Web(unittest.TestCase):
         picture = {'w': 8, 'h': 8, 'bits': 'gYGBgYGBgYE=', 'to': 'SQ9XYZ'}
         headers = {'Content-Type': 'application/json'}
         code, body = self.ask('POST', '/api/image/size', json.dumps(picture), **headers)
-        self.assertEqual((code, json.loads(body.decode())), (200, {'parts': 1, 'seconds': 5}))
+        self.assertEqual((code, json.loads(body.decode())), (200, {'parts': 1, 'seconds': 5, 'max': 24}))
         code, body = self.ask('POST', '/api/image', json.dumps(picture), **headers)
         self.assertEqual(code, 400)  # nadawanie jest na początku wyłączone
         self.assertIn('Nadawanie', json.loads(body.decode())['error'])

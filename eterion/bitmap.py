@@ -1,13 +1,15 @@
-"""Mały obrazek czarno-biały: kompresja i zapis znakami, które wolno wysłać w wiadomości APRS.
+"""Mały obrazek: kompresja i zapis znakami, które wolno wysłać w wiadomości APRS.
 
-Obrazek to bajty po 8 punktów, wierszami bez dopełniania, 1 to czarny punkt.
+Czarno-biały (2 odcienie) to bajty po 8 punktów, wierszami bez dopełniania, 1 to czarny punkt.
+W szarościach (3-6 odcieni) to bajt na punkt: 0 biały, odcienie-1 czarny.
 """
 import binascii
 
 # Znaki od ! do ~ bez {, | i ~, które mają w wiadomościach APRS własne znaczenie
 ALPHABET = ''.join(chr(c) for c in range(33, 127) if chr(c) not in '{|~')
 BASE = len(ALPHABET)
-MIN_SIDE, MAX_SIDE = 8, 96
+MIN_SIDE, MAX_SIDE = 8, 128
+MAX_LEVELS = 6
 TOP = 1 << 32
 # Sąsiednie, znane już punkty (dx, dy), z których zgadujemy następny. Koder wybiera najlepszy zestaw.
 CONTEXTS = {
@@ -17,12 +19,13 @@ CONTEXTS = {
 }
 
 
-def size(width, height):
-    return (width * height + 7) // 8
+def size(width, height, levels=2):
+    return (width * height + 7) // 8 if levels == 2 else width * height
 
 
-def checksum(width, height, bits):
-    return '{:08x}'.format(binascii.crc32(bytes((width, height)) + bits) & 0xffffffff)
+def checksum(width, height, bits, levels=2):
+    head = (width, height) if levels == 2 else (width, height, levels)
+    return '{:08x}'.format(binascii.crc32(bytes(head) + bits) & 0xffffffff)
 
 
 class _Model(object):
@@ -62,6 +65,10 @@ def _pack(width, height, bits, codec):
         model.learn(x, y, bit)
         while span < 1 << 24:
             low, span, length = low << 8, span << 8, length + 1
+    return _finish(low, span, length)
+
+
+def _finish(low, span, length):
     # Z przedziału bierzemy liczbę z największą liczbą zer na końcu, bo zer nie trzeba wysyłać
     for zeros in range(32, -1, -1):
         value = (low + (1 << zeros) - 1) >> zeros << zeros
@@ -92,6 +99,81 @@ def _unpack(width, height, data, codec):
     return bytes(out)
 
 
+class _GrayModel(object):
+    """Odcień zapisany jako pytania „ciemniejszy niż k?”, od k=0 do pierwszego „nie”. Sąsiedztwo dla każdego k osobno."""
+
+    def __init__(self, width, height, codec):
+        self.width = width
+        self.coarse = codec == '2'
+        self.rows = [[0] * (width + 2) for _ in range(height + 1)]
+        self.counts = {}
+
+    def near(self, x, y):
+        above = self.rows[y]
+        return self.rows[y + 1][x], above[x + 1], above[x], above[x + 2]
+
+    def seen(self, k, near):
+        left, up, corner, right = near
+        if self.coarse:  # sąsiedzi po lewej i u góry: jaśniejszy, równy czy ciemniejszy, dalsi tylko czy ciemniejsi
+            key = k, (left > k) + (left >= k), (up > k) + (up >= k), corner > k, right > k
+        else:
+            key = k, left, up, corner, right
+        return self.counts.setdefault(key, [1, 1])
+
+
+GRAY_CODECS = '1', '2'
+
+
+def _pack_gray(width, height, levels, pixels, codec):
+    model = _GrayModel(width, height, codec)
+    low, span, length = 0, TOP, 4
+    for i in range(width * height):
+        x, y, value = i % width, i // width, pixels[i]
+        near = model.near(x, y)
+        for k in range(levels - 1):
+            seen, bit = model.seen(k, near), int(value > k)
+            part = span * seen[0] // (seen[0] + seen[1])
+            if bit:
+                low += part
+                span -= part
+            else:
+                span = part
+            seen[bit] += 2
+            while span < 1 << 24:
+                low, span, length = low << 8, span << 8, length + 1
+            if not bit:
+                break
+        model.rows[y + 1][x + 1] = value
+    return _finish(low, span, length)
+
+
+def _unpack_gray(width, height, levels, data, codec):
+    model = _GrayModel(width, height, codec)
+    out = bytearray(width * height)
+    code, span, place = int.from_bytes(data[:4].ljust(4, b'\0'), 'big'), TOP, 4
+    for i in range(width * height):
+        x, y = i % width, i // width
+        near, value = model.near(x, y), 0
+        for k in range(levels - 1):
+            seen = model.seen(k, near)
+            part = span * seen[0] // (seen[0] + seen[1])
+            bit = int(code >= part)
+            if bit:
+                code -= part
+                span -= part
+            else:
+                span = part
+            seen[bit] += 2
+            while span < 1 << 24:
+                code = code << 8 | (data[place] if place < len(data) else 0)
+                span, place = span << 8, place + 1
+            if not bit:
+                break
+            value = k + 1
+        out[i] = model.rows[y + 1][x + 1] = value
+    return bytes(out)
+
+
 def _to_text(data):
     number, out = int.from_bytes(b'\1' + data, 'big'), []
     while number:
@@ -107,21 +189,25 @@ def _from_text(text):
     return number.to_bytes((number.bit_length() + 7) // 8, 'big')[1:]
 
 
-def encode(width, height, bits):
+def encode(width, height, bits, levels=2):
     """(sposób zapisu, tekst): najkrótszy z możliwych. '0' to obrazek bez kompresji."""
     best = '0', bits
-    for codec in sorted(CONTEXTS):
-        data = _pack(width, height, bits, codec)
+    for codec in sorted(CONTEXTS) if levels == 2 else GRAY_CODECS:
+        data = _pack(width, height, bits, codec) if levels == 2 else _pack_gray(width, height, levels, bits, codec)
         if data is not None and len(data) < len(best[1]):
             best = codec, data
     return best[0], _to_text(best[1])
 
 
-def decode(width, height, codec, text):
+def decode(width, height, codec, text, levels=2):
     """Zgłasza ValueError, gdy treść jest uszkodzona."""
     data = _from_text(text)
     if codec != '0':
-        return _unpack(width, height, data, codec)
-    if len(data) != size(width, height):
+        if levels == 2:
+            return _unpack(width, height, data, codec)
+        if codec not in GRAY_CODECS:
+            raise ValueError('nieznany sposób zapisu')
+        return _unpack_gray(width, height, levels, data, codec)
+    if len(data) != size(width, height, levels):
         raise ValueError('zła długość')
     return data
