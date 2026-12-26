@@ -986,7 +986,7 @@
   // --- depesze ---
 
   var depesze = window.Depesze({
-    config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock
+    version: function () { return version; }, config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock
   });
 
   // --- biuletyny ---

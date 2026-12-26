@@ -537,7 +537,7 @@ summary { cursor: pointer; }
 #set-about p { margin: 0 0 calc(8px * var(--s)); }
 #set-about .about-name { font-size: calc(18px * var(--t)); }
 #set-about dl { margin-bottom: calc(10px * var(--s)); }
-#p-utc { cursor: pointer; }
+#p-ver { cursor: pointer; }
 
 /* „Odstęp” także tam, gdzie marginesy brały się z przeglądarki i z Leafleta */
 body { line-height: calc(1.19 + .26 * var(--s)); }

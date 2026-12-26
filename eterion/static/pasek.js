@@ -109,7 +109,8 @@ window.Pasek = function (app) {
     if (document.hidden) return;
     var d = new Date(app.now() * 1000);
     text('p-time', two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()));
-    text('p-utc', two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ' UTC' + (app.version() ? ' · v' + app.version() : ''));
+    text('p-utc', two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ' UTC');
+    text('p-version', app.version() || '–');
     beacon();
     last();
     chart();
@@ -119,8 +120,7 @@ window.Pasek = function (app) {
 
   $('p-last').onclick = function () { var n = $('p-call').textContent; if (app.stations()[n]) app.select(n); };
   $('p-range').onclick = function () { var n = $('p-far').textContent; if (app.stations()[n]) app.select(n); };
-  $('p-utc').onclick = function () { app.openAbout(); };
-  $('p-utc').title = 'O programie';
+  $('p-ver').onclick = function () { app.openAbout(); };
   $('p-beacon').onclick = function () { app.openBeacon(); };
 
   return {

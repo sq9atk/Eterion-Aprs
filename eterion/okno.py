@@ -4,7 +4,7 @@ Biblioteki GTK są z systemu i mogą ich nie być: wtedy run() zgłasza NoWindow
 """
 import os
 
-from . import config
+from . import VERSION, config
 
 # Starsze WebKity znają tylko nazwę z przedrostkiem; bez tego przeciąganie mapy zaznacza napisy
 CSS = '.leaflet-container, header, [role=separator] { -webkit-user-select: none !important; }'
@@ -51,7 +51,7 @@ def run(url, port, fullscreen=False):
 
     class Window(Gtk.ApplicationWindow):
         def __init__(self, app, url):
-            Gtk.ApplicationWindow.__init__(self, application=app, title='Eterion APRS')
+            Gtk.ApplicationWindow.__init__(self, application=app, title='Eterion APRS ' + VERSION)
             self.url = url
             self.full = False
             self.set_default_size(1000, 700)
@@ -101,6 +101,8 @@ def run(url, port, fullscreen=False):
                 self.close()
             elif title == 'APRS-EKRAN':
                 self.toggle()
+            elif title and 'Eterion APRS' in title:
+                self.set_title(title)  # wersja strony, także zdalnej w trybie „interfejs”
 
         def toggle(self):
             if self.full:

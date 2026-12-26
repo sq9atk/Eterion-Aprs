@@ -98,7 +98,7 @@
           <div class="radios" role="radiogroup" aria-label="Rozmiar"><span>Rozmiar</span><label><input type="radio" name="side" value="32"> Mały, do 32 punktów</label><label><input type="radio" name="side" value="64" checked> Średni, do 64 punktów</label><label><input type="radio" name="side" value="96"> Duży, do 96 punktów</label><label><input type="radio" name="side" value="128"> Największy, do 128 punktów</label></div>
           <div class="radios" role="radiogroup" aria-label="Rodzaj"><span>Rodzaj</span><label><input type="radio" name="look" value="kreska" checked> Rysunek, schemat</label><label><input type="radio" name="look" value="zdjecie"> Zdjęcie w kropkach</label><label><input type="radio" name="look" value="plamy"> Zdjęcie w plamach (mniej ramek)</label></div>
         </div>
-        <div class="radios levels" role="radiogroup" aria-label="Stopnie szarości" title="Więcej stopni to ładniejszy obrazek, ale więcej ramek. 2 to czarno-biały, który odbiorą też starsze wersje (do 96 punktów)."><span>Stopnie szarości</span><label><input type="radio" name="levels" value="2" checked> 2</label><label><input type="radio" name="levels" value="3"> 3</label><label><input type="radio" name="levels" value="4"> 4</label><label><input type="radio" name="levels" value="5"> 5</label><label><input type="radio" name="levels" value="6"> 6</label></div>
+        <div class="radios levels" role="radiogroup" aria-label="Stopnie szarości" title="Więcej stopni to ładniejszy obrazek, ale więcej ramek. 2 to czarno-biały."><span>Stopnie szarości</span><label><input type="radio" name="levels" value="2" checked> 2</label><label><input type="radio" name="levels" value="3"> 3</label><label><input type="radio" name="levels" value="4"> 4</label><label><input type="radio" name="levels" value="5"> 5</label><label><input type="radio" name="levels" value="6"> 6</label></div>
         <div class="radios levels" role="radiogroup" aria-label="Ramki" title="Długie ramki niosą ponad 3 razy więcej, więc jest ich mniej, ale każda łatwiej ginie w szumie i obce programy albo przekaźniki mogą ją obciąć. Odbiorca potrzebuje nowej wersji Eteriona."><span>Ramki</span><label><input type="radio" name="frames" value="short" checked> Krótkie</label><label><input type="radio" name="frames" value="long"> Długie</label></div>
         <p class="caption">Dłużej się wysyła: większy rozmiar, więcej stopni szarości i „zdjęcie w kropkach”. Pakiety mogą ginąć przy słabym sygnale i zajętym kanale, a długie ramki częściej niż krótkie. Zgubione części program dosyła na prośbę odbiorcy, co wydłuża wysyłkę.</p>
         <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
@@ -398,6 +398,7 @@
   </button>
   <button type="button" class="p-box" id="p-range" title="Najdalsza stacja odebrana dziś z radia"><small>Zasięg dziś</small><b id="p-km">–</b><small id="p-far"></small></button>
   <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania radiolatarni"><small>Radiolatarnia za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
+  <button type="button" class="p-box" id="p-ver" title="O programie"><small>Wersja</small><b id="p-version">–</b></button>
 </footer>
 <div id="scales" role="dialog" aria-label="Powiększanie" hidden></div>
 <script src="compat.js"></script>
