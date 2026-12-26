@@ -315,7 +315,7 @@
         <summary>Mapa</summary>
         <label>Mapa <select name="map"><option value="prosta" selected>Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: drogi z numerami i nazwami, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
         <label>Kolory mapy <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option><option value="lcd">LCD</option><option value="oscyloskop">zielony oscyloskop</option><option value="abc">ABC krótkofalowca (strefy CQ)</option></select></label>
-        <div id="map-details"></div>
+        <div class="sizes" id="map-details"></div>
         <label class="check"><input type="checkbox" id="apla"> Apla pod znakiem stacji</label>
         <p class="hint">Program pamięta mapę i jej kolory osobno dla każdego motywu. Kolor apli zależy od motywu. Działa od razu i dotyczy tego komputera.</p>
         <p class="hint" id="map-info"></p>
@@ -327,6 +327,11 @@
         <label class="check"><input type="checkbox" id="fale"> Fale i kreski na mapie przy ramkach</label>
         <label class="check"><input type="checkbox" id="dymki"> Dymki z podpowiedziami</label>
         <p class="hint">Po najechaniu myszą na przycisk. Działa od razu i dotyczy tego komputera. Wyłączone zostawia zwykłe podpowiedzi systemu.</p>
+      </details>
+      <details class="section" id="set-interfejs">
+        <summary>Interfejs</summary>
+        <p class="hint">Wielkości działają od razu i dotyczą tego komputera. Rzeczy na mapie są pod „Aa” na pasku statusu.</p>
+        <div class="sizes" id="interface-sizes"></div>
       </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>

@@ -94,14 +94,16 @@
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
-  // Powiększanie: każda rzecz osobno. Lista rozwija się z przycisku „Aa” na pasku statusu.
-  // Wyjątek: „Detale” siedzą w Ustawieniach → Mapa (to nie wielkość, tylko ile rysować).
+  // Powiększanie: każda rzecz osobno, wiersz −, wartość, +. Trzy miejsca: rzeczy na mapie w okienku „Aa”
+  // na pasku statusu, interfejs w Ustawieniach → Interfejs, „Detale” w Ustawieniach → Mapa.
   // klucz, nazwa, co obejmuje
-  var SCALE_GROUPS = [
-    ['Okno', [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
-      ['g', 'Górna belka', ''], ['b', 'Pasek statusu', ''], ['w', 'Depesze', 'czat i rozmowy'], ['k', 'Monitor', 'dziennik Direwolfa']]],
-    ['Mapa', [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
-      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]]];
+  var SCALE_ROWS = {
+    interface: [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
+      ['g', 'Górna belka', ''], ['b', 'Pasek statusu', ''], ['w', 'Depesze', 'czat i rozmowy'], ['k', 'Monitor', 'dziennik Direwolfa']],
+    map: [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
+      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie']],
+    details: [['d', 'Detale', 'więcej lub mniej dróg i nazw']]
+  };
   function sizes(from) {  // od podanych procent do 200, co 5
     var out = [];
     for (var n = from; n <= 250; n += 5) out.push(n / 100);
@@ -112,8 +114,8 @@
   var BASE = { t: 0.8, u: 0.8, s: 0.9, g: 1, b: 0.9, w: 0.85, k: 0.85, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, p: 1.1 };
   var real = {};  // wielkości po przeliczeniu przez BASE; z nich rysują strona i mapa
   function usual(k) { return k === 'd' ? 0 : 1; }  // „Detale” to nie procent, tylko ile więcej albo mniej
-  SCALE_GROUPS.forEach(function (group) {
-    group[1].forEach(function (row) {
+  Object.keys(SCALE_ROWS).forEach(function (place) {
+    SCALE_ROWS[place].forEach(function (row) {
       scales[row[0]] = usual(row[0]);
       SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2] : sizes({ s: 25, u: 80, g: 55 }[row[0]] || 70);
     });
@@ -170,7 +172,7 @@
     var beside = side.left - split.offsetWidth, above = side.top - split.offsetHeight;
     var left = beside >= 185, under = !left && side.left < 1 && above >= 180;  // panel obok albo pod mapą
     var bottom = under ? innerHeight - above + 2 : bar + 2;
-    box.style.width = left ? Math.min(560, beside - 4) + 'px' : '';
+    box.style.width = left ? Math.min(300, beside - 4) + 'px' : '';
     box.style.bottom = bottom + 'px';
     box.style.maxHeight = (innerHeight - bottom - 4) + 'px';
     box.classList.toggle('waskie', left && beside < 270);  // wąska mapa: nazwa nad przyciskami
@@ -208,37 +210,43 @@
     localStorage.setItem(storeKey(k), value);
     redrawScaled();
   }
-  SCALE_GROUPS.forEach(function (group) {
-    var box = $('scales').appendChild(el('div', 'group', ''));
-    box.appendChild(el('h3', '', group[0]));
-    group[1].forEach(function (row) {
-      var k = row[0], line = (k === 'd' ? $('map-details') : box).appendChild(el('div', 'line', '')), label = line.appendChild(el('span', 'name', row[1]));
-      if (row[2]) label.appendChild(el('small', '', row[2]));
-      function button(id, text, title, step) {
-        var b = line.appendChild(el('button', step ? 'step' : 'now', text));
-        b.type = 'button';
-        b.id = id;
-        b.title = row[1] + ': ' + title;
-        b.setAttribute('aria-label', b.title);
-        b.onclick = function () { setScale(k, step ? SCALES[k][SCALES[k].indexOf(scales[k]) + step] : usual(k)); };
-      }
-      button('scale-' + k + '-less', '−', k === 'd' ? 'mniej' : 'pomniejsz', -1);
-      button('scale-' + k, '', k === 'd' ? 'wróć do zwykłych' : 'wróć do 100%', 0);
-      button('scale-' + k + '-more', '+', k === 'd' ? 'więcej' : 'powiększ', 1);
-    });
-  });
-  var head = $('scales').insertBefore(el('div', 'head', ''), $('scales').firstChild);
+  function scaleRow(box, row) {
+    var k = row[0], line = box.appendChild(el('div', 'line', '')), label = line.appendChild(el('span', 'what', row[1]));
+    if (row[2]) label.appendChild(el('small', '', row[2]));
+    function button(id, text, title, step) {
+      var b = line.appendChild(el('button', step ? 'step' : 'now', text));
+      b.type = 'button';
+      b.id = id;
+      b.title = row[1] + ': ' + title;
+      b.setAttribute('aria-label', b.title);
+      b.onclick = function () { setScale(k, step ? SCALES[k][SCALES[k].indexOf(scales[k]) + step] : usual(k)); };
+    }
+    button('scale-' + k + '-less', '−', k === 'd' ? 'mniej' : 'pomniejsz', -1);
+    button('scale-' + k, '', k === 'd' ? 'wróć do zwykłych' : 'wróć do 100%', 0);
+    button('scale-' + k + '-more', '+', k === 'd' ? 'więcej' : 'powiększ', 1);
+  }
+  // wiersze jednego miejsca, a pod nimi przycisk zerujący tylko je
+  function scaleList(box, rows, all) {
+    rows.forEach(function (row) { scaleRow(box, row); });
+    if (!all) return;
+    var reset = box.appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', all));
+    reset.type = 'button';
+    reset.onclick = function () {
+      rows.forEach(function (row) { scales[row[0]] = usual(row[0]); localStorage.setItem(storeKey(row[0]), usual(row[0])); });
+      redrawScaled();
+    };
+  }
+  var head = $('scales').appendChild(el('div', 'head', ''));
   var cross = head.appendChild(el('button', 'x', '✕'));
   cross.type = 'button';
   cross.title = 'Zamknij';
   cross.setAttribute('aria-label', cross.title);
   cross.onclick = function () { openScales(false); };
-  var reset = $('scales').appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Wszystko na zwykłe'));
-  reset.type = 'button';
-  reset.onclick = function () {
-    Object.keys(scales).forEach(function (k) { if (k !== 'd') { scales[k] = usual(k); localStorage.setItem(storeKey(k), usual(k)); } });
-    redrawScaled();
-  };
+  var mapBox = $('scales').appendChild(el('div', 'group', ''));
+  mapBox.appendChild(el('h3', '', 'Mapa'));
+  scaleList(mapBox, SCALE_ROWS.map, 'Mapa na zwykłe');
+  scaleList($('interface-sizes'), SCALE_ROWS.interface, 'Interfejs na zwykłe');
+  scaleList($('map-details'), SCALE_ROWS.details);
   window.addEventListener('resize', function () { applyScales(); fitBar(); placeScales(); });
   $('scale-open').onclick = function () { openScales($('scales').hidden); };
   // zamyka je krzyżyk albo drugie kliknięcie „Aa”: można klikać w programie i patrzeć na efekt

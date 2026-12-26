@@ -4,8 +4,8 @@
 // Klasy motywu zależą tylko od motywu, a „mapa-…” i „kolor-…” (z mapa.js, setBase) tylko od mapy.
 window.Wyglad = (function () {
   var root = document.documentElement;
-  var THEMES = { ciemny: 'aprsdroid', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', lcd: 'lcd', lab: 'lab' };
-  var ALL = ['aprsdroid', 'droid', 'wojsko', 'morski', 'lcd', 'lab', 'mapa-ciemna', 'mapa-osm', 'mapa-plik',
+  var THEMES = { ciemny: 'aprsdroid ciemny', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', lcd: 'lcd', lab: 'lab' };
+  var ALL = ['aprsdroid', 'ciemny', 'droid', 'wojsko', 'morski', 'lcd', 'lab', 'mapa-ciemna', 'mapa-osm', 'mapa-plik',
     'kolor-jasna', 'kolor-ciemna', 'kolor-wojskowa', 'kolor-lcd', 'kolor-oscyloskop', 'kolor-abc'];
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function paint(classes, land) {

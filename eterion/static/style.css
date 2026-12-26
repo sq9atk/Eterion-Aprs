@@ -665,13 +665,13 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #pasek #scale-open { -webkit-order: -1; order: -1; flex-direction: row; min-width: 54px; padding: 0 10px; font-size: 18px; font-weight: 700; }
 #scale-open i { margin-left: 5px; font-style: normal; font-size: 12px; }
 #scale-open[aria-expanded=true] { background: #ffffff24; }
-#scales { position: fixed; z-index: 1600; left: 2px; box-sizing: border-box; max-width: calc(100% - 4px); overflow-y: auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; width: 560px; padding: 4px 8px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); box-shadow: 0 4px 24px #0006; font: 14px/1.2 "IBM Plex Sans", "DejaVu Sans", sans-serif; }
+#scales { position: fixed; z-index: 1600; left: 2px; box-sizing: border-box; max-width: calc(100% - 4px); overflow-y: auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; width: 300px; padding: 4px 8px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); box-shadow: 0 4px 24px #0006; font: 14px/1.2 "IBM Plex Sans", "DejaVu Sans", sans-serif; }
 #scales .group { flex: 1 1 225px; margin: 0 4px; }
 #scales .head { flex: 1 1 100%; height: 0; z-index: 1; position: -webkit-sticky; position: sticky; top: 0; text-align: right; }
 #scales .head button.x { width: 26px; height: 22px; margin: 3px 4px 0 0; }
 #scales h3 { margin: 6px 0 2px; font-size: 13px; text-transform: uppercase; color: var(--dim); }
 #scales .line { display: flex; align-items: center; min-height: 32px; border-top: 1px solid var(--line); }
-#scales .name { flex: 1; min-width: 0; margin-right: 6px; }
+#scales .what { flex: 1; min-width: 0; margin-right: 6px; }
 #scales small { display: block; color: var(--dim); font-size: 11px; }
 #scales button { flex: none; padding: 0; border: 1px solid var(--line); border-radius: 4px; font: 700 15px/1 "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 #scales button.step { width: 34px; height: 28px; }
@@ -681,7 +681,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #scales button.all { margin: 8px 4px 0; padding: 0 12px; height: 28px; font-family: inherit; font-size: 13px; }
 .ciasne #scales small { display: none; }
 #scales.waskie .line { flex-wrap: wrap; justify-content: flex-end; padding-bottom: 3px; }
-#scales.waskie .name { flex-basis: 100%; }
+#scales.waskie .what { flex-basis: 100%; }
 .ciasne #scales .line { min-height: 30px; }
 
 /* zapytania APRS */
@@ -693,6 +693,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #query-status:empty, #query-answers-title:empty, #query-answers:empty, #query-note:empty { display: none; }
 #query-answers li { padding: calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0; border-top: 1px solid var(--line); word-break: break-word; }
 .dialog label[hidden] { display: none; }
+#sort-stations { flex-wrap: wrap; }  /* szerokie czcionki motywów: przyciski schodzą niżej */
 #sort-stations #ask-air, #sort-stations #stations-clear { flex: 0 0 auto; white-space: nowrap; }
 /* ciemna mapa z internetu: odwrócone jasności, obrót barw zostawia wodę niebieską, a lasy zielone */
 .mapa-osm.kolor-ciemna .leaflet-tile-pane { -webkit-filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); }
@@ -760,7 +761,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 @font-face { font-family: "PT Sans Narrow"; font-weight: 400; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Regular.woff) format("woff"); }
 @font-face { font-family: "PT Sans Narrow"; font-weight: 700; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Bold.woff) format("woff"); }
 
-/* Czcionki „Instytutu 1975”: lampy nixie, wyświetlacze 7 i 14 segmentów (DSEG), matryca LED (Doto); licencje w vendor/ */
+/* Czcionki „Instytutu 1975”: lampy nixie, wyświetlacz 7 segmentów (DSEG), matryca LED (Doto); licencje w vendor/ */
 @font-face { font-family: "Nixie One"; src: url(/vendor/fonts/NixieOne.woff) format("woff"); }
 @font-face { font-family: "DSEG7"; src: url(/vendor/fonts/DSEG7Classic-Bold.woff) format("woff"); }
 @font-face { font-family: "Doto"; src: url(/vendor/fonts/Doto-Bold.woff) format("woff"); }
@@ -773,11 +774,13 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .lab button { border: 1px solid #5c594d; background: #d8d2bd; color: #1c1d1a; box-shadow: inset 0 1px #fff9, 0 2px 0 #0008; }
 .lab button:hover { background: #e7e1cc; }
 .lab button:active { box-shadow: inset 0 2px 4px #0008; }
+.lab button.now { color: var(--ink); box-shadow: none; }  /* wartość w wierszu wielkości: ciemne tło, więc jasne cyfry */
 .lab .filters button[aria-pressed=true] { background: #3a3f41; color: #ffb45e; border-color: #111; box-shadow: inset 0 2px 5px #000c; }
 
 /* płyta czołowa: szczotkowane aluminium ze śrubami */
 .lab header { background: radial-gradient(circle at 6px 6px, #555 0, #888 2px, #ddd 3px, transparent 4px), linear-gradient(#cfd2ca, #a9ada5); box-shadow: inset 0 -2px #5d615b; color: #1c1d1a; }
 .lab header button, .lab header .link { background: #d8d2bd; border-color: #5c594d; color: #1c1d1a; }
+.lab header #own { border: 2px solid #55524a; background: #140605; box-shadow: inset 0 0 8px #000; color: #ff3b24; font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(21px * var(--t)); text-shadow: 0 0 7px #ff3b24; }
 .lab header input#search { background: #0c1210; border: 1px solid #55524a; color: #9dffa8; }
 .lab header input#search::-webkit-input-placeholder { color: #5c9a66; }
 .lab header input#search::placeholder { color: #5c9a66; }
@@ -791,6 +794,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 /* zakładki jak przełączniki Isostat z lampką nad wybranym */
 .lab nav { background: #15191a; border-bottom: 2px solid #000; }
 .lab nav button { position: relative; margin: 2px; border: 1px solid #5c594d; border-bottom-width: 3px; background: #cfc9b3; color: #23241f; font-weight: 700; text-transform: uppercase; }
+.lab nav button { padding-top: calc(11px + 3px * var(--s)); padding-bottom: calc(2px + 3px * var(--s)); }  /* napis pod lampką */
 .lab:not(.ciasne) nav button { flex-basis: 17%; font-size: calc(10px * var(--t)); padding-left: 1px; padding-right: 1px; }
 .lab nav button::before { content: ""; position: absolute; top: 3px; left: 50%; width: 14px; height: 4px; margin-left: -7px; border-radius: 2px; background: #5a1a12; }
 .lab nav button[aria-selected=true] { background: #a9a492; border-color: #222; box-shadow: inset 0 2px 5px #0009; }
@@ -825,48 +829,54 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .lab #pasek button.p-box:hover { background: #191d1b; }
 .lab #pasek small { text-transform: uppercase; letter-spacing: .06em; }
 .lab #pasek b { font-family: "Doto", "IBM Plex Mono", monospace; text-shadow: 0 0 6px currentColor; }
-.lab .p-clock b { font-family: "Nixie One", "IBM Plex Mono", monospace; text-shadow: none; }
-.lab .p-clock .lampa { display: inline-block; width: calc(19px * var(--t)); margin: 0 1px; border: 1px solid #6a5a48; border-radius: 9px 9px 3px 3px; background: radial-gradient(ellipse at 50% 55%, #5a220099, #150a04 70%); box-shadow: inset 0 3px 3px #ffffff22; text-align: center; font-size: calc(27px * var(--t)); line-height: calc(34px * var(--t)); color: #ffb066; text-shadow: 0 0 4px #ff7a1a, 0 0 11px #ff5a00; }
+/* zegar: jedno prostokątne okienko z cyframi lamp nixie */
+.lab #pasek .p-clock b { display: inline-block; align-self: center; padding: 0 6px; border: 1px solid #6a5a48; border-radius: 2px; background: #150a04; box-shadow: inset 0 0 8px #5a220066; font-family: "Nixie One", "IBM Plex Mono", monospace; text-shadow: none; }
+.lab .p-clock .lampa { display: inline-block; width: calc(17px * var(--t)); text-align: center; font-size: calc(27px * var(--t)); line-height: calc(34px * var(--t)); color: #ffb066; text-shadow: 0 0 4px #ff7a1a, 0 0 11px #ff5a00; }
 .lab .p-clock .dwukropek { display: inline-block; width: calc(8px * var(--t)); text-align: center; color: #ff8a2a; text-shadow: 0 0 6px #ff6a00; }
 .lab .p-clock small { font-size: calc(10px * var(--t)); }
+/* znaki matrycą LED: na wyświetlaczu 14 segmentów Q, O i 0 są nie do odróżnienia */
+.lab #pasek #p-call { font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(23px * var(--t)); }
 .lab #pasek #p-version { font-family: "DSEG7", "IBM Plex Mono", monospace; font-size: calc(13px * var(--t)); color: #ff3b24; }
 .lab .p-lamps i { width: 12px; height: 12px; border: 1px solid #666; background: radial-gradient(circle at 35% 35%, #fff6, #333 60%); }
 .lab #p-rx.on i { background: radial-gradient(circle at 35% 35%, #fff, #2fe04a 45%, #0b5c18); box-shadow: 0 0 10px 3px #2fe04a; }
 .lab #p-net.on i { background: radial-gradient(circle at 35% 35%, #fff, #3ab8ff 45%, #06456a); box-shadow: 0 0 10px 3px #3ab8ff; }
 .lab #p-tx.on i { background: radial-gradient(circle at 35% 35%, #fff, #ff3b24 45%, #6a0d05); box-shadow: 0 0 10px 3px #ff3b24; }
 .lab #pasek .p-scale button { background: #d8d2bd; border-color: #5c594d; color: #1c1d1a; }
-.lab #sort-stations { flex-wrap: wrap; }
-.lab #sort-stations button { padding-left: 4px; padding-right: 4px; }
-.lab #pasek .p-clock b { font-family: "Nixie One", "IBM Plex Mono", monospace; text-shadow: none; }
-/* znaki matrycą LED: na wyświetlaczu 14 segmentów Q, O i 0 były nie do odróżnienia */
-.lab header #own { font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(21px * var(--t)); }
-.lab #pasek #p-call { font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(23px * var(--t)); }
-.lab header #own { background: #140605; border: 2px solid #55524a; box-shadow: inset 0 0 8px #000; color: #ff3b24; text-shadow: 0 0 7px #ff3b24; }
-/* zegar: jedno prostokątne okienko zamiast baniek wokół cyfr; napisy zakładek niżej, pod lampkami */
-.lab .p-clock b { display: inline-block; align-self: center; padding: 0 6px; border: 1px solid #6a5a48; border-radius: 2px; background: #150a04; box-shadow: inset 0 0 8px #5a220066; }
-.lab .p-clock .lampa { width: calc(17px * var(--t)); margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.lab nav button { padding-top: calc(11px + 3px * var(--s)); padding-bottom: calc(2px + 3px * var(--s)); }
+/* Ciemny: ten sam rozkład co APRSdroid, ale bursztyn zamiast niebieskiego i listy w ciepłej szarości */
+:root.aprsdroid.ciemny { --accent: #ffab40; --bg: #16181a; --soft: #222528; --line: #33373b; --ink: #e8e4dc; --dim: #a29d94; --radio: #8fbf6a; --net: #c79ac0; }
+.ciemny button:active { background: #8a6014; }
+.ciemny button.main { border-color: #ffab40; background: #6b4a0f; }
+.ciemny input:focus, .ciemny textarea:focus, .ciemny select:focus { border-color: #ffab40; }
+.ciemny header { box-shadow: inset 0 -2px #ffab40; }
+.ciemny #beacon { border-left-color: #ffab40; }
+.ciemny nav button[aria-selected=true] { border-color: #ffab40; }
+.ciemny .section > summary, .ciemny #tab-station h3 { color: #ffab40; }
+.ciemny #stations button:hover, .ciemny #weather button:hover, .ciemny #telemetry button:hover, .ciemny #chats button:hover { background: #3d2d0e; }
+.ciemny #messages li.out { background: #2a2110; }
+.ciemny .symbols button[aria-pressed=true] { border-color: #ffab40; background: #3d2d0e; }
+.ciemny .dialog, .ciemny #pick { border-top-color: #ffab40; }
+.ciemny.mapa-ciemna .leaflet-control-attribution a { color: #ffab40; }
+.ciemny #pasek { --p-glow: #ffab40; --p-nadane: #ff7043; }
+.ciemny aside { background: var(--bg); }
+.ciemny .name, .ciemny #tab-station h2, .ciemny #chat-peer { font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif; }
+.ciemny #stations .name, .ciemny #weather .name, .ciemny #telemetry .name, .ciemny #chats .name, .ciemny #bulletins .name { color: #ffc680; }
+.ciemny #stations small, .ciemny #weather small, .ciemny #telemetry small { color: var(--dim); }
+.ciemny #stations .note, .ciemny #weather .note, .ciemny #telemetry .note { color: var(--ink); font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif; }
+.ciemny #stations .path { color: #8d887f; }
+.ciemny #stations li.mine button:first-child { background: #33291a; }
+.ciemny #frames button { color: var(--ink); }
+.ciemny #frames .path { color: var(--dim); }
+.ciemny #frames code, .ciemny .raw { color: #b9b2a4; }
+.ciemny #frames .nadane code { color: #ffab40; }
+.ciemny #messages li { background: var(--soft); color: var(--ink); }
+.ciemny #messages li.potwierdzono { color: var(--radio); }
 
-/* Ciemny: bursztyn zamiast niebieskiego, żeby różnił się od motywu APRSdroid */
-:root.aprsdroid:not(.droid) { --accent: #ffab40; }
-.aprsdroid:not(.droid) button:active { background: #8a6014; }
-.aprsdroid:not(.droid) button.main { border-color: #ffab40; background: #6b4a0f; }
-.aprsdroid:not(.droid) input:focus, .aprsdroid:not(.droid) textarea:focus, .aprsdroid:not(.droid) select:focus { border-color: #ffab40; }
-.aprsdroid:not(.droid) header { box-shadow: inset 0 -2px #ffab40; }
-.aprsdroid:not(.droid) #beacon { border-left-color: #ffab40; }
-.aprsdroid:not(.droid) nav button[aria-selected=true] { border-color: #ffab40; }
-.aprsdroid:not(.droid) .section > summary, .aprsdroid:not(.droid) #tab-station h3 { color: #ffab40; }
-.aprsdroid:not(.droid) #stations button:hover, .aprsdroid:not(.droid) #weather button:hover, .aprsdroid:not(.droid) #telemetry button:hover, .aprsdroid:not(.droid) #chats button:hover { background: #3d2d0e; }
-.aprsdroid:not(.droid) #messages li.out { background: #2a2110; }
-.aprsdroid:not(.droid) .symbols button[aria-pressed=true] { border-color: #ffab40; background: #3d2d0e; }
-.aprsdroid:not(.droid) .dialog, .aprsdroid:not(.droid) #pick { border-top-color: #ffab40; }
-.aprsdroid:not(.droid).mapa-ciemna .leaflet-control-attribution a { color: #ffab40; }
-.aprsdroid:not(.droid) #pasek { --p-glow: #ffab40; --p-nadane: #ff7043; }
-.wojsko #sort-stations { flex-wrap: wrap; }
-/* „Detale” w Ustawieniach → Mapa: wiersz −, wartość, + */
-#map-details .line { display: flex; align-items: center; margin: 4px 0; }
-#map-details .name { flex: 1; min-width: 0; margin-right: 6px; }
-#map-details small { display: block; color: var(--dim); font-size: calc(11px * var(--t)); }
-#map-details button { flex: none; min-width: calc(34px * var(--m)); min-height: calc(28px * var(--m)); padding: 0; }
-#map-details button.now { min-width: calc(46px * var(--m)); margin: 0 2px; border-color: transparent; background: none; }
-#map-details button:disabled { opacity: .35; }
+/* wielkości w Ustawieniach (sekcje Interfejs i Mapa): wiersz −, wartość, + */
+.sizes .line { display: flex; align-items: center; margin: 4px 0; }
+.sizes .what { flex: 1; min-width: 0; margin-right: 6px; }
+.sizes small { display: block; color: var(--dim); font-size: calc(11px * var(--t)); }
+.sizes button { flex: none; min-width: calc(34px * var(--m)); min-height: calc(28px * var(--m)); padding: 0; }
+.sizes button.now { min-width: calc(46px * var(--m)); margin: 0 2px; border-color: transparent; background: none; }
+.sizes button:disabled { opacity: .35; }
+
+.sizes button.all { padding: 0 12px; }

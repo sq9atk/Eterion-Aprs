@@ -76,6 +76,6 @@ code { cursor: text; overflow-wrap: anywhere; }
 .lab main { border: 3px solid #55524a; }
 .lab main, .lab button, .lab input, .lab .mode { border-radius: 3px !important; }
 .lab h1 { font-family: "Doto", "IBM Plex Mono", monospace; text-transform: uppercase; }
-:root.aprsdroid:not(.droid) { --main: #6b4a0f; --link: #ffab40; --accent: #ffab40; }
-.aprsdroid:not(.droid) main { border-top-color: #ffab40; }
-.aprsdroid:not(.droid) button { border-color: #ffab40; }
+:root.aprsdroid.ciemny { --main: #6b4a0f; --link: #ffab40; --accent: #ffab40; }
+.ciemny main { border-top-color: #ffab40; }
+.ciemny button { border-color: #ffab40; }

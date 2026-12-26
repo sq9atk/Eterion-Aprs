@@ -11,6 +11,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - Radio kluczuje Direwolf, nigdy ten program.
 - Dane z eteru są niezaufane: w JS tylko `textContent`, nigdy `innerHTML`.
 - Serwer słucha na 127.0.0.1.
+- Po każdej zmianie mała refaktoryzacja: poprawki wracają do swoich reguł i funkcji, bez dopisywania nadpisań na końcu plików i bez martwego kodu.
 
 ## Gdzie co jest
 - `eterion/ax25.py` ramki AX.25 · `links.py` AGWPE, KISS, APRS-IS · `decode.py` treść APRS

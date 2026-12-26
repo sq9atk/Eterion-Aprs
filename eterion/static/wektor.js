@@ -209,7 +209,7 @@ var wektorSilnik = (function () {
     el('div', 'leaflet-control-attribution leaflet-control', map.corner.right).textContent = '© OpenStreetMap, Overture Maps';
 
     var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0, ratio = Math.min(2, window.devicePixelRatio || 1);
-    var detail = 0;  // „Detale” z listy „Aa”: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
+    var detail = 0;  // „Detale” z Ustawień → Mapa: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
     var colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { moveend: [], click: [] }, queued = false, loading = 0, gone = false;
 
     function scale() { return Math.pow(2, zoom); }
