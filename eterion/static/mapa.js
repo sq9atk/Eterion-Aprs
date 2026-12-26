@@ -196,6 +196,7 @@ window.Mapa = function (app) {
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
     // kafelki z internetu są jasne, ciemne robi z nich filtr
     document.documentElement.classList.toggle('mapa-noc', dark && !army && !simple && !own && !offline);
+    drawPlate();
     drawGrid();
     if (key === baseKey) return;
     baseKey = key;
@@ -228,6 +229,16 @@ window.Mapa = function (app) {
     baseLayer.on('load', function () { clearTimeout(tilesTimer); $('map-busy').hidden = true; });
     baseLayer.addTo(map);
   }
+
+  // apla pod znakiem stacji: dopóki nikt nie kliknął, tak jak dany wygląd miał ją dotąd (Ciemny i APRSdroid bez)
+  function drawPlate() {
+    var saved = localStorage.getItem('apla'), theme = app.config().theme;
+    var on = saved ? saved === '1' : theme !== 'ciemny' && theme !== 'aprsdroid';
+    $('apla').checked = on;
+    document.documentElement.classList.toggle('apla', on);
+    document.documentElement.classList.toggle('bez-apli', !on);
+  }
+  $('apla').onchange = function () { localStorage.setItem('apla', this.checked ? '1' : '0'); drawPlate(); };
 
   // mapa z pliku sama rysuje napisy: każdy krój w jej regułach powiększamy o tyle, ile mówią „Nazwy”
   function scaleLabels(rules, k) {

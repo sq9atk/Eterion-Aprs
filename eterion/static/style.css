@@ -668,3 +668,18 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 /* ciemna mapa z internetu: odwrócone jasności, obrót barw zostawia wodę niebieską, a lasy zielone */
 .mapa-noc .leaflet-tile-pane { -webkit-filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); }
 .mapa-noc #map { background: #222a2e; }
+
+/* apla pod znakiem (Ustawienia -> Mapa): wyglądy, które ją mają od początku, zmieniają tylko kolor w Morskim */
+.apla.morski .mark .call { background: #071a29ea; color: #e6f4fa; }
+.apla.morski .mark.net .call { background: #2b3170ea; }
+.apla.aprsdroid .mark .call, .apla.aprsdroid .mark.net .call { padding: 0 4px; background: #c8ffc8e6; text-shadow: none; }
+.apla.aprsdroid .mark.net .call { background: #d6d6ffe6; }
+.apla.aprsdroid.mapa-ciemna .mark .call, .apla.aprsdroid.mapa-ciemna .mark.net .call { background: #000000d9; }
+/* bez apli: sam znak z poświatą w kolorze tła (APRSdroid ma tak od początku) */
+:root.bez-apli:not(.aprsdroid) .mark .call { border: 0; background: none; color: #0b4a47; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 2px #fff; }
+:root.bez-apli:not(.aprsdroid) .mark.net .call { color: #3f2b80; }
+:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark .call, :root.bez-apli.wojsko .mark .call { color: #e8f4f2; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
+:root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark.net .call, :root.bez-apli.wojsko .mark.net .call { color: #d6ccff; }
+:root.bez-apli.wojsko .mark .call { color: #b9f27c; }
+:root.bez-apli.wojsko .mark.net .call { color: #f0cf85; }
+:root.bez-apli.lcd:not(.mapa-ciemna) .mark .call, :root.bez-apli.lcd:not(.mapa-ciemna) .mark.net .call { color: #111a08; text-shadow: 0 0 3px #c3cfa8, 0 0 3px #c3cfa8, 0 0 2px #c3cfa8, 0 0 2px #c3cfa8; }
