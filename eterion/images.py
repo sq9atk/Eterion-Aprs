@@ -10,14 +10,17 @@ Wszystkie ramki to zwykłe wiadomości bez numeru, więc inne programy ich nie p
 W szarościach zapowiedź ma po rozmiarze liczbę odcieni: „Obrazek 64x64/4 z Eterion …”. Takiej zapowiedzi i boku
 ponad 96 starsze wersje nie rozpoznają (pokazują ją jako zwykłą depeszę), więc nie złożą z części błędnego obrazka.
 
+Odebrane obrazki lądują też jako PNG w katalogu `obrazki` obok historia.db (~/.eterion/obrazki).
 Części idą dopiero po prośbie. Gdy rozmówca nie ma tego programu albo nie słyszy, w eter idzie tylko zapowiedź.
 Z przycisku „Nie czekaj” (`blind`) idzie zapowiedź i od razu wszystkie części, żeby odebrała je stacja, która nie nadaje.
 """
 import base64
+import logging
+import os
 import re
 import time
 
-from . import bitmap
+from . import bitmap, png
 
 PART = 61  # znaków treści w jednej wiadomości: 67 bez #%k7:!
 MAX_PARTS = 24  # czarno-biały do 96 punktów, tyle przyjmują też starsze wersje
@@ -73,6 +76,12 @@ class Images(object):
         self.store = engine.store
         self.answers = []  # krótkie odpowiedzi do nadania: (kiedy, rozmówca, ścieżka, treść)
         self.answered = {}  # (rozmówca, treść) -> kiedy, żeby nie odpowiadać na każdą kopię
+        path = self.store.path
+        self.folder = None if path == ':memory:' else os.path.join(os.path.dirname(path), 'obrazki')
+        for row, image in self.store.active_images(('odebrano',)):  # odebrane przez starszą wersję
+            if row['dir'] == 'in' and 'file' not in image:
+                self._export(row, image)
+                self.store.save_image(row['id'], image)
 
     # --- wspólne ---
 
@@ -81,8 +90,18 @@ class Images(object):
 
     def _save(self, row, image, state=None):
         """Zapisuje i pokazuje zmianę. Bez `state` stan rozmowy zostaje."""
+        if row['dir'] == 'in' and state == 'odebrano':
+            self._export(row, image)
         self.store.save_image(row['id'], image)
         self.engine.chat._publish(self.store.update_message(row['id'], state=state or row['state']))
+
+    def _export(self, row, image):
+        """Plik raz na obrazek: skasowany przez użytkownika nie wraca."""
+        if self.folder:
+            try:
+                image['file'] = png.save(self.folder, row['peer'], row['ts'], image)
+            except (OSError, ValueError, IndexError) as error:
+                logging.getLogger(__name__).warning('Nie zapisano obrazka do pliku: %s', error)
 
     def _answer(self, peer, image, body, now):
         text = '#%{}{}'.format(image['ref'], body)

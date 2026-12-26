@@ -14,6 +14,7 @@ def group(frame):
 
 class Store(object):
     def __init__(self, path):
+        self.path = path
         if path != ':memory:':
             os.makedirs(os.path.dirname(path), exist_ok=True)
         self.lock = threading.Lock()
