@@ -134,7 +134,6 @@
 <main>
   <section id="map" aria-label="Mapa stacji"></section>
   <div id="map-busy" hidden><i class="spin"></i> Rysuję mapę</div>
-  <div id="pick" hidden>Kliknij na mapie miejsce swojej stacji <button id="pick-cancel">Anuluj</button></div>
   <div id="split" role="separator" tabindex="0" aria-label="Podział okna" title="Przeciągnij, żeby zmienić podział. Dwa kliknięcia przywracają domyślny"></div>
   <aside>
     <nav role="tablist">
@@ -253,6 +252,7 @@
           <label>Długość <input name="lon" inputmode="decimal"></label>
         </div>
         <button type="button" id="pick-start">Wskaż na mapie</button>
+        <div id="pick" role="status" hidden><span id="pick-text"></span> <button type="button" id="pick-cancel">Anuluj</button></div>
       </details>
       <details class="section" id="set-nadawanie">
         <summary>Nadawanie</summary>
@@ -321,6 +321,8 @@
         <p class="hint" id="cieniowanie-blokada" hidden>Cieniowanie działa na mapie prostej i wektorowej: wybierz jedną z nich wyżej i kliknij „Zapisz”.</p>
         <label class="check"><input type="checkbox" id="temperatury"> Temperatury na mapie</label>
         <p class="hint">Wyłączone cieniowanie rysuje się najszybciej. Temperatury pochodzą ze stacji pogodowych odebranych w ostatniej godzinie.</p>
+        <label class="check"><input type="checkbox" id="gestosc"> Kolorowe pola zamiast wielu stacji przy dużym oddaleniu</label>
+        <p class="hint">Gdy na dużym obszarze jest ponad 100 stacji, kolor pola pokazuje, ile ich tam jest. Po przybliżeniu wracają zwykłe ikony.</p>
         <label class="check"><input type="checkbox" id="apla"> Apla pod znakiem stacji</label>
         <p class="hint">Program pamięta mapę i jej kolory osobno dla każdego motywu. Kolor apli zależy od motywu. Działa od razu i dotyczy tego komputera.</p>
         <p class="hint" id="map-info"></p>
@@ -438,6 +440,7 @@
 <script src="depesze.js"></script>
 <script src="zakladki.js"></script>
 <script src="skala.js"></script>
+<script src="gestosc.js"></script>
 <script src="mapa.js"></script>
 <script src="app.js"></script>
 <script src="vendor/jquery.min.js"></script>

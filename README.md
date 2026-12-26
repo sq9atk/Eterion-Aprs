@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat depeszami APRS. Radio klucz
 
 ## Instalacja
 
-    sudo apt install ./eterion_0.96.2_all.deb
+    sudo apt install ./eterion_0.97.0_all.deb
 
 Potem uruchom „Eterion APRS” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
@@ -55,7 +55,7 @@ Lupa (albo Enter) w polu „Szukaj stacji” otwiera stację, jeśli pasuje tylk
 
 ## Powiększanie
 
-Wielkości zmienia się w Ustawieniach, od razu. Sekcja „Interfejs”: tekst, elementy, odstępy, górna belka, pasek statusu, depesze i monitor. Sekcja „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw). Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: do 105% zwykłe, powyżej cała mapa w dwukrotnym powiększeniu. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
+Wielkości zmienia się w Ustawieniach, od razu. Sekcja „Interfejs”: tekst, elementy, odstępy, górna belka, pasek statusu, depesze i monitor. Sekcja „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw). Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
 
 „100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia wielkości zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 
@@ -131,6 +131,10 @@ Ustawienia → „Komputer z radiem” ma przyciski ponownego uruchomienia Direw
 ## Maile z depesz
 
 W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Odebrany obrazek przychodzi osobnym mailem „APRS: obrazek od …” z plikiem PNG w załączniku. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki.
+
+## Dużo stacji na dużym obszarze
+
+Przy dużym oddaleniu, gdy widać ponad 100 stacji, zamiast ikon i śladów mapa pokazuje kolorowe pola. Kolor mówi, ile stacji jest w polu, a opis kolorów stoi nad podziałką. Barwy są dobrane do kolorów mapy. Własna i wybrana stacja zostają widoczne, a po przybliżeniu wracają zwykłe ikony. Wyłącznik: Ustawienia → Mapa → „Kolorowe pola zamiast wielu stacji przy dużym oddaleniu”.
 
 ## Mapa wektorowa
 

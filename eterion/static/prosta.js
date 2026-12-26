@@ -106,7 +106,7 @@ var prostaLayer = (function () {
     function each(list, margin, paint) {
       list.forEach(function (item) {
         var px = item.at[0] * scale - ox, py = item.at[1] * scale - oy;
-        if (px > -margin && px < 256 + margin && py > -40 && py < 296) paint(item, px, py);
+        if (px > -margin * size && px < 256 + margin * size && py > -40 * size && py < 256 + 40 * size) paint(item, px, py);
       });
     }
     if (far && z >= 3) {
@@ -181,8 +181,9 @@ var prostaLayer = (function () {
     }
     return index;
   }
-  function cellsFor(info, z, x, y) {
-    var n = Math.pow(2, z), pad = 0.1;
+  // także sąsiednie komórki, których napisy mogą wejść na ten kafelek
+  function cellsFor(info, z, x, y, size) {
+    var n = Math.pow(2, z), pad = 0.25 * size;
     function lon(tx) { return tx / n * 360 - 180; }
     function lat(ty) { return Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / n))) * 180 / Math.PI; }
     var names = [];
@@ -271,7 +272,9 @@ var prostaLayer = (function () {
     parts.forEach(function (part) {
       labels(part, z, size, detail).forEach(function (p) {
         var px = p.x * scale - ox, py = p.y * scale - oy;
-        if (px < -90 || px > 346 || py < -12 || py > 268) return;
+        // napis wychodzący poza kafelek dorysowuje też sąsiad, więc zapas rośnie z długością i wielkością liter
+        var half = (p.name.length * 4.5 + 4) * size;
+        if (px < -half || px > 256 + half || py < -5 * size || py > 256 + 15 * size) return;
         ctx.font = (p.rank ? '' : 'bold ') + (p.rank ? (p.rank === 1 ? 12 : 11) : 13) * size + 'px "IBM Plex Sans", "DejaVu Sans", sans-serif';
         ctx.strokeText(p.name, px, py);
         ctx.fillText(p.name, px, py);
@@ -282,25 +285,26 @@ var prostaLayer = (function () {
   var Layer = L.GridLayer.extend({
     createTile: function (c, done) {
       var tile = document.createElement('canvas'), ratio = Math.min(2, window.devicePixelRatio || 1);
-      var colors = this.options.colors, size = this.options.size, detail = this.options.detail;
+      var layer = this, colors = this.options.colors, size = this.options.size, detail = this.options.detail;
       tile.width = tile.height = 256 * ratio;
       var ctx = tile.getContext('2d');
       ctx.scale(ratio, ratio);
       var n = Math.pow(2, c.z), x = ((c.x % n) + n) % n;
       if (colors.abc && c.z < 7) {
         loadSwiat().then(function (world) {
-          drawAbc(ctx, world, c.z, x, c.y, colors, size);
+          if (layer._map) drawAbc(ctx, world, c.z, x, c.y, colors, size);
           done(null, tile);
         }).catch(function (e) { done(e, tile); });
         return tile;
       }
       spis().then(function (info) {
-        var names = c.z < 9 ? ['ogolna'] : cellsFor(info, c.z, x, c.y);
+        var names = c.z < 9 ? ['ogolna'] : cellsFor(info, c.z, x, c.y, size);
         var relief = !rzezba.on() ? [] : names.map(function (name) {
           return rzezba.load(name).promise.then(function (img) { return { img: img, name: name, info: info }; });
         });
         return Promise.all([Promise.all(names.map(function (name) { return load(name, info.k); })), Promise.all(relief), colors.abc ? loadSwiat() : null]);
       }).then(function (got) {
+        if (!layer._map) return done(null, tile);  // przy szybkim klikaniu tę mapę zastąpiła już następna
         draw(ctx, got[0], c.z, x, c.y, colors, size, got[1], detail);
         if (got[2]) drawAbc(ctx, got[2], c.z, x, c.y, colors, size);
         done(null, tile);

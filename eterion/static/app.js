@@ -120,7 +120,17 @@
     });
   });
   var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
-  function measure() { Object.keys(scales).forEach(function (k) { real[k] = k === 'd' ? scales.d : scales[k] * BASE[k]; }); }
+  // Rodzaj mapy (z mapa.js, setBase): „wektor” i „prosta” rysujemy sami, „plik” i „osm” to gotowe kafelki.
+  // Te z internetu mają nazwy w obrazku, więc „Nazwy” mogą je tylko podwoić, a „Detale” działają na rysowanych przez nas.
+  var mapKind = 'prosta';
+  function choices(k) {
+    if (k === 'n' && mapKind === 'osm') return [1, 2];
+    return k === 'd' && (mapKind === 'osm' || mapKind === 'plik') ? [] : SCALES[k];
+  }
+  function scaleOf(k) {  // wybór z innej mapy, przełożony na to, co da się na tej
+    return k === 'n' && mapKind === 'osm' ? (scales.n > 1.05 ? 2 : 1) : scales[k];
+  }
+  function measure() { Object.keys(scales).forEach(function (k) { real[k] = k === 'd' ? scales.d : scaleOf(k) * BASE[k]; }); }
   function textSize() { return real.t * TEXT; }
   function mapSize() { return real.n * TEXT; }  // nazwy samej mapy
   function applyScales() {
@@ -165,18 +175,24 @@
     boxes.forEach(function (b) { b.classList.remove('ciasno'); });
     for (var i = 0; i < boxes.length && bar.scrollWidth > bar.clientWidth; i++) boxes[i].classList.add('ciasno');
   }
-  var detailsWork = true;  // „Detale” rysujemy tylko sami (mapa prosta i wektorowa), gotowych kafelków nie ruszą
   function showScales() {
     Object.keys(scales).forEach(function (k) {
-      $('scale-' + k).textContent = k === 'd' ? (scales.d > 0 ? '+' : '') + scales.d : Math.round(scales[k] * 100) + '%';
-      $('scale-' + k + '-less').disabled = scales[k] === SCALES[k][0];
-      $('scale-' + k + '-more').disabled = scales[k] === SCALES[k][SCALES[k].length - 1];
+      var able = choices(k), at = able.indexOf(scaleOf(k));
+      $('scale-' + k).textContent = k === 'd' ? (scales.d > 0 ? '+' : '') + scales.d : Math.round(scaleOf(k) * 100) + '%';
+      $('scale-' + k).disabled = !able.length;
+      $('scale-' + k + '-less').disabled = at <= 0;
+      $('scale-' + k + '-more').disabled = at === able.length - 1;
     });
-    ['d-less', 'd', 'd-more'].forEach(function (id) { if (!detailsWork) $('scale-' + id).disabled = true; });
-    if (detailsWork) $('scale-d').disabled = false;
-    var line = $('scale-d').parentNode;
-    line.title = detailsWork ? '' : 'Ta mapa to gotowe obrazki. „Detale” działają na mapie prostej i wektorowej.';
-    line.querySelector('small').textContent = detailsWork ? 'więcej lub mniej dróg i nazw' : 'tylko mapa prosta i wektorowa';
+    scaleNote('n', mapKind === 'osm' && 'tu tylko zwykłe albo podwójne',
+      'Na tej mapie nazwy są częścią gotowych obrazków, więc można je tylko podwoić razem z całą mapą. Co 5% zmieniają się na pozostałych mapach.');
+    scaleNote('d', !choices('d').length && 'tylko mapa prosta i wektorowa',
+      'Ta mapa to gotowe obrazki. „Detale” działają na mapie prostej i wektorowej.');
+  }
+  // dopisek pod nazwą kontrolki, która na tej mapie może mniej; bez niego wraca zwykły opis
+  function scaleNote(k, note, why) {
+    var line = $('scale-' + k).parentNode;
+    line.title = note ? why : '';
+    line.querySelector('small').textContent = note || SCALE_ROWS.map.filter(function (row) { return row[0] === k; })[0][2];
   }
   function redrawScaled() {
     applyScales();
@@ -201,7 +217,7 @@
       b.id = id;
       b.title = row[1] + ': ' + title;
       b.setAttribute('aria-label', b.title);
-      b.onclick = function () { setScale(k, step ? SCALES[k][SCALES[k].indexOf(scales[k]) + step] : usual(k)); };
+      b.onclick = function () { setScale(k, step ? choices(k)[choices(k).indexOf(scaleOf(k)) + step] : usual(k)); };
     }
     button('scale-' + k + '-less', '−', k === 'd' ? 'mniej' : 'pomniejsz', -1);
     button('scale-' + k, '', k === 'd' ? 'wróć do zwykłych' : 'wróć do 100%', 0);
@@ -231,7 +247,12 @@
     howHeard: howHeard, motionText: motionText, weatherText: weatherText, takesMessages: takesMessages, asks: asks,
     select: select, openSettings: openSettings,
     openChat: function (name) { depesze.open(name); }, ask: function (name) { zapytania.open(name); },
-    details: function (work) { detailsWork = work; showScales(); },
+    useKind: function (kind) {
+      if (kind === mapKind) return;
+      mapKind = kind;
+      applyScales();
+      showScales();
+    },
     moved: function () { redrawAll(); tellView(); }
   });
   var map = mapa.map;
@@ -752,7 +773,11 @@
     config = c;
     drawBlocked();
     $('own').textContent = c.call || 'Eterion APRS';
-    if (fill) { fillSettings(); formDirty = false; }
+    if (fill) {
+      fillSettings();
+      formDirty = false;
+      if (!picking) pickNote('');  // pozycja zapisana, przypomnienie zbędne
+    }
     else if (!saving && !quiet) {
       $('saved').className = 'bad';
       $('saved').textContent = 'Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.';
@@ -1223,10 +1248,17 @@
     }, function (e) { closing = false; drawBeacon(e.message); });
   };
 
+  function pickNote(text) {
+    $('pick-text').textContent = text;
+    $('pick').hidden = !text;
+    // guzik bywa na samym dole listy; komunikat pod nim ma być widać od razu
+    if (text && $('pick').getBoundingClientRect().bottom > scroller('settings').getBoundingClientRect().bottom) $('pick').scrollIntoView(false);
+  }
   function pick(on) {
     picking = on;
-    $('pick').hidden = !on;
     document.body.classList.toggle('picking', on);
+    $('pick-cancel').hidden = !on;
+    pickNote(on ? 'Kliknij na mapie miejsce swojej stacji' : '');
   }
   twice($('stations-clear'), 'Na pewno?', function (b) { api('/api/clear', { what: 'stations' }).catch(failed(b)); });
   twice($('frames-clear'), 'Na pewno wyczyścić?', function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
@@ -1288,6 +1320,8 @@
   var serwer = window.Serwer({ api: api, twice: twice, fit: fitBar });
   $('pick-start').onclick = function () { pick(true); };
   $('pick-cancel').onclick = function () { pick(false); };
+  // zwinięta sekcja (także po wyjściu z Ustawień) chowa komunikat, więc kończy też wskazywanie
+  $('set-stacja').addEventListener('toggle', function () { if (!this.open && picking) pick(false); });
   map.on('click', function (e) {
     if (!picking) return;
     pick(false);
@@ -1295,8 +1329,7 @@
     formDirty = true;
     field('lat').value = p.lat.toFixed(5);
     field('lon').value = p.lng.toFixed(5);
-    $('saved').className = '';
-    $('saved').textContent = 'Kliknij „Zapisz”, żeby zachować pozycję';
+    pickNote('Kliknij „Zapisz”, żeby zachować pozycję');
   });
   $('map-update').onclick = function () { (mapState.running ? mapStop : mapStart)(); };
 
@@ -1372,7 +1405,7 @@
     var changed = dirty.map;
     dirty.map = {};
     Object.keys(changed).forEach(function (n) { mapa.drawStation(n, changed[n] === 2); });
-    if (Object.keys(changed).length) mapa.drawDots();
+    if (Object.keys(changed).length) { mapa.drawDots(); mapa.drawCrowd(); }
     if (selected && changed[selected] === 2) drawDetails();
     if (!dirty.list && !dirty.frames) return;
     var wait = 700 - (Date.now() - listDrawn);

@@ -104,7 +104,8 @@ var wektorSilnik = (function () {
     }
     m.setIcon = function (icon) {
       var n = node();
-      n.className = 'leaflet-marker-icon leaflet-interactive ' + icon.className;
+      // klik w znacznik z interactive: false ma trafić w mapę, jak w Leaflecie
+      n.className = 'leaflet-marker-icon ' + (options && options.interactive === false ? '' : 'leaflet-interactive ') + icon.className;
       n.style.width = icon.iconSize[0] + 'px';
       n.style.height = icon.iconSize[1] + 'px';
       n.style.marginLeft = -icon.iconSize[0] / 2 + 'px';

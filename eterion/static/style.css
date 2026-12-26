@@ -224,10 +224,10 @@ option { background-color: var(--bg); color: var(--ink); }
 .save output { margin-right: 8px; }
 #saved.bad { color: var(--bad); }
 
-#pick { position: absolute; z-index: 1000; left: calc((100% - var(--side)) / 2); transform: translateX(-50%); background: var(--bg); border-radius: 10px; box-shadow: 0 6px 28px #0005; }
 .row { display: flex; }
 .row > * + * { margin-left: calc(8px * var(--s)); }
-#pick { top: calc(14px * var(--u)); padding: calc(8px * var(--s)) calc(8px * var(--s)) calc(8px * var(--s)) calc(16px * var(--s)); }
+#pick { display: flex; align-items: center; justify-content: space-between; margin-top: calc(8px * var(--s)); padding: calc(8px * var(--s)) calc(8px * var(--s)) calc(8px * var(--s)) calc(12px * var(--s)); border: 2px solid var(--accent); border-radius: 6px; background: var(--soft); font-weight: 600; }
+#pick button { flex: none; margin-left: calc(8px * var(--s)); }
 .picking #map { cursor: crosshair; }
 
 /* ikony i podpisy na mapie mają własną skalę (kontrolka „Mapa”): wewnątrz nich --u i --t znaczą co innego */
@@ -366,7 +366,6 @@ summary { cursor: pointer; }
   #split { width: 100%; height: calc(11px * var(--u)); cursor: row-resize; }
   #split::after { width: calc(34px * var(--u)); height: calc(3px * var(--u)); margin: -1.5px 0 0 calc(-17px * var(--u)); }
   aside, .ciasne aside { width: 100%; max-width: none; min-width: 0; height: var(--side-h); }
-  #pick { left: 50%; }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after, .wave i { animation: none; } }
 .wave { pointer-events: none; }
@@ -437,7 +436,7 @@ summary { cursor: pointer; }
 .aprsdroid #messages li.odrzucono { color: #f06060; }
 .aprsdroid #messages li.brak { color: #a08080; }
 .aprsdroid .symbols button[aria-pressed=true] { border-color: #33b5e5; background: #12404f; }
-.aprsdroid .dialog, .aprsdroid #pick { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
+.aprsdroid .dialog { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
 
 /* jasna mapa: znaki czarne z zieloną poświatą */
 .aprsdroid .mark .call, .aprsdroid .mark.net .call { padding: 0 2px; background: none; color: #000; font: 700 calc(13px * var(--t))/calc(16px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace;
@@ -559,14 +558,24 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .leaflet-bottom .leaflet-control { margin-bottom: calc(10px * var(--s)); }
 .leaflet-bottom.leaflet-right .leaflet-control-attribution { margin: 0; padding: 0 calc(5px * var(--s)); }
 /* Podziałka: same kreski i liczby bez tła. Kolor i obwódka zależą od kolorów mapy, nie od motywu */
-.skala { --kreska: #14242b; --obwodka: #fff; font-size: calc(13px * var(--t)); line-height: 1.2; white-space: nowrap; color: var(--kreska); pointer-events: none;
+.leaflet-left { --kreska: #14242b; --obwodka: #fff; }
+.kolor-ciemna .leaflet-left { --kreska: #eef4f6; --obwodka: #000; }
+.kolor-wojskowa .leaflet-left { --kreska: #ece3b0; --obwodka: #000; }
+.kolor-oscyloskop .leaflet-left { --kreska: #ffd27a; --obwodka: #000; }
+.kolor-lcd .leaflet-left { --kreska: #0b1006; --obwodka: #d3e0b6; }
+.kolor-abc .leaflet-left { --kreska: #1f1d12; --obwodka: #fbffe8; }
+.skala, .gestosc-opis { font-size: calc(13px * var(--t)); line-height: 1.2; white-space: nowrap; color: var(--kreska); pointer-events: none;
   text-shadow: 1px 0 1px var(--obwodka), -1px 0 1px var(--obwodka), 0 1px 1px var(--obwodka), 0 -1px 1px var(--obwodka), 0 0 3px var(--obwodka); }
-.kolor-ciemna .skala { --kreska: #eef4f6; --obwodka: #000; }
-.kolor-wojskowa .skala { --kreska: #ece3b0; --obwodka: #000; }
-.kolor-oscyloskop .skala { --kreska: #ffd27a; --obwodka: #000; }
-.kolor-lcd .skala { --kreska: #0b1006; --obwodka: #d3e0b6; }
-.kolor-abc .skala { --kreska: #1f1d12; --obwodka: #fbffe8; }
 .leaflet-bottom.leaflet-left .skala { float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
+.leaflet-bottom.leaflet-left .gestosc-opis { float: left; clear: both; margin: 0 0 calc(8px * var(--t)) 2em; }
+.gestosc-opis b { display: block; margin-bottom: 3px; }
+.gestosc-opis > span { display: inline-block; margin-right: calc(9px * var(--t)); }
+.gestosc-opis > span[hidden], .gestosc-opis[hidden] { display: none; }
+.gestosc-opis i { display: inline-block; width: 1em; height: 1em; margin-right: 4px; vertical-align: -.1em; box-shadow: 0 0 0 1px var(--obwodka); }
+/* pola z liczbą stacji (gestosc.js) leżą na mapie jak znacznik; w czasie zmiany przybliżenia miałyby złą wielkość */
+.crowd { pointer-events: none; }
+.crowd canvas { position: absolute; left: 0; top: 0; }
+.leaflet-zoom-anim .crowd { visibility: hidden; }
 .skala > div { position: relative; height: calc(1.2em + 12px); }
 .skala > div::before, .skala i { content: ""; position: absolute; background: var(--kreska); box-shadow: 0 0 0 1px var(--obwodka); }
 .skala > div::before { left: 0; right: -2px; height: 2px; z-index: 1; }
@@ -755,7 +764,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .droid #messages li.out { background: transparent; }
 .droid #messages li.odrzucono { color: #f06060; }
 .droid #messages li.brak { color: #a08080; }
-.droid .dialog, .droid #pick { background: #333; }
+.droid .dialog { background: #333; }
 .droid #pasek { --p-bg: #000; --p-line: #2e3236; --p-radio: #30b030; --p-aprsis: #8080b0; background-image: none; }
 .droid .mark .call, .droid .mark.net .call { font-weight: 400; font-size: calc(15px * var(--t)); text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .droid .mark.net .call { color: #000; }
@@ -857,7 +866,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .ciemny #stations button:hover, .ciemny #weather button:hover, .ciemny #telemetry button:hover, .ciemny #chats button:hover { background: #3d2d0e; }
 .ciemny #messages li.out { background: #2a2110; }
 .ciemny .symbols button[aria-pressed=true] { border-color: #ffab40; background: #3d2d0e; }
-.ciemny .dialog, .ciemny #pick { border-top-color: #ffab40; }
+.ciemny .dialog { border-top-color: #ffab40; }
 .ciemny.mapa-ciemna .leaflet-control-attribution a { color: #ffab40; }
 .ciemny #pasek { --p-glow: #ffab40; --p-nadane: #ff7043; }
 .ciemny aside { background: var(--bg); }

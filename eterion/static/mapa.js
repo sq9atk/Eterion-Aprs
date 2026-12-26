@@ -52,7 +52,9 @@ window.Mapa = function (app) {
   function drawScale() { skala.draw(map); }
   // przyciski, podziałka i okienko zakładek powstają raz i przechodzą na każdą następną mapę
   function mount() {
-    map.getContainer().querySelector('.leaflet-bottom.leaflet-left').appendChild(skala.box);
+    var corner = map.getContainer().querySelector('.leaflet-bottom.leaflet-left');
+    corner.appendChild(gestosc.box);
+    corner.appendChild(skala.box);
     drawScale();
     buttons.forEach(function (b) { zoomBox.appendChild(b); });
     map.getContainer().querySelector('.leaflet-top.leaflet-right').appendChild(fullBox);
@@ -74,7 +76,7 @@ window.Mapa = function (app) {
     markers = {};
     Object.keys(tracks).forEach(function (name) { tracks[name].line = null; tracks[name].dots = {}; });
     gridLayers = [];
-    ownMarker = baseLayer = oldLayer = pathLine = area = null;
+    ownMarker = crowdLayer = baseLayer = oldLayer = pathLine = area = null;
     baseKey = '';
     build(own, c.lat, c.lng, zoom);
     mount();
@@ -83,7 +85,7 @@ window.Mapa = function (app) {
     drawOwn();
     app.moved();  // stacje i ślady rysują się od nowa z listy
   }
-  var skala = window.Skala();
+  var skala = window.Skala(), gestosc = window.Gestosc();
   build(localStorage.getItem('mapa-silnik') === 'wektor', view.lat || 52.1, view.lon || 19.4, view.zoom || 6);
 
   // przyciski mapy w jednym słupku: +, −, moja lokalizacja, zakładki…; pełny ekran osobno w prawym górnym rogu
@@ -130,6 +132,7 @@ window.Mapa = function (app) {
     localStorage.setItem('widok', JSON.stringify({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }));
     $('map').classList.toggle('far', map.getZoom() < 9);
     area = null;
+    drawCrowd();  // od razu, żeby pola nie mignęły w starym miejscu
     app.moved();
     drawGrid();
   });
@@ -146,6 +149,9 @@ window.Mapa = function (app) {
   }
   // pole 20x10°, kwadrat 2x1°, jego 1/36, podkwadrat, 1/100 podkwadratu
   var GRID_LEVELS = [[20, 10], [2, 1], [1 / 3, 1 / 6], [1 / 12, 1 / 24], [1 / 120, 1 / 240]];
+  function edges(b) {  // Leaflet i wektor.js inaczej podają brzegi obszaru
+    return b.getNorth ? { north: b.getNorth(), west: b.getWest(), south: b.getSouth(), east: b.getEast() } : { north: b.n, west: b.w, south: b.s, east: b.e };
+  }
   function drawGrid() {
     gridLayers.forEach(function (l) { map.removeLayer(l); });
     gridLayers = [];
@@ -159,8 +165,7 @@ window.Mapa = function (app) {
       if (k < 4 && l[0] * perDegree >= 100) named = k;  // napisy: pole, kwadrat i podkwadrat, rzadziej niż linie
     });
     var b = map.getBounds().pad(0.3), inner = map.getBounds();  // zapas na przeciąganie
-    var nw = b.getNorthWest ? b.getNorthWest() : { lat: b.n, lng: b.w }, se = b.getSouthEast ? b.getSouthEast() : { lat: b.s, lng: b.e };
-    var south = Math.max(-80, se.lat), north = Math.min(80, nw.lat), west = Math.max(-180, nw.lng), east = Math.min(180, se.lng);
+    var e = edges(b), south = Math.max(-80, e.south), north = Math.min(80, e.north), west = Math.max(-180, e.west), east = Math.min(180, e.east);
     var color = gridDark ? '#a8c4d4' : '#2f5368';
     function line(points, weight, opacity) {
       gridLayers.push(G.polyline(points, { color: color, weight: weight, opacity: opacity, interactive: false }).addTo(map));
@@ -241,7 +246,8 @@ window.Mapa = function (app) {
     var tiles = !simple && !own;  // gotowe obrazki kolorują filtry z style.css; mapa prosta i wektorowa mają palety
     var tone = config.map_tone, dark = tone === 'ciemna' || tone === 'wojskowa' || tone === 'oscyloskop';
     gridDark = dark;
-    app.details(simple || own);
+    var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
+    app.useKind(kind);
     reliefButton.hidden = $('cieniowanie').disabled = tiles;  // kafelki z internetu i z pliku mają swoje tło
     $('cieniowanie-blokada').hidden = !tiles;
     showRelief();
@@ -251,13 +257,12 @@ window.Mapa = function (app) {
     window.Wyglad.set(config.theme, look, wektorSilnik.land(tone));
     localStorage.setItem('mapa-silnik', own ? 'wektor' : '');  // od tego silnika strona zacznie następnym razem
     if (own !== vector) useEngine(own);
-    // kafelki z internetu mają napisy w obrazku: powyżej 100% „Nazw” idą w dwukrotnym powiększeniu
-    var big = tiles && !offline && scales.n > 1;
+    var big = kind === 'osm' && scales.n > 1;  // napisy są w obrazku, więc „Nazwy” podwajają cały kafelek
     // Klucz ma tylko to, od czego zależy sam obrazek: zmiana samego motywu nie rusza mapy
-    var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
     var key = [kind].concat(offline ? [mapState.version, dark, app.mapSize()] : tiles ? [big] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
     drawPlate();
     drawGrid();
+    drawCrowd();
     if (key === baseKey) return;
     var sameKind = baseKey.split('|')[0] === kind;
     baseKey = key;
@@ -403,6 +408,41 @@ window.Mapa = function (app) {
   front.on('click', closeTip);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') closeTip(); });
 
+  // Przy dużym oddaleniu i wielu stacjach zamiast ikon i śladów są kolorowe pola z liczbą stacji (gestosc.js).
+  // Gdy stacji jest mało, ikony mówią więcej. Dwa progi, żeby widok nie skakał, gdy liczba waha się przy jednym.
+  var CROWD_ZOOM = 7, CROWD_FROM = 100, CROWD_TO = 70;
+  var crowd = false, crowdLayer = null;
+  function drawCrowd() {
+    var config = app.config(), stations = app.stations(), view = map.getBounds(), points = [];
+    if (!config) return;
+    if ($('gestosc').checked && map.getZoom() <= CROWD_ZOOM) Object.keys(stations).forEach(function (name) {
+      var s = stations[name];
+      if (s.lat !== undefined && shown(s)) points.push([s.lat, s.lon]);
+    });
+    var seen = points.filter(function (p) { return view.contains(p); }).length, was = crowd;
+    crowd = seen >= (crowd ? CROWD_TO : CROWD_FROM);
+    gestosc.box.hidden = !crowd;
+    if (crowd) {
+      var a = edges(view.pad(0.3));  // zapas na przeciąganie
+      var at = gestosc.draw(points, a, map.getZoom(), config.map_tone);
+      if (crowdLayer) crowdLayer.setLatLng(at);
+      else {
+        var html = el('div');
+        html.appendChild(gestosc.canvas);
+        crowdLayer = G.marker(at, { icon: G.divIcon({ className: 'crowd', iconSize: [0, 0], html: html }), keyboard: false, interactive: false, zIndexOffset: vector ? 0 : -10000 }).addTo(map);
+      }
+    } else if (crowdLayer) {
+      map.removeLayer(crowdLayer);
+      crowdLayer = null;
+    }
+    if (crowd !== was) app.moved();  // ikony i ślady znikają albo wracają
+  }
+  $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
+  $('gestosc').onchange = function () {
+    localStorage.setItem('gestosc', this.checked ? '1' : '0');
+    drawCrowd();
+  };
+
   function drawStation(name, fresh) {
     var config = app.config();
     var s = app.stations()[name], m = markers[name];
@@ -412,7 +452,8 @@ window.Mapa = function (app) {
       return;
     }
     growTrack(s);
-    if (config && config.lat !== null && name === config.call) {  // własną ikonę rysuje drawOwn
+    // własną ikonę rysuje drawOwn, a przy kolorowych polach z pozostałych zostaje tylko wybrana
+    if (config && config.lat !== null && name === config.call || crowd && name !== app.selected()) {
       if (m) { map.removeLayer(m); delete markers[name]; }
       return;
     }
@@ -513,7 +554,7 @@ window.Mapa = function (app) {
     if (!t) t = tracks[s.name] = { points: [], line: null };
     if (!last || last[0] !== s.lat || last[1] !== s.lon) t.points.push([s.lat, s.lon, s.ts]);
     if (t.points.length > 500) t.points.shift();
-    var want = t.points.length > 1 && ($('show-tracks').checked || s.name === app.selected());
+    var want = t.points.length > 1 && ($('show-tracks').checked && !crowd || s.name === app.selected());
     if (want && !t.line) t.line = G.polyline(t.points, { interactive: false }).addTo(map);
     else if (want) t.line.setLatLngs(t.points);
     else if (t.line) { map.removeLayer(t.line); t.line = null; }
@@ -660,6 +701,6 @@ window.Mapa = function (app) {
     delete tracks[name];
   }
 
-  return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawDots: drawDots, drawOwn: drawOwn,
+  return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots, drawOwn: drawOwn,
     radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath };
 };
