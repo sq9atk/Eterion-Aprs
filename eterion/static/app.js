@@ -95,65 +95,64 @@
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
   // Powiększanie: każda rzecz osobno. Lista rozwija się z przycisku „Aa” na pasku statusu.
-  // klucz, nazwa, co obejmuje; „od” to kontrolka, z której brała wielkość, zanim dostała własną
+  // klucz, nazwa, co obejmuje
   var SCALE_GROUPS = [
     ['Okno', [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
-      ['g', 'Górna belka', '', 't'], ['b', 'Pasek statusu', '', 't'], ['w', 'Depesze', 'czat i rozmowy', 't'], ['k', 'Monitor', 'dziennik Direwolfa', 't']]],
-    ['Mapa', [['a', 'Ikony stacji', '', 'm'], ['c', 'Znaki', 'przy ikonach', 'a'], ['h', 'Chmurki', 'po kliknięciu stacji', 'a'],
-      ['l', 'Ślady', 'linie i kropki trasy', 'a'], ['n', 'Nazwy', 'miejscowości i ulice', 'm'], ['p', 'Przyciski', 'na mapie', 'u'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]]];
+      ['g', 'Górna belka', ''], ['b', 'Pasek statusu', ''], ['w', 'Depesze', 'czat i rozmowy'], ['k', 'Monitor', 'dziennik Direwolfa']]],
+    ['Mapa', [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
+      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]]];
   function sizes(from) {  // od podanych procent do 200, co 5
     var out = [];
-    for (var n = from; n <= 200; n += 5) out.push(n / 100);
+    for (var n = from; n <= 250; n += 5) out.push(n / 100);
     return out;
   }
-  var scales = {}, SCALES = {}, FROM = {};
+  var scales = {}, SCALES = {};
+  // tyle naprawdę znaczy „100%” w każdej kontrolce (wygląd, który Izera wybrał(a) 26.12.2026)
+  var BASE = { t: 0.85, u: 0.9, s: 0.9, g: 1, b: 0.95, w: 1, k: 1, a: 1, c: 0.95, h: 0.8, l: 1, n: 0.95, p: 1.1 };
+  var real = {};  // wielkości po przeliczeniu przez BASE; z nich rysują strona i mapa
   function usual(k) { return k === 'd' ? 0 : 1; }  // „Detale” to nie procent, tylko ile więcej albo mniej
   SCALE_GROUPS.forEach(function (group) {
     group[1].forEach(function (row) {
       scales[row[0]] = usual(row[0]);
       SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2] : sizes({ s: 25, u: 80, g: 55 }[row[0]] || 70);
-      if (row[3]) FROM[row[0]] = row[3];
     });
   });
   var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
-  function textSize() { return scales.t * TEXT; }
-  function mapSize() { return scales.n * TEXT; }  // nazwy samej mapy
+  function measure() { Object.keys(scales).forEach(function (k) { real[k] = k === 'd' ? scales.d : scales[k] * BASE[k]; }); }
+  function textSize() { return real.t * TEXT; }
+  function mapSize() { return real.n * TEXT; }  // nazwy samej mapy
   function applyScales() {
+    measure();
     var root = document.documentElement;
     function set(name, value) { root.style.setProperty(name, value); }
     set('--t', textSize());
-    set('--u', scales.u);
-    set('--mi', scales.a);              // ikony stacji
-    set('--ct', scales.c * TEXT);       // znaki przy ikonach
-    set('--du', scales.h);              // chmurki
-    set('--dt', scales.h * TEXT);
-    set('--lu', scales.l);              // ślady
+    set('--u', real.u);
+    set('--mi', real.a);              // ikony stacji
+    set('--ct', real.c * TEXT);       // znaki przy ikonach
+    set('--du', real.h);              // chmurki
+    set('--dt', real.h * TEXT);
+    set('--lu', real.l);              // ślady
     set('--gt', mapSize());             // siatka lokatorów
-    set('--pu', scales.p);              // przyciski mapy
-    set('--gu', scales.g);              // górna belka
-    set('--bu', scales.b);              // pasek statusu
-    set('--wt', scales.w * TEXT);       // wiadomości
-    set('--kt', scales.k * TEXT);       // monitor
+    set('--pu', real.p);              // przyciski mapy
+    set('--gu', real.g);              // górna belka
+    set('--bu', real.b);              // pasek statusu
+    set('--wt', real.w * TEXT);       // wiadomości
+    set('--kt', real.k * TEXT);       // monitor
     // małe okno: układ sam się zwęża (klasa „ciasne”), a „Odstępy” działają dodatkowo na tym
     var tight = matchMedia('(max-width: 820px), (max-height: 540px)').matches;
     root.classList.toggle('ciasne', tight);
     root.classList.toggle('zwarte', matchMedia('(max-width: 1100px), (max-height: 650px)').matches);  // pierwszy stopień
     root.classList.toggle('mini', matchMedia('(max-width: 520px), (max-height: 420px)').matches);  // trzeci stopień
-    set('--s', tight ? scales.s / 2 : scales.s);
-    var m = Math.max(textSize(), scales.u);
+    set('--s', tight ? real.s / 2 : real.s);
+    var m = Math.max(textSize(), real.u);
     set('--m', m);
     // panel boczny rośnie razem z napisami, ale nie zabiera mapie więcej niż 55% okna
     set('--ms', Math.min(m, Math.max(1, innerWidth * 0.55 / 375)));
-    root.classList.toggle('ostre-ikony', scales.u > 1 || scales.a > 1);  // powiększone ikony biorą dokładniejszy arkusz
+    root.classList.toggle('ostre-ikony', real.u > 1 || real.a > 1);  // powiększone ikony biorą dokładniejszy arkusz
   }
-  // „skala-t” sprzed 0.40 liczyła się od mniejszego tekstu, więc ma nową nazwę
-  function storeKey(k) { return 'skala-' + (k === 't' ? 't2' : k); }
-  function savedScale(k) {  // bez własnego zapisu bierze wartość kontrolki, od której się oddzieliła
-    var value = localStorage.getItem(storeKey(k));
-    return value !== null || !FROM[k] ? value : savedScale(FROM[k]);
-  }
+  function storeKey(k) { return 'skala3-' + k; }  // nowa nazwa: dawne procenty liczyły się od innego 100%
   Object.keys(scales).forEach(function (k) {
-    var saved = parseFloat(savedScale(k));
+    var saved = parseFloat(localStorage.getItem(storeKey(k)));
     if (SCALES[k].indexOf(saved) >= 0) scales[k] = saved;
   });
   applyScales();
@@ -243,7 +242,7 @@
 
   var mapa = window.Mapa({
     stations: function () { return stations; }, config: function () { return config; }, selected: function () { return selected; }, mapState: function () { return mapState; },
-    scales: scales, mapSize: mapSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown,
+    scales: real, mapSize: mapSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown,
     howHeard: howHeard, motionText: motionText, weatherText: weatherText, takesMessages: takesMessages, asks: asks,
     select: select, openSettings: openSettings,
     openChat: function (name) { depesze.open(name); }, ask: function (name) { zapytania.open(name); },

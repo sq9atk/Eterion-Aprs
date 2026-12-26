@@ -2,7 +2,7 @@
 // zamknięcie programu także wtedy, gdy okno zgubi swoją pamięć strony. Wczytywany przed resztą skryptów.
 (function () {
   'use strict';
-  var KEYS = ['skala-t2', 'skala-u', 'skala-s', 'skala-m', 'skala-a', 'skala-n', 'skala-c', 'skala-d', 'skala-h', 'skala-l', 'skala-p', 'skala-b', 'skala-g', 'skala-w', 'skala-k', 'filtry', 'ukryte', 'kolejnosc', 'siatka', 'rzezba', 'dymki', 'fale', 'dzwieki',
+  var KEYS = ['skala3-t', 'skala3-u', 'skala3-s', 'skala3-a', 'skala3-n', 'skala3-c', 'skala3-d', 'skala3-h', 'skala3-l', 'skala3-p', 'skala3-b', 'skala3-g', 'skala3-w', 'skala3-k', 'filtry', 'ukryte', 'kolejnosc', 'siatka', 'rzezba', 'dymki', 'fale', 'dzwieki',
     'podzial--side', 'podzial--side-h'];
   var saved = window.zapisanyWidok || {}, have = Object.keys(saved).length > 0;
   function read() {
