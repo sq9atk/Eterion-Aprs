@@ -83,7 +83,11 @@
     <h2 id="image-title">Wyślij obrazek</h2>
     <button type="button" class="x" id="image-close" title="Zamknij bez wysyłania" aria-label="Zamknij bez wysyłania">✕</button>
     <p class="caption">Wybierz gotowy obrazek</p>
-    <div id="image-picks"></div>
+    <div id="image-picks" class="picks"></div>
+    <div id="image-library-part" hidden>
+      <p class="caption">Albo wysłany wcześniej</p>
+      <div id="image-library" class="picks"></div>
+    </div>
     <label>albo własny plik <input type="file" name="file" accept="image/*"></label>
     <div id="image-work" hidden>
       <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas></div>

@@ -11,13 +11,14 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, mapget, modes, podsluch, remote, szukaj, tunnel, widok
+from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, podsluch, remote, szukaj, tunnel, widok
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
 mimetypes.add_type('application/javascript', '.js')
 mimetypes.add_type('font/woff', '.woff')
 RANGE = re.compile(r'^bytes=(\d+)-(\d*)$')
+BIG = (library.MAX + library.MAX_THUMB) * 4 // 3 + 4096  # oryginał i miniatura w base64
 
 # Adresy i metody klasy Handler. HERE: zawsze odpowiada ten komputer, także w trybie „interfejs”;
 # pozostałe w tym trybie idą tunelem do serwera. Nowy adres wystarczy dopisać tutaj.
@@ -36,6 +37,7 @@ GET = {
     '/api/spammers': '_get_spammers',
     '/api/console': '_get_console',
     '/api/map': '_get_map_state',
+    '/api/library': '_get_library',
     '/api/paths': '_get_paths',
     '/map.pmtiles': '_get_map',
 }
@@ -44,6 +46,8 @@ GET_UNDER = (  # reszta adresu jest argumentem metody
     ('/api/station/', '_get_station'),
     ('/api/paths/', '_get_paths'),
     ('/api/chat/', '_get_chat'),
+    ('/api/library/', '_get_library_file'),
+    ('/api/thumb/', '_get_library_thumb'),
 )
 POST_HERE = {
     '/api/quit': '_post_quit',
@@ -66,6 +70,8 @@ POST = {
     '/api/chat': '_post_chat',
     '/api/image': '_post_image',
     '/api/image/size': '_post_image_size',
+    '/api/library': '_post_library',
+    '/api/library/delete': '_post_library_delete',
     '/api/mail/test': '_post_mail_test',
     '/api/bulletin': '_post_bulletin',
     '/api/query': '_post_query',
@@ -126,6 +132,7 @@ class Server(ThreadingMixIn, HTTPServer):
         self.remote = remote.Remote(self._publish)  # podłączone interfejsy z innych komputerów
         self.panel = None  # modes.Panel, gdy można zmieniać tryb pracy
         self.map = MapFile(map_path)
+        self.library = os.path.join(DATA_DIR, 'biblioteka')
         self.console_path = os.path.join(DATA_DIR, 'direwolf.log')
         super(Server, self).__init__(address, Handler)
 
@@ -207,7 +214,8 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get('Content-Length', ''))
         except ValueError:
             length = -1
-        if not 0 <= length <= 65536:
+        most = BIG if self.path == '/api/library' and self._allowed() else 65536
+        if not 0 <= length <= most:
             self.close_connection = True
             return self._send(400, {'error': 'Złe zapytanie'})
         body = self.rfile.read(length)
@@ -382,6 +390,22 @@ class Handler(BaseHTTPRequestHandler):
     def _post_image_size(self, data):
         self._send(200, self.server.engine.image_size(data))
 
+    def _post_library(self, data):
+        try:
+            name = library.add(self.server.library, data.get('title'), data.get('data'), data.get('thumb'))
+        except ValueError as e:
+            return self._send(400, {'error': str(e)})
+        except OSError as e:
+            return self._send(500, {'error': 'Nie udało się zapisać pliku: {}'.format(e)})
+        self._send(200, {'name': name})
+
+    def _post_library_delete(self, data):
+        try:
+            library.remove(self.server.library, data.get('name'))
+        except OSError as e:
+            return self._send(500, {'error': 'Nie udało się usunąć pliku: {}'.format(e)})
+        self._send(200, {})
+
     def _post_mail_test(self, data):
         self.server.engine.mail_test()
         self._send(200, {})
@@ -555,6 +579,20 @@ class Handler(BaseHTTPRequestHandler):
                 tell('koniec', str(e))
         except OSError:
             pass  # zamknięta strona
+
+    def _get_library(self):
+        self._send(200, library.entries(self.server.library))
+
+    def _get_library_file(self, name, thumb=False):
+        found = library.read(self.server.library, name, thumb)
+        if not found:
+            return self._send(404, {'error': 'Nie ma takiego obrazka'})
+        # sandbox: plik SVG otwarty wprost nie może uruchomić skryptów
+        self._send(200, found[0], found[1], [('Cache-Control', 'no-cache'),
+                                             ('Content-Security-Policy', "sandbox; default-src 'none'")])
+
+    def _get_library_thumb(self, name):
+        self._get_library_file(name, True)
 
     def _get_map(self):
         match = RANGE.match(self.headers.get('Range', ''))

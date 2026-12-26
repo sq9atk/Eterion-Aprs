@@ -8,6 +8,7 @@ window.Wysylka = function () {
       levels: choice(f.levels), frames: choice(f.frames) };
   }($('image-dialog').querySelector('form').elements));
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
+  var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; gotowe obrazki i sam tekst zostają bez niego
   var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
   var view = null;  // ostatni kadr: rozmiar w punktach zdjęcia i ile ich przypada na punkt obrazka
   function imageInfo(text, bad) { $('image-info').className = bad ? 'bad' : ''; $('image-info').textContent = text; }
@@ -216,12 +217,12 @@ window.Wysylka = function () {
   function closeImage() {
     clearTimeout(sizeTimer);
     wanted++;
-    photo = ready = null;
+    photo = ready = original = null;
     imageForm.file.value = '';
     $('image-dialog').hidden = true;
   }
-  function markPick(name) {
-    Array.prototype.forEach.call($('image-picks').children, function (b) { b.setAttribute('aria-pressed', b.dataset.name === name); });
+  function markPick(picked) {
+    Array.prototype.forEach.call($('image-dialog').querySelectorAll('.picks button[data-name]'), function (b) { b.setAttribute('aria-pressed', b === picked); });
   }
   function usePhoto(value) {
     photo = value;
@@ -261,11 +262,60 @@ window.Wysylka = function () {
       $('image-picks').appendChild(b);
     });
   }
+  /* Biblioteka: oryginały wysłanych obrazków leżą na komputerze z radiem, na liście są miniatury */
+  function showLibrary(list) {
+    var box = $('image-library');
+    box.textContent = '';
+    $('image-library-part').hidden = !list.length;
+    list.forEach(function (p) {
+      var item = el('span'), b = el('button'), img = el('img'), name = encodeURIComponent(p.name);
+      b.type = 'button';
+      b.title = p.title;
+      b.dataset.name = p.name;
+      img.alt = p.title;
+      img.src = '/api/thumb/' + name;
+      b.appendChild(img);
+      item.appendChild(b);
+      item.appendChild(Pomoc.cross('image ' + p.name, 'Usuń z biblioteki', function (x) {
+        api('/api/library/delete', { name: p.name }).then(loadLibrary, Pomoc.failed(x));
+      }));
+      box.appendChild(item);
+    });
+  }
+  function loadLibrary() { api('/api/library').then(showLibrary, function () { showLibrary([]); }); }  // starszy serwer jej nie ma
+  $('image-library').onclick = function (e) {
+    var b = e.target.closest('button[data-name]'), mine;
+    if (!b) return;
+    mine = ++wanted;
+    markPick(b);
+    imageForm.file.value = '';
+    original = null;  // już jest w bibliotece
+    loadPhoto('/api/library/' + encodeURIComponent(b.dataset.name), function () { return mine === wanted; }, function () {});
+  };
+  function base64Of(file) {
+    return new Promise(function (done, fail) {
+      var reader = new FileReader();
+      reader.onload = function () { done(reader.result.slice(reader.result.indexOf(',') + 1)); };
+      reader.onerror = function () { fail(new Error('Nie można odczytać pliku')); };
+      reader.readAsDataURL(file);
+    });
+  }
+  function thumbnail(img) {
+    var pw = img.naturalWidth, ph = img.naturalHeight, scale = Math.min(1, 96 / Math.max(pw, ph));
+    var c = shrink(img, [0, 0, pw, ph], Math.max(1, Math.round(pw * scale)), Math.max(1, Math.round(ph * scale)));
+    var url = c.toDataURL('image/jpeg', .8);
+    return url.slice(url.indexOf(',') + 1);
+  }
+  function keep(file, img) {
+    var thumb = thumbnail(img);
+    return base64Of(file).then(function (data) { return api('/api/library', { title: file.name, data: data, thumb: thumb }); });
+  }
   $('image-picks').onclick = function (e) {
     var b = e.target.closest('button'), mine = ++wanted;
     if (!b) return;
-    markPick(b.dataset.name);
+    markPick(b);
     imageForm.file.value = '';
+    original = null;
     imageForm.look.value = 'kreska';
     imageForm.light.value = 0;
     if (b.dataset.name) loadPhoto('/obrazki/' + b.dataset.name + '.png', function () { return mine === wanted; }, function () {});
@@ -277,7 +327,8 @@ window.Wysylka = function () {
     imageForm.caption.value = '';
     imageTo = peer;
     wanted++;
-    photo = ready = null;
+    photo = ready = original = null;
+    loadLibrary();
     turned = 0;
     inverted = false;
     $('image-invert').setAttribute('aria-pressed', false);
@@ -297,6 +348,7 @@ window.Wysylka = function () {
     if (!file) return;
     var url = URL.createObjectURL(file);
     markPick(null);
+    original = file;
     loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
   };
   imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
@@ -312,8 +364,15 @@ window.Wysylka = function () {
     e.preventDefault();
     if (!ready) return;
     $('image-ok').disabled = true;
+    var file = original, img = photo, mine = wanted;
     api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: imageForm.frames.value === 'long', bits: ready.bits, digi: imageForm.digi.checked })
-      .then(closeImage, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
+      .then(function () {
+        if (!file) { if (mine === wanted) closeImage(); return; }
+        imageInfo('Wysłane. Zapisuję oryginał w bibliotece');
+        keep(file, img).then(function () { if (mine === wanted) closeImage(); }, function (e) {
+          if (mine === wanted) imageInfo('Obrazek poszedł, ale oryginał nie zapisał się w bibliotece: ' + e.message, true);
+        });
+      }, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
   };
 
   return { open: open };

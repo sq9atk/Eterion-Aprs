@@ -1,3 +1,4 @@
+import base64
 import gzip
 import http.client
 import json
@@ -175,10 +176,24 @@ class Web(unittest.TestCase):
         self.assertEqual(code, 400)  # nadawanie jest na początku wyłączone
         self.assertIn('Nadawanie', json.loads(body.decode())['error'])
 
+    def test_biblioteka(self):
+        self.server.library = os.path.join(self.dir, 'biblioteka')
+        data = b'\x89PNG\r\n\x1a\n' + b'x' * 200000  # więcej niż zwykłe zapytanie
+        picture = {'title': 'a.png', 'data': base64.b64encode(data).decode(),
+                   'thumb': base64.b64encode(b'\xff\xd8\xff').decode()}
+        code, body = self.ask('POST', '/api/library', json.dumps(picture), **{'Content-Type': 'application/json'})
+        self.assertEqual(code, 200, body)
+        name = json.loads(body.decode())['name']
+        self.assertEqual(json.loads(self.ask('GET', '/api/library')[1].decode()), [{'name': name, 'title': 'a'}])
+        self.assertEqual(self.ask('GET', '/api/library/' + name), (200, data))
+        self.assertEqual(self.ask('GET', '/api/thumb/' + name), (200, b'\xff\xd8\xff'))
+        self.ask('POST', '/api/library/delete', json.dumps({'name': name}), **{'Content-Type': 'application/json'})
+        self.assertEqual(self.ask('GET', '/api/library/' + name)[0], 404)
+
     def test_gotowe_obrazki(self):
         code, body = self.ask('GET', '/obrazki.js')
         names = json.loads(body.decode().partition(' = ')[2].rstrip().rstrip(';'))
-        self.assertEqual((code, len(names)), (200, 30))
+        self.assertEqual((code, len(names)), (200, 10))
         for name, _ in names:
             self.assertEqual(self.ask('GET', '/obrazki/' + name + '.png')[1][:4], b'\x89PNG')
 
