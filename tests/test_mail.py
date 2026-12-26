@@ -290,7 +290,7 @@ class MailTest(unittest.TestCase):
             time.sleep(.01)
         self.mail.stop()
         self.engine.store.close()
-        self.assertEqual(self.texts(), ['Depesza próbna z Eterion'])
+        self.assertEqual(self.texts(), ['Depesza próbna z Eterion APRS'])
         self.assertFalse(self.mail.thread.is_alive())
 
 

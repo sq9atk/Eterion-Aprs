@@ -1,5 +1,5 @@
 #!/bin/sh
-# Uruchamia program Eterion bez uprawnień roota i bez Portage.
+# Uruchamia program Eterion APRS bez uprawnień roota i bez Portage.
 # Za pierwszym razem rozpakowuje go do ~/.local/opt/eterion i dodaje do menu programów.
 set -e
 W=@WERSJA@
@@ -11,7 +11,7 @@ if [ "$(cat "$O/WERSJA" 2>/dev/null)" != "$W" ]; then
     if [ -e "$O" ] && [ ! -e "$O/WERSJA" ]; then
         echo "Katalog $O już istnieje i nie pochodzi z tego skryptu. Zmień mu nazwę i spróbuj ponownie."; exit 1
     fi
-    echo "Rozpakowuję Eterion $W do $O"
+    echo "Rozpakowuję Eterion APRS $W do $O"
     rm -rf "$O.nowy"
     mkdir -p "$O.nowy" "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/scalable/apps"
     tar -xJf "eterion-$W.tar.xz" -C "$O.nowy" --strip-components=1
@@ -27,7 +27,7 @@ X
     cat > "$HOME/.local/share/applications/eterion.desktop" <<X
 [Desktop Entry]
 Type=Application
-Name=Eterion
+Name=Eterion APRS
 Comment=Mapa stacji APRS z Direwolfa
 Exec="$HOME/.local/bin/eterion"
 Icon=eterion

@@ -133,7 +133,7 @@ class Direwolf(object):
     def _note(self, text):
         try:
             with open(self.log, 'a', encoding='utf-8') as f:
-                f.write('Eterion {}: Direwolf {}\n'.format(time.strftime('%F %T'), text))
+                f.write('Eterion APRS {}: Direwolf {}\n'.format(time.strftime('%F %T'), text))
         except OSError:
             pass
 

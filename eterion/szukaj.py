@@ -1,4 +1,4 @@
-"""Szukanie serwerów Eterion w sieci lokalnej (UDP).
+"""Szukanie serwerów Eterion APRS w sieci lokalnej (UDP).
 
 Interfejs wysyła pytanie do wszystkich w sieci, a programy w trybie „serwer” odpowiadają nazwą komputera, portem
 SSH i portem panelu. Nic więcej: panel nadal słucha tylko na 127.0.0.1, a wejść można tylko przez SSH. Serwer sam

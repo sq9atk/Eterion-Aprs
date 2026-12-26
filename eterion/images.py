@@ -1,4 +1,4 @@
-"""Obrazki w wiadomościach APRS, między dwoma programami Eterion.
+"""Obrazki w wiadomościach APRS, między dwoma programami Eterion APRS.
 
 Wszystkie ramki to zwykłe wiadomości bez numeru, więc inne programy ich nie potwierdzają:
 

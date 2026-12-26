@@ -1,5 +1,5 @@
 #!/bin/sh
-# Udostępnia Eterionowi głośniczek komputera (PC speaker). Uruchom raz: sudo sh glosniczek.sh
+# Udostępnia Eterionowi APRS głośniczek komputera (PC speaker). Uruchom raz: sudo sh glosniczek.sh
 # Ubuntu domyślnie nie ładuje modułu pcspkr, a do urządzenia ma dostęp tylko root.
 # Cofnięcie: sudo rm /etc/udev/rules.d/70-eterion-glosniczek.rules i restart komputera.
 set -e

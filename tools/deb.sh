@@ -25,7 +25,7 @@ ln -s eterion.svg "$R/usr/share/icons/hicolor/scalable/apps/aprs-panel.svg"
 cat > "$R/usr/share/applications/eterion.desktop" <<'X'
 [Desktop Entry]
 Type=Application
-Name=Eterion
+Name=Eterion APRS
 Comment=Mapa stacji APRS z Direwolfa
 Exec=eterion
 Icon=eterion
@@ -51,7 +51,7 @@ Recommends: openssh-client, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.0 | gir
 Suggests: direwolf
 Section: hamradio
 Priority: optional
-Description: Eterion, APRS w przegladarce, przez Direwolf
+Description: Eterion APRS, w przegladarce, przez Direwolf
  Mapa stacji i podglad ramek z radia lub z APRS-IS.
 X
 cat > "$R/DEBIAN/postinst" <<'X'

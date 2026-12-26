@@ -34,7 +34,7 @@ def program(dst, text):
         return _label(_mice(text[9:].rstrip('\r\n')))
     name = dst.partition('-')[0]
     if name == 'APZPNL':  # my sami; zakresu APZ spis nie rozróżnia
-        return 'Eterion'
+        return 'Eterion APRS'
     return _label(next((found for pattern, found in _TOCALLS if pattern.match(name)), None))
 
 

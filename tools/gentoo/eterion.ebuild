@@ -51,7 +51,7 @@ src_install() {
 
 	insinto /usr/share/icons/hicolor/scalable/apps
 	newins eterion/static/icon.svg ${PN}.svg
-	make_desktop_entry --eapi9 ${PN} -n Eterion -i ${PN} -c "Network;HamRadio" -e "StartupWMClass=eterion"
+	make_desktop_entry --eapi9 ${PN} -n "Eterion APRS" -i ${PN} -c "Network;HamRadio" -e "StartupWMClass=eterion"
 	dodoc README.md
 }
 

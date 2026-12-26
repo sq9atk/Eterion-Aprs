@@ -1,8 +1,8 @@
-# Eterion @WERSJA@: notatki dla asystenta AI
+# Eterion APRS @WERSJA@: notatki dla asystenta AI
 
 Pomagasz osobie, która dostała tę paczkę i chce uruchomić program na Gentoo. Pisz do niej po polsku, prosto. Instrukcja dla człowieka to `README.md` z tej paczki.
 
-Eterion to program APRS (mapa stacji, depesze, podgląd ramek). Składa się z programu w Pythonie i strony, którą pokazuje we własnym oknie (GTK 3, WebKitGTK) albo w przeglądarce pod adresem http://127.0.0.1:8073/. Dane bierze z Direwolfa (radio) albo z APRS-IS (internet).
+Eterion APRS to program APRS (mapa stacji, depesze, podgląd ramek). Składa się z programu w Pythonie i strony, którą pokazuje we własnym oknie (GTK 3, WebKitGTK) albo w przeglądarce pod adresem http://127.0.0.1:8073/. Dane bierze z Direwolfa (radio) albo z APRS-IS (internet).
 
 ## Czego nie robić bez zgody człowieka
 

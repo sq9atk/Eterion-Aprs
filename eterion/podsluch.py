@@ -35,7 +35,7 @@ def recorder():
     """parec dzieli kartę z Direwolfem przez PulseAudio; arecord jest dla komputerów bez PulseAudio."""
     if shutil.which('parec'):
         return ['parec', '--format=s16le', '--rate={}'.format(RATE), '--channels=1', '--latency-msec=100',
-                '--client-name=Eterion']
+                '--client-name=Eterion APRS']
     if shutil.which('arecord'):
         return ['arecord', '-q', '-t', 'raw', '-f', 'S16_LE', '-r', str(RATE), '-c', '1']
 
@@ -43,7 +43,7 @@ def recorder():
 def player():
     if shutil.which('pacat'):
         return ['pacat', '--playback', '--format=s16le', '--rate={}'.format(RATE), '--channels=1',
-                '--latency-msec=200', '--client-name=Eterion']
+                '--latency-msec=200', '--client-name=Eterion APRS']
     if shutil.which('aplay'):
         return ['aplay', '-q', '-t', 'raw', '-f', 'S16_LE', '-r', str(RATE), '-c', '1']
 

@@ -472,7 +472,7 @@ class Handler(BaseHTTPRequestHandler):
         wolf, panel = self.server.engine.direwolf, self.server.panel
         return {'direwolf': wolf.obstacle() if wolf else 'Direwolf nie działa na tym komputerze',
                 'program': None if panel and panel.restart else 'Program nie może sam się uruchomić ponownie',
-                'komputer': None if komputer.can_reboot() else 'System na to nie pozwala. Eterion musi być uruchomiony '
+                'komputer': None if komputer.can_reboot() else 'System na to nie pozwala. Eterion APRS musi być uruchomiony '
                                                                'z pulpitu zalogowanego użytkownika',
                 'autostart': autostart.enabled()}
 

@@ -29,7 +29,7 @@ window.Depesze = function (app) {
     $('chats-clear').parentNode.hidden = !list.length;
     $('unread').hidden = !unread;
     $('unread').textContent = unread;
-    document.title = (unread ? '(' + unread + ') ' : '') + (app.config() && app.config().call ? app.config().call + ' Eterion' : 'Eterion');
+    document.title = (unread ? '(' + unread + ') ' : '') + (app.config() && app.config().call ? app.config().call + ' Eterion APRS' : 'Eterion APRS');
     if (chatPeer) drawPath();
   }
   function drawPath() {

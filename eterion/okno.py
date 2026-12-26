@@ -51,7 +51,7 @@ def run(url, port, fullscreen=False):
 
     class Window(Gtk.ApplicationWindow):
         def __init__(self, app, url):
-            Gtk.ApplicationWindow.__init__(self, application=app, title='Eterion')
+            Gtk.ApplicationWindow.__init__(self, application=app, title='Eterion APRS')
             self.url = url
             self.full = False
             self.set_default_size(1000, 700)
@@ -163,7 +163,7 @@ def run(url, port, fullscreen=False):
             if self.window is None:
                 self.window = Window(self, wanted)
                 self.window.connect('destroy', lambda *a: self.quit())
-            elif wanted.endswith('/tryb/'):  # „Eterion: tryb pracy” przy otwartym oknie
+            elif wanted.endswith('/tryb/'):  # „Eterion APRS: tryb pracy” przy otwartym oknie
                 self.window.view.load_uri(wanted)
             self.window.present()
             return 0

@@ -1,4 +1,4 @@
-# Eterion
+# Eterion APRS
 
 Program APRS: Python + interfejs w przeglądarce. Ma zastąpić Xastira: ładny wygląd i płynna mapa są wymaganiem, nie dodatkiem.
 Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.

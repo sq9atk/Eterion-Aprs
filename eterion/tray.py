@@ -47,7 +47,7 @@ def run(port, fullscreen=False):
             print('Nie udało się zamknąć programu: {}'.format(e))
 
     menu = Gtk.Menu()
-    for label, action in (('Otwórz okno', open_window), ('Zakończ Eterion', quit_program)):
+    for label, action in (('Otwórz okno', open_window), ('Zakończ Eterion APRS', quit_program)):
         item = Gtk.MenuItem(label=label)
         item.connect('activate', action)
         menu.append(item)
@@ -62,8 +62,8 @@ def run(port, fullscreen=False):
     indicator = _indicator(menu, GLib)
     if indicator is None:
         icon = Gtk.StatusIcon.new_from_file(ICON)
-        icon.set_title('Eterion')
-        icon.set_tooltip_text('Eterion działa. Kliknij, żeby otworzyć okno.')
+        icon.set_title('Eterion APRS')
+        icon.set_tooltip_text('Eterion APRS działa. Kliknij, żeby otworzyć okno.')
         icon.connect('activate', open_window)
         icon.connect('popup-menu', lambda i, button, time: menu.popup(None, None, Gtk.StatusIcon.position_menu,
                                                                       i, button, time))
@@ -89,7 +89,7 @@ def _indicator(menu, GLib):
         except GLib.Error:  # jest opis biblioteki (gir), a nie ma jej samej
             continue
         indicator.set_status(library.IndicatorStatus.ACTIVE)
-        indicator.set_title('Eterion')
+        indicator.set_title('Eterion APRS')
         indicator.set_menu(menu)
         return indicator
     return None

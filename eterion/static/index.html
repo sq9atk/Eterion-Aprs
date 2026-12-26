@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eterion</title>
+<title>Eterion APRS</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
@@ -26,7 +26,7 @@
   <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
 </svg>
 <header>
-  <button id="own" type="button" title="Zmień znak, ikonkę i domyślną ścieżkę">Eterion</button>
+  <button id="own" type="button" title="Zmień znak, ikonkę i domyślną ścieżkę">Eterion APRS</button>
   <button class="link" id="link-radio" title="Direwolf"><i></i><span>eter</span></button>
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>net</span></button>
   <button class="link" id="link-mail" title="Powiadomienia e-mail" hidden><i></i><span>e-mail</span></button>
@@ -38,7 +38,7 @@
   <button id="quit" type="button" title="Zamknij program" aria-label="Zamknij program">✕</button>
 </header>
 <div id="nowy-serwer" hidden role="status">
-  <p>Program działa teraz jako serwer. To okno możesz zamknąć, a on pracuje dalej w tle. Okno otworzy znowu ikona „Eterion”.</p>
+  <p>Program działa teraz jako serwer. To okno możesz zamknąć, a on pracuje dalej w tle. Okno otworzy znowu ikona „Eterion APRS”.</p>
   <button type="button" id="nowy-serwer-ok">Rozumiem</button>
 </div>
 <div id="remote" hidden>
@@ -121,7 +121,7 @@
     <div id="query-buttons"></div>
   </div>
 </div>
-<div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „Eterion”.</p></div></div>
+<div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „Eterion APRS”.</p></div></div>
 <main>
   <section id="map" aria-label="Mapa stacji"></section>
   <div id="map-busy" hidden><i class="spin"></i> Rysuję mapę</div>
@@ -358,7 +358,7 @@
       </details>
       <details class="section" id="set-about">
         <summary>O programie</summary>
-        <p class="about-name">Eterion <b id="about-version">–</b></p>
+        <p class="about-name">Eterion APRS <b id="about-version">–</b></p>
         <p>APRS w przeglądarce: mapa stacji, czat, obrazki i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Radiem kluczuje Direwolf, nigdy sam panel.</p>
         <p class="hint">Rzeźba terenu: Copernicus DEM, © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, udostępniane przez Unię Europejską i ESA.</p>
         <dl>

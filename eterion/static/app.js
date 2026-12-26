@@ -761,7 +761,7 @@
   function useConfig(c, fill, quiet) {
     config = c;
     drawBlocked();
-    $('own').textContent = c.call || 'Eterion';
+    $('own').textContent = c.call || 'Eterion APRS';
     if (fill) { fillSettings(); formDirty = false; }
     else if (!saving && !quiet) {
       $('saved').className = 'bad';

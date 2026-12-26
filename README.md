@@ -1,4 +1,4 @@
-# Eterion
+# Eterion APRS
 
 Do wersji 0.28 pakiet i polecenie nazywały się `aprs-panel`. Instalacja pakietu `eterion` usuwa stary pakiet, a dane w `~/.eterion` zostają. Stare polecenie `aprs-panel` nadal działa jako dowiązanie do `eterion`.
 
@@ -10,7 +10,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat depeszami APRS. Radio klucz
 
     sudo apt install ./eterion_0.48.0_all.deb
 
-Potem uruchom „Eterion” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
+Potem uruchom „Eterion APRS” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
 Na Ubuntu 14.04 zamiast `apt install ./…` użyj `sudo dpkg -i eterion_*.deb`. Bez internetu: `sh instaluj.sh` obok paczki i katalogu `dodatki/` (Direwolf i biblioteka ikony dla 16.04–24.04, 64-bit; skrypt jest w `tools/`). Direwolfa dla 14.04 nie ma w Ubuntu.
 
@@ -80,7 +80,7 @@ Depesza, która przez ponad godzinę nie mogła wyjść (wyłączony komputer, n
 
 ## Obrazki
 
-W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika Eteriona (dawniej aprs-panel) 0.9.0 lub nowszego. Obrazek wysłany z wersji 0.37.2 lub nowszej odbierze tylko wersja 0.37.2 lub nowsza. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
+W rozmowie przycisk „Obrazek” wysyła mały czarno-biały obrazek (najwyżej 96 punktów z boku) do innego użytkownika Eteriona APRS (dawniej aprs-panel) 0.9.0 lub nowszego. Obrazek wysłany z wersji 0.37.2 lub nowszej odbierze tylko wersja 0.37.2 lub nowsza. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez przekaźników, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
 
 Gdy rozmówca tylko odbiera, nie poprosi o części. Przy wysłanym obrazku kliknij wtedy „⏩ Nie czekaj”: pójdzie zapowiedź i od razu wszystkie części. Zgubionych nikt nie zamówi, ale „⏩ Nadaj jeszcze raz” uzupełni u odbiorcy to, czego brakuje. Przycisk jest w programie nadawcy od wersji 0.19.0, odbiorcy wystarczy 0.9.0.
 
@@ -96,15 +96,15 @@ W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacj
 
 ## Tryby pracy
 
-Tryb wybiera się w Ustawieniach („Tryb pracy”) albo prawym przyciskiem na ikonie „Eterion” i „Tryb pracy”. Program go pamięta, a po zmianie sam uruchamia się od nowa (listy stacji i ramek zaczynają się puste, włączony beacon idzie po chwili).
+Tryb wybiera się w Ustawieniach („Tryb pracy”) albo prawym przyciskiem na ikonie „Eterion APRS” i „Tryb pracy”. Program go pamięta, a po zmianie sam uruchamia się od nowa (listy stacji i ramek zaczynają się puste, włączony beacon idzie po chwili).
 
 Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie normalnym i serwer port panelu i liczbę zdalnych okien (otwartych interfejsów z innych komputerów), w trybie interfejs serwer i stan połączenia. Kliknięcie otwiera wybór trybu.
 
 - **Normalnie**: program z radiem i strona na tym samym komputerze.
-- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion” ją otworzy. Po przełączeniu okno zostaje otwarte i mówi, że program pracuje w tle; po starcie komputera się nie otwiera. Krzyżyk zamyka wtedy samo okno, serwer działa dalej; żeby go wyłączyć, zmień tryb na normalny i zamknij program.
+- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion APRS” ją otworzy. Po przełączeniu okno zostaje otwarte i mówi, że program pracuje w tle; po starcie komputera się nie otwiera. Krzyżyk zamyka wtedy samo okno, serwer działa dalej; żeby go wyłączyć, zmień tryb na normalny i zamknij program.
 - **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073); „Szukaj w sieci” pokazuje serwery z sieci lokalnej i po kliknięciu wpisuje wszystko poza użytkownikiem. Ten komputer nie używa wtedy swojego radia: beacon, depesze i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk zamyka sam interfejs.
 
-Na serwerze musi działać Eterion (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `eterion` (klucze założone przed 0.29: `aprs-panel`); pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
+Na serwerze musi działać Eterion APRS (tryb normalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `eterion` (klucze założone przed 0.29: `aprs-panel`); pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
 
 ### Szukanie serwerów w sieci
 
@@ -118,7 +118,7 @@ Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w t
 
 W trybie „Jako interfejs” na pasku statusu jest przycisk „Słuchaj radia”: to, co radio na serwerze odbiera, słychać na komputerze, przy którym siedzisz. Dźwięk idzie tym samym tunelem SSH (ok. 16 KB/s), a serwer nagrywa tylko wtedy, gdy ktoś słucha (najwyżej 3 osoby). Na serwerze nic nie jest odtwarzane ani nadawane. Potrzebne są `parec` na serwerze i `pacat` przy interfejsie (pakiet `pulseaudio-utils`), a bez PulseAudio `arecord` i `aplay` (`alsa-utils`). Serwer nagrywa domyślne wejście dźwięku.
 
-Ustawienia → „Komputer z radiem” ma przyciski ponownego uruchomienia Direwolfa, programu i komputera, na którym działa program; w trybie „Jako interfejs” dotyczą serwera. Restart komputera działa, gdy Eterion został uruchomiony z pulpitu zalogowanego użytkownika, bo wtedy system nie pyta o hasło. Wyłączania nie ma, bo zdalnie nie dałoby się go już włączyć. Obie rzeczy wymagają wersji 0.48.0 na serwerze, a podsłuch także przy interfejsie.
+Ustawienia → „Komputer z radiem” ma przyciski ponownego uruchomienia Direwolfa, programu i komputera, na którym działa program; w trybie „Jako interfejs” dotyczą serwera. Restart komputera działa, gdy Eterion APRS został uruchomiony z pulpitu zalogowanego użytkownika, bo wtedy system nie pyta o hasło. Wyłączania nie ma, bo zdalnie nie dałoby się go już włączyć. Obie rzeczy wymagają wersji 0.48.0 na serwerze, a podsłuch także przy interfejsie.
 
 ## Maile z depesz
 
@@ -145,7 +145,7 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 ## Polecenia
 
 - `eterion` otwiera program we własnym oknie (F11 pełny ekran, F5 odśwież, Ctrl+Q zamknij). Bez bibliotek `python3-gi`, `gir1.2-gtk-3.0` i `gir1.2-webkit2-4.0` otwiera przeglądarkę. Działa jedna kopia: drugie uruchomienie pokazuje to samo okno.
-- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Zakończ Eterion”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
+- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Zakończ Eterion APRS”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
 - „Startuj z systemem” jest w Ustawieniach, w sekcji „Tryb pracy i autostart”.
 - `eterion --bez-przegladarki` nie otwiera okna ani przeglądarki
 - `eterion --samo-okno` otwiera tylko okno do działającego programu, `--pelny-ekran` od razu na cały ekran

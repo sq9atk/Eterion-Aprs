@@ -51,7 +51,7 @@ window.Serwer = function (env) {
       timer = setTimeout(function () { start(true); }, 5000);
     });
     source.onerror = function () {
-      if (source && source.readyState === 2) stop('Ten komputer ma starszą wersję Eteriona, bez podsłuchu');
+      if (source && source.readyState === 2) stop('Ten komputer ma starszą wersję Eteriona APRS, bez podsłuchu');
     };
   }
   $('podsluch').onclick = function () { if (wanted) stop(); else start(false); };
@@ -68,7 +68,7 @@ window.Serwer = function (env) {
       KINDS.forEach(function (k) {
         $('serwer-' + k).disabled = !!s[k];
         $('serwer-' + k + '-info').textContent = s[k] ? s[k] + '.' : hints[k] + (k === 'komputer' && !s.autostart
-          ? ' Uwaga: „Startuj z systemem” jest tam wyłączone, więc Eterion sam nie wstanie.' : '');
+          ? ' Uwaga: „Startuj z systemem” jest tam wyłączone, więc Eterion APRS sam nie wstanie.' : '');
       });
     }, function (e) { say(e.message); });
   }

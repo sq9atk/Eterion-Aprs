@@ -1,6 +1,6 @@
-# Eterion @WERSJA@ na Gentoo, krok po kroku
+# Eterion APRS @WERSJA@ na Gentoo, krok po kroku
 
-Eterion to program APRS: pokazuje mapę stacji, depesze i ramki. Dane bierze z radia (przez Direwolfa) albo z internetu (APRS-IS). Do odbioru z internetu radio nie jest potrzebne.
+Eterion APRS to program APRS: pokazuje mapę stacji, depesze i ramki. Dane bierze z radia (przez Direwolfa) albo z internetu (APRS-IS). Do odbioru z internetu radio nie jest potrzebne.
 
 ## 1. Rozpakuj
 
@@ -17,11 +17,11 @@ Pozostałe polecenia wpisuj w tym katalogu.
 
 Zrób to jako zwykły użytkownik, bez `sudo`. Wystarczy Python 3, który w Gentoo już jest, i przeglądarka. Skrypt:
 
-- rozpakuje program do `~/.local/opt/eterion` i doda ikonę „Eterion” do menu,
+- rozpakuje program do `~/.local/opt/eterion` i doda ikonę „Eterion APRS” do menu,
 - wypisze, czego brakuje w systemie i do czego to służy,
 - uruchomi program. Gdy nie ma bibliotek do własnego okna, otworzy się przeglądarka.
 
-Następnym razem uruchom program ikoną „Eterion” albo poleceniem `~/.local/bin/eterion`. Jeśli to Ci wystarcza, przejdź do punktu 4.
+Następnym razem uruchom program ikoną „Eterion APRS” albo poleceniem `~/.local/bin/eterion`. Jeśli to Ci wystarcza, przejdź do punktu 4.
 
 ## 3. Doinstaluj resztę
 

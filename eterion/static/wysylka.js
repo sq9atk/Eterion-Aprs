@@ -211,7 +211,7 @@ window.Wysylka = function () {
     $('image-title').textContent = 'Wyślij obrazek do ' + peer;
     $('image-work').hidden = true;
     $('image-ok').disabled = true;
-    imageInfo('Rozmówca też musi używać Eterion w wersji co najmniej 0.9.0.');
+    imageInfo('Rozmówca też musi używać Eterion APRS w wersji co najmniej 0.9.0.');
     $('image-dialog').hidden = false;
     $('image-picks').firstChild.focus();
   }

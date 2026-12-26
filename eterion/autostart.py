@@ -70,7 +70,7 @@ def set_enabled(on):
     elif on:
         os.makedirs(_directory(), exist_ok=True)
         _write(os.path.join(_directory(), 'eterion.desktop'),
-               '[Desktop Entry]\nType=Application\nName=Eterion\nExec={}\nTerminal=false\n'.format(_command()))
+               '[Desktop Entry]\nType=Application\nName=Eterion APRS\nExec={}\nTerminal=false\n'.format(_command()))
     else:
         for path, text in entries:
             if not OFF.search(text):

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Instaluje program Eterion przez Portage, z lokalnego repozytorium z katalogu overlay/.
+# Instaluje program Eterion APRS przez Portage, z lokalnego repozytorium z katalogu overlay/.
 #   ./instaluj.sh              własne okno (WebKitGTK) i Direwolf
 #   ./instaluj.sh --bez-okna   bez WebKitGTK, program otwiera się w przeglądarce
 #   ./instaluj.sh --bez-radia  bez Direwolfa, tylko APRS przez internet

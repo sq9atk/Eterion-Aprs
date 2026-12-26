@@ -32,7 +32,7 @@
     var kind = '', words = '';
     if (!s.ready) words = 'Wybierz, jak ma pracować ten komputer.';
     else if (s.mode === 'normalny') words = 'Teraz: normalnie.';
-    else if (s.mode === 'serwer') words = 'Teraz: serwer. To okno możesz zamknąć, program działa dalej w tle. Okno otworzy znowu ikona „Eterion”.';
+    else if (s.mode === 'serwer') words = 'Teraz: serwer. To okno możesz zamknąć, program działa dalej w tle. Okno otworzy znowu ikona „Eterion APRS”.';
     else if (!t) words = 'Teraz: interfejs. Podaj dane serwera.';
     else {
       kind = t.state === 'polaczono' || t.state === 'laczenie' ? t.state : 'blad';
@@ -70,7 +70,7 @@
     text('search-info', 'Szukam…');
     api('/tryb/szukaj', {}).then(function (r) {
       text('search-info', r.servers.length ? 'Kliknij serwer, żeby wpisać jego dane:'
-        : 'Nic nie znalazłem. Serwer musi być w tej samej sieci, mieć Eteriona 0.56.0 lub nowszego w trybie „Jako serwer”, a zapora nie może blokować portu UDP 8073.');
+        : 'Nic nie znalazłem. Serwer musi być w tej samej sieci, mieć Eteriona APRS 0.56.0 lub nowszego w trybie „Jako serwer”, a zapora nie może blokować portu UDP 8073.');
       r.servers.forEach(function (s) {
         var b = document.createElement('button'), name = document.createElement('b'), where = document.createElement('small');
         b.type = 'button';
