@@ -766,7 +766,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 @font-face { font-family: "PT Sans Narrow"; font-weight: 700; src: url(/vendor/fonts/PT_Sans-Narrow-Web-Bold.woff) format("woff"); }
 @font-face { font-family: "Courier Prime"; font-weight: 400; src: url(/vendor/fonts/CourierPrime-Regular.woff) format("woff"); }
 @font-face { font-family: "Courier Prime"; font-weight: 700; src: url(/vendor/fonts/CourierPrime-Bold.woff) format("woff"); }
-/* Moro, lata 80.: łaciata rama, papier khaki jak mapa sztabowa, maszynopis i szablon. Tylko kolory i wygląd */
+/* Pustynna burza (w kodzie „moro”): łaciata rama, papier khaki jak mapa sztabowa, maszynopis i szablon. Tylko kolory i wygląd */
 :root.moro { --bg: #cfc497; --soft: #beb282; --line: #6e6638; --ink: #22200f; --dim: #494424; --bar: #3c4224; --radio: #2c5214; --net: #54345e; --accent: #7a2a12; --bad: #8a1c0c; }
 .moro body, .moro .leaflet-container, .moro button, .moro input, .moro textarea, .moro select { font-family: "PT Sans Narrow", "DejaVu Sans Condensed", sans-serif; }
 .moro button, .moro input, .moro textarea, .moro select, .moro .dialog, .moro #pick, .moro .leaflet-tooltip, .moro .badge, .moro .via, .moro .mark .call, .moro #messages li, .moro .paths .list { border-radius: 0; }
