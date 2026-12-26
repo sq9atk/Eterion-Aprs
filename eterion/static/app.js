@@ -1434,7 +1434,15 @@
     var handlers = {
       station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
       gone: removeStation,
-      frame: function (f) { dzwieki.play(f.source === 'nadane' ? 'nadawanie' : 'pakiet'); pasek.frame(f); addFrame(f); mapa.radiate(f); zapytania.frame(f); },
+      frame: function (f) {
+        // pyknięcie tylko dla pakietów, które przepuszcza filtr zakładki „Pakiety”; nadawanie słychać zawsze
+        if (f.source === 'nadane') dzwieki.play('nadawanie');
+        else if (frameShown(f)) dzwieki.play('pakiet');
+        pasek.frame(f);
+        addFrame(f);
+        mapa.radiate(f);
+        zapytania.frame(f);
+      },
       incoming: function () { dzwieki.play('wiadomosc'); },
       beacon: function (b) { beaconState = b; drawBeacon(); },
       bulletins: drawBulletins,
