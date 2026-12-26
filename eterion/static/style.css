@@ -40,6 +40,7 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 .dialog { position: relative; overflow-y: auto; display: flex; flex-direction: column; width: calc(440px * var(--m)); max-width: calc(100% - 24px); max-height: calc(100% - 24px); padding: calc(16px * var(--s)) calc(20px * var(--s)) calc(20px * var(--s)); border-radius: 12px; background: var(--bg); box-shadow: 0 8px 40px #0007; }
 .dialog > * { flex: none; }
 .dialog h2 { margin: 0 0 calc(10px * var(--s)); font-size: calc(18px * var(--t)); }
+.dialog .grip { padding-right: calc(44px * var(--u)); cursor: move; touch-action: none; }
 .dialog label { display: block; margin-bottom: calc(8px * var(--s)); color: var(--dim); }
 .dialog input:not([type=radio]) { display: block; width: 100%; margin-top: 2px; padding: calc(6px * var(--s)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
 .dialog .caption { margin: calc(4px * var(--s)) 0 0; color: var(--dim); }
@@ -53,7 +54,6 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 .dialog .row { margin-bottom: calc(8px * var(--s)); }
 /* okienko „Wielkości” nie zasłania reszty: bez tła, nad mapą i pod okienkami, które czekają na odpowiedź */
 #sizes-window { position: fixed; z-index: 1900; width: calc(320px * var(--m)); }
-#sizes-title { padding-right: calc(44px * var(--u)); cursor: move; touch-action: none; }
 #image-dialog .dialog { width: calc(680px * var(--m)); }
 .picks { display: flex; flex-wrap: wrap; margin: calc(6px * var(--s)) 0 calc(4px * var(--s)); }
 .picks button { width: calc(46px * var(--u)); height: calc(46px * var(--u)); margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; padding: 2px; font-size: calc(12px * var(--t)); line-height: 1.1; }

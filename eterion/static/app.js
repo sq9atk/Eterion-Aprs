@@ -203,7 +203,7 @@
     redrawAll();
     placeWindow();
   }
-  // zmiany widać od razu, ale zapisuje je dopiero „Zapisz” w Ustawieniach
+  // zmiany widać od razu, ale zapisuje je dopiero „Zapisz” w okienku albo w Ustawieniach
   function storeScales() { Object.keys(scales).forEach(function (k) { localStorage.setItem(storeKey(k), scales[k]); }); }
   function setScale(k, value) {
     if (value === undefined || value === scales[k]) return;
@@ -311,21 +311,46 @@
     if (step) { e.preventDefault(); setSplit(sideSize() + step); }
   };
 
+  // --- przesuwanie okienek za nagłówek ---
+
+  // Nieruszone okienko stoi w miejscu z home() albo, bez niego, na środku. Miejsce liczone jest od prawej krawędzi,
+  // żeby „+” w „Wielkościach” nie uciekał spod kursora, gdy okienko rośnie. Zwraca funkcję, która ustawia je od nowa.
+  function movable(box, home) {
+    var title = box.querySelector('h2'), at = null, grabbed = null;
+    function place() {
+      var to = at || home && home(), r = box.getBoundingClientRect();
+      if (!to || !r.width) return;  // bez szerokości: zamknięte
+      box.style.position = 'fixed';
+      box.style.right = Math.max(0, Math.min(innerWidth - r.width, to.right)) + 'px';
+      box.style.top = Math.max(0, Math.min(innerHeight - r.height, to.top)) + 'px';
+    }
+    title.classList.add('grip');
+    title.title = 'Przeciągnij, żeby przesunąć okienko';
+    draggable(title, function (p) {
+      var r = box.getBoundingClientRect();
+      grabbed = { x: innerWidth - r.right + p.clientX, y: r.top - p.clientY };
+    }, function (p) {
+      at = { right: grabbed.x - p.clientX, top: grabbed.y + p.clientY };
+      place();
+    });
+    window.addEventListener('resize', place);
+    // otwarcie i każda zmiana treści: okienko, które urosło, nie może wyjść za ekran
+    new MutationObserver(place).observe(box.closest('.veil') || box,
+      { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
+    return place;
+  }
+  ['station', 'beacon', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+
   // --- okienko „Wielkości”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
 
-  var sizesWindow = $('sizes-window'), windowAt = null, grabbed = null;
-  // Miejsce liczone od prawej krawędzi, żeby „+” nie uciekał spod kursora, gdy okienko rośnie
-  function placeWindow() {
-    if (sizesWindow.hidden) return;
-    var r = sizesWindow.getBoundingClientRect(), side = document.querySelector('aside').getBoundingClientRect();
-    var at = windowAt || { right: stacked() ? 12 : innerWidth - side.left + 60, top: split.parentNode.getBoundingClientRect().top + 12 };
-    sizesWindow.style.right = Math.max(0, Math.min(innerWidth - r.width, at.right)) + 'px';
-    sizesWindow.style.top = Math.max(0, Math.min(innerHeight - r.height, at.top)) + 'px';
-  }
+  var sizesWindow = $('sizes-window');
+  var placeWindow = movable(sizesWindow, function () {
+    var side = document.querySelector('aside').getBoundingClientRect();
+    return { right: stacked() ? 12 : innerWidth - side.left + 60, top: split.parentNode.getBoundingClientRect().top + 12 };
+  });
   var openers = { 'sizes-interface': $('interface-open'), 'sizes-map': $('map-open') }, opener = null;
   function showOpeners() {
     Object.keys(openers).forEach(function (id) { openers[id].setAttribute('aria-expanded', !sizesWindow.hidden && $(id).open); });
-    placeWindow();
   }
   function closeWindow() {
     sizesWindow.hidden = true;
@@ -348,14 +373,10 @@
   sizesWindow.onkeydown = function (e) {
     if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeWindow(); }
   };
-  draggable($('sizes-title'), function (p) {
-    var r = sizesWindow.getBoundingClientRect();
-    grabbed = { x: innerWidth - r.right + p.clientX, y: r.top - p.clientY };
-  }, function (p) {
-    windowAt = { right: grabbed.x - p.clientX, top: grabbed.y + p.clientY };
-    placeWindow();
-  });
-  window.addEventListener('resize', placeWindow);
+  $('sizes-save').onclick = function () {
+    storeScales();
+    confirmSaved($('sizes-saved'));
+  };
 
   function gb(n) { return (n / 1e9).toFixed(2).replace('.', ',') + ' GB'; }
   function showMapInfo() {
@@ -838,14 +859,17 @@
     mapa.drawOwn();
     refresh();
   }
+  function confirmSaved(note) {
+    note.textContent = 'Zapisano';
+    setTimeout(function () { note.textContent = ''; }, 3000);
+  }
   function saveConfig(data) {
     saving = true;
     return api('/api/config', data).then(function (c) {
       saving = false;
       useConfig(c, true);
       $('saved').className = '';
-      $('saved').textContent = 'Zapisano';
-      setTimeout(function () { $('saved').textContent = ''; }, 3000);
+      confirmSaved($('saved'));
     }, function (e) {
       saving = false;
       $('saved').className = 'bad';
