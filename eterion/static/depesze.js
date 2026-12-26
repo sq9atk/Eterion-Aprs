@@ -85,6 +85,8 @@ window.Depesze = function (app) {
     box.textContent = '';
     chatRows.forEach(function (m) {
       var li = el('li', m.dir), state = clock(m.ts).slice(0, 5);
+      // czyja to depesza: strzałka i znak nadawcy, moje w prawo, rozmówcy w lewo
+      li.appendChild(el('b', 'kto', m.dir === 'out' ? app.config().call + ' →' : '← ' + chatPeer));
       li.appendChild(el('div', '', m.text));
       if (m.image && m.image.bits) li.appendChild(picture(m));
       if (m.dir === 'out') {

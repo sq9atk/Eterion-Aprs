@@ -277,6 +277,8 @@ summary { cursor: pointer; }
 #messages { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: calc(12px * var(--s)); display: flex; flex-direction: column; }
 #messages li + li { margin-top: calc(8px * var(--s)); }
 #messages li { max-width: 85%; padding: calc(6px * var(--s)) calc(11px * var(--s)); border-radius: 12px; background: var(--soft); overflow-wrap: anywhere; word-break: break-word; }
+#messages .kto { display: block; font-size: calc(12px * var(--t)); color: var(--dim); }
+#messages .out .kto { text-align: right; }
 #messages canvas { display: block; margin: calc(4px * var(--s)) 0; }
 #messages li:first-child { margin-top: auto; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 3px; }
