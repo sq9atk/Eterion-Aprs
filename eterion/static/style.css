@@ -860,3 +860,10 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .aprsdroid:not(.droid).mapa-ciemna .leaflet-control-attribution a { color: #ffab40; }
 .aprsdroid:not(.droid) #pasek { --p-glow: #ffab40; --p-nadane: #ff7043; }
 .wojsko #sort-stations { flex-wrap: wrap; }
+/* „Detale” w Ustawieniach → Mapa: wiersz −, wartość, + */
+#map-details .line { display: flex; align-items: center; margin: 4px 0; }
+#map-details .name { flex: 1; min-width: 0; margin-right: 6px; }
+#map-details small { display: block; color: var(--dim); font-size: calc(11px * var(--t)); }
+#map-details button { flex: none; min-width: calc(34px * var(--m)); min-height: calc(28px * var(--m)); padding: 0; }
+#map-details button.now { min-width: calc(46px * var(--m)); margin: 0 2px; border-color: transparent; background: none; }
+#map-details button:disabled { opacity: .35; }

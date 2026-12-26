@@ -95,6 +95,7 @@
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
   // Powiększanie: każda rzecz osobno. Lista rozwija się z przycisku „Aa” na pasku statusu.
+  // Wyjątek: „Detale” siedzą w Ustawieniach → Mapa (to nie wielkość, tylko ile rysować).
   // klucz, nazwa, co obejmuje
   var SCALE_GROUPS = [
     ['Okno', [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
@@ -211,7 +212,7 @@
     var box = $('scales').appendChild(el('div', 'group', ''));
     box.appendChild(el('h3', '', group[0]));
     group[1].forEach(function (row) {
-      var k = row[0], line = box.appendChild(el('div', 'line', '')), label = line.appendChild(el('span', 'name', row[1]));
+      var k = row[0], line = (k === 'd' ? $('map-details') : box).appendChild(el('div', 'line', '')), label = line.appendChild(el('span', 'name', row[1]));
       if (row[2]) label.appendChild(el('small', '', row[2]));
       function button(id, text, title, step) {
         var b = line.appendChild(el('button', step ? 'step' : 'now', text));
@@ -235,7 +236,7 @@
   var reset = $('scales').appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Wszystko na zwykłe'));
   reset.type = 'button';
   reset.onclick = function () {
-    Object.keys(scales).forEach(function (k) { scales[k] = usual(k); localStorage.setItem(storeKey(k), usual(k)); });
+    Object.keys(scales).forEach(function (k) { if (k !== 'd') { scales[k] = usual(k); localStorage.setItem(storeKey(k), usual(k)); } });
     redrawScaled();
   };
   window.addEventListener('resize', function () { applyScales(); fitBar(); placeScales(); });
