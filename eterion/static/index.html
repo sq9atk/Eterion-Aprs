@@ -245,7 +245,7 @@
         <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC albo SP3*" aria-label="Znak do zablokowania"><button>Zablokuj</button>
       </form>
       <p id="block-error" role="status"></p>
-      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Gwiazdka zastępuje dowolny ciąg: SP3* blokuje wszystkie znaki od SP3, Twojego własnego nie obejmie. Liczy się tylko nadawca ramki: blokada digi nie ukrywa cudzych ramek, które przez nie przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu, a jego ramki nie pikają. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
+      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Gwiazdka zastępuje dowolny ciąg: SP3* blokuje wszystkie znaki od SP3, Twojego własnego nie obejmie. Liczy się tylko nadawca ramki: blokada digi nie ukrywa cudzych ramek, które przez nie przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu, a jego ramki nie pikają. To nie wycisza go w eterze: inne digi powtarzają go dalej.</p>
       <ul id="blocked"></ul>
       <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
     </div>
@@ -322,7 +322,7 @@
       <details class="section" id="set-mapa">
         <summary>Mapa</summary>
         <label>Mapa <select name="map"><option value="prosta" selected>Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: drogi z numerami i nazwami, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
-        <label>Kolory mapy <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option><option value="oscyloskop">zielony oscyloskop</option><option value="abc">ABC krótkofalowca (strefy CQ)</option></select></label>
+        <label>Kolory mapy <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option><option value="oscyloskop">zielony oscyloskop</option></select></label>
         <button type="button" id="map-open" aria-expanded="false" aria-controls="sizes-window">Wielkości na mapie</button>
         <p class="hint">Ikony, znaki, chmurki, ślady, nazwy, przyciski i detale, w osobnym okienku.</p>
         <label>Cieniowanie terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>

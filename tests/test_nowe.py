@@ -52,20 +52,20 @@ class Wyglad(unittest.TestCase):
     def test_usuniete_wyglady_maja_zamiennik(self):
         for old, new in (('sredni', 'ciemny'), ('gg', 'jasny'), ('moro', 'wojskowy'), ('las', 'wojskowy'), ('lcd', 'jasny')):
             self.assertEqual(config.validate({'theme': old, 'call': 'SP3ABC'})['theme'], new)
-        for old, new in (('srednia', 'ciemna'), ('gg', 'jasna'), ('morska', 'jasna'), ('lcd', 'jasna')):
+        for old, new in (('srednia', 'ciemna'), ('gg', 'jasna'), ('morska', 'jasna'), ('lcd', 'jasna'), ('abc', 'jasna')):
             self.assertEqual(config.validate({'map_tone': old})['map_tone'], new)
 
     def test_kolory_jak_wyglad_zostaja_takie_jak_byly(self):
         for theme, tone in (('jasny', 'jasna'), ('ciemny', 'ciemna'), ('wojskowy', 'wojskowa'), ('lab', 'oscyloskop'), ('morski', 'jasna')):
             self.assertEqual(config.validate({'theme': theme, 'map_tone': ''})['map_tone'], tone)
-        self.assertEqual(config.validate({'theme': 'ciemny', 'map_tone': 'abc'})['map_tone'], 'abc')
+        self.assertEqual(config.validate({'theme': 'ciemny', 'map_tone': 'oscyloskop'})['map_tone'], 'oscyloskop')
 
     def test_kazdy_motyw_pamieta_swoja_mape(self):
         engine = Engine(Store(':memory:'), config.validate({}))
         self.addCleanup(engine.store.close)
-        engine.set_config({'theme': 'ciemny', 'map': 'wektor', 'map_tone': 'abc'})
+        engine.set_config({'theme': 'ciemny', 'map': 'wektor', 'map_tone': 'wojskowa'})
         out = engine.set_config({'theme': 'lab', 'map': 'online', 'map_tone': 'oscyloskop'})
-        self.assertEqual(out['theme_maps'], {'jasny': {'map': 'prosta', 'map_tone': 'jasna'}, 'ciemny': {'map': 'wektor', 'map_tone': 'abc'},
+        self.assertEqual(out['theme_maps'], {'jasny': {'map': 'prosta', 'map_tone': 'jasna'}, 'ciemny': {'map': 'wektor', 'map_tone': 'wojskowa'},
                                              'lab': {'map': 'online', 'map_tone': 'oscyloskop'}})
         self.assertEqual(config.validate({'theme_maps': {'inny': 1, 'lcd': {'map': 'online', 'map_tone': 'jasna'}, 'lab': {'map': 'x'},
                                                                   'morski': {'map': 'online', 'map_tone': 'lcd'}}})['theme_maps'],

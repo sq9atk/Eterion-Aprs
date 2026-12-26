@@ -39,9 +39,9 @@ DEFAULTS = {
 }
 # wyglądy usunięte w wersji 0.57 i to, co dostaje w zamian ten, kto ich używał
 # (tak samo „Pustynna burza” i „Moro” z 0.81-0.84 oraz „LCD” do 0.99.3)
-REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy', 'lcd': 'jasny'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'morska': 'jasna', 'lcd': 'jasna'}}
+REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy', 'lcd': 'jasny'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'morska': 'jasna', 'lcd': 'jasna', 'abc': 'jasna'}}
 MAPS = ('offline', 'online', 'prosta', 'wektor')
-TONES = ('jasna', 'ciemna', 'wojskowa', 'oscyloskop', 'abc')
+TONES = ('jasna', 'ciemna', 'wojskowa', 'oscyloskop')
 THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lab')
 # do 0.88 puste „Kolory mapy” znaczyły „jak wygląd”: tak wyglądała wtedy mapa przy każdym motywie
 OLD_TONES = {'ciemny': 'ciemna', 'wojskowy': 'wojskowa', 'lab': 'oscyloskop'}

@@ -14,122 +14,12 @@ var prostaLayer = (function () {
   var LAB = { dark: true, land: '#06130c', water: '#0a2b2c', country: '#ffb040', region: '#6a5424', text: '#a8f0b0', halo: '#06130c',
     road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] };
 
-  // „ABC krótkofalowca”: papierowa mapa stref i prefiksów, bez pożółknięcia i światła żarówki
-  var ABC = { abc: true, land: '#dcedab', water: '#f2f5f3', country: '#ec683a', region: '#a7a870', text: '#1f1d12', halo: '#f2f5f3',
-    road: ['#d9542f', '#c07a2c', '#877a38', '#96936c', '#aeab88'] };
-  var swiat = null;
-
   function get(url) {
     return fetch(url).then(function (r) {
       if (!r.ok) throw new Error(url);
       return r.json();
     });
   }
-  function loadSwiat() {
-    if (!swiat) {
-      var fonts = document.fonts && document.fonts.load ? document.fonts.load('bold 20px "PT Sans Narrow"').catch(function () {}) : null;
-      swiat = Promise.all([get('mapa-abc.json'), fonts]).then(function (got) {
-        var d = got[0];
-        function ring(packed) {  // setne stopnia -> świat Mercatora przy zoomie 0
-          var out = new Float64Array(packed.length);
-          for (var i = 0; i < packed.length; i += 2) {
-            out[i] = (packed[i] / 100 + 180) / 360 * 256;
-            out[i + 1] = mercY(packed[i + 1] / 100);
-          }
-          return out;
-        }
-        function at(lat, lon) { return [(lon + 180) / 360 * 256, mercY(lat)]; }
-        return {
-          lands: d.l.map(ring),
-          zones: d.s.map(function (s) { return { n: String(s[0]), at: at(s[1], s[2]), rings: s[3].map(ring) }; }),
-          prefixes: d.p.map(function (q) { return { at: at(q[0], q[1]), prefix: q[2], name: q[3] }; })
-        };
-      });
-      swiat.catch(function () { swiat = null; });
-    }
-    return swiat;
-  }
-  function mercY(lat) {
-    var sin = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180);
-    return (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * 256;
-  }
-
-  // Poniżej zoomu 7 cały świat jak na mapie z książki; bliżej zostają tylko granice stref
-  function drawAbc(ctx, world, z, x, y, colors, size) {
-    var scale = Math.pow(2, z), ox = x * 256, oy = y * 256, far = z < 7;
-    function trace(p, shift) {
-      for (var i = 0; i < p.length; i += 2) {
-        var px = (p[i] + shift) * scale - ox, py = p[i + 1] * scale - oy;
-        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
-      }
-      ctx.closePath();
-    }
-    function rings(list) {
-      ctx.beginPath();
-      // strefy wychodzą poza 180°, więc rysowane też przesunięte o cały obwód
-      list.forEach(function (p) { [-256, 0, 256].forEach(function (shift) { trace(p, shift); }); });
-    }
-    ctx.lineJoin = 'round';
-    ctx.setLineDash([]);
-    if (far) {
-      ctx.fillStyle = colors.water;
-      ctx.fillRect(0, 0, 256, 256);
-      rings(world.lands);
-      ctx.fillStyle = colors.land;
-      ctx.fill();
-      ctx.strokeStyle = '#4a4720';
-      ctx.lineWidth = z < 4 ? 0.7 : 1.1;
-      ctx.stroke();
-      // siatka co 20° długości i 15° szerokości
-      ctx.beginPath();
-      for (var lon = -180; lon < 180; lon += 20) {
-        var gx = (lon + 180) / 360 * 256 * scale - ox;
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, 256);
-      }
-      for (var lat = -75; lat <= 75; lat += 15) {
-        var gy = mercY(lat) * scale - oy;
-        ctx.moveTo(0, gy);
-        ctx.lineTo(256, gy);
-      }
-      ctx.strokeStyle = 'rgba(70,70,60,.22)';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-    }
-    ctx.strokeStyle = '#f4703f';
-    ctx.lineWidth = far ? 1.4 : 2;
-    world.zones.forEach(function (zone) { rings(zone.rings); ctx.stroke(); });
-    ctx.textAlign = 'center';
-    function each(list, margin, paint) {
-      list.forEach(function (item) {
-        var px = item.at[0] * scale - ox, py = item.at[1] * scale - oy;
-        if (px > -margin * size && px < 256 + margin * size && py > -40 * size && py < 256 + 40 * size) paint(item, px, py);
-      });
-    }
-    if (far && z >= 3) {
-      each(world.prefixes, 70, function (q, px, py) {
-        ctx.fillStyle = colors.text;
-        ctx.font = 'bold ' + (z < 4 ? 10 : 13) * size + 'px "PT Sans Narrow", "DejaVu Sans", sans-serif';
-        ctx.fillText(q.prefix, px, py);
-        if (z >= 5) {
-          ctx.font = 10 * size + 'px "PT Sans Narrow", "DejaVu Sans", sans-serif';
-          ctx.fillText(q.name, px, py + 12 * size);
-        }
-      });
-    }
-    if (far) {
-      each(world.zones, 40, function (zone, px, py) {
-        ctx.font = 'bold ' + (z < 4 ? 19 : 28) * size + 'px "PT Sans Narrow", "DejaVu Sans", sans-serif';
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = colors.water;
-        // pod prefiksem, żeby się nie zasłaniały
-        ctx.strokeText(zone.n, px, py - 12 * size);
-        ctx.fillStyle = '#f4703f';
-        ctx.fillText(zone.n, px, py - 12 * size);
-      });
-    }
-  }
-
   // Współrzędne świata Mercatora przy zoomie 0 (0..256), żeby rysowanie było samym mnożeniem
   function project(packed, k) {
     var out = new Float64Array(packed.length), x = 0, y = 0, box = [1e9, 1e9, -1e9, -1e9];
@@ -272,7 +162,7 @@ var prostaLayer = (function () {
         // napis wychodzący poza kafelek dorysowuje też sąsiad, więc zapas rośnie z długością i wielkością liter
         var half = (p.name.length * 4.5 + 4) * size;
         if (px < -half || px > 256 + half || py < -5 * size || py > 256 + 15 * size) return;
-        ctx.font = (p.rank ? '' : 'bold ') + (p.rank ? (p.rank === 1 ? 12 : 11) : 13) * size + 'px "IBM Plex Sans", "DejaVu Sans", sans-serif';
+        ctx.font = (p.rank ? '' : 'bold ') + (p.rank ? (p.rank === 1 ? 12 : 11) : 13) * size + 'px "Barlow", "DejaVu Sans", sans-serif';
         ctx.strokeText(p.name, px, py);
         ctx.fillText(p.name, px, py);
       });
@@ -287,23 +177,15 @@ var prostaLayer = (function () {
       var ctx = tile.getContext('2d');
       ctx.scale(ratio, ratio);
       var n = Math.pow(2, c.z), x = ((c.x % n) + n) % n;
-      if (colors.abc && c.z < 7) {
-        loadSwiat().then(function (world) {
-          if (layer._map) drawAbc(ctx, world, c.z, x, c.y, colors, size);
-          done(null, tile);
-        }).catch(function (e) { done(e, tile); });
-        return tile;
-      }
       spis().then(function (info) {
         var names = c.z < 9 ? ['ogolna'] : cellsFor(info, c.z, x, c.y, size);
         var relief = !rzezba.on() ? [] : names.map(function (name) {
           return rzezba.load(name).promise.then(function (img) { return { img: img, name: name, info: info }; });
         });
-        return Promise.all([Promise.all(names.map(function (name) { return load(name, info.k); })), Promise.all(relief), colors.abc ? loadSwiat() : null]);
+        return Promise.all([Promise.all(names.map(function (name) { return load(name, info.k); })), Promise.all(relief)]);
       }).then(function (got) {
         if (!layer._map) return done(null, tile);  // przy szybkim klikaniu tę mapę zastąpiła już następna
         draw(ctx, got[0], c.z, x, c.y, colors, size, got[1], detail);
-        if (got[2]) drawAbc(ctx, got[2], c.z, x, c.y, colors, size);
         done(null, tile);
       }).catch(function (e) { done(e, tile); });
       return tile;
@@ -312,7 +194,7 @@ var prostaLayer = (function () {
 
   return function (tone, size, detail) {
     return new Layer({
-      colors: { jasna: LIGHT, ciemna: DARK, wojskowa: ARMY, oscyloskop: LAB, abc: ABC }[tone], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+      colors: { jasna: LIGHT, ciemna: DARK, wojskowa: ARMY, oscyloskop: LAB }[tone], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>'
     });
   };
