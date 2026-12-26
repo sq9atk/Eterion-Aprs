@@ -3,6 +3,6 @@ window.wyglad = function (theme) {
   var saved = null;
   try { saved = localStorage.getItem('wyglad'); } catch (e) { /* zablokowana pamięć strony */ }
   theme = saved || theme;
-  document.documentElement.className = theme === 'wojskowy' ? 'wojsko' : theme === 'morski' || theme === 'lcd' ? theme : theme === 'ciemny' || theme === 'aprsdroid' ? 'aprsdroid' : '';
+  document.documentElement.className = theme === 'aprsdroid' ? 'aprsdroid droid' : theme === 'wojskowy' ? 'wojsko' : theme === 'morski' || theme === 'lcd' ? theme : theme === 'ciemny' || theme === 'aprsdroid' ? 'aprsdroid' : '';
 };
 window.wyglad();

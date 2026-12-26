@@ -190,6 +190,7 @@ window.Mapa = function (app) {
     var key = [config.map, config.theme, offline ? mapState.version : '', simple || own || offline ? app.mapSize() : big, tone, rzezba.on(), simple || own ? scales.d : ''].join('|');
     // Ciemny i APRSdroid to te same okna jak w telefonie; różni je mapa (kafelki z internetu są zawsze jasne)
     document.documentElement.classList.toggle('aprsdroid', config.theme === 'ciemny' || config.theme === 'aprsdroid');
+    document.documentElement.classList.toggle('droid', config.theme === 'aprsdroid');  // wygląd ze zrzutów z telefonu
     document.documentElement.classList.toggle('mapa-ciemna', tone ? dark : config.theme === 'ciemny' && (offline || simple || own));
     document.documentElement.classList.toggle('wojsko', config.theme === 'wojskowy');
     document.documentElement.classList.toggle('mapa-lcd', lcd && !simple && !own);

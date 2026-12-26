@@ -380,6 +380,10 @@
   var stationRows = {};
   function stationRow(s) {
     var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
+    // APRSdroid: odległość z kierunkiem, pod nią godzina
+    if (document.documentElement.classList.contains('droid')) {
+      when = (d ? kmText(d.km) + ' ' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d.bearing / 45) % 8] + '\n' : '') + (now() - s.ts < 86400 ? clock(s.ts).slice(0, -3) : ago(s.ts));
+    }
     var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? 'bez pozycji' : '');
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
     var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
