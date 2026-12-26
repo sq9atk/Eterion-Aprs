@@ -304,7 +304,7 @@ class Tunnel(object):
             c.request('HEAD', '/', headers={'Host': '127.0.0.1:{}'.format(self.ssh['panel_port']), MARK: '1'})
             r = c.getresponse()
             if not (r.getheader('Server') or '').startswith(SERVER_NAMES):
-                return 'Na porcie {panel_port} serwera działa inny program niż panel APRS'.format(**self.ssh)
+                return 'Na porcie {panel_port} serwera działa inny program niż Eterion APRS'.format(**self.ssh)
             if r.status != 200:
                 return 'Panel na serwerze sam działa jako interfejs. Ustaw go tam jako serwer'
             return None

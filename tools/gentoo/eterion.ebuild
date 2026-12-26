@@ -6,7 +6,7 @@ PYTHON_COMPAT=( python3_{12..14} )
 
 inherit desktop optfeature python-single-r1 xdg
 
-DESCRIPTION="APRS: station map, messages and frame monitor, over Direwolf or APRS-IS (in Polish)"
+DESCRIPTION="APRS / APRS-IS client over Direwolf or the internet (in Polish)"
 HOMEPAGE="https://www.direwolf.org/"
 SRC_URI="${P}.tar.xz"
 

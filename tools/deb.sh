@@ -13,6 +13,19 @@ cp -r eterion "$R/usr/share/eterion/"
 find "$R" -name __pycache__ -prune -exec rm -r {} +
 mkdir -p "$R/usr/share/metainfo"
 cp tools/eterion.metainfo.xml "$R/usr/share/metainfo/"
+if [ -f docs/instrukcja.pdf ]; then
+  cp docs/instrukcja.pdf "$R/usr/share/doc/eterion/instrukcja.pdf"
+  cat > "$R/usr/share/applications/eterion-instrukcja.desktop" <<'X'
+[Desktop Entry]
+Type=Application
+Name=Eterion APRS - instrukcja
+Comment=Instrukcja obsługi (PDF)
+Exec=xdg-open /usr/share/doc/eterion/instrukcja.pdf
+Icon=x-office-document
+Terminal=false
+Categories=Network;HamRadio;
+X
+fi
 cp eterion/static/icon.svg "$R/usr/share/icons/hicolor/scalable/apps/eterion.svg"
 cp README.md "$R/usr/share/doc/eterion/"
 cp LICENSE "$R/usr/share/doc/eterion/copyright"
@@ -28,7 +41,8 @@ cat > "$R/usr/share/applications/eterion.desktop" <<'X'
 [Desktop Entry]
 Type=Application
 Name=Eterion APRS
-Comment=Mapa stacji APRS z Direwolfa
+GenericName=Klient APRS / APRS-IS
+Comment=Klient APRS / APRS-IS
 Exec=eterion
 Icon=eterion
 Terminal=false
@@ -53,8 +67,8 @@ Recommends: openssh-client, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.0 | gir
 Suggests: direwolf
 Section: hamradio
 Priority: optional
-Description: Eterion APRS, w przegladarce, przez Direwolf
- Mapa stacji i podglad ramek z radia lub z APRS-IS.
+Description: Eterion APRS, klient APRS / APRS-IS
+ Program do pracy APRS przez radio (Direwolf) i przez APRS-IS. Autor: SQ9ATK.
 X
 cat > "$R/DEBIAN/postinst" <<'X'
 #!/bin/sh

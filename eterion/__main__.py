@@ -23,7 +23,7 @@ def main():
     # terminal bez polskich liter (LC_ALL=C) nie może zatrzymać programu
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, sys.stdout.encoding, 'replace', line_buffering=True)
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, sys.stderr.encoding, 'replace', line_buffering=True)
-    p = argparse.ArgumentParser(prog='eterion', description='APRS w oknie albo w przeglądarce, przez Direwolf.')
+    p = argparse.ArgumentParser(prog='eterion', description='Eterion APRS, klient APRS / APRS-IS.')
     p.add_argument('--port', type=int, default=8073, help='port strony (domyślnie 8073)')
     p.add_argument('--bez-przegladarki', action='store_true', help='nie otwieraj okna ani przeglądarki')
     p.add_argument('--samo-okno', action='store_true', help='tylko okno do już uruchomionego programu')

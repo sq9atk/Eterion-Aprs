@@ -28,7 +28,8 @@ X
 [Desktop Entry]
 Type=Application
 Name=Eterion APRS
-Comment=Mapa stacji APRS z Direwolfa
+GenericName=Klient APRS / APRS-IS
+Comment=Klient APRS / APRS-IS
 Exec="$HOME/.local/bin/eterion"
 Icon=eterion
 Terminal=false

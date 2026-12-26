@@ -2,7 +2,7 @@
 
 Do wersji 0.28 pakiet i polecenie nazywały się `aprs-panel`. Instalacja pakietu `eterion` usuwa stary pakiet, a dane w `~/.eterion` zostają. Stare polecenie `aprs-panel` nadal działa jako dowiązanie do `eterion`.
 
-APRS we własnym oknie (albo w przeglądarce): mapa stacji, czat i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Jedna paczka działa na Ubuntu od 14.04 do 24.04, także 32-bitowych. Na 14.04 nie ma własnego okna, program otwiera się w Firefoksie.
+Klient APRS / APRS-IS we własnym oknie (albo w przeglądarce): mapa stacji, depesze i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Jedna paczka działa na Ubuntu od 14.04 do 24.04, także 32-bitowych. Na 14.04 nie ma własnego okna, program otwiera się w Firefoksie.
 
 Ma beacon (z przycisku i co ustalony czas) oraz czat depeszami APRS. Radio kluczuje Direwolf według swojej konfiguracji (linia `PTT` w `direwolf.conf`).
 
