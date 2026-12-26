@@ -41,14 +41,19 @@ window.Mapa = function (app) {
     G = own ? wektorSilnik : L;
     map = G.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 }).setView([lat, lon], zoom);
     zoomBox = G.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map).getContainer();
-    G.control.scale({ imperial: false }).addTo(map);
     map.attributionControl.setPrefix(false);
     if (own) map.onBusy = showBusy;
-    else map.on('zoomend resize', showTipped);
+    else {
+      map.on('zoomend resize', showTipped);
+      map.on('resize', drawScale);  // silnik „wektor” zgłasza zmianę rozmiaru jako „move”
+    }
     $('map').classList.toggle('far', map.getZoom() < 9);
   }
-  // przyciski i okienko zakładek powstają raz i przechodzą na każdą następną mapę
+  function drawScale() { skala.draw(map); }
+  // przyciski, podziałka i okienko zakładek powstają raz i przechodzą na każdą następną mapę
   function mount() {
+    map.getContainer().querySelector('.leaflet-bottom.leaflet-left').appendChild(skala.box);
+    drawScale();
     buttons.forEach(function (b) { zoomBox.appendChild(b); });
     map.getContainer().querySelector('.leaflet-top.leaflet-right').appendChild(fullBox);
     map.getContainer().querySelector('.leaflet-control-container').appendChild(bookmarks.panel);
@@ -78,6 +83,7 @@ window.Mapa = function (app) {
     drawOwn();
     app.moved();  // stacje i ślady rysują się od nowa z listy
   }
+  var skala = window.Skala();
   build(localStorage.getItem('mapa-silnik') === 'wektor', view.lat || 52.1, view.lon || 19.4, view.zoom || 6);
 
   // przyciski mapy w jednym słupku: +, −, moja lokalizacja, zakładki…; pełny ekran osobno w prawym górnym rogu
@@ -105,6 +111,7 @@ window.Mapa = function (app) {
   var fullBox = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
   L.DomEvent.disableClickPropagation(fullBox);
   fullBox.appendChild(mapButton('Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', toggleFullscreen));
+  front.on('move', drawScale);
   front.on('moveend', function () {
     var c = map.getCenter();
     localStorage.setItem('widok', JSON.stringify({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }));

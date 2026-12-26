@@ -169,16 +169,6 @@ var wektorSilnik = (function () {
         return api;
       };
       return api;
-    },
-    scale: function () {
-      return {
-        addTo: function (map) {
-          var box = el('div', 'leaflet-control-scale leaflet-control');
-          map.scaleLine = el('div', 'leaflet-control-scale-line', box);
-          map.corner.left.appendChild(box);
-          map.drawScale();
-        }
-      };
     }
   };
 
@@ -204,13 +194,13 @@ var wektorSilnik = (function () {
         right: el('div', 'leaflet-bottom leaflet-right', controls),
         left: el('div', 'leaflet-bottom leaflet-left', controls)
       },
-      attributionControl: { setPrefix: function () {} }, dragged: false, scaleLine: null, onBusy: null
+      attributionControl: { setPrefix: function () {} }, dragged: false, onBusy: null
     };
     el('div', 'leaflet-control-attribution leaflet-control', map.corner.right).textContent = '© OpenStreetMap, Overture Maps';
 
     var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0, ratio = Math.min(2, window.devicePixelRatio || 1);
     var detail = 0;  // „Detale” z Ustawień → Mapa: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
-    var colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { moveend: [], click: [] }, queued = false, loading = 0, gone = false;
+    var colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { move: [], moveend: [], click: [] }, queued = false, loading = 0, gone = false;
 
     function scale() { return Math.pow(2, zoom); }
     function screen(lat, lng) {
@@ -484,15 +474,6 @@ var wektorSilnik = (function () {
         ctx.stroke();
       });
     }
-    map.drawScale = function () {
-      if (!map.scaleLine) return;
-      var metres = 40075016 * Math.cos(toLat(cy) * Math.PI / 180) / (256 * scale()) * 100;  // w 100 px
-      var unit = Math.pow(10, Math.floor(Math.log(metres) / Math.LN10)), d = metres / unit;
-      var round = unit * (d >= 5 ? 5 : d >= 3 ? 3 : d >= 2 ? 2 : 1);
-      map.scaleLine.style.width = Math.round(100 * round / metres) + 'px';
-      map.scaleLine.textContent = round < 1000 ? round + ' m' : round / 1000 + ' km';
-    };
-
     map.place = function (m) {
       var at = screen(m.point.lat, m.point.lng), n = m.getElement();
       n.style.left = Math.round(at[0]) + 'px';
@@ -553,7 +534,7 @@ var wektorSilnik = (function () {
       markers.forEach(map.place);
       if (tipFor) map.showTip(tipFor);  // otwarta chmurka jedzie za stacją
       paintLines();
-      map.drawScale();
+      fire('move');
       redraw();
     }
     function moved(x, y, z) {

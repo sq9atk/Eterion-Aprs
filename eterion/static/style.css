@@ -445,7 +445,6 @@ summary { cursor: pointer; }
 .aprsdroid.mapa-ciemna .mark.net .call { color: #c8c8ff; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution { background: #000000cc; color: #b0b0b0; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution a { color: #33b5e5; }
-.aprsdroid.mapa-ciemna .leaflet-control-scale-line { background: #000000cc; color: #b0b0b0; border-color: #b0b0b0; text-shadow: none; }
 
 /* Styl wojskowy (mapa taktyczna): oliwkowa czerń i szarawe khaki, proste rogi. Tylko kolory i wygląd */
 :root.wojsko {
@@ -469,7 +468,7 @@ summary { cursor: pointer; }
 .wojsko #messages .out { background: #2b3514; }
 .wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #c6c3ae; border-radius: 0; background: #0e1309e6; color: #dedbc8; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
-.wojsko .leaflet-control-attribution, .wojsko .leaflet-control-scale-line { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
+.wojsko .leaflet-control-attribution { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
 .wojsko .leaflet-control-attribution a { color: var(--ink); }
 .mapa-osm.kolor-wojskowa .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); }
 .mapa-plik.kolor-wojskowa .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(40deg); filter: grayscale(1) sepia(1) hue-rotate(40deg); }
@@ -551,9 +550,28 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .leaflet-right .leaflet-control { margin-right: calc(10px * var(--s)); }
 .leaflet-top .leaflet-control { margin-top: calc(10px * var(--s)); }
 .leaflet-bottom .leaflet-control { margin-bottom: calc(10px * var(--s)); }
-.leaflet-bottom .leaflet-control-scale { margin-bottom: calc(5px * var(--s)); margin-left: calc(5px * var(--s)); }
 .leaflet-bottom.leaflet-right .leaflet-control-attribution { margin: 0; padding: 0 calc(5px * var(--s)); }
-.leaflet-control-scale-line { padding: 2px calc(5px * var(--s)) 1px; }
+/* Podziałka: same kreski i liczby bez tła. Kolor i obwódka zależą od kolorów mapy, nie od motywu */
+.skala { --kreska: #14242b; --obwodka: #fff; font-size: calc(13px * var(--t)); line-height: 1.2; white-space: nowrap; color: var(--kreska); pointer-events: none;
+  text-shadow: 1px 0 1px var(--obwodka), -1px 0 1px var(--obwodka), 0 1px 1px var(--obwodka), 0 -1px 1px var(--obwodka), 0 0 3px var(--obwodka); }
+.kolor-ciemna .skala { --kreska: #eef4f6; --obwodka: #000; }
+.kolor-wojskowa .skala { --kreska: #ece3b0; --obwodka: #000; }
+.kolor-oscyloskop .skala { --kreska: #ffd27a; --obwodka: #000; }
+.kolor-lcd .skala { --kreska: #0b1006; --obwodka: #d3e0b6; }
+.kolor-abc .skala { --kreska: #1f1d12; --obwodka: #fbffe8; }
+.leaflet-bottom.leaflet-left .skala { float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
+.skala > div { position: relative; height: calc(1.2em + 12px); }
+.skala > div::before, .skala i { content: ""; position: absolute; background: var(--kreska); box-shadow: 0 0 0 1px var(--obwodka); }
+.skala > div::before { left: 0; right: -2px; height: 2px; z-index: 1; }
+.skala i { width: 2px; height: 5px; }
+.skala i.duza { height: 11px; }
+.skala span { position: absolute; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+.skala-km::before { bottom: 0; }
+.skala-km i { bottom: 0; }
+.skala-km span { top: 0; }
+.skala-mile { margin-top: 7px; }
+.skala-mile::before, .skala-mile i { top: 0; }
+.skala-mile span { bottom: 0; }
 
 /* Ikony zakładek i przycisków: widać je dopiero w małym oknie, zamiast napisów */
 .ico { display: none; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -815,7 +833,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .kolor-oscyloskop #map::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 450; pointer-events: none; background-image: linear-gradient(#7dff8a17 1px, transparent 1px), linear-gradient(90deg, #7dff8a17 1px, transparent 1px); background-size: 56px 56px; box-shadow: inset 0 0 60px #000d; }
 .lab .mark .call, .lab .mark.net .call { border: 1px solid #ffb040; background: #120c02e6; color: #ffc766; text-shadow: 0 0 5px #ff8a1a; }
 .lab .mark.net .call { border-color: #7fd4ff; color: #bfeaff; text-shadow: 0 0 5px #2a9ad0; }
-.lab .leaflet-control-attribution, .lab .leaflet-control-scale-line { background: #06130ce6; color: #a8f0b0; border-color: #a8f0b0; text-shadow: none; }
+.lab .leaflet-control-attribution { background: #06130ce6; color: #a8f0b0; border-color: #a8f0b0; text-shadow: none; }
 .lab .leaflet-control-attribution a { color: #ffc766; }
 .lab .leaflet-bar a { background: #d8d2bd; color: #1c1d1a; border-color: #5c594d; }
 .lab .leaflet-bar a.map-button[aria-pressed=true] { background: #3a3f41; color: #ffb45e; }
