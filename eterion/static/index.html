@@ -315,7 +315,7 @@
         <summary>Mapa</summary>
         <label>Mapa <select name="map"><option value="prosta" selected>Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: drogi z numerami i nazwami, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
         <label>Kolory mapy <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option><option value="lcd">LCD</option><option value="oscyloskop">zielony oscyloskop</option><option value="abc">ABC krótkofalowca (strefy CQ)</option></select></label>
-        <div class="sizes" id="map-details"></div>
+        <div class="sizes" id="map-sizes"></div>
         <label class="check"><input type="checkbox" id="apla"> Apla pod znakiem stacji</label>
         <p class="hint">Program pamięta mapę i jej kolory osobno dla każdego motywu. Kolor apli zależy od motywu. Działa od razu i dotyczy tego komputera.</p>
         <p class="hint" id="map-info"></p>
@@ -330,7 +330,7 @@
       </details>
       <details class="section" id="set-interfejs">
         <summary>Interfejs</summary>
-        <p class="hint">Wielkości działają od razu i dotyczą tego komputera. Rzeczy na mapie są pod „Aa” na pasku statusu.</p>
+        <p class="hint">Wielkości działają od razu i dotyczą tego komputera. Wielkości rzeczy na mapie są w sekcji „Mapa”.</p>
         <div class="sizes" id="interface-sizes"></div>
       </details>
       <details class="section" id="set-dzwieki">
@@ -395,7 +395,6 @@
   </aside>
 </main>
 <footer id="pasek" aria-label="Pasek statusu">
-  <button type="button" class="p-box" id="scale-open" title="Powiększanie: otwórz i zamknij" aria-label="Powiększanie" aria-expanded="false">Aa <i>▴</i></button>
   <div class="p-box p-lamps" title="Lampki: ramka z radia, z internetu, nadana">
     <span id="p-rx"><i></i>RX</span><span id="p-net"><i></i>NET</span><span id="p-tx"><i></i>TX</span>
   </div>
@@ -412,7 +411,6 @@
   <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania radiolatarni"><small>Radiolatarnia za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
   <button type="button" class="p-box" id="p-ver" title="O programie"><small>Wersja</small><b id="p-version">–</b></button>
 </footer>
-<div id="scales" role="dialog" aria-label="Powiększanie" hidden></div>
 <script src="compat.js"></script>
 <script src="pomoc.js"></script>
 <script src="/tryb/widok.js"></script>

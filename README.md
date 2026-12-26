@@ -55,9 +55,9 @@ Lupa (albo Enter) w polu „Szukaj stacji” otwiera stację, jeśli pasuje tylk
 
 ## Powiększanie
 
-Przycisk „Aa” po lewej stronie paska statusu rozwija listę wielkości rzeczy na mapie (ikony stacji, znaki, chmurki, ślady, nazwy, przyciski); lista zostaje otwarta, aż klikniesz „Aa” drugi raz. Wielkości interfejsu (tekst, elementy, odstępy, górna belka, pasek statusu, depesze, monitor) są w Ustawieniach → Interfejs, a „Detale” (więcej albo mniej dróg i nazw) w Ustawieniach → Mapa. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: do 105% zwykłe, powyżej cała mapa w dwukrotnym powiększeniu. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
+Wielkości zmienia się w Ustawieniach, od razu. Sekcja „Interfejs”: tekst, elementy, odstępy, górna belka, pasek statusu, depesze i monitor. Sekcja „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw). Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: do 105% zwykłe, powyżej cała mapa w dwukrotnym powiększeniu. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
 
-„100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia „Aa” zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
+„100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia wielkości zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 
 W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji chowa ścieżki i przycisk depeszy (są w widoku stacji). Do 820 × 540 px zamiast nazw zakładek są ikony, odstępy są o połowę mniejsze, pasek statusu jest niższy. Do 520 × 420 px na listach zostają tylko najważniejsze dane.
 

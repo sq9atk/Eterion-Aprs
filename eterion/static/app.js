@@ -94,15 +94,14 @@
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
-  // Powiększanie: każda rzecz osobno, wiersz −, wartość, +. Trzy miejsca: rzeczy na mapie w okienku „Aa”
-  // na pasku statusu, interfejs w Ustawieniach → Interfejs, „Detale” w Ustawieniach → Mapa.
+  // Powiększanie: każda rzecz osobno, wiersz −, wartość, +. Interfejs w Ustawieniach → Interfejs,
+  // rzeczy na mapie w Ustawieniach → Mapa.
   // klucz, nazwa, co obejmuje
   var SCALE_ROWS = {
     interface: [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
       ['g', 'Górna belka', ''], ['b', 'Pasek statusu', ''], ['w', 'Depesze', 'czat i rozmowy'], ['k', 'Monitor', 'dziennik Direwolfa']],
     map: [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
-      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie']],
-    details: [['d', 'Detale', 'więcej lub mniej dróg i nazw']]
+      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]
   };
   function sizes(from) {  // od podanych procent do 200, co 5
     var out = [];
@@ -160,27 +159,11 @@
   });
   applyScales();
 
-  // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby przycisk „Aa” został w oknie
+  // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby reszta została w oknie
   function fitBar() {
     var bar = $('pasek'), boxes = ['.p-traffic', '#p-range', '.p-lamps', '.p-clock', '#p-beacon', '#p-mode', '#p-last'].map(function (q) { return bar.querySelector(q); }).filter(Boolean);
     boxes.forEach(function (b) { b.classList.remove('ciasno'); });
     for (var i = 0; i < boxes.length && bar.scrollWidth > bar.clientWidth; i++) boxes[i].classList.add('ciasno');
-  }
-  function placeScales() {  // okienko siedzi nad mapą: panelu obok (albo pod nią) nie zasłania, żeby było widać efekt
-    var box = $('scales'), bar = $('pasek').offsetHeight, split = $('split');
-    var side = document.querySelector('aside').getBoundingClientRect();
-    var beside = side.left - split.offsetWidth, above = side.top - split.offsetHeight;
-    var left = beside >= 185, under = !left && side.left < 1 && above >= 180;  // panel obok albo pod mapą
-    var bottom = under ? innerHeight - above + 2 : bar + 2;
-    box.style.width = left ? Math.min(300, beside - 4) + 'px' : '';
-    box.style.bottom = bottom + 'px';
-    box.style.maxHeight = (innerHeight - bottom - 4) + 'px';
-    box.classList.toggle('waskie', left && beside < 270);  // wąska mapa: nazwa nad przyciskami
-  }
-  function openScales(open) {
-    $('scales').hidden = !open;
-    $('scale-open').setAttribute('aria-expanded', open);
-    if (open) placeScales();
   }
   var detailsWork = true;  // „Detale” rysujemy tylko sami (mapa prosta i wektorowa), gotowych kafelków nie ruszą
   function showScales() {
@@ -199,7 +182,6 @@
     applyScales();
     showScales();
     fitBar();
-    placeScales();
     mapa.rescale();
     if (config) { mapa.setBase(); mapa.drawOwn(); }
     redrawAll();
@@ -236,20 +218,9 @@
       redrawScaled();
     };
   }
-  var head = $('scales').appendChild(el('div', 'head', ''));
-  var cross = head.appendChild(el('button', 'x', '✕'));
-  cross.type = 'button';
-  cross.title = 'Zamknij';
-  cross.setAttribute('aria-label', cross.title);
-  cross.onclick = function () { openScales(false); };
-  var mapBox = $('scales').appendChild(el('div', 'group', ''));
-  mapBox.appendChild(el('h3', '', 'Mapa'));
-  scaleList(mapBox, SCALE_ROWS.map, 'Mapa na zwykłe');
   scaleList($('interface-sizes'), SCALE_ROWS.interface, 'Interfejs na zwykłe');
-  scaleList($('map-details'), SCALE_ROWS.details);
-  window.addEventListener('resize', function () { applyScales(); fitBar(); placeScales(); });
-  $('scale-open').onclick = function () { openScales($('scales').hidden); };
-  // zamyka je krzyżyk albo drugie kliknięcie „Aa”: można klikać w programie i patrzeć na efekt
+  scaleList($('map-sizes'), SCALE_ROWS.map, 'Mapa na zwykłe');
+  window.addEventListener('resize', function () { applyScales(); fitBar(); });
   showScales();
   fitBar();
 
