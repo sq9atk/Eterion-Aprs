@@ -38,13 +38,13 @@ DEFAULTS = {
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
 }
 # wyglądy usunięte w wersji 0.57 i to, co dostaje w zamian ten, kto ich używał
-# (tak samo „Pustynna burza” i „Moro” z 0.81-0.84)
-REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'morska': 'jasna'}}
+# (tak samo „Pustynna burza” i „Moro” z 0.81-0.84 oraz „LCD” do 0.99.3)
+REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy', 'lcd': 'jasny'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'morska': 'jasna', 'lcd': 'jasna'}}
 MAPS = ('offline', 'online', 'prosta', 'wektor')
-TONES = ('jasna', 'ciemna', 'wojskowa', 'lcd', 'oscyloskop', 'abc')
-THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'lab')
+TONES = ('jasna', 'ciemna', 'wojskowa', 'oscyloskop', 'abc')
+THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lab')
 # do 0.88 puste „Kolory mapy” znaczyły „jak wygląd”: tak wyglądała wtedy mapa przy każdym motywie
-OLD_TONES = {'ciemny': 'ciemna', 'wojskowy': 'wojskowa', 'lcd': 'lcd', 'lab': 'oscyloskop'}
+OLD_TONES = {'ciemny': 'ciemna', 'wojskowy': 'wojskowa', 'lab': 'oscyloskop'}
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
 HOP = re.compile(r'^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$')
 ADDRESS = re.compile(r'^[!#-+\--9=?A-~.]+@[A-Za-z0-9.-]+$')
@@ -187,8 +187,12 @@ def _theme_maps(saved, theme, current):
     """Mapa zapamiętana przy każdym motywie; bieżący motyw ma zawsze bieżącą."""
     out = {}
     for name, m in (saved.items() if isinstance(saved, dict) else ()):
-        if name in THEMES and isinstance(m, dict) and m.get('map') in MAPS and m.get('map_tone') in TONES:
-            out[name] = {'map': m['map'], 'map_tone': m['map_tone']}
+        if name not in THEMES or not isinstance(m, dict):
+            continue
+        tone = str(m.get('map_tone'))
+        tone = REPLACED['map_tone'].get(tone, tone)
+        if m.get('map') in MAPS and tone in TONES:
+            out[name] = {'map': m['map'], 'map_tone': tone}
     out[theme] = current
     return out
 

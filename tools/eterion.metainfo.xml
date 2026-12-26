@@ -33,9 +33,5 @@
       <caption>Motyw wojskowy</caption>
       <image type="source" width="1280" height="800">file:///usr/share/eterion/eterion/zrzuty/wojskowy.jpg</image>
     </screenshot>
-    <screenshot>
-      <caption>Motyw LCD</caption>
-      <image type="source" width="1280" height="800">file:///usr/share/eterion/eterion/zrzuty/lcd.jpg</image>
-    </screenshot>
   </screenshots>
 </component>

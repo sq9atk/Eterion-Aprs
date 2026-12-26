@@ -7,7 +7,6 @@ var wektorSilnik = (function () {
   var COLORS = {
     jasna: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
     ciemna: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
-    lcd: { land: '#a6b48a', border: '#1c2612', text: '#10170a', road: ['#1c2612', '#2a361c', '#45532f', '#66754a', '#74835a'] },
     oscyloskop: { dark: true, land: '#06130c', border: '#ffb040', text: '#a8f0b0', road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] },
     abc: { land: '#dcedab', border: '#e4572e', text: '#1f1d12', road: ['#d9542f', '#c07a2c', '#877a38', '#96936c', '#aeab88'] },
     wojskowa: { dark: true, land: '#10160b', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] }
