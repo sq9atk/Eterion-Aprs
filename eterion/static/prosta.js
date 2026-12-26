@@ -17,8 +17,11 @@ var prostaLayer = (function () {
   var MORO = { land: '#d3c99b', water: '#8fa49a', country: '#7a2a12', region: '#a08a5c', text: '#2b2710', halo: '#d3c99b',
     road: ['#7a2a12', '#99501f', '#6f6427', '#817a52', '#a19a70'] };
 
-  var LAS = { land: '#a7ac93', water: '#718985', country: '#5a3022', region: '#6c705a', text: '#161b12', halo: '#a7ac93',
-    road: ['#5a3022', '#664529', '#434d35', '#586249', '#737b62'] };
+  var LAS = { dark: true, land: '#262e1f', water: '#1e3a39', country: '#98604a', region: '#5c6442', text: '#d8dcc0', halo: '#262e1f',
+    road: ['#a9673d', '#99833f', '#838d55', '#626c4b', '#4c553b'] };
+
+  var LAB = { dark: true, land: '#06130c', water: '#0a2b2c', country: '#ffb040', region: '#6a5424', text: '#a8f0b0', halo: '#06130c',
+    road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] };
 
   function get(url) {
     return fetch(url).then(function (r) {
@@ -196,7 +199,7 @@ var prostaLayer = (function () {
 
   return function (palette, size, detail) {
     return new Layer({
-      colors: { jasny: LIGHT, ciemny: DARK, wojsko: ARMY, lcd: LCD, moro: MORO, las: LAS }[palette], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+      colors: { jasny: LIGHT, ciemny: DARK, wojsko: ARMY, lcd: LCD, moro: MORO, las: LAS, lab: LAB }[palette], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>'
     });
   };

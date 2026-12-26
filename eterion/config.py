@@ -228,7 +228,7 @@ def validate(raw, old=None):
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
         'map': _choice(c['map'], ('offline', 'online', 'prosta', 'wektor'), 'Mapa'),
         'map_tone': _choice(c['map_tone'], ('', 'jasna', 'ciemna', 'lcd'), 'Kolory mapy'),
-        'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'moro', 'las'), 'Wygląd'),
+        'theme': _choice(c['theme'], ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'lcd', 'moro', 'las', 'lab'), 'Wygląd'),
         'spam_count': _number(c['spam_count'], 3, 1000, 'Obciążenie: liczba pakietów'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Obciążenie: czas w minutach'),
     }

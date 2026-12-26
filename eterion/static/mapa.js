@@ -177,7 +177,9 @@ window.Mapa = function (app) {
     // „LCD” to osobna paleta: z kolorów mapy albo, przy „jak wygląd”, z motywu
     var lcd = tone === 'lcd' || !tone && config.theme === 'lcd';
     var moro = !tone && (config.theme === 'moro' || config.theme === 'las');  // papierowa mapa sztabowa
-    var palette = moro ? config.theme : army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
+    var lab = !tone && config.theme === 'lab';  // zielony ekran oscyloskopu
+    if (lab || moro && config.theme === 'las') dark = true;  // „Moro” ma ciemną mapę jak motyw Ciemny
+    var palette = lab ? 'lab' : moro ? config.theme : army ? 'wojsko' : lcd ? 'lcd' : dark ? 'ciemny' : 'jasny';
     gridDark = dark;
     app.details(simple || own);
     reliefButton.hidden = !simple && !own;  // kafelki z internetu i z pliku mają swoje tło
@@ -200,11 +202,13 @@ window.Mapa = function (app) {
     document.documentElement.classList.toggle('moro', config.theme === 'moro' || config.theme === 'las');
     document.documentElement.classList.toggle('las', config.theme === 'las');  // zielone moro na tym samym szkielecie
     document.documentElement.classList.toggle('mapa-moro', moro && !simple && !own);
+    document.documentElement.classList.toggle('lab', config.theme === 'lab');
+    document.documentElement.classList.toggle('mapa-lab', lab && !simple && !own);
     localStorage.setItem('wyglad', config.theme);  // dla strony „Tryb pracy”
     document.documentElement.classList.toggle('mapa-filtr', army && !simple && !own);  // prosta mapa ma własne kolory
     document.documentElement.classList.toggle('mapa-offline', offline);  // ta jest już ciemna, nie odwracać
     // kafelki z internetu są jasne, ciemne robi z nich filtr
-    document.documentElement.classList.toggle('mapa-noc', dark && !army && !simple && !own && !offline);
+    document.documentElement.classList.toggle('mapa-noc', dark && !army && !lab && !simple && !own && !offline);
     drawPlate();
     drawGrid();
     if (key === baseKey) return;

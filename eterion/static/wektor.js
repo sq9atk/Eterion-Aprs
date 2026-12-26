@@ -9,7 +9,8 @@ var wektorSilnik = (function () {
     ciemny: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
     lcd: { land: '#a6b48a', border: '#1c2612', text: '#10170a', road: ['#1c2612', '#2a361c', '#45532f', '#66754a', '#74835a'] },
     moro: { land: '#d3c99b', border: '#7a2a12', text: '#2b2710', road: ['#7a2a12', '#99501f', '#6f6427', '#817a52', '#a19a70'] },
-    las: { land: '#a7ac93', border: '#5a3022', text: '#161b12', road: ['#5a3022', '#664529', '#434d35', '#586249', '#737b62'] },
+    las: { dark: true, land: '#262e1f', border: '#98604a', text: '#d8dcc0', road: ['#a9673d', '#99833f', '#838d55', '#626c4b', '#4c553b'] },
+    lab: { dark: true, land: '#06130c', border: '#ffb040', text: '#a8f0b0', road: ['#4fd86a', '#35a852', '#278240', '#1c6031', '#154a27'] },
     wojsko: { dark: true, land: '#10160b', border: '#c89a2e', text: '#d6cc9c', road: ['#d79a1e', '#b9881f', '#a89a62', '#6f6a3e', '#4b4a2c'] }
   };
 
