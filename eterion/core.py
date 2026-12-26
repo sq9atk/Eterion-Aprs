@@ -577,7 +577,7 @@ class Engine(object):
     def image_size(self, data):
         """Ile ramek zajmie obrazek i ile sekund potrwa, bez powtórek."""
         width, height, bits, levels = self._picture(data)
-        parts = part_count(bitmap.encode(width, height, bits, levels)[1])
+        parts = part_count(bitmap.encode(width, height, bits, levels)[1], data.get('long') is True)
         return {'parts': parts, 'seconds': parts * GAP, 'max': limit(width, height, levels)}
 
     def image_send(self, peer, data):
@@ -585,10 +585,11 @@ class Engine(object):
         self._may_transmit()
         self._not_blocked(peer)
         width, height, bits, levels = self._picture(data)
-        if part_count(bitmap.encode(width, height, bits, levels)[1]) > limit(width, height, levels):
+        long = data.get('long') is True
+        if part_count(bitmap.encode(width, height, bits, levels)[1], long) > limit(width, height, levels):
             raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
         with self.lock:
-            return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b', levels)
+            return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b', levels, long)
 
     def _not_blocked(self, peer):
         if self.hidden(peer):

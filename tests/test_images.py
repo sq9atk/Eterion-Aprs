@@ -349,3 +349,24 @@ class GrayTest(unittest.TestCase):
         offers = [f.info.decode()[11:] for _, me, f in self.log if me == 'SP3ABC-1' and b'Obrazek' in f.info]
         self.assertGreaterEqual(len(offers), 2)
         self.assertFalse([t for t in offers if old.match(t)])
+
+
+class LongTest(unittest.TestCase):
+    setUp, make, run_for = ImageTest.setUp, ImageTest.make, ImageTest.run_for
+
+    def test_dlugie_ramki(self):
+        data = dict(picture(noise=.05), long=True)
+        parts = self.a.image_size(data)['parts']
+        self.assertLess(parts, self.a.image_size(dict(data, long=False))['parts'])
+        self.a.image_send('SQ9XYZ', data)
+        self.run_for(300)
+        row = self.b.store.messages('SP3ABC-1')[-1]
+        self.assertEqual((row['state'], row['image']['bits'], row['image']['count']), ('odebrano', data['bits'], parts))
+        sent = [f.info.decode() for _, me, f in self.log if me == 'SP3ABC-1']
+        self.assertEqual(max(map(len, sent)), 11 + 6 + images.LONG_PART)
+        self.assertIn('Obrazek 64x64+ z Eterion', sent[0])
+
+    def test_jedna_ramka_idzie_po_staremu(self):
+        self.a.image_send('SQ9XYZ', dict(picture(16, 16), long=True))
+        self.run_for(5)
+        self.assertIn('Obrazek 16x16 z Eterion', self.log[0][2].info.decode())

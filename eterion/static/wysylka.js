@@ -5,7 +5,7 @@ window.Wysylka = function () {
   var imageForm = (function (f) {
     return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi,
       font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look),
-      levels: choice(f.levels) };
+      levels: choice(f.levels), frames: choice(f.frames) };
   }($('image-dialog').querySelector('form').elements));
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
   var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
@@ -150,12 +150,13 @@ window.Wysylka = function () {
     sizeTimer = setTimeout(function () {
       var asked = ready;
       if (!asked) return;
+      var long = asked.long = imageForm.frames.value === 'long';
       api('/api/image/size', asked).then(function (r) {
         if (asked !== ready) return;
         var big = r.parts > r.max;
         $('image-ok').disabled = big || plain && !tall;
         imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + ', co najmniej ' + (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min') + ' nadawania' +
-          (big ? '. Za dużo, najwięcej ' + r.max + ': zmniejsz rozmiar albo liczbę stopni.' : levels > 2 || w > 96 || p.h > 96 ? '. Odbiorca musi mieć Eterion APRS co najmniej 0.65.0.' : ''), big);
+          (big ? '. Za dużo, najwięcej ' + r.max + ': zmniejsz rozmiar albo liczbę stopni.' : long && r.parts > 1 ? '. Odbiorca musi mieć Eterion APRS co najmniej 0.67.0.' : levels > 2 || w > 96 || p.h > 96 ? '. Odbiorca musi mieć Eterion APRS co najmniej 0.65.0.' : ''), big);
       }, function (e) { if (asked === ready) imageInfo(e.message, true); });
     }, 250);
   }
@@ -298,7 +299,7 @@ window.Wysylka = function () {
     markPick(null);
     loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
   };
-  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
+  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
   $('image-zoom-in').onclick = function () { zoomBy(1.25); };
   $('image-zoom-out').onclick = function () { zoomBy(.8); };
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
@@ -311,7 +312,7 @@ window.Wysylka = function () {
     e.preventDefault();
     if (!ready) return;
     $('image-ok').disabled = true;
-    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, bits: ready.bits, digi: imageForm.digi.checked })
+    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: imageForm.frames.value === 'long', bits: ready.bits, digi: imageForm.digi.checked })
       .then(closeImage, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
   };
 
