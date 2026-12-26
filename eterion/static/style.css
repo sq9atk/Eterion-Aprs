@@ -909,3 +909,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .lab header #own { font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(21px * var(--t)); }
 .lab #pasek #p-call { font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(23px * var(--t)); }
 .lab header #own { background: #140605; border: 2px solid #55524a; box-shadow: inset 0 0 8px #000; color: #ff3b24; text-shadow: 0 0 7px #ff3b24; }
+/* zegar: jedno prostokątne okienko zamiast baniek wokół cyfr; napisy zakładek niżej, pod lampkami */
+.lab .p-clock b { display: inline-block; align-self: center; padding: 0 6px; border: 1px solid #6a5a48; border-radius: 2px; background: #150a04; box-shadow: inset 0 0 8px #5a220066; }
+.lab .p-clock .lampa { width: calc(17px * var(--t)); margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.lab nav button { padding-top: calc(11px + 3px * var(--s)); padding-bottom: calc(2px + 3px * var(--s)); }
