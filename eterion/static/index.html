@@ -130,6 +130,13 @@
     <div id="query-buttons"></div>
   </div>
 </div>
+<div id="sizes-window" class="dialog" role="dialog" aria-labelledby="sizes-title" hidden>
+  <h2 id="sizes-title" title="Przeciągnij, żeby przesunąć okienko">Wielkości</h2>
+  <button type="button" class="x" id="sizes-close" aria-label="Zamknij">✕</button>
+  <details class="section" id="sizes-interface"><summary>Interfejs</summary><div class="sizes" id="interface-sizes"></div></details>
+  <details class="section" id="sizes-map"><summary>Mapa</summary><div class="sizes" id="map-sizes"></div></details>
+  <p class="hint">Zmiany widać od razu. Na stałe zapisze je dopiero „Zapisz” w zakładce „Ustawienia”. Dotyczą tego komputera.</p>
+</div>
 <div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „Eterion APRS”.</p></div></div>
 <main>
   <section id="map" aria-label="Mapa stacji"></section>
@@ -316,7 +323,8 @@
         <summary>Mapa</summary>
         <label>Mapa <select name="map"><option value="prosta" selected>Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: drogi z numerami i nazwami, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
         <label>Kolory mapy <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option><option value="lcd">LCD</option><option value="oscyloskop">zielony oscyloskop</option><option value="abc">ABC krótkofalowca (strefy CQ)</option></select></label>
-        <div class="sizes" id="map-sizes"></div>
+        <button type="button" id="map-open" aria-expanded="false" aria-controls="sizes-window">Wielkości na mapie</button>
+        <p class="hint">Ikony, znaki, chmurki, ślady, nazwy, przyciski i detale, w osobnym okienku.</p>
         <label>Cieniowanie terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>
         <p class="hint" id="cieniowanie-blokada" hidden>Cieniowanie działa na mapie prostej i wektorowej: wybierz jedną z nich wyżej i kliknij „Zapisz”.</p>
         <label class="check"><input type="checkbox" id="temperatury"> Temperatury na mapie</label>
@@ -337,8 +345,8 @@
       </details>
       <details class="section" id="set-interfejs">
         <summary>Interfejs</summary>
-        <p class="hint">Wielkości działają od razu i dotyczą tego komputera. Wielkości rzeczy na mapie są w sekcji „Mapa”.</p>
-        <div class="sizes" id="interface-sizes"></div>
+        <button type="button" id="interface-open" aria-expanded="false" aria-controls="sizes-window">Ustawienia</button>
+        <p class="hint">Wielkość tekstu, przycisków i odstępów, w osobnym okienku. W tym samym okienku są też wielkości na mapie.</p>
       </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>

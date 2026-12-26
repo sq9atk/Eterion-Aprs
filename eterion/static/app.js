@@ -94,8 +94,8 @@
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
 
-  // Powiększanie: każda rzecz osobno, wiersz −, wartość, +. Interfejs w Ustawieniach → Interfejs,
-  // rzeczy na mapie w Ustawieniach → Mapa.
+  // Powiększanie: każda rzecz osobno, wiersz −, wartość, +. Interfejs i rzeczy na mapie
+  // są w jednym okienku, otwieranym z Ustawień → Interfejs i Ustawień → Mapa.
   // klucz, nazwa, co obejmuje
   var SCALE_ROWS = {
     interface: [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
@@ -201,11 +201,13 @@
     mapa.rescale();
     if (config) { mapa.setBase(); mapa.drawOwn(); }
     redrawAll();
-    }
+    placeWindow();
+  }
+  // zmiany widać od razu, ale zapisuje je dopiero „Zapisz” w Ustawieniach
+  function storeScales() { Object.keys(scales).forEach(function (k) { localStorage.setItem(storeKey(k), scales[k]); }); }
   function setScale(k, value) {
     if (value === undefined || value === scales[k]) return;
     scales[k] = value;
-    localStorage.setItem(storeKey(k), value);
     redrawScaled();
   }
   function scaleRow(box, row) {
@@ -229,7 +231,7 @@
     var reset = box.appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Domyślne'));
     reset.type = 'button';
     reset.onclick = function () {
-      rows.forEach(function (row) { scales[row[0]] = usual(row[0]); localStorage.setItem(storeKey(row[0]), usual(row[0])); });
+      rows.forEach(function (row) { scales[row[0]] = usual(row[0]); });
       redrawScaled();
     };
   }
@@ -280,30 +282,80 @@
     if (size > 0) rootStyle.setProperty(name, size + 'px');
   });
   map.invalidateSize({ pan: false });
+  // Przeciąganie: start, move i stop dostają miejsce wskaźnika (clientX, clientY).
   // Mysz i dotyk osobno, bo WebKit z Ubuntu 16.04 nie zna zdarzeń pointer
-  function splitMove(e) {
-    var p = e.touches ? e.touches[0] : e, r = split.parentNode.getBoundingClientRect();
-    e.preventDefault();
+  function draggable(handle, start, move, stop) {
+    function point(e) { return e.touches ? e.touches[0] : e; }
+    function moved(e) { e.preventDefault(); move(point(e)); }
+    function stopped() {
+      ['mousemove', 'touchmove'].forEach(function (k) { document.removeEventListener(k, moved, { passive: false }); });
+      ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.removeEventListener(k, stopped); });
+      if (stop) stop();
+    }
+    handle.onmousedown = handle.ontouchstart = function (e) {
+      if (e.button) return;
+      e.preventDefault();
+      start(point(e));
+      ['mousemove', 'touchmove'].forEach(function (k) { document.addEventListener(k, moved, { passive: false }); });
+      ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.addEventListener(k, stopped); });
+    };
+  }
+  draggable(split, function () { document.body.classList.add('splitting'); }, function (p) {
+    var r = split.parentNode.getBoundingClientRect();
     if (splitQueued === null) requestAnimationFrame(function () { setSplit(splitQueued); splitQueued = null; });
     splitQueued = stacked() ? r.bottom - p.clientY - 5 : r.right - p.clientX - 3;
-  }
-  function splitStop() {
-    document.body.classList.remove('splitting');
-    ['mousemove', 'touchmove'].forEach(function (k) { document.removeEventListener(k, splitMove, { passive: false }); });
-    ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.removeEventListener(k, splitStop); });
-  }
-  split.onmousedown = split.ontouchstart = function (e) {
-    if (e.button) return;
-    e.preventDefault();
-    document.body.classList.add('splitting');
-    ['mousemove', 'touchmove'].forEach(function (k) { document.addEventListener(k, splitMove, { passive: false }); });
-    ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.addEventListener(k, splitStop); });
-  };
+  }, function () { document.body.classList.remove('splitting'); });
   split.ondblclick = function () { setSplit(null); };
   split.onkeydown = function (e) {
     var step = { ArrowLeft: 20, ArrowUp: 20, ArrowRight: -20, ArrowDown: -20 }[e.key];
     if (step) { e.preventDefault(); setSplit(sideSize() + step); }
   };
+
+  // --- okienko „Wielkości”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
+
+  var sizesWindow = $('sizes-window'), windowAt = null, grabbed = null;
+  // Miejsce liczone od prawej krawędzi, żeby „+” nie uciekał spod kursora, gdy okienko rośnie
+  function placeWindow() {
+    if (sizesWindow.hidden) return;
+    var r = sizesWindow.getBoundingClientRect(), side = document.querySelector('aside').getBoundingClientRect();
+    var at = windowAt || { right: stacked() ? 12 : innerWidth - side.left + 60, top: split.parentNode.getBoundingClientRect().top + 12 };
+    sizesWindow.style.right = Math.max(0, Math.min(innerWidth - r.width, at.right)) + 'px';
+    sizesWindow.style.top = Math.max(0, Math.min(innerHeight - r.height, at.top)) + 'px';
+  }
+  var openers = { 'sizes-interface': $('interface-open'), 'sizes-map': $('map-open') }, opener = null;
+  function showOpeners() {
+    Object.keys(openers).forEach(function (id) { openers[id].setAttribute('aria-expanded', !sizesWindow.hidden && $(id).open); });
+    placeWindow();
+  }
+  function closeWindow() {
+    sizesWindow.hidden = true;
+    showOpeners();
+    opener.focus();
+  }
+  // przycisk z sekcji Ustawień pokazuje swoją część okienka, a gdy już ją widać, zamyka okienko
+  Object.keys(openers).forEach(function (id) {
+    openers[id].onclick = function () {
+      opener = this;
+      if (!sizesWindow.hidden && $(id).open) return closeWindow();
+      sizesWindow.hidden = false;
+      Object.keys(openers).forEach(function (other) { $(other).open = other === id; });
+      showOpeners();
+      $('sizes-close').focus();
+    };
+    $(id).addEventListener('toggle', showOpeners);
+  });
+  $('sizes-close').onclick = closeWindow;
+  sizesWindow.onkeydown = function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeWindow(); }
+  };
+  draggable($('sizes-title'), function (p) {
+    var r = sizesWindow.getBoundingClientRect();
+    grabbed = { x: innerWidth - r.right + p.clientX, y: r.top - p.clientY };
+  }, function (p) {
+    windowAt = { right: grabbed.x - p.clientX, top: grabbed.y + p.clientY };
+    placeWindow();
+  });
+  window.addEventListener('resize', placeWindow);
 
   function gb(n) { return (n / 1e9).toFixed(2).replace('.', ',') + ' GB'; }
   function showMapInfo() {
@@ -800,7 +852,11 @@
       $('saved').textContent = e.message;
     });
   }
-  $('tab-settings').onsubmit = function (e) { e.preventDefault(); saveConfig(readSettings()); };
+  $('tab-settings').onsubmit = function (e) {
+    e.preventDefault();
+    storeScales();  // od razu, bo tryb/widok.js czyta je tuż po kliknięciu
+    saveConfig(readSettings());
+  };
   // motyw nie narzuca mapy: wraca tylko ta, którą ostatnio miał, a nowy motyw zostaje przy bieżącej
   field('theme').onchange = function () {
     var last = (config.theme_maps || {})[this.value];

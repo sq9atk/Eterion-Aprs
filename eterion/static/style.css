@@ -51,6 +51,9 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 .dialog .check input { display: inline-block; width: auto; margin: 0 calc(4px * var(--s)) 0 0; }
 .dialog input[type=range] { padding: 0; border: 0; }
 .dialog .row { margin-bottom: calc(8px * var(--s)); }
+/* okienko „Wielkości” nie zasłania reszty: bez tła, nad mapą i pod okienkami, które czekają na odpowiedź */
+#sizes-window { position: fixed; z-index: 1900; width: calc(320px * var(--m)); }
+#sizes-title { padding-right: calc(44px * var(--u)); cursor: move; touch-action: none; }
 #image-dialog .dialog { width: calc(680px * var(--m)); }
 .picks { display: flex; flex-wrap: wrap; margin: calc(6px * var(--s)) 0 calc(4px * var(--s)); }
 .picks button { width: calc(46px * var(--u)); height: calc(46px * var(--u)); margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; padding: 2px; font-size: calc(12px * var(--t)); line-height: 1.1; }
