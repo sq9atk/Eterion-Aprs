@@ -100,7 +100,7 @@ window.Zakladki = function (map, button, locator) {
   }
 
   var list = el('ul'), empty = el('p', 'hint', 'Ustaw mapę, wpisz nazwę i zapisz.');
-  var newForm = el('form'), newName = input('', 'Nazwa (można zostawić pustą)');
+  var newForm = el('form'), newName = input('', 'Nazwa zakładki');
   var head = el('div', 'head'), x = textButton('✕', 'Zamknij');
   head.appendChild(el('b', '', 'Zakładki mapy'));
   head.appendChild(x);
