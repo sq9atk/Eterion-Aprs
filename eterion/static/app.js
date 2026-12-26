@@ -208,18 +208,17 @@
     button('scale-' + k + '-more', '+', k === 'd' ? 'więcej' : 'powiększ', 1);
   }
   // wiersze jednego miejsca, a pod nimi przycisk zerujący tylko je
-  function scaleList(box, rows, all) {
+  function scaleList(box, rows) {
     rows.forEach(function (row) { scaleRow(box, row); });
-    if (!all) return;
-    var reset = box.appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', all));
+    var reset = box.appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Domyślne'));
     reset.type = 'button';
     reset.onclick = function () {
       rows.forEach(function (row) { scales[row[0]] = usual(row[0]); localStorage.setItem(storeKey(row[0]), usual(row[0])); });
       redrawScaled();
     };
   }
-  scaleList($('interface-sizes'), SCALE_ROWS.interface, 'Interfejs na zwykłe');
-  scaleList($('map-sizes'), SCALE_ROWS.map, 'Mapa na zwykłe');
+  scaleList($('interface-sizes'), SCALE_ROWS.interface);
+  scaleList($('map-sizes'), SCALE_ROWS.map);
   window.addEventListener('resize', function () { applyScales(); fitBar(); });
   showScales();
   fitBar();
