@@ -891,3 +891,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .sizes button.now { min-width: calc(46px * var(--m)); margin: 0 2px; border-color: transparent; background: none; }
 .sizes button:disabled { opacity: .35; }
 .sizes button.all { padding: 0 12px; }
+
+/* TYMCZASOWE, na testy (26.12.2026): ramka 1 px wokół całej aplikacji. Do usunięcia razem z tym komentarzem. */
+body::after { content: ""; position: fixed; z-index: 2147483647; top: 0; right: 0; bottom: 0; left: 0; border: 1px solid #ff2020; pointer-events: none; }
