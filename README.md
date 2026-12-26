@@ -8,7 +8,7 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat depeszami APRS. Radio klucz
 
 ## Instalacja
 
-    sudo apt install ./eterion_0.99.3_all.deb
+    sudo apt install ./eterion_0.99.4_all.deb
 
 Potem uruchom „Eterion APRS” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
@@ -57,7 +57,7 @@ Okienka programu („Moja stacja”, „Radiolatarnia”, „Wyślij obrazek”,
 
 ## Powiększanie
 
-Wielkości zmienia się w Ustawieniach i widać je od razu. Otwiera je w osobnym okienku przycisk „Ustawienia” w sekcji „Interfejs” albo „Wielkości na mapie” w sekcji „Mapa”. Część „Interfejs”: tekst, elementy, odstępy, górna belka, pasek statusu, depesze i monitor. Część „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw). Okienko zostaje otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz”: ten w okienku tylko je, a ten w Ustawieniach razem z resztą; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
+Wielkości zmienia się w Ustawieniach i widać je od razu. Otwiera je w osobnym okienku przycisk „Ustawienia” w sekcji „Interfejs” albo „Wielkości na mapie” w sekcji „Mapa”. Część „Interfejs”: tekst, listy (litery na listach w zakładkach, razem z depeszami i monitorem), elementy, odstępy, górna belka i pasek statusu. Część „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw). Okienko zostaje otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz”: ten w okienku tylko je, a ten w Ustawieniach razem z resztą; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
 
 „100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia wielkości zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 

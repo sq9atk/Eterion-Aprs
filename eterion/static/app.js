@@ -98,8 +98,8 @@
   // są w jednym okienku, otwieranym z Ustawień → Interfejs i Ustawień → Mapa.
   // klucz, nazwa, co obejmuje
   var SCALE_ROWS = {
-    interface: [['t', 'Tekst', 'litery w panelu'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
-      ['g', 'Górna belka', ''], ['b', 'Pasek statusu', ''], ['w', 'Depesze', 'czat i rozmowy'], ['k', 'Monitor', 'dziennik Direwolfa']],
+    interface: [['t', 'Tekst', 'litery w panelu'], ['j', 'Listy', 'stacje, depesze, pakiety itd.'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
+      ['g', 'Górna belka', ''], ['b', 'Pasek statusu', '']],
     map: [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
       ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]
   };
@@ -110,7 +110,7 @@
   }
   var scales = {}, SCALES = {};
   // tyle naprawdę znaczy „100%” w każdej kontrolce (wygląd, który Izera wybrał(a) 26.12.2026)
-  var BASE = { t: 0.8, u: 0.8, s: 0.9, g: 1, b: 0.9, w: 0.85, k: 0.85, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, p: 1.1 };
+  var BASE = { t: 0.8, j: 1, u: 0.8, s: 0.9, g: 1, b: 0.9, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, p: 1.1 };
   var real = {};  // wielkości po przeliczeniu przez BASE; z nich rysują strona i mapa
   function usual(k) { return k === 'd' ? 0 : 1; }  // „Detale” to nie procent, tylko ile więcej albo mniej
   Object.keys(SCALE_ROWS).forEach(function (place) {
@@ -148,8 +148,7 @@
     set('--pu', real.p);              // przyciski mapy
     set('--gu', real.g);              // górna belka
     set('--bu', real.b);              // pasek statusu
-    set('--wt', real.w * TEXT);       // wiadomości
-    set('--kt', real.k * TEXT);       // monitor
+    set('--lt', textSize() * real.j);   // wszystkie listy, depesze i monitor: względem „Tekstu”
     // małe okno: układ sam się zwęża (klasa „ciasne”), a „Odstępy” działają dodatkowo na tym
     var tight = matchMedia('(max-width: 820px), (max-height: 540px)').matches;
     root.classList.toggle('ciasne', tight);
