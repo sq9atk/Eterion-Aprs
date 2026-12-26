@@ -108,7 +108,7 @@
   }
   var scales = {}, SCALES = {};
   // tyle naprawdę znaczy „100%” w każdej kontrolce (wygląd, który Izera wybrał(a) 26.12.2026)
-  var BASE = { t: 0.85, u: 0.9, s: 0.9, g: 1, b: 0.95, w: 1, k: 1, a: 1, c: 0.95, h: 0.8, l: 1, n: 0.95, p: 1.1 };
+  var BASE = { t: 0.8, u: 0.8, s: 0.9, g: 1, b: 0.9, w: 0.85, k: 0.85, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, p: 1.1 };
   var real = {};  // wielkości po przeliczeniu przez BASE; z nich rysują strona i mapa
   function usual(k) { return k === 'd' ? 0 : 1; }  // „Detale” to nie procent, tylko ile więcej albo mniej
   SCALE_GROUPS.forEach(function (group) {
