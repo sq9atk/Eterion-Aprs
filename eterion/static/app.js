@@ -89,7 +89,7 @@
   function howHeard(s) {
     if (!isRadio(s)) return 'z internetu';
     if (s.gate) return 'przez bramkę ' + s.gate;
-    return s.direct ? 'z radia, bezpośrednio' : 'z radia, przez przekaźnik';
+    return s.direct ? 'z radia, bezpośrednio' : 'z radia, przez digi';
   }
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
@@ -647,7 +647,7 @@
     if (!hops.length) box.appendChild(document.createTextNode('brak'));
     if (gate) box.appendChild(document.createTextNode(' (z internetu przez bramkę ' + gate + ')'));
     else if (radio && used < 0) box.appendChild(document.createTextNode(' (usłyszana bezpośrednio)'));
-    box.title = 'Pogrubione: przekaźniki, przez które ramka już przeszła';
+    box.title = 'Pogrubione: digi, przez które ramka już przeszła';
     return box;
   }
   function drawFramesInfo() {

@@ -37,7 +37,7 @@ window.Depesze = function (app) {
   }
   function drawPath() {
     var own = chats[chatPeer] ? chats[chatPeer].path : null;
-    $('chat-path').textContent = 'Ścieżka: ' + ((own === null ? app.config().path : own) || 'bez przekaźników') + (own === null ? ' (domyślna)' : ' (własna)');
+    $('chat-path').textContent = 'Ścieżka: ' + ((own === null ? app.config().path : own) || 'bez digi') + (own === null ? ' (domyślna)' : ' (własna)');
   }
   function openChat(peer, quietly) {
     chatPeer = peer;

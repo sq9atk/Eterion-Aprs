@@ -104,7 +104,7 @@
           <div class="radios" role="radiogroup" aria-label="Rodzaj"><span>Rodzaj</span><label><input type="radio" name="look" value="kreska" checked> Rysunek, schemat</label><label><input type="radio" name="look" value="zdjecie"> Zdjęcie w kropkach</label><label><input type="radio" name="look" value="plamy"> Zdjęcie w plamach (mniej ramek)</label></div>
         </div>
         <div class="radios levels" role="radiogroup" aria-label="Stopnie szarości" title="Więcej stopni to ładniejszy obrazek, ale więcej ramek. 2 to czarno-biały."><span>Stopnie szarości</span><label><input type="radio" name="levels" value="2" checked> 2</label><label><input type="radio" name="levels" value="3"> 3</label><label><input type="radio" name="levels" value="4"> 4</label><label><input type="radio" name="levels" value="5"> 5</label><label><input type="radio" name="levels" value="6"> 6</label></div>
-        <div class="radios levels" role="radiogroup" aria-label="Ramki" title="Długie ramki niosą ponad 3 razy więcej, więc jest ich mniej, ale każda łatwiej ginie w szumie i obce programy albo przekaźniki mogą ją obciąć. Odbiorca potrzebuje nowej wersji Eteriona."><span>Ramki</span><label><input type="radio" name="frames" value="short" checked> Krótkie</label><label><input type="radio" name="frames" value="long"> Długie</label></div>
+        <div class="radios levels" role="radiogroup" aria-label="Ramki" title="Długie ramki niosą ponad 3 razy więcej, więc jest ich mniej, ale każda łatwiej ginie w szumie i obce programy albo digi mogą ją obciąć. Odbiorca potrzebuje nowej wersji Eteriona."><span>Ramki</span><label><input type="radio" name="frames" value="short" checked> Krótkie</label><label><input type="radio" name="frames" value="long"> Długie</label></div>
         <p class="caption">Dłużej się wysyła: większy rozmiar, więcej stopni szarości i „zdjęcie w kropkach”. Pakiety mogą ginąć przy słabym sygnale i zajętym kanale, a długie ramki częściej niż krótkie. Zgubione części program dosyła na prośbę odbiorcy, co wydłuża wysyłkę.</p>
         <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
         <label title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa przy zdjęciach.">Szczegóły zdjęcia (HDR) <input type="range" name="hdr" min="0" max="100" value="50"></label>
@@ -112,7 +112,7 @@
         <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Zamień czerń z bielą</button></div>
       </div>
     </div>
-    <label class="check"><input type="checkbox" name="digi"> Przez przekaźniki, ścieżką tej rozmowy (bez zaznaczenia idzie wprost i mniej zajmuje kanał)</label>
+    <label class="check"><input type="checkbox" name="digi"> Przez digi, ścieżką tej rozmowy (bez zaznaczenia idzie wprost i mniej zajmuje kanał)</label>
     <p id="image-info" role="status"></p>
     <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-cancel">Anuluj</button></div>
   </form>
@@ -122,7 +122,7 @@
     <h2 id="query-title"></h2>
     <button type="button" class="x" id="query-close" title="Zamknij" aria-label="Zamknij">✕</button>
     <p id="query-note" class="caption"></p>
-    <label class="check" id="query-digi-row"><input type="checkbox" id="query-digi"> Przez przekaźniki (więcej stacji usłyszy i odpowie)</label>
+    <label class="check" id="query-digi-row"><input type="checkbox" id="query-digi"> Przez digi (więcej stacji usłyszy i odpowie)</label>
     <label id="query-heard-row">Znak do pytania „Czy słyszysz…?” <input id="query-heard" maxlength="9" autocomplete="off" spellcheck="false"></label>
     <p id="query-status" role="status"></p>
     <p class="caption" id="query-answers-title"></p>
@@ -245,7 +245,7 @@
         <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC albo SP3*" aria-label="Znak do zablokowania"><button>Zablokuj</button>
       </form>
       <p id="block-error" role="status"></p>
-      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Gwiazdka zastępuje dowolny ciąg: SP3* blokuje wszystkie znaki od SP3, Twojego własnego nie obejmie. Liczy się tylko nadawca ramki: blokada przekaźnika nie ukrywa cudzych ramek, które przez niego przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu, a jego ramki nie pikają. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
+      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Gwiazdka zastępuje dowolny ciąg: SP3* blokuje wszystkie znaki od SP3, Twojego własnego nie obejmie. Liczy się tylko nadawca ramki: blokada digi nie ukrywa cudzych ramek, które przez nie przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu, a jego ramki nie pikają. To nie wycisza go w eterze: inne przekaźniki powtarzają go dalej.</p>
       <ul id="blocked"></ul>
       <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
     </div>
@@ -365,7 +365,7 @@
           <label>Od ilu pakietów <input name="spam_count" inputmode="numeric"></label>
           <label>W ciągu ilu minut <input name="spam_minutes" inputmode="numeric"></label>
         </div>
-        <p class="hint">Liczą się nadania odebrane przez radio. Powtórzenia przez przekaźniki i ramki z internetu się nie liczą.</p>
+        <p class="hint">Liczą się nadania odebrane przez radio. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
       </details>
       <details class="section" id="set-tryb">
         <summary>Tryb pracy i autostart</summary>

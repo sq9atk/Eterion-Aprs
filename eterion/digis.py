@@ -8,11 +8,11 @@ Q = re.compile(r'^qA[A-Za-z]$')
 SURE = 2  # tyle punktów trzeba, żeby uznać zdolność; niepewny wniosek daje jeden
 MEMORY = 7 * 86400
 BASIC = (
-    ('', 'bez przekaźników', 'Usłyszą Cię tylko stacje w bezpośrednim zasięgu.', None),
-    ('WIDE1-1', 'jeden skok', 'Przez najbliższy przekaźnik, także domowy.', 'wide1'),
-    ('WIDE2-1', 'jeden skok', 'Przez przekaźnik o dużym zasięgu.', 'widen'),
-    ('WIDE1-1,WIDE2-1', 'dwa skoki', 'Najpierw najbliższy przekaźnik, potem duży. Dobra dla stacji ruchomych.', 'wide1'),
-    ('WIDE2-2', 'dwa skoki', 'Przez dwa przekaźniki o dużym zasięgu. Mocniej zajmuje kanał.', 'widen'),
+    ('', 'bez digi', 'Usłyszą Cię tylko stacje w bezpośrednim zasięgu.', None),
+    ('WIDE1-1', 'jeden skok', 'Przez najbliższe digi, także domowe.', 'wide1'),
+    ('WIDE2-1', 'jeden skok', 'Przez digi o dużym zasięgu.', 'widen'),
+    ('WIDE1-1,WIDE2-1', 'dwa skoki', 'Najpierw najbliższe digi, potem duże. Dobra dla stacji ruchomych.', 'wide1'),
+    ('WIDE2-2', 'dwa skoki', 'Przez dwa digi o dużym zasięgu. Mocniej zajmuje kanał.', 'widen'),
 )
 
 

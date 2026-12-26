@@ -9,7 +9,7 @@ import re
 CLASSES = {
     'wx': 'stacja pogodowa', 'tracker': 'tracker', 'gadget': 'urządzenie', 'rig': 'radio przewoźne',
     'ht': 'radio ręczne', 'app': 'aplikacja mobilna', 'software': 'program na komputer', 'daemon': 'program w tle',
-    'service': 'usługa', 'network': 'urządzenie sieciowe', 'digi': 'przekaźnik', 'igate': 'bramka iGate',
+    'service': 'usługa', 'network': 'urządzenie sieciowe', 'digi': 'digi', 'igate': 'bramka iGate',
     'dstar': 'radio D-Star', 'satellite': 'satelita',
 }
 TOCALL = 'APZETR'  # nasz znak w ramkach; zakres APZ: programy w fazie prób
