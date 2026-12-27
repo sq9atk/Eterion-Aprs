@@ -22,7 +22,7 @@
   box.onclick = function () {
     // starszy panel na serwerze sam nie zapisuje wyglądu dla strony wyboru
     var look = document.documentElement.classList;
-    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : look.contains('lab') ? 'lab' : 'jasny');
+    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : 'jasny');
     location.href = '/tryb/';
   };
   bar.insertBefore(box, bar.firstChild);

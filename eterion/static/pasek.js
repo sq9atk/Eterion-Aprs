@@ -8,11 +8,6 @@ window.Pasek = function (app) {
   var heard = { radio: null, aprsis: null }, lampTimers = {}, best = null;
   try { best = JSON.parse(localStorage.getItem('zasieg')); } catch (e) { /* brak zapisu */ }
 
-  function nixie(id, value) {  // cyfry w osobnych polach, żeby wygląd „Instytut 1975” mógł z nich zrobić lampy
-    var e = $(id);
-    if (e.textContent === value && e.firstElementChild) return;
-    e.innerHTML = value.replace(/./g, function (c) { return '<span class="' + (c === ':' ? 'dwukropek' : 'lampa') + '">' + c + '</span>'; });
-  }
   function text(id, value) { var e = $(id); if (e.textContent !== value) e.textContent = value; }
   function two(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -113,7 +108,7 @@ window.Pasek = function (app) {
   function tick() {
     if (document.hidden) return;
     var d = new Date(app.now() * 1000);
-    nixie('p-time', two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()));
+    text('p-time', two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()));
     text('p-utc', two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ' UTC');
     text('p-version', app.version() || '–');
     beacon();

@@ -571,7 +571,6 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .leaflet-left { --kreska: #14242b; --obwodka: #fff; }
 .kolor-ciemna .leaflet-left { --kreska: #eef4f6; --obwodka: #000; }
 .kolor-wojskowa .leaflet-left { --kreska: #ece3b0; --obwodka: #000; }
-.kolor-oscyloskop .leaflet-left { --kreska: #ffd27a; --obwodka: #000; }
 .skala, .gestosc-opis { font-size: calc(13px * var(--t)); line-height: 1.2; white-space: nowrap; color: var(--kreska); pointer-events: none;
   text-shadow: 1px 0 1px var(--obwodka), -1px 0 1px var(--obwodka), 0 1px 1px var(--obwodka), 0 -1px 1px var(--obwodka), 0 0 3px var(--obwodka); }
 .leaflet-bottom.leaflet-left .skala { float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
@@ -758,88 +757,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .droid .mark .call, .droid .mark.net .call { font-weight: 400; font-size: calc(15px * var(--t)); text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .droid .mark.net .call { color: #000; }
 
-
-/* Czcionki „Instytutu 1975”: lampy nixie, wyświetlacz 7 segmentów (DSEG), matryca LED (Doto); licencje w vendor/ */
-@font-face { font-family: "Nixie One"; src: url(/vendor/fonts/NixieOne.woff) format("woff"); }
-@font-face { font-family: "DSEG7"; src: url(/vendor/fonts/DSEG7Classic-Bold.woff) format("woff"); }
-@font-face { font-family: "Doto"; src: url(/vendor/fonts/Doto-Bold.woff) format("woff"); }
-/* Instytut 1975: przyrząd z laboratorium. Aluminiowe płyty czołowe, klawisze, lampki, ekran oscyloskopu. Tylko wygląd */
-:root.lab { --bg: #1e2325; --soft: #2a3033; --line: #4a5256; --ink: #e9e3cf; --dim: #a3aaa2; --bar: #b9bcb4; --radio: #6dff7a; --net: #7fd4ff; --accent: #ff9a2e; --bad: #ff5a44; }
-.lab body, .lab .leaflet-container, .lab button, .lab input, .lab textarea, .lab select { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-.lab button, .lab input, .lab textarea, .lab select, .lab .dialog, .lab #pick, .lab .leaflet-tooltip, .lab .badge, .lab .via, .lab .mark .call, .lab #messages li { border-radius: 2px; }
-.lab input:not([type=checkbox]):not([type=radio]), .lab textarea, .lab select { background-color: #0c1210; color: #9dffa8; border: 1px solid #5d676b; box-shadow: inset 0 1px 4px #000; }
-/* klawisze: kremowy plastik z cieniem, wciśnięty siada */
-.lab button { border: 1px solid #5c594d; background: #d8d2bd; color: #1c1d1a; box-shadow: inset 0 1px #fff9, 0 2px 0 #0008; }
-.lab button:hover { background: #e7e1cc; }
-.lab button:active { box-shadow: inset 0 2px 4px #0008; }
-.lab button.now { color: var(--ink); box-shadow: none; }  /* wartość w wierszu wielkości: ciemne tło, więc jasne cyfry */
-.lab .filters button[aria-pressed=true] { background: #3a3f41; color: #ffb45e; border-color: #111; box-shadow: inset 0 2px 5px #000c; }
-
-/* płyta czołowa: szczotkowane aluminium ze śrubami */
-.lab header { background: radial-gradient(circle at 6px 6px, #555 0, #888 2px, #ddd 3px, transparent 4px), linear-gradient(#cfd2ca, #a9ada5); box-shadow: inset 0 -2px #5d615b; color: #1c1d1a; }
-.lab header button, .lab header .link { background: #d8d2bd; border-color: #5c594d; color: #1c1d1a; }
-.lab header #own { border: 2px solid #55524a; background: #140605; box-shadow: inset 0 0 8px #000; color: #ff3b24; font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(21px * var(--t)); text-shadow: 0 0 7px #ff3b24; }
-.lab header input#search { background: #0c1210; border: 1px solid #55524a; color: #9dffa8; }
-.lab header input#search::-webkit-input-placeholder { color: #5c9a66; }
-.lab header input#search::placeholder { color: #5c9a66; }
-.lab header #beacon, .lab header #beacon-setup { background: #a8261a; border-color: #3d0d08; color: #ffeede; }
-.lab header #beacon-state, .lab header #lost { color: #1c1d1a; font-weight: 700; }
-.lab .link i { width: 11px; height: 11px; border: 1px solid #333; background: radial-gradient(circle at 35% 35%, #fff8, #444 60%); }
-.lab .link.polaczono i { background: radial-gradient(circle at 35% 35%, #fff, #2fe04a 45%, #0b5c18); box-shadow: 0 0 9px 2px #2fe04a; }
-.lab .link.laczenie i { background: radial-gradient(circle at 35% 35%, #fff, #ffb020 45%, #7a4a00); box-shadow: 0 0 9px 2px #ffb020; }
-.lab .link.blad i { background: radial-gradient(circle at 35% 35%, #fff, #ff3b24 45%, #6a0d05); box-shadow: 0 0 9px 2px #ff3b24; }
-
-/* zakładki jak przełączniki Isostat z lampką nad wybranym */
-.lab nav { background: #15191a; border-bottom: 2px solid #000; }
-.lab nav button { position: relative; margin: 2px; border: 1px solid #5c594d; border-bottom-width: 3px; background: #cfc9b3; color: #23241f; font-weight: 700; text-transform: uppercase; }
-.lab nav button { padding-top: calc(11px + 3px * var(--s)); padding-bottom: calc(2px + 3px * var(--s)); }  /* napis pod lampką */
-.lab:not(.ciasne) nav button { flex-basis: 17%; font-size: calc(10px * var(--t)); padding-left: 1px; padding-right: 1px; }
-.lab nav button::before { content: ""; position: absolute; top: 3px; left: 50%; width: 14px; height: 4px; margin-left: -7px; border-radius: 2px; background: #5a1a12; }
-.lab nav button[aria-selected=true] { background: #a9a492; border-color: #222; box-shadow: inset 0 2px 5px #0009; }
-.lab nav button[aria-selected=true]::before { background: #ff3b24; box-shadow: 0 0 7px 2px #ff3b24; }
-.lab nav b { color: inherit; }
-.lab .section > summary, .lab #tab-station h3, .lab .dialog h2 { color: var(--accent); text-transform: uppercase; letter-spacing: .1em; }
-
-/* dane: matryca LED */
-.lab .name, .lab #tab-station h2, .lab #chat-peer { font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(18px * var(--t)); color: #ffb03a; text-shadow: 0 0 6px #ff8a1a99; }
-.lab #stations button, .lab #chats button, .lab #weather button, .lab #telemetry button { background: transparent; border: 0; box-shadow: none; color: var(--ink); }
-.lab #stations button:hover, .lab #chats button:hover { background: #ffffff0f; }
-.lab #stations button.write, .lab .filters button { background: #d8d2bd; color: #1c1d1a; border: 1px solid #5c594d; }
-.lab #frames button { background: none; border: 0; box-shadow: none; color: #ffb03a; }
-.lab #frames code, .lab .raw, .lab #console { color: #8dff9a; text-shadow: 0 0 5px #2fe04a66; }
-.lab #messages .out { background: #33291a; }
-
-/* mapa: ekran oscyloskopu z podziałką */
-.kolor-oscyloskop #map::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 450; pointer-events: none; background-image: linear-gradient(#7dff8a17 1px, transparent 1px), linear-gradient(90deg, #7dff8a17 1px, transparent 1px); background-size: 56px 56px; box-shadow: inset 0 0 60px #000d; }
-.lab .mark .call, .lab .mark.net .call { border: 1px solid #ffb040; background: #120c02e6; color: #ffc766; text-shadow: 0 0 5px #ff8a1a; }
-.lab .mark.net .call { border-color: #7fd4ff; color: #bfeaff; text-shadow: 0 0 5px #2a9ad0; }
-.lab .leaflet-control-attribution { background: #06130ce6; color: #a8f0b0; border-color: #a8f0b0; text-shadow: none; }
-.lab .leaflet-control-attribution a { color: #ffc766; }
-.lab .leaflet-bar a { background: #d8d2bd; color: #1c1d1a; border-color: #5c594d; }
-.lab .leaflet-bar a.map-button[aria-pressed=true] { background: #3a3f41; color: #ffb45e; }
-.mapa-osm.kolor-oscyloskop .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(70deg) saturate(2) brightness(.7); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(70deg) saturate(2) brightness(.7); }
-/* mapa z pliku jest już ciemna, jej nie odwracać */
-.mapa-plik.kolor-oscyloskop .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2); filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2); }
-
-/* dolny pasek: płyta z okienkami wyświetlaczy */
-.lab #pasek { --p-bg: #b4b7af; --p-ink: #ffb45e; --p-dim: #9aa39c; --p-glow: #ff8a1a; --p-line: #55524a; --p-radio: #3dff62; --p-aprsis: #7fd4ff; --p-nadane: #ff3b24; --p-off: #ffffff12; border-top: 2px solid #5d615b; background-image: linear-gradient(#d0d3cb, #a2a69e); }
-.lab #pasek .p-box { margin: 4px 3px; border: 2px solid #55524a; border-radius: 4px; background: #101312; box-shadow: inset 0 0 10px #000; color: var(--p-ink); }
-.lab #pasek button.p-box:hover { background: #191d1b; }
-.lab #pasek small { text-transform: uppercase; letter-spacing: .06em; }
-.lab #pasek b { font-family: "Doto", "IBM Plex Mono", monospace; text-shadow: 0 0 6px currentColor; }
-/* zegar: jedno prostokątne okienko z cyframi lamp nixie */
-.lab #pasek .p-clock b { display: inline-block; align-self: center; padding: 0 6px; border: 1px solid #6a5a48; border-radius: 2px; background: #150a04; box-shadow: inset 0 0 8px #5a220066; font-family: "Nixie One", "IBM Plex Mono", monospace; text-shadow: none; }
-.lab .p-clock .lampa { display: inline-block; width: calc(17px * var(--t)); text-align: center; font-size: calc(27px * var(--t)); line-height: calc(34px * var(--t)); color: #ffb066; text-shadow: 0 0 4px #ff7a1a, 0 0 11px #ff5a00; }
-.lab .p-clock .dwukropek { display: inline-block; width: calc(8px * var(--t)); text-align: center; color: #ff8a2a; text-shadow: 0 0 6px #ff6a00; }
-.lab .p-clock small { font-size: calc(10px * var(--t)); }
-/* znaki matrycą LED: na wyświetlaczu 14 segmentów Q, O i 0 są nie do odróżnienia */
-.lab #pasek #p-call { font-family: "Doto", "IBM Plex Mono", monospace; font-size: calc(23px * var(--t)); }
-.lab #pasek #p-version { font-family: "DSEG7", "IBM Plex Mono", monospace; font-size: calc(13px * var(--t)); color: #ff3b24; }
-.lab .p-lamps i { width: 12px; height: 12px; border: 1px solid #666; background: radial-gradient(circle at 35% 35%, #fff6, #333 60%); }
-.lab #p-rx.on i { background: radial-gradient(circle at 35% 35%, #fff, #2fe04a 45%, #0b5c18); box-shadow: 0 0 10px 3px #2fe04a; }
-.lab #p-net.on i { background: radial-gradient(circle at 35% 35%, #fff, #3ab8ff 45%, #06456a); box-shadow: 0 0 10px 3px #3ab8ff; }
-.lab #p-tx.on i { background: radial-gradient(circle at 35% 35%, #fff, #ff3b24 45%, #6a0d05); box-shadow: 0 0 10px 3px #ff3b24; }
-.lab #pasek .p-scale button { background: #d8d2bd; border-color: #5c594d; color: #1c1d1a; }
 /* Ciemny: ten sam rozkład co APRSdroid, ale bursztyn zamiast niebieskiego i listy w ciepłej szarości */
 :root.aprsdroid.ciemny { --accent: #ffab40; --bg: #16181a; --soft: #222528; --line: #33373b; --ink: #e8e4dc; --dim: #a29d94; --radio: #8fbf6a; --net: #c79ac0; }
 .ciemny button:active { background: #8a6014; }

@@ -10,8 +10,7 @@ window.Gestosc = function () {
   var COLORS = {
     jasna: ['rgba(92,107,240,.38)', 'rgba(110,70,215,.45)', 'rgba(150,40,165,.52)', 'rgba(190,20,90,.60)', 'rgba(205,0,20,.64)'],
     ciemna: ['rgba(70,110,225,.42)', 'rgba(135,95,225,.52)', 'rgba(205,85,175,.60)', 'rgba(250,105,95,.62)', 'rgba(255,190,80,.68)'],
-    wojskowa: ['rgba(95,115,50,.50)', 'rgba(140,140,50,.58)', 'rgba(190,150,45,.66)', 'rgba(225,135,40,.64)', 'rgba(255,120,50,.72)'],
-    oscyloskop: ['rgba(25,120,60,.50)', 'rgba(45,170,75,.56)', 'rgba(120,205,70,.64)', 'rgba(215,210,70,.62)', 'rgba(255,190,70,.70)']
+    wojskowa: ['rgba(95,115,50,.50)', 'rgba(140,140,50,.58)', 'rgba(190,150,45,.66)', 'rgba(225,135,40,.64)', 'rgba(255,120,50,.72)']
   };
   var canvas = el('canvas', 'gestosc'), box = el('div', 'gestosc-opis leaflet-control'), drawn = '';
   box.hidden = true;

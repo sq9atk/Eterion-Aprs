@@ -56,17 +56,19 @@ class Wyglad(unittest.TestCase):
             self.assertEqual(config.validate({'map_tone': old})['map_tone'], new)
 
     def test_kolory_jak_wyglad_zostaja_takie_jak_byly(self):
-        for theme, tone in (('jasny', 'jasna'), ('ciemny', 'ciemna'), ('wojskowy', 'wojskowa'), ('lab', 'oscyloskop'), ('morski', 'jasna')):
+        for theme, tone in (('jasny', 'jasna'), ('ciemny', 'ciemna'), ('wojskowy', 'wojskowa'), ('morski', 'jasna')):
             self.assertEqual(config.validate({'theme': theme, 'map_tone': ''})['map_tone'], tone)
-        self.assertEqual(config.validate({'theme': 'ciemny', 'map_tone': 'oscyloskop'})['map_tone'], 'oscyloskop')
+        self.assertEqual(config.validate({'theme': 'ciemny', 'map_tone': 'jasna'})['map_tone'], 'jasna')
+        old = config.validate({'theme': 'lab', 'map_tone': 'oscyloskop'})  # usunięty motyw i jego mapa
+        self.assertEqual((old['theme'], old['map_tone']), ('ciemny', 'ciemna'))
 
     def test_kazdy_motyw_pamieta_swoja_mape(self):
         engine = Engine(Store(':memory:'), config.validate({}))
         self.addCleanup(engine.store.close)
         engine.set_config({'theme': 'ciemny', 'map': 'wektor', 'map_tone': 'wojskowa'})
-        out = engine.set_config({'theme': 'lab', 'map': 'online', 'map_tone': 'oscyloskop'})
+        out = engine.set_config({'theme': 'morski', 'map': 'online', 'map_tone': 'jasna'})
         self.assertEqual(out['theme_maps'], {'jasny': {'map': 'prosta', 'map_tone': 'jasna'}, 'ciemny': {'map': 'wektor', 'map_tone': 'wojskowa'},
-                                             'lab': {'map': 'online', 'map_tone': 'oscyloskop'}})
+                                             'morski': {'map': 'online', 'map_tone': 'jasna'}})
         self.assertEqual(config.validate({'theme_maps': {'inny': 1, 'lcd': {'map': 'online', 'map_tone': 'jasna'}, 'lab': {'map': 'x'},
                                                                   'morski': {'map': 'online', 'map_tone': 'lcd'}}})['theme_maps'],
                          {'jasny': {'map': 'prosta', 'map_tone': 'jasna'}, 'morski': {'map': 'online', 'map_tone': 'jasna'}})

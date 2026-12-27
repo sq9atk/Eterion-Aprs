@@ -244,7 +244,7 @@ window.Mapa = function (app) {
     var offline = config.map === 'offline' && !!mapState.version;
     var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
     var tiles = !simple && !own;  // gotowe obrazki kolorują filtry z style.css; mapa prosta i wektorowa mają palety
-    var tone = config.map_tone, dark = tone === 'ciemna' || tone === 'wojskowa' || tone === 'oscyloskop';
+    var tone = config.map_tone, dark = tone === 'ciemna' || tone === 'wojskowa';
     gridDark = dark;
     var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
     app.useKind(kind);

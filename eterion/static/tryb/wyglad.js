@@ -4,6 +4,6 @@ window.wyglad = function (theme) {
   try { saved = localStorage.getItem('wyglad'); } catch (e) { /* zablokowana pamięć strony */ }
   theme = saved || theme;
   // te same klasy co THEMES w ../wyglad.js; osobno, bo ta strona jest zawsze z tego komputera, a panel bywa z serwera
-  document.documentElement.className = { ciemny: 'aprsdroid ciemny', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', lab: 'lab' }[theme] || '';
+  document.documentElement.className = { ciemny: 'aprsdroid ciemny', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski' }[theme] || '';
 };
 window.wyglad();

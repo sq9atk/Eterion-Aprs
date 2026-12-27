@@ -66,15 +66,6 @@ code { cursor: text; overflow-wrap: anywhere; }
 .wojsko h1 { color: var(--accent); }
 .wojsko button { border-color: var(--accent); color: var(--accent); }
 .wojsko input[type=radio], .wojsko input[type=checkbox] { -webkit-filter: sepia(1) hue-rotate(40deg); filter: sepia(1) hue-rotate(40deg); }
-/* Czcionki „Instytutu 1975”: lampy nixie, wyświetlacze 7 i 14 segmentów (DSEG), matryca LED (Doto); licencje w vendor/ */
-@font-face { font-family: "Nixie One"; src: url(/vendor/fonts/NixieOne.woff) format("woff"); }
-@font-face { font-family: "DSEG7"; src: url(/vendor/fonts/DSEG7Classic-Bold.woff) format("woff"); }
-@font-face { font-family: "Doto"; src: url(/vendor/fonts/Doto-Bold.woff) format("woff"); }
-:root.lab { --page: #1e2325; --bg: #b9bcb4; --soft: #d8d2bd; --line: #5c594d; --ink: #1c1d1a; --dim: #3d423e; --main: #a8261a; --link: #6a2a08; --accent: #7a1a10; --bad: #8a1c0c; }
-.lab body { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-.lab main { border: 3px solid #55524a; }
-.lab main, .lab button, .lab input, .lab .mode { border-radius: 3px !important; }
-.lab h1 { font-family: "Doto", "IBM Plex Mono", monospace; text-transform: uppercase; }
 :root.aprsdroid.ciemny { --main: #6b4a0f; --link: #ffab40; --accent: #ffab40; }
 .ciemny main { border-top-color: #ffab40; }
 .ciemny button { border-color: #ffab40; }
