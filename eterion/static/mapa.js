@@ -206,7 +206,7 @@ window.Mapa = function (app) {
   // --- siatka lokatorów (QTH): pięć poziomów jak w lokatorze, od pola JO do JO90mg55ab ---
 
   var gridLayers = [], gridDark = false, gridMode = 0;  // do którego poziomu, 0 to bez siatki
-  $('lokatory').onchange = function () { localStorage.setItem('lokatory', this.checked ? '1' : '0'); drawGrid(); };
+  $('lokatory').onchange = function () { localStorage.setItem('lokatory', this.value); drawGrid(); };
   function locator(lat, lon, level) {
     var x = lon + 180, y = lat + 90, up = 'ABCDEFGHIJKLMNOPQR', low = 'abcdefghijklmnopqrstuvwx';
     var name = up.charAt(Math.floor(x / 20)) + up.charAt(Math.floor(y / 10));
@@ -218,6 +218,12 @@ window.Mapa = function (app) {
   }
   // oczka w stopniach: JO, JO90, JO90mg, JO90mg55, JO90mg55ab
   var GRID_LEVELS = [[20, 10], [2, 1], [1 / 12, 1 / 24], [1 / 120, 1 / 240], [1 / 2880, 1 / 5760]];
+  // napis przy lewym dolnym rogu oczka: lokator oczka albo współrzędne samego rogu, tak dokładne, jak trzeba na tym poziomie
+  function gridText(kind, lat, lon, k) {
+    if (kind === '1') return locator(lat + GRID_LEVELS[k][1] / 2, lon + GRID_LEVELS[k][0] / 2, k);
+    if (kind === '2') return lat.toFixed([0, 0, 4, 4, 5][k]) + '\n' + lon.toFixed([0, 0, 4, 4, 5][k]);
+    return Odczyt.minutes(lat, 2, 'NS', [0, 0, 1, 2, 3][k]) + '\n' + Odczyt.minutes(lon, 3, 'EW', [0, 0, 1, 2, 3][k]);
+  }
   function edges(b) {  // Leaflet i wektor.js inaczej podają brzegi obszaru
     return b.getNorth ? { north: b.getNorth(), west: b.getWest(), south: b.getSouth(), east: b.getEast() } : { north: b.n, west: b.w, south: b.s, east: b.e };
   }
@@ -250,14 +256,15 @@ window.Mapa = function (app) {
       for (i = i0; i <= i1; i++) if (!parts || i % parts) line([[south, i * dx - 180], [north, i * dx - 180]], style);
       for (j = j0; j <= j1; j++) if (!parts || j % parts) line([[j * dy - 90, west], [j * dy - 90, east]], style);
     }
-    if (!$('lokatory').checked) return;
+    var kind = $('lokatory').value;
+    if (kind === '0') return;
     var cx = GRID_LEVELS[named][0], cy = GRID_LEVELS[named][1];
     for (var x = Math.floor((west + 180) / cx); x * cx - 180 < east; x++) {
       for (var y = Math.floor((south + 90) / cy); y * cy - 90 < north; y++) {
         var at = [y * cy - 90, x * cx - 180];  // lewy dolny róg kratki
         if (!inner.contains([at[0] + cy / 4, at[1] + cx / 4])) continue;
         var text = el('div');
-        text.appendChild(el('span', gridDark ? 'dark' : '', locator(at[0] + cy / 2, at[1] + cx / 2, named)));
+        text.appendChild(el('span', gridDark ? 'dark' : '', gridText(kind, at[0], at[1], named)));
         gridLayers.push(G.marker(at, { icon: G.divIcon({ className: 'grid-label', iconSize: [0, 0], html: text }), keyboard: false, interactive: false }).addTo(map));
       }
     }
@@ -296,7 +303,8 @@ window.Mapa = function (app) {
   function showSwitches() {  // rzeźbę i tło pod znakiem pokazuje setBase
     gridMode = Math.max(0, savedGrid());
     showGridMode();
-    $('lokatory').checked = localStorage.getItem('lokatory') !== '0';
+    var text = localStorage.getItem('lokatory');  // „1” z dawnego pola wyboru to nadal lokatory
+    $('lokatory').value = /^[0-3]$/.test(text) ? text : '1';
     $('temperatury').checked = localStorage.getItem('temperatury') === '1';
     $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
   }

@@ -32,16 +32,11 @@ window.Odczyt = function (map, locator) {
     setTimeout(function () { parts.forEach(function (p) { p.classList.remove('gotowe'); }); }, 700);
   }
 
-  // stopnie i minuty z ułamkiem, jak na mapach morskich i w APRS: 50°18.074'N
-  function minutes(value, digits, letters) {
-    var all = Math.round(Math.abs(value) * 60000), rest = (all % 60000 / 1000).toFixed(3);
-    return ('00' + Math.floor(all / 60000)).slice(-digits) + '°' + (rest.length < 6 ? '0' : '') + rest + "'" + letters.charAt(value < 0 ? 1 : 0);
-  }
   function show(at) {
     var p = at.wrap(), name = locator(p.lat, p.lng, 4);
     pairs.forEach(function (b, i) { b.textContent = name.substr(2 * i, 2); });
     decimal.textContent = p.lat.toFixed(5) + ', ' + p.lng.toFixed(5);
-    marine.textContent = minutes(p.lat, 2, 'NS') + ' ' + minutes(p.lng, 3, 'EW');
+    marine.textContent = Odczyt.minutes(p.lat, 2, 'NS', 3) + ' ' + Odczyt.minutes(p.lng, 3, 'EW', 3);
     box.hidden = false;
   }
   function hold(on) {
@@ -67,4 +62,10 @@ window.Odczyt = function (map, locator) {
       next = function () { return toLatLng(e); };
     }
   };
+};
+// stopnie i minuty z ułamkiem, jak na mapach morskich i w APRS: 50°18.074'N; bez „places” same stopnie. Także dla siatki w mapa.js
+window.Odczyt.minutes = function (value, digits, letters, places) {
+  var unit = places ? Math.pow(10, places) : 1 / 60, degree = Math.round(60 * unit), all = Math.round(Math.abs(value) * degree);
+  var rest = places ? (all % degree / unit).toFixed(places) : '';
+  return ('00' + Math.floor(all / degree)).slice(-digits) + '°' + (rest && (rest.length < places + 3 ? '0' : '') + rest + "'") + letters.charAt(value < 0 ? 1 : 0);
 };
