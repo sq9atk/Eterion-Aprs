@@ -166,7 +166,7 @@
       <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Stacje floodujące</button>
       <button role="tab" data-tab="blocked" title="Zablokowane znaki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-blocked"/></svg>Blokady</button>
       <button role="tab" data-tab="settings" title="Ustawienia programu"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Ustawienia</button>
-      <button role="tab" data-tab="help" title="Pomoc: ścieżki WIDE i digi"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-help"/></svg>Pomoc</button>
+      <button role="tab" data-tab="help" title="Pomoc: APRS w praktyce, ścieżki WIDE i digi"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-help"/></svg>Pomoc</button>
     </nav>
     <div class="tab" id="tab-stations">
       <div class="filters">
@@ -402,6 +402,40 @@
       <div class="save"><button class="main">Zapisz</button> <output id="saved"></output></div>
     </form>
     <div class="tab" id="tab-help" hidden>
+      <h3>APRS w praktyce</h3>
+      <section>
+        <h4>Najpierw okręty, potem konie</h4>
+        <p>APRS wymyślił Bob Bruninga, WB4APR; skrót wziął się z jego znaku. Pierwszy przodek programu działał w 1982 roku na Apple II i nanosił na mapę meldunki pozycji marynarki wojennej USA. Następny, z 1984 na VIC-20, pokazywał, gdzie są konie w rajdzie na 160 km.</p>
+      </section>
+      <section>
+        <h4>Jeden kanał dla wszystkich</h4>
+        <p>W Europie APRS pracuje na 144,800 MHz z prędkością 1200 bitów na sekundę. Typowa ramka zajmuje kanał na mniej więcej sekundę i słychać ją jako krótki „brzdęk”. Gdy dwie stacje nadają naraz, często ginie jedna albo obie, dlatego liczą się krótkie opisy i rozsądny odstęp beacona. Stacji stałej w domu wystarczy 30 minut.</p>
+      </section>
+      <section>
+        <h4>Końcówka znaku coś mówi</h4>
+        <p>To zwyczaj, nie przepis: bez końcówki stacja domowa, <code>-7</code> radio ręczne, <code>-9</code> samochód, <code>-10</code> bramka do internetu, <code>-11</code> balon lub samolot, <code>-13</code> stacja pogodowa. Kto widzi <code>-9</code>, wie, że kierowcy lepiej napisać krótko.</p>
+      </section>
+      <section>
+        <h4>Depesza dalej niż radio</h4>
+        <p>Bramki (iGate) przekazują ramki między radiem a internetem. Gdy po obu stronach działa bramka, z ręcznego radia można napisać do kogoś na drugim końcu Europy. Depesza ma do 67 znaków, a „potwierdzona” znaczy, że program albo radio rozmówcy ją odebrało, nie że ktoś już ją przeczytał.</p>
+      </section>
+      <section>
+        <h4>Balon słychać z setek kilometrów</h4>
+        <p>O zasięgu decyduje głównie wysokość anteny, nie moc. Balon na 30 km ma horyzont radiowy około 700 km, choć nadaje z mocą ułamka wata. Taka stacja nie potrzebuje digi: ze ścieżką <code>WIDE</code> uruchomiłaby naraz dziesiątki z nich.</p>
+      </section>
+      <section>
+        <h4>Digi w kosmosie</h4>
+        <p>Na Międzynarodowej Stacji Kosmicznej też jest digi APRS, znak RS0ISS, ścieżka <code>ARISS</code>. Przez lata pracowało na 145,825 MHz, a w grudniu 2026 na 437,825 MHz. Bywa wyłączane, więc przed przelotem sprawdź stan na ariss.org. Na 144,800 MHz go nie usłyszysz.</p>
+      </section>
+      <section>
+        <h4>Do wypróbowania</h4>
+        <ul>
+          <li>Nadaj beacon i zobacz, które digi go powtórzy. To najprostszy test anteny.</li>
+          <li>Naciśnij „Zapytaj eter” w zakładce Stacje. Część stacji odpowie sama.</li>
+          <li>Wpisz swój znak na aprs.fi. Jeśli tam jesteś, to usłyszała Cię bramka albo Twoje ramki poszły przez internet.</li>
+          <li>Zaglądaj na „Zasięg dziś” w stopce. Gdy nagle rośnie, pewnie jest dobra propagacja.</li>
+        </ul>
+      </section>
       <h3>Ścieżki WIDE</h3>
       <p>Ścieżka mówi, które digi mają powtórzyć Twoją ramkę i ile razy.</p>
       <ul>
