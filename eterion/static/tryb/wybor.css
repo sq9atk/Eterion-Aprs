@@ -4,6 +4,12 @@
 .wybor .tryb.teraz { border-color: var(--accent); background: var(--soft); box-shadow: inset 4px 0 0 var(--accent); }
 .wybor .tryb b, .wybor .tryb small { display: block; overflow-wrap: anywhere; }
 .wybor .tryb small { color: var(--dim); font-size: .92em; }
+.wybor .belka { position: relative; margin-bottom: 8px; }
+.wybor .belka .tryb { margin: 0; padding-right: 54px; }
+.wybor .rozwin { position: absolute; top: 1px; right: 1px; bottom: 1px; width: 44px; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0 2px 2px 0; background: transparent; color: var(--ink); }
+.wybor .rozwin:hover { background: var(--line); }
+.wybor .rozwin::before { content: ""; position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; margin: -8px 0 0 -6px; border: solid; border-width: 0 2px 2px 0; -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+.wybor .rozwin[aria-expanded=true]::before { margin-top: -3px; -webkit-transform: rotate(-135deg); transform: rotate(-135deg); }
 .wybor .stan { margin: 4px 0 12px; padding: 8px 12px; border-left: 4px solid var(--dim); background: var(--soft); overflow-wrap: anywhere; }
 .wybor .stan:empty, .wybor .hint:empty { display: none; }
 .wybor .stan.polaczono { border-color: #2c9c58; }

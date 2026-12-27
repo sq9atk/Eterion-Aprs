@@ -7,7 +7,9 @@ var wektorSilnik = (function () {
   var COLORS = {
     jasna: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
     ciemna: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
-    wojskowa: { dark: true, land: '#10160b', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] }
+    wojskowa: { dark: true, land: '#10160b', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] },
+    morska: { dark: true, land: '#0e2a3d', border: '#4fe0c0', text: '#e6f4fa', road: ['#e0ae4e', '#bd9c58', '#8d9a77', '#54809a', '#3a627c'] },
+    kremowa: { land: '#f0e6d2', border: '#8a5a44', text: '#3b3028', road: ['#c4572e', '#d58436', '#d9a94a', '#b5a180', '#cbbb9d'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---
@@ -463,6 +465,7 @@ var wektorSilnik = (function () {
         ctx.beginPath();
         line.points.forEach(function (p, i) {
           var q = latLng(p), at = screen(q.lat, q.lng);
+          if (st.crisp) at = [Math.floor(at[0]) + .5, Math.floor(at[1]) + .5];  // 1 px na jednym pikselu, nie na dwóch
           ctx[i ? 'lineTo' : 'moveTo'](at[0], at[1]);
         });
         ctx.strokeStyle = st.color || '#3388ff';
@@ -591,6 +594,10 @@ var wektorSilnik = (function () {
       var r = box.getBoundingClientRect();
       return [e.clientX - r.left, e.clientY - r.top];
     }
+    map.mouseEventToLatLng = function (e) {
+      var at = local(e), s = scale();
+      return latLng([toLat(cy + (at[1] - height / 2) / s), toLng(cx + (at[0] - width / 2) / s)]);
+    };
     function outside(target) { return !controls.contains(target) && !tip.contains(target); }
     function start(at, select) {
       map.dragged = false;
@@ -643,14 +650,13 @@ var wektorSilnik = (function () {
       if (!outside(e.target)) return;
       e.preventDefault();
       box.focus();
-      start(local(e), e.button === 0 && !e.ctrlKey && !e.shiftKey);  // jak w mapa.js
+      start(local(e), e.button === 2);  // prawy zaznacza, jak w mapa.js
       document.addEventListener('mousemove', mouseMove);
       document.addEventListener('mouseup', mouseUp);
     });
     box.addEventListener('click', function (e) {
       if (map.dragged || !outside(e.target)) return;
-      var at = local(e), s = scale();
-      fire('click', { latlng: latLng([toLat(cy + (at[1] - height / 2) / s), toLng(cx + (at[0] - width / 2) / s)]) });
+      fire('click', { latlng: map.mouseEventToLatLng(e) });
     });
     box.addEventListener('dblclick', function (e) {
       if (!outside(e.target)) return;
@@ -717,6 +723,7 @@ var wektorSilnik = (function () {
 
   return {
     land: function (tone) { return (COLORS[tone] || COLORS.jasna).land; },
+    dark: function (tone) { return !!(COLORS[tone] || COLORS.jasna).dark; },
     map: create, marker: marker, polyline: polyline, control: control,
     divIcon: function (options) { return options; }
   };

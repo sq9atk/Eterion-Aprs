@@ -179,12 +179,12 @@ class FilesTest(unittest.TestCase):
     def test_zla_wartosc_nie_kasuje_reszty(self, printed):
         path = os.path.join(self.dir, 'ustawienia.json')
         good = config.validate({
-            'call': 'SP3ABC', 'lat': 52.4, 'lon': 16.9, 'transmit': True, 'theme': 'morski', 'blocked': ['SP1AAA'],
+            'call': 'SP3ABC', 'lat': 52.4, 'lon': 16.9, 'transmit': True, 'theme': 'jasny', 'blocked': ['SP1AAA'],
             'aprsis': {'enabled': True, 'passcode': '123'}, 'beacon': {'enabled': True, 'minutes': 45},
             'smtp': {'enabled': True, 'host': 'a.pl', 'user': 'b@a.pl', 'password': 'tajne', 'to': 'c@a.pl'}})
         config.save(path, dict(good, theme='z przyszłości', beacon=dict(good['beacon'], minutes=1)))
-        maps = dict(good['theme_maps'], jasny={'map': good['map'], 'map_tone': good['map_tone']})
-        self.assertEqual(config.load(path), dict(good, theme='jasny', theme_maps=maps, beacon=dict(good['beacon'], minutes=30)))
+        maps = dict(good['theme_maps'], morski={'map': good['map'], 'map_tone': good['map_tone']})
+        self.assertEqual(config.load(path), dict(good, theme='morski', theme_maps=maps, beacon=dict(good['beacon'], minutes=30)))
         self.assertEqual(os.stat(path + '.zle').st_mode & 0o777, 0o600)
         for text in ('{', '[]', '{"call": 5, "smtp": 3, "blocked": 1}'):
             with open(path, 'w') as f:
@@ -254,23 +254,23 @@ class PageTest(unittest.TestCase):
         self.assertIn('<script src="wyglad.js"></script>', head)  # klasy motywu przed pierwszym rysowaniem
         with open(os.path.join(STATIC, 'wyglad.js'), encoding='utf-8') as f:
             look = f.read()
-        for theme in ('ciemny', 'aprsdroid', 'wojskowy', 'morski'):
+        for theme in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy'):
             self.assertRegex(look, theme + ": '")
         for name in re.findall(r"look\.push\('([\w-]+)'\)", self.scripts['mapa']):
             self.assertIn("'" + name + "'", look)
 
-    def test_zakladki_i_sciezki_w_pomocy(self):
+    def test_zakladki_i_sciezki_w_o_aprs(self):
         with open(os.path.join(STATIC, 'index.html'), encoding='utf-8') as f:
             page = f.read()
         tabs = re.findall(r'data-tab="(\w+)"', page)
-        self.assertIn('help', tabs)
+        self.assertIn('settings', tabs)
         shown = re.search(r"\[('stations', [^\]]*)\]\.forEach", self.scripts['app']).group(1)
         for tab in tabs:
             self.assertIn('id="tab-' + tab + '"', page)
             self.assertIn("'" + tab + "'", shown)
         paths = re.findall(r'<h4><code>([^<]+)</code>', page)
         self.assertIn('WIDE1-1,WIDE2-1', paths)
-        for path in paths:  # pomoc nie może polecać ścieżki, której program nie przyjmie
+        for path in paths:  # opis nie może polecać ścieżki, której program nie przyjmie
             if path != 'bez digi':
                 self.assertEqual(config.valid_path(path.replace('ZNAK', 'SR9ABC')), path.replace('ZNAK', 'SR9ABC'))
 

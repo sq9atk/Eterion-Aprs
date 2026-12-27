@@ -2,8 +2,8 @@
 window.wyglad = function (theme) {
   var saved = null;
   try { saved = localStorage.getItem('wyglad'); } catch (e) { /* zablokowana pamięć strony */ }
-  theme = saved || theme;
+  theme = saved || theme || 'morski';  // domyślny, zanim program poda swój
   // te same klasy co THEMES w ../wyglad.js; osobno, bo ta strona jest zawsze z tego komputera, a panel bywa z serwera
-  document.documentElement.className = { ciemny: 'aprsdroid ciemny', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski' }[theme] || '';
+  document.documentElement.className = { ciemny: 'aprsdroid ciemny', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', kremowy: 'kremowy' }[theme] || '';
 };
 window.wyglad();

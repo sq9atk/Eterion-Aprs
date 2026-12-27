@@ -357,9 +357,7 @@ window.Wysylka = function () {
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
   $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
   $('image-close').onclick = closeImage;
-  $('image-dialog').onkeydown = function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeImage(); }
-  };
+  Pomoc.onEscape(4, function () { return !$('image-dialog').hidden; }, closeImage);
   $('image-dialog').querySelector('form').onsubmit = function (e) {
     e.preventDefault();
     if (!ready) return;

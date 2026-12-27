@@ -25,10 +25,10 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `static/dymki.js` dymki podpowiedzi z atrybutów `title` przez opTooltip i jQuery z `static/vendor/` (włącznik: Ustawienia → Wygląd)
 - `eterion/direwolf.py` uruchamia i zatrzymuje Direwolfa razem z radiem; silnik dostaje go tylko w `__main__.py`
 - `eterion/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
-- `eterion/okno.py` własne okno (GTK, WebKit); bez bibliotek zostaje przeglądarka
+- `eterion/okno.py` własne okno (GTK, WebKit); bez bibliotek zostaje przeglądarka · `static/okno.js` przyciski okna bez ramki i opcja „Ukryj ramkę okna”; ramkę zdejmuje dopiero strona, która ma te przyciski
 - `eterion/tray.py` ikona przy zegarze (osobny proces) · `autostart.py` „Uruchamiaj Eteriona przy starcie systemu”
 - `eterion/dzwiek.py` dźwięki (paplay/aplay, PC speaker) · `static/dzwieki.js` kiedy grać · `eterion/wav/` liczy je `tools/dzwieki.py`
-- `eterion/modes.py` tryby pracy (normalny, serwer, interfejs) · `tunnel.py` tunel SSH i przekazywanie strony z serwera · `static/tryb/` zawsze z tego komputera: `wybor.js` okienko wyboru, wspólne dla panelu i strony `/tryb/`
+- `eterion/modes.py` tryby pracy (`normalny`, w programie „Lokalnie”, serwer, interfejs) · `tunnel.py` tunel SSH i przekazywanie strony z serwera · `static/tryb/` zawsze z tego komputera: `wybor.js` okienko wyboru, wspólne dla panelu i strony `/tryb/`
 - `eterion/szukaj.py` szukanie serwerów w sieci lokalnej (UDP 8073): pytanie interfejsu i odpowiedź serwera; jedyne miejsce, które słucha poza 127.0.0.1
 - `eterion/remote.py` podgląd zdalnego sterowania na serwerze (kto podłączony, co otwiera i robi)
 - `eterion/podsluch.py` podsłuch radia: serwer nagrywa (parec), program przy interfejsie gra (pacat) · `komputer.py` restart komputera przez logind · `static/serwer.js` ich przyciski

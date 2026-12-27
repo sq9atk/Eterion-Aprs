@@ -2,7 +2,7 @@
 // Pasek na dole okna: lampki RX/TX, zegar, ruch z 30 minut, ostatnio słyszana stacja, zasięg i beacon.
 // Słaby komputer: raz na sekundę zmieniają się tylko napisy, które są inne; wykres rysuje się po nowej ramce lub minucie.
 window.Pasek = function (app) {
-  var MINUTES = 30, KINDS = ['radio', 'aprsis', 'nadane'];
+  var MINUTES = 30, COLORS = ['radio', 'aprsis', 'tx', 'off'];
   var $ = function (id) { return document.getElementById(id); };
   var RANGES = [{ key: 'direct', box: 'p-range', km: 'p-km', far: 'p-far' }, { key: 'digi', box: 'p-digi', km: 'p-digi-km', far: 'p-digi-far' }];
   var buckets = {}, lastId = 0, drawn = '', colors = null, theme = null;
@@ -46,17 +46,17 @@ window.Pasek = function (app) {
       theme = look;
       var style = getComputedStyle($('pasek'));
       colors = {};
-      KINDS.concat(['off']).forEach(function (k) { colors[k] = style.getPropertyValue('--p-' + k).trim(); });
+      COLORS.forEach(function (k) { colors[k] = style.getPropertyValue('--p-' + k).trim(); });
     }
     var g = canvas.getContext('2d'), h = canvas.height;
     g.clearRect(0, 0, canvas.width, h);
-    // słupki z kresek jak na wskaźniku wysterowania, 8 pięter
+    // słupki z kresek jak na wskaźniku wysterowania, 8 pięter; nadane czerwone na górze, widoczne także w niskim słupku
     rows.forEach(function (row, x) {
-      var sum = row.radio + row.aprsis + row.nadane, lit = sum ? Math.max(1, Math.round(sum / top * 8)) : 0;
+      var sum = row.radio + row.aprsis + row.nadane, lit = sum ? Math.max(row.nadane && row.nadane < sum ? 2 : 1, Math.round(sum / top * 8)) : 0;
       var radio = row.radio ? Math.max(1, Math.round(row.radio / sum * lit)) : 0;
       var sent = row.nadane ? Math.max(1, Math.round(row.nadane / sum * lit)) : 0;
       for (var y = 0; y < 8; y++) {
-        g.fillStyle = colors[y >= lit ? 'off' : y < radio ? 'radio' : y >= lit - sent ? 'nadane' : 'aprsis'];
+        g.fillStyle = colors[y >= lit ? 'off' : y >= lit - sent ? 'tx' : y < radio ? 'radio' : 'aprsis'];
         g.fillRect(x * 6, h - (y + 1) * 4, 5, 3);
       }
     });

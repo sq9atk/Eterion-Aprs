@@ -50,9 +50,9 @@ class Wyglad(unittest.TestCase):
         self.assertRaises(config.ConfigError, config.validate, {'theme': ['gg']})
 
     def test_usuniete_wyglady_maja_zamiennik(self):
-        for old, new in (('sredni', 'ciemny'), ('gg', 'jasny'), ('moro', 'wojskowy'), ('las', 'wojskowy'), ('lcd', 'jasny')):
+        for old, new in (('sredni', 'ciemny'), ('gg', 'jasny'), ('moro', 'wojskowy'), ('las', 'wojskowy'), ('lcd', 'jasny'), ('karyna', 'kremowy')):
             self.assertEqual(config.validate({'theme': old, 'call': 'SP3ABC'})['theme'], new)
-        for old, new in (('srednia', 'ciemna'), ('gg', 'jasna'), ('morska', 'jasna'), ('lcd', 'jasna'), ('abc', 'jasna')):
+        for old, new in (('srednia', 'ciemna'), ('gg', 'jasna'), ('lcd', 'jasna'), ('abc', 'jasna'), ('karyna', 'kremowa')):
             self.assertEqual(config.validate({'map_tone': old})['map_tone'], new)
 
     def test_kolory_jak_wyglad_zostaja_takie_jak_byly(self):
@@ -62,16 +62,31 @@ class Wyglad(unittest.TestCase):
         old = config.validate({'theme': 'lab', 'map_tone': 'oscyloskop'})  # usunięty motyw i jego mapa
         self.assertEqual((old['theme'], old['map_tone']), ('ciemny', 'ciemna'))
 
+    def test_domyslny_wyglad_tylko_dla_nowych(self):
+        fresh = config.validate({})
+        self.assertEqual((fresh['theme'], fresh['map'], fresh['map_tone']), ('morski', 'prosta', 'ciemna'))
+        saved = config.validate({'theme': 'jasny', 'map': 'online', 'map_tone': 'jasna'})
+        self.assertEqual((saved['theme'], saved['map'], saved['map_tone']), ('jasny', 'online', 'jasna'))
+
     def test_kazdy_motyw_pamieta_swoja_mape(self):
         engine = Engine(Store(':memory:'), config.validate({}))
         self.addCleanup(engine.store.close)
         engine.set_config({'theme': 'ciemny', 'map': 'wektor', 'map_tone': 'wojskowa'})
-        out = engine.set_config({'theme': 'morski', 'map': 'online', 'map_tone': 'jasna'})
-        self.assertEqual(out['theme_maps'], {'jasny': {'map': 'prosta', 'map_tone': 'jasna'}, 'ciemny': {'map': 'wektor', 'map_tone': 'wojskowa'},
-                                             'morski': {'map': 'online', 'map_tone': 'jasna'}})
-        self.assertEqual(config.validate({'theme_maps': {'inny': 1, 'lcd': {'map': 'online', 'map_tone': 'jasna'}, 'lab': {'map': 'x'},
+        out = engine.set_config({'theme': 'jasny', 'map': 'online', 'map_tone': 'jasna'})
+        self.assertEqual(out['theme_maps'], {'morski': {'map': 'prosta', 'map_tone': 'ciemna'}, 'ciemny': {'map': 'wektor', 'map_tone': 'wojskowa'},
+                                             'jasny': {'map': 'online', 'map_tone': 'jasna'}})
+        self.assertEqual(config.validate({'theme': 'jasny', 'theme_maps': {'inny': 1, 'lcd': {'map': 'online', 'map_tone': 'jasna'}, 'lab': {'map': 'x'},
                                                                   'morski': {'map': 'online', 'map_tone': 'lcd'}}})['theme_maps'],
                          {'jasny': {'map': 'prosta', 'map_tone': 'jasna'}, 'morski': {'map': 'online', 'map_tone': 'jasna'}})
+
+    def test_kazda_kolorystyka_ma_palety_i_klase(self):
+        static = os.path.join(os.path.dirname(config.__file__), 'static')
+        for name, entry in (('prosta.js', '{}: '), ('wektor.js', '{}: {{'), ('gestosc.js', '{}: ['), ('wyglad.js', "'kolor-{}'"),
+                            ('index.html', '<option value="{}"')):
+            with open(os.path.join(static, name), encoding='utf-8') as f:
+                text = f.read()
+            for tone in config.TONES:
+                self.assertIn(entry.format(tone), text, name)
 
 
 class Restart(unittest.TestCase):

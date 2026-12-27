@@ -7,7 +7,7 @@
   var twice = Pomoc.twice, failed = Pomoc.failed;
   var stations = {}, frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, stationFrom = 'stations', tab = 'stations', picking = false;
-  var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0, mode = 'normalny';
+  var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0;
   var beaconState = {}, version = null, bulletins = [];
   var dirty = { map: {}, list: false, frames: false }, scheduled = false;
 
@@ -313,7 +313,7 @@
   // --- przesuwanie okienek za nagłówek albo czterostrzałkę ---
 
   // Nieruszone okienko stoi w miejscu z home() albo, bez niego, na środku. Miejsce liczone jest od prawej krawędzi,
-  // żeby „+” w „Wielkościach” nie uciekał spod kursora, gdy okienko rośnie. Zwraca funkcję, która ustawia je od nowa.
+  // żeby „+” w „Oknie ustawień” nie uciekał spod kursora, gdy okienko rośnie. Zwraca funkcję, która ustawia je od nowa.
   function movable(box, home) {
     var title = box.querySelector('h2'), at = null, grabbed = null;
     function place() {
@@ -344,7 +344,7 @@
   }
   ['mode', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
 
-  // --- okienko „Wielkości”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
+  // --- „Okno ustawień”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
 
   var sizesWindow = $('sizes-window');
   var placeWindow = movable(sizesWindow, function () {
@@ -376,9 +376,7 @@
     });
   });
   $('sizes-close').onclick = closeWindow;
-  sizesWindow.onkeydown = function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeWindow(); }
-  };
+  Pomoc.onEscape(3, function () { return !sizesWindow.hidden; }, closeWindow);
   $('sizes-save').onclick = function () {
     storeScales();
     confirmSaved($('sizes-saved'));
@@ -418,7 +416,7 @@
     // wyjście z Ustawień zwija sekcje; odtwarzanie miejsca po przeładowaniu to nie wyjście
     if (tab === 'settings' && name !== 'settings') sections().forEach(function (d) { d.open = false; });
     tab = name;
-    ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings', 'help'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || (name === 'chat' && b.dataset.tab === 'chats'));
     });
@@ -456,6 +454,26 @@
     while (next) { var gone = next; next = next.nextSibling; ul.removeChild(gone); }
   }
 
+  // chorągiewka przy wierszu listy: klik przenosi mapę na ikonę stacji, a lista zostaje otwarta
+  // at: skąd wziąć miejsce, gdy stacji nie ma już na liście (stara ramka)
+  function flag(at) {
+    var b = el('button', 'flag');
+    b.type = 'button';
+    b.dataset.name = at.name;
+    b.at = at;
+    b.title = 'Pokaż na mapie';
+    b.setAttribute('aria-label', 'Pokaż ' + at.name + ' na mapie');
+    b.appendChild(icon('flag'));
+    return b;
+  }
+  function followFlag(b) {
+    var s = stations[b.dataset.name];
+    showOnMap(s && s.lat !== undefined ? s : b.at, 13);
+  }
+  function showOnMap(s, zoom) {
+    if (s && s.lat !== undefined) map.setView([s.lat, s.lon], Math.max(map.getZoom(), zoom));
+  }
+
   var stationRows = {};
   function stationRow(s) {
     var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
@@ -467,7 +485,7 @@
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
     var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
     var write = takesMessages(s);
-    var look = [s.symbol, air, net, write].join('|');
+    var look = [s.symbol, air, net, write, s.lat !== undefined].join('|');
     if (!row || row.look !== look) {
       row = el('li');
       row.look = look;
@@ -482,6 +500,7 @@
       row.note = cells.appendChild(el('small', 'note', ''));
       row.path = cells.appendChild(el('span', 'path', ''));
       row.appendChild(b);
+      if (s.lat !== undefined) row.appendChild(flag(s));
       if (write) {
         var send = row.appendChild(el('button', 'write', 'Wyślij depeszę'));
         send.dataset.name = s.name;
@@ -535,7 +554,7 @@
     var row = weatherRows[s.name], w = s.weather, d = distance(s);
     var when = (d ? kmText(d.km) + ', ' : '') + ago(s.weather_ts || s.ts);
     var radio = isRadio(s), air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
-    var look = JSON.stringify([w, s.symbol, air, net, s.comment]);
+    var look = JSON.stringify([w, s.symbol, air, net, s.comment, s.lat !== undefined]);
     if (!row || row.look !== look) {
       row = el('li');
       row.look = look;
@@ -550,6 +569,7 @@
       row.when = b.appendChild(el('small', '', ''));
       weatherLines(w).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
       if (s.comment) b.appendChild(el('small', 'note', s.comment));
+      if (s.lat !== undefined) row.appendChild(flag(s));
     }
     if (row.whenText !== when) row.when.textContent = row.whenText = when;
     return row;
@@ -573,7 +593,7 @@
     var row = telemetryRows[s.name], t = s.telemetry, d = distance(s);
     var when = (d ? kmText(d.km) + ', ' : '') + ago(s.telemetry_ts || s.ts);
     var radio = isRadio(s), air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
-    var look = JSON.stringify([t, s.tdef, s.symbol, air, net]);
+    var look = JSON.stringify([t, s.tdef, s.symbol, air, net, s.lat !== undefined]);
     if (!row || row.look !== look) {
       row = el('li');
       row.look = look;
@@ -587,6 +607,7 @@
       row.when = b.appendChild(el('small', '', ''));
       if (s.tdef && s.tdef.title) b.appendChild(el('small', 'note', s.tdef.title));
       telemetryLines(s).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
+      if (s.lat !== undefined) row.appendChild(flag(s));
     }
     if (row.whenText !== when) row.when.textContent = row.whenText = when;
     return row;
@@ -641,6 +662,7 @@
         f.node.title = SOURCE[f.source] || '';
         var b = el('button', '', f.name);
         b.dataset.name = f.name;
+        if (f.lat !== undefined) f.node.appendChild(flag(f));  // tylko ramki z pozycją
         f.node.appendChild(icon(f.source));
         f.node.appendChild(b);
         f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[kindOf(f)] || kindOf(f)) + (f.repeated ? ', powtórka' : '')));
@@ -762,7 +784,7 @@
     openTab('station');
     drawDetails();
     var s = stations[name];
-    if (pan && s && s.lat !== undefined) map.setView([s.lat, s.lon], Math.max(map.getZoom(), 12));
+    if (pan) showOnMap(s, 12);
     api('/api/station/' + encodeURIComponent(name)).then(function (data) {
       if (selected !== name) return;
       if (data.track.length) {
@@ -823,7 +845,7 @@
     if (s.lat !== undefined) {
       var show = el('button', '', 'Pokaż na mapie');
       show.style.marginTop = '12px';
-      show.onclick = function () { map.setView([s.lat, s.lon], Math.max(map.getZoom(), 13)); };
+      show.onclick = function () { showOnMap(s, 13); };
       box.appendChild(show);
     }
     if (rows) {
@@ -1002,6 +1024,10 @@
       };
       li.appendChild(who);
       li.appendChild(hide);
+      if (stations[s.name] && stations[s.name].lat !== undefined) {
+        var pin = li.appendChild(flag(stations[s.name]));
+        pin.onclick = function () { followFlag(this); };
+      }
       box.appendChild(li);
     });
     $('spammers').textContent = '';
@@ -1102,7 +1128,16 @@
   // --- beacon ---
 
   // Za wcześnie na ręczne nadanie: sekundy z odpowiedzi programu odliczamy na żywo.
-  var beaconWaitEnd = 0, beaconTick = 0;
+  var beaconWaitEnd = 0, beaconTick = 0, beaconShown = '';
+  // `parts`: czasy, z których widać tyle, ile się mieści (chowa je sam CSS); bez nich zwykły napis
+  function showBeacon(text, parts) {
+    var box = $('beacon-state'), key = parts ? parts.join('\n') : text;
+    if (key === beaconShown) return;
+    beaconShown = key;
+    box.className = parts ? 'parts' : '';
+    box.textContent = box.title = parts ? '' : text;
+    (parts || []).forEach(function (p, i) { box.appendChild(el('span', '', (i ? '· ' : '') + p)); });
+  }
   function drawBeacon(error) {
     var wait = /można znów nadać za (\d+) s/.exec(error || '');
     if (wait) {
@@ -1111,19 +1146,17 @@
     } else if (error) beaconWaitEnd = 0;
     var left = Math.ceil((beaconWaitEnd - Date.now()) / 1000);
     if (left > 0) {
-      $('beacon-state').textContent = $('beacon-state').title = 'Beacon można znów nadać za ' + left + ' s';
+      showBeacon('Beacon można znów nadać za ' + left + ' s');
       return;
     }
     clearInterval(beaconTick);
     beaconTick = 0;
-    var b = beaconState, text = error || b.state || '';
-    if (!error && b.last && (b.state === 'nadano' || b.state === 'przekazano')) {
-      text = 'Wysłano ' + ago(b.last) +
-        (b.echo.length ? ', powtórzył ' + b.echo.join(', ') : '');
-    }
-    if (!error && b.next) text += (text ? '. ' : '') + 'Następna o ' + clock(b.next).slice(0, 5);
-    $('beacon-state').textContent = text;
-    $('beacon-state').title = text;
+    var b = beaconState, sent = b.state === 'nadano' || b.state === 'przekazano', parts = [];
+    if (error || (b.state && !sent)) { showBeacon(error || b.state); return; }
+    if (sent && b.last) parts.push('Wysłano ' + ago(b.last));
+    if (parts.length && b.echo.length) parts.push('powtórzył ' + b.echo.join(', '));
+    if (b.next) parts.push((parts.length ? 'następny o ' : 'Następny o ') + clock(b.next).slice(0, 5));
+    showBeacon('', parts);
   }
   $('beacon').onclick = function () {
     var button = this;
@@ -1183,7 +1216,7 @@
     e.preventDefault();
     var button = this.querySelector('button.main'), state = $('bulletin-state');
     button.disabled = true;
-    api('/api/bulletin', { slot: bulletinForm.slot.value, text: bulletinForm.text.value, path: bulletinForm.path.value, repeat: choice(bulletinForm.repeat).value })
+    api('/api/bulletin', { slot: bulletinForm.slot.value, text: bulletinForm.text.value, path: bulletinForm.path.value, repeat: bulletinForm.repeat.value })
       .then(function () { bulletinForm.text.value = ''; state.className = ''; state.textContent = 'Przekazano do nadania'; },
         function (e) { state.className = 'bad'; state.textContent = e.message; })
       .then(function () { button.disabled = false; });
@@ -1194,8 +1227,8 @@
   // --- podgląd zdalnego sterowania ---
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
-  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Telemetria', spammers: 'Stacje floodujące', chats: 'Depesze', chat: 'Rozmowa z',
-    bulletins: 'Biuletyn', frames: 'Ramki', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia', help: 'Pomoc' };
+  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Telemetria', spammers: 'Flood', chats: 'Depesze', chat: 'Rozmowa z',
+    bulletins: 'Biuletyn', frames: 'Ramki', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
@@ -1264,9 +1297,8 @@
   // --- zamykanie programu ---
 
   var quitArmed = 0;
-  // w oknie programu krzyżyk okna wystarcza; w zwykłej przeglądarce zamknięcie karty nie kończy programu
+  // program kończy się z ikony przy zegarze; ten przycisk jest dla zwykłej przeglądarki
   if (window.aprsOkno) $('quit').hidden = true;
-  function windowOnly() { return mode === 'serwer' && !remoteMe; }
   function disarmQuit() {
     quitArmed = 0;
     $('quit').textContent = '✕';
@@ -1274,7 +1306,7 @@
   }
   $('quit').onclick = function () {
     if (!quitArmed) {
-      $('quit').textContent = windowOnly() ? 'Zamknąć okno?' : 'Zamknąć program?';
+      $('quit').textContent = 'Zamknąć program?';
       $('quit').classList.add('armed');
       quitArmed = setTimeout(disarmQuit, 4000);
       return;
@@ -1282,9 +1314,7 @@
     clearTimeout(quitArmed);
     disarmQuit();
     closing = true;
-    // w trybie „serwer” okno jest tylko podglądem, więc krzyżyk nie wyłącza serwera
-    if (windowOnly()) $('closed').querySelector('p').textContent = 'Zamknięte jest tylko okno. Serwer działa dalej.';
-    (windowOnly() ? Promise.resolve() : api('/api/quit', {})).then(function () {
+    api('/api/quit', {}).then(function () {
       if (events) events.close();
       $('lost').hidden = true;
       $('closed').hidden = false;
@@ -1313,9 +1343,9 @@
   var localMode = '';
   function drawMode(m) {
     localMode = m;
-    $('mode-now').textContent = 'Aktualny tryb: ' + ({ normalny: 'Normalny', serwer: 'Serwer', interfejs: 'Interfejs' }[m] || m);
+    $('mode-now').textContent = 'Aktualny tryb: ' + ({ normalny: 'Lokalny', serwer: 'Serwer', interfejs: 'Interfejs' }[m] || m);
   }
-  function tellServer() {  // po przejściu w tryb serwer: program działa w tle, okno można zamknąć
+  function tellServer() {  // po przejściu w tryb serwer: okno można zamknąć, program działa dalej
     if (!localStorage.getItem('nowy-serwer')) return;
     localStorage.removeItem('nowy-serwer');
     $('nowy-serwer').hidden = false;
@@ -1343,7 +1373,6 @@
     if (s.mode === 'serwer' && localMode !== 'serwer') localStorage.setItem('nowy-serwer', '1');
     // panel pochodzi teraz z innego komputera, więc trzeba go wczytać od nowa
     if (s.mode === 'interfejs' || localMode === 'interfejs') { location.reload(); return; }
-    mode = s.mode;
     drawMode(s.mode);
     closeModeDialog();
     tellServer();
@@ -1363,9 +1392,7 @@
   }
   $('mode-open').onclick = openModeDialog;
   $('mode-close').onclick = closeModeDialog;
-  $('mode-dialog').onkeydown = function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeModeDialog(); }
-  };
+  Pomoc.onEscape(4, function () { return !$('mode-dialog').hidden; }, closeModeDialog);
   $('set-tryb').addEventListener('toggle', askMode);
   // przycisk z nazwą serwera na górze (tryb/wstawka.js)
   window.addEventListener('wybierz-tryb', function (e) { e.preventDefault(); openModeDialog(); });
@@ -1484,10 +1511,7 @@
     b.className = 'link ' + state.state;
     b.title = b.textContent + ': ' + state.text;  // w małym oknie zostaje sama lampka, nazwę daje dymek
     b.setAttribute('aria-label', b.title);
-    if (source === 'mail') {
-      b.hidden = state.state === 'wylaczono';
-      $('mail-state').textContent = state.text;
-    }
+    if (source === 'mail') $('mail-state').textContent = state.text;
   }
   function addFrame(f) {
     if (!frameShown(f)) return;
@@ -1591,7 +1615,6 @@
         Object.keys(state.links).forEach(function (k) { setLink(k, state.links[k]); });
         if (version && version !== state.version) location.reload();
         version = state.version;
-        mode = state.mode;
         drawRemote(state.remote);
         toldView = '';  // serwer mógł ruszyć od nowa
         tellView();
@@ -1630,7 +1653,9 @@
     $(id).onclick = function (e) {
       var b = e.target.closest('button');
       if (!b) return;
-      if (b.classList.contains('write')) depesze.open(b.dataset.name); else select(b.dataset.name, true);
+      if (b.classList.contains('write')) depesze.open(b.dataset.name);
+      else if (b.classList.contains('flag')) followFlag(b);
+      else select(b.dataset.name, true);
     };
   });
   [['radio', 'set-direwolf'], ['aprsis', 'set-aprsis'], ['mail', 'set-maile']].forEach(function (l) { $('link-' + l[0]).onclick = function () { openSettings(l[1]); }; });
@@ -1656,7 +1681,13 @@
       refresh();
     };
   });
-  $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather' && tab !== 'telemetry') openTab('stations'); dirty.list = true; schedule(); };
+  $('search').oninput = function () { $('search-clear').hidden = !this.value; if (tab !== 'stations' && tab !== 'weather' && tab !== 'telemetry') openTab('stations'); dirty.list = true; schedule(); };
+  $('search-clear').onclick = function () {
+    var field = $('search');
+    field.value = '';
+    field.oninput();
+    field.focus();
+  };
   // Enter: jedna pasująca stacja (albo dokładny znak) od razu się otwiera, przy kilku zostaje lista
   $('search-box').onsubmit = function (e) {
     e.preventDefault();

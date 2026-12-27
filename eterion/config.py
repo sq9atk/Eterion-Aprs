@@ -29,19 +29,19 @@ DEFAULTS = {
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
              'from': '', 'to': '', 'subject': ''},
     'map': 'prosta',  # wbudowana: świeża instalacja ma mapę bez internetu
-    'theme': 'jasny',
-    'map_tone': 'jasna',  # kolory mapy, niezależne od motywu
+    'theme': 'morski',
+    'map_tone': 'ciemna',  # kolory mapy, niezależne od motywu
     'theme_maps': {},  # motyw -> ostatnio wybrana przy nim mapa; uzupełnia validate()
-    'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Stacje floodujące
+    'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Flood
     'spam_minutes': 30,
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
 }
 # wyglądy usunięte w wersji 0.57 i to, co dostaje w zamian ten, kto ich używał
-# (tak samo „Pustynna burza” i „Moro” z 0.81-0.84 oraz „LCD” do 0.99.3, „Instytut 1975” i zielony oscyloskop do 0.99.5)
-REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy', 'lcd': 'jasny', 'lab': 'ciemny'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'morska': 'jasna', 'lcd': 'jasna', 'abc': 'jasna', 'oscyloskop': 'ciemna'}}
+# (tak samo „Pustynna burza” i „Moro” z 0.81-0.84 oraz „LCD” do 0.99.3, „Instytut 1975” i zielony oscyloskop do 0.99.5, „Karyna” z próbnej 0.99.9)
+REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy', 'lcd': 'jasny', 'lab': 'ciemny', 'karyna': 'kremowy'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'lcd': 'jasna', 'abc': 'jasna', 'oscyloskop': 'ciemna', 'karyna': 'kremowa'}}
 MAPS = ('offline', 'online', 'prosta', 'wektor')
-TONES = ('jasna', 'ciemna', 'wojskowa')
-THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski')
+TONES = ('jasna', 'ciemna', 'wojskowa', 'morska', 'kremowa')
+THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy')
 # do 0.88 puste „Kolory mapy” (dziś „Kolorystyka”) znaczyły „jak wygląd”: tak wyglądała wtedy mapa przy każdym motywie
 OLD_TONES = {'ciemny': 'ciemna', 'wojskowy': 'wojskowa'}
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
@@ -193,7 +193,7 @@ def validate(raw, old=None):
     for key, names in REPLACED.items():
         if isinstance(c[key], str):
             c[key] = names.get(c[key], c[key])
-    if not raw.get('map_tone'):
+    if raw.get('theme') and not raw.get('map_tone'):  # bez motywu to świeża instalacja: zostają domyślne
         c['map_tone'] = OLD_TONES.get(str(c['theme']), 'jasna')
     d, i, b = parts['direwolf'], parts['aprsis'], parts['beacon']
     # do 0.99.6 był jeden przełącznik „enabled” i beacon szedł każdą dostępną drogą
@@ -244,8 +244,8 @@ def validate(raw, old=None):
         'map': _choice(c['map'], MAPS, 'Mapa'),
         'map_tone': _choice(c['map_tone'], TONES, 'Kolorystyka mapy'),
         'theme': _choice(c['theme'], THEMES, 'Wygląd'),
-        'spam_count': _number(c['spam_count'], 3, 1000, 'Stacje floodujące: liczba ramek'),
-        'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Stacje floodujące: czas w minutach'),
+        'spam_count': _number(c['spam_count'], 3, 1000, 'Flood: liczba ramek'),
+        'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Flood: czas w minutach'),
     }
     out['theme_maps'] = _theme_maps(c['theme_maps'], out['theme'], {'map': out['map'], 'map_tone': out['map_tone']})
     if out['aprsis']['enabled'] and (not call or lat is None):

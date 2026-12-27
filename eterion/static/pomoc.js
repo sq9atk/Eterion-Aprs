@@ -116,6 +116,20 @@ window.Pomoc = (function () {
     }
   }
 
+  // Esc zamyka okienka po jednym, od wierzchu, bez względu na to, gdzie jest fokus. level: im wyżej okienko leży, tym więcej.
+  var windows = [];
+  function onEscape(level, isOpen, close) {
+    windows.push({ level: level, isOpen: isOpen, close: close });
+    windows.sort(function (a, b) { return b.level - a.level; });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    var top = windows.filter(function (w) { return w.isOpen(); })[0];
+    if (!top) return;
+    e.preventDefault();
+    top.close();
+  });
+
   return { $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
-    twice: twice, cross: cross, failed: failed, paint: paint };
+    twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape };
 }());

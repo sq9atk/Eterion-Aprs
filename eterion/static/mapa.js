@@ -12,11 +12,11 @@ window.Mapa = function (app) {
 
   var view = {};
   try { view = JSON.parse(localStorage.getItem('widok')) || {}; } catch (e) { /* brak zapisanego widoku */ }
-  // Lewym przyciskiem zaznacza się obszar do powiększenia. Mapę przesuwa prawy albo środkowy przycisk,
-  // a lewy z Ctrl lub Shift. Leaflet zna to odwrotnie, stąd poprawki w jego dwóch uchwytach.
+  // Lewy (i środkowy) przycisk przesuwa mapę, a prawy zaznacza obszar do powiększenia. Leaflet zaznacza tylko lewym
+  // z Shiftem, stąd poprawki w jego dwóch uchwytach: dostają zdarzenie udające to, na które czekają.
   var boxProto = L.Map.BoxZoom.prototype, boxDown = boxProto._onMouseDown, boxMove = boxProto._onMouseMove;
   var dragDown = L.Draggable.prototype._onDown;
-  function selects(e) { return e.button === 0 && !e.ctrlKey && !e.shiftKey; }
+  function selects(e) { return e.button === 2; }
   boxProto._onMouseDown = function (e) {
     if (selects(e)) return boxDown.call(this, { shiftKey: true, which: 1, button: 0, clientX: e.clientX, clientY: e.clientY });
   };
@@ -24,7 +24,7 @@ window.Mapa = function (app) {
     if (this._moved || this._map.mouseEventToContainerPoint(e).distanceTo(this._startPoint) >= 5) boxMove.call(this, e);
   };
   boxProto._onMouseUp = function (e) {  // jak w Leaflecie, ale bez animacji, żeby obraz był od razu
-    if (e.button) return;
+    if (!selects(e)) return;
     this._finish();
     if (!this._moved) return;
     this._clearDeferredResetState();
@@ -36,8 +36,13 @@ window.Mapa = function (app) {
   };
   L.Draggable.prototype._onDown = function (e) {
     if (e.touches) return dragDown.call(this, e);
-    this._moved = false;  // inaczej po przesunięciu Leaflet nie przyjąłby następnego kliknięcia
     if (!selects(e)) dragDown.call(this, { type: 'mousedown', which: 1, button: 0, target: e.target, clientX: e.clientX, clientY: e.clientY });
+  };
+  // Opcja „crisp” (siatka): kreska przez środek pikseli. Na ich granicy, gdzie Leaflet stawia punkty, 1 px rozmywa się na dwa.
+  var project = L.Polyline.prototype._projectLatlngs;
+  L.Polyline.prototype._projectLatlngs = function (points, rings, box) {
+    project.call(this, points, rings, box);
+    if (this.options.crisp) rings[rings.length - 1].forEach(function (p) { p.x += .5; p.y += .5; });
   };
   // Dwa silniki: Leaflet (kafelki, mapa z pliku i prosta) i wektor.js. Zmiana rodzaju mapy podmienia sam silnik
   // (useEngine), bez wczytywania strony od nowa. Reszta programu dostaje „front”, który zawsze sięga do bieżącego.
@@ -48,12 +53,39 @@ window.Mapa = function (app) {
     setView: function (at, zoom) { map.setView(at, zoom); return front; },
     getCenter: function () { return map.getCenter(); },
     getZoom: function () { return map.getZoom(); },
-    invalidateSize: function (options) { map.invalidateSize(options); }
+    invalidateSize: function (options) { wholePixels(); map.invalidateSize(options); }
   };
+  // Belki nad mapą mają ułamkową wysokość, a mapa zaczynająca się w pół piksela jest cała rozmyta (kreski też).
+  function wholePixels() {
+    var main = $('map').parentNode;
+    main.style.marginTop = '';
+    var top = main.getBoundingClientRect().top;
+    main.style.marginTop = Math.ceil(top) - top + 'px';
+  }
+  ['resize', 'load'].forEach(function (type) { window.addEventListener(type, wholePixels); });  // „load”: są już czcionki
   function showBusy(on) {
     clearTimeout(mapTimer);
     if (on) mapTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
     else $('map-busy').hidden = true;
+  }
+  // Dwa kliknięcia prawym oddalają, tak jak dwa lewym przybliżają. Przeglądarka zgłasza „dblclick” tylko dla lewego.
+  function zoomOutOnRight(box) {
+    var down = null, last = null;
+    function near(a, b) { return Math.abs(a.x - b.x) < 5 && Math.abs(a.y - b.y) < 5; }
+    function spot(e) { return { x: e.clientX, y: e.clientY, t: Date.now() }; }
+    box.addEventListener('mousedown', function (e) {
+      down = selects(e) && !e.target.closest('.leaflet-control') ? spot(e) : null;
+      if (!down) last = null;
+    });
+    box.addEventListener('mouseup', function (e) {
+      var up = spot(e), first = last;
+      last = null;
+      if (!down || !selects(e) || !near(down, up)) return;  // przeciągnięcie to zaznaczanie
+      if (!first || up.t - first.t > 500 || !near(first, up)) { last = up; return; }
+      var r = box.getBoundingClientRect(), x = up.x - r.left, y = up.y - r.top;
+      if (vector) map.zoomBy(-1, x, y);
+      else map.setZoomAround(L.point(x, y), map.getZoom() - 1);
+    });
   }
   function build(own, lat, lon, zoom) {
     vector = own;
@@ -61,7 +93,12 @@ window.Mapa = function (app) {
     map = G.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 }).setView([lat, lon], zoom);
     zoomBox = G.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map).getContainer();
     map.attributionControl.setPrefix(false);
-    map.getContainer().addEventListener('contextmenu', function (e) { e.preventDefault(); });  // prawy przycisk przesuwa
+    map.getContainer().addEventListener('contextmenu', function (e) { e.preventDefault(); });  // prawy przycisk zaznacza
+    zoomOutOnRight(map.getContainer());
+    var mine = map;
+    map.getContainer().addEventListener('mousemove', function (e) {
+      if (!e.target.closest('.leaflet-control')) odczyt.move(e, function (e) { return mine === map ? map.mouseEventToLatLng(e) : null; });
+    });
     if (own) map.onBusy = showBusy;
     else {
       map.on('zoomend resize', showTipped);
@@ -79,6 +116,7 @@ window.Mapa = function (app) {
     buttons.forEach(function (b) { zoomBox.appendChild(b); });
     map.getContainer().querySelector('.leaflet-top.leaflet-right').appendChild(fullBox);
     map.getContainer().querySelector('.leaflet-control-container').appendChild(bookmarks.panel);
+    map.getContainer().querySelector('.leaflet-control-container').appendChild(odczyt.box);
   }
   function useEngine(own) {
     var c = map.getCenter(), zoom = map.getZoom(), old = $('map'), path = pathLine && pathLine.points;
@@ -157,18 +195,21 @@ window.Mapa = function (app) {
     drawGrid();
   });
 
-  // --- siatka lokatorów (QTH): kwadraty jak JO90 (bliżej dzielone na 36 części), z bliska podkwadraty JO90mg ---
+  // --- siatka lokatorów (QTH): pięć poziomów jak w lokatorze, od pola JO do JO90mg55ab ---
 
-  var gridLayers = [], gridDark = false, gridMode = +localStorage.getItem('siatka') || 0;  // 0 brak, 1 zwykła, 2 gęsta
+  var gridLayers = [], gridDark = false, gridMode = 0;  // do którego poziomu, 0 to bez siatki
+  $('lokatory').onchange = function () { localStorage.setItem('lokatory', this.checked ? '1' : '0'); drawGrid(); };
   function locator(lat, lon, level) {
     var x = lon + 180, y = lat + 90, up = 'ABCDEFGHIJKLMNOPQR', low = 'abcdefghijklmnopqrstuvwx';
     var name = up.charAt(Math.floor(x / 20)) + up.charAt(Math.floor(y / 10));
     if (level > 0) name += '' + Math.floor(x % 20 / 2) + Math.floor(y % 10);
     if (level > 1) name += low.charAt(Math.floor(x % 2 * 12)) + low.charAt(Math.floor(y % 1 * 24));
+    if (level > 2) name += '' + Math.floor(x % (1 / 12) * 120) + Math.floor(y % (1 / 24) * 240);
+    if (level > 3) name += low.charAt(Math.floor(x % (1 / 120) * 2880)) + low.charAt(Math.floor(y % (1 / 240) * 5760));
     return name;
   }
-  // pole 20x10°, kwadrat 2x1°, jego 1/36, podkwadrat, 1/100 podkwadratu
-  var GRID_LEVELS = [[20, 10], [2, 1], [1 / 3, 1 / 6], [1 / 12, 1 / 24], [1 / 120, 1 / 240]];
+  // oczka w stopniach: JO, JO90, JO90mg, JO90mg55, JO90mg55ab
+  var GRID_LEVELS = [[20, 10], [2, 1], [1 / 12, 1 / 24], [1 / 120, 1 / 240], [1 / 2880, 1 / 5760]];
   function edges(b) {  // Leaflet i wektor.js inaczej podają brzegi obszaru
     return b.getNorth ? { north: b.getNorth(), west: b.getWest(), south: b.getSouth(), east: b.getEast() } : { north: b.n, west: b.w, south: b.s, east: b.e };
   }
@@ -176,60 +217,100 @@ window.Mapa = function (app) {
     gridLayers.forEach(function (l) { map.removeLayer(l); });
     gridLayers = [];
     if (!gridMode) return;
-    // Poziomy siatki są w sobie zagnieżdżone: przy przybliżaniu grubsze linie zostają na miejscu,
-    // a między nimi dochodzą drobniejsze. Dzięki temu siatka rośnie razem z mapą i nie przeskakuje.
-    var zoom = map.getZoom(), dense = gridMode === 2, perDegree = 256 * Math.pow(2, zoom) / 360;
-    var finest = 0, named = 0;
-    GRID_LEVELS.forEach(function (l, k) {
-      if (l[0] * perDegree >= (dense ? 30 : 100)) finest = k;
-      if (k < 4 && l[0] * perDegree >= 100) named = k;  // napisy: pole, kwadrat i podkwadrat, rzadziej niż linie
+    // Poziomy są w sobie zagnieżdżone: przy przybliżaniu grubsze linie zostają na miejscu, a między nimi dochodzą
+    // drobniejsze, gdy ich oczko ma już 20 px. Najdrobniejsze widoczne są słabsze, a całkiem drobne ledwo widać.
+    var perDegree = 256 * Math.pow(2, map.getZoom()) / 360, finest = 0, named = 0;
+    GRID_LEVELS.slice(0, gridMode).forEach(function (l, k) {
+      if (l[0] * perDegree >= 20) finest = k;
+      if (l[0] * perDegree >= 100) named = k;  // napisy rzadziej niż linie
     });
     var b = map.getBounds().pad(0.3), inner = map.getBounds();  // zapas na przeciąganie
     var e = edges(b), south = Math.max(-80, e.south), north = Math.min(80, e.north), west = Math.max(-180, e.west), east = Math.min(180, e.east);
-    var color = gridDark ? '#a8c4d4' : '#2f5368';
-    function line(points, weight, opacity) {
-      gridLayers.push(G.polyline(points, { color: color, weight: weight, opacity: opacity, interactive: false }).addTo(map));
-    }
-    // od najdrobniejszych, żeby grubsze leżały na wierzchu
+    // wszystkie kreski mają 1 px; główne wyróżnia jaśniejszy kolor, a na jasnej mapie, gdzie taki by znikł, żywszy
+    var main = { color: gridDark ? '#e6f3fa' : '#2b7fb8', weight: 1, opacity: .6, crisp: true, noClip: true, interactive: false };  // przycinanie zaokrągla punkty
+    var fine = { color: gridDark ? '#a8c4d4' : '#2f5368', weight: 1, opacity: .28, crisp: true, noClip: true, interactive: false };
+    var faint = { color: fine.color, weight: 1, opacity: .16, crisp: true, noClip: true, interactive: false };
+    function line(points, style) { gridLayers.push(G.polyline(points, style).addTo(map)); }
+    // od najdrobniejszych, żeby główne leżały na wierzchu
     for (var k = finest; k >= 0; k--) {
       var dx = GRID_LEVELS[k][0], dy = GRID_LEVELS[k][1], parts = k ? Math.round(GRID_LEVELS[k - 1][0] / dx) : 0;
-      // dwie grubości: najdrobniejszy widoczny poziom cienko, grubsze mocniej
-      var thin = k === finest && k > 0;
-      var weight = dense ? (thin ? 0.7 : 2) : (thin ? 1 : 1.5), opacity = dense ? (thin ? 0.45 : 0.7) : (thin ? 0.4 : 0.55);
+      var style = k < finest || !k ? main : dx * perDegree < 30 ? faint : fine;
       var i0 = Math.ceil((west + 180) / dx), i1 = Math.floor((east + 180) / dx);
       var j0 = Math.ceil((south + 90) / dy), j1 = Math.floor((north + 90) / dy), i, j;
-      if (i1 - i0 > 200 || j1 - j0 > 200) continue;
+      if (i1 - i0 > 300 || j1 - j0 > 300) continue;
       // linie wspólne z grubszym poziomem rysuje tylko on
-      for (i = i0; i <= i1; i++) if (!parts || i % parts) line([[south, i * dx - 180], [north, i * dx - 180]], weight, opacity);
-      for (j = j0; j <= j1; j++) if (!parts || j % parts) line([[j * dy - 90, west], [j * dy - 90, east]], weight, opacity);
+      for (i = i0; i <= i1; i++) if (!parts || i % parts) line([[south, i * dx - 180], [north, i * dx - 180]], style);
+      for (j = j0; j <= j1; j++) if (!parts || j % parts) line([[j * dy - 90, west], [j * dy - 90, east]], style);
     }
-    var cx = GRID_LEVELS[named][0], cy = GRID_LEVELS[named][1], level = [0, 1, 1, 2][named];
+    if (!$('lokatory').checked) return;
+    var cx = GRID_LEVELS[named][0], cy = GRID_LEVELS[named][1];
     for (var x = Math.floor((west + 180) / cx); x * cx - 180 < east; x++) {
       for (var y = Math.floor((south + 90) / cy); y * cy - 90 < north; y++) {
         var at = [y * cy - 90, x * cx - 180];  // lewy dolny róg kratki
         if (!inner.contains([at[0] + cy / 4, at[1] + cx / 4])) continue;
         var text = el('div');
-        text.appendChild(el('span', gridDark ? 'dark' : '', locator(at[0] + cy / 2, at[1] + cx / 2, level)));
+        text.appendChild(el('span', gridDark ? 'dark' : '', locator(at[0] + cy / 2, at[1] + cx / 2, named)));
         gridLayers.push(G.marker(at, { icon: G.divIcon({ className: 'grid-label', iconSize: [0, 0], html: text }), keyboard: false, interactive: false }).addTo(map));
       }
     }
   }
-  var GRID_ICONS = ['M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13',
-    'M1.5 1.5h13v13h-13zM4.8 1.5v13M8 1.5v13M11.2 1.5v13M1.5 4.8h13M1.5 8h13M1.5 11.2h13'];
-  var gridButton = mapButton('Siatka lokatorów', GRID_ICONS[0], function () {
-    gridMode = (gridMode + 1) % 3;
-    localStorage.setItem('siatka', gridMode || '');
+  // Przycisk włącza i wyłącza, a poziom wybiera się w Ustawieniach. Wyłączona siatka pamięta poziom jako liczbę ujemną.
+  var gridButton = mapButton('Siatka lokatorów', 'M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13', function () {
+    setGrid(gridMode ? 0 : Math.abs(savedGrid()) || 5);
+  });
+  $('siatka').onchange = function () { setGrid(+this.value); };
+  function savedGrid() {  // dawna „siatka” (1 zwykła, 2 gęsta) sama dobierała podział do zbliżenia, tak jak dziś komplet poziomów
+    var v = localStorage.getItem('siatka-poziom');
+    return v === null ? (+localStorage.getItem('siatka') ? 5 : 0) : Math.max(-5, Math.min(5, Math.round(+v) || 0));
+  }
+  function setGrid(mode) {
+    localStorage.setItem('siatka-poziom', mode || -Math.abs(savedGrid()));
+    gridMode = mode;
     showGridMode();
     drawGrid();
-  });
+  }
   function showGridMode() {
-    var title = 'Siatka lokatorów: ' + ['wyłączona', 'zwykła', 'gęsta'][gridMode];
+    var title = 'Siatka lokatorów: ' + (gridMode ? 'włączona' : 'wyłączona');
     gridButton.title = title;
     gridButton.setAttribute('aria-label', title);
     gridButton.setAttribute('aria-pressed', gridMode > 0);
-    gridButton.querySelector('path').setAttribute('d', GRID_ICONS[gridMode === 2 ? 1 : 0]);
+    $('siatka').value = gridMode;
   }
-  showGridMode();
+
+  var odczyt = window.Odczyt(front, locator);
+  L.DomEvent.disableClickPropagation(odczyt.box);
+
+  // --- ustawienia mapy osobno dla każdego wyglądu; rodzaj mapy i kolorystykę pamięta tak samo program (theme_maps) ---
+
+  // Bieżące wartości leżą pod swoimi kluczami, a „mapa-motywy” trzyma te z pozostałych motywów i nazwę bieżącego.
+  // Motyw wybrany pierwszy raz przejmuje to, co było na mapie.
+  var THEME_KEYS = ['siatka-poziom', 'lokatory', 'rzezba', 'temperatury', 'gestosc', 'apla'];
+  function showSwitches() {  // rzeźbę i tło pod znakiem pokazuje setBase
+    gridMode = Math.max(0, savedGrid());
+    showGridMode();
+    $('lokatory').checked = localStorage.getItem('lokatory') !== '0';
+    $('temperatury').checked = localStorage.getItem('temperatury') === '1';
+    $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
+  }
+  function followTheme(theme) {
+    var kept = null;
+    try { kept = JSON.parse(localStorage.getItem('mapa-motywy')); } catch (e) { /* zepsuty zapis: od nowa */ }
+    if (!kept || typeof kept !== 'object') kept = {};
+    if (kept.teraz === theme) return;
+    var saved = kept[theme];
+    if (kept.teraz) {
+      var old = kept[kept.teraz] = {};
+      THEME_KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) old[k] = v; });
+    }
+    kept.teraz = theme;
+    delete kept[theme];
+    localStorage.setItem('mapa-motywy', JSON.stringify(kept));
+    if (!saved) return;
+    THEME_KEYS.forEach(function (k) { if (typeof saved[k] === 'string') localStorage.setItem(k, saved[k]); else localStorage.removeItem(k); });
+    showSwitches();
+    app.moved();  // temperatury przy stacjach
+  }
+  showSwitches();
   buttons = [ownButton, bookmarkButton, reliefButton, gridButton];
   mount();
 
@@ -260,11 +341,12 @@ window.Mapa = function (app) {
 
   function setBase() {
     var config = app.config(), mapState = app.mapState();
+    followTheme(config.theme);
     // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
     var offline = config.map === 'offline' && !!mapState.version;
     var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
     var tiles = !simple && !own;  // gotowe obrazki kolorują filtry z style.css; mapa prosta i wektorowa mają palety
-    var tone = config.map_tone, dark = tone === 'ciemna' || tone === 'wojskowa';
+    var tone = config.map_tone, dark = wektorSilnik.dark(tone);
     gridDark = dark;
     var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
     app.useKind(kind);
@@ -426,7 +508,7 @@ window.Mapa = function (app) {
     tipped = null;
   }
   front.on('click', closeTip);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') closeTip(); });
+  Pomoc.onEscape(1, function () { return !!tipped; }, closeTip);
 
   // Przy dużym oddaleniu i wielu stacjach zamiast ikon i śladów są kolorowe pola z liczbą stacji (gestosc.js).
   // Gdy stacji jest mało, ikony mówią więcej. Dwa progi, żeby widok nie skakał, gdy liczba waha się przy jednym.
@@ -457,7 +539,6 @@ window.Mapa = function (app) {
     }
     if (crowd !== was) app.moved();  // ikony i ślady znikają albo wracają
   }
-  $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
   $('gestosc').onchange = function () {
     localStorage.setItem('gestosc', this.checked ? '1' : '0');
     drawCrowd();
@@ -515,7 +596,6 @@ window.Mapa = function (app) {
     if (!$('temperatury').checked || !w || w.temperature === undefined || now() - (s.weather_ts || s.ts) > OLD) return null;
     return Math.round(w.temperature);
   }
-  $('temperatury').checked = localStorage.getItem('temperatury') === '1';
   $('temperatury').onchange = function () {
     localStorage.setItem('temperatury', this.checked ? '1' : '0');
     app.moved();
@@ -537,6 +617,8 @@ window.Mapa = function (app) {
     var s = app.stations()[call];
     return s && s.lat !== undefined ? [s.lat, s.lon] : null;
   }
+  // kreski połączeń: droga ramki, depesza i podpowiadana ścieżka; cieńsze od śladów stacji
+  function linkWidth() { return 1.5 * scales.l; }
   function radiate(f) {
     var config = app.config();
     // najwyżej trzy naraz: przy dużym ruchu z APRS-IS animacje zajęłyby cały procesor
@@ -560,9 +642,9 @@ window.Mapa = function (app) {
     html.appendChild(el('i'));
     html.appendChild(el('i'));
     made.push(G.marker(from, { icon: G.divIcon({ className: 'wave', iconSize: [0, 0], html: html }), keyboard: false, interactive: false }).addTo(map));
-    if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: 3 * scales.l, opacity: 0.85, interactive: false }).addTo(map));
+    if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: linkWidth(), opacity: 0.85, interactive: false }).addTo(map));
     var to = f.kind === 'wiadomosc' && f.to && placeOf(f.to), writer = placeOf(f.sender) || from;
-    if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: 3 * scales.l, dashArray: '6 6', interactive: false }).addTo(map));
+    if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: linkWidth(), dashArray: '6 6', interactive: false }).addTo(map));
     waves++;
     setTimeout(function () {
       waves--;
@@ -699,7 +781,7 @@ window.Mapa = function (app) {
   }
 
   function drawPath(points) {
-    var line = G.polyline(points, { color: '#e8590c', weight: 4 * scales.l, dashArray: '8 7', interactive: false }).addTo(map);
+    var line = G.polyline(points, { color: '#e8590c', weight: linkWidth(), dashArray: '8 7', interactive: false }).addTo(map);
     pathLine = { points: points, line: line };
     return line;
   }
@@ -708,9 +790,9 @@ window.Mapa = function (app) {
   function rescale() {
     closeTip();
     Object.keys(tracks).forEach(function (name) { keepDots(tracks[name], {}); });
-    if (pathLine) pathLine.line.setStyle({ weight: 4 * scales.l });
+    if (pathLine) pathLine.line.setStyle({ weight: linkWidth() });
     Object.keys(markers).forEach(function (name) { map.removeLayer(markers[name]); delete markers[name]; });
-    map.invalidateSize({ pan: false });
+    front.invalidateSize({ pan: false });
   }
   function setTrack(name, points) {
     dropTrack(name);

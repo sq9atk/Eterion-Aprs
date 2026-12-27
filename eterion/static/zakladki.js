@@ -3,7 +3,7 @@
 // przy jedenastej wypada ta najdłużej nieużywana. Trzymane w przeglądarce i w widok.json (tryb/widok.js).
 // Okienko („panel”) wkłada na mapę mapa.js, bo przy zmianie jej rodzaju przenosi je na nową.
 window.Zakladki = function (map, button, locator) {
-  var el = Pomoc.el, cross = Pomoc.cross, MAX = 10;
+  var el = Pomoc.el, MAX = 10;
   var panel = el('div', 'bookmarks'), editing = null, made = 0;
   panel.hidden = true;
   panel.setAttribute('role', 'dialog');
@@ -15,10 +15,7 @@ window.Zakladki = function (map, button, locator) {
     panel.addEventListener(type, function (e) { e.stopPropagation(); });
   });
   panel.addEventListener('keydown', function (e) { if (e.key !== 'Escape' && e.key !== 'Esc') e.stopPropagation(); });
-  // na całym dokumencie, bo po skasowaniu zakładki fokus nie jest już w okienku
-  document.addEventListener('keydown', function (e) {
-    if (panel.hidden || e.key !== 'Escape' && e.key !== 'Esc') return;
-    e.preventDefault();
+  Pomoc.onEscape(2, function () { return !panel.hidden; }, function () {
     if (editing !== null) { editing = null; draw(); } else close();
   });
 
@@ -49,8 +46,10 @@ window.Zakladki = function (map, button, locator) {
     save(list);
   }
   function go(mark) {
-    change(mark.id, function (list, i) { list[i].c++; list[i].t = Date.now(); });
-    close();
+    // okienko zostaje otwarte, a nowa kolejność czeka do następnego rysowania, żeby wiersze nie skakały pod kursorem
+    var list = load();
+    list.forEach(function (b) { if (b.id === mark.id) { b.c++; b.t = Date.now(); } });
+    save(list);
     map.setView([mark.lat, mark.lon], mark.z);
   }
 
@@ -93,9 +92,9 @@ window.Zakladki = function (map, button, locator) {
     rename.onclick = function () { editing = mark.id; draw(); };
     li.appendChild(name);
     li.appendChild(rename);
-    li.appendChild(cross('zakladka-' + mark.id, 'Usuń zakładkę', function () {
-      change(mark.id, function (list, i) { list.splice(i, 1); });
-    }));
+    var remove = textButton('✕', 'Usuń zakładkę');
+    remove.onclick = function () { change(mark.id, function (list, i) { list.splice(i, 1); }); };
+    li.appendChild(remove);
     return li;
   }
 

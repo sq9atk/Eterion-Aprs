@@ -4,7 +4,7 @@ import time
 import unittest
 from unittest import mock
 
-from eterion import __main__ as main, config, core
+from eterion import __main__ as main, config, core, okno
 from eterion.store import Store
 
 
@@ -74,3 +74,22 @@ class JednaKopia(unittest.TestCase):
             first.flush()
             self.assertIsNone(main._lock())
             self.assertEqual(main._locked_port(8073), 8099)
+
+    def test_drugie_okno_wola_pierwsze(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory)
+        with mock.patch.object(config, 'DIR', directory), mock.patch.object(okno.os, 'kill') as kill:
+            first = okno._claim(8073, ':0')
+            self.assertIsNone(okno._claim(8073, ':0'))
+            kill.assert_not_called()  # pierwsze jeszcze się otwiera
+            first.write('1234')
+            first.flush()
+            self.assertIsNone(okno._claim(8073, ':0'))
+            kill.assert_called_once_with(1234, okno.signal.SIGUSR1)
+            other = okno._claim(8073, ':1')  # inny ekran ma własne okno
+            self.assertIsNotNone(other)
+            other.close()
+            first.close()
+            again = okno._claim(8073, ':0')
+            self.assertIsNotNone(again)
+            again.close()

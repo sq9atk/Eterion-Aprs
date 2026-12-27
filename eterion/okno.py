@@ -1,15 +1,21 @@
 """Własne okno programu (GTK i WebKit). F11: pełny ekran, Esc: wyjście z niego, F5: odśwież, Ctrl+Q: zamknij.
 
+Zamknięcie okna nie kończy programu: działa dalej, a kończy go „Zakończ Eterion APRS” z ikony przy zegarze.
+
 Biblioteki GTK są z systemu i mogą ich nie być: wtedy run() zgłasza NoWindow i zostaje przeglądarka.
 """
-import http.client
+import fcntl
 import os
-import urllib.request
+import signal
 
 from . import VERSION, config
 
 # Starsze WebKity znają tylko nazwę z przedrostkiem; bez tego przeciąganie mapy zaznacza napisy
 CSS = '.leaflet-container, header, [role=separator] { -webkit-user-select: none !important; }'
+# Bez ramki systemu wokół strony zostaje wąski brzeg, za który zmienia się rozmiar okna
+FRAMELESS_CSS = b'.bez-ramki { background-color: #12303b; background-image: none; }'
+EDGE = 5     # szerokość tego brzegu w punktach
+CORNER = 24  # tyle od rogu brzeg ciągnie okno na ukos
 ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'icon.svg')
 
 
@@ -43,14 +49,24 @@ def _data_dir():
     return old if os.path.isdir(old) else os.path.join(config.DIR, 'okno')
 
 
-def tell_closed(port):
-    """Mówi programowi, że użytkownik zamknął okno. Gdy go już nie ma, nie ma komu mówić."""
-    request = urllib.request.Request('http://127.0.0.1:{}/tryb/okno-zamkniete'.format(port), b'{}',
-                                     {'Content-Type': 'application/json'})
+def _claim(port, display):
+    """Plik z blokadą jedynego okna na tym ekranie albo None, gdy okno już jest: wtedy wychodzi na wierzch.
+
+    Zwykle drugie uruchomienie łączy z pierwszym D-Bus. To działa także bez wspólnej szyny (np. start przez SSH).
+    """
+    name = 'okno-{}-{}.lock'.format(port, display.replace('/', '_'))
+    f = open(os.path.join(config.DIR, name), 'a+')
     try:
-        urllib.request.urlopen(request, timeout=3).close()
-    except (OSError, http.client.HTTPException) as e:
-        print('Nie udało się zakończyć programu: {}'.format(e))
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        with f:
+            f.seek(0)
+            pid = f.read()
+        if pid:  # pusty: tamto okno dopiero się otwiera
+            os.kill(int(pid), signal.SIGUSR1)
+        return None
+    f.truncate(0)
+    return f
 
 
 def run(url, port, fullscreen=False):
@@ -66,6 +82,10 @@ def run(url, port, fullscreen=False):
             Gtk.ApplicationWindow.__init__(self, application=app, title='Eterion APRS ' + VERSION)
             self.url = url
             self.full = False
+            self.maximized = False
+            self.frameless = False
+            self.asked = False  # czy wczytywana strona poprosiła o okno bez ramki
+            self.press = None  # ostatnie naciśnięcie myszy na stronie: od niego zaczyna się przesuwanie okna
             self.set_default_size(1000, 700)
             try:
                 self.set_icon_from_file(ICON)
@@ -83,6 +103,13 @@ def run(url, port, fullscreen=False):
             content.add_script(WebKit2.UserScript(
                 'window.aprsOkno = true;', WebKit2.UserContentInjectedFrames.TOP_FRAME,
                 WebKit2.UserScriptInjectionTime.START, None, None))
+            # Polecenia strony (static/okno.js). Osobna nazwa na każde, bo treści wiadomości nie da się
+            # odczytać w Pythonie na WebKicie 2.20
+            for name, action in (('oknoBezRamki', self.hide_frame), ('oknoZRamka', self.show_frame),
+                                 ('oknoPrzesun', self.move_by_mouse), ('oknoZmniejsz', self.iconify),
+                                 ('oknoPowieksz', self.toggle_maximized), ('oknoZamknij', self.close)):
+                content.connect('script-message-received::' + name, lambda _, message, run: run(), action)
+                content.register_script_message_handler(name)
             s = self.view.get_settings()
             s.set_enable_webgl(False)
             s.set_enable_plugins(False)
@@ -92,13 +119,23 @@ def run(url, port, fullscreen=False):
             s.set_enable_write_console_messages_to_stdout(False)
             # Bez podłączonego monitora (praca przez TeamViewer) akceleracja daje jedną klatkę na sekundę
             s.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.NEVER)
+            self.view.set_size_request(320, 240)
+            self.view.connect('button-press-event', self.pressed)
+            self.view.connect('load-changed', self.loading)
             self.view.connect('decide-policy', self.policy)
             self.view.connect('notify::title', self.titled)
             self.view.connect('load-failed', self.failed)
             self.view.connect('web-process-crashed', self.crashed)
             self.connect('key-press-event', self.key)
             self.connect('window-state-event', self.state)
-            self.connect('delete-event', self.closed_by_user)
+            self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.POINTER_MOTION_MASK |
+                            Gdk.EventMask.LEAVE_NOTIFY_MASK)
+            self.connect('button-press-event', self.edge_pressed)
+            self.connect('motion-notify-event', self.edge_cursor)
+            self.connect('leave-notify-event', self.edge_cursor)
+            style = Gtk.CssProvider()
+            style.load_from_data(FRAMELESS_CSS)
+            self.get_style_context().add_provider(style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
             self.add(self.view)
             self.view.load_uri(url)
             self.show_all()
@@ -123,13 +160,79 @@ def run(url, port, fullscreen=False):
             else:
                 self.fullscreen()
 
-        def closed_by_user(self, *args):
-            """Krzyżyk okna (i Ctrl+Q). Program sam rozstrzyga, czy ma się z tym zakończyć."""
-            tell_closed(port)
-            return False
-
         def state(self, _, event):
             self.full = bool(event.new_window_state & Gdk.WindowState.FULLSCREEN)
+            self.maximized = bool(event.new_window_state & Gdk.WindowState.MAXIMIZED)
+            self.fit_edge()
+
+        # --- okno bez ramki systemu ---
+
+        def hide_frame(self):
+            self.asked = True
+            self.set_frame(False)
+
+        def show_frame(self):
+            self.set_frame(True)
+
+        def set_frame(self, frame):
+            self.frameless = not frame
+            self.set_decorated(frame)
+            style = self.get_style_context()
+            (style.remove_class if frame else style.add_class)('bez-ramki')
+            self.fit_edge()
+
+        def fit_edge(self):
+            """Brzeg do zmiany rozmiaru jest tylko tam, gdzie działa: nie w oknie na cały ekran."""
+            self.set_border_width(EDGE if self.frameless and not self.full and not self.maximized else 0)
+
+        def loading(self, _, event):
+            """Ramkę zdejmuje strona, która ma własne przyciski okna. Każda inna dostaje ją z powrotem."""
+            if event == WebKit2.LoadEvent.STARTED:
+                self.asked = False
+            elif event == WebKit2.LoadEvent.FINISHED and not self.asked:
+                self.show_frame()
+
+        def pressed(self, _, event):
+            self.press = (event.button, int(event.x_root), int(event.y_root), event.time)
+            return False
+
+        def move_by_mouse(self):
+            if self.press and not self.full:
+                self.begin_move_drag(*self.press)
+
+        def toggle_maximized(self):
+            if self.full:
+                self.unfullscreen()
+            elif self.maximized:
+                self.unmaximize()
+            else:
+                self.maximize()
+
+        def edge(self, event):
+            """Kawałek brzegu pod myszą albo None. Zdarzenia ze strony też tu dochodzą, więc sprawdza okno."""
+            if not self.get_border_width() or event.window != self.get_window():
+                return None
+            width, height = self.get_size()
+            near = min(event.x, event.y, width - event.x, height - event.y)
+            if near > EDGE:
+                return None
+            row = 'NORTH' if event.y < CORNER else 'SOUTH' if event.y > height - CORNER else ''
+            column = 'WEST' if event.x < CORNER else 'EAST' if event.x > width - CORNER else ''
+            return getattr(Gdk.WindowEdge, '_'.join(filter(None, (row, column))))
+
+        def edge_cursor(self, _, event):
+            edge = None if event.type == Gdk.EventType.LEAVE_NOTIFY else self.edge(event)
+            name = edge and edge.value_nick.replace('north', 'n').replace('south', 's').replace(
+                'west', 'w').replace('east', 'e').replace('-', '') + '-resize'
+            self.get_window().set_cursor(Gdk.Cursor.new_from_name(self.get_display(), name) if name else None)
+            return False
+
+        def edge_pressed(self, _, event):
+            edge = self.edge(event) if event.button == 1 else None
+            if edge is None:
+                return False
+            self.begin_resize_drag(edge, event.button, int(event.x_root), int(event.y_root), event.time)
+            return True
 
         def key(self, _, event):
             name = Gdk.keyval_name(event.keyval)
@@ -165,6 +268,7 @@ def run(url, port, fullscreen=False):
 
         def crashed(self, *args):
             print('Proces strony padł, ładuję ponownie', flush=True)
+            self.show_frame()
             GLib.timeout_add_seconds(2, self.again)
             return True
 
@@ -173,6 +277,28 @@ def run(url, port, fullscreen=False):
             Gtk.Application.__init__(self, application_id='pl.sq9atk.eterion.p{}'.format(port),
                                      flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
             self.window = None
+            self.lock = None
+
+        def create(self, url):
+            """Tworzy okno, chyba że ma je już proces, którego nie widać przez D-Bus."""
+            self.lock = _claim(port, Gdk.Display.get_default().get_name().split('.')[0])
+            if self.lock is None:
+                return False
+            self.window = Window(self, url)
+            self.window.connect('destroy', self.gone)
+            on_signal = getattr(GLib, 'unix_signal_add', None) or GLib.unix_signal_add_full  # stare PyGObject
+            on_signal(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.to_front)
+            self.lock.write(str(os.getpid()))  # dopiero teraz: wcześniej sygnał zakończyłby proces
+            self.lock.flush()
+            return True
+
+        def to_front(self):
+            self.window.present()
+            return True
+
+        def gone(self, *args):
+            self.lock.close()  # od razu, żeby następne uruchomienie mogło otworzyć nowe okno
+            self.quit()
 
         def do_command_line(self, command_line):
             wanted = command_line.get_arguments()[1]
@@ -181,11 +307,11 @@ def run(url, port, fullscreen=False):
                     self.window.destroy()
                 return 0
             if self.window is None:
-                self.window = Window(self, wanted)
-                self.window.connect('destroy', lambda *a: self.quit())
+                if not self.create(wanted):
+                    return 0
             elif wanted.endswith('/tryb/'):  # „Eterion APRS: tryb pracy” przy otwartym oknie
                 self.window.view.load_uri(wanted)
-            self.window.present()
+            self.to_front()
             return 0
 
     GLib.set_prgname('eterion')  # po tej nazwie pasek zadań łączy okno z ikoną programu

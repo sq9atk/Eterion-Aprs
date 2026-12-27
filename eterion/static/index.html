@@ -14,6 +14,7 @@
 <svg hidden xmlns:xlink="http://www.w3.org/1999/xlink">
   <symbol id="i-radio" viewBox="0 0 16 16"><path d="M8 7v8M5.5 15h5M5.2 8.8a4 4 0 0 1 0-5.6M10.8 3.2a4 4 0 0 1 0 5.6M2.9 11a7 7 0 0 1 0-10M13.1 1a7 7 0 0 1 0 10"/><circle cx="8" cy="6" r="1.3"/></symbol>
   <symbol id="i-aprsis" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c-4 4-4 9 0 13M8 1.5c4 4 4 9 0 13"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 16 16"><path d="M4 2l10 4-10 4z"/><path d="M4 1.500v13.500"/></symbol>
   <symbol id="i-nadane" viewBox="0 0 16 16"><path d="M8 14V2.5M3 7.5l5-5 5 5"/></symbol>
   <symbol id="i-z-stations" viewBox="0 0 16 16"><path d="M8 7v8M5.5 15h5M5.2 8.8a4 4 0 0 1 0-5.6M10.8 3.2a4 4 0 0 1 0 5.6M2.9 11a7 7 0 0 1 0-10M13.1 1a7 7 0 0 1 0 10"/></symbol>
   <symbol id="i-z-chats" viewBox="0 0 16 16"><path d="M1.5 2.5h13v9h-7l-3.5 3v-3h-2.5z"/></symbol>
@@ -24,21 +25,27 @@
   <symbol id="i-z-telemetry" viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0M8 12l3.500-4.500M2 14h12"/></symbol>
   <symbol id="i-z-spammers" viewBox="0 0 16 16"><path d="M2 14V9M6 14V5M10 14V7.500M14 14V2"/></symbol>
   <symbol id="i-z-blocked" viewBox="0 0 16 16"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M3.500 3.500l9 9"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 16 16"><path d="M7 1.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11M11 11l3.500 3.500"/></symbol>
   <symbol id="i-przesun" viewBox="0 0 16 16"><path d="M8 1.500v13M1.500 8h13M6 3.500l2-2 2 2M6 12.500l2 2 2-2M3.500 6l-2 2 2 2M12.500 6l2 2-2 2"/></symbol>
-  <symbol id="i-z-help" viewBox="0 0 16 16"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M6 6.300a2 2 0 1 1 2.900 1.800c-.600.300-.900.700-.900 1.400M8 11.300v.900"/></symbol>
   <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
 </svg>
 <header>
   <button id="own" type="button" title="Ustawienia mojej stacji">Eterion APRS</button>
   <button class="link" id="link-radio" title="Direwolf"><i></i><span>eter</span></button>
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>net</span></button>
-  <button class="link" id="link-mail" title="Powiadomienia e-mail" hidden><i></i><span>e-mail</span></button>
-  <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
+  <button class="link" id="link-mail" title="Powiadomienia e-mail"><i></i><span>e-mail</span></button>
   <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia beacona"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Beacon</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję">TX</button></span>
+  <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
-  <form id="search-box" role="search"><input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji"></form>
+  <form id="search-box" role="search"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg><input id="search" type="search" placeholder="Znak" aria-label="Szukaj stacji"><button type="button" id="search-clear" title="Wyczyść szukanie" aria-label="Wyczyść szukanie" hidden>✕</button></form>
   <button id="quit" type="button" title="Zamknij program" aria-label="Zamknij program">✕</button>
+  <span id="window-buttons" hidden>
+    <button type="button" id="window-move" title="Przeciągnij, żeby przesunąć okno" aria-label="Przesuń okno"><svg class="ico" aria-hidden="true"><use xlink:href="#i-przesun"/></svg></button>
+    <button type="button" id="window-min" title="Zminimalizuj okno" aria-label="Zminimalizuj okno"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.500h10"/></svg></button>
+    <button type="button" id="window-max" title="Powiększ okno albo przywróć jego rozmiar" aria-label="Powiększ okno albo przywróć jego rozmiar"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v10h-10z"/></svg></button>
+    <button type="button" id="window-close" title="Zamknij okno" aria-label="Zamknij okno"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></svg></button>
+  </span>
 </header>
 <div id="nowy-serwer" hidden role="status">
   <p>Program działa teraz jako serwer. To okno możesz zamknąć, a on pracuje dalej w tle. Okno otworzy znowu ikona „Eterion APRS”.</p>
@@ -53,7 +60,7 @@
 </div>
 <div id="mode-dialog" class="veil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mode-title">
-    <h2 id="mode-title">Tryb pracy</h2>
+    <h2 id="mode-title">Wybierz tryb pracy</h2>
     <div id="mode-pick"></div>
     <div class="row"><button type="button" id="mode-close">Zamknij</button></div>
   </div>
@@ -109,7 +116,7 @@
   </div>
 </div>
 <div id="sizes-window" class="dialog" role="dialog" aria-labelledby="sizes-title" hidden>
-  <h2 id="sizes-title">Wielkości</h2>
+  <h2 id="sizes-title">Okno ustawień</h2>
   <details class="section" id="sizes-interface"><summary>Interfejs</summary><div class="sizes" id="interface-sizes"></div></details>
   <details class="section" id="sizes-map"><summary>Mapa</summary><div class="sizes" id="map-sizes"></div></details>
   <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”, tutaj albo w zakładce „Ustawienia”. Dotyczą tego komputera.</p>
@@ -129,10 +136,9 @@
       <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-telemetry"/></svg>Telemetria</button>
       <button role="tab" data-tab="frames" title="Odebrane i nadane ramki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>Ramki</button>
       <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-console"/></svg>Monitor</button>
-      <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Stacje floodujące</button>
+      <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Flood</button>
       <button role="tab" data-tab="blocked" title="Zablokowane znaki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-blocked"/></svg>Blokady</button>
       <button role="tab" data-tab="settings" title="Ustawienia programu"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Ustawienia</button>
-      <button role="tab" data-tab="help" title="Pomoc: APRS w praktyce, ścieżki WIDE i digi"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-help"/></svg>Pomoc</button>
     </nav>
     <div class="tab" id="tab-stations">
       <div class="filters">
@@ -182,11 +188,11 @@
         <p class="hint">Biuletyn trafia do wszystkich w zasięgu i nie ma potwierdzeń. Nowa treść z tym samym numerem zastępuje poprzednią.</p>
         <textarea name="text" rows="2" maxlength="67" aria-label="Treść biuletynu" placeholder="Treść, do 67 znaków"></textarea>
         <div class="pair">
-          <label>Numer <input name="slot" maxlength="6" value="1" autocomplete="off"></label>
-          <div class="radios" role="radiogroup" aria-label="Powtarzanie"><span>Powtarzanie</span><label><input type="radio" name="repeat" value="0x1" checked> nadaj raz</label><label><input type="radio" name="repeat" value="30x4"> 4 razy co 30 minut</label><label><input type="radio" name="repeat" value="60x12"> 12 razy co godzinę</label></div>
+          <label class="slot">Numer <input name="slot" maxlength="6" value="1" autocomplete="off"></label>
+          <label>Powtarzanie <select name="repeat"><option value="0x1" selected>nadaj raz</option><option value="30x4">4 razy co 30 minut</option><option value="60x12">12 razy co godzinę</option></select></label>
         </div>
         <label>Ścieżka <input name="path" autocomplete="off"></label>
-        <div class="row"><button class="main">Nadaj biuletyn</button> <small id="bulletin-state" role="status"></small></div>
+        <div class="row"><button class="main">Wyślij biuletyn</button> <small id="bulletin-state" role="status"></small></div>
       </form>
       <ul id="bulletins"></ul>
       <p class="empty" id="bulletins-empty">Nie odebrano jeszcze żadnego biuletynu.</p>
@@ -239,11 +245,7 @@
         </div>
         <button type="button" id="pick-start">Wskaż na mapie</button>
         <div id="pick" role="status" hidden><span id="pick-text"></span> <button type="button" id="pick-cancel">Anuluj</button></div>
-      </details>
-      <details class="section" id="set-nadawanie">
-        <summary>Eter</summary>
-        <label class="check"><input type="checkbox" name="transmit"> Włącz</label>
-        <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" name="transmit"> Pozwól nadawać (eter i net)</label>
       </details>
       <details class="section" id="set-beacon">
         <summary>Beacon</summary>
@@ -259,8 +261,9 @@
         <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
       </details>
       <details class="section" id="set-direwolf">
-        <summary>Direwolf</summary>
-        <label class="check"><input type="checkbox" name="direwolf.enabled"> Włącz</label>
+        <summary>Radio (Direwolf)</summary>
+        <label class="check"><input type="checkbox" name="direwolf.enabled"> Używaj radia</label>
+        <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
         <div class="radios" role="radiogroup" aria-label="Połączenie"><span>Połączenie</span><label><input type="radio" name="direwolf.type" value="agwpe" checked> AGWPE</label><label><input type="radio" name="direwolf.type" value="kiss"> KISS po TCP</label></div>
         <div class="pair">
           <label>Adres <input name="direwolf.host"></label>
@@ -296,10 +299,12 @@
       <details class="section" id="set-mapa">
         <summary>Mapa</summary>
         <label>Mapa <select name="map"><option value="prosta" selected>Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: drogi z numerami i nazwami, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
-        <label>Kolorystyka <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option></select></label>
-        <button type="button" id="map-open" aria-expanded="false" aria-controls="sizes-window">Wielkości na mapie</button>
+        <label>Kolorystyka <select name="map_tone"><option value="jasna">jasna</option><option value="ciemna" selected>ciemna</option><option value="wojskowa">wojskowa</option><option value="morska">morska</option><option value="kremowa">kremowa</option></select></label>
+        <button type="button" id="map-open" aria-expanded="false" aria-controls="sizes-window">Okno ustawień</button>
         <label>Rzeźba terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>
         <p class="hint" id="cieniowanie-blokada" hidden>Rzeźba terenu działa na mapie prostej i wektorowej: wybierz jedną z nich wyżej.</p>
+        <label>Siatka lokatorów <select id="siatka"><option value="0" selected>bez siatki</option><option value="1">1 poziom: JO</option><option value="2">2 poziomy: do JO90</option><option value="3">3 poziomy: do JO90mg</option><option value="4">4 poziomy: do JO90mg55</option><option value="5">5 poziomów: do JO90mg55ab</option></select></label>
+        <label class="check"><input type="checkbox" id="lokatory"> Wyświetlaj QTH locatory na siatce</label>
         <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach meteo</label>
         <label class="check"><input type="checkbox" id="gestosc"> Agregacja punktów</label>
         <p class="hint">Gdy na dużym obszarze jest ponad 100 stacji, kolor pola pokazuje, ile ich tam jest. Po przybliżeniu wracają zwykłe ikony.</p>
@@ -309,9 +314,10 @@
       </details>
       <details class="section" id="set-wyglad">
         <summary>Wygląd</summary>
-        <label>Motyw <select name="theme"><option value="jasny" selected>Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option><option value="morski">Morski</option></select></label>
+        <label>Motyw <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option><option value="morski" selected>Morski</option><option value="kremowy">Kremowy</option></select></label>
         <label class="check"><input type="checkbox" id="fale"> Kreski połączeń</label>
         <label class="check"><input type="checkbox" id="dymki"> Dymki z podpowiedziami</label>
+        <label class="check" id="ramka-row" hidden><input type="checkbox" id="ramka"> Ukryj ramkę okna</label>
         <button type="button" id="interface-open" aria-expanded="false" aria-controls="sizes-window">Okno ustawień</button>
       </details>
       <details class="section" id="set-dzwieki">
@@ -324,7 +330,7 @@
         <p class="hint" id="dzwiek-info" role="status"></p>
       </details>
       <details class="section" id="set-zamulacze">
-        <summary>Stacje floodujące</summary>
+        <summary>Flood</summary>
         <div class="pair">
           <label>Od ilu ramek <input name="spam_count" inputmode="numeric"></label>
           <label>W ciągu ilu minut <input name="spam_minutes" inputmode="numeric"></label>
@@ -349,6 +355,97 @@
         <p class="hint" id="serwer-komputer-info"></p>
         <p id="serwer-stan" role="status"></p>
       </details>
+      <details class="section" id="set-o-aprs">
+        <summary>O APRS</summary>
+        <h3>APRS w praktyce</h3>
+        <section>
+          <h4>Najpierw okręty, potem konie</h4>
+          <p>APRS wymyślił Bob Bruninga, WB4APR; skrót wziął się z jego znaku. Pierwszy przodek programu działał w 1982 roku na Apple II i nanosił na mapę meldunki pozycji marynarki wojennej USA. Następny, z 1984 na VIC-20, pokazywał, gdzie są konie w rajdzie na 160 km.</p>
+        </section>
+        <section>
+          <h4>Jeden kanał dla wszystkich</h4>
+          <p>W Europie APRS pracuje na 144,800 MHz z prędkością 1200 bitów na sekundę. Typowa ramka zajmuje kanał na mniej więcej sekundę i słychać ją jako krótki „brzdęk”. Gdy dwie stacje nadają naraz, często ginie jedna albo obie, dlatego liczą się krótkie opisy i rozsądny odstęp beacona. Stacji stałej w domu wystarczy 30 minut.</p>
+        </section>
+        <section>
+          <h4>Końcówka znaku coś mówi</h4>
+          <p>To zwyczaj, nie przepis: bez końcówki stacja domowa, <code>-7</code> radio ręczne, <code>-9</code> samochód, <code>-10</code> bramka do internetu, <code>-11</code> balon lub samolot, <code>-13</code> stacja pogodowa. Kto widzi <code>-9</code>, wie, że kierowcy lepiej napisać krótko.</p>
+        </section>
+        <section>
+          <h4>Depesza dalej niż radio</h4>
+          <p>Bramki (iGate) przekazują ramki między radiem a internetem. Gdy po obu stronach działa bramka, z ręcznego radia można napisać do kogoś na drugim końcu Europy. Depesza ma do 67 znaków, a „potwierdzona” znaczy, że program albo radio rozmówcy ją odebrało, nie że ktoś już ją przeczytał.</p>
+        </section>
+        <section>
+          <h4>Balon słychać z setek kilometrów</h4>
+          <p>O zasięgu decyduje głównie wysokość anteny, nie moc. Balon na 30 km ma horyzont radiowy około 700 km, choć nadaje z mocą ułamka wata. Taka stacja nie potrzebuje digi: ze ścieżką <code>WIDE</code> uruchomiłaby naraz dziesiątki z nich.</p>
+        </section>
+        <section>
+          <h4>Digi w kosmosie</h4>
+          <p>Na Międzynarodowej Stacji Kosmicznej też jest digi APRS, znak RS0ISS, ścieżka <code>ARISS</code>. Przez lata pracowało na 145,825 MHz, a w grudniu 2026 na 437,825 MHz. Bywa wyłączane, więc przed przelotem sprawdź stan na ariss.org. Na 144,800 MHz go nie usłyszysz.</p>
+        </section>
+        <section>
+          <h4>Do wypróbowania</h4>
+          <ul>
+            <li>Nadaj beacon i zobacz, które digi go powtórzy. To najprostszy test anteny.</li>
+            <li>Naciśnij „Zapytaj eter” w zakładce Stacje. Część stacji odpowie sama.</li>
+            <li>Wpisz swój znak na aprs.fi. Jeśli tam jesteś, to usłyszała Cię bramka albo Twoje ramki poszły przez internet.</li>
+            <li>Zaglądaj na zasięgi w stopce. Gdy nagle rosną, pewnie jest dobra propagacja.</li>
+          </ul>
+        </section>
+        <h3>Ścieżki WIDE</h3>
+        <p>Ścieżka mówi, które digi mają powtórzyć Twoją ramkę i ile razy.</p>
+        <ul>
+          <li><b class="lok">Digi lokalne</b> ma mały zasięg, często stoi w domu. Uzupełnia miejsca, z których słabą stację trudno usłyszeć dalej. Powtarza tylko <code>WIDE1-1</code>.</li>
+          <li><b class="reg">Digi regionalne</b> stoi wysoko i ma duży zasięg. Powtarza <code>WIDE2-1</code> i <code>WIDE2-2</code>, a zwykle także <code>WIDE1-1</code>.</li>
+        </ul>
+        <p>Druga cyfra to liczba skoków, które jeszcze zostały: <code>WIDE2-2</code> po jednym powtórzeniu staje się <code>WIDE2-1</code>, a po drugim jest zużyte. Kilka części ścieżki digi wykorzystują po kolei, od lewej.</p>
+        <h3>Którędy przejdzie ramka</h3>
+        <section>
+          <h4><code>bez digi</code> <small>puste pole, 0 skoków</small></h4>
+          <p class="droga">Ty → stacje w zasięgu</p>
+          <p>Żadne digi jej nie powtórzy. Usłyszą Cię tylko stacje, które odbierają Cię bezpośrednio.</p>
+        </section>
+        <section>
+          <h4><code>WIDE1-1</code> <small>1 skok</small></h4>
+          <p class="droga">Ty → <span class="lok">digi lokalne</span> lub <span class="reg">regionalne</span></p>
+          <p>Powtórzą ją digi, które słyszą Cię bezpośrednio: lokalne i zwykle też regionalne. Dalej już nie pójdzie.</p>
+        </section>
+        <section>
+          <h4><code>WIDE2-1</code> <small>1 skok</small></h4>
+          <p class="droga">Ty → <span class="reg">digi regionalne</span></p>
+          <p>Powtórzą ją tylko digi regionalne, które słyszą Cię bezpośrednio. Digi lokalne ją pominą. Dobra dla stacji stałej, którą słyszy digi regionalne.</p>
+        </section>
+        <section>
+          <h4><code>WIDE1-1,WIDE2-1</code> <small>2 skoki</small></h4>
+          <p class="droga">Ty → <span class="lok">digi lokalne</span> lub <span class="reg">regionalne</span> → <span class="reg">digi regionalne</span></p>
+          <p>Pierwszy skok robi digi lokalne albo regionalne, drugi tylko regionalne. Dobra dla stacji ruchomej i słabej: digi lokalne pomaga jej dotrzeć do regionalnego.</p>
+        </section>
+        <section>
+          <h4><code>WIDE2-2</code> <small>2 skoki</small></h4>
+          <p class="droga">Ty → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span></p>
+          <p>Oba skoki robią digi regionalne. Jeśli słyszy Cię tylko digi lokalne, ramka dalej nie pójdzie. Dobra dla stacji stałej, gdy jeden skok nie wystarcza.</p>
+        </section>
+        <section>
+          <h4><code>WIDE1-1,WIDE2-2</code> <small>3 skoki</small></h4>
+          <p class="droga">Ty → <span class="lok">digi lokalne</span> lub <span class="reg">regionalne</span> → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span></p>
+          <p>Jak <code>WIDE1-1,WIDE2-1</code>, ale z jeszcze jednym digi regionalnym. Mocno zajmuje kanał, więc tylko tam, gdzie digi jest mało.</p>
+        </section>
+        <section>
+          <h4><code>WIDE3-3</code> <small>3 skoki</small></h4>
+          <p class="droga">Ty → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span></p>
+          <p>Trzy digi regionalne, bez lokalnych. Zwykle niepotrzebna, a część digi celowo ją ogranicza. Dłuższej ścieżki program nie przyjmie.</p>
+        </section>
+        <section>
+          <h4><code>ZNAK,WIDE2-1</code> <small>2 skoki</small></h4>
+          <p class="droga">Ty → digi o tym znaku → <span class="reg">digi regionalne</span></p>
+          <p>Zamiast ZNAK wpisz znak konkretnego digi, lokalnego albo regionalnego. Pierwszy skok zrobi tylko ono, drugi digi regionalne, które je słyszą.</p>
+        </section>
+        <h3>Warto wiedzieć</h3>
+        <ul>
+          <li>Każdy skok robią wszystkie pasujące digi w zasięgu, nie jedno. Ramka rozchodzi się więc w różne strony, a każdy dodatkowy skok mocniej zajmuje kanał. Wybieraj najkrótszą ścieżkę, która wystarcza.</li>
+          <li>W zakładce Ramki widać, którędy ramka przyszła. Gwiazdka stoi przy ostatniej wykorzystanej części: <code>SR9ABC*,WIDE2-1</code> znaczy, że powtórzyło ją SR9ABC i został jeden skok.</li>
+          <li>O tym, na co digi odpowiada, decyduje jego operator, więc pojedyncze digi może działać inaczej. Które słyszą Ciebie, pokaże „Dostępne ścieżki” przy polu ścieżki.</li>
+        </ul>
+      </details>
       <details class="section" id="set-about">
         <summary>O programie</summary>
         <p class="about-name">Eterion APRS <b id="about-version">–</b></p>
@@ -368,96 +465,6 @@
       </div>
       <div class="save"><button class="main">Zapisz</button> <output id="saved"></output></div>
     </form>
-    <div class="tab" id="tab-help" hidden>
-      <h3>APRS w praktyce</h3>
-      <section>
-        <h4>Najpierw okręty, potem konie</h4>
-        <p>APRS wymyślił Bob Bruninga, WB4APR; skrót wziął się z jego znaku. Pierwszy przodek programu działał w 1982 roku na Apple II i nanosił na mapę meldunki pozycji marynarki wojennej USA. Następny, z 1984 na VIC-20, pokazywał, gdzie są konie w rajdzie na 160 km.</p>
-      </section>
-      <section>
-        <h4>Jeden kanał dla wszystkich</h4>
-        <p>W Europie APRS pracuje na 144,800 MHz z prędkością 1200 bitów na sekundę. Typowa ramka zajmuje kanał na mniej więcej sekundę i słychać ją jako krótki „brzdęk”. Gdy dwie stacje nadają naraz, często ginie jedna albo obie, dlatego liczą się krótkie opisy i rozsądny odstęp beacona. Stacji stałej w domu wystarczy 30 minut.</p>
-      </section>
-      <section>
-        <h4>Końcówka znaku coś mówi</h4>
-        <p>To zwyczaj, nie przepis: bez końcówki stacja domowa, <code>-7</code> radio ręczne, <code>-9</code> samochód, <code>-10</code> bramka do internetu, <code>-11</code> balon lub samolot, <code>-13</code> stacja pogodowa. Kto widzi <code>-9</code>, wie, że kierowcy lepiej napisać krótko.</p>
-      </section>
-      <section>
-        <h4>Depesza dalej niż radio</h4>
-        <p>Bramki (iGate) przekazują ramki między radiem a internetem. Gdy po obu stronach działa bramka, z ręcznego radia można napisać do kogoś na drugim końcu Europy. Depesza ma do 67 znaków, a „potwierdzona” znaczy, że program albo radio rozmówcy ją odebrało, nie że ktoś już ją przeczytał.</p>
-      </section>
-      <section>
-        <h4>Balon słychać z setek kilometrów</h4>
-        <p>O zasięgu decyduje głównie wysokość anteny, nie moc. Balon na 30 km ma horyzont radiowy około 700 km, choć nadaje z mocą ułamka wata. Taka stacja nie potrzebuje digi: ze ścieżką <code>WIDE</code> uruchomiłaby naraz dziesiątki z nich.</p>
-      </section>
-      <section>
-        <h4>Digi w kosmosie</h4>
-        <p>Na Międzynarodowej Stacji Kosmicznej też jest digi APRS, znak RS0ISS, ścieżka <code>ARISS</code>. Przez lata pracowało na 145,825 MHz, a w grudniu 2026 na 437,825 MHz. Bywa wyłączane, więc przed przelotem sprawdź stan na ariss.org. Na 144,800 MHz go nie usłyszysz.</p>
-      </section>
-      <section>
-        <h4>Do wypróbowania</h4>
-        <ul>
-          <li>Nadaj beacon i zobacz, które digi go powtórzy. To najprostszy test anteny.</li>
-          <li>Naciśnij „Zapytaj eter” w zakładce Stacje. Część stacji odpowie sama.</li>
-          <li>Wpisz swój znak na aprs.fi. Jeśli tam jesteś, to usłyszała Cię bramka albo Twoje ramki poszły przez internet.</li>
-          <li>Zaglądaj na zasięgi w stopce. Gdy nagle rosną, pewnie jest dobra propagacja.</li>
-        </ul>
-      </section>
-      <h3>Ścieżki WIDE</h3>
-      <p>Ścieżka mówi, które digi mają powtórzyć Twoją ramkę i ile razy.</p>
-      <ul>
-        <li><b class="lok">Digi lokalne</b> ma mały zasięg, często stoi w domu. Uzupełnia miejsca, z których słabą stację trudno usłyszeć dalej. Powtarza tylko <code>WIDE1-1</code>.</li>
-        <li><b class="reg">Digi regionalne</b> stoi wysoko i ma duży zasięg. Powtarza <code>WIDE2-1</code> i <code>WIDE2-2</code>, a zwykle także <code>WIDE1-1</code>.</li>
-      </ul>
-      <p>Druga cyfra to liczba skoków, które jeszcze zostały: <code>WIDE2-2</code> po jednym powtórzeniu staje się <code>WIDE2-1</code>, a po drugim jest zużyte. Kilka części ścieżki digi wykorzystują po kolei, od lewej.</p>
-      <h3>Którędy przejdzie ramka</h3>
-      <section>
-        <h4><code>bez digi</code> <small>puste pole, 0 skoków</small></h4>
-        <p class="droga">Ty → stacje w zasięgu</p>
-        <p>Żadne digi jej nie powtórzy. Usłyszą Cię tylko stacje, które odbierają Cię bezpośrednio.</p>
-      </section>
-      <section>
-        <h4><code>WIDE1-1</code> <small>1 skok</small></h4>
-        <p class="droga">Ty → <span class="lok">digi lokalne</span> lub <span class="reg">regionalne</span></p>
-        <p>Powtórzą ją digi, które słyszą Cię bezpośrednio: lokalne i zwykle też regionalne. Dalej już nie pójdzie.</p>
-      </section>
-      <section>
-        <h4><code>WIDE2-1</code> <small>1 skok</small></h4>
-        <p class="droga">Ty → <span class="reg">digi regionalne</span></p>
-        <p>Powtórzą ją tylko digi regionalne, które słyszą Cię bezpośrednio. Digi lokalne ją pominą. Dobra dla stacji stałej, którą słyszy digi regionalne.</p>
-      </section>
-      <section>
-        <h4><code>WIDE1-1,WIDE2-1</code> <small>2 skoki</small></h4>
-        <p class="droga">Ty → <span class="lok">digi lokalne</span> lub <span class="reg">regionalne</span> → <span class="reg">digi regionalne</span></p>
-        <p>Pierwszy skok robi digi lokalne albo regionalne, drugi tylko regionalne. Dobra dla stacji ruchomej i słabej: digi lokalne pomaga jej dotrzeć do regionalnego.</p>
-      </section>
-      <section>
-        <h4><code>WIDE2-2</code> <small>2 skoki</small></h4>
-        <p class="droga">Ty → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span></p>
-        <p>Oba skoki robią digi regionalne. Jeśli słyszy Cię tylko digi lokalne, ramka dalej nie pójdzie. Dobra dla stacji stałej, gdy jeden skok nie wystarcza.</p>
-      </section>
-      <section>
-        <h4><code>WIDE1-1,WIDE2-2</code> <small>3 skoki</small></h4>
-        <p class="droga">Ty → <span class="lok">digi lokalne</span> lub <span class="reg">regionalne</span> → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span></p>
-        <p>Jak <code>WIDE1-1,WIDE2-1</code>, ale z jeszcze jednym digi regionalnym. Mocno zajmuje kanał, więc tylko tam, gdzie digi jest mało.</p>
-      </section>
-      <section>
-        <h4><code>WIDE3-3</code> <small>3 skoki</small></h4>
-        <p class="droga">Ty → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span></p>
-        <p>Trzy digi regionalne, bez lokalnych. Zwykle niepotrzebna, a część digi celowo ją ogranicza. Dłuższej ścieżki program nie przyjmie.</p>
-      </section>
-      <section>
-        <h4><code>ZNAK,WIDE2-1</code> <small>2 skoki</small></h4>
-        <p class="droga">Ty → digi o tym znaku → <span class="reg">digi regionalne</span></p>
-        <p>Zamiast ZNAK wpisz znak konkretnego digi, lokalnego albo regionalnego. Pierwszy skok zrobi tylko ono, drugi digi regionalne, które je słyszą.</p>
-      </section>
-      <h3>Warto wiedzieć</h3>
-      <ul>
-        <li>Każdy skok robią wszystkie pasujące digi w zasięgu, nie jedno. Ramka rozchodzi się więc w różne strony, a każdy dodatkowy skok mocniej zajmuje kanał. Wybieraj najkrótszą ścieżkę, która wystarcza.</li>
-        <li>W zakładce Ramki widać, którędy ramka przyszła. Gwiazdka stoi przy ostatniej wykorzystanej części: <code>SR9ABC*,WIDE2-1</code> znaczy, że powtórzyło ją SR9ABC i został jeden skok.</li>
-        <li>O tym, na co digi odpowiada, decyduje jego operator, więc pojedyncze digi może działać inaczej. Które słyszą Ciebie, pokaże „Dostępne ścieżki” przy polu ścieżki.</li>
-      </ul>
-    </div>
   </aside>
 </main>
 <footer id="pasek" aria-label="Pasek statusu">
@@ -500,10 +507,12 @@
 <script src="wysylka.js"></script>
 <script src="depesze.js"></script>
 <script src="zakladki.js"></script>
+<script src="odczyt.js"></script>
 <script src="skala.js"></script>
 <script src="gestosc.js"></script>
 <script src="mapa.js"></script>
 <script src="app.js"></script>
+<script src="okno.js"></script>
 <script src="vendor/jquery.min.js"></script>
 <script src="vendor/jquery.opTooltip.js"></script>
 <script src="dymki.js"></script>

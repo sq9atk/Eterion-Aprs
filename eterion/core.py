@@ -367,6 +367,7 @@ class Engine(object):
         sent = decode(shown)
         row = {'kind': sent['kind'], 'app': sent.get('app'), 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
                'source': 'nadane', 'raw': shown.tnc2(), 'repeated': again}
+        row.update((k, sent[k]) for k in ('lat', 'lon') if k in sent)  # chorągiewka na liście ramek
         # najpierw zapis: gdy baza nie działa, ramka nie wychodzi, bo program nie pamiętałby, że ją nadał
         row['id'] = self.store.add_frame(row)
         self.store.commit()

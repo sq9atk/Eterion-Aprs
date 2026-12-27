@@ -49,18 +49,18 @@
 </table>
 
 <h1>Trzy sposoby pracy</h1>
-<p>Eterion nie wymaga ani radia, ani internetu na stałe. Wybierasz, którą drogą idą ramki, dwoma przełącznikami w Ustawieniach: <b>Direwolf → Włącz</b> oraz <b>APRS-IS → Włącz</b>. Lampki <b>eter</b> i <b>net</b> na górnej belce pokazują, co działa.</p>
+<p>Eterion nie wymaga ani radia, ani internetu na stałe. Wybierasz, którą drogą idą ramki, dwoma przełącznikami w Ustawieniach: <b>Radio (Direwolf) → Używaj radia</b> oraz <b>APRS-IS → Włącz</b>. Lampki <b>eter</b> i <b>net</b> na górnej belce pokazują, co działa.</p>
 <h2>1. Tylko radio, bez internetu</h2>
-<img class="lampki" src="{{ZRZUTY}}/lampki-radio.jpg" alt="Świeci lampka eter">
-<p>Lampka <b>eter</b> świeci, <b>net</b> jest szara. Stacje, depesze i biuletyny idą wyłącznie przez eter. Mapa, obrazki i cała reszta działają z tego, co jest w programie. To układ na działkę, w góry i na czas awarii sieci.</p>
-<table><tr><th>Włącz</th><td>Direwolf → Włącz</td></tr><tr><th>Wyłącz</th><td>APRS-IS → Włącz</td></tr><tr><th>Nie zadziała</th><td>mapa OpenStreetMap z internetu, pobranie mapy dokładnej, maile przez serwer w internecie</td></tr></table>
+<img class="lampki" src="{{ZRZUTY}}/lampki-radio.jpg" alt="Zielona lampka eter">
+<p>Lampka <b>eter</b> jest zielona, <b>net</b> jest zgaszona. Stacje, depesze i biuletyny idą wyłącznie przez eter. Mapa, obrazki i cała reszta działają z tego, co jest w programie. To układ na działkę, w góry i na czas awarii sieci.</p>
+<table><tr><th>Włącz</th><td>Radio (Direwolf) → Używaj radia</td></tr><tr><th>Wyłącz</th><td>APRS-IS → Włącz</td></tr><tr><th>Nie zadziała</th><td>mapa OpenStreetMap z internetu, pobranie mapy dokładnej, maile przez serwer w internecie</td></tr></table>
 <h2>2. Tylko APRS-IS, bez radia</h2>
-<img class="lampki" src="{{ZRZUTY}}/lampki-net.jpg" alt="Świeci lampka net">
-<p>Lampka <b>net</b> świeci, radio jest wyłączone. Eterion działa jak APRSdroid na telefonie: widzisz stacje z wybranego promienia, a mając passcode nadajesz i piszesz depesze przez serwery. Direwolf i radio nie są potrzebne.</p>
-<table><tr><th>Włącz</th><td>APRS-IS → Włącz, wpisz passcode; Eter → Włącz</td></tr><tr><th>Wyłącz</th><td>Direwolf → Włącz (program sam zatrzyma Direwolfa na tym komputerze)</td></tr><tr><th>Dobrze wiedzieć</th><td>Ramki idą ze ścieżką TCPIP*. „Nadano” znaczy, że ramka poszła do serwera.</td></tr></table>
+<img class="lampki" src="{{ZRZUTY}}/lampki-net.jpg" alt="Zielona lampka net">
+<p>Lampka <b>net</b> jest zielona, <b>eter</b> zgaszona, bo radio jest wyłączone. Eterion działa jak APRSdroid na telefonie: widzisz stacje z wybranego promienia, a mając passcode nadajesz i piszesz depesze przez serwery. Direwolf i radio nie są potrzebne.</p>
+<table><tr><th>Włącz</th><td>APRS-IS → Włącz, wpisz passcode; Moja stacja → Pozwól nadawać</td></tr><tr><th>Wyłącz</th><td>Radio (Direwolf) → Używaj radia (program sam zatrzyma Direwolfa na tym komputerze)</td></tr><tr><th>Dobrze wiedzieć</th><td>Ramki idą ze ścieżką TCPIP*. „Nadano” znaczy, że ramka poszła do serwera.</td></tr></table>
 <h2>3. Wszystko naraz</h2>
-<img class="lampki" src="{{ZRZUTY}}/lampki-oba.jpg" alt="Świecą obie lampki">
-<p>Obie lampki świecą. Słyszysz stacje z radia i z internetu, odróżniane etykietami <b>eter</b> i <b>net</b>. Gdy wpisany jest passcode, Twoje ramki (beacon, depesze, potwierdzenia, biuletyny, obrazki) idą jednocześnie w eter i do APRS-IS. Gdy Direwolf nie odpowiada, idą samym internetem. Zapytanie do wszystkich idzie tylko w eter.</p>
+<img class="lampki" src="{{ZRZUTY}}/lampki-oba.jpg" alt="Obie lampki zielone">
+<p>Obie lampki są zielone. Słyszysz stacje z radia i z internetu, odróżniane etykietami <b>eter</b> i <b>net</b>. Gdy wpisany jest passcode, Twoje ramki (beacon, depesze, potwierdzenia, biuletyny, obrazki) idą jednocześnie w eter i do APRS-IS. Gdy Direwolf nie odpowiada, idą samym internetem. Zapytanie do wszystkich idzie tylko w eter.</p>
 <p class="uwaga"><b>Ważne:</b> Eterion nie jest bramką (iGate): cudzych ramek nie przekazuje ani z radia do internetu, ani z internetu w eter.</p>
 
 <h1>Instalacja i pierwsze uruchomienie</h1>
@@ -88,16 +88,15 @@ KISSPORT 8001</pre>
 <li>Otwórz zakładkę <b>Ustawienia</b>, sekcję <b>Moja stacja</b>. Wpisz znak, np. <code>SP9ABC</code>, i wybierz <b>SSID</b> z listy obok. Przy każdym jest napisane, co zwykle oznacza, np. „-9, samochód”; bez końcówki zostaje „brak, stacja domowa”.</li>
 <li>Wskaż stację przyciskiem <b>Wskaż na mapie</b> albo wpisz szerokość i długość.</li>
 <li>Wybierz drogę: radio, internet albo obie (poprzedni rozdział).</li>
-<li>Gdy chcesz nadawać, zaznacz <b>Eter → Włącz</b>.</li>
+<li>Gdy chcesz nadawać, zaznacz <b>Moja stacja → Pozwól nadawać</b>.</li>
 <li>Kliknij <b>Zapisz</b> na dole zakładki.</li>
-<li>Sprawdź lampki <b>eter</b> i <b>net</b>: zielona oznacza działające połączenie.</li>
+<li>Sprawdź lampki <b>eter</b> i <b>net</b>: zielona oznacza działające połączenie, zgaszona brak połączenia albo wyłączone.</li>
 <li>Jeśli chcesz nadawać pozycję co jakiś czas, włącz beacon.</li>
 </ol>
 <p class="uwaga wazne"><b>Ważne:</b> na początku program tylko odbiera, a beacon jest wyłączony.</p>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/u-stacja.jpg"><figcaption>Ustawienia: Moja stacja.</figcaption></figure>
-<figure><img src="{{ZRZUTY}}/u-nadawanie.jpg"><figcaption>Ustawienia: Eter.</figcaption></figure>
-<figure><img src="{{ZRZUTY}}/u-direwolf.jpg"><figcaption>Ustawienia: Direwolf.</figcaption></figure></div>
-<p>W sekcji <b>Eter</b> jest główny wyłącznik nadawania i ścieżka depesz, biuletynów i zapytań. W sekcji <b>Direwolf</b> wybierasz połączenie AGWPE (port 8000) albo KISS po TCP (port 8001). Adres inny niż ten komputer pozwala użyć Direwolfa z sieci lokalnej; wtedy Eterion go nie uruchamia.</p>
+<figure><img src="{{ZRZUTY}}/u-direwolf.jpg"><figcaption>Ustawienia: Radio (Direwolf).</figcaption></figure></div>
+<p><b>Pozwól nadawać</b> w sekcji <b>Moja stacja</b> to główny wyłącznik nadawania, w eter i w net; bez niego program tylko słucha. W sekcji <b>Radio (Direwolf)</b> włączasz radio, wpisujesz ścieżkę depesz, biuletynów i zapytań oraz wybierasz połączenie AGWPE (port 8000) albo KISS po TCP (port 8001). Adres inny niż ten komputer pozwala użyć Direwolfa z sieci lokalnej; wtedy Eterion go nie uruchamia.</p>
 <h2>Znak i ikonka</h2>
 <p>Kliknięcie swojego znaku w lewym górnym rogu otwiera <b>Ustawienia → Moja stacja</b>, gdzie zmienisz znak, SSID i położenie. Ikonka jest w sekcji <b>Beacon</b>.</p>
 <p>Ikonkę wybierasz z wszystkich symboli APRS; po najechaniu widać polską nazwę. Są w dwóch grupach: <b>Podstawowe</b> i <b>Dodatkowe</b>. Na dodatkowych można umieścić <b>nakładkę</b>: jedną cyfrę 0–9 albo literę A–Z.</p>
@@ -109,10 +108,10 @@ KISSPORT 8001</pre>
 <figure><img src="{{ZRZUTY}}/belka.jpg"></figure>
 <table>
 <tr><th>Znak</th><td>Twoja stacja; kliknięcie otwiera Ustawienia → Moja stacja.</td></tr>
-<tr><th>eter, net, e-mail</th><td>Stan połączenia z Direwolfem, APRS-IS i pocztą. Zielony działa, żółty łączy, czerwony błąd, szary wyłączone. Kliknięcie otwiera właściwą sekcję Ustawień.</td></tr>
-<tr><th>Beacon | TX</th><td><b>Beacon</b> otwiera ustawienia beacona, <b>TX</b> od razu nadaje pozycję; obok czas ostatniego i następnego nadania.</td></tr>
-<tr><th>Szukaj stacji</th><td>Enter otwiera stację albo listę pasujących; <code>*</code> zastępuje dowolne znaki.</td></tr>
-<tr><th>Krzyżyk okna</th><td>Zamyka program; Direwolf działa dalej. W trybie „Jako serwer” zamyka tylko okno. ✕ na belce (dwa kliknięcia) zamyka program w przeglądarce.</td></tr>
+<tr><th>eter, net, e-mail</th><td>Stan połączenia z Direwolfem, APRS-IS i pocztą. Zielona dioda: działa. Zgaszona: brak połączenia, łączenie albo wyłączone. Kliknięcie otwiera właściwą sekcję Ustawień.</td></tr>
+<tr><th>Beacon | TX</th><td><b>Beacon</b> otwiera ustawienia beacona, <b>TX</b> od razu nadaje pozycję. Obok, gdy jest miejsce, widać kolejno: kiedy wysłano, kto powtórzył i kiedy następny.</td></tr>
+<tr><th>Znak (lupka)</th><td>Enter otwiera stację albo listę pasujących; <code>*</code> zastępuje dowolne znaki.</td></tr>
+<tr><th>Krzyżyk okna</th><td>Zamyka samo okno, a program działa dalej. Kończy go „Zakończ Eterion APRS” pod prawym przyciskiem na ikonie przy zegarze; Direwolf działa dalej. ✕ na belce (dwa kliknięcia) zamyka program w przeglądarce.</td></tr>
 </table>
 <h2>Zakładki panelu</h2>
 <table>
@@ -122,9 +121,8 @@ KISSPORT 8001</pre>
 <tr><th>Meteo, Telemetria</th><td>Pogoda i czujniki.</td></tr>
 <tr><th>Ramki</th><td>Surowe i opisane ramki.</td></tr>
 <tr><th>Monitor</th><td>Dziennik Direwolfa na żywo.</td></tr>
-<tr><th>Stacje floodujące, Blokady</th><td>Zbyt częste nadawanie i ukrywanie znaków.</td></tr>
-<tr><th>Ustawienia</th><td>Wszystkie opcje.</td></tr>
-<tr><th>Pomoc</th><td>APRS w praktyce i opis ścieżek WIDE: przez które digi przejdzie ramka.</td></tr>
+<tr><th>Flood, Blokady</th><td>Zbyt częste nadawanie i ukrywanie znaków.</td></tr>
+<tr><th>Ustawienia</th><td>Wszystkie opcje, a w sekcji <b>O APRS</b> APRS w praktyce i opis ścieżek WIDE.</td></tr>
 </table>
 <h2>Jak działają Ustawienia</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/ustawienia.jpg"><figcaption>Zakładka Ustawienia.</figcaption></figure>
@@ -148,29 +146,31 @@ KISSPORT 8001</pre>
 <p>Na mapie widać stacje i obiekty z ich ikonami APRS, a dla stacji w ruchu także ślad. Zielonkawa etykieta oznacza stację słyszaną z radia, fioletowa z internetu.</p>
 <h2>Poruszanie się po mapie</h2>
 <table>
-<tr><th>Przeciągnięcie lewym przyciskiem</th><td>Powiększa zaznaczony obszar.</td></tr>
-<tr><th>Przeciągnięcie prawym lub środkowym</th><td>Przesuwa mapę. To samo robi lewy z Ctrl lub Shift oraz strzałki.</td></tr>
-<tr><th>Kółko, dwuklik</th><td>Przybliżanie i oddalanie.</td></tr>
+<tr><th>Przeciągnięcie lewym przyciskiem</th><td>Przesuwa mapę. To samo robi środkowy przycisk i strzałki.</td></tr>
+<tr><th>Przeciągnięcie prawym przyciskiem</th><td>Powiększa zaznaczony obszar.</td></tr>
+<tr><th>Kółko, dwuklik</th><td>Kółko przybliża i oddala, dwa kliknięcia lewym przybliżają, a prawym oddalają.</td></tr>
+<tr><th>Pasek na górze mapy</th><td>Lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości.</td></tr>
 <tr><th>Prawy górny róg</th><td>Pełny ekran.</td></tr>
 <tr><th>Słupek w prawym dolnym rogu</th><td>+, −, Moja lokalizacja, zakładki mapy, rzeźba terenu, siatka lokatorów.</td></tr>
 <tr><th>Podziałka</th><td>Na dole mapy, w kilometrach i milach.</td></tr>
 <tr><th>Kliknięcie w ikonę</th><td>Chmurka z danymi stacji i przyciskami <b>Wyślij depeszę</b> oraz <b>Odpytaj</b>.</td></tr>
 <tr><th>Pionowa belka przy panelu</th><td>Zmienia podział okna; dwa kliknięcia przywracają domyślny.</td></tr>
 </table>
-<div class="rzad"><figure><img src="{{ZRZUTY}}/siatka.jpg"><figcaption>Siatka lokatorów: kolejne kliknięcia włączają zwykłą, gęstą i wyłączają.</figcaption></figure>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/siatka.jpg"><figcaption>Siatka lokatorów: przycisk włącza ją i wyłącza. W <b>Ustawienia → Mapa</b> wybiera się liczbę poziomów, od JO do JO90mg55ab, i napisy z lokatorami. Drobniejsze poziomy pokazują się po przybliżeniu.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/zakladki.jpg"><figcaption>Okienko zakładek obok przycisków mapy.</figcaption></figure></div>
 <h2>Zakładki mapy</h2>
 <p>Zakładka zapamiętuje miejsce i przybliżenie mapy, żeby wrócić tam jednym kliknięciem. Ustaw mapę, kliknij przycisk zakładek w słupku, wpisz nazwę i kliknij <b>Zapisz</b>. Bez nazwy zakładka dostanie lokator środka mapy.</p>
-<p>Kliknięcie nazwy przenosi mapę. Ołówek zmienia nazwę, a ✕ (dwa kliknięcia) usuwa zakładkę. Na górze są najczęściej używane. Zakładek jest najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zapisują się na komputerze, na którym otwarte jest okno.</p>
+<p>Kliknięcie nazwy przenosi mapę. Ołówek zmienia nazwę, a ✕ od razu usuwa zakładkę. Na górze są najczęściej używane. Zakładek jest najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zapisują się na komputerze, na którym otwarte jest okno.</p>
 <h2>Lista i szczegóły stacji</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/stacja.jpg"><figcaption>Szczegóły stacji.</figcaption></figure>
 <p>Zakładka <b>Stacje</b> pokazuje, kogo słychać: odległość, czas, opis i ścieżkę, którą przyszła ramka. Przełączniki <b>eter</b>, <b>net</b> i <b>ślady</b> filtrują widok, a <b>CZAS</b> i <b>ODLEGŁOŚĆ</b> zmieniają kolejność. <b>Wyczyść</b> usuwa listę i ślady.</p>
 <p>Kliknięcie stacji otwiera szczegóły: opis, status, odległość i azymut, pozycję, prędkość i kurs, wysokość, ścieżkę, liczbę ramek i ostatnie z nich. Stąd możesz:</p>
 <ul><li><b>wysłać depeszę</b>,</li><li><b>odpytać stację</b> przyciskiem <b>Odpytaj</b> (pozycja, status, kogo słyszy…),</li><li><b>zablokować</b> ją albo <b>pokazać na mapie</b>.</li></ul>
+<p>Czerwona <b>chorągiewka</b> przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Flood) przenosi mapę na tę stację, a lista zostaje otwarta.</p>
 <p>Gwiazdka w ścieżce, np. <code>SR9DEM*</code>, oznacza digi, które ramkę powtórzyło. <b>Powrót</b> wraca do listy.</p>
 <h2>Szukanie</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Wyszukiwanie po fragmencie znaku.</figcaption></figure>
-<p>Wpisz znak lub jego fragment w polu <b>Szukaj stacji</b>. Enter otwiera stację, jeśli pasuje tylko jedna lub wpisany jest cały znak; przy kilku pokazuje listę. Gwiazdka zastępuje dowolne znaki, np. <code>SP3*-7</code>.</p>
+<p>Wpisz znak lub jego fragment w polu z lupką <b>Znak</b>. Enter otwiera stację, jeśli pasuje tylko jedna lub wpisany jest cały znak; przy kilku pokazuje listę. Gwiazdka zastępuje dowolne znaki, np. <code>SP3*-7</code>.</p>
 <h2>Rodzaje map (Ustawienia → Mapa)</h2>
 <div class="blok"><figure class="prawo niski"><img src="{{ZRZUTY}}/u-mapa.jpg"><figcaption>Ustawienia: Mapa.</figcaption></figure>
 <table class="obok">
@@ -179,8 +179,8 @@ KISSPORT 8001</pre>
 <tr><th>Dokładna, z pliku</th><td>Ok. 1,5 GB, pobierana raz (<b>Pobierz mapę offline</b> albo <code>eterion --pobierz-mape</code>).</td></tr>
 <tr><th>OpenStreetMap z internetu</th><td>Wymaga stałego połączenia.</td></tr>
 </table>
-<p><b>Kolorystykę</b> mapy wybiera się osobno: jasna, ciemna albo wojskowa. Motyw nie narzuca mapy; program pamięta mapę ostatnio używaną przy każdym motywie.</p>
-<p><b>Tło pod znakiem stacji</b> poprawia czytelność etykiet. <b>Wielkości na mapie</b> otwierają okienko z wielkością ikon, znaków, nazw i przycisków (rozdział „Wygląd, powiększanie, dźwięki”).</p></div>
+<p><b>Kolorystykę</b> mapy wybiera się osobno: jasna, ciemna, wojskowa, morska albo kremowa. Motyw nie narzuca mapy; program pamięta przy każdym motywie ostatnio używaną mapę i jej ustawienia: kolorystykę, siatkę, rzeźbę terenu, temperatury, agregację i tło pod znakiem.</p>
+<p><b>Tło pod znakiem stacji</b> poprawia czytelność etykiet. Przycisk <b>Okno ustawień</b> otwiera okienko z wielkością ikon, znaków, nazw i przycisków (rozdział „Wygląd, powiększanie, dźwięki”).</p></div>
 <div class="rzad trzy"><figure><img src="{{ZRZUTY}}/mapa-prosta.jpg"><figcaption>Prosta, jasna.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/mapa-ciemna.jpg"><figcaption>Wektorowa, ciemna.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/mapa-wojskowa.jpg"><figcaption>Wektorowa, wojskowa.</figcaption></figure></div>
@@ -289,7 +289,7 @@ KISSPORT 8001</pre>
 </table>
 <p>Można włączyć obie drogi albo jedną. <b>TX</b> nadaje tymi samymi drogami, a gdy żadna nie jest włączona, wszystkimi dostępnymi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.</p>
 <h2>Dwie osobne ścieżki</h2>
-<p>Ścieżka beacona dotyczy tylko beacona. Druga ścieżka (<b>Ustawienia → Eter</b>) obowiązuje depesze, biuletyny i zapytania. Rozmowa może mieć jeszcze własną.</p>
+<p>Ścieżka beacona dotyczy tylko beacona. Druga ścieżka (<b>Ustawienia → Radio (Direwolf)</b>) obowiązuje depesze, biuletyny i zapytania. Rozmowa może mieć jeszcze własną.</p>
 <h2>Co to jest ścieżka</h2>
 <p>Ścieżka mówi, które digi mają powtórzyć Twoją ramkę i ile razy.</p>
 <table>
@@ -312,14 +312,14 @@ KISSPORT 8001</pre>
 <p class="uwaga"><b>Dobra praktyka:</b> każdy skok robią wszystkie pasujące digi w zasięgu, więc długa ścieżka zapycha kanał. Wybieraj najkrótszą, która wystarcza. Ścieżki z więcej niż trzema powtórzeniami program nie przyjmie.</p>
 <p>O tym, na co digi odpowiada, decyduje jego operator, więc pojedyncze digi może działać inaczej.</p>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/podpowiedzi.jpg"><figcaption>„Dostępne ścieżki” w ustawieniach beacona.</figcaption></figure>
-<figure><img src="{{ZRZUTY}}/pomoc.jpg"><figcaption>Zakładka Pomoc: APRS w praktyce, a niżej ten sam opis ścieżek.</figcaption></figure></div>
+<figure><img src="{{ZRZUTY}}/u-o-aprs.jpg"><figcaption>Ustawienia: O APRS. Najpierw APRS w praktyce, a niżej ten sam opis ścieżek.</figcaption></figure></div>
 <h2>Dostępne ścieżki</h2>
 <p>Przycisk <b>Dostępne ścieżki</b> jest przy każdym polu ścieżki. Proponuje ścieżki podstawowe oraz digi, które w ciągu 7 dni jako pierwsze powtórzyły Twoje ramki. Najechanie na propozycję rysuje ją na mapie, a kliknięcie wpisuje w pole. Gdy lista digi jest pusta, uzupełni się sama, na przykład po nadaniu beacona.</p>
 
 <h1>Biuletyny i zapytania</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/biuletyn.jpg"><figcaption>Zakładka Biuletyn.</figcaption></figure>
 <p><b>Biuletyn</b> to krótka wiadomość (do 67 znaków) do wszystkich w zasięgu, bez potwierdzeń. Nowa treść z tym samym numerem zastępuje poprzednią.</p>
-<ol><li>Otwórz zakładkę <b>Biuletyn</b> i wpisz treść.</li><li>Wybierz numer i powtarzanie: raz, 4 razy co 30 minut albo 12 razy co godzinę.</li><li>Ustaw ścieżkę i kliknij <b>Nadaj biuletyn</b>. Powtórki można przerwać.</li></ol>
+<ol><li>Otwórz zakładkę <b>Biuletyn</b> i wpisz treść.</li><li>Wybierz numer i powtarzanie: raz, 4 razy co 30 minut albo 12 razy co godzinę.</li><li>Ustaw ścieżkę i kliknij <b>Wyślij biuletyn</b>. Powtórki można przerwać.</li></ol>
 <p>Pod formularzem są biuletyny odebrane od innych. Krzyżyk usuwa wpis, a o nowym przypomina dźwięk.</p>
 <h2>Zapytaj eter</h2>
 <div class="blok">
@@ -354,14 +354,14 @@ KISSPORT 8001</pre>
 <p>Przydaje się do ustawiania wejścia audio; poziom („audio level”) w okolicy 50 to zwykle dobry punkt wyjścia.</p>
 </div>
 
-<h1>Stacje floodujące i Blokady</h1>
-<h2>Stacje floodujące</h2>
+<h1>Flood i Blokady</h1>
+<h2>Flood</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/obciazenie.jpg"><figcaption>Stacja nadająca za często.</figcaption></figure>
-<p>Zakładka <b>Stacje floodujące</b> wskazuje stacje, które same nadały przez radio za dużo ramek: domyślnie co najmniej 15 w 30 minut. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
+<p>Zakładka <b>Flood</b> wskazuje stacje, które same nadały przez radio za dużo ramek: domyślnie co najmniej 15 w 30 minut. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
 <p>Przy stacji widać liczbę ramek, średni odstęp i przycisk <b>Zablokuj</b>. <b>Zmień próg</b> prowadzi do ustawień. Licznik zaczyna od zera po uruchomieniu programu i po wyczyszczeniu listy ramek.</p>
 </div>
-<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-zamulacze.jpg"><figcaption>Ustawienia: Stacje floodujące.</figcaption></figure>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-zamulacze.jpg"><figcaption>Ustawienia: Flood.</figcaption></figure>
 <p>W Ustawieniach zmienisz próg: liczbę ramek i przedział w minutach.</p></div>
 <h2>Blokady</h2>
 <div class="blok">
@@ -398,14 +398,14 @@ KISSPORT 8001</pre>
 <p><b>Serwer</b> to komputer połączony z radiem. Działa na nim Direwolf i Eterion: odbiera, nadaje, wysyła beacon, potwierdza depesze i zapisuje dziennik, także wtedy, gdy nikt na niego nie patrzy. <b>Interfejs</b> to Eterion na drugim komputerze, który sam nie dotyka radia: pokazuje to, co ma serwer, i przekazuje mu Twoje kliknięcia. Depesza napisana na laptopie wychodzi więc z radia serwera, pod jego znakiem i ustawieniami.</p>
 <p>Łączność idzie przez <b>SSH</b>, standardowy szyfrowany dostęp do komputera z Linuksem. Eterion sam zestawia tak zwany tunel: nie trzeba nic pisać w terminalu ani otwierać panelu dla całej sieci, bo panel serwera słucha tylko lokalnie.</p>
 <table>
-<tr><th>Normalnie</th><td>Program z radiem i okno na tym samym komputerze.</td></tr>
-<tr><th>Jako serwer</th><td>Odbiera i nadaje w tle, bez otwierania okna. Można je otworzyć ikoną, a zamknięcie okna nie wyłącza programu; robi to „Zakończ Eterion APRS” z ikony przy zegarze.</td></tr>
+<tr><th>Lokalnie</th><td>Program z radiem i okno na tym samym komputerze.</td></tr>
+<tr><th>Jako serwer</th><td>Odbiera i nadaje w tle, a po starcie komputera nie otwiera okna. Można je otworzyć ikoną.</td></tr>
 <tr><th>Jako interfejs</th><td>Okno panelu z innego komputera. Własne radio tego komputera nie jest wtedy używane.</td></tr>
 </table>
 <h2>Zmiana trybu pracy</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/u-tryb.jpg"><figcaption>Ustawienia: Tryb pracy i autostart.</figcaption></figure>
-<p>W sekcji <b>Tryb pracy i autostart</b> widać aktualny tryb. <b>Zmień tryb pracy</b> otwiera okienko z trzema trybami. Kliknięcie od razu zmienia tryb. „Jako interfejs” za pierwszym razem pokaże w tym samym okienku pola na dane serwera; później łączy się sam. Żeby zmienić serwer, kliknij ten tryb jeszcze raz.</p>
+<p>W sekcji <b>Tryb pracy i autostart</b> widać aktualny tryb. <b>Zmień tryb pracy</b> otwiera okienko z trzema trybami. Kliknięcie od razu zmienia tryb. „Jako interfejs” za pierwszym razem pokaże w tym samym okienku pola na dane serwera; później łączy się sam. Żeby zmienić serwer, rozwiń pola strzałką na belce tego trybu.</p>
 <p>Tę sekcję otwiera też pole trybu na pasku statusu, a wybór trybu także prawy przycisk na ikonie programu.</p>
 </div>
 <figure class="sredni"><img src="{{ZRZUTY}}/tryb.jpg"><figcaption>Okienko „Tryb pracy”.</figcaption></figure>
@@ -414,7 +414,7 @@ KISSPORT 8001</pre>
 <li>Zainstaluj Eteriona i Direwolfa, ustaw znak, pozycję i radio, sprawdź odbiór.</li>
 <li>Zainstaluj serwer SSH i sprawdź adres komputera:<pre>sudo apt install openssh-server
 hostname -I</pre></li>
-<li>Wybierz tryb <b>Jako serwer</b> (tryb normalny też wystarczy, ale nie znajdzie go „Szukaj w sieci”).</li>
+<li>Wybierz tryb <b>Jako serwer</b> (tryb lokalny też wystarczy, ale nie znajdzie go „Szukaj w sieci”).</li>
 <li>Zaznacz <b>Uruchamiaj Eteriona przy starcie systemu</b>, żeby po zaniku prądu program wstał sam. Direwolf włączy się razem z nim.</li>
 <li>Jeśli masz zaporę, przepuść SSH i szukanie serwerów:<pre>sudo ufw allow ssh
 sudo ufw allow 8073/udp</pre></li>
@@ -446,7 +446,7 @@ sudo ufw allow 8073/udp</pre></li>
 <table>
 <tr><th>Hasło</th><td>Program go nie zapisuje; po restarcie zapyta ponownie, chyba że założysz klucz.</td></tr>
 <tr><th>Klucz</th><td>Zapisany w <code>~/.eterion/klucze/</code>; na serwerze wiersz w <code>~/.ssh/authorized_keys</code> z dopiskiem <code>eterion</code>. Pozwala tylko połączyć się z panelem, nie daje powłoki. Usunięcie wiersza odwołuje dostęp.</td></tr>
-<tr><th>Krzyżyk okna</th><td>W interfejsie zamyka tylko interfejs; serwer pracuje dalej. W trybie serwer zamyka samo okno.</td></tr>
+<tr><th>Krzyżyk okna</th><td>Zamyka samo okno, w interfejsie i na serwerze. „Zakończ Eterion APRS” w interfejsie kończy tylko interfejs; serwer pracuje dalej.</td></tr>
 <tr><th>Przez internet</th><td>„Szukaj w sieci” działa tylko lokalnie. Spoza domu wpisz adres ręcznie; potrzebny jest VPN albo przekierowanie portu SSH na routerze (wtedy z mocnym hasłem lub kluczem).</td></tr>
 </table>
 <h2>Gdy nie chce się połączyć</h2>
@@ -457,15 +457,17 @@ sudo ufw allow 8073/udp</pre></li>
 <tr><th>Panel nie odpowiada</th><td>Sprawdź, czy Eterion na serwerze działa i czy port panelu się zgadza.</td></tr></table>
 
 <h1>Wygląd, powiększanie, dźwięki</h1>
-<h2>Pięć motywów (Ustawienia → Wygląd)</h2>
+<h2>Sześć motywów (Ustawienia → Wygląd)</h2>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-jasny.jpg"><figcaption>Jasny</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-ciemny.jpg"><figcaption>Ciemny</figcaption></figure></div>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-aprsdroid.jpg"><figcaption>APRSdroid</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-wojskowy.jpg"><figcaption>Wojskowy</figcaption></figure></div>
-<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-morski.jpg"><figcaption>Morski</figcaption></figure><figure><img src="{{ZRZUTY}}/u-wyglad.jpg"><figcaption>Ustawienia: Wygląd.</figcaption></figure></div>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-morski.jpg"><figcaption>Morski</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-kremowy.jpg"><figcaption>Kremowy</figcaption></figure></div>
+<figure class="prawo"><img src="{{ZRZUTY}}/u-wyglad.jpg"><figcaption>Ustawienia: Wygląd.</figcaption></figure>
 <p>Motyw zmienia wygląd okna od razu po wyborze. <b>APRSdroid</b> wygląda jak aplikacja na telefonie: na liście stacji obok odległości jest kierunek świata (np. 11 km NE), a pod nią godzina odbioru.</p>
 <p>W tej samej sekcji włączysz <b>kreski połączeń</b> na mapie przy ramkach oraz <b>dymki z podpowiedziami</b> po najechaniu na przycisk.</p>
-<h2>Okienko „Wielkości”</h2>
-<div class="blok"><figure class="prawo waski"><img src="{{ZRZUTY}}/wielkosci.jpg"><figcaption>Okienko „Wielkości”.</figcaption></figure>
-<p>Otwiera je <b>Okno ustawień</b> w sekcji Wygląd albo <b>Wielkości na mapie</b> w sekcji Mapa. Okienko można przesunąć, rozwinięta jest w nim jedna część naraz i zostaje otwarte przy przełączaniu zakładek.</p>
+<p>Okno programu nie ma ramki systemu. Na końcu górnej belki są jego przyciski: czterostrzałka do przesuwania (działa też puste miejsce belki), minimalizacja, powiększenie i zamknięcie. Rozmiar zmienia się za brzeg okna. Ramkę przywraca odznaczenie <b>Ukryj ramkę okna</b>.</p>
+<h2>Okno ustawień</h2>
+<div class="blok"><figure class="prawo waski"><img src="{{ZRZUTY}}/wielkosci.jpg"><figcaption>Okno ustawień.</figcaption></figure>
+<p>Otwiera je przycisk <b>Okno ustawień</b> w sekcji Wygląd albo Mapa. Okienko można przesunąć, rozwinięta jest w nim jedna część naraz i zostaje otwarte przy przełączaniu zakładek.</p>
 <table class="obok"><tr><th>Interfejs</th><td>Tekst, listy (stacje, depesze, ramki, monitor), elementy, odstępy, górna belka, pasek statusu.</td></tr><tr><th>Mapa</th><td>Ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw).</td></tr></table>
 <p>Wielkości zmienia się co 5%. Kliknięcie w wartość wraca do 100%, a <b>Zresetuj</b> przywraca całą część.</p>
 <p>Zmiany widać od razu, ale na stałe zapisuje je dopiero <b>Zapisz</b>, w okienku albo w Ustawieniach. Dotyczą tego komputera.</p>
@@ -497,7 +499,7 @@ sudo ufw allow 8073/udp</pre></li>
 <table class="kod">
 <tr><th>eterion</th><td>Program we własnym oknie.</td></tr>
 <tr><th>eterion --pelny-ekran</th><td>Od razu na cały ekran.</td></tr>
-<tr><th>eterion --tryb serwer</th><td>Jednorazowo w trybie serwer (też <code>normalny</code>, <code>interfejs</code>).</td></tr>
+<tr><th>eterion --tryb serwer</th><td>Jednorazowo w trybie serwer (też <code>normalny</code>, czyli lokalny, <code>interfejs</code>).</td></tr>
 <tr><th>eterion --wybierz-tryb</th><td>Wybór trybu przed połączeniem z radiem.</td></tr>
 <tr><th>eterion --port 8074</th><td>Inny port strony (domyślnie 8073).</td></tr>
 <tr><th>eterion --bez-przegladarki</th><td>Bez otwierania okna.</td></tr>
@@ -507,7 +509,7 @@ sudo ufw allow 8073/udp</pre></li>
 <h2>Gdy coś nie działa</h2>
 <table class="siatka lewo"><thead><tr><th>Objaw</th><th>Co zrobić</th></tr></thead>
 <tr><th>Lampka eter nie świeci na zielono</th><td>Sprawdź, czy działa Direwolf i czy adres i port zgadzają się z jego konfiguracją (AGWPE 8000, KISS 8001). Zajrzyj do zakładki Monitor.</td></tr>
-<tr><th>Nie można nadawać</th><td>Wpisz znak i pozycję, zaznacz „Włącz” w sekcji „Eter”, kliknij Zapisz.</td></tr>
+<tr><th>Nie można nadawać</th><td>Wpisz znak i pozycję, zaznacz „Pozwól nadawać” w sekcji „Moja stacja”, kliknij Zapisz.</td></tr>
 <tr><th>Zmiana w Ustawieniach zniknęła</th><td>Kliknij Zapisz na dole zakładki, zanim zamkniesz program.</td></tr>
 <tr><th>Radio się nie kluczuje</th><td>Sprawdź linię <code>PTT</code> w <code>direwolf.conf</code> i uprawnienia do portu (grupa <code>dialout</code>).</td></tr>
 <tr><th>Brak stacji z internetu</th><td>Sprawdź „Włącz” w sekcji „APRS-IS”, promień i pozycję stacji.</td></tr>

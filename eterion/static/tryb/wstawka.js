@@ -13,7 +13,8 @@
       if (window.dispatchEvent(new Event('wybierz-tryb', { cancelable: true }))) location.href = '/tryb/';
     };
     var beacon = document.getElementById('beacon');
-    if (beacon) beacon.parentNode.insertBefore(b, beacon);
+    beacon = document.getElementById('beacon-split') || beacon;  // starszy panel miał jeden przycisk
+    if (beacon) beacon.parentNode.insertBefore(b, beacon.nextSibling);
     if (quit) quit.title = 'Zamknij interfejs, serwer działa dalej';
     if (closed) closed.textContent = 'Zamknięty jest tylko interfejs. Serwer działa dalej.';
   });

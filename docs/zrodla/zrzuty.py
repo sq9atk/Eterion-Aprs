@@ -292,13 +292,13 @@ def zakladka(st, nazwa):
     st.klik('[data-tab=%s]' % nazwa, .8)
 
 
-def ustawienia(st, sekcja, nazwa):
+def ustawienia(st, sekcja, nazwa, wys=None):
     st.js('document.querySelectorAll("#tab-settings details.section").forEach(d=>d.open=d.id===%s)' % json.dumps('set-' + sekcja))
     time.sleep(.7)
     st.js('document.querySelector("#set-%s").scrollIntoView()' % sekcja)
     if sekcja == 'serwer':  # przyciski tej kopii są zablokowane, a opis podaje katalog tymczasowy
         st.js('document.querySelectorAll("#set-serwer button").forEach(b=>b.disabled=false);document.querySelectorAll("#set-serwer [id$=-info]").forEach(e=>e.textContent="")')
-    st.zrzut(nazwa, '#set-' + sekcja, margines=8)
+    st.zrzut(nazwa, '#set-' + sekcja, wys, margines=8)
 
 
 def ruch():
@@ -329,13 +329,13 @@ def glowne(st):
         klasa = st.js('document.querySelector("#link-radio").className')
         st.js('["radio","aprsis"].forEach((k,i)=>document.querySelector("#link-"+k).className=[%s,%s][i]?%s:"link wylaczone")' % (json.dumps(r), json.dumps(n), json.dumps(klasa)))
         st.js('document.querySelector("#beacon-state").style.visibility="hidden"')
-        st.zrzut('lampki-' + nazwa, 'header', szer=250)
+        st.zrzut('lampki-' + nazwa, 'header', szer=282)
     st.idz(PORT)
     # mapa
     st.js(MAPA % '\\"Siatka lokatorów: wyłączona\\"')
     time.sleep(1)
     st.zrzut('siatka', '#map')
-    st.js('document.querySelector("[title^=Siatka]").click();document.querySelector("[title^=Siatka]").click()')
+    st.js('document.querySelector("[title^=Siatka]").click()')
     st.js('localStorage.setItem("zakladki",JSON.stringify(["Dom","Śląsk","Beskidy","Cała Polska"].map((n,i)=>({id:"z"+i,n:n,lat:50,lon:19,z:9,c:9-i,t:1}))))')
     st.klik('[title="Zakładki mapy"]')
     st.zrzut('zakladki', '#map')
@@ -356,7 +356,7 @@ def glowne(st):
     st.zrzut('zapytaj-stacje', '#query-dialog .dialog')
     st.klik('#query-close')
     for tab, nazwa, do in (('bulletins', 'biuletyn', '#bulletins li'), ('weather', 'meteo', '#weather li'), ('telemetry', 'telemetria', '#telemetry li'),
-                           ('console', 'monitor', '#console > *'), ('help', 'pomoc', None)):
+                           ('console', 'monitor', '#console > *')):
         zakladka(st, tab)
         time.sleep(.8)
         st.zrzut(nazwa, 'aside', do=do)
@@ -386,12 +386,13 @@ def okienka(st):
     for pole, w in (('aprsis.host', 'euro.aprs2.net'), ('aprsis.port', '14580'), ('direwolf.port', '8000')):  # adresy atrap
         st.wpisz('#tab-settings [name="%s"]' % pole, w)
     st.klik('#tab-settings [value=agwpe]')
-    for s in ('stacja', 'nadawanie', 'beacon', 'direwolf', 'aprsis', 'maile', 'mapa', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
+    for s in ('stacja', 'beacon', 'direwolf', 'aprsis', 'maile', 'mapa', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
         ustawienia(st, s, 'u-' + s)
         if s == 'beacon':
             st.napis('#set-beacon', 'Dostępne ścieżki', 1.5)
             st.zrzut('podpowiedzi', '#set-beacon', margines=8)
             st.napis('#set-beacon', 'Zwiń podpowiedzi')
+    ustawienia(st, 'o-aprs', 'u-o-aprs', 900)  # długa: tylko początek
     st.klik('#interface-open')
     st.js('document.querySelector("#sizes-map").open=true')
     st.zrzut('wielkosci', '#sizes-window')
@@ -487,7 +488,7 @@ def zdalnie(st):
 def motywy(st):
     zakladka(st, 'stations')
     st.okno(1200, 750)
-    for m in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'jasny'):
+    for m in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy', 'jasny'):
         zakladka(st, 'settings')
         st.js('document.querySelector("#set-wyglad").open=true')
         st.wpisz('#tab-settings [name=theme]', m)

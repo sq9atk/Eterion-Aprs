@@ -5,7 +5,7 @@
   var bar = document.getElementById('pasek');
   if (window.paskowyTryb || !bar) return;
   window.paskowyTryb = true;
-  var NAMES = { normalny: 'Normalny', serwer: 'Serwer', interfejs: 'Interfejs' };
+  var NAMES = { normalny: 'Lokalny', serwer: 'Serwer', interfejs: 'Interfejs' };
   var box = document.createElement('button'), label = document.createElement('small'),
     name = document.createElement('b'), info = document.createElement('small'), shown = '';
   box.type = 'button';
@@ -24,7 +24,7 @@
     if (!window.dispatchEvent(new Event('pokaz-tryb', { cancelable: true }))) return;
     // starszy panel na serwerze tego nie umie: osobna strona wyboru, której trzeba przekazać wygląd
     var look = document.documentElement.classList;
-    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : 'jasny');
+    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : look.contains('kremowy') ? 'kremowy' : 'jasny');
     location.href = '/tryb/';
   };
   bar.insertBefore(box, bar.firstChild);

@@ -29,7 +29,7 @@ def main():
     p.add_argument('--pelny-ekran', action='store_true', help='otwórz okno na pełnym ekranie')
     p.add_argument('--bez-ikony', action='store_true', help='nie pokazuj ikony przy zegarze')
     p.add_argument('--ikona', action='store_true', help=argparse.SUPPRESS)  # proces ikony przy zegarze
-    p.add_argument('--tryb', choices=modes.MODES, help='tryb pracy tylko na to uruchomienie: normalny, '
+    p.add_argument('--tryb', choices=modes.MODES, help='tryb pracy tylko na to uruchomienie: normalny (lokalny), '
                    'serwer (bez otwierania strony) albo interfejs (panel z innego komputera przez SSH)')
     p.add_argument('--wybierz-tryb', action='store_true', help='otwórz stronę z wyborem trybu pracy')
     p.add_argument('--pobierz-mape', action='store_true', help='pobierz mapę Polski i zakończ')
@@ -82,6 +82,9 @@ def main():
             _open_here(url + ('tryb/' if args.wybierz_tryb else ''), port, args.pelny_ekran)
         return
 
+    lock.truncate(0)  # od razu, żeby drugie uruchomienie nie trafiło na port z poprzedniego
+    lock.write(str(args.port))
+    lock.flush()
     _reap()
     config_path = os.path.join(config.CONFIG_DIR, 'ustawienia.json')
     try:
@@ -94,10 +97,6 @@ def main():
             return
         raise SystemExit('Port {} jest zajęty. Wybierz inny: eterion --port 8074'.format(args.port))
     _migrate()  # dopiero teraz: wiadomo, że program jeszcze nie działa
-    lock.seek(0)
-    lock.truncate()
-    lock.write(str(args.port))
-    lock.flush()
 
     def make_engine():
         store = Store(os.path.join(config.DATA_DIR, 'historia.db'))

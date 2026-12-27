@@ -57,7 +57,7 @@ Skrypt dodaje lokalne repozytorium `/var/db/repos/eterion` i ustawienia o nazwie
 Otwórz w programie Ustawienia.
 
 1. **Moja stacja:** wpisz swój znak i wskaż swoje miejsce na mapie.
-2. **Bez radia:** w sekcji „Direwolf” odznacz „Włącz”, a w „APRS-IS” zaznacz „Włącz”. Tyle wystarczy do odbioru. Żeby nadawać, wpisz passcode do swojego znaku i w sekcji „Eter” zaznacz „Włącz”.
+2. **Bez radia:** w sekcji „Radio (Direwolf)” odznacz „Używaj radia”, a w „APRS-IS” zaznacz „Włącz”. Tyle wystarczy do odbioru. Żeby nadawać, wpisz passcode do swojego znaku i w sekcji „Moja stacja” zaznacz „Pozwól nadawać”.
 3. **Z radiem:** utwórz w katalogu domowym plik `direwolf.conf`, na przykład:
 
        ADEVICE plughw:1,0

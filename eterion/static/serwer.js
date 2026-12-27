@@ -73,7 +73,7 @@ window.Serwer = function (env) {
         $('serwer-' + k).disabled = !!s[k];
         // pod przyciskiem tylko to, co trzeba wiedzieć: czemu nie działa albo że po restarcie program nie wstanie
         $('serwer-' + k + '-info').textContent = s[k] ? s[k] + '.' : (k === 'komputer' && !s.autostart
-          ? 'Uwaga: „Uruchamiaj Eteriona przy starcie systemu” jest tam wyłączone, więc Eterion APRS sam nie wstanie.' : '');
+          ? 'Uruchamianie Eteriona przy starcie systemu jest tam wyłączone. Po restarcie włącz go ręcznie.' : '');
       });
     }, function (e) { say(e.message); });
   }

@@ -4,9 +4,9 @@
 // Klasy motywu zależą tylko od motywu, a „mapa-…” i „kolor-…” (z mapa.js, setBase) tylko od mapy.
 window.Wyglad = (function () {
   var root = document.documentElement;
-  var THEMES = { ciemny: 'aprsdroid ciemny', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski' };
-  var ALL = ['aprsdroid', 'ciemny', 'droid', 'wojsko', 'morski', 'mapa-ciemna', 'mapa-osm', 'mapa-plik',
-    'kolor-jasna', 'kolor-ciemna', 'kolor-wojskowa'];
+  var THEMES = { ciemny: 'aprsdroid ciemny', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', kremowy: 'kremowy' };
+  var ALL = ['aprsdroid', 'ciemny', 'droid', 'wojsko', 'morski', 'kremowy', 'mapa-ciemna', 'mapa-osm', 'mapa-plik',
+    'kolor-jasna', 'kolor-ciemna', 'kolor-wojskowa', 'kolor-morska', 'kolor-kremowa'];
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function paint(classes, land) {
     ALL.forEach(function (name) {
@@ -19,7 +19,8 @@ window.Wyglad = (function () {
   function classesOf(theme) { return (THEMES[theme] || '').split(' '); }
 
   var saved = read('wyglad-klasy');
-  paint(saved === null ? classesOf(read('wyglad')) : saved.split(' '), read('wyglad-tlo'));
+  // pierwsze otwarcie: domyślny wygląd z config.py (Morski i ciemna mapa), zanim przyjdą ustawienia
+  paint(saved === null ? classesOf(read('wyglad') || 'morski').concat('mapa-ciemna', 'kolor-ciemna') : saved.split(' '), read('wyglad-tlo') || '#232a2e');
 
   return {
     // map: klasy mapy, land: kolor lądu, widoczny, zanim mapa się narysuje

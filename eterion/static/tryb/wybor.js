@@ -1,14 +1,16 @@
 // Wybór trybu pracy: jedno okienko, to samo w panelu (app.js) i na stronie /tryb/ (przed startem i bez połączenia).
-// Kliknięcie trybu od razu go zmienia. Pola pokazują się tylko dla interfejsu, gdy brakuje danych albo coś jest nie tak.
+// Kliknięcie trybu od razu go zmienia. Pola pokazują się tylko dla interfejsu: gdy brakuje danych, coś jest nie tak
+// albo ktoś rozwinie je strzałką na belce.
 // Plik jest zawsze z tego komputera, więc zna jego program, także gdy panel idzie ze starszego serwera.
 window.WyborTrybu = function (box, done) {
   'use strict';
   var MODES = [
-    ['normalny', 'Normalnie', 'Radio i okno na tym komputerze.'],
+    ['normalny', 'Lokalnie', 'Radio i okno na tym komputerze.'],
     ['serwer', 'Jako serwer', 'Pracuje w tle, steruje nim inny komputer.'],
     ['interfejs', 'Jako interfejs', 'Okno do Eteriona na innym komputerze. Tutejsze radio nie działa.']
   ];
-  var now = null, going = false, busy = false, opened = false, wanted = false, timer = 0, problem = '', picks = {}, f = {};
+  // wanted: true i false to pola rozwinięte i zwinięte ręcznie, null zostawia to programowi
+  var now = null, going = false, busy = false, opened = false, wanted = null, timer = 0, problem = '', picks = {}, f = {};
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -47,6 +49,16 @@ window.WyborTrybu = function (box, done) {
     b.appendChild(el('b', '', m[1]));
     b.appendChild(el('small', '', m[2]));
   });
+  var bar = box.insertBefore(el('div', 'belka'), picks.interfejs);
+  bar.appendChild(picks.interfejs);
+  var fold = bar.appendChild(button('rozwin', '', function () {
+    if (!now) return;
+    wanted = form.hidden;
+    draw(now);
+  }));
+  fold.title = 'Dane serwera';
+  fold.setAttribute('aria-label', 'Dane serwera');
+  fold.setAttribute('aria-expanded', 'false');
   var state = box.appendChild(el('p', 'stan'));
   state.setAttribute('role', 'status');
 
@@ -96,7 +108,7 @@ window.WyborTrybu = function (box, done) {
       } else connect(now.ssh);
       return;
     }
-    wanted = false;
+    wanted = null;
     if (same) return done(now);
     send('/tryb/ustaw', { mode: mode });
   }
@@ -108,7 +120,7 @@ window.WyborTrybu = function (box, done) {
     problem = '';
     lock();
     show('laczenie', data.mode === 'interfejs' || !data.mode ? 'Łączę…' : 'Przełączam…');
-    api(path, data).then(function (s) { busy = false; wanted = false; draw(s); }, function (e) {
+    api(path, data).then(function (s) { busy = false; wanted = null; draw(s); }, function (e) {
       busy = going = false;
       show('blad', problem = e.message);  // zostaje do następnego kliknięcia
     }).then(function () { lock(); poll(); });
@@ -136,15 +148,15 @@ window.WyborTrybu = function (box, done) {
       return done(s);
     }
     if (problem) show('blad', problem);
-    else if (link === 'nieznany') show('', '');  // mówi o tym część z odciskiem klucza
-    else if (t) show(link === 'polaczono' || link === 'laczenie' ? link : 'blad', t.text + (t.note ? '. ' + t.note : ''));
-    else show('', s.ready ? '' : 'Wybierz, jak ma pracować ten komputer.');
+    else if (t && link !== 'nieznany') show(link === 'polaczono' || link === 'laczenie' ? link : 'blad', t.text + (t.note ? '. ' + t.note : ''));
+    else show('', '');  // o nieznanym serwerze mówi część z odciskiem klucza
     trust.hidden = link !== 'nieznany';
     if (t) say(fingerprint, t.fingerprint);
     // gdy serwer nie odpowiada albo pyta o hasło, pola są od razu pod ręką
-    var fields = wanted || s.mode === 'interfejs' && (!t || link === 'haslo' || link === 'blad' || link === 'zmieniony');
+    var fields = wanted === null ? s.mode === 'interfejs' && (!t || link === 'haslo' || link === 'blad' || link === 'zmieniony') : wanted;
     if (form.hidden && fields && link === 'haslo') setTimeout(function () { f.password.focus(); }, 0);
     form.hidden = !fields;
+    fold.setAttribute('aria-expanded', fields);
   }
 
   function find() {
@@ -176,7 +188,7 @@ window.WyborTrybu = function (box, done) {
 
   return {
     // wait: strona czeka na połączenie i ma sama przejść do panelu
-    open: function (wait) { opened = true; wanted = false; going = !!wait; poll(); },
+    open: function (wait) { opened = true; wanted = null; going = !!wait; poll(); },
     close: function () { opened = false; going = false; clearTimeout(timer); },
     // tryb jest już inny, niż pokazuje strona pod okienkiem, a połączenia jeszcze nie ma
     waiting: function () { return !!now && now.mode === 'interfejs' && !(now.tunnel && now.tunnel.state === 'polaczono'); }

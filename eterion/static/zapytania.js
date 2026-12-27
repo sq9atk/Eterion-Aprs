@@ -121,9 +121,7 @@ window.Zapytania = function (app) {
 
   function close() { $('query-dialog').hidden = true; }
   $('query-close').onclick = close;
-  $('query-dialog').onkeydown = function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); close(); }
-  };
+  Pomoc.onEscape(4, function () { return !$('query-dialog').hidden; }, close);
   $('ask-air').onclick = function () { open(''); };
 
   return { open: open, frame: frame, redraw: redraw };
