@@ -82,7 +82,7 @@ class Wyglad(unittest.TestCase):
 
     def test_kazda_kolorystyka_ma_palety_i_klase(self):
         static = os.path.join(os.path.dirname(config.__file__), 'static')
-        for name, entry in (('prosta.js', '{}: '), ('wektor.js', '{}: {{'), ('gestosc.js', '{}: ['), ('wyglad.js', "'kolor-{}'"),
+        for name, entry in (('prosta.js', '{}: '), ('wektor.js', '{}: {{'), ('gestosc.js', '{}: ['), ('tereny.js', '{}: ['), ('wyglad.js', "'kolor-{}'"),
                             ('index.html', '<option value="{}"')):
             with open(os.path.join(static, name), encoding='utf-8') as f:
                 text = f.read()

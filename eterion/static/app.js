@@ -101,7 +101,7 @@
     interface: [['t', 'Tekst', 'litery w panelu'], ['j', 'Listy', 'stacje, depesze, ramki itd.'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
       ['g', 'Górna belka', ''], ['b', 'Pasek statusu', '']],
     map: [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
-      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]
+      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw, na końcu tereny i wody']]
   };
   function sizes(from) {  // od podanych procent do 200, co 5
     var out = [];
@@ -116,7 +116,7 @@
   Object.keys(SCALE_ROWS).forEach(function (place) {
     SCALE_ROWS[place].forEach(function (row) {
       scales[row[0]] = usual(row[0]);
-      SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2] : sizes({ s: 25, u: 80, g: 55 }[row[0]] || 70);
+      SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2, 3] : sizes({ s: 25, u: 80, g: 55 }[row[0]] || 70);
     });
   });
   var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
@@ -125,12 +125,14 @@
   var mapKind = 'prosta';
   function choices(k) {
     if (k === 'n' && mapKind === 'osm') return [1, 2];
-    return k === 'd' && (mapKind === 'osm' || mapKind === 'plik') ? [] : SCALES[k];
+    if (k !== 'd' || mapKind === 'wektor') return SCALES[k];
+    return mapKind === 'prosta' ? SCALES.d.slice(0, -1) : [];  // tereny i wody z +3 rysuje tylko wektorowa
   }
   function scaleOf(k) {  // wybór z innej mapy, przełożony na to, co da się na tej
+    if (k === 'd' && mapKind === 'prosta') return Math.min(2, scales.d);
     return k === 'n' && mapKind === 'osm' ? (scales.n > 1.05 ? 2 : 1) : scales[k];
   }
-  function measure() { Object.keys(scales).forEach(function (k) { real[k] = k === 'd' ? scales.d : scaleOf(k) * BASE[k]; }); }
+  function measure() { Object.keys(scales).forEach(function (k) { real[k] = k === 'd' ? scaleOf(k) : scaleOf(k) * BASE[k]; }); }
   function textSize() { return real.t * TEXT; }
   function mapSize() { return real.n * TEXT; }  // nazwy samej mapy
   function applyScales() {
@@ -177,7 +179,7 @@
   function showScales() {
     Object.keys(scales).forEach(function (k) {
       var able = choices(k), at = able.indexOf(scaleOf(k));
-      $('scale-' + k).textContent = k === 'd' ? (scales.d > 0 ? '+' : '') + scales.d : Math.round(scaleOf(k) * 100) + '%';
+      $('scale-' + k).textContent = k === 'd' ? (scaleOf(k) > 0 ? '+' : '') + scaleOf(k) : Math.round(scaleOf(k) * 100) + '%';
       $('scale-' + k).disabled = !able.length;
       $('scale-' + k + '-less').disabled = at <= 0;
       $('scale-' + k + '-more').disabled = at === able.length - 1;

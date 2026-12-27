@@ -5,11 +5,11 @@
 var wektorSilnik = (function () {
   var DIR = 'mapa-prosta/', MARGIN = 128, MINZ = 4, MAXZ = 18, DETAIL = 10, STREETS = 12;
   var COLORS = {
-    jasna: { land: '#f3f1ec', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
-    ciemna: { dark: true, land: '#232a2e', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
-    wojskowa: { dark: true, land: '#10160b', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] },
-    morska: { dark: true, land: '#0e2a3d', border: '#4fe0c0', text: '#e6f4fa', road: ['#e0ae4e', '#bd9c58', '#8d9a77', '#54809a', '#3a627c'] },
-    kremowa: { land: '#f0e6d2', border: '#8a5a44', text: '#3b3028', road: ['#c4572e', '#d58436', '#d9a94a', '#b5a180', '#cbbb9d'] }
+    jasna: { land: '#f3f1ec', water: '#a9cfe6', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
+    ciemna: { dark: true, land: '#232a2e', water: '#16405a', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
+    wojskowa: { dark: true, land: '#10160b', water: '#0c2320', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] },
+    morska: { dark: true, land: '#0e2a3d', water: '#17647f', border: '#4fe0c0', text: '#e6f4fa', road: ['#e0ae4e', '#bd9c58', '#8d9a77', '#54809a', '#3a627c'] },
+    kremowa: { land: '#f0e6d2', water: '#a9c9c4', border: '#8a5a44', text: '#3b3028', road: ['#c4572e', '#d58436', '#d9a94a', '#b5a180', '#cbbb9d'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---
@@ -78,12 +78,23 @@ var wektorSilnik = (function () {
     }
     return { p: out, box: box };
   }
-  // Z pliku bierzemy tylko to, co ta mapa rysuje: wody i drobne drogi od razu odpadają
+  // Z pliku bierzemy tylko to, co ta mapa rysuje: drobne drogi od razu odpadają
   function prepare(data, k) {
+    var ready = null;
+    function water() {  // przeliczane dopiero, gdy wody są włączone
+      return ready || (ready = {
+        rivers: data.w.map(function (w) { return project(w, k); }),
+        lakes: data.a.map(function (rings) {  // pierwszy pierścień to brzeg, następne to wyspy
+          var all = rings.map(function (r) { return project(r, k); });
+          return { rings: all, box: all[0].box };
+        })
+      });
+    }
     var roads = [[], [], [], [], []];
     data.r.forEach(function (r) { if (r[0] < 5) roads[r[0]].push(project(r[1], k)); });
     return {
       roads: roads,
+      water: water,
       borders: data.b.filter(function (b) { return b[0] === 0; }).map(function (b) { return project(b[1], k); }),
       places: data.p.map(function (p) { return { x: toX(p[0] / k), y: toY(p[1] / k), rank: p[2], name: p[3] }; })
     };
@@ -214,7 +225,8 @@ var wektorSilnik = (function () {
 
     var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0, ratio = Math.min(2, window.devicePixelRatio || 1);
     var detail = 0;  // „Detale” z Ustawień → Mapa: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
-    var colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { move: [], moveend: [], click: [] }, queued = false, loading = 0, gone = false;
+    var NATURE = 3, nature = false;  // od tego stopnia „Detali” także tereny, rzeki i jeziora
+    var tone = 'jasna', colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { move: [], moveend: [], click: [] }, queued = false, loading = 0, gone = false;
 
     function scale() { return Math.pow(2, zoom); }
     function screen(lat, lng) {
@@ -270,7 +282,10 @@ var wektorSilnik = (function () {
       function done() {
         loading--;
         busy();
-        repaint(name === 'ogolna' ? null : around(cellBox(info, name), entry.data.roads.concat([entry.data.borders])));
+        if (name === 'ogolna') return repaint(null);
+        var lists = entry.data.roads.concat([entry.data.borders]);
+        if (nature) lists.push(entry.data.water().rivers, entry.data.water().lakes);
+        repaint(around(cellBox(info, name), lists));
       }
       return null;
     }
@@ -414,8 +429,9 @@ var wektorSilnik = (function () {
       var view = [(ox + x0) / s, (oy + y0) / s, (ox + x1) / s, (oy + y1) / s];
       ctx.fillStyle = colors.land;
       ctx.fillRect(a[0], a[1], a[2] - a[0], a[3] - a[1]);
+      function seen(f) { return f.box[2] >= view[0] && f.box[0] <= view[2] && f.box[3] >= view[1] && f.box[1] <= view[3]; }
       function trace(f) {
-        if (f.box[2] < view[0] || f.box[0] > view[2] || f.box[3] < view[1] || f.box[1] > view[3]) return;
+        if (!seen(f)) return;
         var p = f.p, px = p[0] * s - ox, py = p[1] * s - oy, last = p.length - 2, pen = false;
         for (var i = 2; i <= last; i += 2) {
           var nx = p[i] * s - ox, ny = p[i + 1] * s - oy;
@@ -430,9 +446,27 @@ var wektorSilnik = (function () {
           py = ny;
         }
       }
-      // rzeźba pod drogami; obrazek rysuje się, gdy już dojdzie
+      // brzeg do wypełnienia musi zostać cały, więc odcinków poza widokiem nie pomijamy
+      function ring(f) {
+        var p = f.p, px = p[0] * s - ox, py = p[1] * s - oy;
+        ctx.moveTo(px, py);
+        for (var i = 2; i < p.length; i += 2) {
+          var nx = p[i] * s - ox, ny = p[i + 1] * s - oy;
+          if (Math.abs(nx - px) < 1.5 && Math.abs(ny - py) < 1.5) continue;
+          ctx.lineTo(px = nx, py = ny);
+        }
+        ctx.closePath();
+      }
+      // tereny i rzeźba pod drogami; obrazek rysuje się, gdy już dojdzie
+      var lngX = function (lng) { return toX(lng) * s - ox; }, latY = function (lat) { return toY(lat) * s - oy; };
+      if (nature && info) {
+        // z daleka jeden przeglądowy: kilkadziesiąt dokładnych zajęłoby za dużo pamięci
+        (zoom < DETAIL ? ['ogolna'] : shownCells).forEach(function (name) {
+          var img = tereny.get(name, tone, function () { redraw(boxOf(name)); });
+          if (img) rzezba.place(ctx, img, name, info, lngX, latY);
+        });
+      }
       if (rzezba.on() && info) {
-        var lngX = function (lng) { return toX(lng) * s - ox; }, latY = function (lat) { return toY(lat) * s - oy; };
         shownCells.forEach(function (name) {
           var r = rzezba.load(name);
           if (r.img) rzezba.paint(ctx, r.img, name, info, lngX, latY, colors.dark);
@@ -451,6 +485,13 @@ var wektorSilnik = (function () {
         ctx.strokeStyle = color;
         ctx.lineWidth = wide;
         ctx.stroke();
+      }
+      if (nature) {
+        ctx.beginPath();
+        parts.forEach(function (part) { part.water().lakes.filter(seen).forEach(function (f) { f.rings.forEach(ring); }); });
+        ctx.fillStyle = colors.water;
+        ctx.fill('evenodd');
+        stroke(function (p) { return p.water().rivers; }, colors.water, zoom < 9 ? 1 : zoom < 13 ? 1.6 : 3);
       }
       stroke(function (p) { return p.borders; }, colors.border, zoom < 8 ? 1.5 : 2.5);
       // pod większymi drogami
@@ -705,9 +746,11 @@ var wektorSilnik = (function () {
       update();
       fire('moveend');
     };
-    map.setStyle = function (tone, textSize, more) {
-      detail = more || 0;
-      colors = COLORS[tone] || COLORS.jasna;
+    map.setStyle = function (name, textSize, more) {
+      detail = Math.min(more || 0, NATURE - 1);  // przyroda to osobny stopień: dróg i nazw jest na nim tyle samo
+      nature = more >= NATURE;
+      tone = COLORS[name] ? name : 'jasna';
+      colors = COLORS[tone];
       size = textSize || 1;
       redraw();
     };

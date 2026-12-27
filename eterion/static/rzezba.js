@@ -24,20 +24,24 @@ var rzezba = (function () {
   }
   // info to spis mapy prostej; x i y przeliczają długość i szerokość na piksele płótna
   function paint(ctx, img, name, info, x, y, dark) {
+    ctx.globalAlpha = dark ? 0.6 : 0.8;
+    place(ctx, img, name, info, x, y);
+    // mocne to ten sam obrazek położony dwa razy: w większości Polski teren jest płaski i cień ledwo widać
+    if (level() === '2') place(ctx, img, name, info, x, y);
+    ctx.globalAlpha = 1;
+  }
+  // obrazek komórki na jej miejscu na mapie; tak samo leżą tereny.js
+  function place(ctx, img, name, info, x, y) {
     var at = name.split('_'), ogolna = name === 'ogolna';
     var w = ogolna ? info.w : info.w + at[0] * info.dx, e = ogolna ? 24.4 : w + info.dx;
     var s = ogolna ? info.s : info.s + at[1] * info.dy, n = ogolna ? 55 : s + info.dy;
     // w pasach po pół stopnia, bo odwzorowanie mapy rozciąga północ mocniej niż południe
     var strips = Math.round((n - s) / 0.5) || 1, high = img.height / strips;
     var left = Math.round(x(w)), wide = Math.round(x(e)) - left;
-    ctx.globalAlpha = dark ? 0.6 : 0.8;
-    // mocne to ten sam obrazek położony dwa razy: w większości Polski teren jest płaski i cień ledwo widać
-    var times = level() === '2' ? 2 : 1;
     for (var i = 0; i < strips; i++) {
       var top = Math.round(y(n - i * (n - s) / strips)), bottom = Math.round(y(n - (i + 1) * (n - s) / strips));
-      for (var k = 0; k < times && bottom > top && wide > 0; k++) ctx.drawImage(img, 0, i * high, img.width, high, left, top, wide, bottom - top);
+      if (bottom > top && wide > 0) ctx.drawImage(img, 0, i * high, img.width, high, left, top, wide, bottom - top);
     }
-    ctx.globalAlpha = 1;
   }
-  return { level: level, on: on, load: load, paint: paint };
+  return { level: level, on: on, load: load, paint: paint, place: place };
 }());
