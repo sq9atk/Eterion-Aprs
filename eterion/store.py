@@ -323,9 +323,9 @@ class Store(object):
         return True
 
     def mail_next(self):
-        rows = self._rows("SELECT id, ts, sender, text, line1, line2, tries, due, file FROM mail WHERE state='czeka' "
-                          "ORDER BY due, id LIMIT 1", ())
-        return dict(zip(('id', 'ts', 'sender', 'text', 'line1', 'line2', 'tries', 'due', 'file'), rows[0])) if rows else None
+        rows = self._rows("SELECT id, ts, sender, text, line1, line2, file FROM mail WHERE state='czeka' "
+                          "ORDER BY id LIMIT 1", ())
+        return dict(zip(('id', 'ts', 'sender', 'text', 'line1', 'line2', 'file'), rows[0])) if rows else None
 
     def mail_waiting(self):
         return self._rows("SELECT COUNT(*) FROM mail WHERE state='czeka'", ())[0][0]
@@ -335,7 +335,7 @@ class Store(object):
 
     def update_mail(self, mail_id, state, due):
         with self.lock:
-            self.db.execute('UPDATE mail SET state=?, due=?, tries=tries+1 WHERE id=?', (state, due, mail_id))
+            self.db.execute('UPDATE mail SET state=?, due=? WHERE id=?', (state, due, mail_id))
             self.db.commit()
 
     def commit(self):

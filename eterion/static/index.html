@@ -294,25 +294,21 @@
           <label>Serwer <input name="aprsis.host"></label>
           <label>Port <input name="aprsis.port" inputmode="numeric"></label>
         </div>
-        <label>Promień wokół mojej stacji, km <input name="aprsis.radius" inputmode="numeric"></label>
+        <label>Pokazuj stacje w promieniu (km) <input name="aprsis.radius" inputmode="numeric"></label>
         <label>Passcode Twojego znaku <input name="aprsis.passcode" inputmode="numeric" autocomplete="off"></label>
-        <p class="hint">Wymaga znaku i pozycji stacji. Żeby pracować bez radia, jak APRSdroid: wpisz passcode, włącz „Pozwól programowi nadawać” i wyłącz „Używaj radia” w sekcji Direwolf. Z włączonym radiem i passcode Twoje ramki idą jednocześnie w eter i do internetu. Cudzych program nie przekazuje. Bez passcode z internetu tylko odbiera. Daj inny numer po znaku (np. -5) niż na telefonie i pozostałych komputerach.</p>
       </details>
       <details class="section" id="set-maile">
         <summary>Powiadomienia e-mail</summary>
-        <label class="check"><input type="checkbox" name="smtp.enabled"> Przekazuj depesze do mnie na maila</label>
-        <label>Gotowy MAILER_DSN albo MAIL_URL (nieobowiązkowo) <input name="smtp.dsn" type="password" autocomplete="new-password" placeholder="smtp://login:haslo@serwer:587"></label>
-        <p class="hint">Po zapisaniu wypełni pola poniżej.</p>
+        <label class="check"><input type="checkbox" name="smtp.enabled"> Przekazuj depesze na email</label>
         <div class="pair">
           <label>Serwer SMTP <input name="smtp.host" autocomplete="off"></label>
           <label>Port <input name="smtp.port" inputmode="numeric"></label>
         </div>
-        <div class="radios" role="radiogroup" aria-label="Szyfrowanie"><span>Szyfrowanie</span><label><input type="radio" name="smtp.encryption" value="starttls" checked> STARTTLS (zwykle port 587)</label><label><input type="radio" name="smtp.encryption" value="ssl"> SSL/TLS (zwykle port 465)</label><label><input type="radio" name="smtp.encryption" value="none"> Bez szyfrowania (hasło idzie otwarcie)</label></div>
+        <div class="radios" role="radiogroup" aria-label="Szyfrowanie"><span>Szyfrowanie</span><label><input type="radio" name="smtp.encryption" value="starttls" checked> STARTTLS (zwykle port 587)</label><label><input type="radio" name="smtp.encryption" value="ssl"> SSL/TLS (zwykle port 465)</label><label><input type="radio" name="smtp.encryption" value="none"> Bez szyfrowania</label></div>
         <label>Login <input name="smtp.user" autocomplete="off"></label>
         <label>Hasło <input name="smtp.password" type="password" autocomplete="new-password"></label>
         <label>Adres nadawcy <input name="smtp.from" autocomplete="off" placeholder="taki jak login"></label>
         <label>Wyślij na adres <input name="smtp.to" autocomplete="off"></label>
-        <p class="hint">Mailem idzie każda depesza do Twojego znaku, także z innym SSID. Gdy nie ma internetu, program ponawia przez 3 dni.</p>
         <div class="row"><button type="button" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
       </details>
       <details class="section" id="set-mapa">
@@ -320,15 +316,12 @@
         <label>Mapa <select name="map"><option value="prosta" selected>Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: drogi z numerami i nazwami, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
         <label>Kolory mapy <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option><option value="oscyloskop">zielony oscyloskop</option></select></label>
         <button type="button" id="map-open" aria-expanded="false" aria-controls="sizes-window">Wielkości na mapie</button>
-        <p class="hint">Ikony, znaki, chmurki, ślady, nazwy, przyciski i detale, w osobnym okienku.</p>
         <label>Cieniowanie terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>
         <p class="hint" id="cieniowanie-blokada" hidden>Cieniowanie działa na mapie prostej i wektorowej: wybierz jedną z nich wyżej i kliknij „Zapisz”.</p>
-        <label class="check"><input type="checkbox" id="temperatury"> Temperatury na mapie</label>
-        <p class="hint">Wyłączone cieniowanie rysuje się najszybciej. Temperatury pochodzą ze stacji pogodowych odebranych w ostatniej godzinie.</p>
-        <label class="check"><input type="checkbox" id="gestosc"> Kolorowe pola zamiast wielu stacji przy dużym oddaleniu</label>
+        <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach pogodowych</label>
+        <label class="check"><input type="checkbox" id="gestosc"> Agregacja punktów</label>
         <p class="hint">Gdy na dużym obszarze jest ponad 100 stacji, kolor pola pokazuje, ile ich tam jest. Po przybliżeniu wracają zwykłe ikony.</p>
         <label class="check"><input type="checkbox" id="apla"> Apla pod znakiem stacji</label>
-        <p class="hint">Program pamięta mapę i jej kolory osobno dla każdego motywu. Kolor apli zależy od motywu. Działa od razu i dotyczy tego komputera.</p>
         <p class="hint" id="map-info"></p>
         <button type="button" id="map-update">Pobierz mapę Polski</button>
       </details>

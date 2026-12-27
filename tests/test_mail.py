@@ -175,32 +175,22 @@ class MailTest(unittest.TestCase):
         self.hear(':SQ9ABC   :raz')
         self.hear(':SQ9ABC   :dwa')
         self.assertEqual(self.mail.step(self.now + 5), 30)
-        self.assertEqual(self.state(), {'state': 'blad', 'text': 'Serwer odrzucił login lub hasło (535). Czeka: 2'})
+        self.assertEqual(self.state(), {'state': 'blad', 'text': 'Serwer odrzucił login lub hasło (535). Czeka: 1'})
 
-    def test_ponawia_po_bledzie(self):
+    def test_po_bledzie_nie_ponawia(self):
         self.server.code = 451
         self.hear(':SQ9ABC   :raz')
         self.flush()
-        self.assertEqual((self.server.failed, self.state()['text']), (1, 'Serwer odpowiedział błędem 451. Czeka: 1'))
+        self.assertEqual((self.server.failed, self.state()['text']), (1, 'Serwer odpowiedział błędem 451'))
         self.server.code = 250
-        self.flush(self.now + 60)
         self.flush(self.now + 9999)
-        self.assertEqual(self.texts(), ['raz'])
-        self.assertEqual(self.state()['state'], 'polaczono')
-
-    def test_poddaje_sie_po_trzech_dniach(self):
-        self.server.code = 451
-        self.hear(':SQ9ABC   :raz')
-        for hour in range(100):
-            self.flush(self.now + 5 + hour * 3600)
-        self.assertLess(self.server.failed, 80)
-        self.assertEqual(self.engine.store.mail_waiting(), 0)
+        self.assertEqual((self.texts(), self.engine.store.mail_waiting()), ([], 0))
 
     def test_brak_serwera(self):
         self.set(port=1)
         self.hear(':SQ9ABC   :raz')
         self.flush()
-        self.assertEqual(self.engine.store.mail_waiting(), 1)
+        self.assertEqual(self.engine.store.mail_waiting(), 0)
         self.assertIn('Brak połączenia', self.state()['text'])
 
     def test_bez_starttls_nie_wysyla_hasla(self):
@@ -235,8 +225,9 @@ class MailTest(unittest.TestCase):
         self.assertIn('Błąd szyfrowania', self.state()['text'])
         trusted = ssl.create_default_context(cafile=cert)
         with unittest.mock.patch('ssl.create_default_context', return_value=trusted):
-            self.flush(self.now + 9999)
-        self.assertEqual((self.texts(), self.server.logins), (['raz'], [('ja@example.pl', 'ta jne@', True)]))
+            self.hear(':SQ9ABC   :dwa')
+            self.flush()
+        self.assertEqual((self.texts(), self.server.logins), (['dwa'], [('ja@example.pl', 'ta jne@', True)]))
 
     def test_starttls(self):
         self.encrypted('starttls')
@@ -272,25 +263,6 @@ class MailTest(unittest.TestCase):
             config.save(path, self.engine.config)
             self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
             self.assertEqual(config.load(path)['smtp']['password'], 'ta jne@')
-
-    def test_dsn(self):
-        def read(dsn):
-            d = config.parse_dsn(dsn)
-            return d['host'], d['port'], d['encryption'], d['user'], d['password']
-        self.assertEqual(read('smtp://ja%40x.pl:a%23b%3A@smtp.x.pl:587'),
-                         ('smtp.x.pl', 587, 'starttls', 'ja@x.pl', 'a#b:'))
-        self.assertEqual(read('smtps://u:p@smtp.x.pl'), ('smtp.x.pl', 465, 'ssl', 'u', 'p'))
-        self.assertEqual(read('"smtp://u:p@smtp.x.pl:465"'), ('smtp.x.pl', 465, 'ssl', 'u', 'p'))
-        self.assertEqual(read('smtp://smtp.x.pl:587?encryption=tls&username=u&password=p'),
-                         ('smtp.x.pl', 587, 'starttls', 'u', 'p'))
-        for bad in ('sendmail://default', 'smtp://u:tajne#1@smtp.x.pl', 'smtp://u:tajne@smtp.x.pl:abc', 'smtp://'):
-            with self.assertRaises(config.ConfigError) as caught:
-                config.parse_dsn(bad)
-            self.assertNotIn('tajne', str(caught.exception))
-        self.set(dsn='smtp://kto%40x.pl:haslo@smtp.x.pl:587', password='', user='', host='')
-        smtp = self.engine.config['smtp']
-        self.assertEqual((smtp['host'], smtp['user'], smtp['password'], smtp['from'], 'dsn' in smtp),
-                         ('smtp.x.pl', 'kto@x.pl', 'haslo', 'kto@x.pl', False))
 
     def test_wylaczone_nic_nie_wysyla(self):
         self.set(enabled=False)

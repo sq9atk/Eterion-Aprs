@@ -139,11 +139,11 @@ Ustawienia → „Komputer z radiem” ma przyciski ponownego uruchomienia Direw
 
 ## Maile z depesz
 
-W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Można też wkleić `MAILER_DSN` albo `MAIL_URL` z Symfony, np. `smtp://login:haslo@serwer:587`. Odebrany obrazek przychodzi osobnym mailem „APRS: obrazek od …” z plikiem PNG w załączniku. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie ponawia przez 3 dni. Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki.
+W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Odebrany obrazek przychodzi osobnym mailem „APRS: obrazek od …” z plikiem PNG w załączniku. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie nie ponawia (opis błędu widać pod przyciskiem „Wyślij próbną”). Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki.
 
 ## Dużo stacji na dużym obszarze
 
-Przy dużym oddaleniu, gdy widać ponad 100 stacji, zamiast ikon i śladów mapa pokazuje kolorowe pola. Kolor mówi, ile stacji jest w polu, a opis kolorów stoi nad podziałką. Barwy są dobrane do kolorów mapy. Własna i wybrana stacja zostają widoczne, a po przybliżeniu wracają zwykłe ikony. Wyłącznik: Ustawienia → Mapa → „Kolorowe pola zamiast wielu stacji przy dużym oddaleniu”.
+Przy dużym oddaleniu, gdy widać ponad 100 stacji, zamiast ikon i śladów mapa pokazuje kolorowe pola. Kolor mówi, ile stacji jest w polu, a opis kolorów stoi nad podziałką. Barwy są dobrane do kolorów mapy. Własna i wybrana stacja zostają widoczne, a po przybliżeniu wracają zwykłe ikony. Wyłącznik: Ustawienia → Mapa → „Agregacja punktów”.
 
 ## Mapa wektorowa
 

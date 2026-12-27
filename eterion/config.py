@@ -4,7 +4,6 @@ import json
 import os
 import re
 import shutil
-import urllib.parse
 
 HOME = os.path.expanduser('~')
 # ustawienia, historia, mapa, klucze i dziennik w jednym katalogu
@@ -110,26 +109,7 @@ def _passcode(value):
     return str(int(text))
 
 
-def parse_dsn(dsn):
-    """MAILER_DSN albo MAIL_URL z Symfony. Błędy nie mogą zawierać adresu, bo jest w nim hasło."""
-    wrong = ConfigError('MAILER_DSN: wpisz np. smtp://login:haslo@serwer:587 (znaki specjalne w haśle jako %XX)')
-    try:
-        url = urllib.parse.urlsplit(str(dsn).strip().strip('"\''))
-        host, port = url.hostname, url.port
-        if url.scheme not in ('smtp', 'smtps') or not host or (port is None and url.netloc.rpartition(':')[2].isdigit()):
-            raise wrong
-    except ValueError:
-        raise wrong
-    query = dict(urllib.parse.parse_qsl(url.query))
-    ssl = url.scheme == 'smtps' or query.get('encryption') == 'ssl' or port == 465
-    return {'host': host, 'port': port or (465 if ssl else 587), 'encryption': 'ssl' if ssl else 'starttls',
-            'user': urllib.parse.unquote(url.username or '') or query.get('username', ''),
-            'password': urllib.parse.unquote(url.password or '') or query.get('password', '')}
-
-
 def _smtp(part, call, old):
-    if str(part.get('dsn') or '').strip():
-        part = dict(part, **parse_dsn(part['dsn']))
     s = {'enabled': bool(part['enabled']), 'host': str(part['host'] or '').strip(),
          'port': _number(part['port'], 1, 65535, 'Port serwera poczty'),
          'user': str(part['user'] or '').strip(), 'password': str(part['password'] or ''),

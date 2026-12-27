@@ -15,9 +15,6 @@ from .chat import parse
 from .images import ours
 from .programs import TOCALL
 
-# Odstępy po kolejnych nieudanych próbach, potem co godzinę
-RETRY = (30, 120, 600, 1800)
-GIVE_UP = 3 * 86400
 TIMEOUT = 20
 DAYS = ('pon', 'wto', 'śro', 'czw', 'pią', 'sob', 'nie')
 MONTHS = ('sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru')
@@ -55,7 +52,6 @@ def compose(c, row):
     message['From'] = c['from']
     message['To'] = c['to']
     message['Date'] = email.utils.formatdate(row['ts'], localtime=True)
-    # ten sam przy ponowieniu, więc skrzynka może odrzucić powtórkę
     message['Message-ID'] = '<aprs-{}-{}@{}>'.format(row['id'], int(row['ts']), c['from'].rpartition('@')[2])
     return message.as_string()
 
@@ -80,7 +76,7 @@ def send(c, message):
         server.sendmail(c['from'], [c['to']], message)
     finally:
         try:
-            server.quit()  # błąd po przyjęciu wiadomości nie może wywołać powtórki
+            server.quit()  # błąd po przyjęciu wiadomości nie może oznaczać nieudanej wysyłki
         except Exception:
             server.close()
 
@@ -103,7 +99,7 @@ def describe(e):
 
 
 class Mail(object):
-    """Kolejka jest w bazie, więc przeżywa brak internetu i ponowne uruchomienie."""
+    """Kolejka jest w bazie, więc niewysłane przeżywa ponowne uruchomienie. Każdą wiadomość wysyła raz."""
 
     def __init__(self, engine):
         self.engine = engine
@@ -177,26 +173,18 @@ class Mail(object):
             self.wake.wait(wait)
 
     def step(self, now):
-        """Wysyła jedną wiadomość. Zwraca, ile sekund czekać do następnej próby."""
+        """Wysyła jedną wiadomość. Zwraca, ile sekund czekać do następnej."""
         c = self.engine.config['smtp']
         row = self.store.mail_next() if c['enabled'] else None
         if not row:
             return 3600
-        if row['due'] > now:
-            return row['due'] - now
         self.report()
-        error, final, locked = '', now - row['ts'] > GIVE_UP, False
+        error, locked = '', False
         try:
             send(c, compose(c, row))
         except Exception as e:
             error, locked = describe(e), isinstance(e, smtplib.SMTPAuthenticationError)
         self.error = error
-        delay = RETRY[row['tries']] if row['tries'] < len(RETRY) else 3600
-        if not error:
-            self.store.update_mail(row['id'], 'wyslano', now)
-        elif final:
-            self.store.update_mail(row['id'], 'porzucono', now)
-        else:
-            self.store.update_mail(row['id'], 'czeka', now + delay)
+        self.store.update_mail(row['id'], 'porzucono' if error else 'wyslano', now)
         self.report()
-        return delay if locked else 1  # seria złych haseł z kolejki mogłaby zablokować konto
+        return 30 if locked else 1  # seria złych haseł z kolejki mogłaby zablokować konto

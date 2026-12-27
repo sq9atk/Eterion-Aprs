@@ -825,7 +825,6 @@
         if (f.type === 'checkbox') f.checked = config[g][k]; else f.value = config[g][k];
       });
     });
-    field('smtp.dsn').value = '';
     field('smtp.password').placeholder = config.smtp.password_set ? 'zapisane, puste = bez zmian' : '';
     symbols.show(config.beacon.symbol);
   }
@@ -836,7 +835,6 @@
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); if (f) out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
     });
-    out.smtp.dsn = field('smtp.dsn').value;
     return out;
   }
   var formDirty = false, saving = false;
