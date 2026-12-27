@@ -104,12 +104,24 @@ window.Pasek = function (app) {
     if ($('p-fill').style.width !== width) $('p-fill').style.width = width;
   }
 
+  // duży czas z sekundami i pod nim drugi; kliknięcie zamienia lokalny (LOC) z UTC
+  var utcBig = localStorage.getItem('zegar') === 'utc';
+  function clock(d) {
+    var loc = two(d.getHours()) + ':' + two(d.getMinutes()), utc = two(d.getUTCHours()) + ':' + two(d.getUTCMinutes());
+    text('p-time', (utcBig ? utc : loc) + ':' + two(d.getSeconds()));
+    text('p-other', utcBig ? loc + ' LOC' : utc + ' UTC');
+  }
+  $('p-clock').onclick = function () {
+    utcBig = !utcBig;
+    localStorage.setItem('zegar', utcBig ? 'utc' : 'loc');
+    clock(new Date(app.now() * 1000));
+  };
+
   var ticks = 0;
   function tick() {
     if (document.hidden) return;
     var d = new Date(app.now() * 1000);
-    text('p-time', two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()));
-    text('p-utc', two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ' UTC');
+    clock(d);
     text('p-version', app.version() || '–');
     beacon();
     last();
