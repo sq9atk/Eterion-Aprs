@@ -1,0 +1,17 @@
+/* Okienko wyboru trybu pracy (wybor.js). Kolory bierze ze strony, na której stoi: style.css albo tryb.css. */
+.wybor .tryb { display: block; width: 100%; margin: 0 0 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); text-align: left; text-transform: none; letter-spacing: 0; }
+.wybor .tryb:hover { background: var(--soft); }
+.wybor .tryb.teraz { border-color: var(--accent); background: var(--soft); box-shadow: inset 4px 0 0 var(--accent); }
+.wybor .tryb b, .wybor .tryb small { display: block; overflow-wrap: anywhere; }
+.wybor .tryb small { color: var(--dim); font-size: .92em; }
+.wybor .stan { margin: 4px 0 12px; padding: 8px 12px; border-left: 4px solid var(--dim); background: var(--soft); overflow-wrap: anywhere; }
+.wybor .stan:empty, .wybor .hint:empty { display: none; }
+.wybor .stan.polaczono { border-color: #2c9c58; }
+.wybor .stan.laczenie { border-color: #d99a00; }
+.wybor .stan.blad { border-color: var(--bad); }
+.wybor .zaufaj { margin-bottom: 14px; }
+.wybor .zaufaj p { margin: 0 0 6px; }
+.wybor .zaufaj code { display: block; margin-bottom: 6px; overflow-wrap: anywhere; cursor: text; }
+.wybor .dane { margin-bottom: 10px; }
+.wybor .szukaj { margin-bottom: 10px; }
+.wybor .pair .krotkie { flex: 0 0 110px; margin-left: 10px; }

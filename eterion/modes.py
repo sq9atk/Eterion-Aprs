@@ -7,7 +7,7 @@ import os
 import threading
 import uuid
 
-from . import config, tunnel
+from . import config, podsluch, tunnel
 
 MODES = ('normalny', 'serwer', 'interfejs')
 BOOT = uuid.uuid4().hex  # po nim strona poznaje, że program uruchomił się od nowa
@@ -23,7 +23,7 @@ class Panel(object):
         self.mode, self.ssh = 'normalny', None
         self.ready = False  # False, dopóki użytkownik wybiera tryb
         self.answerer = None  # szukaj.Answerer: odpowiada szukającym w sieci, gdy to serwer
-        self.restart = None  # ustawia go __main__: po zmianie trybu program uruchamia się od nowa
+        self.restart = None  # ustawia go __main__: restart programu na życzenie („Komputer z radiem”)
         try:
             with open(self.path, encoding='utf-8') as f:
                 data = json.load(f)
@@ -46,10 +46,12 @@ class Panel(object):
                 'engine': self.server.engine is not None, 'theme': self.theme(), 'boot': BOOT}
 
     def start(self, mode=None, password=None, remember=False):
-        """Uruchamia tryb. Przejście między normalnym a serwerem nie przerywa odbioru."""
+        """Uruchamia tryb bez restartu programu. Przejście między normalnym a serwerem nie przerywa odbioru."""
         with self.lock:
             self.mode = mode or self.mode
             self._stop_tunnel()
+            if (self.mode == 'interfejs') == (self.server.engine is not None):
+                podsluch.stop_all()  # dźwięk szedł z radia, którego już tu nie widać
             if self.mode == 'interfejs':
                 self._stop_engine()
                 if self.ssh:
@@ -63,21 +65,16 @@ class Panel(object):
             self.ready = True
 
     def choose(self, data):
-        """Wybór ze strony: zapisuje i przełącza. True, gdy program ma się teraz uruchomić od nowa."""
+        """Wybór ze strony: zapisuje i od razu przełącza."""
         mode = data.get('mode')
         if mode not in MODES:
             raise config.ConfigError('Wybierz tryb pracy')
         with self.lock:
             ssh = tunnel.validate(data.get('ssh')) if mode == 'interfejs' else self.ssh
             password, remember = _password(data), data.get('remember') is True
-            changed = self.ready and (mode != self.mode or ssh != self.ssh)
             config.save(self.path, {'mode': mode, 'ssh': ssh})
             self.ssh = ssh
-            if changed and self.restart:
-                self.restart(password, remember)
-                return True
             self.start(mode, password, remember)
-            return False
 
     def trust(self, data):
         with self.lock:

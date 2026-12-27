@@ -405,7 +405,7 @@ KISSPORT 8001</pre>
 <h2>Zmiana trybu pracy</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/u-tryb.jpg"><figcaption>Ustawienia: Tryb pracy i autostart.</figcaption></figure>
-<p>W sekcji <b>Tryb pracy i autostart</b> widać aktualny tryb. <b>Zmień tryb pracy</b> otwiera okienko z trzema przyciskami. „Normalnie” i „Jako serwer” wymagają drugiego kliknięcia, a „Jako interfejs…” prowadzi do strony z danymi serwera. Po zmianie Eterion uruchamia się od nowa.</p>
+<p>W sekcji <b>Tryb pracy i autostart</b> widać aktualny tryb. <b>Zmień tryb pracy</b> otwiera okienko z trzema trybami. Kliknięcie od razu zmienia tryb. „Jako interfejs” za pierwszym razem pokaże w tym samym okienku pola na dane serwera; później łączy się sam. Żeby zmienić serwer, kliknij ten tryb jeszcze raz.</p>
 <p>Tę sekcję otwiera też pole trybu na pasku statusu, a wybór trybu także prawy przycisk na ikonie programu.</p>
 </div>
 <figure class="sredni"><img src="{{ZRZUTY}}/tryb.jpg"><figcaption>Okienko „Tryb pracy”.</figcaption></figure>
@@ -425,7 +425,7 @@ sudo ufw allow 8073/udp</pre></li>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/ssh-dane.jpg"><figcaption>Dane serwera.</figcaption></figure>
 <p><b>Krok 2.</b> Wpisz użytkownika i hasło z <b>serwera</b> (nie z laptopa).</p>
 <table class="obok"><tr><th>Adres serwera</th><td>Np. 192.168.1.10.</td></tr><tr><th>Port SSH</th><td>Zwykle 22.</td></tr><tr><th>Użytkownik</th><td>Konto na serwerze, na którym działa Eterion.</td></tr><tr><th>Port panelu</th><td>Zwykle 8073.</td></tr><tr><th>Załóż klucz</th><td>Następne połączenia bez hasła.</td></tr></table>
-<p>Kliknij <b>Zapisz i uruchom</b>.</p></div>
+<p>Kliknij <b>Połącz</b>.</p></div>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/ssh-klucz.jpg"><figcaption>Pierwsze połączenie.</figcaption></figure>
 <p><b>Krok 3.</b> Przy pierwszym połączeniu program pokazuje <b>odcisk klucza</b> serwera. Możesz porównać go na serwerze poleceniem:</p>
 <pre class="obok">ssh-keygen -lf \

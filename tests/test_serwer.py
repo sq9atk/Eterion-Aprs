@@ -99,7 +99,7 @@ class SerwerTest(Baza):
     def test_restart_programu(self):
         self.assertEqual(self.ask(self.near, 'POST', '/api/serwer', {'what': 'program'})[0], 400)  # nie ma jak
         asked = []
-        self.far.panel.restart = lambda password, remember: asked.append(password)
+        self.far.panel.restart = lambda: asked.append(None)
         with mock.patch.object(self.far, 'shutdown') as shutdown:
             status, body, _ = self.ask(self.near, 'POST', '/api/serwer', {'what': 'program'})
             wait(lambda: shutdown.called)

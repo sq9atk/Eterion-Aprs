@@ -64,4 +64,5 @@
   }
   ask();
   setInterval(ask, 5000);
+  window.addEventListener('tryb-zmieniony', ask);
 }());

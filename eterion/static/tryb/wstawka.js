@@ -9,7 +9,9 @@
     b.id = 'zdalny';
     b.textContent = '⇄ ' + s.ssh.user + '@' + s.ssh.host;
     b.title = 'To panel z innego komputera: nadaje jego radio. Kliknij, żeby zmienić tryb pracy.';
-    b.onclick = function () { location.href = '/tryb/'; };
+    b.onclick = function () {  // panel otwiera okienko wyboru i odwołuje zdarzenie; starszy tego nie umie
+      if (window.dispatchEvent(new Event('wybierz-tryb', { cancelable: true }))) location.href = '/tryb/';
+    };
     var beacon = document.getElementById('beacon');
     if (beacon) beacon.parentNode.insertBefore(b, beacon);
     if (quit) quit.title = 'Zamknij interfejs, serwer działa dalej';

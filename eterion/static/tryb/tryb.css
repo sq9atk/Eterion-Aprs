@@ -18,36 +18,12 @@ h1 { margin: 0 0 12px; font-size: 22px; }
 label { display: block; margin-bottom: 10px; color: var(--dim); }
 input { font: inherit; }
 input:not([type=radio]):not([type=checkbox]) { display: block; width: 100%; margin-top: 2px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); cursor: text; }
-.mode { display: flex; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink); cursor: pointer; }
-.mode:hover { background: var(--soft); }
-.mode input { flex: none; margin: 4px 10px 0 0; cursor: pointer; }
-.mode b, .mode small { display: block; }
-.mode small, .hint { color: var(--dim); font-size: 13.5px; }
-fieldset { margin: 0 0 12px; padding: 4px 0 0; border: 0; }
 .pair { display: flex; }
 .pair > * { flex: 1; min-width: 0; }
-.pair > .short { flex: 0 0 110px; margin-left: 10px; }
 .check { color: var(--ink); cursor: pointer; }
-.check input { cursor: pointer; }
-.hint { margin: -4px 0 12px; }
+.hint { margin: -4px 0 12px; color: var(--dim); font-size: 13.5px; }
 button { padding: 8px 16px; border: 1px solid var(--main); border-radius: 3px; background: var(--main); color: #fff; font: inherit; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
-a { margin-left: 12px; color: var(--link); cursor: pointer; }
-#state { margin: 0 0 14px; padding: 9px 12px; border-left: 4px solid #7d9198; background: var(--soft); overflow-wrap: anywhere; }
-#state.polaczono { border-color: #2c9c58; }
-#state.laczenie { border-color: #d99a00; }
-#state.blad { border-color: var(--bad); }
-#state:empty, #error:empty, #warning:empty { display: none; }
-#error { color: var(--bad); }
-#trust { margin-bottom: 16px; }
-#search { margin-bottom: 12px; }
-#search-info { margin-top: 0; }
-#search-info:empty { display: none; }
-#found:not(:empty) { margin-bottom: 14px; }
-#found button { display: block; width: 100%; margin-bottom: 6px; border-color: var(--line); background: var(--soft); color: var(--ink); text-align: left; }
-#found button:hover { border-color: var(--accent); }
-#found b, #found small { display: block; overflow-wrap: anywhere; }
-#found small { color: var(--dim); }
 code { cursor: text; overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .aprsdroid main { border-top: 2px solid #33b5e5; border-radius: 2px; }
@@ -58,10 +34,9 @@ code { cursor: text; overflow-wrap: anywhere; }
 .droid main { background: transparent; }
 .droid button { border-width: 1px 0 0; border-color: #3a3d40; }
 .droid h1 { padding-bottom: 8px; border-bottom: 2px solid #33b5e5; font-weight: 400; }
-.droid .mode, .droid #found button { border-width: 0 0 1px; border-radius: 0; }
 .wojsko body { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .wojsko main { border: 1px solid var(--line); }
-.wojsko main, .wojsko button, .wojsko input, .wojsko .mode { border-radius: 0 !important; }
+.wojsko main, .wojsko button, .wojsko input { border-radius: 0 !important; }
 .wojsko h1, .wojsko b, .wojsko button { text-transform: uppercase; letter-spacing: .08em; }
 .wojsko h1 { color: var(--accent); }
 .wojsko button { border-color: var(--accent); color: var(--accent); }

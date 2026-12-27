@@ -1,7 +1,6 @@
 import argparse
 import fcntl
 import io
-import json
 import os
 import signal
 import subprocess
@@ -84,7 +83,6 @@ def main():
         return
 
     _reap()
-    secret = _restart_secret()
     config_path = os.path.join(config.CONFIG_DIR, 'ustawienia.json')
     try:
         server = Server(('127.0.0.1', args.port), None, args.mapa)
@@ -108,10 +106,10 @@ def main():
 
     panel = server.panel = modes.Panel(server, config.CONFIG_DIR, make_engine)
     panel.answerer = szukaj.Answerer(args.port)
-    again = {}
-    panel.restart = lambda password, remember: again.update(password=password, remember=remember)
+    again = threading.Event()
+    panel.restart = again.set
     if not args.wybierz_tryb:
-        panel.start(args.tryb, secret.get('password'), secret.get('remember') is True)
+        panel.start(args.tryb)
     stop = lambda *a: threading.Thread(target=server.shutdown).start()
     signal.signal(signal.SIGTERM, stop)
     if signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:  # zamknięty terminal: zakończ też tunel SSH
@@ -132,19 +130,15 @@ def main():
         icon.wait()
     podsluch.stop_all()
     panel.stop()
-    if again:
+    if again.is_set():
         server.server_close()
-        _restart(args, again)
+        _restart(args)
 
 
-def _restart(args, secret):
-    """Uruchamia program od nowa w tym samym procesie. Hasło SSH idzie potokiem, nie przez plik."""
+def _restart(args):
+    """Uruchamia program od nowa w tym samym procesie."""
     print('Uruchamiam się ponownie', flush=True)
-    read, write = os.pipe()
-    os.write(write, json.dumps(secret).encode('utf-8'))
-    os.close(write)
-    os.set_inheritable(read, True)
-    os.environ['ETERION_RESTART_FD'] = str(read)
+    os.environ['ETERION_RESTART'] = '1'
     # okno zostaje otwarte z poprzedniego uruchomienia, więc nie otwieramy drugiego
     command = [sys.executable, '-m', 'eterion', '--port', str(args.port), '--mapa', args.mapa, '--bez-przegladarki']
     for on, flag in ((args.pelny_ekran, '--pelny-ekran'), (args.bez_ikony, '--bez-ikony')):
@@ -155,7 +149,7 @@ def _restart(args, secret):
 
 def _reap():
     """Po restarcie w tym samym procesie: dzieci poprzedniego uruchomienia (okno, dźwięk) nie zostają jako zombie."""
-    if 'ETERION_RESTART_FD' not in os.environ:
+    if not os.environ.pop('ETERION_RESTART', None):
         return
     left = []
     for name in os.listdir('/proc'):
@@ -176,17 +170,6 @@ def _reap():
                     left.remove(pid)
             time.sleep(2)
     threading.Thread(target=wait, name='sprzatanie', daemon=True).start()
-
-
-def _restart_secret():
-    fd = os.environ.pop('ETERION_RESTART_FD', None)
-    if fd is None:
-        return {}
-    try:
-        with os.fdopen(int(fd), 'rb') as f:
-            return json.loads(f.read().decode('utf-8'))
-    except (OSError, ValueError):
-        return {}
 
 
 def _lock():

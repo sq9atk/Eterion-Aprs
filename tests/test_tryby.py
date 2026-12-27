@@ -70,15 +70,20 @@ class Tryby(unittest.TestCase):
         self.assertEqual(self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'inny'})[0], 400)
         self.assertEqual(self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'normalny'}, Origin='http://zla.example')[0], 403)
 
-    def test_zmiana_trybu_prosi_o_restart(self):
+    def test_zmiana_trybu_bez_restartu(self):
         s = self.server()
-        asked = []
-        s.panel.restart = lambda password, remember: asked.append(password)
-        status, body, _ = self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'normalny'})
-        self.assertEqual((status, json.loads(body.decode())['restart'], asked), (200, False, []))
-        status, body, _ = self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'serwer'})
-        self.assertEqual((status, json.loads(body.decode())['restart'], asked), (200, True, ['']))
-        self.assertEqual(modes.Panel(s, self.dir, None).mode, 'serwer')
+        s.panel.restart = self.fail
+        first = s.engine
+        with mock.patch.object(tunnel.Tunnel, 'start'):
+            status, body, _ = self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'interfejs', 'ssh': SSH, 'password': 'x'})
+            state = json.loads(body.decode())
+            self.assertEqual((status, state['mode'], state['engine'], state['tunnel']['state']), (200, 'interfejs', False, 'laczenie'))
+            self.assertEqual(self.ask(s, 'POST', '/tryb/ustaw', {'mode': 'interfejs', 'ssh': {}})[0], 400)
+        for mode in ('serwer', 'normalny'):
+            state = json.loads(self.ask(s, 'POST', '/tryb/ustaw', {'mode': mode})[1].decode())
+            self.assertEqual((state['mode'], state['engine'], state['tunnel'], state['ssh']), (mode, True, None, SSH))
+        self.assertIsNot(s.engine, first)
+        self.assertEqual(self.ask(s, 'GET', '/api/state')[0], 200)
 
     def test_wybor_przed_startem(self):
         s = self.server(engine=False)

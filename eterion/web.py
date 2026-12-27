@@ -463,14 +463,11 @@ class Handler(BaseHTTPRequestHandler):
         if not self.server.panel:
             return self._send(404, {'error': 'Nie ma takiego adresu'})
         try:
-            restart = False
             if self.path == '/tryb/zaufaj':
                 self.server.panel.trust(data)
             else:
-                restart = self.server.panel.choose(data)
-            self._send(200, dict(self.server.panel.status(), restart=restart))
-            if restart:
-                self._shutdown()
+                self.server.panel.choose(data)
+            self._send(200, self.server.panel.status())
         except ConfigError as e:
             return self._send(400, {'error': str(e)})
         except Exception as e:  # np. baza albo zapis pliku: powód ma zobaczyć użytkownik
@@ -528,7 +525,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(500, {'error': 'System odmówił ponownego uruchomienia komputera'})
         self._send(200, {'boot': modes.BOOT})
         if what == 'program':
-            self.server.panel.restart(None, False)
+            self.server.panel.restart()
             self._shutdown()
 
     def _get_radio(self):

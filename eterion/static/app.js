@@ -1314,15 +1314,13 @@
   function drawMode(m) {
     localMode = m;
     $('mode-now').textContent = 'Aktualny tryb: ' + ({ normalny: 'Normalny', serwer: 'Serwer', interfejs: 'Interfejs' }[m] || m);
-    Array.prototype.forEach.call($('mode-pick').querySelectorAll('button'), function (b) {
-      b.setAttribute('aria-pressed', b.dataset.mode === m);
-      b.classList.toggle('main', b.dataset.mode === m);
-    });
   }
-  if (localStorage.getItem('nowy-serwer')) {
+  function tellServer() {  // po przejściu w tryb serwer: program działa w tle, okno można zamknąć
+    if (!localStorage.getItem('nowy-serwer')) return;
     localStorage.removeItem('nowy-serwer');
     $('nowy-serwer').hidden = false;
   }
+  tellServer();
   $('nowy-serwer-ok').onclick = function () {
     $('nowy-serwer').hidden = true;
     map.invalidateSize({ pan: false });
@@ -1340,40 +1338,37 @@
       function (e) { box.checked = !box.checked; $('autostart-info').textContent = e.message; });
   };
   askMode();
-  function closeModeDialog() { $('mode-dialog').hidden = true; }
-  $('mode-open').onclick = function () {
-    askMode();  // tryb mógł się zmienić w innym oknie
-    $('mode-info').textContent = '';
+  // wybor.js jest z tego komputera; starszy program go nie ma, wtedy zostaje jego strona /tryb/
+  var modePicker = window.WyborTrybu && window.WyborTrybu($('mode-pick'), function (s) {
+    if (s.mode === 'serwer' && localMode !== 'serwer') localStorage.setItem('nowy-serwer', '1');
+    // panel pochodzi teraz z innego komputera, więc trzeba go wczytać od nowa
+    if (s.mode === 'interfejs' || localMode === 'interfejs') { location.reload(); return; }
+    mode = s.mode;
+    drawMode(s.mode);
+    closeModeDialog();
+    tellServer();
+    map.invalidateSize({ pan: false });
+    window.dispatchEvent(new Event('tryb-zmieniony'));
+  });
+  function openModeDialog() {
+    if (!modePicker) { location.href = '/tryb/'; return; }
     $('mode-dialog').hidden = false;
     $('mode-close').focus();
-  };
+    modePicker.open();
+  }
+  function closeModeDialog() {
+    $('mode-dialog').hidden = true;
+    if (modePicker.waiting()) location.reload();  // panelu pod spodem już nie ma, a nowy czeka na połączenie
+    modePicker.close();
+  }
+  $('mode-open').onclick = openModeDialog;
   $('mode-close').onclick = closeModeDialog;
   $('mode-dialog').onkeydown = function (e) {
     if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeModeDialog(); }
   };
   $('set-tryb').addEventListener('toggle', askMode);
-  function afterRestart(boot, m, left) {
-    fetch('/tryb/stan', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
-      if (s.boot === boot) throw new Error('jeszcze stary');
-      if (m === 'serwer') localStorage.setItem('nowy-serwer', '1');  // po odświeżeniu strona powie, że program działa w tle
-      location.reload();
-    }).catch(function () {
-      if (left) setTimeout(function () { afterRestart(boot, m, left - 1); }, 1000);
-      else $('mode-info').textContent = 'Program nie uruchomił się ponownie. Kliknij jego ikonę.';
-    });
-  }
-  Array.prototype.forEach.call($('mode-pick').querySelectorAll('button'), function (b) {
-    var m = b.dataset.mode;
-    if (m === 'interfejs') { b.onclick = function () { location.href = '/tryb/'; }; return; }
-    twice(b, 'Uruchomić ponownie?', function () {
-      if (m === localMode) return;
-      $('mode-info').textContent = 'Uruchamiam program ponownie…';
-      api('/tryb/ustaw', { mode: m }).then(function (s) {
-        if (s.restart) afterRestart(s.boot, m, 60);
-        else location.reload();
-      }, function (e) { $('mode-info').textContent = e.message; });
-    });
-  });
+  // przycisk z nazwą serwera na górze (tryb/wstawka.js)
+  window.addEventListener('wybierz-tryb', function (e) { e.preventDefault(); openModeDialog(); });
   var serwer = window.Serwer({ api: api, twice: twice, fit: fitBar });
   $('pick-start').onclick = function () { pick(true); };
   $('pick-cancel').onclick = function () { pick(false); };

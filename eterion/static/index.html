@@ -8,6 +8,7 @@
 <script src="wyglad.js"></script>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/tryb/wybor.css">
 </head>
 <body>
 <svg hidden xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -53,12 +54,7 @@
 <div id="mode-dialog" class="veil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mode-title">
     <h2 id="mode-title">Tryb pracy</h2>
-    <div class="row" id="mode-pick">
-      <button type="button" data-mode="normalny">Normalnie</button>
-      <button type="button" data-mode="serwer">Jako serwer</button>
-      <button type="button" data-mode="interfejs">Jako interfejs…</button>
-    </div>
-    <p class="hint" id="mode-info" role="status"></p>
+    <div id="mode-pick"></div>
     <div class="row"><button type="button" id="mode-close">Zamknij</button></div>
   </div>
 </div>
@@ -496,6 +492,7 @@
 <script src="dzwieki.js"></script>
 <script src="serwer.js"></script>
 <script src="/tryb/pasek-tryb.js"></script>
+<script src="/tryb/wybor.js"></script>
 <script src="zapytania.js"></script>
 <script src="ikony.js"></script>
 <script src="sciezki.js"></script>
