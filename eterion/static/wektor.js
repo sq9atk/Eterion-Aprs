@@ -671,7 +671,7 @@ var wektorSilnik = (function () {
       update();
       fire('moveend');
     }
-    function clamp(z) { return Math.max(MINZ, Math.min(MAXZ, Math.round(z))); }
+    function clamp(z) { return Math.max(MINZ, Math.min(MAXZ, z)); }  // bywa ułamkowe, po zaznaczeniu obszaru
     map.setView = function (at, z) {
       var p = latLng(at);
       moved(toX(p.lng), toY(p.lat), clamp(z === undefined ? zoom : z));
@@ -679,8 +679,8 @@ var wektorSilnik = (function () {
     };
     // przybliżenie tak, żeby punkt ekranu (px, py) został na swoim miejscu
     map.zoomBy = function (step, px, py) {
-      var z = clamp(zoom + step);
-      if (z === zoom) return;
+      var z = clamp(step > 0 ? Math.floor(zoom + step) : Math.ceil(zoom + step));
+      if (!step || z === zoom) return;
       var dx = px === undefined ? 0 : px - width / 2, dy = py === undefined ? 0 : py - height / 2;
       var f = 1 / scale() - 1 / Math.pow(2, z);
       moved(cx + dx * f, cy + dy * f, z);
@@ -763,7 +763,7 @@ var wektorSilnik = (function () {
         if (Math.abs(dx) > 8 && Math.abs(dy) > 8) {
           var x = cx + ((d.from[0] + d.to[0] - width) / 2) / s, y = cy + ((d.from[1] + d.to[1] - height) / 2) / s;
           var z = Math.log(Math.min(width / Math.abs(dx), height / Math.abs(dy))) / Math.LN2;
-          moved(x, y, clamp(zoom + Math.floor(z)));
+          moved(x, y, clamp(zoom + z));
         }
       } else if (map.dragged && (dx || dy || d.far)) {
         moved(cx - dx / s, cy - dy / s, zoom);

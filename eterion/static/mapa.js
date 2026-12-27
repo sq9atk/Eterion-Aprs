@@ -31,9 +31,17 @@ window.Mapa = function (app) {
     this._resetStateTimeout = setTimeout(this._resetState.bind(this), 0);
     var at = this._map, from = this._startPoint, to = this._point;
     if (Math.abs(to.x - from.x) > 8 && Math.abs(to.y - from.y) > 8) {
+      at.options.zoomSnap = 0;  // dokładnie tyle, żeby zaznaczony obszar wypełnił okno
       at.fitBounds(L.latLngBounds(at.containerPointToLatLng(from), at.containerPointToLatLng(to)), { animate: false });
+      at.options.zoomSnap = 1;
     }
   };
+  // Po zaznaczeniu obszaru przybliżenie bywa ułamkowe. Mapa ma je zachować, a +, −, kółko i dwuklik idą do najbliższego pełnego.
+  L.Map.prototype._limitZoom = function (zoom) { return Math.max(this.getMinZoom(), Math.min(this.getMaxZoom(), zoom)); };
+  function whole(map, zoom) { return zoom > map.getZoom() ? Math.floor(zoom + 1e-6) : Math.ceil(zoom - 1e-6); }
+  var setZoom = L.Map.prototype.setZoom, setZoomAround = L.Map.prototype.setZoomAround;
+  L.Map.prototype.setZoom = function (zoom, options) { return setZoom.call(this, whole(this, zoom), options); };
+  L.Map.prototype.setZoomAround = function (at, zoom, options) { return setZoomAround.call(this, at, whole(this, zoom), options); };
   L.Draggable.prototype._onDown = function (e) {
     if (e.touches) return dragDown.call(this, e);
     if (!selects(e)) dragDown.call(this, { type: 'mousedown', which: 1, button: 0, target: e.target, clientX: e.clientX, clientY: e.clientY });
