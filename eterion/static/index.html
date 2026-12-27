@@ -28,7 +28,7 @@
   <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
 </svg>
 <header>
-  <button id="own" type="button" title="Zmień znak, ikonkę i ścieżkę depesz">Eterion APRS</button>
+  <button id="own" type="button" title="Ustawienia mojej stacji">Eterion APRS</button>
   <button class="link" id="link-radio" title="Direwolf"><i></i><span>eter</span></button>
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>net</span></button>
   <button class="link" id="link-mail" title="Powiadomienia e-mail" hidden><i></i><span>e-mail</span></button>
@@ -49,17 +49,6 @@
   <button type="button" id="remote-follow" aria-pressed="false" title="To okno samo pokazuje tę zakładkę, stację i miejsce na mapie co zdalny interfejs">Podążaj</button>
   <button type="button" id="remote-more" aria-expanded="false">Historia</button>
   <ol id="remote-log" hidden></ol>
-</div>
-<div id="station-dialog" class="veil" hidden>
-  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="station-title" novalidate>
-    <h2 id="station-title">Moja stacja</h2>
-    <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
-    <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
-    <p class="caption">Ikonka <span id="station-symbol"></span></p>
-    <div id="station-symbols" class="symbols"></div>
-    <p id="station-error" role="status"></p>
-    <div class="row"><button class="main">Zapisz</button><button type="button" id="station-close">Zamknij</button></div>
-  </form>
 </div>
 <div id="mode-dialog" class="veil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mode-title">

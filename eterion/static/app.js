@@ -342,7 +342,7 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['station', 'mode', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['mode', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
 
   // --- okienko „Wielkości”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
 
@@ -1189,46 +1189,7 @@
       .then(function () { button.disabled = false; });
   };
 
-  // --- okienko mojej stacji ---
-
-  var stationForm = $('station-dialog').querySelector('form').elements;
-  callFields(stationForm.call, stationForm.ssid);
-  var stationPaths = pathPicker(stationForm.path.parentNode, stationForm.path);
-  var stationSymbols = Ikony.picker($('station-symbols'), $('station-symbol'));
-  function closeStationDialog() {
-    stationPaths.close();
-    $('station-dialog').hidden = true;
-  }
-  $('own').onclick = function () {
-    if (!config) return;
-    stationSymbols.build();
-    setCall(stationForm.call, stationForm.ssid, config.call);
-    stationForm.path.value = config.path;
-    $('station-error').textContent = '';
-    stationSymbols.show(config.beacon.symbol);
-    $('station-dialog').hidden = false;
-    stationForm.call.focus();
-  };
-  $('station-close').onclick = closeStationDialog;
-  $('station-dialog').onkeydown = function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeStationDialog(); }
-  };
-  $('station-dialog').querySelector('form').onsubmit = function (e) {
-    e.preventDefault();
-    var data = Object.assign({}, config, {
-      call: getCall(stationForm.call, stationForm.ssid), path: stationForm.path.value,
-      beacon: Object.assign({}, config.beacon, { symbol: stationSymbols.value })
-    });
-    saving++;
-    api('/api/config', data).then(function (c) {
-      saving--;
-      useConfig(c, true);
-      closeStationDialog();
-    }, function (err) {
-      saving--;
-      $('station-error').textContent = err.message;
-    });
-  };
+  $('own').onclick = function () { openSettings('set-stacja'); };
 
   // --- podgląd zdalnego sterowania ---
 

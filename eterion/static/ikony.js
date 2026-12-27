@@ -100,8 +100,7 @@ var Ikony = (function () {
     }
     return {
       build: build,
-      show: function (code) { value = code; sync(); mark(); },
-      get value() { return value; }
+      show: function (code) { value = code; sync(); mark(); }
     };
   }
 

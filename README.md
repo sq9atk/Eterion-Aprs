@@ -53,7 +53,7 @@ Przeciągnij lewym przyciskiem po mapie, żeby powiększyć zaznaczony obszar. M
 
 Lupa (albo Enter) w polu „Szukaj stacji” otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
 
-Okienka programu („Moja stacja”, „Wyślij obrazek”, zapytania i „Wielkości”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
+Okienka programu („Wyślij obrazek”, zapytania i „Wielkości”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
 
 ## Powiększanie
 
@@ -76,7 +76,7 @@ Ikonę swojej stacji na mapach wybiera się z listy wszystkich symboli APRS z po
 
 ## Ścieżki i biuletyny
 
-Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w Ustawieniach → Beacon (otwiera je też przycisk „Beacon” na górze), a ścieżkę depesz w Ustawieniach → Eter albo po kliknięciu swojego znaku; tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
+Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w Ustawieniach → Beacon (otwiera je też przycisk „Beacon” na górze), a ścieżkę depesz w Ustawieniach → Eter; tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
 
 Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Dostępne ścieżki”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
 
