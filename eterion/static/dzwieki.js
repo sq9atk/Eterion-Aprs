@@ -16,7 +16,6 @@ window.Dzwieki = function (env) {
     if (!here || here.mode === 'interfejs' || !c || !c.transmit || !c.direwolf.enabled) return false;
     return /^(127\.|localhost$|::1$)/.test(c.direwolf.host);
   }
-  function card() { return options.karta === undefined ? !radioHere() : options.karta; }
   function speaker() { return !!options.glosniczek && here && here.speaker === 'gotowy'; }
 
   function send(kind) {
@@ -25,7 +24,7 @@ window.Dzwieki = function (env) {
   }
 
   function play(kind) {
-    if (!here || !on(kind) || !(speaker() || (card() && here.player))) return;
+    if (!here || !on(kind) || !(speaker() || here.player)) return;
     if (kind === 'pakiet') {
       // wiadomość przychodzi zaraz po swojej ramce: wtedy gra tylko jej dźwięk
       if (waiting || Date.now() - last < 500) return;
@@ -38,12 +37,11 @@ window.Dzwieki = function (env) {
 
   function draw() {
     KINDS.forEach(function (k) { $('dzwiek-' + k).checked = on(k); });
-    $('dzwiek-karta').checked = card();
     var state = here ? here.speaker : 'brak';
-    $('dzwiek-glosniczek-pole').hidden = state === 'brak';
-    $('dzwiek-glosniczek').checked = !!options.glosniczek && state === 'gotowy';
-    $('dzwiek-glosniczek').disabled = state !== 'gotowy';
-    $('dzwiek-radio').hidden = !radioHere();
+    $('dzwiek-wyjscie-pole').hidden = state === 'brak';  // bez głośniczka nie ma z czego wybierać
+    $('dzwiek-wyjscie').value = speaker() ? 'glosniczek' : 'karta';
+    $('dzwiek-wyjscie').options[1].disabled = state !== 'gotowy';
+    $('dzwiek-radio').hidden = !radioHere() || !!speaker();
     var note = [];
     if (state === 'wymaga') note.push('Żeby włączyć głośniczek komputera, wpisz raz w terminalu: ' + here.command);
     if (here && !here.player) note.push('Brak programu paplay ani aplay, więc karta dźwiękowa nie zagra.');
@@ -61,9 +59,10 @@ window.Dzwieki = function (env) {
       .then(function (s) { if (s) { here = s; draw(); } }, function () {});
   }
 
-  KINDS.concat('karta', 'glosniczek').forEach(function (k) {
+  KINDS.forEach(function (k) {
     $('dzwiek-' + k).onchange = function () { options[k] = this.checked; save(); };
   });
+  $('dzwiek-wyjscie').onchange = function () { options.glosniczek = this.value === 'glosniczek'; save(); };
   KINDS.forEach(function (k) { $('dzwiek-test-' + k).onclick = function () { send(k); }; });
   $('set-dzwieki').addEventListener('toggle', ask);
   ask();

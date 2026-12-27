@@ -814,8 +814,30 @@
   // --- ustawienia ---
 
   function field(name) { return choice($('tab-settings').elements[name]); }
+
+  // --- znak i SSID: w ustawieniach to jeden napis (SP3ABC-7), na stronie dwa pola ---
+
+  function setCall(call, ssid, value) {
+    var parts = String(value || '').trim().split('-');
+    call.value = parts[0];
+    ssid.value = parts[1] || '';
+  }
+  function getCall(call, ssid) {
+    var base = call.value.trim();
+    return base && ssid.value && base.indexOf('-') < 0 ? base + '-' + ssid.value : base;
+  }
+  function callFields(call, ssid) {
+    for (var n = 0; n <= 15; n++) {
+      var option = ssid.appendChild(el('option', '', n ? '-' + n : 'brak'));
+      option.value = n || '';
+    }
+    // wpisany w całości „SP3ABC-7” rozchodzi się na oba pola
+    call.addEventListener('change', function () { if (/-([1-9]|1[0-5])$/.test(call.value.trim())) setCall(call, ssid, call.value); });
+  }
+  callFields(field('call'), field('ssid'));
   function fillSettings() {
-    ['call', 'lat', 'lon', 'path', 'map', 'map_tone', 'theme', 'spam_count', 'spam_minutes'].forEach(function (k) { field(k).value = config[k] === null || config[k] === undefined ? '' : config[k]; });
+    setCall(field('call'), field('ssid'), config.call);
+    ['lat', 'lon', 'path', 'map', 'map_tone', 'theme', 'spam_count', 'spam_minutes'].forEach(function (k) { field(k).value = config[k] === null || config[k] === undefined ? '' : config[k]; });
     field('ascii').checked = config.ascii;
     field('transmit').checked = config.transmit;
     ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
@@ -830,7 +852,7 @@
   }
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
-    var out = { call: field('call').value, lat: coord('lat'), lon: coord('lon'), map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked };
+    var out = { call: getCall(field('call'), field('ssid')), lat: coord('lat'), lon: coord('lon'), map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked };
     ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); if (f) out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
@@ -1132,6 +1154,7 @@
   // --- okienko mojej stacji ---
 
   var stationForm = $('station-dialog').querySelector('form').elements;
+  callFields(stationForm.call, stationForm.ssid);
   var stationPaths = pathPicker(stationForm.path.parentNode, stationForm.path);
   var stationSymbols = Ikony.picker($('station-symbols'), $('station-symbol'));
   function closeStationDialog() {
@@ -1141,7 +1164,7 @@
   $('own').onclick = function () {
     if (!config) return;
     stationSymbols.build();
-    stationForm.call.value = config.call;
+    setCall(stationForm.call, stationForm.ssid, config.call);
     stationForm.path.value = config.path;
     $('station-error').textContent = '';
     stationSymbols.show(config.beacon.symbol);
@@ -1155,7 +1178,7 @@
   $('station-dialog').querySelector('form').onsubmit = function (e) {
     e.preventDefault();
     var data = Object.assign({}, config, {
-      call: stationForm.call.value, path: stationForm.path.value,
+      call: getCall(stationForm.call, stationForm.ssid), path: stationForm.path.value,
       beacon: Object.assign({}, config.beacon, { symbol: stationSymbols.value })
     });
     saving++;

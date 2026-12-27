@@ -54,7 +54,7 @@
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="station-title" novalidate>
     <h2 id="station-title">Moja stacja</h2>
     <button type="button" class="x" id="station-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
-    <label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label>
+    <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
     <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
     <p class="caption">Ikonka <span id="station-symbol"></span></p>
     <div id="station-symbols" class="symbols"></div>
@@ -266,7 +266,7 @@
       <div class="scroll">
       <details class="section" id="set-stacja">
         <summary>Moja stacja</summary>
-        <label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label>
+        <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
         <div class="pair">
           <label>Szerokość <input name="lat" inputmode="decimal"></label>
           <label>Długość <input name="lon" inputmode="decimal"></label>
@@ -351,9 +351,8 @@
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-wiadomosc"> Otrzymana depesza lub biuletyn</label><button type="button" id="dzwiek-test-wiadomosc">Odsłuchaj</button></div>
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-pakiet"> Odebrany pakiet (pyknięcie), według filtra z zakładki „Pakiety”</label><button type="button" id="dzwiek-test-pakiet">Odsłuchaj</button></div>
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-nadawanie"> Nadawanie ramki</label><button type="button" id="dzwiek-test-nadawanie">Odsłuchaj</button></div>
-        <label class="check"><input type="checkbox" id="dzwiek-karta"> Graj przez kartę dźwiękową (głośniki)</label>
-        <p class="hint" id="dzwiek-radio" hidden>Ten komputer nadaje przez radio i jego karta dźwiękowa może iść do radiostacji. Włącz tylko, gdy głośniki są na innym wyjściu, bo dźwięk może pójść w eter.</p>
-        <label class="check" id="dzwiek-glosniczek-pole" hidden><input type="checkbox" id="dzwiek-glosniczek"> Używaj głośniczka PC zamiast karty dźwiękowej</label>
+        <label id="dzwiek-wyjscie-pole" hidden>Wyjście dźwięku <select id="dzwiek-wyjscie"><option value="karta">Karta dźwiękowa</option><option value="glosniczek">Głośniczek PC</option></select></label>
+        <p class="hint" id="dzwiek-radio" hidden>Ten komputer nadaje przez radio: dźwięk z karty może pójść w eter.</p>
         <p class="hint" id="dzwiek-info" role="status"></p>
       </details>
       <details class="section" id="set-zamulacze">
