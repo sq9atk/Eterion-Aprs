@@ -23,6 +23,7 @@
   <symbol id="i-z-telemetry" viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0M8 12l3.500-4.500M2 14h12"/></symbol>
   <symbol id="i-z-spammers" viewBox="0 0 16 16"><path d="M2 14V9M6 14V5M10 14V7.500M14 14V2"/></symbol>
   <symbol id="i-z-blocked" viewBox="0 0 16 16"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M3.500 3.500l9 9"/></symbol>
+  <symbol id="i-przesun" viewBox="0 0 16 16"><path d="M8 1.500v13M1.500 8h13M6 3.500l2-2 2 2M6 12.500l2 2 2-2M3.500 6l-2 2 2 2M12.500 6l2 2-2 2"/></symbol>
   <symbol id="i-z-help" viewBox="0 0 16 16"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M6 6.300a2 2 0 1 1 2.900 1.800c-.600.300-.900.700-.900 1.400M8 11.300v.900"/></symbol>
   <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
 </svg>
@@ -52,32 +53,31 @@
 <div id="station-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="station-title" novalidate>
     <h2 id="station-title">Moja stacja</h2>
-    <button type="button" class="x" id="station-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
     <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
     <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
     <p class="caption">Ikonka <span id="station-symbol"></span></p>
     <div id="station-symbols" class="symbols"></div>
     <p id="station-error" role="status"></p>
-    <div class="row"><button class="main">Zapisz</button><button type="button" id="station-cancel">Anuluj</button></div>
+    <div class="row"><button class="main">Zapisz</button><button type="button" id="station-close">Zamknij</button></div>
   </form>
 </div>
 <div id="mode-dialog" class="veil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mode-title">
     <h2 id="mode-title">Tryb pracy</h2>
-    <button type="button" class="x" id="mode-close" title="Zamknij" aria-label="Zamknij">✕</button>
     <div class="row" id="mode-pick">
       <button type="button" data-mode="normalny">Normalnie</button>
       <button type="button" data-mode="serwer">Jako serwer</button>
       <button type="button" data-mode="interfejs">Jako interfejs…</button>
     </div>
     <p class="hint" id="mode-info" role="status"></p>
+    <div class="row"><button type="button" id="mode-close">Zamknij</button></div>
   </div>
 </div>
 <div id="beacon-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-title" novalidate>
     <h2 id="beacon-title">Beacon</h2>
-    <button type="button" class="x" id="beacon-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
-    <label class="check"><input type="checkbox" name="enabled"> Włącz</label>
+    <label class="check"><input type="checkbox" name="radio"> Włącz w eter</label>
+    <label class="check"><input type="checkbox" name="net"> Włącz w net</label>
     <div class="pair">
       <label>Interwał <input name="minutes" inputmode="numeric"></label>
       <label>Ścieżka <input name="path" autocomplete="off"></label>
@@ -87,13 +87,12 @@
     <div id="beacon-symbols" class="symbols"></div>
     <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
     <p id="beacon-error" role="status"></p>
-    <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-cancel">Anuluj</button></div>
+    <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-close">Zamknij</button></div>
   </form>
 </div>
 <div id="image-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="image-title">
     <h2 id="image-title">Wyślij obrazek</h2>
-    <button type="button" class="x" id="image-close" title="Zamknij bez wysyłania" aria-label="Zamknij bez wysyłania">✕</button>
     <p class="caption">Wybierz gotowy obrazek</p>
     <div id="image-picks" class="picks"></div>
     <div id="image-library-part" hidden>
@@ -125,13 +124,12 @@
     </div>
     <label class="check"><input type="checkbox" name="digi"> Przez digi, ścieżką tej rozmowy (bez zaznaczenia idzie wprost i mniej zajmuje kanał)</label>
     <p id="image-info" role="status"></p>
-    <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-cancel">Anuluj</button></div>
+    <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-close">Zamknij</button></div>
   </form>
 </div>
 <div id="query-dialog" class="veil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="query-title">
     <h2 id="query-title"></h2>
-    <button type="button" class="x" id="query-close" title="Zamknij" aria-label="Zamknij">✕</button>
     <p id="query-note" class="caption"></p>
     <label class="check" id="query-digi-row"><input type="checkbox" id="query-digi"> Przez digi (więcej stacji usłyszy i odpowie)</label>
     <label id="query-heard-row">Znak do pytania „Czy słyszysz…?” <input id="query-heard" maxlength="9" autocomplete="off" spellcheck="false"></label>
@@ -139,15 +137,15 @@
     <p class="caption" id="query-answers-title"></p>
     <ul id="query-answers" aria-live="polite"></ul>
     <div id="query-buttons"></div>
+    <div class="row"><button type="button" id="query-close">Zamknij</button></div>
   </div>
 </div>
 <div id="sizes-window" class="dialog" role="dialog" aria-labelledby="sizes-title" hidden>
   <h2 id="sizes-title">Wielkości</h2>
-  <button type="button" class="x" id="sizes-close" aria-label="Zamknij">✕</button>
   <details class="section" id="sizes-interface"><summary>Interfejs</summary><div class="sizes" id="interface-sizes"></div></details>
   <details class="section" id="sizes-map"><summary>Mapa</summary><div class="sizes" id="map-sizes"></div></details>
   <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”, tutaj albo w zakładce „Ustawienia”. Dotyczą tego komputera.</p>
-  <div class="row"><button type="button" class="main" id="sizes-save">Zapisz</button><output id="sizes-saved"></output></div>
+  <div class="row"><button type="button" class="main" id="sizes-save">Zapisz</button><button type="button" id="sizes-close">Zamknij</button><output id="sizes-saved"></output></div>
 </div>
 <div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „Eterion APRS”.</p></div></div>
 <main>
@@ -281,7 +279,8 @@
       </details>
       <details class="section" id="set-beacon">
         <summary>Beacon</summary>
-        <label class="check"><input type="checkbox" name="beacon.enabled"> Włącz</label>
+        <label class="check"><input type="checkbox" name="beacon.radio"> Włącz w eter</label>
+        <label class="check"><input type="checkbox" name="beacon.net"> Włącz w net</label>
         <div class="pair">
           <label>Interwał <input name="beacon.minutes" inputmode="numeric"></label>
           <label>Ścieżka <input name="beacon.path" autocomplete="off"></label>

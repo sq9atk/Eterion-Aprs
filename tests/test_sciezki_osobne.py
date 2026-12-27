@@ -14,6 +14,29 @@ class SeparatePaths(unittest.TestCase):
         out = config.validate(dict(BASE, beacon={'path': ''}))
         self.assertEqual((out['beacon']['path'], out['path']), ('', 'WIDE1-1,WIDE2-1'))
 
+    def test_old_switch_turns_on_both_ways(self):
+        beacon = config.validate(dict(BASE, beacon={'enabled': True}))['beacon']
+        self.assertEqual((beacon['radio'], beacon['net']), (True, True))
+        beacon = config.validate(dict(BASE, beacon={'net': True}))['beacon']
+        self.assertEqual((beacon['radio'], beacon['net']), (False, True))
+
+    def test_beacon_goes_only_chosen_ways(self):
+        for chosen, expected in (({'radio': True}, ['radio']), ({'net': True}, ['aprsis']), ({}, ['radio', 'aprsis']),
+                                 ({'radio': True, 'net': True}, ['radio', 'aprsis'])):
+            engine = core.Engine(Store(':memory:'), config.validate(dict(BASE, lat=52.4, beacon=chosen)))
+            sent = []
+            engine.ways = lambda: ['radio', 'aprsis']
+            engine.transmit = lambda info, path, message_id=None, ways=None: sent.extend(ways) or ways
+            engine.send_beacon()
+            self.assertEqual(sent, expected, chosen)
+
+    def test_net_only_without_internet_sends_nothing(self):
+        engine = core.Engine(Store(':memory:'), config.validate(dict(BASE, beacon={'net': True})))
+        engine.ways = lambda: ['radio']
+        engine.transmit = lambda *a, **k: self.fail('nie wolno nadać')
+        with self.assertRaisesRegex(config.ConfigError, 'APRS-IS'):
+            engine.send_beacon()
+
     def test_bad_beacon_path(self):
         with self.assertRaisesRegex(config.ConfigError, 'Ścieżka beacona'):
             config.validate(dict(BASE, beacon={'path': 'WIDE7-7'}))
@@ -21,7 +44,7 @@ class SeparatePaths(unittest.TestCase):
     def test_beacon_and_message_use_own_path(self):
         engine = core.Engine(Store(':memory:'), config.validate(dict(BASE, beacon={'path': 'WIDE2-2'})))
         sent = []
-        engine.transmit = lambda info, path, *rest: sent.append(path) or ['radio']
+        engine.transmit = lambda info, path, *rest, **kwargs: sent.append(path) or ['radio']
         engine.send_beacon()
         self.assertEqual(sent, ['WIDE2-2'])
         self.assertEqual(engine.chat.path('SQ9XYZ'), 'WIDE1-1,WIDE2-1')

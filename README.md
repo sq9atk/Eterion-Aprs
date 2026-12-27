@@ -53,7 +53,7 @@ Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć
 
 Lupa (albo Enter) w polu „Szukaj stacji” otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
 
-Okienka programu („Moja stacja”, „Beacon”, „Wyślij obrazek”, zapytania i „Wielkości”) można przesuwać za nagłówek.
+Okienka programu („Moja stacja”, „Beacon”, „Wyślij obrazek”, zapytania i „Wielkości”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
 
 ## Powiększanie
 
@@ -66,7 +66,7 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 ## Nadawanie
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Włącz” w sekcji „Eter”.
-- Beacon co ustalony czas jest na początku wyłączony. Włącza się go w Ustawieniach.
+- Beacon co ustalony czas jest na początku wyłączony. W Ustawieniach → Beacon włącza się go osobno „w eter” i „w net” (APRS-IS, z passcode). Przycisk „Beacon” wysyła tymi samymi drogami, a gdy żadna nie jest włączona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
 

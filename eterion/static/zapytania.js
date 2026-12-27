@@ -116,6 +116,7 @@ window.Zapytania = function (app) {
     drawAnswers();
     redraw();
     $('query-close').focus();
+    $('query-dialog').firstElementChild.scrollTop = 0;  // przycisk jest na dole, a czyta się od góry
   }
 
   function close() { $('query-dialog').hidden = true; }

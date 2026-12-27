@@ -25,7 +25,7 @@ DEFAULTS = {
     'path': 'WIDE2-1',  # depesze, biuletyny, zapytania; beacon ma własną w 'beacon'
     'ascii': True,
     'transmit': False,
-    'beacon': {'enabled': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},
+    'beacon': {'radio': False, 'net': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},  # radio, net: automatycznie w eter i do APRS-IS
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
              'from': '', 'to': '', 'subject': ''},
     'map': 'prosta',  # wbudowana: świeża instalacja ma mapę bez internetu
@@ -196,6 +196,10 @@ def validate(raw, old=None):
     if not raw.get('map_tone'):
         c['map_tone'] = OLD_TONES.get(str(c['theme']), 'jasna')
     d, i, b = parts['direwolf'], parts['aprsis'], parts['beacon']
+    # do 0.99.6 był jeden przełącznik „enabled” i beacon szedł każdą dostępną drogą
+    saved = raw.get('beacon', {})
+    if 'radio' not in saved and 'net' not in saved:
+        b['radio'] = b['net'] = bool(saved.get('enabled'))
     call = valid_call(c['call']) if str(c['call'] or '').strip() else ''
     symbol, comment = str(b['symbol']), str(b['comment'] or '').strip()
     if not re.match(r'^[/\\0-9A-Z][!-}]$', symbol):
@@ -227,7 +231,8 @@ def validate(raw, old=None):
         'ascii': bool(c['ascii']),
         'transmit': bool(c['transmit']),
         'beacon': {
-            'enabled': bool(b['enabled']),
+            'radio': bool(b['radio']),
+            'net': bool(b['net']),
             'minutes': _number(b['minutes'], 10, 1440, 'Odstęp beacona'),
             'symbol': symbol,
             'comment': comment,
@@ -247,7 +252,7 @@ def validate(raw, old=None):
         raise ConfigError('APRS-IS wymaga znaku i pozycji stacji')
     if out['transmit'] and not call:
         raise ConfigError('Nadawanie wymaga znaku')
-    if out['beacon']['enabled'] and (not call or lat is None):
+    if (out['beacon']['radio'] or out['beacon']['net']) and (not call or lat is None):
         raise ConfigError('Beacon wymaga znaku i pozycji stacji')
     return out
 

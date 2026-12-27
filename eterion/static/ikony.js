@@ -23,7 +23,7 @@ var Ikony = (function () {
     '9': 'Stacja paliw', ':': 'Grad', ';': 'Park, piknik', '<': 'Ostrzeżenie (flaga)', '>': 'Samochód', '?': 'Informacja', '@': 'Huragan',
     A: 'Kwadrat', B: 'Zamieć', C: 'Straż przybrzeżna', D: 'Mżawka', E: 'Dym', F: 'Marznący deszcz', G: 'Przelotny śnieg', H: 'Zamglenie',
     I: 'Przelotny deszcz', J: 'Błyskawica', K: 'Kenwood', L: 'Latarnia morska', N: 'Boja', O: 'Rakieta', P: 'Parking',
-    Q: 'Trzęsienie ziemi', R: 'Restauracja', S: 'Satelita', T: 'Burza', U: 'Słońce', V: 'Radiolatarnia VORTAC', W: 'Służba pogodowa',
+    Q: 'Trzęsienie ziemi', R: 'Restauracja', S: 'Satelita', T: 'Burza', U: 'Słońce', V: 'Beacon VORTAC', W: 'Służba pogodowa',
     X: 'Apteka', '[': 'Chmura stropowa', '^': 'Samolot', _: 'Stacja pogodowa', '`': 'Deszcz', a: 'Romb (ARES)', b: 'Pył, piasek',
     c: 'Obrona cywilna', d: 'Spot DX', e: 'Deszcz ze śniegiem', f: 'Lej kondensacyjny', g: 'Ostrzeżenie o wichurze', h: 'Sklep',
     i: 'Ciekawe miejsce', j: 'Roboty', k: 'SUV', m: 'Tablica z liczbą', n: 'Trójkąt', o: 'Małe kółko', p: 'Częściowe zachmurzenie',

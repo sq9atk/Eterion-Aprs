@@ -440,7 +440,7 @@ class Engine(object):
         with self.lock:
             b = self.config['beacon']
             due = None
-            if b['enabled'] and self.config['transmit']:
+            if (b['radio'] or b['net']) and self.config['transmit']:
                 due = max(time.time() + FIRST_BEACON, (self.beacon['last'] or 0) + b['minutes'] * 60)
             self.beacon['next'] = due
             self._publish('beacon', dict(self.beacon))
@@ -448,6 +448,14 @@ class Engine(object):
     def _beacon_state(self, state):
         self.beacon['state'] = state
         self._publish('beacon', dict(self.beacon))
+
+    def _beacon_ways(self):
+        """Drogi wybrane dla beacona, z tych, które teraz działają. Bez żadnego wyboru (beacon automatyczny
+        wyłączony) przycisk nadaje wszystkimi."""
+        b = self.config['beacon']
+        if not (b['radio'] or b['net']):
+            return self.ways()
+        return [way for way in self.ways() if b['radio' if way == 'radio' else 'net']]
 
     def send_beacon(self):
         """Nadaje beacon. Zgłasza ConfigError z powodem, gdy się nie da."""
@@ -461,15 +469,21 @@ class Engine(object):
                 raise cfg.ConfigError('Beacon można znów nadać za {} s'.format(int(wait) + 1))
             info = beacon.position(c['lat'], c['lon'], c['beacon']['symbol'], self.clean(c['beacon']['comment']))
             self.beacon_info = info.encode('utf-8')
-            used = self.transmit(info, c['beacon']['path'])
+            ways = self._beacon_ways()
+            used = self.transmit(info, c['beacon']['path'], ways=ways) if ways else []  # puste znaczyłoby wszystkie
             if not used:
                 if self.beacon['next']:
                     self.beacon['next'] = max(self.beacon['next'], now + 10)
-                problem = 'Brak połączenia z ' + ('Direwolfem' if self.via() == 'radio' else 'APRS-IS')
+                if c['beacon']['net'] and not c['beacon']['radio']:
+                    problem = 'Brak połączenia z APRS-IS'
+                elif c['beacon']['radio'] and self.via() != 'radio' and not c['beacon']['net']:
+                    problem = 'Radio jest wyłączone w Ustawieniach'
+                else:
+                    problem = 'Brak połączenia z ' + ('Direwolfem' if self.via() == 'radio' else 'APRS-IS')
                 self._beacon_state(problem)
                 raise cfg.ConfigError(problem)
             self.beacon['last'], self.beacon['echo'] = now, []
-            self.beacon['next'] = now + c['beacon']['minutes'] * 60 if c['beacon']['enabled'] else None
+            self.beacon['next'] = now + c['beacon']['minutes'] * 60 if c['beacon']['radio'] or c['beacon']['net'] else None
             # z internetu nie ma potwierdzeń nadania, więc wysłane to nadane
             self._beacon_state('przekazano' if 'radio' in used else 'nadano')
             return dict(self.beacon)

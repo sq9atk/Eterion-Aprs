@@ -310,7 +310,7 @@
     if (step) { e.preventDefault(); setSplit(sideSize() + step); }
   };
 
-  // --- przesuwanie okienek za nagłówek ---
+  // --- przesuwanie okienek za nagłówek albo czterostrzałkę ---
 
   // Nieruszone okienko stoi w miejscu z home() albo, bez niego, na środku. Miejsce liczone jest od prawej krawędzi,
   // żeby „+” w „Wielkościach” nie uciekał spod kursora, gdy okienko rośnie. Zwraca funkcję, która ustawia je od nowa.
@@ -323,14 +323,18 @@
       box.style.right = Math.max(0, Math.min(innerWidth - r.width, to.right)) + 'px';
       box.style.top = Math.max(0, Math.min(innerHeight - r.height, to.top)) + 'px';
     }
-    title.classList.add('grip');
-    title.title = 'Przeciągnij, żeby przesunąć okienko';
-    draggable(title, function (p) {
-      var r = box.getBoundingClientRect();
-      grabbed = { x: innerWidth - r.right + p.clientX, y: r.top - p.clientY };
-    }, function (p) {
-      at = { right: grabbed.x - p.clientX, top: grabbed.y + p.clientY };
-      place();
+    var arrows = box.appendChild(el('span', 'move'));  // czterostrzałka w rogu; nagłówek działa tak samo
+    arrows.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-przesun"/></svg>';
+    [title, arrows].forEach(function (handle) {
+      handle.classList.add('grip');
+      handle.title = 'Przeciągnij, żeby przesunąć okienko';
+      draggable(handle, function (p) {
+        var r = box.getBoundingClientRect();
+        grabbed = { x: innerWidth - r.right + p.clientX, y: r.top - p.clientY };
+      }, function (p) {
+        at = { right: grabbed.x - p.clientX, top: grabbed.y + p.clientY };
+        place();
+      });
     });
     window.addEventListener('resize', place);
     // otwarcie i każda zmiana treści: okienko, które urosło, nie może wyjść za ekran
@@ -364,7 +368,7 @@
       sizesWindow.hidden = false;
       Object.keys(openers).forEach(function (other) { $(other).open = other === id; });
       showOpeners();
-      $('sizes-close').focus();
+      $(id).querySelector('summary').focus();
     };
     $(id).addEventListener('toggle', function () {
       if (this.open) Object.keys(openers).forEach(function (other) { if (other !== id) $(other).open = false; });  // jedna rozwinięta naraz
@@ -1201,7 +1205,7 @@
     $('station-dialog').hidden = false;
     stationForm.call.focus();
   };
-  $('station-cancel').onclick = $('station-close').onclick = closeStationDialog;
+  $('station-close').onclick = closeStationDialog;
   $('station-dialog').onkeydown = function (e) {
     if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeStationDialog(); }
   };
@@ -1234,7 +1238,8 @@
   function openBeaconDialog() {
     if (!config) return;
     beaconSymbols.build();
-    beaconForm.enabled.checked = config.beacon.enabled;
+    beaconForm.radio.checked = config.beacon.radio;
+    beaconForm.net.checked = config.beacon.net;
     beaconForm.minutes.value = config.beacon.minutes;
     beaconForm.comment.value = config.beacon.comment;
     beaconForm.path.value = config.beacon.path;
@@ -1242,10 +1247,10 @@
     $('beacon-error').textContent = '';
     beaconSymbols.show(config.beacon.symbol);
     $('beacon-dialog').hidden = false;
-    $('beacon-close').focus();
+    beaconForm.radio.focus();
   }
   $('beacon-setup').onclick = openBeaconDialog;
-  $('beacon-cancel').onclick = $('beacon-close').onclick = closeBeaconDialog;
+  $('beacon-close').onclick = closeBeaconDialog;
   $('beacon-dialog').onkeydown = function (e) {
     if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeBeaconDialog(); }
   };
@@ -1254,7 +1259,7 @@
     var data = Object.assign({}, config, {
       ascii: beaconForm.ascii.checked,
       beacon: Object.assign({}, config.beacon, {
-        enabled: beaconForm.enabled.checked, minutes: beaconForm.minutes.value.trim(),
+        radio: beaconForm.radio.checked, net: beaconForm.net.checked, minutes: beaconForm.minutes.value.trim(),
         comment: beaconForm.comment.value.trim(), symbol: beaconSymbols.value, path: beaconForm.path.value
       })
     });
