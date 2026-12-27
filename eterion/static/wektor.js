@@ -594,7 +594,7 @@ var wektorSilnik = (function () {
     function outside(target) { return !controls.contains(target) && !tip.contains(target); }
     function start(at, select) {
       map.dragged = false;
-      drag = { from: at, to: at, box: select ? el('div', 'leaflet-zoom-box', box) : null };
+      drag = { from: at, to: at, select: select, box: null };
     }
     function move(at) {
       var dx = at[0] - drag.from[0], dy = at[1] - drag.from[1];
@@ -602,7 +602,8 @@ var wektorSilnik = (function () {
       map.dragged = true;
       drag.to = at;
       tip.style.display = 'none';  // wróci po puszczeniu
-      if (drag.box) {
+      if (drag.select) {
+        if (!drag.box) drag.box = el('div', 'leaflet-zoom-box', box);
         var st = drag.box.style;
         st.left = Math.min(at[0], drag.from[0]) + 'px';
         st.top = Math.min(at[1], drag.from[1]) + 'px';
@@ -639,10 +640,10 @@ var wektorSilnik = (function () {
       stop();
     }
     box.addEventListener('mousedown', function (e) {
-      if (e.button || !outside(e.target)) return;
+      if (!outside(e.target)) return;
       e.preventDefault();
       box.focus();
-      start(local(e), e.ctrlKey || e.shiftKey);
+      start(local(e), e.button === 0 && !e.ctrlKey && !e.shiftKey);  // jak w mapa.js
       document.addEventListener('mousemove', mouseMove);
       document.addEventListener('mouseup', mouseUp);
     });

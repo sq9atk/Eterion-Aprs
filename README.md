@@ -49,7 +49,7 @@ Przycisk pełnego ekranu jest w prawym górnym rogu mapy. Pozostałe stoją w s�
 
 Zakładka zapamiętuje miejsce i przybliżenie mapy. Można ją nazwać (bez nazwy dostaje lokator środka mapy), przemianować i usunąć. Na górze są najczęściej używane. Jest ich najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zakładki zapisują się na komputerze, na którym otwarte jest okno.
 
-Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć zaznaczony obszar.
+Przeciągnij lewym przyciskiem po mapie, żeby powiększyć zaznaczony obszar. Mapę przesuwa się prawym albo środkowym przyciskiem, lewym z Ctrl (lub Shift) albo strzałkami.
 
 Lupa (albo Enter) w polu „Szukaj stacji” otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
 

@@ -12,13 +12,32 @@ window.Mapa = function (app) {
 
   var view = {};
   try { view = JSON.parse(localStorage.getItem('widok')) || {}; } catch (e) { /* brak zapisanego widoku */ }
-  // Ctrl i przeciągnięcie zaznacza obszar do pokazania; Leaflet zna to tylko z Shiftem
-  var boxDown = L.Map.BoxZoom.prototype._onMouseDown, dragDown = L.Draggable.prototype._onDown;
-  L.Map.BoxZoom.prototype._onMouseDown = function (e) {
-    return boxDown.call(this, { shiftKey: e.shiftKey || e.ctrlKey, which: e.which, button: e.button, clientX: e.clientX, clientY: e.clientY });
+  // Lewym przyciskiem zaznacza się obszar do powiększenia. Mapę przesuwa prawy albo środkowy przycisk,
+  // a lewy z Ctrl lub Shift. Leaflet zna to odwrotnie, stąd poprawki w jego dwóch uchwytach.
+  var boxProto = L.Map.BoxZoom.prototype, boxDown = boxProto._onMouseDown, boxMove = boxProto._onMouseMove;
+  var dragDown = L.Draggable.prototype._onDown;
+  function selects(e) { return e.button === 0 && !e.ctrlKey && !e.shiftKey; }
+  boxProto._onMouseDown = function (e) {
+    if (selects(e)) return boxDown.call(this, { shiftKey: true, which: 1, button: 0, clientX: e.clientX, clientY: e.clientY });
+  };
+  boxProto._onMouseMove = function (e) {  // drgnięcie przy kliknięciu to jeszcze nie ramka
+    if (this._moved || this._map.mouseEventToContainerPoint(e).distanceTo(this._startPoint) >= 5) boxMove.call(this, e);
+  };
+  boxProto._onMouseUp = function (e) {  // jak w Leaflecie, ale bez animacji, żeby obraz był od razu
+    if (e.button) return;
+    this._finish();
+    if (!this._moved) return;
+    this._clearDeferredResetState();
+    this._resetStateTimeout = setTimeout(this._resetState.bind(this), 0);
+    var at = this._map, from = this._startPoint, to = this._point;
+    if (Math.abs(to.x - from.x) > 8 && Math.abs(to.y - from.y) > 8) {
+      at.fitBounds(L.latLngBounds(at.containerPointToLatLng(from), at.containerPointToLatLng(to)), { animate: false });
+    }
   };
   L.Draggable.prototype._onDown = function (e) {
-    if (!e.ctrlKey) dragDown.call(this, e);  // z Ctrl mapa ma stać w miejscu
+    if (e.touches) return dragDown.call(this, e);
+    this._moved = false;  // inaczej po przesunięciu Leaflet nie przyjąłby następnego kliknięcia
+    if (!selects(e)) dragDown.call(this, { type: 'mousedown', which: 1, button: 0, target: e.target, clientX: e.clientX, clientY: e.clientY });
   };
   // Dwa silniki: Leaflet (kafelki, mapa z pliku i prosta) i wektor.js. Zmiana rodzaju mapy podmienia sam silnik
   // (useEngine), bez wczytywania strony od nowa. Reszta programu dostaje „front”, który zawsze sięga do bieżącego.
@@ -42,6 +61,7 @@ window.Mapa = function (app) {
     map = G.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 }).setView([lat, lon], zoom);
     zoomBox = G.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map).getContainer();
     map.attributionControl.setPrefix(false);
+    map.getContainer().addEventListener('contextmenu', function (e) { e.preventDefault(); });  // prawy przycisk przesuwa
     if (own) map.onBusy = showBusy;
     else {
       map.on('zoomend resize', showTipped);
