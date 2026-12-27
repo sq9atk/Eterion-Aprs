@@ -1586,7 +1586,7 @@
   }
   var pasek = window.Pasek({
     stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; }, version: function () { return version; },
-    now: now, ago: ago, distance: distance, kmText: kmText, openBeacon: openBeaconDialog, openAbout: function () { openSettings('set-about'); },
+    now: now, ago: ago, distance: distance, kmText: kmText, openTab: openTab, openBeacon: openBeaconDialog, openAbout: function () { openSettings('set-about'); },
     select: function (name) { select(name, true); }
   });
   var zapytania = window.Zapytania({ config: function () { return config; }, api: api, el: el, clock: clock });

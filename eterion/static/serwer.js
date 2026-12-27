@@ -11,11 +11,10 @@ window.Serwer = function (env) {
   function drawLevel(value) { bar.style.transform = 'scaleX(' + value / 100 + ')'; }
   function drawButton() {
     $('podsluch').setAttribute('aria-pressed', wanted);
-    $('podsluch-graj').textContent = wanted ? 'Nie słuchaj' : 'Podsłuch';
   }
   // opis na pasku jest krótki i w małym oknie znika, więc całość jest też w dymku
   function tell(text, bad) {
-    $('podsluch-stan').textContent = text;
+    $('podsluch-stan').textContent = text || 'wyłączony';
     $('podsluch').classList.toggle('blad', !!bad);
     $('podsluch').title = text || HINT;
   }
@@ -39,7 +38,7 @@ window.Serwer = function (env) {
     tell(again ? 'Łączę ponownie…' : 'Łączę…');
     source = new EventSource('/tryb/podsluch');
     source.addEventListener('poziom', function (e) {
-      if (!played) tell('gra tutaj');
+      if (!played) tell('włączony');
       played = true;
       drawLevel(JSON.parse(e.data));
     });

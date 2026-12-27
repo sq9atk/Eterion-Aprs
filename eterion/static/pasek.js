@@ -120,6 +120,7 @@ window.Pasek = function (app) {
 
   $('p-last').onclick = function () { var n = $('p-call').textContent; if (app.stations()[n]) app.select(n); };
   $('p-range').onclick = function () { var n = $('p-far').textContent; if (app.stations()[n]) app.select(n); };
+  $('p-ramki').onclick = function () { app.openTab('frames'); };
   $('p-ver').onclick = function () { app.openAbout(); };
   $('p-beacon').onclick = function () { app.openBeacon(); };
 
