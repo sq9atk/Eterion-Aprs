@@ -338,7 +338,7 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['station', 'beacon', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['station', 'mode', 'beacon', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
 
   // --- okienko „Wielkości”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
 
@@ -1359,6 +1359,17 @@
       function (e) { box.checked = !box.checked; $('autostart-info').textContent = e.message; });
   };
   askMode();
+  function closeModeDialog() { $('mode-dialog').hidden = true; }
+  $('mode-open').onclick = function () {
+    askMode();  // tryb mógł się zmienić w innym oknie
+    $('mode-info').textContent = '';
+    $('mode-dialog').hidden = false;
+    $('mode-close').focus();
+  };
+  $('mode-close').onclick = closeModeDialog;
+  $('mode-dialog').onkeydown = function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeModeDialog(); }
+  };
   $('set-tryb').addEventListener('toggle', askMode);
   function afterRestart(boot, m, left) {
     fetch('/tryb/stan', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {

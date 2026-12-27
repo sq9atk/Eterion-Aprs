@@ -61,6 +61,18 @@
     <div class="row"><button class="main">Zapisz</button><button type="button" id="station-cancel">Anuluj</button></div>
   </form>
 </div>
+<div id="mode-dialog" class="veil" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mode-title">
+    <h2 id="mode-title">Tryb pracy</h2>
+    <button type="button" class="x" id="mode-close" title="Zamknij" aria-label="Zamknij">✕</button>
+    <div class="row" id="mode-pick">
+      <button type="button" data-mode="normalny">Normalnie</button>
+      <button type="button" data-mode="serwer">Jako serwer</button>
+      <button type="button" data-mode="interfejs">Jako interfejs…</button>
+    </div>
+    <p class="hint" id="mode-info" role="status"></p>
+  </div>
+</div>
 <div id="beacon-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-title" novalidate>
     <h2 id="beacon-title">Beacon</h2>
@@ -355,12 +367,7 @@
       </details>
       <details class="section" id="set-tryb">
         <summary>Tryb pracy i autostart</summary>
-        <div class="row" id="mode-pick">
-          <button type="button" data-mode="normalny">Normalnie</button>
-          <button type="button" data-mode="serwer">Jako serwer</button>
-          <button type="button" data-mode="interfejs">Jako interfejs…</button>
-        </div>
-        <p class="hint" id="mode-info" role="status"></p>
+        <button type="button" id="mode-open" aria-haspopup="dialog">Zmień tryb pracy</button>
         <label class="check"><input type="checkbox" id="autostart"> Uruchamiaj Eteriona przy starcie systemu</label>
         <p class="hint" id="autostart-info" role="status">Direwolf włączy się automatycznie.</p>
       </details>
