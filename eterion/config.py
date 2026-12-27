@@ -226,7 +226,7 @@ def validate(raw, old=None):
             'enabled': bool(i['enabled']),
             'host': _host(i['host'], 'Serwer APRS-IS'),
             'port': _number(i['port'], 1, 65535, 'Port APRS-IS'),
-            'radius': _number(i['radius'], 1, 1000, 'Promień'),
+            'radius': _number(i['radius'], 1, 20000, 'Promień'),
             'passcode': _passcode(i['passcode']),
         },
         'path': valid_path(c['path']),

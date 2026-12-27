@@ -197,6 +197,11 @@ class AprsIsSendTest(unittest.TestCase):
         self.assertEqual(len(self.radio.sent), 2)
         self.assertEqual(self.server.line(), b'SP3ABC-5>APZETR,TCPIP*:>x')
 
+    def test_promien_do_20000_km(self):
+        self.assertEqual(config.validate({'aprsis': {'radius': '20000'}})['aprsis']['radius'], 20000)
+        with self.assertRaises(config.ConfigError):
+            config.validate({'aprsis': {'radius': 20001}})
+
     def test_without_passcode(self):
         engine = self.engine(passcode='')
         self.assertIn(b' pass -1 ', self.login)
