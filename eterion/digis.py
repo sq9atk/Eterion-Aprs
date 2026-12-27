@@ -9,10 +9,10 @@ SURE = 2  # tyle punktów trzeba, żeby uznać zdolność; niepewny wniosek daje
 MEMORY = 7 * 86400
 BASIC = (
     ('', 'bez digi', 'Usłyszą Cię tylko stacje w bezpośrednim zasięgu.', None),
-    ('WIDE1-1', 'jeden skok', 'Przez najbliższe digi, także domowe.', 'wide1'),
-    ('WIDE2-1', 'jeden skok', 'Przez digi o dużym zasięgu.', 'widen'),
-    ('WIDE1-1,WIDE2-1', 'dwa skoki', 'Najpierw najbliższe digi, potem duże. Dobra dla stacji ruchomych.', 'wide1'),
-    ('WIDE2-2', 'dwa skoki', 'Przez dwa digi o dużym zasięgu. Mocniej zajmuje kanał.', 'widen'),
+    ('WIDE1-1', 'jeden skok', 'Przez digi lokalne lub regionalne.', 'wide1'),
+    ('WIDE2-1', 'jeden skok', 'Przez digi regionalne.', 'widen'),
+    ('WIDE1-1,WIDE2-1', 'dwa skoki', 'Najpierw digi lokalne lub regionalne, potem regionalne. Dobra dla stacji ruchomych.', 'wide1'),
+    ('WIDE2-2', 'dwa skoki', 'Dwa razy przez digi regionalne. Mocniej zajmuje kanał.', 'widen'),
 )
 
 

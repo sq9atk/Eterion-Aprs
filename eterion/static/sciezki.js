@@ -11,7 +11,7 @@ window.Sciezki = function (app) {
       return item.note + (item.digis.length ? ' Tu obsługuje to: ' + item.digis.join(', ') + '.' : ' Nie wiadomo jeszcze, czy robi to któreś digi, które Cię słyszy.');
     }
     if (part === 'peer') return item.path ? 'Tędy przyszła ostatnia ramka rozmówcy, tylko w drugą stronę.' : 'Słyszysz rozmówcę bezpośrednio.';
-    if (item.then) return 'Najpierw ' + item.digis[0] + ', potem duże digi, na przykład ' + item.then.join(' albo ') + '.';
+    if (item.then) return 'Najpierw ' + item.digis[0] + ', potem digi regionalne, na przykład ' + item.then.join(' albo ') + '.';
     if (item.link) return item.digis[1] + ' słyszy ' + item.digis[0] + ' (' + times(item.link) + ').';
     var s = app.stations()[item.path], d = s && distance(s);
     return 'Powtórzył Twoją ramkę ' + times(item.us) + (item.ts ? ', ostatnio ' + ago(item.ts) : '') + (d ? ', ' + kmText(d.km) + ' stąd' : '') + '.';
