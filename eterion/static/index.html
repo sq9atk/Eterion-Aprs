@@ -24,6 +24,7 @@
   <symbol id="i-z-telemetry" viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0M8 12l3.500-4.500M2 14h12"/></symbol>
   <symbol id="i-z-spammers" viewBox="0 0 16 16"><path d="M2 14V9M6 14V5M10 14V7.500M14 14V2"/></symbol>
   <symbol id="i-z-blocked" viewBox="0 0 16 16"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M3.500 3.500l9 9"/></symbol>
+  <symbol id="i-z-help" viewBox="0 0 16 16"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M6 6.300a2 2 0 1 1 2.900 1.800c-.600.300-.900.700-.900 1.400M8 11.300v.900"/></symbol>
   <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
 </svg>
 <header>
@@ -166,6 +167,7 @@
       <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Obciążenie</button>
       <button role="tab" data-tab="blocked" title="Zablokowane znaki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-blocked"/></svg>Blokady</button>
       <button role="tab" data-tab="settings" title="Ustawienia programu"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Ustawienia</button>
+      <button role="tab" data-tab="help" title="Pomoc: ścieżki WIDE i digi"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-help"/></svg>Pomoc</button>
     </nav>
     <div class="tab" id="tab-stations">
       <div class="filters">
@@ -398,6 +400,62 @@
       </div>
       <div class="save"><button class="main">Zapisz</button> <output id="saved"></output></div>
     </form>
+    <div class="tab" id="tab-help" hidden>
+      <h3>Ścieżki WIDE</h3>
+      <p>Ścieżka mówi, które digi mają powtórzyć Twoją ramkę i ile razy.</p>
+      <ul>
+        <li><b class="lok">Digi lokalne</b> ma mały zasięg, często stoi w domu. Uzupełnia miejsca, z których słabą stację trudno usłyszeć dalej. Powtarza tylko <code>WIDE1-1</code>.</li>
+        <li><b class="reg">Digi regionalne</b> stoi wysoko i ma duży zasięg. Powtarza <code>WIDE2-1</code> i <code>WIDE2-2</code>, a zwykle także <code>WIDE1-1</code>.</li>
+      </ul>
+      <p>Druga cyfra to liczba skoków, które jeszcze zostały: <code>WIDE2-2</code> po jednym powtórzeniu staje się <code>WIDE2-1</code>, a po drugim jest zużyte. Kilka części ścieżki digi wykorzystują po kolei, od lewej.</p>
+      <h3>Którędy przejdzie ramka</h3>
+      <section>
+        <h4><code>bez digi</code> <small>puste pole, 0 skoków</small></h4>
+        <p class="droga">Ty → stacje w zasięgu</p>
+        <p>Żadne digi jej nie powtórzy. Usłyszą Cię tylko stacje, które odbierają Cię bezpośrednio.</p>
+      </section>
+      <section>
+        <h4><code>WIDE1-1</code> <small>1 skok</small></h4>
+        <p class="droga">Ty → <span class="lok">digi lokalne</span> lub <span class="reg">regionalne</span></p>
+        <p>Powtórzą ją digi, które słyszą Cię bezpośrednio: lokalne i zwykle też regionalne. Dalej już nie pójdzie.</p>
+      </section>
+      <section>
+        <h4><code>WIDE2-1</code> <small>1 skok</small></h4>
+        <p class="droga">Ty → <span class="reg">digi regionalne</span></p>
+        <p>Powtórzą ją tylko digi regionalne, które słyszą Cię bezpośrednio. Digi lokalne ją pominą. Dobra dla stacji stałej, którą słyszy digi regionalne.</p>
+      </section>
+      <section>
+        <h4><code>WIDE1-1,WIDE2-1</code> <small>2 skoki</small></h4>
+        <p class="droga">Ty → <span class="lok">digi lokalne</span> lub <span class="reg">regionalne</span> → <span class="reg">digi regionalne</span></p>
+        <p>Pierwszy skok robi digi lokalne albo regionalne, drugi tylko regionalne. Dobra dla stacji ruchomej i słabej: digi lokalne pomaga jej dotrzeć do regionalnego.</p>
+      </section>
+      <section>
+        <h4><code>WIDE2-2</code> <small>2 skoki</small></h4>
+        <p class="droga">Ty → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span></p>
+        <p>Oba skoki robią digi regionalne. Jeśli słyszy Cię tylko digi lokalne, ramka dalej nie pójdzie. Dobra dla stacji stałej, gdy jeden skok nie wystarcza.</p>
+      </section>
+      <section>
+        <h4><code>WIDE1-1,WIDE2-2</code> <small>3 skoki</small></h4>
+        <p class="droga">Ty → <span class="lok">digi lokalne</span> lub <span class="reg">regionalne</span> → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span></p>
+        <p>Jak <code>WIDE1-1,WIDE2-1</code>, ale z jeszcze jednym digi regionalnym. Mocno zajmuje kanał, więc tylko tam, gdzie digi jest mało.</p>
+      </section>
+      <section>
+        <h4><code>WIDE3-3</code> <small>3 skoki</small></h4>
+        <p class="droga">Ty → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span> → <span class="reg">digi regionalne</span></p>
+        <p>Trzy digi regionalne, bez lokalnych. Zwykle niepotrzebna, a część digi celowo ją ogranicza. Dłuższej ścieżki program nie przyjmie.</p>
+      </section>
+      <section>
+        <h4><code>ZNAK,WIDE2-1</code> <small>2 skoki</small></h4>
+        <p class="droga">Ty → digi o tym znaku → <span class="reg">digi regionalne</span></p>
+        <p>Zamiast ZNAK wpisz znak konkretnego digi, lokalnego albo regionalnego. Pierwszy skok zrobi tylko ono, drugi digi regionalne, które je słyszą.</p>
+      </section>
+      <h3>Warto wiedzieć</h3>
+      <ul>
+        <li>Każdy skok robią wszystkie pasujące digi w zasięgu, nie jedno. Ramka rozchodzi się więc w różne strony, a każdy dodatkowy skok mocniej zajmuje kanał. Wybieraj najkrótszą ścieżkę, która wystarcza.</li>
+        <li>W zakładce Pakiety widać, którędy ramka przyszła. Gwiazdka stoi przy ostatniej wykorzystanej części: <code>SR9ABC*,WIDE2-1</code> znaczy, że powtórzyło ją SR9ABC i został jeden skok.</li>
+        <li>O tym, na co digi odpowiada, decyduje jego operator, więc pojedyncze digi może działać inaczej. Które słyszą Ciebie, pokaże „Podpowiedz ścieżkę” przy polu ścieżki.</li>
+      </ul>
+    </div>
   </aside>
 </main>
 <footer id="pasek" aria-label="Pasek statusu">

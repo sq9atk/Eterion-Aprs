@@ -241,7 +241,7 @@ class PageTest(unittest.TestCase):
 
     def test_zmienne_skryptu_sie_nie_powtarzaja(self):
         for script in sorted(self.scripts):
-            names = []
+            names = re.findall(r'^  function (\w+)', self.scripts[script], re.M)  # zmienna o nazwie funkcji ją nadpisuje
             for line in re.findall(r'^  var (.*)$', self.scripts[script], re.M):  # wspólny zakres całego pliku
                 names += re.findall(r'(?:^|, )(\w+) = (?!=)', re.sub(r'\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]', '', line))
             self.assertTrue(names, script)
@@ -258,6 +258,21 @@ class PageTest(unittest.TestCase):
             self.assertRegex(look, theme + ": '")
         for name in re.findall(r"look\.push\('([\w-]+)'\)", self.scripts['mapa']):
             self.assertIn("'" + name + "'", look)
+
+    def test_zakladki_i_sciezki_w_pomocy(self):
+        with open(os.path.join(STATIC, 'index.html'), encoding='utf-8') as f:
+            page = f.read()
+        tabs = re.findall(r'data-tab="(\w+)"', page)
+        self.assertIn('help', tabs)
+        shown = re.search(r"\[('stations', [^\]]*)\]\.forEach", self.scripts['app']).group(1)
+        for tab in tabs:
+            self.assertIn('id="tab-' + tab + '"', page)
+            self.assertIn("'" + tab + "'", shown)
+        paths = re.findall(r'<h4><code>([^<]+)</code>', page)
+        self.assertIn('WIDE1-1,WIDE2-1', paths)
+        for path in paths:  # pomoc nie może polecać ścieżki, której program nie przyjmie
+            if path != 'bez digi':
+                self.assertEqual(config.valid_path(path.replace('ZNAK', 'SR9ABC')), path.replace('ZNAK', 'SR9ABC'))
 
 
 if __name__ == '__main__':

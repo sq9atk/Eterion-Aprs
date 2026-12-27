@@ -411,7 +411,7 @@
     // wyjście z Ustawień zwija sekcje; odtwarzanie miejsca po przeładowaniu to nie wyjście
     if (tab === 'settings' && name !== 'settings') sections().forEach(function (d) { d.open = false; });
     tab = name;
-    ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings', 'help'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || (name === 'chat' && b.dataset.tab === 'chats'));
     });
@@ -991,17 +991,12 @@
   sections().forEach(function (d) {
     d.open = openSections.indexOf(d.id) >= 0;
     d.addEventListener('toggle', function () {
+      if (d.open) {
+        sections().forEach(function (x) { if (x !== d) x.open = false; });  // jedna rozwinięta naraz
+        // zwinięcie sekcji powyżej przesuwa listę: otwartej nie wolno zgubić
+        if (d.getBoundingClientRect().top < scroller('settings').getBoundingClientRect().top) d.scrollIntoView();
+      }
       localStorage.setItem('sekcje', sections().filter(function (x) { return x.open; }).map(function (x) { return x.id; }).join(',') || '-');
-    });
-  });
-  // w Ustawieniach rozwinięta jest jedna sekcja naraz
-  var sections = document.querySelectorAll('#tab-settings details.section');
-  Array.prototype.forEach.call(sections, function (opened) {
-    opened.addEventListener('toggle', function () {
-      if (!opened.open) return;
-      Array.prototype.forEach.call(sections, function (d) { if (d !== opened) d.open = false; });
-      // zwinięcie sekcji powyżej przesuwa listę: otwartej nie wolno zgubić
-      if (opened.getBoundingClientRect().top < scroller('settings').getBoundingClientRect().top) opened.scrollIntoView();
     });
   });
   function openSettings(section) {
@@ -1225,7 +1220,7 @@
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
   var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Telemetria', spammers: 'Obciążenie', chats: 'Depesze', chat: 'Rozmowa z',
-    bulletins: 'Biuletyn', frames: 'Pakiety', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia' };
+    bulletins: 'Biuletyn', frames: 'Pakiety', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia', help: 'Pomoc' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
