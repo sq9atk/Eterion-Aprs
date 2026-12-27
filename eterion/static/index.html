@@ -54,7 +54,7 @@
     <h2 id="station-title">Moja stacja</h2>
     <button type="button" class="x" id="station-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
     <label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label>
-    <label>Ścieżka depesz <input name="path" autocomplete="off"></label>
+    <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
     <p class="caption">Ikonka <span id="station-symbol"></span></p>
     <div id="station-symbols" class="symbols"></div>
     <p id="station-error" role="status"></p>
@@ -67,14 +67,13 @@
     <button type="button" class="x" id="beacon-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
     <label class="check"><input type="checkbox" name="enabled"> Włącz radiolatarnię</label>
     <div class="pair">
-      <label>Co ile minut <input name="minutes" inputmode="numeric"></label>
-      <label>Ścieżka radiolatarni <input name="path" autocomplete="off"></label>
+      <label>Interwał <input name="minutes" inputmode="numeric"></label>
+      <label>Ścieżka <input name="path" autocomplete="off"></label>
     </div>
     <label>Opis <input name="comment" maxlength="43"></label>
     <p class="caption">Ikonka <span id="beacon-symbol"></span></p>
     <div id="beacon-symbols" class="symbols"></div>
     <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
-    <p class="hint">Dla stacji domowej zwykle wystarczy WIDE2-1 i 30 minut. Ścieżkę depesz ustawia się osobno, w „Moja stacja” po kliknięciu znaku.</p>
     <p id="beacon-error" role="status"></p>
     <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-cancel">Anuluj</button></div>
   </form>
