@@ -44,7 +44,7 @@ class Kasowanie(unittest.TestCase):
 
     def receive(self, text, now):
         self.engine.bulletins.receive('radio', 'SP1AAA', text, '', now)
-        return 'incoming' in self.kinds()
+        return 'bulletin' in self.kinds()
 
     def test_biuletyn_dzwoni_raz_i_skasowany_nie_wraca(self):
         now = time.time()

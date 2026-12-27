@@ -1556,6 +1556,7 @@
         zapytania.frame(f);
       },
       incoming: function () { dzwieki.play('wiadomosc'); },
+      bulletin: function () { dzwieki.play('biuletyn'); },
       beacon: function (b) { beaconState = b; drawBeacon(); },
       bulletins: drawBulletins,
       chat: depesze.changed,

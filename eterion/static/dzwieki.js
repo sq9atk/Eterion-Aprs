@@ -1,14 +1,15 @@
 'use strict';
-// Dźwięki: wiadomość, pakiet, nadawanie. Gra je program na tym komputerze (/tryb/dzwiek), nie przeglądarka,
+// Dźwięki: wiadomość, biuletyn, pakiet, nadawanie. Gra je program na tym komputerze (/tryb/dzwiek), nie przeglądarka,
 // także gdy strona idzie z serwera. Ustawienia dotyczą tego komputera.
 window.Dzwieki = function (env) {
-  var KINDS = ['wiadomosc', 'pakiet', 'nadawanie'];
+  var KINDS = ['wiadomosc', 'biuletyn', 'pakiet', 'nadawanie'];
   var here = null, last = 0, waiting = null;
   var $ = function (id) { return document.getElementById(id); };
   var options = {};
   try { options = JSON.parse(localStorage.getItem('dzwieki')) || {}; } catch (e) { /* brak zapisanych */ }
 
-  function on(kind) { return options[kind] !== false; }
+  // biuletyn dzwonił kiedyś razem z depeszą: dopóki nikt go nie przestawi, słucha jej ustawienia
+  function on(kind) { return options[kind === 'biuletyn' && options.biuletyn === undefined ? 'wiadomosc' : kind] !== false; }
 
   // Na komputerze, który nadaje przez radio, karta dźwiękowa idzie do radiostacji: dźwięk mógłby pójść w eter
   function radioHere() {
@@ -31,7 +32,7 @@ window.Dzwieki = function (env) {
       waiting = setTimeout(function () { waiting = null; last = Date.now(); send(kind); }, 200);
       return;
     }
-    if (kind === 'wiadomosc') { clearTimeout(waiting); waiting = null; }
+    if (kind === 'wiadomosc' || kind === 'biuletyn') { clearTimeout(waiting); waiting = null; }
     send(kind);
   }
 
@@ -60,7 +61,7 @@ window.Dzwieki = function (env) {
   }
 
   KINDS.forEach(function (k) {
-    $('dzwiek-' + k).onchange = function () { options[k] = this.checked; save(); };
+    $('dzwiek-' + k).onchange = function () { options[k] = this.checked; if (k === 'wiadomosc' && options.biuletyn === undefined) options.biuletyn = !this.checked; save(); };
   });
   $('dzwiek-wyjscie').onchange = function () { options.glosniczek = this.value === 'glosniczek'; save(); };
   KINDS.forEach(function (k) { $('dzwiek-test-' + k).onclick = function () { send(k); }; });

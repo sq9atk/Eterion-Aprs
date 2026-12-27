@@ -9,7 +9,7 @@ import time
 
 from . import config
 
-KINDS = ('wiadomosc', 'pakiet', 'nadawanie')
+KINDS = ('wiadomosc', 'biuletyn', 'pakiet', 'nadawanie')
 HERE = os.path.dirname(os.path.abspath(__file__))
 OWN = os.path.join(config.DIR, 'dzwieki')  # tu użytkownik może podłożyć własne pliki
 SPEAKER = '/dev/input/by-path/platform-pcspkr-event-spkr'

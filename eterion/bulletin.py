@@ -34,7 +34,7 @@ class Bulletins(object):
         self.store.add_bulletin('in', sender, slot, text, path, source, now)
         self._publish()
         if (not old or old['text'] != text) and not self.engine.hidden(sender):
-            self.engine._publish('incoming', sender)  # tylko dla dźwięku: nowy, nie powtórka
+            self.engine._publish('bulletin', sender)  # tylko dla dźwięku: nowy, nie powtórka
 
     def send(self, slot, text, path, repeat):
         slot, text = str(slot or '').strip().upper(), ' '.join(self.engine.clean(str(text or '')).split())

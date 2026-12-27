@@ -111,8 +111,8 @@ class BlockTest(unittest.TestCase):
         self.assertEqual(self.names('frames'), ['SP3XYZ'])
         self.assertEqual(self.engine.snapshot()['chats'], [])
         self.assertEqual(self.engine.snapshot()['bulletins'], [])
-        # „frame” i „incoming” to jedyne zdarzenia, po których strona pika
-        self.assertEqual([e[0] for e in list(events.queue) if e[0] in ('station', 'frame', 'message', 'incoming')], [])
+        # „frame”, „incoming” i „bulletin” to jedyne zdarzenia, po których strona pika
+        self.assertEqual([e[0] for e in list(events.queue) if e[0] in ('station', 'frame', 'message', 'incoming', 'bulletin')], [])
         self.assertIsNone(self.engine.station('SP3ABC-7'))
         self.assertRaises(config.ConfigError, self.engine.chat_send, 'SP3ABC-7', 'x')
         self.engine.block('SP3ABC', False)
