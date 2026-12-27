@@ -170,7 +170,7 @@
 
   // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby reszta została w oknie
   function fitBar() {
-    var bar = $('pasek'), boxes = ['.p-traffic', '#p-range', '.p-lamps', '.p-clock', '#p-beacon', '#p-mode', '#p-last'].map(function (q) { return bar.querySelector(q); }).filter(Boolean);
+    var bar = $('pasek'), boxes = ['.p-traffic', '#p-digi', '#p-range', '.p-lamps', '.p-clock', '#p-beacon', '#p-mode', '#p-last'].map(function (q) { return bar.querySelector(q); }).filter(Boolean);
     boxes.forEach(function (b) { b.classList.remove('ciasno'); });
     for (var i = 0; i < boxes.length && bar.scrollWidth > bar.clientWidth; i++) boxes[i].classList.add('ciasno');
   }

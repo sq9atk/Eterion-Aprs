@@ -404,7 +404,7 @@
           <li>Nadaj beacon i zobacz, które digi go powtórzy. To najprostszy test anteny.</li>
           <li>Naciśnij „Zapytaj eter” w zakładce Stacje. Część stacji odpowie sama.</li>
           <li>Wpisz swój znak na aprs.fi. Jeśli tam jesteś, to usłyszała Cię bramka albo Twoje ramki poszły przez internet.</li>
-          <li>Zaglądaj na „Zasięg dziś” w stopce. Gdy nagle rośnie, pewnie jest dobra propagacja.</li>
+          <li>Zaglądaj na zasięgi w stopce. Gdy nagle rosną, pewnie jest dobra propagacja.</li>
         </ul>
       </section>
       <h3>Ścieżki WIDE</h3>
@@ -477,7 +477,8 @@
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5"/><path class="north" d="M16 1.5v4"/><path id="p-arrow" d="M16 5l6 18-6-4-6 4z" style="display:none"/></svg>
     <span><b id="p-call">–</b><small id="p-info">czekam na stację</small></span>
   </button>
-  <button type="button" class="p-box" id="p-range" title="Najdalsza stacja odebrana dziś z radia"><small>Zasięg dziś</small><b id="p-km">–</b><small id="p-far"></small></button>
+  <button type="button" class="p-box p-range" id="p-range" title="Najdalsza stacja odebrana dziś z radia bezpośrednio, bez digi"><small>Zasięg bezpośredni</small><b id="p-km">–</b><small id="p-far"></small></button>
+  <button type="button" class="p-box p-range" id="p-digi" title="Najdalsza stacja odebrana dziś z radia przez digi"><small>Zasięg przez digi</small><b id="p-digi-km">–</b><small id="p-digi-far"></small></button>
   <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania beacona"><small>Beacon za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
   <button type="button" class="p-box" id="p-ver" title="O programie"><small>Wersja</small><b id="p-version">–</b></button>
 </footer>

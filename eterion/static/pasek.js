@@ -4,6 +4,7 @@
 window.Pasek = function (app) {
   var MINUTES = 30, KINDS = ['radio', 'aprsis', 'nadane'];
   var $ = function (id) { return document.getElementById(id); };
+  var RANGES = [{ key: 'direct', box: 'p-range', km: 'p-km', far: 'p-far' }, { key: 'digi', box: 'p-digi', km: 'p-digi-km', far: 'p-digi-far' }];
   var buckets = {}, lastId = 0, drawn = '', colors = null, theme = null;
   var heard = { radio: null, aprsis: null }, lampTimers = {}, best = null;
   try { best = JSON.parse(localStorage.getItem('zasieg')); } catch (e) { /* brak zapisu */ }
@@ -78,22 +79,29 @@ window.Pasek = function (app) {
     arrow.style.display = d ? '' : 'none';
   }
 
-  // najdalsza stacja odebrana dziś z eteru (bez ramek przerzuconych z internetu przez bramkę)
+  // najdalsze stacje odebrane dziś z eteru, osobno bezpośrednio i przez digi
+  // (bez ramek przerzuconych z internetu przez bramkę)
   function range() {
     var day = new Date(app.now() * 1000).toDateString(), config = app.config(), stations = app.stations();
-    if (!config || config.lat === null) return text('p-km', '–');
+    if (!config || config.lat === null) return RANGES.forEach(function (r) { text(r.km, '–'); text(r.far, ''); });
     var home = config.lat + ',' + config.lon;
-    if (!best || best.day !== day || best.home !== home) best = { day: day, home: home, km: 0, name: '' };
+    if (!best || !best.direct || best.day !== day || best.home !== home) {
+      best = { day: day, home: home, direct: { km: 0, name: '' }, digi: { km: 0, name: '' } };
+    }
     var found = false;
     Object.keys(stations).forEach(function (n) {
       var s = stations[n];
-      if (n === config.call || !s.heard.radio || s.gate) return;
-      var d = app.distance(s);
-      if (d && d.km > best.km) { best.km = d.km; best.name = n; found = true; }
+      // lista może trzymać stacje sprzed północy, a te nie są „z dziś”
+      if (n === config.call || !s.heard.radio || s.gate || new Date(s.heard.radio * 1000).toDateString() !== day) return;
+      var d = app.distance(s), far = best[s.direct ? 'direct' : 'digi'];
+      if (d && d.km > far.km) { far.km = d.km; far.name = n; found = true; }
     });
     if (found) localStorage.setItem('zasieg', JSON.stringify(best));
-    text('p-km', best.km ? app.kmText(best.km) : '–');
-    text('p-far', best.name);
+    RANGES.forEach(function (r) {
+      var far = best[r.key];
+      text(r.km, far.km ? app.kmText(far.km) : '–');
+      text(r.far, far.name);
+    });
   }
 
   function beacon() {
@@ -131,7 +139,9 @@ window.Pasek = function (app) {
   setInterval(tick, 1000);
 
   $('p-last').onclick = function () { var n = $('p-call').textContent; if (app.stations()[n]) app.select(n); };
-  $('p-range').onclick = function () { var n = $('p-far').textContent; if (app.stations()[n]) app.select(n); };
+  RANGES.forEach(function (r) {
+    $(r.box).onclick = function () { var n = $(r.far).textContent; if (app.stations()[n]) app.select(n); };
+  });
   $('p-ramki').onclick = function () { app.openTab('frames'); };
   $('p-ver').onclick = function () { app.openAbout(); };
   $('p-beacon').onclick = function () { app.openBeacon(); };

@@ -548,9 +548,9 @@ summary { cursor: pointer; }
 #p-call { font-size: calc(22px * var(--t)); line-height: calc(25px * var(--t)); }
 #p-last.eter #p-call { color: var(--p-radio); }
 #p-last.net #p-call { color: var(--p-aprsis); }
-#pasek #p-range { min-width: calc(112px * var(--m)); }
-#p-km { color: var(--p-nadane); font-size: calc(19px * var(--t)); line-height: calc(22px * var(--t)); }
-#p-far { min-height: calc(13px * var(--u)); }
+#pasek .p-range { min-width: calc(112px * var(--m)); }
+.p-range b { color: var(--p-nadane); font-size: calc(19px * var(--t)); line-height: calc(22px * var(--t)); }
+.p-range b + small { min-height: calc(13px * var(--u)); }
 #pasek #p-beacon { min-width: calc(108px * var(--m)); }
 #p-left { font-size: calc(18px * var(--t)); line-height: calc(22px * var(--t)); }
 .p-bar { display: block; width: calc(80px * var(--u)); height: calc(6px * var(--u)); margin-top: 2px; background: var(--p-off); }
@@ -568,7 +568,7 @@ summary { cursor: pointer; }
 .wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #bdb9a1; --p-line: #5e5a32; --p-radio: #c6c3ae; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #ddd6a81a; }
 .wojsko #pasek, .wojsko .p-lamps i { border-radius: 0; }
 .wojsko #pasek small { text-transform: uppercase; letter-spacing: .04em; }
-@media (max-width: 1000px) { #pasek #p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 calc(8px * var(--s)); } }
+@media (max-width: 1000px) { #pasek .p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 calc(8px * var(--s)); } }
 @media (max-width: 760px) { #pasek .p-traffic, #pasek .p-lamps { display: none; } #pasek .p-clock { min-width: 0; } #pasek .p-clock small { display: none; } .p-clock b { font-size: calc(17px * var(--t)); } #p-call { font-size: calc(17px * var(--t)); } #pasek #p-beacon { min-width: 0; } #pasek #p-mode small { display: none; } .p-bar { width: calc(56px * var(--u)); } }
 
 /* Ustawienia → O programie */
@@ -644,7 +644,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .ciasne .p-lamps span + span { margin-top: 3px; }
 .ciasne .p-lamps i { margin: 0; }
 .ciasne .p-clock b { font-size: calc(16px * var(--t)); }
-.ciasne #p-call, .ciasne #p-km, .ciasne #p-left { font-size: calc(15px * var(--t)); }
+.ciasne #p-call, .ciasne .p-range b, .ciasne #p-left { font-size: calc(15px * var(--t)); }
 .ciasne #p-mode b { font-size: calc(13px * var(--t)) !important; }
 .ciasne #p-left::before { content: "TX "; color: var(--p-dim); }
 .ciasne #pasek #p-last { min-width: calc(100px * var(--m)); }
