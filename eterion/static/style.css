@@ -535,7 +535,7 @@ summary { cursor: pointer; }
 .p-lamps .on { color: var(--p-ink); }
 #p-rx.on i { background: var(--p-radio); box-shadow: 0 0 8px 2px var(--p-radio); }
 #p-net.on i { background: var(--p-aprsis); box-shadow: 0 0 8px 2px var(--p-aprsis); }
-#p-tx.on i { background: var(--p-nadane); box-shadow: 0 0 8px 2px var(--p-nadane); }
+#p-tx.on i { background: #ff3b30; box-shadow: 0 0 8px 2px #ff3b30; }  /* nadawanie czerwone w każdym wyglądzie */
 #pasek .p-clock { min-width: calc(128px * var(--m)); }
 .p-clock b { color: var(--p-glow); font-size: calc(24px * var(--t)); line-height: calc(27px * var(--t)); text-shadow: 0 0 8px var(--p-glow); }
 .p-traffic canvas { display: block; width: calc(179px * var(--u)); height: calc(32px * var(--u)); margin-bottom: 1px; }
