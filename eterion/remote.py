@@ -42,7 +42,7 @@ def describe(path, data):
     if path == '/api/serwer':
         return {'direwolf': 'Uruchamia ponownie Direwolfa', 'program': 'Uruchamia ponownie program',
                 'komputer': 'Uruchamia ponownie komputer'}.get(data.get('what'))
-    return {'/api/beacon': 'Nadaje radiolatarnię', '/api/query': 'Wysyła zapytanie APRS', '/api/config': 'Zapisuje ustawienia', '/api/mail/test': 'Wysyła próbny mail',
+    return {'/api/beacon': 'Nadaje beacon', '/api/query': 'Wysyła zapytanie APRS', '/api/config': 'Zapisuje ustawienia', '/api/mail/test': 'Wysyła próbny mail',
             '/api/map/start': 'Pobiera mapę Polski', '/api/map/stop': 'Wstrzymuje pobieranie mapy'}.get(path)
 
 

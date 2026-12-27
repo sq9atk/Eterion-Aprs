@@ -16,7 +16,7 @@ window.Sciezki = function (app) {
     var s = app.stations()[item.path], d = s && distance(s);
     return 'Powtórzył Twoją ramkę ' + times(item.us) + (item.ts ? ', ostatnio ' + ago(item.ts) : '') + (d ? ', ' + kmText(d.km) + ' stąd' : '') + '.';
   }
-  // `beacon`: pole radiolatarni, więc bez znaczka „domyślna”, który dotyczy depesz
+  // `beacon`: pole beacona, więc bez znaczka „domyślna”, który dotyczy depesz
   function pathPicker(after, input, peerOf, beacon) {
     var box = el('div', 'paths'), toggle = el('button', '', 'Podpowiedz ścieżkę'), list = el('div', 'list');
     toggle.type = 'button';
@@ -30,7 +30,7 @@ window.Sciezki = function (app) {
       [['basic', 'Podstawowe'], ['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez digi, które Cię słyszą']].forEach(function (part) {
         if (part[0] === 'peer' && !data.peer.length) return;
         list.appendChild(el('h4', '', part[1]));
-        if (!data[part[0]].length) list.appendChild(el('p', '', 'Żadne digi nie powtórzyło jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu radiolatarni.'));
+        if (!data[part[0]].length) list.appendChild(el('p', '', 'Żadne digi nie powtórzyło jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu beacona.'));
         data[part[0]].forEach(function (item) {
           var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
           b.type = 'button';

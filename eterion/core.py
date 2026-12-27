@@ -204,7 +204,7 @@ class Engine(object):
                 traceback.print_exc()
                 self._pause, broken = now + DATABASE_WAIT, True
                 self._beacon_state(PAUSED + ', nie można zapisać w bazie: {}'.format(e))
-            except Exception:  # błąd nie może zatrzymać radiolatarni i ponowień
+            except Exception:  # błąd nie może zatrzymać beacona i ponowień
                 traceback.print_exc()
             else:
                 if broken:
@@ -458,7 +458,7 @@ class Engine(object):
                 raise cfg.ConfigError('Najpierw wpisz znak i wskaż pozycję stacji')
             wait = BEACON_GAP - (now - (self.beacon['last'] or 0))
             if wait > 0:
-                raise cfg.ConfigError('Radiolatarnię można znów nadać za {} s'.format(int(wait) + 1))
+                raise cfg.ConfigError('Beacon można znów nadać za {} s'.format(int(wait) + 1))
             info = beacon.position(c['lat'], c['lon'], c['beacon']['symbol'], self.clean(c['beacon']['comment']))
             self.beacon_info = info.encode('utf-8')
             used = self.transmit(info, c['beacon']['path'])

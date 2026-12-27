@@ -32,7 +32,7 @@
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>net</span></button>
   <button class="link" id="link-mail" title="Powiadomienia e-mail" hidden><i></i><span>e-mail</span></button>
   <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
-  <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia radiolatarni"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Radiolatarnia</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję">TX</button></span>
+  <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia beacona"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Beacon</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję">TX</button></span>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
   <form id="search-box" role="search"><input id="search" type="search" placeholder="Szukaj stacji" aria-label="Szukaj stacji"><button id="search-go" title="Szukaj stacji" aria-label="Szukaj"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg></button></form>
@@ -63,9 +63,9 @@
 </div>
 <div id="beacon-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-title" novalidate>
-    <h2 id="beacon-title">Radiolatarnia</h2>
+    <h2 id="beacon-title">Beacon</h2>
     <button type="button" class="x" id="beacon-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
-    <label class="check"><input type="checkbox" name="enabled"> Włącz radiolatarnię</label>
+    <label class="check"><input type="checkbox" name="enabled"> Włącz beacon</label>
     <div class="pair">
       <label>Interwał <input name="minutes" inputmode="numeric"></label>
       <label>Ścieżka <input name="path" autocomplete="off"></label>
@@ -266,8 +266,8 @@
         <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
       </details>
       <details class="section" id="set-beacon">
-        <summary>Radiolatarnia</summary>
-        <label class="check"><input type="checkbox" name="beacon.enabled"> Włącz radiolatarnię</label>
+        <summary>Beacon</summary>
+        <label class="check"><input type="checkbox" name="beacon.enabled"> Włącz beacon</label>
         <div class="pair">
           <label>Interwał <input name="beacon.minutes" inputmode="numeric"></label>
           <label>Ścieżka <input name="beacon.path" autocomplete="off"></label>
@@ -410,7 +410,7 @@
     <span><b id="p-call">–</b><small id="p-info">czekam na stację</small></span>
   </button>
   <button type="button" class="p-box" id="p-range" title="Najdalsza stacja odebrana dziś z radia"><small>Zasięg dziś</small><b id="p-km">–</b><small id="p-far"></small></button>
-  <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania radiolatarni"><small>Radiolatarnia za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
+  <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania beacona"><small>Beacon za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
   <button type="button" class="p-box" id="p-ver" title="O programie"><small>Wersja</small><b id="p-version">–</b></button>
 </footer>
 <script src="compat.js"></script>

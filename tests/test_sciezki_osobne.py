@@ -15,7 +15,7 @@ class SeparatePaths(unittest.TestCase):
         self.assertEqual((out['beacon']['path'], out['path']), ('', 'WIDE1-1,WIDE2-1'))
 
     def test_bad_beacon_path(self):
-        with self.assertRaisesRegex(config.ConfigError, 'Ścieżka radiolatarni'):
+        with self.assertRaisesRegex(config.ConfigError, 'Ścieżka beacona'):
             config.validate(dict(BASE, beacon={'path': 'WIDE7-7'}))
 
     def test_beacon_and_message_use_own_path(self):

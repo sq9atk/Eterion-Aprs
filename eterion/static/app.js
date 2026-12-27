@@ -1046,7 +1046,7 @@
     } else if (error) beaconWaitEnd = 0;
     var left = Math.ceil((beaconWaitEnd - Date.now()) / 1000);
     if (left > 0) {
-      $('beacon-state').textContent = $('beacon-state').title = 'Radiolatarnię można znów nadać za ' + left + ' s';
+      $('beacon-state').textContent = $('beacon-state').title = 'Beacon można znów nadać za ' + left + ' s';
       return;
     }
     clearInterval(beaconTick);

@@ -53,7 +53,7 @@ Przytrzymaj Ctrl (albo Shift) i przeciągnij myszą po mapie, żeby powiększyć
 
 Lupa (albo Enter) w polu „Szukaj stacji” otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
 
-Okienka programu („Moja stacja”, „Radiolatarnia”, „Wyślij obrazek”, zapytania i „Wielkości”) można przesuwać za nagłówek.
+Okienka programu („Moja stacja”, „Beacon”, „Wyślij obrazek”, zapytania i „Wielkości”) można przesuwać za nagłówek.
 
 ## Powiększanie
 
@@ -76,7 +76,7 @@ Ikonę swojej stacji na mapach wybiera się z listy wszystkich symboli APRS z po
 
 ## Ścieżki i biuletyny
 
-Radiolatarnia i depesze mają osobne ścieżki. Ścieżkę radiolatarni ustawia się w jej okienku albo w Ustawieniach → Radiolatarnia, a ścieżkę depesz w Ustawieniach → Nadawanie albo po kliknięciu swojego znaku; tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
+Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w jego okienku albo w Ustawieniach → Beacon, a ścieżkę depesz w Ustawieniach → Nadawanie albo po kliknięciu swojego znaku; tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
 
 Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
 
