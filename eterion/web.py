@@ -11,7 +11,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, podsluch, remote, szukaj, tlo, tunnel, widok
+from . import aktualizacja, autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, podsluch, remote, szukaj, tlo, tunnel, widok
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -26,6 +26,7 @@ GET_HERE = {
     '/tryb': '_get_mode_page',
     '/tryb/stan': '_get_mode',
     '/tryb/dzwiek': '_get_sounds',
+    '/tryb/aktualizacja': '_get_update',
     '/tryb/podsluch': '_get_listen',
     '/tryb/widok.js': '_get_view',
 }
@@ -54,6 +55,7 @@ POST_HERE = {
     '/tryb/widok': '_post_view',
     '/tryb/autostart': '_post_autostart',
     '/tryb/dzwiek': '_post_sound',
+    '/tryb/aktualizacja': '_post_update',
     '/tryb/szukaj': '_post_search',
     '/tryb/ustaw': '_post_mode',
     '/tryb/zaufaj': '_post_mode',
@@ -132,6 +134,7 @@ class Server(ThreadingMixIn, HTTPServer):
         self.panel = None  # modes.Panel, gdy można zmieniać tryb pracy
         self.map = MapFile(map_path)
         self.library = os.path.join(DATA_DIR, 'biblioteka')
+        self.updater = aktualizacja.Updater(self._restart)
         self.pages = 0  # strony otwarte na tym komputerze: przy żadnej dźwięki gra tlo.py
         self.pages_lock = threading.Lock()
         self.console_path = os.path.join(DATA_DIR, 'direwolf.log')
@@ -141,6 +144,11 @@ class Server(ThreadingMixIn, HTTPServer):
         engine = self.engine
         if engine:
             engine._publish(kind, data)
+
+    def _restart(self):
+        if self.panel and self.panel.restart:
+            self.panel.restart()
+            self.shutdown()
 
     def count_page(self, change):
         with self.pages_lock:
@@ -338,6 +346,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post_sound(self, data):  # gra na tym komputerze, nie na serwerze
         self._send(200, {'played': dzwiek.play(data.get('kind'), data.get('speaker') is True)})
+
+    def _get_update(self):
+        self._send(200, self.server.updater.status())
+
+    def _post_update(self, data):
+        if data.get('what') == 'instaluj':
+            self.server.updater.start()
+        else:
+            self.server.updater.check()
+        self._send(200, self.server.updater.status())
 
     def _post_search(self, data):  # serwery w sieci, dla strony wyboru trybu
         try:

@@ -455,6 +455,12 @@
       <details class="section" id="set-about">
         <summary>O programie</summary>
         <p class="about-name">Eterion APRS <b id="about-version">–</b></p>
+        <div id="nowa-wersja">
+          <p id="nowa-stan" role="status"></p>
+          <button type="button" class="main" id="nowa-instaluj" hidden>Aktualizuj</button>
+          <button type="button" id="nowa-sprawdz">Sprawdź wersję</button>
+          <label class="check"><input type="checkbox" id="nowa-auto"> Sprawdzaj nowe wersje na GitHubie po otwarciu tej sekcji</label>
+        </div>
         <p>Autor: SQ9ATK · <a href="https://vhf.com.pl" target="_blank" rel="noopener">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></p>
         <p>Klient APRS / APRS-IS: mapa stacji, depesze, obrazki i podgląd ramek z Direwolfa albo z internetu. Radiem kluczuje Direwolf, nigdy sam panel.</p>
         <p class="hint">Rzeźba terenu: Copernicus DEM, © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, udostępniane przez Unię Europejską i ESA. Lasy, łąki i zabudowa: © ESA WorldCover (CC BY 4.0), zmienione dane Copernicus Sentinel 2020, przez Overture Maps.</p>
@@ -507,6 +513,7 @@
 <script src="dzwieki.js"></script>
 <script src="serwer.js"></script>
 <script src="/tryb/pasek-tryb.js"></script>
+<script src="/tryb/aktualizacja.js"></script>
 <script src="/tryb/wybor.js"></script>
 <script src="zapytania.js"></script>
 <script src="ikony.js"></script>

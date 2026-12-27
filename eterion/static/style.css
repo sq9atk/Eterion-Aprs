@@ -84,7 +84,7 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 #image-view.movable { cursor: move; touch-action: none; }
 #image-work .controls { flex: 1 1 calc(260px * var(--u)); min-width: 0; }
 #image-work .caption { margin: calc(-4px * var(--s)) 0 calc(8px * var(--s)); font-size: calc(13px * var(--t)); }
-#image-work .caption.bad { color: var(--bad); }
+#image-work .caption.bad, #nowa-stan.bad { color: var(--bad); }
 #image-work .pair { display: flex; }
 #image-work .pair > * { flex: 1; min-width: 0; }
 #image-work .pair > * + * { margin-left: calc(8px * var(--s)); }

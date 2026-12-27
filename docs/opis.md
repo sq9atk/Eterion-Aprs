@@ -155,6 +155,10 @@ Ustawienia → Mapa → „Wektorowa”: rysowana wprost na canvasie, bez Leafle
 
 W Ustawieniach „Mapa: Prosta, wbudowana”. Drogi do powiatowych, rzeki, jeziora, granice i miejscowości Polski i pogranicza. Jest w programie, nic nie trzeba pobierać.
 
+## Aktualizacja
+
+Ustawienia → O programie pokazuje, czy na GitHubie jest nowsza wersja. „Aktualizuj” pobiera paczkę, sprawdza jej sumę kontrolną, instaluje ją (system pyta o hasło) i uruchamia program ponownie; ustawienia i rozmowy zostają. Nic nie instaluje się samo, a sprawdzanie można wyłączyć. W trybie „Jako interfejs” aktualizuje się tylko ten komputer, nie serwer.
+
 ## Zamykanie i dziennik
 
 Przyciski „Wyczyść” (nad listą ramek, w szczegółach stacji, nad listą rozmów i w rozmowie) kasują po drugim kliknięciu to, co pokazuje program. Dziennik na dysku zostaje.
