@@ -15,6 +15,7 @@ CSS = '.leaflet-container, header, [role=separator] { -webkit-user-select: none 
 FRAMELESS_CSS = b'.bez-ramki { background-color: #12303b; background-image: none; }'
 EDGE = 5     # szerokość tego brzegu w punktach
 CORNER = 24  # tyle od rogu brzeg ciągnie okno na ukos
+FIELD = 80   # najwyższe pole wyboru: mysz dalej nad listą znaczy, że otwarto ją z klawiatury
 ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'icon.svg')
 
 
@@ -34,12 +35,12 @@ def _libraries():
             gi.require_version('WebKit2', '4.0')
         except ValueError:
             gi.require_version('WebKit2', '4.1')
-        from gi.repository import Gdk, Gio, GLib, Gtk, WebKit2
+        from gi.repository import Gdk, Gio, GLib, GObject, Gtk, WebKit2
     except (ImportError, ValueError) as e:
         raise NoWindow('brak bibliotek okna ({})'.format(e))
     if Gdk.Display.get_default() is None:
         raise NoWindow('brak pulpitu graficznego')
-    return Gdk, Gio, GLib, Gtk, WebKit2
+    return Gdk, Gio, GLib, GObject, Gtk, WebKit2
 
 
 def _data_dir():
@@ -69,12 +70,58 @@ def _claim(path):
     return f
 
 
+def list_place(y, height, wanted, pointer, top, bottom):
+    """Góra i wysokość rozwiniętej listy, która chce mieć `wanted` punktów, a WebKit dał jej `y` i `height`.
+
+    Zostaje po swojej stronie pola wyboru. Gdy na dole jest za mało miejsca, przechodzi nad mysz: nie pod nią,
+    bo puszczenie przycisku wybrałoby przypadkową pozycję.
+    """
+    end = y + height
+    if end > pointer:
+        if wanted <= bottom - y:
+            return y, wanted
+        end = pointer - 8 if y - FIELD < pointer else y
+        if end - top <= bottom - y:
+            return y, bottom - y
+    size = min(wanted, end - top)
+    return end - size, size
+
+
+def _whole_list(popup, Gdk, Gtk):
+    """Rozciąga listę pola wyboru na wszystkie pozycje.
+
+    WebKit daje jej najwyżej 1/3 ekranu, a w motywach z wyższymi wierszami (np. BlackMATE) liczy wiersz za nisko
+    i ucina nawet krótką listę. Przy dole ekranu potrafi też wypuścić ją poza ekran.
+    """
+    if not isinstance(popup, Gtk.Window) or popup.get_window_type() != Gtk.WindowType.POPUP:
+        return
+    if 'X11' not in type(popup.get_display()).__name__:
+        return  # w Waylandzie program nie zna miejsca okna na ekranie
+    scrolled = popup.get_child()
+    if not isinstance(scrolled, Gtk.ScrolledWindow) or not isinstance(scrolled.get_child(), Gtk.TreeView):
+        return
+    missing = scrolled.get_child().get_preferred_height()[1] - scrolled.get_vadjustment().get_page_size()
+    x, y = popup.get_position()
+    width, height = popup.get_size()
+    screen = popup.get_screen()
+    pointer = screen.get_root_window().get_pointer()[2]
+    area = screen.get_monitor_workarea(screen.get_monitor_at_point(x, y))
+    place = list_place(y, height, height + max(0, int(missing)), pointer, area.y, area.y + area.height)
+    if place == (y, height):
+        return
+    y, size = place
+    scrolled.set_min_content_height(max(1, scrolled.get_min_content_height() + size - height))
+    popup.set_size_request(width, size)
+    popup.resize(width, size)
+    popup.move(x, y)
+
+
 def run(url, port, fullscreen=False):
     """Pokazuje okno ze stroną url i wraca po jego zamknięciu.
 
     Drugie uruchomienie nie tworzy nowego okna, tylko wyciąga na wierzch to, które już jest.
     """
-    Gdk, Gio, GLib, Gtk, WebKit2 = _libraries()
+    Gdk, Gio, GLib, GObject, Gtk, WebKit2 = _libraries()
     base = 'http://127.0.0.1:{}/'.format(port)
 
     class Window(Gtk.ApplicationWindow):
@@ -317,6 +364,12 @@ def run(url, port, fullscreen=False):
             self.to_front()
             return 0
 
+    def mapped(widget, *args):
+        _whole_list(widget, Gdk, Gtk)
+        return True  # bez tego GTK odłącza funkcję po pierwszym razie
+
+    # Listę tworzy sam WebKit, więc da się ją złapać tylko przy pokazywaniu
+    GObject.add_emission_hook(Gtk.Window, 'map', mapped)
     GLib.set_prgname('eterion')  # po tej nazwie pasek zadań łączy okno z ikoną programu
     GLib.set_application_name('Eterion APRS')
     Gdk.set_program_class('Eterion')  # podpis w przełączniku Alt-Tab; bez tego „__main__.py”
