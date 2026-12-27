@@ -70,6 +70,10 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
 
+## Ikona stacji
+
+Ikonę swojej stacji na mapach wybiera się z listy wszystkich symboli APRS z polskimi nazwami. Na ikonach z tablicy dodatkowej można umieścić nakładkę: cyfrę 0–9 albo literę A–Z.
+
 ## Ścieżki i biuletyny
 
 Radiolatarnia i depesze mają osobne ścieżki. „Ścieżkę radiolatarni” ustawia się w jej okienku albo w Ustawieniach → Radiolatarnia. „Ścieżkę depesz” w Ustawieniach → Nadawanie albo po kliknięciu swojego znaku; tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
@@ -97,6 +101,9 @@ Do wyboru jest 10 gotowych obrazków krótkofalarskich, własny plik albo sam te
 Do własnych zdjęć są dwa rodzaje. „Zdjęcie w kropkach” oddaje odcienie szarości rozsianymi punktami (Floyd-Steinberg). „Zdjęcie w plamach” dzieli obraz na czerń i biel progiem liczonym osobno dla każdej okolicy: jest wyraźniejsze i ma zwykle mniej ramek. W obu program sam rozciąga kontrast i wyostrza, a suwak „Szczegóły zdjęcia (HDR)” wyrównuje cienie i światła. „Jasność” działa we wszystkich rodzajach.
 
 Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion/biblioteka` (ten sam plik tylko raz, najwyżej 25 MB). W okienku obrazka jest pod nagłówkiem „Albo wysłany wcześniej”, od ostatnio dodanego; można go wysłać ponownie z innym kadrem i napisem, a krzyżyk (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.
+
+## Monitor
+Zakładka „Monitor” pokazuje na żywo dziennik Direwolfa z tego komputera (w trybie interfejsu z serwera).
 
 ## Obciążenie
 W zakładce „Obciążenie” są stacje, które same nadały przez radio za dużo pakietów: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Obciążenie”). Powtórzenia przez digi i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.

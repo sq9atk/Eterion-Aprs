@@ -1,13 +1,14 @@
 # Eterion APRS
 
 Program APRS: Python + interfejs w przeglądarce. Ładny wygląd i płynna mapa są wymaganiem, nie dodatkiem.
-Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
+Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz teksty w programie po polsku.
 
 ## Twarde zasady
 - Python 3.4 (Ubuntu 14.04; komputer z radiem to 16.04, także 32-bit), tylko biblioteka standardowa. Bez `%` na `bytes`, `*a, *b` w wywołaniach i `subprocess.run`. Bez f-stringów, adnotacji zmiennych, `dataclasses`, `asyncio.run`, `ThreadingHTTPServer`. Nie dodawaj zależności z pip.
 - Szybkość ma zawsze pierwszeństwo (stare komputerki i terminale o małej mocy); ozdoby, które spowalniają, odpadają. Interfejs działa na słabym komputerze: zmieniaj tylko to, co się zmieniło, bez wymuszania przeliczeń strony w pętli. Przy każdym wczytywaniu kręciołek (`api()` robi to samo z siebie, w listach `spin()`).
 - JS bez budowania i bez WebGL, działa w Firefoksie 60+ i w WebKitGTK 2.20 z Ubuntu 16.04 (okno na komputerze z radiem, odpowiednik Safari 11): bez zdarzeń pointer, bez `gap` we flex (użyj marginesów), bez siatki na `button`. Bez `?.` i `??`.
 - Bez internetu wszystko ma działać: żadnych CDN.
+- W tekstach programu „digi”, nie „przekaźnik”. Czcionki: Barlow, a znaki stacji i ramki IBM Plex Mono (pliki w `static/vendor/fonts/`).
 - Radio kluczuje Direwolf, nigdy ten program.
 - Dane z eteru są niezaufane: w JS tylko `textContent`, nigdy `innerHTML`.
 - Serwer słucha na 127.0.0.1.
@@ -17,7 +18,7 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - `eterion/ax25.py` ramki AX.25 · `links.py` AGWPE, KISS, APRS-IS · `decode.py` treść APRS
 - `eterion/core.py` logika, stacje, zdarzenia. Nie zna przeglądarki; konsola ma użyć tej samej klasy `Engine`
 - `eterion/chat.py` rozmowy, potwierdzenia, ponawianie · `beacon.py` ramka z pozycją. Nadawanie idzie tylko przez `Engine.transmit`
-- `eterion/digis.py` przekaźniki i podpowiedzi ścieżek z odebranych ramek · `bulletin.py` biuletyny
+- `eterion/digis.py` digi i podpowiedzi ścieżek z odebranych ramek · `bulletin.py` biuletyny
 - `eterion/images.py` przesyłanie obrazków (opis ramek na początku pliku) · `bitmap.py` ich kompresja · `png.py` zapis odebranych do `~/.eterion/obrazki` · `static/obrazki/` gotowe obrazki (rysuje je `tools/obrazki.py`) · `static/czcionka.js` litery na obrazkach
 - `eterion/query.py` zapytania APRS (?APRS?, ?APRSP…) i odstępy między nimi · `static/zapytania.js` ich okienko. Na zapytania od innych program sam nie odpowiada
 - `eterion/mail.py` wiadomości mailem przez SMTP. W testach tylko fałszywy serwer, nigdy prawdziwy
@@ -43,7 +44,8 @@ Użytkownik: Paweł. Odpowiadaj i pisz teksty w programie po polsku.
 - Do każdej zmiany mała refaktoryzacja: usuń to, co przez nią stało się zbędne (stare klasy, reguły CSS, warunki, pliki, komentarze), i nie zostawiaj dwóch miejsc robiących to samo.
 
 ## Sprawdzanie
-- Testy: `python3 -m unittest discover -s tests -q`. Po poprawce puszczaj tylko test, który padł.
+- Paczki (`tools/deb.sh`) nie buduj bez wyraźnego polecenia; podgląd i testy uruchamiaj ze źródeł.
+- Testy: `python3 -m unittest discover -s tests -q` (ok. 2,5 min). Po poprawce puszczaj tylko test, który padł.
 - Po zmianie w Pythonie uruchom testy także na 3.5, jeśli masz takie środowisko.
 
 ## Oszczędzanie tokenów
