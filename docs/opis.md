@@ -159,7 +159,7 @@ W Ustawieniach „Mapa: Prosta, wbudowana”. Drogi do powiatowych, rzeki, jezio
 
 Przyciski „Wyczyść” (nad listą ramek, w szczegółach stacji, nad listą rozmów i w rozmowie) kasują po drugim kliknięciu to, co pokazuje program. Dziennik na dysku zostaje.
 
-Krzyżyk okna zamyka samo okno, a program działa dalej, w każdym trybie. Kończy go „Zakończ Eterion APRS” pod prawym przyciskiem na ikonie przy zegarze, a w przeglądarce ✕ na górnej belce (dwa kliknięcia). Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
+Krzyżyk okna zamyka samo okno, a program działa dalej, w każdym trybie, i przypomina o tym powiadomieniem. Kończy go „Zakończ Eterion APRS” pod prawym przyciskiem na ikonie przy zegarze, a w przeglądarce ✕ na górnej belce (dwa kliknięcia). Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
 
 ## Mapa z innego komputera
 
@@ -168,7 +168,7 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 ## Polecenia
 
 - `eterion` otwiera program we własnym oknie (F11 pełny ekran, F5 odśwież, Ctrl+Q zamknij). Bez bibliotek `python3-gi`, `gir1.2-gtk-3.0` i `gir1.2-webkit2-4.0` otwiera przeglądarkę. Działa jedna kopia: drugie uruchomienie pokazuje to samo okno.
-- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Zakończ Eterion APRS”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
+- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Otwórz w przeglądarce” i „Zakończ Eterion APRS”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
 - „Uruchamiaj Eteriona przy starcie systemu” jest w Ustawieniach, w sekcji „Tryb pracy i autostart”.
 - `eterion --bez-przegladarki` nie otwiera okna ani przeglądarki
 - `eterion --samo-okno` otwiera tylko okno do działającego programu, `--pelny-ekran` od razu na cały ekran

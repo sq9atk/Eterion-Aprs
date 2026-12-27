@@ -19,6 +19,9 @@ FIELD = 80   # najwyższe pole wyboru: mysz dalej nad listą znaczy, że otwarto
 ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'icon.svg')
 
 
+# tytuł i treść powiadomienia po zamknięciu okna
+RUNNING = ('Eterion APRS nadal działa w tle',
+           'Okno otworzysz ikoną przy zegarze albo z menu programów. Program kończy „Zakończ Eterion APRS” w menu tej ikony.')
 CLOSE = 'zamknij'  # zamiast adresu: zamknij otwarte okno i nie twórz nowego
 
 
@@ -195,7 +198,7 @@ def run(url, port, fullscreen=False):
             """Strona przez tytuł prosi o zamknięcie okna albo o przełączenie pełnego ekranu."""
             title = self.view.get_title()
             if title == 'APRS-ZAMKNIJ':
-                self.close()
+                self.destroy()  # program właśnie się skończył, więc bez „działa dalej”
             elif title == 'APRS-EKRAN':
                 self.toggle()
             elif title and 'Eterion APRS' in title:
@@ -334,6 +337,7 @@ def run(url, port, fullscreen=False):
             if self.lock is None:
                 return False
             self.window = Window(self, url)
+            self.window.connect('delete-event', self.closed)
             self.window.connect('destroy', self.gone)
             self.calls = Gio.File.new_for_path(path).monitor_file(Gio.FileMonitorFlags.NONE, None)
             self.calls.connect('changed', self.called)
@@ -345,6 +349,21 @@ def run(url, port, fullscreen=False):
 
         def to_front(self):
             self.window.present()
+
+        def closed(self, *args):
+            """Okno zamknął użytkownik (nie „Zakończ Eterion APRS”): przypomina, że program nadal działa."""
+            try:
+                Gio.bus_get_sync(Gio.BusType.SESSION, None).call_sync(
+                    'org.freedesktop.Notifications', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications',
+                    'Notify', GLib.Variant('(susssasa{sv}i)', ('Eterion APRS', 0, ICON) + RUNNING + ([], {}, 8000)),
+                    None, Gio.DBusCallFlags.NONE, 2000, None)
+            except GLib.Error as e:  # pulpit bez powiadomień: zwykłe okienko
+                print('Bez powiadomienia: {}'.format(e), flush=True)
+                box = Gtk.MessageDialog(message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK, text=RUNNING[0])
+                box.format_secondary_text(RUNNING[1])
+                box.run()
+                box.destroy()
+            return False
 
         def gone(self, *args):
             self.lock.close()  # od razu, żeby następne uruchomienie mogło otworzyć nowe okno

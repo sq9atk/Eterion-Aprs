@@ -8,7 +8,7 @@
 
 Radio przez Direwolfa, sam internet albo jedno i drugie naraz. Mapa działa bez internetu.
 
-[Instalacja](#instalacja) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Pełny opis](docs/opis.md) · [Artykuł i paczka .deb](https://vhf.com.pl/artykuly/eterion-aprs)
+[**Pobierz .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Instalacja](#instalacja) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Pełny opis](docs/opis.md) · [Artykuł](https://vhf.com.pl/artykuly/eterion-aprs)
 
 ![Mapa ze stacjami i lista odebranych stacji, motyw Morski](docs/zrzuty/morski.jpg)
 
@@ -49,13 +49,27 @@ Znaki i treści na zrzutach są zmyślone.
 
 ## Instalacja
 
-Jedna paczka działa na Ubuntu od 14.04 do 24.04. Pobierz ją z [artykułu na vhf.com.pl](https://vhf.com.pl/artykuly/eterion-aprs) i zainstaluj:
+Jedna paczka działa na Ubuntu od 14.04 do 24.04. **[Pobierz najnowszą paczkę .deb](https://github.com/sq9atk/Eterion-Aprs/releases/latest)** (jest też w [artykule na vhf.com.pl](https://vhf.com.pl/artykuly/eterion-aprs)) i zainstaluj:
 
     sudo apt install ./eterion_1.0.4_all.deb
 
 Potem uruchom „Eterion APRS” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
 Na Ubuntu 14.04 zamiast `apt install ./…` użyj `sudo dpkg -i eterion_*.deb`. Bez internetu: `sh instaluj.sh` obok paczki i katalogu `dodatki/` (Direwolf i biblioteka ikony dla 16.04–24.04, 64-bit; skrypt jest w `tools/`). Direwolfa dla 14.04 nie ma w Ubuntu.
+
+### Uruchomienie ze źródeł
+
+Bez instalowania i bez budowania, wystarczy Python 3:
+
+    git clone --depth 1 https://github.com/sq9atk/Eterion-Aprs.git
+    cd Eterion-Aprs
+    python3 -m eterion
+
+Własne okno i ikona przy zegarze wymagają bibliotek systemu: `sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gir1.2-ayatanaappindicator3-0.1` (na starszych Ubuntu `gir1.2-webkit2-4.0` i `gir1.2-appindicator3-0.1`). Bez nich program otwiera się w przeglądarce. Zainstalowanego Eteriona najpierw zakończ: obie kopie używają tych samych danych z `~/.eterion` i tego samego portu.
+
+### W przeglądarce zamiast okna
+
+Gdy program działa, to samo co w oknie jest pod adresem http://127.0.0.1:8073/ w przeglądarce na tym komputerze. Otwiera go też „Otwórz w przeglądarce” w menu ikony przy zegarze. `eterion --bez-przegladarki` uruchamia program bez okna.
 
 ## Pierwsze kroki
 

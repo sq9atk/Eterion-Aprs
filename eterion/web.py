@@ -11,7 +11,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, podsluch, remote, szukaj, tunnel, widok
+from . import autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, podsluch, remote, szukaj, tlo, tunnel, widok
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -132,6 +132,8 @@ class Server(ThreadingMixIn, HTTPServer):
         self.panel = None  # modes.Panel, gdy można zmieniać tryb pracy
         self.map = MapFile(map_path)
         self.library = os.path.join(DATA_DIR, 'biblioteka')
+        self.pages = 0  # strony otwarte na tym komputerze: przy żadnej dźwięki gra tlo.py
+        self.pages_lock = threading.Lock()
         self.console_path = os.path.join(DATA_DIR, 'direwolf.log')
         super(Server, self).__init__(address, Handler)
 
@@ -139,6 +141,10 @@ class Server(ThreadingMixIn, HTTPServer):
         engine = self.engine
         if engine:
             engine._publish(kind, data)
+
+    def count_page(self, change):
+        with self.pages_lock:
+            self.pages += change
 
     def handle_error(self, request, client_address):
         pass  # zerwane połączenia przeglądarki
@@ -148,6 +154,7 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     server_version = SERVER_NAMES[0] + VERSION
     timeout = 60
+    wbufsize = -1  # bez bufora zapis w Pythonie do 3.5 wysyła czasem tylko początek, a duża odpowiedź dochodzi ucięta
 
     def log_message(self, *args):
         pass
@@ -173,6 +180,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != 'HEAD':
             self.wfile.write(body)
+        self.wfile.flush()  # po odpowiedzi program bywa od razu zamykany
 
     def do_GET(self):
         if not self._allowed():
@@ -183,6 +191,12 @@ class Handler(BaseHTTPRequestHandler):
             return getattr(self, action)()
         if path.startswith('/tryb/'):  # zawsze z tego komputera, także gdy reszta strony idzie z serwera
             return self._static('/tryb/index.html' if path == '/tryb/' else path)
+        if path == '/api/events' and not self._query('tlo') and not self._client():
+            self.server.count_page(1)
+            try:
+                return self._remote() or self._get_events()
+            finally:
+                self.server.count_page(-1)
         if self._remote():
             return
         action = GET.get(path)
@@ -470,7 +484,8 @@ class Handler(BaseHTTPRequestHandler):
         engine = self.server.engine
         q = engine.subscribe()
         self.close_connection = True
-        name = self._client()
+        background = self._query('tlo')  # tylko dźwięki, bez okna: nie liczy się jako podłączony interfejs
+        name = None if background else self._client()
         if name:
             self.server.remote.opened(name)
         try:
@@ -484,6 +499,10 @@ class Handler(BaseHTTPRequestHandler):
             while not getattr(q, 'closed', False):
                 try:
                     kind, data = q.get(timeout=15)
+                    if background:
+                        if kind not in tlo.EVENTS:
+                            continue
+                        data = tlo.slim(kind, data)
                     text = 'event: {}\ndata: {}\n\n'.format(kind, json.dumps(data))
                 except queue.Empty:
                     text = ': \n\n'

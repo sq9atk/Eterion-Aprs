@@ -73,6 +73,14 @@ sudo apt install /tmp/eterion_*_all.deb</pre>
 <p>Na komputerze z radiem doinstaluj modem: <code>sudo apt install direwolf</code>. Nowszą wersję Eteriona instaluje się tak samo; ustawienia i dane w <code>~/.eterion</code> zostają. Wersję sprawdzisz poleceniem <code>eterion --version</code>. Ta instrukcja instaluje się razem z programem i ma w menu pozycję „Eterion APRS - instrukcja”.</p>
 <h2>Starsze systemy i instalacja bez internetu</h2>
 <p>Na Ubuntu 14.04 użyj <code>sudo dpkg -i</code> zamiast <code>apt install</code>; Direwolfa dla 14.04 nie ma w Ubuntu, a program otwiera się tam w Firefoksie. Gdy obok paczki leżą skrypt <code>instaluj.sh</code> i katalog <code>dodatki/</code> (Direwolf i biblioteka ikony dla 16.04–24.04, 64-bit), wystarczy <code>sh instaluj.sh</code>.</p>
+<h2>Uruchomienie ze źródeł</h2>
+<p>Kod jest na <b>github.com/sq9atk/Eterion-Aprs</b>. Bez instalowania i bez budowania, wystarczy Python 3:</p>
+<pre>git clone --depth 1 https://github.com/sq9atk/Eterion-Aprs.git
+cd Eterion-Aprs
+python3 -m eterion</pre>
+<p>Własne okno i ikona przy zegarze wymagają pakietów <code>python3-gi</code>, <code>gir1.2-gtk-3.0</code>, <code>gir1.2-webkit2-4.1</code> i <code>gir1.2-ayatanaappindicator3-0.1</code> (na starszych Ubuntu <code>gir1.2-webkit2-4.0</code> i <code>gir1.2-appindicator3-0.1</code>); bez nich program otwiera się w przeglądarce. Zainstalowanego Eteriona najpierw zakończ, bo obie kopie używają tych samych danych i portu.</p>
+<h2>W przeglądarce zamiast okna</h2>
+<p>Gdy program działa, to samo co w oknie jest pod adresem <code>http://127.0.0.1:8073/</code> w przeglądarce na tym komputerze. Otwiera go też <b>Otwórz w przeglądarce</b> w menu ikony przy zegarze, a <code>eterion --bez-przegladarki</code> uruchamia program bez okna.</p>
 <h2>Konfiguracja Direwolfa</h2>
 <p>Eterion korzysta z pliku <code>~/direwolf.conf</code>. Najprostszy przykład (urządzenie dźwiękowe i port kluczowania dopasuj do swojego sprzętu):</p>
 <pre>MYCALL SP9ABC
@@ -111,7 +119,7 @@ KISSPORT 8001</pre>
 <tr><th>eter, net, e-mail</th><td>Stan połączenia z Direwolfem, APRS-IS i pocztą. Zielona dioda: działa. Zgaszona: brak połączenia, łączenie albo wyłączone. Kliknięcie otwiera właściwą sekcję Ustawień.</td></tr>
 <tr><th>Beacon | piorun</th><td><b>Beacon</b> otwiera ustawienia beacona, <b>piorun</b> od razu nadaje pozycję. Obok, gdy jest miejsce, widać kolejno: kiedy wysłano, kto powtórzył i kiedy następny.</td></tr>
 <tr><th>Znak (lupka)</th><td>Enter otwiera stację albo listę pasujących; <code>*</code> zastępuje dowolne znaki.</td></tr>
-<tr><th>Krzyżyk okna</th><td>Zamyka samo okno, a program działa dalej. Kończy go „Zakończ Eterion APRS” pod prawym przyciskiem na ikonie przy zegarze; Direwolf działa dalej. ✕ na belce (dwa kliknięcia) zamyka program w przeglądarce.</td></tr>
+<tr><th>Krzyżyk okna</th><td>Zamyka samo okno, a program działa dalej w tle; przypomina o tym powiadomienie. Kończy go „Zakończ Eterion APRS” pod prawym przyciskiem na ikonie przy zegarze; Direwolf działa dalej. ✕ na belce (dwa kliknięcia) zamyka program w przeglądarce.</td></tr>
 </table>
 <h2>Zakładki panelu</h2>
 <table>
@@ -480,7 +488,7 @@ sudo ufw allow 8073/udp</pre></li>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/maly.jpg"><figcaption>Okno 820 × 540.</figcaption></figure><figure><img src="{{ZRZUTY}}/najmniejszy.jpg" style="width:72%"><figcaption>Okno 520 × 460.</figcaption></figure></div>
 <h2>Dźwięki (Ustawienia → Dźwięki)</h2>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-dzwieki.jpg"><figcaption>Ustawienia: Dźwięki.</figcaption></figure>
-<p>Osobno: przychodząca depesza, przychodzący biuletyn, odebrana ramka (pyknięcie) i nadana ramka. Każdy można odsłuchać.</p>
+<p>Osobno: przychodząca depesza, przychodzący biuletyn, odebrana ramka (pyknięcie) i nadana ramka. Każdy można odsłuchać. Kolumna <b>Okno otwarte</b> mówi, co słychać przy otwartym oknie, a <b>W tle</b>, co po jego zamknięciu, gdy program działa dalej. Na początku w tle jest cisza.</p>
 <p><b>Wyjście dźwięku</b> to karta dźwiękowa albo głośniczek PC. Lista pojawia się tylko na komputerze, który ma głośniczek.</p>
 <p>Własne pliki <code>wiadomosc.wav</code>, <code>biuletyn.wav</code>, <code>pakiet.wav</code> i <code>nadawanie.wav</code> włóż do <code>~/.eterion/dzwieki/</code>.</p>
 <p class="uwaga wazne"><b>Uwaga:</b> dźwięki grają z karty, dopóki nie wybierzesz głośniczka. Na komputerze nadającym przez radio dźwięk z karty może pójść w eter: wybierz tam głośniczek PC albo wyłącz dźwięki.</p></div>

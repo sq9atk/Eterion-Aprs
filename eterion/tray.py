@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 import urllib.request
+import webbrowser
 
 from . import config
 from .okno import ICON
@@ -48,6 +49,9 @@ def run(port, fullscreen=False):
             command.append('--pelny-ekran')
         children.append(subprocess.Popen(command))
 
+    def open_browser(*args):
+        webbrowser.open('http://127.0.0.1:{}/'.format(port))
+
     def quit_program(*args):
         # otwarte okno zamykamy razem z programem; osobny proces dokończy, gdy ikona już zniknie
         subprocess.Popen([sys.executable, '-m', 'eterion', '--zamknij-okno', '--port', str(port)])
@@ -59,7 +63,8 @@ def run(port, fullscreen=False):
             print('Nie udało się zamknąć programu: {}'.format(e))
 
     menu = Gtk.Menu()
-    for label, action in (('Otwórz okno', open_window), ('Zakończ Eterion APRS', quit_program)):
+    for label, action in (('Otwórz okno', open_window), ('Otwórz w przeglądarce', open_browser),
+                          ('Zakończ Eterion APRS', quit_program)):
         item = Gtk.MenuItem(label=label)
         item.connect('activate', action)
         menu.append(item)

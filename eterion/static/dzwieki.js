@@ -1,6 +1,7 @@
 'use strict';
 // Dźwięki: wiadomość, biuletyn, pakiet, nadawanie. Gra je program na tym komputerze (/tryb/dzwiek), nie przeglądarka,
-// także gdy strona idzie z serwera. Ustawienia dotyczą tego komputera.
+// także gdy strona idzie z serwera. Ustawienia dotyczą tego komputera. Przy zamkniętym oknie gra tlo.py: co ma grać,
+// mówi options.tlo.
 window.Dzwieki = function (env) {
   var KINDS = ['wiadomosc', 'biuletyn', 'pakiet', 'nadawanie'];
   var here = null, last = 0, waiting = null;
@@ -37,7 +38,10 @@ window.Dzwieki = function (env) {
   }
 
   function draw() {
-    KINDS.forEach(function (k) { $('dzwiek-' + k).checked = on(k); });
+    KINDS.forEach(function (k) {
+      $('dzwiek-' + k).checked = on(k);
+      $('dzwiek-tlo-' + k).checked = !!(options.tlo && options.tlo[k]);
+    });
     var state = here ? here.speaker : 'brak';
     $('dzwiek-wyjscie-pole').hidden = state === 'brak';  // bez głośniczka nie ma z czego wybierać
     $('dzwiek-wyjscie').value = speaker() ? 'glosniczek' : 'karta';
@@ -62,6 +66,7 @@ window.Dzwieki = function (env) {
 
   KINDS.forEach(function (k) {
     $('dzwiek-' + k).onchange = function () { options[k] = this.checked; if (k === 'wiadomosc' && options.biuletyn === undefined) options.biuletyn = !this.checked; save(); };
+    $('dzwiek-tlo-' + k).onchange = function () { (options.tlo = options.tlo || {})[k] = this.checked; save(); };
   });
   $('dzwiek-wyjscie').onchange = function () { options.glosniczek = this.value === 'glosniczek'; save(); };
   KINDS.forEach(function (k) { $('dzwiek-test-' + k).onclick = function () { send(k); }; });

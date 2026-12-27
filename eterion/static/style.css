@@ -238,8 +238,11 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 .section label { display: block; margin-bottom: calc(8px * var(--s)); color: var(--dim); }
 .section label.check { color: var(--ink); }
 #map-open { display: block; margin-bottom: calc(8px * var(--s)); }
-.section .sound { display: flex; align-items: center; justify-content: space-between; margin-bottom: calc(8px * var(--s)); }
-.section .sound label { margin: 0 calc(8px * var(--s)) 0 0; }
+.sounds { width: 100%; border-collapse: collapse; margin-bottom: calc(8px * var(--s)); }
+.sounds th { font-weight: normal; font-size: .85em; }
+.sounds td { padding: calc(4px * var(--s)) 0; }
+.sounds td:nth-child(2), .sounds td:nth-child(3) { text-align: center; }
+.sounds td:last-child { text-align: right; }
 .section input:not([type=checkbox]):not([type=radio]), select { display: block; width: 100%; margin-top: 2px; padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
 /* Listy rysujemy sami: systemowy wygląd listy w ciemnym motywie bywał nieczytelny */
 .section select, #bulletin-form select { -webkit-appearance: none; -moz-appearance: none; appearance: none; padding-right: calc(28px * var(--u, 1)); background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
