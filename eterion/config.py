@@ -30,6 +30,7 @@ DEFAULTS = {
              'from': '', 'to': '', 'subject': ''},
     'map': 'prosta',  # wbudowana: świeża instalacja ma mapę bez internetu
     'theme': 'morski',
+    'ikona': 'samo',  # gdzie ikona przy starcie: samo, pasek, zegar, brak (patrz tray.wybierz)
     'map_tone': 'ciemna',  # kolory mapy, niezależne od motywu
     'theme_maps': {},  # motyw -> ostatnio wybrana przy nim mapa; uzupełnia validate()
     'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Flood
@@ -42,6 +43,7 @@ REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'la
 MAPS = ('offline', 'online', 'prosta', 'wektor')
 TONES = ('jasna', 'ciemna', 'wojskowa', 'morska', 'kremowa')
 THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy')
+ICON_PLACES = ('samo', 'pasek', 'zegar', 'brak')
 # do 0.88 puste „Kolory mapy” (dziś „Kolorystyka”) znaczyły „jak wygląd”: tak wyglądała wtedy mapa przy każdym motywie
 OLD_TONES = {'ciemny': 'ciemna', 'wojskowy': 'wojskowa'}
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
@@ -244,6 +246,7 @@ def validate(raw, old=None):
         'map': _choice(c['map'], MAPS, 'Mapa'),
         'map_tone': _choice(c['map_tone'], TONES, 'Kolorystyka mapy'),
         'theme': _choice(c['theme'], THEMES, 'Wygląd'),
+        'ikona': _choice(c['ikona'], ICON_PLACES, 'Ikona przy starcie'),
         'spam_count': _number(c['spam_count'], 3, 1000, 'Flood: liczba ramek'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Flood: czas w minutach'),
     }

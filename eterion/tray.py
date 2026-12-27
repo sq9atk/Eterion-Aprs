@@ -13,6 +13,14 @@ from . import config
 from .okno import ICON
 
 
+def wybierz(miejsce, desktop):
+    """Gdzie pokazać ikonę: 'pasek' (wskaźnik na górnym pasku), 'zegar' (stary obszar powiadomień) albo 'brak'.
+    'samo' zostawia wybór pulpitowi: GNOME i Unity pokazują wskaźniki, reszta obszar powiadomień."""
+    if miejsce != 'samo':
+        return miejsce
+    return 'pasek' if 'GNOME' in desktop or 'UNITY' in desktop else 'zegar'
+
+
 def run(port, fullscreen=False):
     try:
         import gi
@@ -22,6 +30,10 @@ def run(port, fullscreen=False):
         print('Bez ikony przy zegarze: {}'.format(e))
         return
     if not Gtk.init_check(sys.argv[:1])[0]:
+        return
+    sposob = wybierz(config.load(os.path.join(config.CONFIG_DIR, 'ustawienia.json'))['ikona'],
+                     os.environ.get('XDG_CURRENT_DESKTOP', '').upper())
+    if sposob == 'brak':
         return
     parent = os.getppid()
     children = []
@@ -59,8 +71,10 @@ def run(port, fullscreen=False):
             Gtk.main_quit()
         return True
 
-    indicator = _indicator(menu, GLib)
+    indicator = _indicator(menu, GLib) if sposob == 'pasek' else None
     if indicator is None:
+        if sposob == 'pasek':
+            print('Brak wskaźnika na górnym pasku, ikona przy zegarze')
         icon = Gtk.StatusIcon.new_from_file(ICON)
         icon.set_title('Eterion APRS')
         icon.set_tooltip_text('Eterion APRS działa. Kliknij, żeby otworzyć okno.')
@@ -72,10 +86,7 @@ def run(port, fullscreen=False):
 
 
 def _indicator(menu, GLib):
-    """GNOME (Ubuntu) pokazuje pewnie tylko wskaźniki aplikacji; kliknięcie otwiera tam menu."""
-    desktop = os.environ.get('XDG_CURRENT_DESKTOP', '').upper()
-    if 'GNOME' not in desktop and 'UNITY' not in desktop:
-        return None
+    """Wskaźnik na górnym pasku (AppIndicator); kliknięcie otwiera tam menu. Bez biblioteki: None."""
     import gi
     for name in ('AyatanaAppIndicator3', 'AppIndicator3'):
         try:
