@@ -83,8 +83,11 @@
     return s.speed + ' km/h' + (s.course ? ', kurs ' + s.course + '°' : '');
   }
   function isRadio(s) { return !!s.heard.radio; }
+  // „z ostatnich”: jeden wybór dla mapy, listy stacji i ramek; pusty pokazuje wszystko, co program pamięta
+  var period = +localStorage.getItem('okres') || 0;
+  function recent(ts) { return !period || now() - ts <= period * 60; }
   function shown(s) {
-    return (isRadio(s) && $('show-radio').checked) || (!!s.heard.aprsis && $('show-aprsis').checked);
+    return recent(s.ts) && (isRadio(s) && $('show-radio').checked || !!s.heard.aprsis && $('show-aprsis').checked);
   }
   function howHeard(s) {
     if (!isRadio(s)) return 'z internetu';
@@ -698,7 +701,7 @@
     $('frames-new').hidden = !framesUnseen;
     $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
     $('frames-more').hidden = !frames.length && framesEnd;
-    var text = framesError || (framesEnd ? 'To pierwsza ramka od uruchomienia. Wcześniejsze są w dzienniku w katalogu ~/.eterion/dziennik.' : '');
+    var text = framesError || (framesEnd ? period ? 'Starsze ramki ukrywa wybór „z ostatnich”.' : 'To pierwsza ramka od uruchomienia. Wcześniejsze są w dzienniku w katalogu ~/.eterion/dziennik.' : '');
     if (text || !framesBusy) $('frames-more').textContent = text;  // kręciołek tylko podczas wczytywania
     else if (!$('frames-more').querySelector('.spin')) {
       $('frames-more').textContent = '';
@@ -720,7 +723,9 @@
       framesEnd = data.next === null;
       framesNext = data.next;
       var known = frames.length ? frames[frames.length - 1].id : Infinity;
-      frames = frames.concat(data.frames.filter(function (f) { return f.id < known; }));
+      var older = data.frames.filter(function (f) { return f.id < known && recent(f.ts); });
+      if (data.frames.length && !recent(data.frames[data.frames.length - 1].ts)) framesEnd = true;
+      frames = frames.concat(older);
       drawFrames();
     }, function () {
       if (asked !== framesAsk) return;
@@ -736,7 +741,7 @@
   };
   // Filtr: ukryte źródła i rodzaje. Program pomija je też przy wczytywaniu starszych
   function kindOf(f) { return f.weather ? 'pogoda' : f.kind; }
-  function frameShown(f) { return !hiddenKinds[f.source] && !hiddenKinds[kindOf(f)] && matches(f.raw, frameText); }
+  function frameShown(f) { return recent(f.ts) && !hiddenKinds[f.source] && !hiddenKinds[kindOf(f)] && matches(f.raw, frameText); }
   function drawFilter() {
     document.querySelectorAll('[data-hide]').forEach(function (b) { b.setAttribute('aria-pressed', !hiddenKinds[b.dataset.hide]); });
     $('filter-all').hidden = !frameText && !Object.keys(hiddenKinds).length;
@@ -1511,7 +1516,11 @@
     Object.keys(stations).forEach(function (n) { dirty.map[n] = dirty.map[n] || 1; });
     schedule();
   }
-  function refresh() { if (tab === 'spammers') readSpammers(); drawAbout(); dirty.list = true; drawBeacon(); depesze.draw(); drawBulletins(); redrawAll(); }
+  function forgetOld() {
+    var left = frames.filter(function (f) { return recent(f.ts); });
+    if (left.length < frames.length) { frames = left; framesEnd = dirty.frames = true; }
+  }
+  function refresh() { forgetOld(); if (tab === 'spammers') readSpammers(); drawAbout(); dirty.list = true; drawBeacon(); depesze.draw(); drawBulletins(); redrawAll(); }
   setInterval(refresh, 30000);
 
   // --- połączenie z programem ---
@@ -1682,6 +1691,17 @@
       localStorage.setItem('kolejnosc', sortNear ? 'blisko' : '');
       $('tab-stations').scrollTop = 0;
       refresh();
+    };
+  });
+  document.querySelectorAll('[data-okres]').forEach(function (select, i, all) {
+    select.value = period || '';
+    select.onchange = function () {
+      period = +this.value;
+      localStorage.setItem('okres', this.value);
+      all.forEach(function (other) { other.value = select.value; });
+      reloadFrames();
+      dirty.list = true;
+      redrawAll();
     };
   });
   var unchecked = (localStorage.getItem('filtry') || '').split(',');

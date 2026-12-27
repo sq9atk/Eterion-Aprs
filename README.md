@@ -6,7 +6,7 @@
 
 **Klient APRS / APRS-IS dla Ubuntu, który przesyła też małe obrazki zwykłymi ramkami APRS.**
 
-Radio przez Direwolfa, sam internet albo jedno i drugie naraz. Mapa działa bez internetu.
+Lżejsza i prostsza alternatywa dla Xastira, który muli i jest przeładowany funkcjami. Radio przez Direwolfa, sam internet albo jedno i drugie naraz. Mapa działa bez internetu.
 
 [**Pobierz .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Instalacja](#instalacja) · [Obrazki](#obrazki-przez-aprs) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Pełny opis](docs/opis.md) · [Artykuł](https://vhf.com.pl/artykuly/eterion-aprs)
 
@@ -59,7 +59,7 @@ Znaki i treści na zrzutach są zmyślone.
 
 Jedna paczka działa na Ubuntu od 14.04 do 24.04. **[Pobierz najnowszą paczkę .deb](https://github.com/sq9atk/Eterion-Aprs/releases/latest)** (jest też w [artykule na vhf.com.pl](https://vhf.com.pl/artykuly/eterion-aprs)) i zainstaluj:
 
-    sudo apt install ./eterion_1.0.5_all.deb
+    sudo apt install ./eterion_*_all.deb
 
 Potem uruchom „Eterion APRS” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 

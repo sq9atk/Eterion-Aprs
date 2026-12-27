@@ -208,6 +208,11 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames svg { margin-right: calc(7px * var(--s)); }
 .nadane { color: var(--accent); }
 #frame-filter { padding: calc(8px * var(--s)) calc(12px * var(--s)) calc(6px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }
+.okres { white-space: nowrap; }
+#tab-stations .okres select, #tab-frames .okres select { display: inline-block; width: auto; margin: 0; }
+.ciasne .filters .okres { font-size: 0; }  /* w małym oknie zostaje samo pole wyboru */
+.ciasne .okres select { font-size: calc(13px * var(--t)); }
+#frame-filter .okres { display: block; margin-bottom: calc(6px * var(--s)); }
 #frame-text { width: 100%; margin-bottom: calc(6px * var(--s)); padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
 #frame-filter div button { margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; padding: calc(2px + 16px * (var(--u, 1) - 1)) calc(9px * var(--s) + 10px * (var(--u, 1) - 1)) calc(2px + 16px * (var(--u, 1) - 1)) calc(9px * var(--s) + 10px * (var(--u, 1) - 1)); border-radius: 3px; font-size: calc(12.5px * var(--t)); }
 #frame-filter button[aria-pressed=false] { background: none; border-style: dashed; color: var(--dim); text-decoration: line-through; opacity: .65; }

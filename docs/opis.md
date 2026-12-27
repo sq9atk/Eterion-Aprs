@@ -41,6 +41,8 @@ Mapę przesuwa się lewym albo środkowym przyciskiem albo strzałkami. Przecią
 
 Na górze mapy widać lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości.
 
+„z ostatnich” (nad listą stacji i w zakładce „Ramki”) ogranicza stacje na mapie i liście oraz ramki do ostatnich 10, 30, 60 albo 120 minut lub 24 godzin. To jeden wspólny wybór.
+
 Czerwona chorągiewka przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Flood) przenosi mapę na tę stację.
 
 Enter w polu „Znak” (z lupką, na górnej belce) otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.

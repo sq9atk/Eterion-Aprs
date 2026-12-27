@@ -146,6 +146,7 @@
         <label><input type="checkbox" id="show-radio" checked> eter</label>
         <label><input type="checkbox" id="show-aprsis" checked> net</label>
         <label><input type="checkbox" id="show-tracks" checked> ślady</label>
+        <label class="okres">z ostatnich <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
       </div>
       <div class="filters" id="sort-stations" role="group" aria-label="Kolejność stacji">
         <button type="button" id="sort-time" aria-pressed="true" title="Od najnowszej">CZAS</button>
@@ -207,6 +208,7 @@
       <button id="frames-new" class="main" hidden></button>
       <div class="bar"><button type="button" id="frames-clear">Wyczyść</button></div>
       <div id="frame-filter">
+        <label class="okres">z ostatnich <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
         <input type="search" id="frame-text" aria-label="Szukaj w treści ramki" placeholder="Szukaj w treści, * zastępuje dowolne znaki" autocomplete="off" spellcheck="false">
         <div role="group" aria-label="Źródło ramek">
           <button type="button" class="radio" data-hide="radio"><svg><use xlink:href="#i-radio"/></svg> eter</button><button type="button" class="aprsis" data-hide="aprsis"><svg><use xlink:href="#i-aprsis"/></svg> net</button><button type="button" class="nadane" data-hide="nadane"><svg><use xlink:href="#i-nadane"/></svg> nadane</button>
