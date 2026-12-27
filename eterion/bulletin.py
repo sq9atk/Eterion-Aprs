@@ -31,10 +31,11 @@ class Bulletins(object):
         if now - self.deleted.get((sender, slot, text), 0) < FORGET:
             return
         old = self.store.received_bulletin(sender, slot)
-        self.store.add_bulletin('in', sender, slot, text, path, source, now)
+        fresh = not old or old['text'] != text  # nowy, nie powtórka
+        self.store.add_bulletin('in', sender, slot, text, path, source, now, unread=1 if fresh else old['unread'])
         self._publish()
-        if (not old or old['text'] != text) and not self.engine.hidden(sender):
-            self.engine._publish('bulletin', sender)  # tylko dla dźwięku: nowy, nie powtórka
+        if fresh and not self.engine.hidden(sender):
+            self.engine._publish('bulletin', sender)  # tylko dla dźwięku
 
     def send(self, slot, text, path, repeat):
         slot, text = str(slot or '').strip().upper(), ' '.join(self.engine.clean(str(text or '')).split())
@@ -54,6 +55,10 @@ class Bulletins(object):
 
     def stop(self, bulletin_id):
         self.store.update_bulletin(bulletin_id, 0, 0)
+        self._publish()
+
+    def read(self):
+        self.store.read_bulletins()
         self._publish()
 
     def delete(self, bulletin_id):

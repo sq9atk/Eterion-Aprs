@@ -52,7 +52,7 @@ class Store(object):
             CREATE TABLE IF NOT EXISTS links(a TEXT, b TEXT, count INTEGER, ts REAL, PRIMARY KEY(a, b));
             CREATE TABLE IF NOT EXISTS bulletins(
                 id INTEGER PRIMARY KEY, dir TEXT, sender TEXT, slot TEXT, text TEXT, path TEXT, source TEXT,
-                ts REAL, every INTEGER, "left" INTEGER, due REAL, UNIQUE(dir, sender, slot));
+                ts REAL, every INTEGER, "left" INTEGER, due REAL, unread INTEGER DEFAULT 0, UNIQUE(dir, sender, slot));
             CREATE TABLE IF NOT EXISTS chats(peer TEXT PRIMARY KEY, path TEXT, seen INTEGER DEFAULT 0);
         ''')
         try:  # bazy sprzed 0.60 nie mają drogi depeszy
@@ -61,6 +61,10 @@ class Store(object):
             pass
         try:  # bazy sprzed 0.76 nie mają załącznika maila
             self.db.execute('ALTER TABLE mail ADD COLUMN file TEXT')
+        except sqlite3.OperationalError:
+            pass
+        try:  # bazy sprzed 1.0.3 nie pamiętają nieprzeczytanych biuletynów
+            self.db.execute('ALTER TABLE bulletins ADD COLUMN unread INTEGER DEFAULT 0')
         except sqlite3.OperationalError:
             pass
 
@@ -282,7 +286,7 @@ class Store(object):
 
     # --- biuletyny ---
 
-    BULLETIN = ('id', 'dir', 'sender', 'slot', 'text', 'path', 'source', 'ts', 'every', 'left', 'due')
+    BULLETIN = ('id', 'dir', 'sender', 'slot', 'text', 'path', 'source', 'ts', 'every', 'left', 'due', 'unread')
 
     def _bulletins(self, where, args):
         columns = ', '.join('"{}"'.format(c) for c in self.BULLETIN)
@@ -308,12 +312,17 @@ class Store(object):
     def bulletins_due(self, now):
         return self._bulletins('WHERE "left">0 AND due<=? ORDER BY due', (now,))
 
-    def add_bulletin(self, direction, sender, slot, text, path, source, ts, every=0, left=0, due=0):
+    def add_bulletin(self, direction, sender, slot, text, path, source, ts, every=0, left=0, due=0, unread=0):
         """Nowa treść z tym samym numerem zastępuje poprzednią."""
         with self.lock:
             self.db.execute('INSERT OR REPLACE INTO bulletins(dir, sender, slot, text, path, source, ts, every, "left", '
-                            'due) VALUES(?,?,?,?,?,?,?,?,?,?)',
-                            (direction, sender, slot, text, path, source, ts, every, left, due))
+                            'due, unread) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                            (direction, sender, slot, text, path, source, ts, every, left, due, unread))
+            self.db.commit()
+
+    def read_bulletins(self):
+        with self.lock:
+            self.db.execute('UPDATE bulletins SET unread=0 WHERE unread')
             self.db.commit()
 
     def update_bulletin(self, bulletin_id, left, due, ts=None):

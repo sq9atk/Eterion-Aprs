@@ -515,6 +515,10 @@ class Engine(object):
         with self.lock:
             self.bulletins.stop(bulletin_id)
 
+    def bulletins_read(self):
+        with self.lock:
+            self.bulletins.read()
+
     def bulletin_delete(self, bulletin_id):
         with self.lock:
             self.bulletins.delete(bulletin_id)

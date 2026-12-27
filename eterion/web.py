@@ -409,6 +409,8 @@ class Handler(BaseHTTPRequestHandler):
             engine.bulletin_stop(bulletin_id)
         elif action == 'delete':
             engine.bulletin_delete(bulletin_id)
+        elif action == 'read':
+            engine.bulletins_read()
         else:
             engine.bulletin_send(data.get('slot'), data.get('text'), data.get('path'), data.get('repeat'))
         self._send(200, {})

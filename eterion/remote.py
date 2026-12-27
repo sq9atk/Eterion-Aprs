@@ -31,7 +31,8 @@ def describe(path, data):
     if path == '/api/image':
         return 'Wysyła obrazek do ' + text('to', 20).upper()
     if path == '/api/bulletin':
-        return 'Zatrzymuje biuletyn' if data.get('action') == 'stop' else 'Nadaje biuletyn: ' + text('text')
+        return {'stop': 'Zatrzymuje biuletyn', 'delete': 'Usuwa biuletyn', 'read': None}.get(
+            data.get('action'), 'Nadaje biuletyn: ' + text('text'))
     if path == '/api/block':
         return ('Odblokowuje ' if data.get('on') is False else 'Blokuje ') + text('call', 20).upper()
     if path == '/api/chat':

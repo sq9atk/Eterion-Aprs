@@ -171,6 +171,7 @@ class Tryby(unittest.TestCase):
         self.assertEqual(remote.describe('/api/message', {'to': 'sp9abc', 'text': 'a\nb'}), 'Wysyła depeszę do SP9ABC: a b')
         self.assertIsNone(remote.describe('/api/chat', {'action': 'read', 'peer': 'X'}))
         self.assertEqual(remote.describe('/api/chat', {'action': 'delete', 'peer': 'X'}), 'Usuwa rozmowę z X')
+        self.assertIsNone(remote.describe('/api/bulletin', {'action': 'read'}))
         self.assertEqual(remote.describe('/api/config', {'smtp': {'password': 'tajne'}}), 'Zapisuje ustawienia')
         self.assertIsNone(remote.view({'tab': '<x>'}))
         for bad in ([float('nan'), 0, 1], [1, 2], 'x', [91, 0, 5], [1, 2, float('inf')]):

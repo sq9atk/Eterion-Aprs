@@ -122,6 +122,20 @@ class Paths(unittest.TestCase):
         self.engine.bulletin_stop(rows[0]['id'])  # cudzego nie da się ruszyć
         self.assertEqual(self.store.bulletins(), rows)
 
+    def test_nieprzeczytany_biuletyn(self):
+        def unread():
+            return [r['unread'] for r in self.store.bulletins()]
+        receive, now = self.engine.bulletins.receive, time.time()
+        receive('radio', 'SP1AAA', ':BLN1     :Zebranie', '', now)
+        receive('radio', 'SP1AAA', ':BLN1     :Zebranie', '', now + 1)  # powtórka nie gasi licznika
+        self.assertEqual(unread(), [1])
+        self.engine.bulletins_read()
+        self.assertEqual(unread(), [0])
+        receive('radio', 'SP1AAA', ':BLN1     :Zebranie', '', now + 2)  # ani nie zapala go znowu
+        self.assertEqual(unread(), [0])
+        receive('radio', 'SP1AAA', ':BLN1     :Odwołane', '', now + 3)
+        self.assertEqual(unread(), [1])
+
 
 if __name__ == '__main__':
     unittest.main()

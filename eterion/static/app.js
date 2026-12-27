@@ -1185,7 +1185,11 @@
   var bulletinPaths = pathPicker(bulletinForm.path.parentNode, bulletinForm.path);
   function drawBulletins(rows) {
     bulletins = rows || bulletins;
+    var unread = bulletins.filter(function (b) { return b.unread; }).length;
+    $('bulletins-unread').hidden = !unread;
+    $('bulletins-unread').textContent = unread;
     if (tab !== 'bulletins') return;
+    readBulletins();
     var box = document.createDocumentFragment();
     bulletins.forEach(function (b) {
       var li = el('li'), mine = b.dir === 'out', state = ago(b.ts);
@@ -1208,6 +1212,10 @@
     $('bulletins').appendChild(box);
     $('bulletins-empty').hidden = bulletins.length > 0;
   }
+  function readBulletins() {
+    if (tab === 'bulletins' && !document.hidden && !$('bulletins-unread').hidden) api('/api/bulletin', { action: 'read' });
+  }
+  document.addEventListener('visibilitychange', readBulletins);
   bulletinForm.text.oninput = function () {
     $('bulletin-state').className = '';
     $('bulletin-state').textContent = this.value ? this.value.length + ' z 67' : '';
