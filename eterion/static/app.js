@@ -227,7 +227,7 @@
   // wiersze jednego miejsca, a pod nimi przycisk zerujący tylko je
   function scaleList(box, rows) {
     rows.forEach(function (row) { scaleRow(box, row); });
-    var reset = box.appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Domyślne'));
+    var reset = box.appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Zresetuj'));
     reset.type = 'button';
     reset.onclick = function () {
       rows.forEach(function (row) { scales[row[0]] = usual(row[0]); });
