@@ -23,10 +23,16 @@ window.Pasek = function (app) {
   }
 
   function lamp(id) {
-    var e = $(id);
-    e.classList.add('on');
-    clearTimeout(lampTimers[id]);
-    lampTimers[id] = setTimeout(function () { e.classList.remove('on'); }, 400);
+    var t = Date.now(), old = lampTimers[id];
+    lampTimers[id] = t + 400;  // do kiedy świeci; przy dużym ruchu pali się stale i nie wolno jej ruszać przy każdej ramce
+    if (old) return;
+    $(id).classList.add('on');
+    setTimeout(function off() {
+      var left = lampTimers[id] - Date.now();
+      if (left > 0) return setTimeout(off, left);
+      lampTimers[id] = 0;
+      $(id).classList.remove('on');
+    }, 400);
   }
   function chart() {
     var minute = Math.floor(app.now() / 60), canvas = $('p-chart'), rows = [], total = 0, top = 4, i, b;

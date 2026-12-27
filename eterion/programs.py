@@ -2,6 +2,7 @@
 
 Spis: vendor/aprs_deviceid/tocalls.json (aprs-deviceid, CC BY-SA 2.0), robi go tools/urzadzenia.py.
 """
+import functools
 import json
 import os
 import re
@@ -37,6 +38,11 @@ def program(dst, text):
     name = dst.partition('-')[0]
     if name in OWN_TOCALLS:
         return 'Eterion APRS'
+    return _by_tocall(name)
+
+
+@functools.lru_cache(maxsize=1000)  # wzorów są setki, a nazwy w ramkach stale te same
+def _by_tocall(name):
     return _label(next((found for pattern, found in _TOCALLS if pattern.match(name)), None))
 
 

@@ -1497,7 +1497,7 @@
     if (Object.keys(changed).length) { mapa.drawDots(); mapa.drawCrowd(); }
     if (selected && changed[selected] === 2) drawDetails();
     if (!dirty.list && !dirty.frames) return;
-    var wait = 700 - (Date.now() - listDrawn);
+    var wait = 1500 - (Date.now() - listDrawn);
     if (wait > 0) {
       if (!listTimer) listTimer = setTimeout(function () { listTimer = 0; schedule(); }, wait);
       return;

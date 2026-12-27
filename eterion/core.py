@@ -62,6 +62,7 @@ class Engine(object):
         self.links = {}
         self.states = {}
         self.recent = {}
+        self._next_forget = 0
         self.listeners = []
         self._stop = threading.Event()
         self._thread = None
@@ -657,7 +658,8 @@ class Engine(object):
         row = dict(report, ts=now, source=source, raw=frame.tnc2())
         with self.lock:
             key = (report['sender'], frame.info if 'gate' not in report else frame.info.partition(b':')[2])
-            if len(self.recent) > 5000:
+            if now >= self._next_forget:  # nie przy każdej ramce: przy dużym ruchu to tysiące wpisów
+                self._next_forget = now + DUPLICATE_SECONDS
                 self.recent = dict((k, t) for k, t in self.recent.items() if now - t < DUPLICATE_SECONDS)
             repeated = now - self.recent.get(key, 0) < DUPLICATE_SECONDS
             if not repeated:

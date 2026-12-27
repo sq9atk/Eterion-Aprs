@@ -598,7 +598,7 @@ window.Mapa = function (app) {
     if (tipped === m) showTipped();  // świeże dane w otwartej chmurce
     var node = m.getElement();
     node.classList.toggle('old', now() - s.ts > OLD);
-    if (fresh && mayPing()) {
+    if (fresh && mayPing(isRadio(s))) {
       m.odd = !m.odd;
       node.classList.toggle('new', m.odd);
       node.classList.toggle('again', !m.odd);
@@ -614,11 +614,19 @@ window.Mapa = function (app) {
     localStorage.setItem('temperatury', this.checked ? '1' : '0');
     app.moved();
   };
-  var pings = [];
-  function mayPing() {  // przy dużym ruchu ciągłe animacje zajęłyby cały procesor
+  // Każda animacja odrysowuje mapę bez przerwy, a z APRS-IS ramki lecą po kilkanaście na sekundę. Radio pokazujemy
+  // zawsze, z internetu najwyżej jedną falę i jedno kółko na kilkanaście sekund.
+  var NET_PAUSE = 15000, nextNet = { wave: 0, ping: 0 }, pings = [];
+  function netTurn(what) {
+    var t = Date.now();
+    if (t < nextNet[what]) return false;
+    nextNet[what] = t + NET_PAUSE;
+    return true;
+  }
+  function mayPing(radio) {
     var t = Date.now();
     pings = pings.filter(function (p) { return t - p < 1200; });
-    return pings.length < 3 && pings.push(t) > 0;
+    return pings.length < 3 && (radio || netTurn('ping')) && pings.push(t) > 0;
   }
   // --- ramka na mapie: fala wokół nadającej stacji, kreski po drodze ramki i do adresata ---
 
@@ -635,7 +643,6 @@ window.Mapa = function (app) {
   function linkWidth() { return 1.5 * scales.l; }
   function radiate(f) {
     var config = app.config();
-    // najwyżej trzy naraz: przy dużym ruchu z APRS-IS animacje zajęłyby cały procesor
     if (!$('fale').checked || document.hidden || !config || waves >= 3) return;
     if (f.source === 'radio' && !$('show-radio').checked || f.source === 'aprsis' && !$('show-aprsis').checked) return;
     // nadający to nadawca z nagłówka ramki (przy obiektach i bramkach inny niż stacja z treści)
@@ -652,12 +659,15 @@ window.Mapa = function (app) {
       if (at) route.push(at);
     });
     if (f.source === 'radio' && tx !== config.call && config.lat !== null) route.push([config.lat, config.lon]);
+    var to = f.kind === 'wiadomosc' && f.to && placeOf(f.to), view = map.getBounds();
+    if (!route.concat(to ? [to] : []).some(function (p) { return view.contains(p); })) return;  // poza ekranem
+    if (f.source === 'aprsis' && !netTurn('wave')) return;
     var made = [], html = el('div'), on = map;  // zanim fala zgaśnie, mapa może być już inna
     html.appendChild(el('i'));
     html.appendChild(el('i'));
     made.push(G.marker(from, { icon: G.divIcon({ className: 'wave', iconSize: [0, 0], html: html }), keyboard: false, interactive: false }).addTo(map));
     if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: linkWidth(), opacity: 0.85, interactive: false }).addTo(map));
-    var to = f.kind === 'wiadomosc' && f.to && placeOf(f.to), writer = placeOf(f.sender) || from;
+    var writer = placeOf(f.sender) || from;
     if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: linkWidth(), dashArray: '6 6', interactive: false }).addTo(map));
     waves++;
     setTimeout(function () {
@@ -668,11 +678,12 @@ window.Mapa = function (app) {
   function growTrack(s) {
     var t = tracks[s.name], last = t && t.points[t.points.length - 1];
     if (!t) t = tracks[s.name] = { points: [], line: null };
-    if (!last || last[0] !== s.lat || last[1] !== s.lon) t.points.push([s.lat, s.lon, s.ts]);
+    var moved = !last || last[0] !== s.lat || last[1] !== s.lon;
+    if (moved) t.points.push([s.lat, s.lon, s.ts]);
     if (t.points.length > 500) t.points.shift();
     var want = t.points.length > 1 && ($('show-tracks').checked && !crowd || s.name === app.selected());
     if (want && !t.line) t.line = G.polyline(t.points, { interactive: false }).addTo(map);
-    else if (want) t.line.setLatLngs(t.points);
+    else if (want && moved) t.line.setLatLngs(t.points);
     else if (t.line) { map.removeLayer(t.line); t.line = null; }
     if (t.line) t.line.setStyle(s.name === app.selected() ? { color: '#e8590c', weight: 4 * scales.l, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5 * scales.l, opacity: .7 });
   }
@@ -727,7 +738,9 @@ window.Mapa = function (app) {
       return [p[1] / 360 * scale, Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI) * scale];
     }
     // wybrana stacja pierwsza, żeby limit nie zabrał jej punktów
-    Object.keys(tracks).sort(function (a, b) { return (b === app.selected()) - (a === app.selected()); }).forEach(function (name) {
+    Object.keys(tracks).filter(function (name) {
+      return tracks[name].line || Object.keys(tracks[name].dots || {}).length;
+    }).sort(function (a, b) { return (b === app.selected()) - (a === app.selected()); }).forEach(function (name) {
       var t = tracks[name], wanted = {}, n = 0;
       if (t.line) {
         var color = t.line.style ? t.line.style.color : t.line.options.color;
