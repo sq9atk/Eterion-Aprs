@@ -13,10 +13,10 @@ window.Skala = function () {
     return e;
   }
   function ruler(kind) {
-    var row = el('div', 'skala-' + kind, box), labels = [];
-    for (var i = 0; i <= 8; i++) el('i', i % 2 ? '' : 'duza', row).style.left = i * 12.5 + '%';
+    var row = el('div', 'skala-' + kind, box), ticks = [], labels = [];
+    for (var i = 0; i <= 8; i++) ticks[i] = el('i', '', row);
     for (i = 0; i <= 2; i++) (labels[i] = el('span', '', row)).style.left = i * 50 + '%';
-    return { row: row, labels: labels };
+    return { row: row, ticks: ticks, labels: labels };
   }
   // największa „okrągła” liczba nie większa niż most
   function nice(most) {
@@ -25,7 +25,9 @@ window.Skala = function () {
     return NICE[i] * unit;
   }
   function fill(r, total, metres, unit, perMetre) {
-    r.row.style.width = Math.round(total * metres / perMetre) + 'px';
+    var width = Math.round(total * metres / perMetre);
+    r.row.style.width = width + 'px';
+    r.ticks.forEach(function (tick, i) { tick.style.left = Math.round(width * i / 8) + 'px'; });  // pełne piksele, żeby każda kreska była tak samo gruba
     r.labels.forEach(function (label, i) {
       label.textContent = String(Math.round(total * i * 500) / 1000).replace('.', ',') + ' ' + unit;
     });
