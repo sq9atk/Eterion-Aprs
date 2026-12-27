@@ -6,7 +6,7 @@
 @font-face { font-family: "IBM Plex Mono"; font-weight: 600; src: url(/vendor/fonts/IBMPlexMono-SemiBold.woff) format("woff"); }
 @font-face { font-family: "IBM Plex Mono"; font-weight: 700; src: url(/vendor/fonts/IBMPlexMono-Bold.woff) format("woff"); }
 :root {
-  --lift: rgba(128, 128, 128, .16);  /* tło tego, co wybrane: zakładka i rozwinięta sekcja */
+  --lift: rgba(128, 128, 128, .19);  /* tło tego, co wybrane: zakładka i rozwinięta sekcja */
   /* powiększenie: --t tekst, --u interfejs, --m większe z nich (dla ramek, w których siedzi napis) */
   --t: 1; --u: 1; --s: 1; --m: 1;
   --side: calc(375px * var(--ms, 1)); --side-h: 45%;
