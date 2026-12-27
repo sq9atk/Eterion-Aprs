@@ -1,4 +1,4 @@
-"""„Startuj z systemem”: wpis w ~/.config/autostart.
+"""„Uruchamiaj Eteriona przy starcie systemu”: wpis w ~/.config/autostart.
 
 Komputer z radiem ma już własny (aprs-start, uruchamia też Direwolfa), więc włączamy i wyłączamy ten,
 który jest, zamiast dokładać drugi. Niczego nie kasujemy: wyłączony wpis dostaje Hidden=true.

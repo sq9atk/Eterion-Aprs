@@ -26,7 +26,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `eterion/direwolf.py` uruchamia i zatrzymuje Direwolfa razem z radiem; silnik dostaje go tylko w `__main__.py`
 - `eterion/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
 - `eterion/okno.py` własne okno (GTK, WebKit); bez bibliotek zostaje przeglądarka
-- `eterion/tray.py` ikona przy zegarze (osobny proces) · `autostart.py` „Startuj z systemem”
+- `eterion/tray.py` ikona przy zegarze (osobny proces) · `autostart.py` „Uruchamiaj Eteriona przy starcie systemu”
 - `eterion/dzwiek.py` dźwięki (paplay/aplay, PC speaker) · `static/dzwieki.js` kiedy grać · `eterion/wav/` liczy je `tools/dzwieki.py`
 - `eterion/modes.py` tryby pracy (normalny, serwer, interfejs) · `tunnel.py` tunel SSH i przekazywanie strony z serwera · `static/tryb/` strona wyboru, zawsze z tego komputera
 - `eterion/szukaj.py` szukanie serwerów w sieci lokalnej (UDP 8073): pytanie interfejsu i odpowiedź serwera; jedyne miejsce, które słucha poza 127.0.0.1

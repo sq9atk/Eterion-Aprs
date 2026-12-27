@@ -68,7 +68,7 @@ window.Serwer = function (env) {
       KINDS.forEach(function (k) {
         $('serwer-' + k).disabled = !!s[k];
         $('serwer-' + k + '-info').textContent = s[k] ? s[k] + '.' : hints[k] + (k === 'komputer' && !s.autostart
-          ? ' Uwaga: „Startuj z systemem” jest tam wyłączone, więc Eterion APRS sam nie wstanie.' : '');
+          ? ' Uwaga: „Uruchamiaj Eteriona przy starcie systemu” jest tam wyłączone, więc Eterion APRS sam nie wstanie.' : '');
       });
     }, function (e) { say(e.message); });
   }
