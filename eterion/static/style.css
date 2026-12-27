@@ -717,7 +717,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 /* na liście same napisy bez ramek i odstępów, żeby mieściło się więcej; tło dopiero pod kursorem */
 .bookmarks li button { margin-left: 0; padding: calc(2px * var(--s)) calc(6px * var(--s)); border: 0; line-height: 1.25; }
 .bookmarks li button:not(.armed):not(:hover) { background: none; }
-.bookmarks button.name { flex: 1; min-width: 0; font-weight: 400; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.bookmarks button.name { flex: 1; min-width: 0; font-weight: 400; letter-spacing: 0; text-transform: none; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 .bookmarks input { flex: 1; min-width: 0; width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 /* edytowaną nazwę wyróżnia samo tło; #map, bo motywy mają mocniejsze reguły ramek pól */
 #map .bookmarks li input { padding: calc(2px * var(--s)) calc(6px * var(--s)); border: 0; outline: none; background: var(--soft); line-height: 1.25; }
