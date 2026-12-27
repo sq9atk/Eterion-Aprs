@@ -189,4 +189,6 @@ def run(url, port, fullscreen=False):
             return 0
 
     GLib.set_prgname('eterion')  # po tej nazwie pasek zadań łączy okno z ikoną programu
+    GLib.set_application_name('Eterion APRS')
+    Gdk.set_program_class('Eterion')  # podpis w przełączniku Alt-Tab; bez tego „__main__.py”
     App().run(['eterion', url])
