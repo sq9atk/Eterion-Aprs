@@ -58,8 +58,7 @@ window.Serwer = function (env) {
 
   // --- ponowne uruchamianie ---
 
-  var KINDS = ['direwolf', 'program', 'komputer'], hints = {}, busy = false;
-  KINDS.forEach(function (k) { hints[k] = $('serwer-' + k + '-info').textContent; });
+  var KINDS = ['direwolf', 'program', 'komputer'], busy = false;
   function say(text) { $('serwer-stan').textContent = text; }
 
   function ask() {
@@ -67,8 +66,9 @@ window.Serwer = function (env) {
     env.api('/api/serwer').then(function (s) {
       KINDS.forEach(function (k) {
         $('serwer-' + k).disabled = !!s[k];
-        $('serwer-' + k + '-info').textContent = s[k] ? s[k] + '.' : hints[k] + (k === 'komputer' && !s.autostart
-          ? ' Uwaga: „Uruchamiaj Eteriona przy starcie systemu” jest tam wyłączone, więc Eterion APRS sam nie wstanie.' : '');
+        // pod przyciskiem tylko to, co trzeba wiedzieć: czemu nie działa albo że po restarcie program nie wstanie
+        $('serwer-' + k + '-info').textContent = s[k] ? s[k] + '.' : (k === 'komputer' && !s.autostart
+          ? 'Uwaga: „Uruchamiaj Eteriona przy starcie systemu” jest tam wyłączone, więc Eterion APRS sam nie wstanie.' : '');
       });
     }, function (e) { say(e.message); });
   }
