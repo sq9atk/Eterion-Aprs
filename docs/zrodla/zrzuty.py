@@ -352,7 +352,7 @@ def glowne(st):
     st.klik('#query-close')
     st.klik('#stations button[data-name="SP9UAZ-9"]', 1.5)
     st.zrzut('stacja', 'aside', do='#tab-station dl ~ button')
-    st.napis('#tab-station', 'Zapytaj stację')
+    st.napis('#tab-station', 'Odpytaj')
     st.zrzut('zapytaj-stacje', '#query-dialog .dialog')
     st.klik('#query-close')
     for tab, nazwa, do in (('bulletins', 'biuletyn', '#bulletins li'), ('weather', 'meteo', '#weather li'), ('telemetry', 'telemetria', '#telemetry li'),
@@ -377,15 +377,6 @@ def glowne(st):
 
 def okienka(st):
     st.okno(1200, 950)
-    st.klik('#own')
-    st.zrzut('moja-stacja', '#station-dialog .dialog')
-    st.klik('#station-cancel')
-    st.klik('#beacon-setup')
-    st.napis('#beacon-dialog', 'Podpowiedz ścieżkę', 1.5)
-    st.zrzut('podpowiedzi', '#beacon-dialog .dialog')
-    st.napis('#beacon-dialog', 'Zwiń podpowiedzi')
-    st.zrzut('beacon', '#beacon-dialog .dialog')
-    st.klik('#beacon-cancel')
     zakladka(st, 'settings')
     st.klik('#mode-open')
     st.zrzut('tryb', '#mode-dialog .dialog')
@@ -397,6 +388,10 @@ def okienka(st):
     st.klik('#tab-settings [value=agwpe]')
     for s in ('stacja', 'nadawanie', 'beacon', 'direwolf', 'aprsis', 'maile', 'mapa', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
         ustawienia(st, s, 'u-' + s)
+        if s == 'beacon':
+            st.napis('#set-beacon', 'Dostępne ścieżki', 1.5)
+            st.zrzut('podpowiedzi', '#set-beacon', margines=8)
+            st.napis('#set-beacon', 'Zwiń podpowiedzi')
     st.klik('#interface-open')
     st.js('document.querySelector("#sizes-map").open=true')
     st.zrzut('wielkosci', '#sizes-window')
@@ -530,7 +525,7 @@ try:
         'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'transmit': True, 'map': 'wektor', 'theme': 'jasny', 'map_tone': 'jasna',
         'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': kp},
         'aprsis': {'enabled': True, 'host': '127.0.0.1', 'port': ip, 'radius': 100, 'passcode': ''},
-        'beacon': {'enabled': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}})
+        'beacon': {'radio': True, 'net': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}})
     atrapy = os.path.join(TMP, 'bin')
     os.makedirs(atrapy)
     for n, t in (('ssh', SSH), ('ssh-keyscan', KEYSCAN)):
