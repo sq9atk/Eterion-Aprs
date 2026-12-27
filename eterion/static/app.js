@@ -994,6 +994,16 @@
       localStorage.setItem('sekcje', sections().filter(function (x) { return x.open; }).map(function (x) { return x.id; }).join(',') || '-');
     });
   });
+  // w Ustawieniach rozwinięta jest jedna sekcja naraz
+  var sections = document.querySelectorAll('#tab-settings details.section');
+  Array.prototype.forEach.call(sections, function (opened) {
+    opened.addEventListener('toggle', function () {
+      if (!opened.open) return;
+      Array.prototype.forEach.call(sections, function (d) { if (d !== opened) d.open = false; });
+      // zwinięcie sekcji powyżej przesuwa listę: otwartej nie wolno zgubić
+      if (opened.getBoundingClientRect().top < scroller('settings').getBoundingClientRect().top) opened.scrollIntoView();
+    });
+  });
   function openSettings(section) {
     openTab('settings');
     $(section).open = true;
