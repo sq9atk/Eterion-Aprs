@@ -33,9 +33,9 @@ Gdy radio jest włączone, a w sekcji „APRS-IS (internet)” jest passcode, w�
 Program może działać sam przez APRS-IS, jak APRSdroid na telefonie:
 
 1. W Ustawieniach wpisz znak (z innym numerem po kresce niż na telefonie i pozostałych komputerach) i wskaż stację na mapie.
-2. W sekcji „APRS-IS (internet)” zaznacz „Łącz z APRS-IS” i wpisz passcode swojego znaku.
-3. W sekcji „Direwolf” odznacz „Używaj radia”.
-4. W sekcji „Nadawanie” zaznacz „Pozwól programowi nadawać”.
+2. W sekcji „APRS-IS (internet)” zaznacz „Włącz” i wpisz passcode swojego znaku.
+3. W sekcji „Direwolf” odznacz „Włącz”.
+4. W sekcji „Eter” zaznacz „Włącz”.
 
 Przy pracy przez sam APRS-IS program zatrzymuje Direwolfa na tym komputerze (także uruchomionego przez `aprs-start`), a po ponownym włączeniu radia uruchamia go z `~/direwolf.conf` (tak samo przy starcie programu z włączonym radiem). Gdy port Direwolfa w Ustawieniach wskazuje inny komputer, nic nie uruchamia. Po awarii Direwolfa sam go nie wznawia.
 
@@ -65,7 +65,7 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 
 ## Nadawanie
 
-- Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól programowi nadawać”.
+- Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Włącz” w sekcji „Eter”.
 - Beacon co ustalony czas jest na początku wyłączony. Włącza się go w Ustawieniach.
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
@@ -76,9 +76,9 @@ Ikonę swojej stacji na mapach wybiera się z listy wszystkich symboli APRS z po
 
 ## Ścieżki i biuletyny
 
-Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w jego okienku albo w Ustawieniach → Beacon, a ścieżkę depesz w Ustawieniach → Nadawanie albo po kliknięciu swojego znaku; tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
+Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w jego okienku albo w Ustawieniach → Beacon, a ścieżkę depesz w Ustawieniach → Eter albo po kliknięciu swojego znaku; tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
 
-Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
+Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Dostępne ścieżki”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
 
 Zakładka „Pomoc” opisuje ścieżki WIDE i mówi, przez które digi (lokalne czy regionalne) przejdzie ramka z każdą z nich.
 
@@ -109,8 +109,8 @@ Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion
 ## Monitor
 Zakładka „Monitor” pokazuje na żywo dziennik Direwolfa z tego komputera (w trybie interfejsu z serwera).
 
-## Obciążenie
-W zakładce „Obciążenie” są stacje, które same nadały przez radio za dużo ramek: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Obciążenie”). Powtórzenia przez digi i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
+## Stacje floodujące
+W zakładce „Stacje floodujące” są stacje, które same nadały przez radio za dużo ramek: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Stacje floodujące”). Powtórzenia przez digi i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
 
 ## Blokady
 W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę, a `SP3*` wszystkie znaki zaczynające się od SP3 (Twojego własnego gwiazdka nie obejmuje). Panel nie pika i nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.

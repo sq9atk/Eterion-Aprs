@@ -366,7 +366,10 @@
       showOpeners();
       $('sizes-close').focus();
     };
-    $(id).addEventListener('toggle', showOpeners);
+    $(id).addEventListener('toggle', function () {
+      if (this.open) Object.keys(openers).forEach(function (other) { if (other !== id) $(other).open = false; });  // jedna rozwinięta naraz
+      showOpeners();
+    });
   });
   $('sizes-close').onclick = closeWindow;
   sizesWindow.onkeydown = function (e) {
@@ -383,7 +386,7 @@
     var text = m.running && m.total ? m.message + ': ' + gb(m.done) + ' z ' + gb(m.total) : m.message;
     $('map-info').textContent = m.running ? text : (m.message ? m.message + '. ' : '') +
       (m.size ? 'Mapa na dysku: ' + gb(m.size) + ', z dnia ' + new Date(m.version * 1000).toLocaleDateString('pl-PL') + '.' : 'Nie ma mapy na dysku.');
-    $('map-update').textContent = m.running ? 'Wstrzymaj pobieranie' : m.partial ? 'Pobieraj mapę dalej' : m.size ? 'Pobierz nowszą mapę' : 'Pobierz mapę Polski';
+    $('map-update').textContent = m.running ? 'Wstrzymaj pobieranie' : m.partial ? 'Pobieraj mapę dalej' : 'Pobierz mapę offline';
   }
   function setMapState(state) {
     mapState = state;
@@ -850,11 +853,14 @@
     var base = call.value.trim();
     return base && ssid.value && base.indexOf('-') < 0 ? base + '-' + ssid.value : base;
   }
+  // przyjęte w APRS znaczenia końcówek; to zwyczaj, nie wymóg
+  var SSID = ['stacja domowa', 'dodatkowa', 'dodatkowa', 'dodatkowa', 'dodatkowa', 'telefon, inne sieci', 'teren, satelita', 'ręczne radio',
+    'łódź, drugi pojazd', 'samochód', 'bramka internetowa', 'balon, samolot', 'lokalizator', 'stacja pogodowa', 'ciężarówka', 'dodatkowa'];
   function callFields(call, ssid) {
-    for (var n = 0; n <= 15; n++) {
-      var option = ssid.appendChild(el('option', '', n ? '-' + n : 'brak'));
+    SSID.forEach(function (about, n) {
+      var option = ssid.appendChild(el('option', '', (n ? '-' + n : 'brak') + ', ' + about));
       option.value = n || '';
-    }
+    });
     // wpisany w całości „SP3ABC-7” rozchodzi się na oba pola
     call.addEventListener('change', function () { if (/-([1-9]|1[0-5])$/.test(call.value.trim())) setCall(call, ssid, call.value); });
   }
@@ -1266,7 +1272,7 @@
   // --- podgląd zdalnego sterowania ---
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
-  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Telemetria', spammers: 'Obciążenie', chats: 'Depesze', chat: 'Rozmowa z',
+  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Telemetria', spammers: 'Stacje floodujące', chats: 'Depesze', chat: 'Rozmowa z',
     bulletins: 'Biuletyn', frames: 'Ramki', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia', help: 'Pomoc' };
   function tellView() {
     if (!remoteMe || viewTimer) return;

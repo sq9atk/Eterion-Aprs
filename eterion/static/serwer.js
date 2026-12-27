@@ -114,6 +114,7 @@ window.Serwer = function (env) {
       far = on;
       $('podsluch').hidden = !on;
       KINDS.forEach(function (k) { $('serwer-' + k).textContent = NAMES[k][on ? 1 : 0]; });
+      $('serwer-nazwa').textContent = on ? 'Zdalny komputer z radiem' : 'Komputer z radiem';
       $('serwer-kto').textContent = on ? 'Przyciski dotyczą serwera, nie komputera, przy którym siedzisz.' : 'Przyciski dotyczą tego komputera.';
       stop();
       env.fit();

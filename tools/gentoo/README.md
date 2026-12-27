@@ -57,14 +57,14 @@ Skrypt dodaje lokalne repozytorium `/var/db/repos/eterion` i ustawienia o nazwie
 Otwórz w programie Ustawienia.
 
 1. **Moja stacja:** wpisz swój znak i wskaż swoje miejsce na mapie.
-2. **Bez radia:** w sekcji „Direwolf” wyłącz „Używaj radia”, a w „APRS-IS” włącz „Łącz z APRS-IS”. Tyle wystarczy do odbioru. Żeby nadawać, wpisz passcode do swojego znaku i w sekcji „Nadawanie” włącz „Pozwól programowi nadawać”.
+2. **Bez radia:** w sekcji „Direwolf” odznacz „Włącz”, a w „APRS-IS” zaznacz „Włącz”. Tyle wystarczy do odbioru. Żeby nadawać, wpisz passcode do swojego znaku i w sekcji „Eter” zaznacz „Włącz”.
 3. **Z radiem:** utwórz w katalogu domowym plik `direwolf.conf`, na przykład:
 
        ADEVICE plughw:1,0
        MYCALL TWÓJZNAK
        PTT /dev/ttyUSB0 RTS
 
-   Numer karty dźwiękowej (tu `1,0`) pokaże `arecord -l` z pakietu `media-sound/alsa-utils`. Wiersz `PTT` dopasuj do swojego interfejsu, a do samego odbioru go pomiń. Potem włącz „Używaj radia”: program sam uruchomi Direwolfa. Najpierw sprawdź odbiór, dopiero później włącz nadawanie.
+   Numer karty dźwiękowej (tu `1,0`) pokaże `arecord -l` z pakietu `media-sound/alsa-utils`. Wiersz `PTT` dopasuj do swojego interfejsu, a do samego odbioru go pomiń. Potem w sekcji „Direwolf” zaznacz „Włącz”: program sam uruchomi Direwolfa. Najpierw sprawdź odbiór, dopiero później włącz nadawanie.
 
 Ustawienia i historia zapisują się w `~/.eterion`.
 
@@ -79,7 +79,7 @@ Uruchom program z terminala (`eterion` albo `~/.local/bin/eterion`) i przeczytaj
 | Brak połączenia z Direwolfem | Uruchom w terminalu `direwolf -c ~/direwolf.conf` i sprawdź, jaki błąd wypisuje. Program łączy się z nim na porcie 8000 |
 | Direwolf nie ma dostępu do karty lub portu PTT | Dodaj się do grup: `sudo gpasswd -a "$USER" audio` i `sudo gpasswd -a "$USER" dialout`, potem wyloguj się i zaloguj. Grupę portu pokaże `ls -l /dev/ttyUSB0` |
 | Direwolf działa, ale nic nie odbiera | Sprawdź numer karty w `ADEVICE` i poziom nagrywania w `alsamixer` |
-| Brak stacji z internetu | Sprawdź, czy masz wpisany znak i pozycję oraz włączone „Łącz z APRS-IS” |
+| Brak stacji z internetu | Sprawdź, czy masz wpisany znak i pozycję oraz zaznaczone „Włącz” w sekcji „APRS-IS” |
 | `emerge` pisze o flagach USE dla `webkit-gtk` | Wybierz profil „desktop” (`eselect profile list`) albo zainstaluj z `--bez-okna` |
 | Brak dźwięków | Zainstaluj `media-libs/libpulse` albo `media-sound/alsa-utils` i sprawdź sekcję „Dźwięki” w Ustawieniach |
 

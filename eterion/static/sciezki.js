@@ -1,5 +1,5 @@
 'use strict';
-// „Podpowiedz ścieżkę”: ścieżki podstawowe i przez digi, które tu naprawdę słychać.
+// „Dostępne ścieżki”: ścieżki podstawowe i przez digi, które tu naprawdę słychać.
 // Zwraca funkcję, która dokłada przycisk z listą za wskazanym polem.
 window.Sciezki = function (app) {
   var el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, kmText = Pomoc.kmText, ago = app.ago, distance = app.distance;
@@ -18,13 +18,13 @@ window.Sciezki = function (app) {
   }
   // `beacon`: pole beacona, więc bez znaczka „domyślna”, który dotyczy depesz
   function pathPicker(after, input, peerOf, beacon) {
-    var box = el('div', 'paths'), toggle = el('button', '', 'Podpowiedz ścieżkę'), list = el('div', 'list');
+    var box = el('div', 'paths'), toggle = el('button', '', 'Dostępne ścieżki'), list = el('div', 'list');
     toggle.type = 'button';
     list.hidden = true;
     box.appendChild(toggle);
     box.appendChild(list);
     after.parentNode.insertBefore(box, after.nextSibling);
-    function close() { list.hidden = true; toggle.textContent = 'Podpowiedz ścieżkę'; app.showPath(null); }
+    function close() { list.hidden = true; toggle.textContent = 'Dostępne ścieżki'; app.showPath(null); }
     function fill(data, peer) {
       list.textContent = '';
       [['basic', 'Podstawowe'], ['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez digi, które Cię słyszą']].forEach(function (part) {

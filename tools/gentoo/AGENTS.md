@@ -6,7 +6,7 @@ Eterion APRS to klient APRS / APRS-IS (mapa stacji, depesze, podgląd ramek). Sk
 
 ## Czego nie robić bez zgody człowieka
 
-- **Nadawanie włącza tylko człowiek**, ze swoim znakiem i uprawnieniami. Nie włączaj „Pozwól programowi nadawać” ani beacona, nie wysyłaj depesz i nie testuj PTT. Nie wymyślaj znaku ani passcode: zapytaj.
+- **Nadawanie włącza tylko człowiek**, ze swoim znakiem i uprawnieniami. Nie zaznaczaj „Włącz” w sekcji „Eter” ani „Beacon”, nie wysyłaj depesz i nie testuj PTT. Nie wymyślaj znaku ani passcode: zapytaj.
 - Samo uruchomienie z włączonym beaconem nadaje ramkę. Direwolf ze swoimi wpisami `PBEACON` albo `DIGIPEAT` w `direwolf.conf` też nadaje sam.
 - Ustawienia zawierają passcode i hasło poczty: nie wypisuj `~/.eterion/ustawienia.json` w całości.
 - Polecenia z `sudo`, `emerge` i zmiany w `/etc/portage` najpierw pokaż i wyjaśnij.

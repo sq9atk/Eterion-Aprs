@@ -11,7 +11,7 @@ import time
 import unittest
 import unittest.mock
 
-from eterion import config, core
+from eterion import config, core, mail
 from eterion.ax25 import Frame
 from eterion.store import Store
 
@@ -119,6 +119,12 @@ class MailTest(unittest.TestCase):
 
     def state(self):
         return self.engine.states['mail']
+
+    def test_wlasny_tytul(self):
+        row = {'sender': 'SP3XYZ', 'text': 't', 'line1': 'a', 'line2': 'b', 'ts': 0, 'id': 1}
+        smtp = config.validate({'call': 'SQ9ABC', 'smtp': dict(self.smtp, subject=' Radio:\r\n żółć ')})['smtp']
+        got = email.message_from_string(mail.compose(smtp, row))
+        self.assertEqual(str(email.header.make_header(email.header.decode_header(got['Subject']))), 'Radio: żółć')
 
     def test_co_wysyla(self):
         self.hear(':SQ9ABC   :Zażółć & 1+1=2{7')

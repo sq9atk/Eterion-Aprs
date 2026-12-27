@@ -77,7 +77,7 @@
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-title" novalidate>
     <h2 id="beacon-title">Beacon</h2>
     <button type="button" class="x" id="beacon-close" title="Zamknij bez zapisywania" aria-label="Zamknij bez zapisywania">✕</button>
-    <label class="check"><input type="checkbox" name="enabled"> Włącz beacon</label>
+    <label class="check"><input type="checkbox" name="enabled"> Włącz</label>
     <div class="pair">
       <label>Interwał <input name="minutes" inputmode="numeric"></label>
       <label>Ścieżka <input name="path" autocomplete="off"></label>
@@ -163,7 +163,7 @@
       <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-telemetry"/></svg>Telemetria</button>
       <button role="tab" data-tab="frames" title="Odebrane i nadane ramki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>Ramki</button>
       <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-console"/></svg>Monitor</button>
-      <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Obciążenie</button>
+      <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Stacje floodujące</button>
       <button role="tab" data-tab="blocked" title="Zablokowane znaki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-blocked"/></svg>Blokady</button>
       <button role="tab" data-tab="settings" title="Ustawienia programu"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Ustawienia</button>
       <button role="tab" data-tab="help" title="Pomoc: ścieżki WIDE i digi"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-help"/></svg>Pomoc</button>
@@ -275,13 +275,13 @@
         <div id="pick" role="status" hidden><span id="pick-text"></span> <button type="button" id="pick-cancel">Anuluj</button></div>
       </details>
       <details class="section" id="set-nadawanie">
-        <summary>Nadawanie</summary>
-        <label class="check"><input type="checkbox" name="transmit"> Pozwól programowi nadawać</label>
+        <summary>Eter</summary>
+        <label class="check"><input type="checkbox" name="transmit"> Włącz</label>
         <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
       </details>
       <details class="section" id="set-beacon">
         <summary>Beacon</summary>
-        <label class="check"><input type="checkbox" name="beacon.enabled"> Włącz beacon</label>
+        <label class="check"><input type="checkbox" name="beacon.enabled"> Włącz</label>
         <div class="pair">
           <label>Interwał <input name="beacon.minutes" inputmode="numeric"></label>
           <label>Ścieżka <input name="beacon.path" autocomplete="off"></label>
@@ -293,7 +293,7 @@
       </details>
       <details class="section" id="set-direwolf">
         <summary>Direwolf</summary>
-        <label class="check"><input type="checkbox" name="direwolf.enabled"> Używaj radia</label>
+        <label class="check"><input type="checkbox" name="direwolf.enabled"> Włącz</label>
         <div class="radios" role="radiogroup" aria-label="Połączenie"><span>Połączenie</span><label><input type="radio" name="direwolf.type" value="agwpe" checked> AGWPE</label><label><input type="radio" name="direwolf.type" value="kiss"> KISS po TCP</label></div>
         <div class="pair">
           <label>Adres <input name="direwolf.host"></label>
@@ -303,7 +303,7 @@
       </details>
       <details class="section" id="set-aprsis">
         <summary>APRS-IS</summary>
-        <label class="check"><input type="checkbox" name="aprsis.enabled"> Łącz z APRS-IS</label>
+        <label class="check"><input type="checkbox" name="aprsis.enabled"> Włącz</label>
         <div class="pair">
           <label>Serwer <input name="aprsis.host"></label>
           <label>Port <input name="aprsis.port" inputmode="numeric"></label>
@@ -313,31 +313,32 @@
       </details>
       <details class="section" id="set-maile">
         <summary>Powiadomienia e-mail</summary>
-        <label class="check"><input type="checkbox" name="smtp.enabled"> Przekazuj depesze na email</label>
+        <label class="check"><input type="checkbox" name="smtp.enabled"> Włącz</label>
         <div class="pair">
           <label>Serwer SMTP <input name="smtp.host" autocomplete="off"></label>
           <label>Port <input name="smtp.port" inputmode="numeric"></label>
         </div>
-        <div class="radios" role="radiogroup" aria-label="Szyfrowanie"><span>Szyfrowanie</span><label><input type="radio" name="smtp.encryption" value="starttls" checked> STARTTLS (zwykle port 587)</label><label><input type="radio" name="smtp.encryption" value="ssl"> SSL/TLS (zwykle port 465)</label><label><input type="radio" name="smtp.encryption" value="none"> Bez szyfrowania</label></div>
+        <div class="radios" role="radiogroup" aria-label="Szyfrowanie"><span>Szyfrowanie</span><label><input type="radio" name="smtp.encryption" value="starttls" checked> STARTTLS (zwykle port 587)</label><label><input type="radio" name="smtp.encryption" value="ssl"> SSL/TLS (zwykle port 465)</label><label><input type="radio" name="smtp.encryption" value="none"> Wyłączone</label></div>
         <label>Login <input name="smtp.user" autocomplete="off"></label>
         <label>Hasło <input name="smtp.password" type="password" autocomplete="new-password"></label>
         <label>Adres nadawcy <input name="smtp.from" autocomplete="off" placeholder="taki jak login"></label>
-        <label>Wyślij na adres <input name="smtp.to" autocomplete="off"></label>
+        <label>Adres docelowy <input name="smtp.to" autocomplete="off"></label>
+        <label>Tytuł maila <input name="smtp.subject" maxlength="200" autocomplete="off" placeholder="APRS: depesza od ZNAK"></label>
         <div class="row"><button type="button" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
       </details>
       <details class="section" id="set-mapa">
         <summary>Mapa</summary>
         <label>Mapa <select name="map"><option value="prosta" selected>Prosta, wbudowana (najszybsza)</option><option value="wektor">Wektorowa: drogi z numerami i nazwami, bez Leafleta</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
-        <label>Kolory mapy <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option></select></label>
+        <label>Kolorystyka <select name="map_tone"><option value="jasna" selected>jasna</option><option value="ciemna">ciemna</option><option value="wojskowa">wojskowa</option></select></label>
         <button type="button" id="map-open" aria-expanded="false" aria-controls="sizes-window">Wielkości na mapie</button>
-        <label>Cieniowanie terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>
-        <p class="hint" id="cieniowanie-blokada" hidden>Cieniowanie działa na mapie prostej i wektorowej: wybierz jedną z nich wyżej.</p>
-        <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach pogodowych</label>
+        <label>Rzeźba terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>
+        <p class="hint" id="cieniowanie-blokada" hidden>Rzeźba terenu działa na mapie prostej i wektorowej: wybierz jedną z nich wyżej.</p>
+        <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach meteo</label>
         <label class="check"><input type="checkbox" id="gestosc"> Agregacja punktów</label>
         <p class="hint">Gdy na dużym obszarze jest ponad 100 stacji, kolor pola pokazuje, ile ich tam jest. Po przybliżeniu wracają zwykłe ikony.</p>
-        <label class="check"><input type="checkbox" id="apla"> Apla pod znakiem stacji</label>
+        <label class="check"><input type="checkbox" id="apla"> Tło pod znakiem stacji</label>
         <p class="hint" id="map-info"></p>
-        <button type="button" id="map-update">Pobierz mapę Polski</button>
+        <button type="button" id="map-update">Pobierz mapę offline</button>
       </details>
       <details class="section" id="set-wyglad">
         <summary>Wygląd</summary>
@@ -348,15 +349,15 @@
       </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>
-        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-wiadomosc"> Otrzymana depesza lub biuletyn</label><button type="button" id="dzwiek-test-wiadomosc">Odsłuchaj</button></div>
-        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-pakiet"> Odebrana ramka (pyknięcie), według filtra z zakładki „Ramki”</label><button type="button" id="dzwiek-test-pakiet">Odsłuchaj</button></div>
-        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-nadawanie"> Nadawanie ramki</label><button type="button" id="dzwiek-test-nadawanie">Odsłuchaj</button></div>
+        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-wiadomosc"> Przychodząca depesza/biuletyn</label><button type="button" id="dzwiek-test-wiadomosc">Odsłuchaj</button></div>
+        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-pakiet"> Odebrana ramka</label><button type="button" id="dzwiek-test-pakiet">Odsłuchaj</button></div>
+        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-nadawanie"> Nadana ramka</label><button type="button" id="dzwiek-test-nadawanie">Odsłuchaj</button></div>
         <label id="dzwiek-wyjscie-pole" hidden>Wyjście dźwięku <select id="dzwiek-wyjscie"><option value="karta">Karta dźwiękowa</option><option value="glosniczek">Głośniczek PC</option></select></label>
         <p class="hint" id="dzwiek-radio" hidden>Ten komputer nadaje przez radio: dźwięk z karty może pójść w eter.</p>
         <p class="hint" id="dzwiek-info" role="status"></p>
       </details>
       <details class="section" id="set-zamulacze">
-        <summary>Obciążenie</summary>
+        <summary>Stacje floodujące</summary>
         <div class="pair">
           <label>Od ilu ramek <input name="spam_count" inputmode="numeric"></label>
           <label>W ciągu ilu minut <input name="spam_minutes" inputmode="numeric"></label>
@@ -368,10 +369,10 @@
         <p id="mode-now"></p>
         <button type="button" id="mode-open" aria-haspopup="dialog">Zmień tryb pracy</button>
         <label class="check"><input type="checkbox" id="autostart"> Uruchamiaj Eteriona przy starcie systemu</label>
-        <p class="hint" id="autostart-info" role="status">Direwolf włączy się automatycznie.</p>
+        <p class="hint" id="autostart-info" role="status">Direwolf włączy się automatycznie w razie potrzeby.</p>
       </details>
       <details class="section" id="set-serwer">
-        <summary>Komputer z radiem</summary>
+        <summary id="serwer-nazwa">Komputer z radiem</summary>
         <p class="hint" id="serwer-kto">Przyciski dotyczą tego komputera.</p>
         <button type="button" id="serwer-direwolf">Zrestartuj Direwolfa</button>
         <p class="hint" id="serwer-direwolf-info"></p>
@@ -453,7 +454,7 @@
       <ul>
         <li>Każdy skok robią wszystkie pasujące digi w zasięgu, nie jedno. Ramka rozchodzi się więc w różne strony, a każdy dodatkowy skok mocniej zajmuje kanał. Wybieraj najkrótszą ścieżkę, która wystarcza.</li>
         <li>W zakładce Ramki widać, którędy ramka przyszła. Gwiazdka stoi przy ostatniej wykorzystanej części: <code>SR9ABC*,WIDE2-1</code> znaczy, że powtórzyło ją SR9ABC i został jeden skok.</li>
-        <li>O tym, na co digi odpowiada, decyduje jego operator, więc pojedyncze digi może działać inaczej. Które słyszą Ciebie, pokaże „Podpowiedz ścieżkę” przy polu ścieżki.</li>
+        <li>O tym, na co digi odpowiada, decyduje jego operator, więc pojedyncze digi może działać inaczej. Które słyszą Ciebie, pokaże „Dostępne ścieżki” przy polu ścieżki.</li>
       </ul>
     </div>
   </aside>

@@ -103,7 +103,7 @@ window.Mapa = function (app) {
   var ownButton = mapButton('Moja lokalizacja',
     'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', showOwn);
   // cieniowanie: przycisk na mapie chodzi w kółko (wyłączone, zwykłe, mocne), to samo wybiera się w Ustawieniach
-  var reliefButton = mapButton('Cieniowanie terenu', 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', function () {
+  var reliefButton = mapButton('Rzeźba terenu', 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', function () {
     setRelief({ '0': '', '': '2', '2': '0' }[rzezba.level()]);
   });
   function setRelief(level) {
@@ -112,7 +112,7 @@ window.Mapa = function (app) {
     setBase();
   }
   function showRelief() {
-    var level = rzezba.level(), title = 'Cieniowanie terenu: ' + { '0': 'wyłączone', '': 'zwykłe', '2': 'mocne' }[level];
+    var level = rzezba.level(), title = 'Rzeźba terenu: ' + { '0': 'wyłączone', '': 'zwykłe', '2': 'mocne' }[level];
     reliefButton.title = title;
     reliefButton.setAttribute('aria-label', title);
     reliefButton.setAttribute('aria-pressed', level !== '0');

@@ -48,7 +48,7 @@ def compose(c, row):
         message.attach(words)
         message.attach(picture)
     subject = 'APRS: obrazek od ' if row.get('file') else 'APRS: depesza od '
-    message['Subject'] = email.header.Header(subject + sender, 'utf-8')
+    message['Subject'] = email.header.Header(c.get('subject') or subject + sender, 'utf-8')
     message['From'] = c['from']
     message['To'] = c['to']
     message['Date'] = email.utils.formatdate(row['ts'], localtime=True)

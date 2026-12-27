@@ -27,12 +27,12 @@ DEFAULTS = {
     'transmit': False,
     'beacon': {'enabled': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
-             'from': '', 'to': ''},
+             'from': '', 'to': '', 'subject': ''},
     'map': 'prosta',  # wbudowana: świeża instalacja ma mapę bez internetu
     'theme': 'jasny',
     'map_tone': 'jasna',  # kolory mapy, niezależne od motywu
     'theme_maps': {},  # motyw -> ostatnio wybrana przy nim mapa; uzupełnia validate()
-    'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Obciążenie
+    'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Stacje floodujące
     'spam_minutes': 30,
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
 }
@@ -42,7 +42,7 @@ REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'la
 MAPS = ('offline', 'online', 'prosta', 'wektor')
 TONES = ('jasna', 'ciemna', 'wojskowa')
 THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski')
-# do 0.88 puste „Kolory mapy” znaczyły „jak wygląd”: tak wyglądała wtedy mapa przy każdym motywie
+# do 0.88 puste „Kolory mapy” (dziś „Kolorystyka”) znaczyły „jak wygląd”: tak wyglądała wtedy mapa przy każdym motywie
 OLD_TONES = {'ciemny': 'ciemna', 'wojskowy': 'wojskowa'}
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
 HOP = re.compile(r'^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$')
@@ -114,7 +114,9 @@ def _smtp(part, call, old):
          'port': _number(part['port'], 1, 65535, 'Port serwera poczty'),
          'user': str(part['user'] or '').strip(), 'password': str(part['password'] or ''),
          'encryption': _choice(part['encryption'], ('starttls', 'ssl', 'none'), 'Szyfrowanie'),
-         'from': str(part['from'] or '').strip(), 'to': str(part['to'] or '').strip()}
+         'from': str(part['from'] or '').strip(), 'to': str(part['to'] or '').strip(),
+         # trafia do nagłówka maila, więc bez znaków sterujących; puste: tytuł ze znakiem nadawcy
+         'subject': ''.join(ch for ch in str(part.get('subject') or '') if ch.isprintable()).strip()[:200]}
     if s['host'] and not HOST.match(s['host']):
         raise ConfigError('Serwer poczty: zły adres')
     # strona nie dostaje hasła, więc puste pole znaczy „bez zmian”, ale tylko dla tego samego konta
@@ -128,7 +130,7 @@ def _smtp(part, call, old):
         raise ConfigError('Login i hasło poczty: bez polskich liter i innych znaków spoza ASCII')
     if not s['from'] and ADDRESS.match(s['user']):
         s['from'] = s['user']
-    for key, name in (('from', 'Adres nadawcy'), ('to', 'Adres odbiorcy')):
+    for key, name in (('from', 'Adres nadawcy'), ('to', 'Adres docelowy')):
         if s[key] and not ADDRESS.match(s[key]):
             raise ConfigError(name + ': wpisz adres e-mail')
     if s['enabled']:
@@ -235,10 +237,10 @@ def validate(raw, old=None):
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
         'map': _choice(c['map'], MAPS, 'Mapa'),
-        'map_tone': _choice(c['map_tone'], TONES, 'Kolory mapy'),
+        'map_tone': _choice(c['map_tone'], TONES, 'Kolorystyka mapy'),
         'theme': _choice(c['theme'], THEMES, 'Wygląd'),
-        'spam_count': _number(c['spam_count'], 3, 1000, 'Obciążenie: liczba ramek'),
-        'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Obciążenie: czas w minutach'),
+        'spam_count': _number(c['spam_count'], 3, 1000, 'Stacje floodujące: liczba ramek'),
+        'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Stacje floodujące: czas w minutach'),
     }
     out['theme_maps'] = _theme_maps(c['theme_maps'], out['theme'], {'map': out['map'], 'map_tone': out['map_tone']})
     if out['aprsis']['enabled'] and (not call or lat is None):
