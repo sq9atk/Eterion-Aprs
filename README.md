@@ -76,7 +76,7 @@ Ikonę swojej stacji na mapach wybiera się z listy wszystkich symboli APRS z po
 
 ## Ścieżki i biuletyny
 
-Radiolatarnia i depesze mają osobne ścieżki. „Ścieżkę radiolatarni” ustawia się w jej okienku albo w Ustawieniach → Radiolatarnia. „Ścieżkę depesz” w Ustawieniach → Nadawanie albo po kliknięciu swojego znaku; tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
+Radiolatarnia i depesze mają osobne ścieżki. Ścieżkę radiolatarni ustawia się w jej okienku albo w Ustawieniach → Radiolatarnia, a ścieżkę depesz w Ustawieniach → Nadawanie albo po kliknięciu swojego znaku; tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
 
 Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
 

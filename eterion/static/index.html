@@ -264,22 +264,19 @@
       <details class="section" id="set-nadawanie">
         <summary>Nadawanie</summary>
         <label class="check"><input type="checkbox" name="transmit"> Pozwól programowi nadawać</label>
-        <p class="hint">Dotyczy radiolatarni, czatu i potwierdzeń, które program odsyła sam.</p>
-        <label>Ścieżka depesz <input name="path" autocomplete="off"></label>
-        <p class="hint">Tędy idą depesze, jeśli rozmowa nie ma własnej ścieżki, a także biuletyny i zapytania. Radiolatarnia ma swoją, w sekcji „Radiolatarnia”.</p>
+        <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
       </details>
       <details class="section" id="set-beacon">
         <summary>Radiolatarnia</summary>
         <label class="check"><input type="checkbox" name="beacon.enabled"> Włącz radiolatarnię</label>
         <div class="pair">
-          <label>Co ile minut <input name="beacon.minutes" inputmode="numeric"></label>
-          <label>Ścieżka radiolatarni <input name="beacon.path" autocomplete="off"></label>
+          <label>Interwał <input name="beacon.minutes" inputmode="numeric"></label>
+          <label>Ścieżka <input name="beacon.path" autocomplete="off"></label>
         </div>
         <label>Opis <input name="beacon.comment" maxlength="43"></label>
         <input type="hidden" name="beacon.symbol">
         <details id="symbols"><summary>Ikona <span id="symbol-now"></span></summary><div id="symbol-list" class="symbols"></div></details>
         <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
-        <p class="hint">Dla stacji domowej zwykle wystarczy WIDE2-1 i 30 minut.</p>
       </details>
       <details class="section" id="set-direwolf">
         <summary>Direwolf</summary>

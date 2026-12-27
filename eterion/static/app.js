@@ -895,10 +895,9 @@
     var port = field('smtp.port');
     if (port.value === '587' || port.value === '465') port.value = this.value === 'ssl' ? '465' : '587';
   };
-  var symbols = Ikony.picker($('symbol-list'), $('symbol-now'), function (code, closing) {
+  var symbols = Ikony.picker($('symbol-list'), $('symbol-now'), function (code) {
     field('beacon.symbol').value = code;
     formDirty = true;
-    if (closing) $('symbols').open = false;
   });
   $('symbols').ontoggle = symbols.build;
 

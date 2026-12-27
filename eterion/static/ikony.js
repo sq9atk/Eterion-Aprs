@@ -67,31 +67,33 @@ var Ikony = (function () {
       overlay.value = /[0-9A-Z]/.test(value[0]) ? value[0] : '';
       repaint();
     }
-    function set(code, closing) {
+    function set(code) {
       value = code;
       mark();
-      if (picked) picked(code, closing);
+      if (picked) picked(code);
     }
     function build() {
       if (overlay) return;
-      list.appendChild(el('p', 'caption', 'Podstawowe /'));
+      list.appendChild(el('p', 'caption', 'Podstawowe'));
       group(BASIC, '/');
-      var label = el('label', 'overlay', 'Dodatkowe \\ z nakładką (0–9, A–Z)');
+      var head = el('div', 'extra'), label = el('label', 'overlay', 'Nakładka (0-9,A-Z)');
       overlay = el('input');
       overlay.maxLength = 1;
       overlay.autocomplete = 'off';
       overlay.placeholder = 'brak';
       label.appendChild(overlay);
-      list.appendChild(label);
+      head.appendChild(el('p', 'caption', 'Dodatkowe'));
+      head.appendChild(label);
+      list.appendChild(head);
       group(EXTRA, '\\');
       overlay.oninput = function () {
         overlay.value = overlay.value.toUpperCase().replace(/[^0-9A-Z]/g, '');
         repaint();
-        if (value[0] === '/') mark(); else set(table() + value[1], false);
+        if (value[0] === '/') mark(); else set(table() + value[1]);
       };
       list.onclick = function (e) {
         var b = e.target.closest('button');
-        if (b) set(b.dataset.symbol, true);
+        if (b) set(b.dataset.symbol);
       };
       sync();
       mark();

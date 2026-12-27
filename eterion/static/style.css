@@ -328,8 +328,10 @@ summary { cursor: pointer; }
 .symbols { padding-top: calc(6px * var(--s)); }
 .symbols .icons { display: flex; flex-wrap: wrap; }
 .symbols .caption { margin: 0 0 calc(4px * var(--s)); }
-.symbols .overlay { display: flex; align-items: center; margin: calc(8px * var(--s)) 0 calc(4px * var(--s)); }
-.symbols .overlay input { width: calc(56px * var(--t)); margin: 0 0 0 calc(8px * var(--s)); padding: calc(3px * var(--s)) calc(6px * var(--s)); text-align: center; }
+.symbols .extra { display: flex; align-items: center; justify-content: space-between; margin: calc(8px * var(--s)) 0 calc(4px * var(--s)); }
+.symbols .extra .caption { margin: 0; }
+.symbols .overlay { display: flex; align-items: center; margin: 0; }
+.symbols .extra .overlay input { width: calc(64px * var(--t)); margin: 0 0 0 calc(8px * var(--s)); padding: calc(3px * var(--s)) calc(6px * var(--s)); text-align: center; }
 .symbols button { padding: calc(3px * var(--s)); border-color: transparent; }
 .symbols button[aria-pressed=true] { border-color: var(--accent); background: var(--soft); }
 
