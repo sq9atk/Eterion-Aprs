@@ -328,14 +328,12 @@
       <details class="section" id="set-wyglad">
         <summary>Wygląd</summary>
         <label>Motyw <select name="theme"><option value="jasny" selected>Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option><option value="lab">Instytut 1975</option><option value="morski">Morski</option></select></label>
-        <label class="check"><input type="checkbox" id="fale"> Fale i kreski na mapie przy ramkach</label>
+        <label class="check"><input type="checkbox" id="fale"> Kreski połączeń</label>
         <label class="check"><input type="checkbox" id="dymki"> Dymki z podpowiedziami</label>
-        <p class="hint">Po najechaniu myszą na przycisk. Działa od razu i dotyczy tego komputera. Wyłączone zostawia zwykłe podpowiedzi systemu.</p>
       </details>
       <details class="section" id="set-interfejs">
         <summary>Interfejs</summary>
-        <button type="button" id="interface-open" aria-expanded="false" aria-controls="sizes-window">Ustawienia</button>
-        <p class="hint">Wielkość tekstu, przycisków i odstępów, w osobnym okienku. W tym samym okienku są też wielkości na mapie.</p>
+        <button type="button" id="interface-open" aria-expanded="false" aria-controls="sizes-window">Okno ustawień</button>
       </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>
@@ -344,9 +342,8 @@
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-nadawanie"> Nadawanie ramki</label><button type="button" id="dzwiek-test-nadawanie">Odsłuchaj</button></div>
         <label class="check"><input type="checkbox" id="dzwiek-karta"> Graj przez kartę dźwiękową (głośniki)</label>
         <p class="hint" id="dzwiek-radio" hidden>Ten komputer nadaje przez radio i jego karta dźwiękowa może iść do radiostacji. Włącz tylko, gdy głośniki są na innym wyjściu, bo dźwięk może pójść w eter.</p>
-        <label class="check" id="dzwiek-glosniczek-pole" hidden><input type="checkbox" id="dzwiek-glosniczek"> Pikaj głośniczkiem komputera (PC speaker), jednakowo dla wszystkiego</label>
+        <label class="check" id="dzwiek-glosniczek-pole" hidden><input type="checkbox" id="dzwiek-glosniczek"> Używaj głośniczka PC zamiast karty dźwiękowej</label>
         <p class="hint" id="dzwiek-info" role="status"></p>
-        <p class="hint">Działa od razu i dotyczy tego komputera. W wyglądzie wojskowym dźwięki są wojskowe. Własne: pliki wiadomosc.wav, pakiet.wav, nadawanie.wav w ~/.eterion/dzwieki/.</p>
       </details>
       <details class="section" id="set-zamulacze">
         <summary>Obciążenie</summary>
