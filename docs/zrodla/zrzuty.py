@@ -1,0 +1,575 @@
+"""Zrzuty ekranu do instrukcji: python3 zrzuty.py KATALOG_ZE_ŹRÓDŁAMI KATALOG_WYNIKU [krok…]
+
+Kroki: glowne okienka rozmowy zdalnie motywy (bez podania wszystkie). Każdy działa sam, więc można je puścić równolegle.
+
+Uruchamia osobną kopię programu z własnym HOME. „Radio” (KISS), „APRS-IS” i „ssh” to atrapy na 127.0.0.1,
+więc nic nie idzie w eter ani do sieci, a działającego Eteriona to nie rusza. Znaki i treści są zmyślone.
+"""
+import base64, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, threading, time, urllib.request
+
+SRC, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+TU = os.path.dirname(os.path.abspath(__file__))
+TMP = tempfile.mkdtemp(prefix='eterion-zrzuty-')
+KROKI = sys.argv[3:] or ['glowne', 'okienka', 'rozmowy', 'zdalnie', 'motywy']
+
+
+def wolny_port():
+    with socket.socket() as s:
+        s.bind(('127.0.0.1', 0))
+        return s.getsockname()[1]
+
+
+PORT, PORT2, CDP = wolny_port(), wolny_port(), wolny_port()
+os.makedirs(OUT, exist_ok=True)
+procesy = []
+
+
+# --- atrapy radia i APRS-IS ---
+
+def adres(c, last, h=False):
+    n, _, s = c.rstrip('*').partition('-')
+    return bytes(ord(x) << 1 for x in n.ljust(6)) + bytes([0x60 | (0x80 if h else 0) | (int(s or 0) << 1) | last])
+
+
+def ax25(src, info, path=()):
+    d = adres('APRS', 0) + adres(src, 0 if path else 1)
+    for i, p in enumerate(path):
+        d += adres(p, 1 if i == len(path) - 1 else 0, p.endswith('*'))
+    return d + b'\x03\xf0' + info.encode()
+
+
+def kiss(f):
+    return b'\xc0\x00' + f.replace(b'\xdb', b'\xdb\xdd').replace(b'\xc0', b'\xdb\xdc') + b'\xc0'
+
+
+def poz(lat, lon, tab, sym, opis):
+    return '!%02d%05.2fN%s%03d%05.2fE%s%s' % (int(lat), (lat % 1) * 60, tab, int(lon), (lon % 1) * 60, sym, opis)
+
+
+DEM = ('SR9DEM*',)
+RADIO = [
+    ('SR9DEM', poz(50.300, 18.950, '/', '#', 'PHG5360 Digi przykladowe'), ()),
+    ('SP9UAZ-9', poz(50.282, 19.085, '/', 'j', '045/037 UAZ w terenie'), DEM),
+    ('SP9MAZ-9', poz(50.215, 18.930, '/', 'k', '090/052 MAZ w trasie'), DEM),
+    ('SP9GAD-9', poz(50.272, 19.045, '/', '>', '060/037'), ()),
+    ('SP9QTH', poz(50.290, 19.120, '/', '-', 'QTH przykladowe 438.800 MHz'), ()),
+    ('SP9XYZ-7', '=' + poz(50.235, 19.050, '/', '[', 'Spacer z APRSdroid')[1:], DEM),
+    ('SP9ROW-5', poz(50.200, 19.080, '/', 'b', '045/018 Rowerem'), DEM),
+    ('SP9CAR-9', poz(50.320, 18.880, '/', 'v', '180/071'), ()),
+    ('SP9WX-13', poz(50.205, 18.940, '/', '_', '225/004g009t036r001p003P002h81b10174 WX'), ()),
+    ('SP9MTO', poz(50.335, 19.090, '/', '_', '270/007g013t034r000p000P000h88b10162 WX'), ()),
+    ('SP9BAZA', poz(50.248, 18.900, '/', ';', 'Baza terenowa 145.500'), ()),
+    ('SR9DEM', ';REPEATER *261200z' + poz(50.238, 19.095, '/', 'r', '439.200MHz T127 -760')[1:], ()),
+    ('SR9DEM', ':SR9DEM   :PARM.Napiecie,Temperatura,Prad', ()),
+    ('SR9DEM', ':SR9DEM   :UNIT.V,st.C,A', ()),
+    ('SR9DEM', ':SR9DEM   :EQNS.0,0.1,0,0,1,-40,0,0.01,0', ()),
+    ('SR9DEM', 'T#001,134,046,042,000,000,00000000', ()),
+    ('SP9QTH', ':BLN2     :Gielda krotkofalarska w sobote od 9:00', ()),
+    ('SP9XYZ-7', ':BLN1     :Spotkanie klubowe w srode o 18:00, zapraszamy!', DEM),
+    ('SR9DEM', ':BLN1WX   :Uwaga: wieczorem silny wiatr, sprawdz anteny', ()),
+    ('SQ9TST-9', '=' + poz(50.262, 18.975, '/', 'j', '090/048 w drodze')[1:], DEM),
+]
+NET = [
+    'SR9IGA>APRS,TCPIP*:' + poz(50.345, 19.000, 'I', '&', 'iGate RX'),
+    'SP9NET-1>APRS,TCPIP*:' + poz(50.180, 19.000, '/', '-', 'Stacja z internetu'),
+    'SP9BOAT>APRS,TCPIP*:' + poz(50.245, 19.150, '/', 's', 'Zalew, kurs na przystan'),
+    'SP9HEL>APRS,TCPIP*:' + poz(50.310, 19.040, '/', 'X', '120/090/A=001200'),
+]
+klienci = {'kiss': [], 'is': []}
+
+
+def nadaj(nazwa, dane):
+    for c in klienci[nazwa]:
+        try:
+            c.sendall(dane)
+        except OSError:
+            pass
+
+
+def radio(src, info, path=()):
+    nadaj('kiss', kiss(ax25(src, info, path)))
+
+
+def odpowiedz(ramka):
+    """Digi powtarza ramkę programu (stąd podpowiedzi ścieżek), a SQ9TST-9 potwierdza depesze."""
+    info = ramka.split(b'\x03\xf0', 1)[1].decode('latin-1')
+    time.sleep(.6)
+    if '#%' not in info:
+        radio('SP9ABC', info, ('SR9DEM*',))
+    m = re.match(r':SQ9TST-9 :.*\{(\w+)', info)
+    if m:
+        radio('SQ9TST-9', ':SP9ABC   :ack' + m.group(1), DEM)
+
+
+def serwer(nazwa):
+    s = socket.socket()
+    s.bind(('127.0.0.1', 0))
+    s.listen(4)
+
+    def czytaj(c):
+        buf = b''
+        try:
+            while True:
+                d = c.recv(4096)
+                if not d:
+                    return
+                if nazwa == 'kiss':
+                    buf += d
+                    while buf.count(b'\xc0') >= 2:
+                        _, f, buf = buf.split(b'\xc0', 2)
+                        if len(f) > 16 and b'\x03\xf0' in f:
+                            threading.Thread(target=odpowiedz, args=(f[1:],), daemon=True).start()
+        except OSError:
+            pass
+
+    def przyjmuj():
+        while True:
+            c, _ = s.accept()
+            klienci[nazwa].append(c)
+            threading.Thread(target=czytaj, args=(c,), daemon=True).start()
+
+    threading.Thread(target=przyjmuj, daemon=True).start()
+    return s.getsockname()[1]
+
+
+# atrapa ssh: pierwsze połączenie zna tylko klucz „nieznany”, potem przekazuje port -L do kopii programu
+SSH = '''#!/usr/bin/env python3
+import os, socket, sys, threading
+a = sys.argv
+if not os.path.exists(os.path.expanduser('~/.eterion/known_hosts')):
+    sys.exit('Host key verification failed.')
+if '-L' not in a:
+    sys.exit(0)
+s = socket.socket()
+s.bind(('127.0.0.1', int(a[a.index('-L') + 1].split(':')[1])))
+s.listen(20)
+def rura(x, y):
+    try:
+        while True:
+            d = x.recv(65536)
+            if not d:
+                break
+            y.sendall(d)
+    except OSError:
+        pass
+    for z in (x, y):
+        try:
+            z.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+while True:
+    c, _ = s.accept()
+    d = socket.create_connection(('127.0.0.1', %d))
+    for p in ((c, d), (d, c)):
+        threading.Thread(target=rura, args=p, daemon=True).start()
+''' % PORT
+KEYSCAN = '''#!/bin/sh
+echo "$7 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEV0ZXJpb24gQVBSUzogcHJ6eWtsYWQsIGluc3RydWtj"
+'''
+DZIENNIK = '''Dire Wolf version 1.6
+Audio device for both receive and transmit: default  (channel 0)
+Channel 0: 1200 baud, AFSK 1200 & 2200 Hz, E+, 44100 sample rate.
+Ready to accept AGW client application 0 on port 8000 ...
+
+^32mSR9DEM audio level = 47(12/9)   [NONE]   __|||||__^0m
+^34m[0.3] SR9DEM>APRS:!5018.00N/01857.00E#PHG5360 Digi przykladowe^0m
+^36mPosition, DIGI (white center)^0m
+
+^32mDigipeater SR9DEM audio level = 52(14/11)   [NONE]   __|||||__^0m
+^34m[0.3] SP9UAZ-9>APRS,SR9DEM*:!5016.92N/01905.10Ej045/037 UAZ w terenie^0m
+^36mPosition, Jeep^0m
+
+^35m[0L] SP9ABC>APZETR,WIDE1-1:!5015.54N/01901.32E-Eterion APRS^0m
+'''.replace('^0m', '\x1b[0m')
+DZIENNIK = re.sub(r'\^(3\d)m', '\x1b[0;\\1m', DZIENNIK)
+
+
+def kopia(nazwa, port, ustawienia, bin_=None):
+    dom = os.path.join(TMP, nazwa)
+    os.makedirs(os.path.join(dom, '.eterion'))
+    with open(os.path.join(dom, '.eterion', 'ustawienia.json'), 'w') as f:
+        json.dump(ustawienia, f)
+    with open(os.path.join(dom, '.eterion', 'direwolf.log'), 'w') as f:
+        f.write(DZIENNIK)
+    env = dict(os.environ, HOME=dom, PYTHONPATH=SRC, PULSE_SERVER='127.0.0.1:1', PYTHONDONTWRITEBYTECODE='1')
+    for k in ('XDG_CONFIG_HOME', 'XDG_DATA_HOME'):
+        env.pop(k, None)
+    if bin_:
+        env['PATH'] = bin_ + ':' + env['PATH']
+    procesy.append(subprocess.Popen([sys.executable, '-m', 'eterion', '--port', str(port), '--bez-przegladarki', '--bez-ikony'],
+                                    env=env, cwd=dom, stdout=open(os.path.join(dom, 'program.log'), 'w'), stderr=subprocess.STDOUT))
+
+
+# --- Chrome przez DevTools ---
+
+class Strona:
+    def __init__(self, port, w=1200, h=750):
+        r = urllib.request.Request('http://127.0.0.1:%d/json/new?about:blank' % CDP, method='PUT')
+        url = json.load(urllib.request.urlopen(r, timeout=5))['webSocketDebuggerUrl']
+        host, path = url[5:].split('/', 1)
+        self.s = socket.create_connection(host.split(':'), 20)
+        self.s.sendall(('GET /%s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\n'
+                        'Sec-WebSocket-Version: 13\r\n\r\n' % (path, host, base64.b64encode(os.urandom(16)).decode())).encode())
+        self.f, self.n = self.s.makefile('rb'), 0
+        while self.f.readline() not in (b'\r\n', b''):
+            pass
+        self.okno(w, h)
+        self.idz(port)
+
+    def cdp(self, method, **params):
+        self.n += 1
+        d = json.dumps({'id': self.n, 'method': method, 'params': params}).encode()
+        n = len(d)
+        dl = bytes([0x80 | n]) if n < 126 else b'\xfe' + struct.pack('>H', n) if n < 65536 else b'\xff' + struct.pack('>Q', n)
+        self.s.sendall(b'\x81' + dl + b'\0\0\0\0' + d)
+        buf = b''
+        while True:
+            a, b = self.f.read(2)
+            n = b & 127
+            n = struct.unpack('>H', self.f.read(2))[0] if n == 126 else struct.unpack('>Q', self.f.read(8))[0] if n == 127 else n
+            buf += self.f.read(n)
+            if a & 0x80:
+                m, buf = json.loads(buf.decode()), b''
+                if m.get('id') == self.n:
+                    return m.get('result', m)
+
+    def js(self, kod):
+        r = self.cdp('Runtime.evaluate', expression=kod, returnByValue=True, awaitPromise=True)
+        if 'exceptionDetails' in r:
+            print('BŁĄD JS', kod[:90], r['exceptionDetails'].get('exception', {}).get('description', '')[:200])
+        return r.get('result', {}).get('value')
+
+    def okno(self, w, h):
+        self.cdp('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=2, mobile=False)
+        time.sleep(.4)
+
+    def idz(self, port, sciezka='/', czekaj=3):
+        self.cdp('Page.navigate', url='http://127.0.0.1:%d%s' % (port, sciezka))
+        time.sleep(czekaj)
+
+    def klik(self, sel, czekaj=.7):
+        if not self.js('(()=>{const e=document.querySelector(%s);if(!e)return false;e.click();return true})()' % json.dumps(sel)):
+            print('BRAK', sel)
+        time.sleep(czekaj)
+
+    def napis(self, gdzie, tekst, czekaj=1.2):
+        """Klika najmniejszy element z tym napisem."""
+        if not self.js('(()=>{const e=[...document.querySelectorAll(%s+" *")].reverse().find(e=>e.textContent.trim().startsWith(%s)&&e.getClientRects().length);'
+                       'if(!e)return false;(e.closest("button")||e).click();return true})()' % (json.dumps(gdzie), json.dumps(tekst))):
+            print('BRAK napisu', tekst)
+        time.sleep(czekaj)
+
+    def wpisz(self, sel, tekst):
+        self.js('(()=>{const e=document.querySelector(%s);e.value=%s;["input","change"].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))})()'
+                % (json.dumps(sel), json.dumps(tekst)))
+
+    def zrzut(self, nazwa, sel=None, wys=None, margines=0, do=None, szer=None):
+        """`do`: dół zrzutu to koniec tego elementu, bez pustego miejsca pod spodem."""
+        self.cdp('Page.bringToFront')
+        self.js('document.activeElement&&document.activeElement.blur()')
+        time.sleep(.15)
+        # porty tej kopii są przypadkowe, a na zrzucie ma być zwykły
+        self.js('document.querySelectorAll("#p-mode small,#about-address").forEach(e=>{const t=e.textContent.replace(/\\b%d\\b/,"8073");if(t!==e.textContent)e.textContent=t})' % PORT)
+        p = {'format': 'jpeg', 'quality': 80}
+        if sel:
+            b = self.js('(()=>{const b=document.querySelector(%s).getBoundingClientRect();return [b.x,b.y,b.width,b.height]})()' % json.dumps(sel))
+            if do:
+                b[3] = min(b[3], self.js('(()=>{const e=[...document.querySelectorAll(%s)].pop();return e.getBoundingClientRect().bottom})()' % json.dumps(do)) - b[1] + 8)
+            if szer:
+                b[2] = szer
+            if wys:
+                b[3] = min(b[3], wys)
+            m = margines
+            p['clip'] = {'x': b[0] - m, 'y': b[1] - m, 'width': b[2] + 2 * m, 'height': b[3] + 2 * m, 'scale': 1}
+        d = self.cdp('Page.captureScreenshot', **p)
+        if 'data' not in d:
+            return print('BRAK ZRZUTU', nazwa, d)
+        with open(os.path.join(OUT, nazwa + '.jpg'), 'wb') as f:
+            f.write(base64.b64decode(d['data']))
+
+
+def zakladka(st, nazwa):
+    st.klik('[data-tab=%s]' % nazwa, .8)
+
+
+def ustawienia(st, sekcja, nazwa):
+    st.js('document.querySelectorAll("#tab-settings details.section").forEach(d=>d.open=d.id===%s)' % json.dumps('set-' + sekcja))
+    time.sleep(.7)
+    st.js('document.querySelector("#set-%s").scrollIntoView()' % sekcja)
+    if sekcja == 'serwer':  # przyciski tej kopii są zablokowane, a opis podaje katalog tymczasowy
+        st.js('document.querySelectorAll("#set-serwer button").forEach(b=>b.disabled=false);document.querySelectorAll("#set-serwer [id$=-info]").forEach(e=>e.textContent="")')
+    st.zrzut(nazwa, '#set-' + sekcja, margines=8)
+
+
+def ruch():
+    for obieg in range(3):
+        for src, info, path in RADIO:
+            if obieg and info[0] in ':T':
+                continue
+            if src in ('SP9UAZ-9', 'SP9MAZ-9', 'SP9GAD-9'):  # ruch: ślad na mapie
+                lat = int(info[1:3]) + float(info[3:8]) / 60 + obieg * .006
+                lon = int(info[10:13]) + float(info[13:18]) / 60 + obieg * .012
+                info = poz(lat, lon, info[9], info[19], info[20:])
+            radio(src, info, path)
+            time.sleep(.05)
+        for linia in NET:
+            nadaj('is', (linia + '\r\n').encode())
+            time.sleep(.05)
+
+
+def glowne(st):
+    MAPA = 'document.querySelector("[title=%s]").click()'
+    widok = lambda z: st.js('localStorage.setItem("widok",JSON.stringify({lat:50.262,lon:19.01,zoom:%s}))' % z)
+    widok(11)
+    st.idz(PORT)
+    st.zrzut('okno')
+    st.zrzut('belka', 'header')
+    st.zrzut('pasek', '#pasek')
+    for nazwa, r, n in (('oba', 'ok', 'ok'), ('radio', 'ok', ''), ('net', '', 'ok')):
+        klasa = st.js('document.querySelector("#link-radio").className')
+        st.js('["radio","aprsis"].forEach((k,i)=>document.querySelector("#link-"+k).className=[%s,%s][i]?%s:"link wylaczone")' % (json.dumps(r), json.dumps(n), json.dumps(klasa)))
+        st.js('document.querySelector("#beacon-state").style.visibility="hidden"')
+        st.zrzut('lampki-' + nazwa, 'header', szer=250)
+    st.idz(PORT)
+    # mapa
+    st.js(MAPA % '\\"Siatka lokatorów: wyłączona\\"')
+    time.sleep(1)
+    st.zrzut('siatka', '#map')
+    st.js('document.querySelector("[title^=Siatka]").click();document.querySelector("[title^=Siatka]").click()')
+    st.js('localStorage.setItem("zakladki",JSON.stringify(["Dom","Śląsk","Beskidy","Cała Polska"].map((n,i)=>({id:"z"+i,n:n,lat:50,lon:19,z:9,c:9-i,t:1}))))')
+    st.klik('[title="Zakładki mapy"]')
+    st.zrzut('zakladki', '#map')
+    st.klik('[title="Zakładki mapy"]')
+    # stacje
+    zakladka(st, 'stations')
+    st.wpisz('#search', 'SP9M')
+    time.sleep(1.5)
+    st.zrzut('szukanie', 'aside', do='#stations li')
+    st.wpisz('#search', '')
+    time.sleep(1)
+    st.klik('#ask-air')
+    st.zrzut('zapytaj-eter', '#query-dialog .dialog')
+    st.klik('#query-close')
+    st.klik('#stations button[data-name="SP9UAZ-9"]', 1.5)
+    st.zrzut('stacja', 'aside', do='#tab-station dl ~ button')
+    st.napis('#tab-station', 'Zapytaj stację')
+    st.zrzut('zapytaj-stacje', '#query-dialog .dialog')
+    st.klik('#query-close')
+    for tab, nazwa, do in (('bulletins', 'biuletyn', '#bulletins li'), ('weather', 'meteo', '#weather li'), ('telemetry', 'telemetria', '#telemetry li'),
+                           ('console', 'monitor', '#console > *'), ('help', 'pomoc', None)):
+        zakladka(st, tab)
+        time.sleep(.8)
+        st.zrzut(nazwa, 'aside', do=do)
+    zakladka(st, 'frames')
+    st.zrzut('ramki', 'aside', 560)
+    zakladka(st, 'blocked')
+    st.wpisz('#block-form [name=call]', 'SP9GAD')
+    st.js('document.querySelector("#block-form").requestSubmit()')
+    time.sleep(1)
+    st.zrzut('blokady', 'aside', do='#blocked li')
+    st.napis('#blocked', 'Odblokuj')
+    for i in range(16):  # za częste nadawanie
+        radio('SP9GAD-9', poz(50.285 + i / 5000, 19.07 + i / 4000, '/', '>', '060/037'))
+        time.sleep(1)
+    zakladka(st, 'spammers')
+    st.zrzut('obciazenie', 'aside', do='#spammers li')
+
+
+def okienka(st):
+    st.okno(1200, 950)
+    st.klik('#own')
+    st.zrzut('moja-stacja', '#station-dialog .dialog')
+    st.klik('#station-cancel')
+    st.klik('#beacon-setup')
+    st.napis('#beacon-dialog', 'Podpowiedz ścieżkę', 1.5)
+    st.zrzut('podpowiedzi', '#beacon-dialog .dialog')
+    st.napis('#beacon-dialog', 'Zwiń podpowiedzi')
+    st.zrzut('beacon', '#beacon-dialog .dialog')
+    st.klik('#beacon-cancel')
+    zakladka(st, 'settings')
+    st.klik('#mode-open')
+    st.zrzut('tryb', '#mode-dialog .dialog')
+    st.klik('#mode-close')
+    st.zrzut('ustawienia', 'aside', 420)
+    st.okno(1700, 1500)
+    for pole, w in (('aprsis.host', 'euro.aprs2.net'), ('aprsis.port', '14580'), ('direwolf.port', '8000')):  # adresy atrap
+        st.wpisz('#tab-settings [name="%s"]' % pole, w)
+    st.klik('#tab-settings [value=agwpe]')
+    for s in ('stacja', 'nadawanie', 'beacon', 'direwolf', 'aprsis', 'maile', 'mapa', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
+        ustawienia(st, s, 'u-' + s)
+    st.klik('#interface-open')
+    st.js('document.querySelector("#sizes-map").open=true')
+    st.zrzut('wielkosci', '#sizes-window')
+    st.klik('#sizes-close')
+
+
+def obrazek(st, plik, napis, rozmiar, wyslij):
+    with open(os.path.join(TU, 'przyklady', plik), 'rb') as f:
+        dane = base64.b64encode(f.read()).decode()
+    st.klik('#chat-image', 1)
+    st.js('''(()=>{const b=Uint8Array.from(atob(%s),c=>c.charCodeAt(0)),t=new DataTransfer();t.items.add(new File([b],%s,{type:"image/jpeg"}));
+      const f=document.querySelector("#image-dialog [name=file]");f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}))})()''' % (json.dumps(dane), json.dumps(plik)))
+    time.sleep(1.5)
+    for sel in ('[name=side][value="%d"]' % rozmiar, '[name=look][value=zdjecie]', '[name=levels][value="4"]'):
+        st.klik('#image-dialog ' + sel, .3)
+    st.wpisz('#image-dialog [name=caption]', napis)
+    time.sleep(1.2)
+    if wyslij:
+        st.klik('#image-ok', 2)
+
+
+def rozmowy(st):
+    st.okno(1200, 750)
+    zakladka(st, 'chats')
+    st.zrzut('rozmowy', 'aside', do='#chats li')
+    st.napis('#chats', 'SQ9TST-9')
+    for moje, jego in (('Slysze Cie bardzo dobrze. Gdzie jedziesz?', 'Na spotkanie klubu. Super, 73!'),):
+        st.wpisz('#chat-send textarea', moje)
+        st.js('document.querySelector("#chat-send").requestSubmit()')
+        time.sleep(3)
+        radio('SQ9TST-9', ':SP9ABC   :' + jego + '{8', DEM)
+        time.sleep(1.5)
+    st.okno(1200, 620)
+    st.js('document.querySelector("#messages").scrollTop=1e6')
+    st.zrzut('rozmowa', 'aside')
+    st.okno(1200, 1150)
+    obrazek(st, 'kot.jpg', 'Pozdrawiam!', 96, False)
+    st.zrzut('obrazek', '#image-dialog .dialog')
+    st.wpisz('#image-dialog [name=caption]', 'Kot')
+    st.klik('#image-dialog [name=side][value="64"]', 1)
+    st.klik('#image-ok', 2)
+    st.okno(1200, 620)
+    st.js('document.querySelector("#messages").scrollTop=1e6')
+    st.zrzut('obrazek-czeka', 'aside')
+    zakladka(st, 'chats')
+    st.wpisz('#chat-new [name=to]', 'SP9ABC')
+    st.js('document.querySelector("#chat-new").requestSubmit()')
+    time.sleep(1)
+    st.okno(1200, 1150)
+    obrazek(st, 'filizanka.jpg', 'Kawa?', 96, True)
+    st.okno(1200, 620)
+    st.js('document.querySelector("#messages").scrollTop=1e6')
+    st.zrzut('obrazek-u-odbiorcy', 'aside')
+
+
+def zdalnie(st):
+    """Interfejs łączy się przez atrapę ssh z tą samą kopią programu, która udaje serwer."""
+    ui = Strona(PORT2, 620, 1150)
+    ui.idz(PORT2, '/tryb/')
+    ui.js('''(()=>{const f=fetch;window.fetch=(u,o)=>u==="/tryb/szukaj"?Promise.resolve(new Response(JSON.stringify({servers:[{name:"eter-pc",host:"192.168.1.10",port:22,panel_port:8073}]}))):f(u,o)})()''')
+    ui.klik('[value=interfejs]')
+    ui.klik('#search', 1)
+    ui.zrzut('ssh-szukaj', 'main', do='#ssh .pair')
+    ui.klik('#found button')
+    ui.wpisz('[name=user]', 'radio')
+    ui.wpisz('[name=password]', 'przyklad')
+    ui.zrzut('ssh-dane', 'main')
+    ui.klik('#save', 5)
+    ui.zrzut('ssh-klucz', 'main', do='#trust')
+    ui.js('sessionStorage.clear()')
+    ui.klik('#trust-yes', 5)
+    ui.okno(1200, 750)
+    ui.js('localStorage.setItem("widok",JSON.stringify({lat:50.262,lon:19.01,zoom:11}))')
+    ui.idz(PORT2, '/', 4)
+    ui.zrzut('interfejs')
+    ui.zrzut('interfejs-belka', 'header')
+    ui.zrzut('interfejs-pasek', '#pasek')
+    ui.okno(1700, 1500)
+    zakladka(ui, 'settings')
+    ustawienia(ui, 'serwer', 'u-serwer-zdalny')
+    ui.okno(1200, 750)
+    zakladka(ui, 'weather')
+    st.cdp('Page.bringToFront')
+    st.okno(1200, 750)
+    time.sleep(1)
+    st.klik('#remote-follow', 1.5)
+    st.js('document.querySelector("#remote-who").textContent="ala@laptop"')  # nie nazwa komputera, na którym powstaje zrzut
+    st.zrzut('serwer')
+    st.zrzut('serwer-pasek', '#remote')
+    st.klik('#remote-follow')
+
+
+def motywy(st):
+    zakladka(st, 'stations')
+    st.okno(1200, 750)
+    for m in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'jasny'):
+        zakladka(st, 'settings')
+        st.js('document.querySelector("#set-wyglad").open=true')
+        st.wpisz('#tab-settings [name=theme]', m)
+        time.sleep(1.5)
+        zakladka(st, 'stations')
+        time.sleep(1)
+        st.zrzut('motyw-' + m)
+    # mapy: rodzaj, kolory, cieniowanie
+    def mapa(rodzaj, ton, cien, temp, nazwa):
+        zakladka(st, 'settings')
+        st.wpisz('#tab-settings [name=map]', rodzaj)
+        time.sleep(1.5)
+        st.wpisz('#tab-settings [name=map_tone]', ton)
+        st.wpisz('#cieniowanie', cien)
+        st.js('(()=>{const e=document.querySelector("#temperatury");if(e.checked!==%s)e.click()})()' % ('true' if temp else 'false'))
+        time.sleep(3.5)
+        st.zrzut(nazwa, '#map')
+    mapa('prosta', 'jasna', '0', False, 'mapa-prosta')
+    mapa('wektor', 'ciemna', '0', False, 'mapa-ciemna')
+    mapa('wektor', 'wojskowa', '0', False, 'mapa-wojskowa')
+    mapa('wektor', 'jasna', '2', True, 'mapa-teren')
+    mapa('wektor', 'jasna', '0', False, 'mapa-wektor')
+    zakladka(st, 'stations')
+    st.okno(820, 540)
+    time.sleep(1)
+    st.zrzut('maly')
+    st.okno(520, 460)
+    time.sleep(1)
+    st.zrzut('najmniejszy')
+
+
+try:
+    kp, ip = serwer('kiss'), serwer('is')
+    kopia('radio', PORT, {
+        'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'transmit': True, 'map': 'wektor', 'theme': 'jasny', 'map_tone': 'jasna',
+        'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': kp},
+        'aprsis': {'enabled': True, 'host': '127.0.0.1', 'port': ip, 'radius': 100, 'passcode': ''},
+        'beacon': {'enabled': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}})
+    atrapy = os.path.join(TMP, 'bin')
+    os.makedirs(atrapy)
+    for n, t in (('ssh', SSH), ('ssh-keyscan', KEYSCAN)):
+        with open(os.path.join(atrapy, n), 'w') as f:
+            f.write(t)
+        os.chmod(f.name, 0o755)
+    kopia('laptop', PORT2, {'call': '', 'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': 9},
+                            'theme': 'jasny'}, atrapy)
+    procesy.append(subprocess.Popen(['google-chrome', '--headless=new', '--no-first-run', '--disable-extensions', '--lang=pl', '--mute-audio',
+                                     '--remote-debugging-port=%d' % CDP, '--user-data-dir=' + os.path.join(TMP, 'chrome'), 'about:blank'],
+                                    env=dict(os.environ, LANGUAGE='pl'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+    for _ in range(100):
+        time.sleep(.3)
+        try:
+            urllib.request.urlopen('http://127.0.0.1:%d/json' % CDP, timeout=3)
+            if klienci['kiss'] and klienci['is']:
+                break
+        except OSError:
+            pass
+    if not (klienci['kiss'] and klienci['is']):
+        sys.exit('Program nie połączył się z atrapami')
+    print('atrapy podłączone:', len(klienci['kiss']), len(klienci['is']))
+    st = Strona(PORT)
+    ruch()
+    radio('SP9XYZ-7', ':SP9ABC   :Witam! Bedziesz w srode w klubie?{11', DEM)
+    radio('SQ9TST-9', ':SP9ABC   :Czesc! Slyszysz mnie z drogi?{3', DEM)
+    st.klik('#beacon', 2)
+    st.js('localStorage.setItem("widok",JSON.stringify({lat:50.262,lon:19.01,zoom:11}))')
+    st.idz(PORT)
+    for krok in [globals()[k] for k in KROKI]:
+        t = time.time()
+        krok(st)
+        print(krok.__name__, round(time.time() - t), 's', flush=True)
+finally:
+    for p in reversed(procesy):
+        p.terminate()
+    for p in procesy:
+        try:
+            p.wait(10)
+        except subprocess.TimeoutExpired:
+            p.kill()
+    shutil.rmtree(TMP, ignore_errors=True)

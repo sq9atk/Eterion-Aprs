@@ -1,0 +1,85 @@
+@font-face { font-family: Barlow; src: url("{{ZRODLA}}/eterion/static/vendor/fonts/Barlow-Regular.woff"); }
+@font-face { font-family: Barlow; font-weight: 600; src: url("{{ZRODLA}}/eterion/static/vendor/fonts/Barlow-SemiBold.woff"); }
+@font-face { font-family: Barlow; font-weight: 700; src: url("{{ZRODLA}}/eterion/static/vendor/fonts/Barlow-Bold.woff"); }
+@font-face { font-family: Plex; src: url("{{ZRODLA}}/eterion/static/vendor/fonts/IBMPlexMono-Regular.woff"); }
+@page { size: A4; margin: 19mm 17mm 18mm;
+  @top-right { content: "Eterion APRS · Instrukcja użytkownika"; font: 8pt Barlow; color: #6a7c84; }
+  @bottom-left { content: "Wersja {{WERSJA}}"; font: 8pt Barlow; color: #6a7c84; }
+  @bottom-right { content: counter(page); font: 9pt Barlow; color: #14303c; } }
+@page okladka { margin: 0; @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 10.5pt/1.45 Barlow, sans-serif; color: #1d2f37; }
+b, th { font-weight: 600; }
+p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+a { color: #0d6f6c; }
+code, pre, .kod th { font-family: Plex, monospace; font-size: .88em; }
+code { background: #eef3f4; padding: 0 3px; border-radius: 2px; }
+body > h1, .spis h1 { break-before: page; clear: both; font-size: 21pt; line-height: 1.2; margin: 0 0 11pt; padding-bottom: 6pt; border-bottom: 1.5pt solid #e08a1a; }
+h1 .nr { color: #c4560a; margin-right: 8pt; }
+h2 { clear: both; break-after: avoid; color: #0d6f6c; font-size: 13pt; line-height: 1.25; margin: 13pt 0 5pt; }
+ol, ul { margin: 0 0 7pt; padding-left: 18pt; }
+li { margin-bottom: 3pt; }
+.wstep { font-size: 12pt; }
+.drobne { font-size: 8.5pt; color: #6a7c84; }
+pre { background: #14303c; color: #e6f0f2; padding: 7pt 10pt; border-radius: 3pt; margin: 4pt 0 8pt; line-height: 1.45; break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 3pt 0 9pt; font-size: 10pt; line-height: 1.35; }
+tr { break-inside: avoid; }
+td, table th { text-align: left; vertical-align: top; padding: 4pt 7pt; border-bottom: .5pt solid #ccd8dc; }
+table th { width: 31%; }
+.kod th { width: 40%; font-weight: 400; }
+/* tabela i kod obok ilustracji mają własną szerokość, zamiast wchodzić pod nią */
+table.obok, pre.obok, .uwaga { display: flow-root; width: auto; }
+table.obok { display: table; width: 54%; }
+table.obok th { width: 38%; }
+.siatka thead th { background: #14303c; color: #fff; }
+.siatka:not(.lewo):not(.sciezki) td, .siatka:not(.lewo):not(.sciezki) thead th:not(:first-child) { text-align: center; }
+.siatka:not(.lewo):not(.sciezki) th { width: auto; }
+.siatka td b { font-size: 1.1em; }
+.sciezki tbody th { font: 9pt Plex, monospace; white-space: nowrap; width: 1%; }
+.sciezki thead th { width: auto; }
+.sciezki td:nth-child(3) { width: 34%; }
+.uwaga { background: #e8f3f3; border-left: 2.5pt solid #128a87; padding: 6pt 9pt; margin: 7pt 0 9pt; break-inside: avoid; }
+.uwaga.wazne { background: #fdf1e0; border-color: #e08a1a; }
+figure { margin: 5pt 0 9pt; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; display: block; margin: 0 auto; border: .5pt solid #ccd8dc; border-radius: 3pt; }
+figcaption { font-size: 8.5pt; color: #5d7079; margin-top: 3pt; line-height: 1.3; }
+.prawo { float: right; width: 42%; margin: 2pt 0 8pt 14pt; }
+.prawo img { max-height: 105mm; }
+.prawo.szeroki { width: 48%; }
+.prawo.niski img { max-height: 78mm; }
+.prawo.waski { width: 34%; }
+.prawo.waski img, .prawo.szeroki img { max-height: 130mm; }
+.sredni img { width: 62%; }
+.blok { display: flow-root; break-inside: avoid; }
+.blok + .blok { margin-top: 6pt; }
+.lampki { height: 9mm; border-radius: 3pt; display: block; margin: 2pt 0 5pt; }
+.rzad { display: flex; gap: 10pt; clear: both; align-items: flex-start; break-inside: avoid; margin-bottom: 4pt; }
+.rzad figure { flex: 1 1 0; min-width: 0; margin: 3pt 0; }
+.rzad figure img { max-height: 95mm; }
+.rzad.dol { align-items: flex-end; }
+.cztery img { width: 100%; image-rendering: pixelated; }
+.karty { display: grid; grid-template-columns: 1fr 1fr; gap: 7pt; margin-bottom: 8pt; }
+.karty div { border: .5pt solid #ccd8dc; border-top: 2pt solid #128a87; border-radius: 2pt; padding: 6pt 8pt; font-size: 9.5pt; break-inside: avoid; }
+.karty b { display: block; font-size: 10.5pt; }
+.schemat { width: 100%; font: 11px Barlow; }
+.schemat text { fill: #fff; text-anchor: middle; }
+.schemat .b { font-weight: 600; font-size: 14px; }
+.schemat .o, .schemat .o text { fill: #1d2f37; font-size: 12px; }
+.terminal { display: inline-block; background: #14161c; color: #ddd; font: 6.4pt/1.18 "DejaVu Sans Mono", monospace; text-align: left; padding: 8pt 12pt; margin: 0 auto; }
+.koniec { text-align: center; margin-top: 16pt; clear: none; }
+.koniec b { font-size: 14pt; }
+.spis a { display: flex; color: inherit; text-decoration: none; padding: 5.5pt 0; border-bottom: .5pt solid #ccd8dc; font-size: 11.5pt; }
+.spis a span:first-child { width: 26pt; color: #c4560a; font-weight: 600; }
+.spis a span:last-child { margin-left: auto; font-weight: 600; }
+.spis .uwaga { margin-top: 18pt; }
+.okladka { page: okladka; height: 296.5mm; overflow: hidden; position: relative; background: #14303c; color: #dbe8eb; padding: 24mm 18mm; }
+.okladka .logo { display: flex; align-items: center; }
+.okladka .logo img { width: 27mm; margin-right: 8mm; }
+.okladka h1 { font-size: 36pt; line-height: 1.1; margin: 0; color: #fff; }
+.okladka .logo p { font-size: 15pt; margin: 2pt 0 0; color: #7fd0cc; }
+.okladka hr { width: 34mm; height: 2.4mm; border: 0; background: #e08a1a; margin: 14mm 0 9mm; }
+.zajawka { font-size: 13pt; width: 148mm; }
+.okladka .okno { position: absolute; left: 18mm; top: 121mm; width: 215mm; border-radius: 6pt; box-shadow: 0 6pt 24pt #0008; }
+.okladka .stopka { position: absolute; left: 18mm; right: 18mm; bottom: 13mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10pt; }
+.okladka .stopka span:last-child { text-align: right; }
+.okladka a { color: #7fd0cc; }

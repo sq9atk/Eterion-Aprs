@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Eterion APRS {{WERSJA}} - instrukcja użytkownika</title>
+<meta name="author" content="SQ9ATK">
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+<section class="okladka">
+  <div class="logo"><img src="{{ZRODLA}}/eterion/static/icon.svg" alt=""><div><h1>Eterion APRS</h1><p>Instrukcja użytkownika</p></div></div>
+  <hr>
+  <p class="zajawka"><b>Klient APRS / APRS-IS</b><br>Przez radio, przez internet albo jedno i drugie. Depesze, obrazki, mapa i praca zdalna, na Ubuntu.</p>
+  <img class="okno" src="{{ZRZUTY}}/okno.jpg" alt="Okno programu">
+  <div class="stopka"><span>Wersja {{WERSJA}} · {{DATA}}</span><span>Autor programu: SQ9ATK<br><a href="https://vhf.com.pl">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></span></div>
+</section>
+
+<section class="spis"><h1>Spis treści</h1>{{SPIS}}<p class="uwaga"><b>O ilustracjach:</b> znaki, pozycje, depesze i adresy na zrzutach są przykładowe, a stacje zmyślone.</p></section>
+
+<h1>Poznaj Eteriona</h1>
+<p class="wstep"><b>Eterion APRS to klient APRS / APRS-IS</b>, czyli program do pracy w sieci APRS. Odbiera i nadaje przez radio i przez internet, pokazuje stacje na własnej mapie, prowadzi rozmowy depeszami, przesyła małe obrazki, nadaje beacon i zbiera pogodę oraz telemetrię.</p>
+<h2>Co to jest APRS</h2>
+<p>APRS (Automatic Packet Reporting System) to krótkofalarski system przesyłania krótkich ramek: pozycji, depesz, biuletynów, pogody i telemetrii. W Europie pracuje na częstotliwości <b>144,800 MHz</b>. Ramki powtarzają digi (digipeatery), a bramki (iGate) przekazują je do internetowej sieci serwerów <b>APRS-IS</b>.</p>
+<figure>
+<svg viewBox="0 0 700 190" class="schemat"><defs><marker id="g" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l8 4-8 4z" fill="#e08a1a"/></marker></defs>
+<rect x="5" y="5" width="150" height="58" rx="6" fill="#128a87"/><text x="80" y="31" class="b">Radio</text><text x="80" y="49">144,800 MHz</text>
+<rect x="5" y="125" width="150" height="58" rx="6" fill="#128a87"/><text x="80" y="151" class="b">Direwolf</text><text x="80" y="169">modem w komputerze</text>
+<rect x="275" y="65" width="165" height="62" rx="6" fill="#14303c"/><text x="357" y="92" class="b">Eterion APRS</text><text x="357" y="111">na Twoim komputerze</text>
+<rect x="545" y="65" width="150" height="62" rx="6" fill="#6445a8"/><text x="620" y="92" class="b">APRS-IS</text><text x="620" y="111">serwery w internecie</text>
+<g stroke="#e08a1a" stroke-width="2" marker-start="url(#g)" marker-end="url(#g)"><path d="M80 66v56"/><path d="M158 150L272 108"/><path d="M443 96h99"/></g>
+<text x="228" y="156" class="o">AGWPE / KISS</text><text x="492" y="88" class="o">internet</text></svg>
+<figcaption>Dwie drogi Eteriona: przez radio i przez internet. Można używać jednej albo obu.</figcaption></figure>
+<h2>Co potrafi</h2>
+<div class="karty">
+<div><b>Radio i internet</b>Tylko radio bez internetu, tylko APRS-IS bez radia albo wszystko naraz.</div>
+<div><b>Mapa bez internetu</b>Mapa prosta i wektorowa są w programie, z cieniowaniem terenu i siatką lokatorów.</div>
+<div><b>Depesze i obrazki</b>Rozmowy z potwierdzeniami, rysunki i zdjęcia w odcieniach szarości.</div>
+<div><b>Serwer i interfejs</b>Radio w jednym miejscu, obsługa z drugiego komputera przez SSH.</div>
+<div><b>Stacje, pogoda, telemetria</b>Szczegóły, ślady, ścieżki, odczyty czujników.</div>
+<div><b>Porządek w eterze</b>Podpowiadanie ścieżek, lista zbyt częstych nadawców, blokady.</div>
+</div>
+<h2>Czego potrzebujesz</h2>
+<table>
+<tr><th>System</th><td>Ubuntu od 14.04 do 24.04, także 32-bitowe. Python 3.4 lub nowszy jest w systemie.</td></tr>
+<tr><th>Znak</th><td>Znak krótkofalarski; do nadawania potrzebne pozwolenie radiowe.</td></tr>
+<tr><th>Praca z radiem</th><td>Radio, interfejs dźwiękowy z kluczowaniem i Direwolf.</td></tr>
+<tr><th>Praca przez internet</th><td>Internet; do nadawania passcode APRS-IS Twojego znaku.</td></tr>
+<tr><th>Licencja</th><td>GPL w wersji 2 lub późniejszej. Autor: SQ9ATK.</td></tr>
+</table>
+
+<h1>Trzy sposoby pracy</h1>
+<p>Eterion nie wymaga ani radia, ani internetu na stałe. Wybierasz, którą drogą idą ramki, dwoma przełącznikami w Ustawieniach: <b>Direwolf → Używaj radia</b> oraz <b>APRS-IS → Łącz z APRS-IS</b>. Lampki <b>eter</b> i <b>net</b> na górnej belce pokazują, co działa.</p>
+<h2>1. Tylko radio, bez internetu</h2>
+<img class="lampki" src="{{ZRZUTY}}/lampki-radio.jpg" alt="Świeci lampka eter">
+<p>Lampka <b>eter</b> świeci, <b>net</b> jest szara. Stacje, depesze i biuletyny idą wyłącznie przez eter. Mapa, obrazki i cała reszta działają z tego, co jest w programie. To układ na działkę, w góry i na czas awarii sieci.</p>
+<table><tr><th>Włącz</th><td>Direwolf → Używaj radia</td></tr><tr><th>Wyłącz</th><td>APRS-IS → Łącz z APRS-IS</td></tr><tr><th>Nie zadziała</th><td>mapa OpenStreetMap z internetu, pobranie mapy dokładnej, maile przez serwer w internecie</td></tr></table>
+<h2>2. Tylko APRS-IS, bez radia</h2>
+<img class="lampki" src="{{ZRZUTY}}/lampki-net.jpg" alt="Świeci lampka net">
+<p>Lampka <b>net</b> świeci, radio jest wyłączone. Eterion działa jak APRSdroid na telefonie: widzisz stacje z wybranego promienia, a mając passcode nadajesz i piszesz depesze przez serwery. Direwolf i radio nie są potrzebne.</p>
+<table><tr><th>Włącz</th><td>APRS-IS → Łącz z APRS-IS, wpisz passcode; Nadawanie → Pozwól programowi nadawać</td></tr><tr><th>Wyłącz</th><td>Direwolf → Używaj radia (program sam zatrzyma Direwolfa na tym komputerze)</td></tr><tr><th>Dobrze wiedzieć</th><td>Ramki idą ze ścieżką TCPIP*. „Nadano” znaczy, że ramka poszła do serwera.</td></tr></table>
+<h2>3. Wszystko naraz</h2>
+<img class="lampki" src="{{ZRZUTY}}/lampki-oba.jpg" alt="Świecą obie lampki">
+<p>Obie lampki świecą. Słyszysz stacje z radia i z internetu, odróżniane etykietami <b>eter</b> i <b>net</b>. Gdy wpisany jest passcode, Twoje ramki (beacon, depesze, potwierdzenia, biuletyny, obrazki) idą jednocześnie w eter i do APRS-IS. Gdy Direwolf nie odpowiada, idą samym internetem. Zapytanie do wszystkich idzie tylko w eter.</p>
+<p class="uwaga"><b>Ważne:</b> Eterion nie jest bramką (iGate): cudzych ramek nie przekazuje ani z radia do internetu, ani z internetu w eter.</p>
+
+<h1>Instalacja i pierwsze uruchomienie</h1>
+<h2>Instalacja z paczki</h2>
+<p>Skopiuj paczkę do <code>/tmp</code> (wtedy <code>apt</code> nie zgłosi ostrzeżenia o uprawnieniach) i zainstaluj:</p>
+<pre>cp eterion_*_all.deb /tmp/
+sudo apt install /tmp/eterion_*_all.deb</pre>
+<p>Pod koniec instalacji zobaczysz kolorowe powitanie. To znak, że wszystko się udało.</p>
+<figure><pre class="terminal">{{POWITANIE}}</pre><figcaption>Instalacja w terminalu z grafiką powitalną.</figcaption></figure>
+<p>Na komputerze z radiem doinstaluj modem: <code>sudo apt install direwolf</code>. Nowszą wersję Eteriona instaluje się tak samo; ustawienia i dane w <code>~/.eterion</code> zostają. Wersję sprawdzisz poleceniem <code>eterion --version</code>. Ta instrukcja instaluje się razem z programem i ma w menu pozycję „Eterion APRS - instrukcja”.</p>
+<h2>Starsze systemy i instalacja bez internetu</h2>
+<p>Na Ubuntu 14.04 użyj <code>sudo dpkg -i</code> zamiast <code>apt install</code>; Direwolfa dla 14.04 nie ma w Ubuntu, a program otwiera się tam w Firefoksie. Gdy obok paczki leżą skrypt <code>instaluj.sh</code> i katalog <code>dodatki/</code> (Direwolf i biblioteka ikony dla 16.04–24.04, 64-bit), wystarczy <code>sh instaluj.sh</code>.</p>
+<h2>Konfiguracja Direwolfa</h2>
+<p>Eterion korzysta z pliku <code>~/direwolf.conf</code>. Najprostszy przykład (urządzenie dźwiękowe i port kluczowania dopasuj do swojego sprzętu):</p>
+<pre>MYCALL SP9ABC
+ADEVICE default
+CHANNEL 0
+MODEM 1200
+PTT /dev/ttyUSB0 RTS
+AGWPORT 8000
+KISSPORT 8001</pre>
+<h2>Pierwsze uruchomienie krok po kroku</h2>
+<ol>
+<li>Uruchom <b>Eterion APRS</b> z menu programów albo poleceniem <code>eterion</code>.</li>
+<li>Otwórz zakładkę <b>Ustawienia</b>, sekcję <b>Moja stacja</b>. Wpisz znak, np. <code>SP9ABC</code>, i wybierz <b>SSID</b> z listy obok (albo zostaw „brak”).</li>
+<li>Wskaż stację przyciskiem <b>Wskaż na mapie</b> albo wpisz szerokość i długość.</li>
+<li>Wybierz drogę: radio, internet albo obie (poprzedni rozdział).</li>
+<li>Gdy chcesz nadawać, zaznacz <b>Nadawanie → Pozwól programowi nadawać</b>.</li>
+<li>Kliknij <b>Zapisz</b> na dole zakładki.</li>
+<li>Sprawdź lampki <b>eter</b> i <b>net</b>: zielona oznacza działające połączenie.</li>
+<li>Jeśli chcesz nadawać pozycję co jakiś czas, włącz beacon.</li>
+</ol>
+<p class="uwaga wazne"><b>Ważne:</b> na początku program tylko odbiera, a beacon jest wyłączony.</p>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/u-stacja.jpg"><figcaption>Ustawienia: Moja stacja.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/u-nadawanie.jpg"><figcaption>Ustawienia: Nadawanie.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/u-direwolf.jpg"><figcaption>Ustawienia: Direwolf.</figcaption></figure></div>
+<p>W sekcji <b>Nadawanie</b> jest główny wyłącznik nadawania i ścieżka depesz, biuletynów i zapytań. W sekcji <b>Direwolf</b> wybierasz połączenie AGWPE (port 8000) albo KISS po TCP (port 8001). Adres inny niż ten komputer pozwala użyć Direwolfa z sieci lokalnej; wtedy Eterion go nie uruchamia.</p>
+<h2>Okienko „Moja stacja”</h2>
+<figure class="prawo"><img src="{{ZRZUTY}}/moja-stacja.jpg"><figcaption>Okienko „Moja stacja”.</figcaption></figure>
+<p>Kliknięcie swojego znaku w lewym górnym rogu otwiera okienko, w którym najszybciej zmienisz znak, SSID, ścieżkę depesz i ikonkę.</p>
+<p>Ikonkę wybierasz z wszystkich symboli APRS; po najechaniu widać polską nazwę. Są w dwóch grupach: <b>Podstawowe</b> i <b>Dodatkowe</b>. Na dodatkowych można umieścić <b>nakładkę</b>: jedną cyfrę 0–9 albo literę A–Z.</p>
+<p>Okienka programu można przesuwać, łapiąc za nagłówek.</p>
+
+<h1>Okno programu</h1>
+<figure><img src="{{ZRZUTY}}/okno.jpg"><figcaption>Okno główne: belka u góry, mapa, panel z zakładkami i pasek statusu.</figcaption></figure>
+<h2>Górna belka</h2>
+<figure><img src="{{ZRZUTY}}/belka.jpg"></figure>
+<table>
+<tr><th>Znak</th><td>Twoja stacja: znak, SSID, ikonka i ścieżka depesz.</td></tr>
+<tr><th>eter, net, e-mail</th><td>Stan połączenia z Direwolfem, APRS-IS i pocztą. Zielony działa, żółty łączy, czerwony błąd, szary wyłączone. Kliknięcie otwiera właściwą sekcję Ustawień.</td></tr>
+<tr><th>Beacon | TX</th><td>Ustawienia beacona i natychmiastowe nadanie pozycji; obok czas ostatniego i następnego nadania.</td></tr>
+<tr><th>Szukaj stacji</th><td>Enter lub lupa otwiera stację albo listę pasujących.</td></tr>
+<tr><th>Krzyżyk okna</th><td>Zamyka program; Direwolf działa dalej. W trybie „Jako serwer” zamyka tylko okno. ✕ na belce (dwa kliknięcia) zamyka program w przeglądarce.</td></tr>
+</table>
+<h2>Zakładki panelu</h2>
+<table>
+<tr><th>Stacje</th><td>Słyszane stacje i obiekty.</td></tr>
+<tr><th>Depesze</th><td>Rozmowy i obrazki.</td></tr>
+<tr><th>Biuletyn</th><td>Wiadomości do wszystkich.</td></tr>
+<tr><th>Meteo, Telemetria</th><td>Pogoda i czujniki.</td></tr>
+<tr><th>Ramki</th><td>Surowe i opisane ramki.</td></tr>
+<tr><th>Monitor</th><td>Dziennik Direwolfa na żywo.</td></tr>
+<tr><th>Obciążenie, Blokady</th><td>Zbyt częste nadawanie i ukrywanie znaków.</td></tr>
+<tr><th>Ustawienia</th><td>Wszystkie opcje.</td></tr>
+<tr><th>Pomoc</th><td>Opis ścieżek WIDE: przez które digi przejdzie ramka.</td></tr>
+</table>
+<h2>Jak działają Ustawienia</h2>
+<figure class="prawo"><img src="{{ZRZUTY}}/ustawienia.jpg"><figcaption>Zakładka Ustawienia.</figcaption></figure>
+<p>Opcje są w rozwijanych sekcjach. Otwarta jest zawsze jedna: rozwinięcie następnej zwija poprzednią.</p>
+<p>Większość zmian zaczyna działać po kliknięciu <b>Zapisz</b>. Przycisk jest zawsze widoczny na dole zakładki.</p>
+<p>Od razu po wyborze działają: motyw, rodzaj mapy, jej kolory i cieniowanie.</p>
+<h2>Pasek statusu</h2>
+<figure><img src="{{ZRZUTY}}/pasek.jpg"></figure>
+<table>
+<tr><th>Tryb pracy</th><td>Bieżący tryb i port; kliknięcie otwiera wybór.</td></tr>
+<tr><th>RX, NET, TX</th><td>Lampki: ramka z radia, z internetu, nadana.</td></tr>
+<tr><th>Zegar i wykres</th><td>Czas lokalny, UTC i ruch z ostatnich 30 minut (słupek to minuta).</td></tr>
+<tr><th>Ostatnia stacja</th><td>Kto był słyszany ostatnio, z kierunkiem i odległością.</td></tr>
+<tr><th>Zasięg dziś</th><td>Najdalsza stacja odebrana dziś z radia.</td></tr>
+<tr><th>Beacon za</th><td>Odliczanie do następnego nadania albo „wyłączony”; kliknięcie otwiera ustawienia beacona.</td></tr>
+<tr><th>Wersja</th><td>Numer wersji; kliknięcie otwiera „O programie”.</td></tr>
+</table>
+
+<h1>Mapa i stacje</h1>
+<p>Na mapie widać stacje i obiekty z ich ikonami APRS, a dla stacji w ruchu także ślad. Zielonkawa etykieta oznacza stację słyszaną z radia, fioletowa z internetu.</p>
+<h2>Poruszanie się po mapie</h2>
+<table>
+<tr><th>Przeciąganie, kółko, dwuklik</th><td>Przesuwanie i przybliżanie.</td></tr>
+<tr><th>Ctrl (lub Shift) i przeciągnięcie</th><td>Powiększenie zaznaczonego obszaru.</td></tr>
+<tr><th>Prawy górny róg</th><td>Pełny ekran.</td></tr>
+<tr><th>Słupek w prawym dolnym rogu</th><td>+, −, Moja lokalizacja, zakładki mapy, cieniowanie terenu, siatka lokatorów.</td></tr>
+<tr><th>Podziałka</th><td>Na dole mapy, w kilometrach i milach.</td></tr>
+<tr><th>Kliknięcie w ikonę</th><td>Chmurka z danymi stacji i przyciskiem depeszy.</td></tr>
+<tr><th>Pionowa belka przy panelu</th><td>Zmienia podział okna; dwa kliknięcia przywracają domyślny.</td></tr>
+</table>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/siatka.jpg"><figcaption>Siatka lokatorów: kolejne kliknięcia włączają zwykłą, gęstą i wyłączają.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/zakladki.jpg"><figcaption>Okienko zakładek obok przycisków mapy.</figcaption></figure></div>
+<h2>Zakładki mapy</h2>
+<p>Zakładka zapamiętuje miejsce i przybliżenie mapy, żeby wrócić tam jednym kliknięciem. Ustaw mapę, kliknij przycisk zakładek w słupku, wpisz nazwę i kliknij <b>Zapisz</b>. Bez nazwy zakładka dostanie lokator środka mapy.</p>
+<p>Kliknięcie nazwy przenosi mapę. Ołówek zmienia nazwę, a ✕ (dwa kliknięcia) usuwa zakładkę. Na górze są najczęściej używane. Zakładek jest najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zapisują się na komputerze, na którym otwarte jest okno.</p>
+<h2>Lista i szczegóły stacji</h2>
+<figure class="prawo"><img src="{{ZRZUTY}}/stacja.jpg"><figcaption>Szczegóły stacji.</figcaption></figure>
+<p>Zakładka <b>Stacje</b> pokazuje, kogo słychać: odległość, czas, opis i ścieżkę, którą przyszła ramka. Przełączniki <b>eter</b>, <b>net</b> i <b>ślady</b> filtrują widok, a <b>CZAS</b> i <b>ODLEGŁOŚĆ</b> zmieniają kolejność. <b>Wyczyść</b> usuwa listę i ślady.</p>
+<p>Kliknięcie stacji otwiera szczegóły: opis, status, odległość i azymut, pozycję, prędkość i kurs, wysokość, ścieżkę, liczbę ramek i ostatnie z nich. Stąd możesz:</p>
+<ul><li><b>wysłać depeszę</b>,</li><li><b>zapytać stację</b> (pozycja, status, kogo słyszy…),</li><li><b>zablokować</b> ją albo <b>pokazać na mapie</b>.</li></ul>
+<p>Gwiazdka w ścieżce, np. <code>SR9DEM*</code>, oznacza digi, które ramkę powtórzyło. <b>Powrót</b> wraca do listy.</p>
+<h2>Szukanie</h2>
+<figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Wyszukiwanie po fragmencie znaku.</figcaption></figure>
+<p>Wpisz znak lub jego fragment w polu <b>Szukaj stacji</b>. Enter albo lupa otwiera stację, jeśli pasuje tylko jedna lub wpisany jest cały znak; przy kilku pokazuje listę.</p>
+<h2>Rodzaje map (Ustawienia → Mapa)</h2>
+<div class="blok"><figure class="prawo niski"><img src="{{ZRZUTY}}/u-mapa.jpg"><figcaption>Ustawienia: Mapa.</figcaption></figure>
+<table class="obok">
+<tr><th>Prosta, wbudowana</th><td>Najszybsza. Drogi, rzeki, jeziora, miejscowości. Bez internetu.</td></tr>
+<tr><th>Wektorowa</th><td>Drogi z numerami i nazwami ulic. Bez internetu.</td></tr>
+<tr><th>Dokładna, z pliku</th><td>Ok. 1,5 GB, pobierana raz (<b>Pobierz mapę Polski</b> albo <code>eterion --pobierz-mape</code>).</td></tr>
+<tr><th>OpenStreetMap z internetu</th><td>Wymaga stałego połączenia.</td></tr>
+</table>
+<p><b>Kolory mapy</b> wybiera się osobno: jasna, ciemna albo wojskowa. Motyw nie narzuca mapy; program pamięta mapę ostatnio używaną przy każdym motywie.</p>
+<p><b>Apla pod znakiem stacji</b> poprawia czytelność etykiet. <b>Wielkości na mapie</b> otwierają okienko z wielkością ikon, znaków, nazw i przycisków (rozdział „Wygląd, powiększanie, dźwięki”).</p></div>
+<div class="rzad trzy"><figure><img src="{{ZRZUTY}}/mapa-prosta.jpg"><figcaption>Prosta, jasna.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/mapa-ciemna.jpg"><figcaption>Wektorowa, ciemna.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/mapa-wojskowa.jpg"><figcaption>Wektorowa, wojskowa.</figcaption></figure></div>
+<h2>Temperatury i cieniowanie terenu</h2>
+<figure class="prawo szeroki"><img src="{{ZRZUTY}}/mapa-teren.jpg"><figcaption>Temperatury ze stacji pogodowych i mocne cieniowanie terenu.</figcaption></figure>
+<p><b>Pokazuj temperaturę przy stacjach pogodowych</b> dodaje na mapie odczyty z ostatniej godziny.</p>
+<p><b>Cieniowanie terenu</b> może być wyłączone (tak jest domyślnie, mapa rysuje się wtedy najszybciej), zwykłe albo mocne. Działa na mapie prostej i wektorowej. To samo przełącza przycisk z górami w słupku mapy.</p>
+<h2>Dużo stacji naraz: agregacja punktów</h2>
+<p>Gdy na dużym obszarze widać ponad 100 stacji, zamiast ikon i śladów mapa pokazuje kolorowe pola. Kolor mówi, ile stacji jest w polu, a opis kolorów stoi nad podziałką. Własna i wybrana stacja zostają widoczne, a po przybliżeniu wracają zwykłe ikony. Wyłącznik: <b>Ustawienia → Mapa → Agregacja punktów</b>.</p>
+
+<h1>Depesze</h1>
+<figure class="prawo"><img src="{{ZRZUTY}}/rozmowy.jpg"><figcaption>Lista rozmów.</figcaption></figure>
+<p>Zakładka <b>Depesze</b> to rozmowy z innymi stacjami. Liczba przy nazwie oznacza nieprzeczytane, a lista pokazuje ostatnią treść każdej rozmowy.</p>
+<ol><li>Wpisz znak i kliknij <b>Nowa rozmowa</b> (albo wybierz stację i <b>Wyślij depeszę</b>).</li><li>Napisz treść i kliknij <b>Wyślij</b>.</li></ol>
+<h2>Stan depeszy</h2>
+<figure class="prawo"><img src="{{ZRZUTY}}/rozmowa.jpg"><figcaption>Rozmowa z potwierdzeniem.</figcaption></figure>
+<p>Pod depeszą widać jej stan, np. „potwierdzono” albo „w Direwolfie”. Program sam potwierdza depesze przychodzące i ponawia własne, a ponawianie można przerwać.</p>
+<p>Depesza, która przez ponad godzinę nie mogła wyjść (wyłączony komputer, nadawanie albo Direwolf), nie idzie już sama. Czeka z przyciskiem <b>Wyślij ponownie</b>.</p>
+<p>Przy dymku widać drogę, np. „eter→eter”. Rozmowa może mieć własną ścieżkę: rozwiń wiersz „Ścieżka”. <b>Wyczyść</b> i ✕ usuwają rozmowę z ekranu; dziennik na dysku zostaje.</p>
+<p class="uwaga"><b>Wskazówka:</b> stan „nadano” wymaga Direwolfa 1.6 lub nowszego przez AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.</p>
+<h2>Depesza do siebie</h2>
+<p>Depeszę można wysłać także na własny znak: idzie w eter raz, bez ponawiania, i od razu pokazuje się jako odebrana. Gdy powtórzy ją digi, stan zmienia się na „wróciła z eteru”. To dobry test zasięgu.</p>
+
+<h1>Obrazki i zdjęcia</h1>
+<p>W rozmowie przycisk <b>Obrazek</b> wysyła mały obrazek do innego użytkownika Eteriona. Możesz wybrać jeden z 10 gotowych obrazków krótkofalarskich, obrazek wysłany wcześniej, własny plik (np. zdjęcie) albo sam tekst.</p>
+<h2>Jak wysłać obrazek</h2>
+<figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>Zdjęcie przygotowane do wysłania.</figcaption></figure>
+<ol>
+<li>Wybierz gotowy obrazek, wysłany wcześniej albo własny plik.</li>
+<li>Ustaw rozmiar (32–128 punktów) i stopnie szarości (2–6).</li>
+<li>Wybierz rodzaj: rysunek albo zdjęcie.</li>
+<li>Dodaj napis: małe, zwykłe lub duże litery, pod obrazkiem, na górze, w środku lub na dole.</li>
+<li>Popraw jasność i szczegóły (HDR), powiększ i wykadruj, obróć, zamień czerń z bielą.</li>
+<li>Sprawdź liczbę ramek na dole okna i kliknij <b>Wyślij</b>.</li>
+</ol>
+<p class="uwaga wazne"><b>Zgodność:</b> obie strony powinny mieć Eteriona 0.68.0 lub nowszego i włączone nadawanie. Obrazek idzie wprost, bez digi, chyba że zaznaczysz <b>Przez digi</b>.</p>
+<h2>Biblioteka wysłanych</h2>
+<p>Oryginał każdego wysłanego własnego pliku trafia do biblioteki (ten sam plik tylko raz, najwyżej 25 MB). W oknie obrazka leży pod nagłówkiem <b>Albo wysłany wcześniej</b>, od ostatnio dodanego. Można wysłać go ponownie z innym kadrem i napisem, a ✕ (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.</p>
+<h2>Od zdjęcia do obrazka: trzy rodzaje</h2>
+<p>Przykłady zrobione w programie: 96 punktów, czarno-biały (2 odcienie), ramki krótkie. Pod każdym liczba ramek.</p>
+<div class="rzad cztery"><figure><img src="przyklady/kot.jpg"><figcaption>Oryginał: kot</figcaption></figure><figure><img src="przyklady/kot-kreska.png"><figcaption>Rysunek, schemat · 7 ramek</figcaption></figure><figure><img src="przyklady/kot-kropki.png"><figcaption>W kropkach · 14 ramek</figcaption></figure><figure><img src="przyklady/kot-plamy.png"><figcaption>W plamach · 8 ramek</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/filizanka.jpg"><figcaption>Oryginał: filiżanka</figcaption></figure><figure><img src="przyklady/filizanka-kreska.png"><figcaption>Rysunek, schemat · 5 ramek</figcaption></figure><figure><img src="przyklady/filizanka-kropki.png"><figcaption>W kropkach · 13 ramek</figcaption></figure><figure><img src="przyklady/filizanka-plamy.png"><figcaption>W plamach · 8 ramek</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/fotograf.jpg"><figcaption>Oryginał: fotograf</figcaption></figure><figure><img src="przyklady/fotograf-kreska.png"><figcaption>Rysunek, schemat · 3 ramki</figcaption></figure><figure><img src="przyklady/fotograf-kropki.png"><figcaption>W kropkach · 16 ramek</figcaption></figure><figure><img src="przyklady/fotograf-plamy.png"><figcaption>W plamach · 7 ramek</figcaption></figure></div>
+<table>
+<tr><th>Rysunek, schemat</th><td>Zwykły próg czerni i bieli. Do grafik, logo i napisów; na zdjęciach gubi półtony.</td></tr>
+<tr><th>Zdjęcie w kropkach</th><td>Szarość oddana rozsianymi punktami (Floyd-Steinberg). Najwięcej szczegółów, najwięcej ramek.</td></tr>
+<tr><th>Zdjęcie w plamach</th><td>Próg liczony osobno dla każdej okolicy. Wyraźne kształty i zwykle znacznie mniej ramek.</td></tr>
+</table>
+<h2>Półtony: ile odcieni szarości</h2>
+<p>Zdjęcie w kropkach, 96 punktów. Czarno-biały ma 2 odcienie; od 3 do 6 to półtony, gładsze, ale dłużej się wysyłają.</p>
+<div class="rzad cztery"><figure><img src="przyklady/kot-kropki.png"><figcaption>2 odcienie · 14 ramek</figcaption></figure><figure><img src="przyklady/kot-3.png"><figcaption>3 odcienie · 16 ramek</figcaption></figure><figure><img src="przyklady/kot-4.png"><figcaption>4 odcienie · 19 ramek</figcaption></figure><figure><img src="przyklady/kot-6.png"><figcaption>6 odcieni · 25 ramek</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/fotograf-kropki.png"><figcaption>2 odcienie · 16 ramek</figcaption></figure><figure><img src="przyklady/fotograf-3.png"><figcaption>3 odcienie · 23 ramki</figcaption></figure><figure><img src="przyklady/fotograf-4.png"><figcaption>4 odcienie · 25 ramek</figcaption></figure><figure><img src="przyklady/fotograf-6.png"><figcaption>6 odcieni · 33 ramki</figcaption></figure></div>
+<div class="blok"><h2>Rozmiar</h2>
+<p>Ten sam kot w 4 odcieniach: od małego do największego.</p>
+<div class="rzad cztery dol"><figure><img src="przyklady/kot-r32.png" style="width:25%"><figcaption>Mały, 32</figcaption></figure><figure><img src="przyklady/kot-r64.png" style="width:50%"><figcaption>Średni, 64</figcaption></figure><figure><img src="przyklady/kot-4.png" style="width:75%"><figcaption>Duży, 96</figcaption></figure><figure><img src="przyklady/kot-r128.png"><figcaption>Największy, 128</figcaption></figure></div></div>
+<h2>Ile to ramek: mało czy dużo</h2>
+<p>Zdjęcie kota w kropkach z podpisem. W każdej komórce liczba ramek z treścią i najkrótszy czas nadawania (program zostawia 5 sekund przerwy między częściami). Zapowiedź i ewentualne powtórki dochodzą osobno.</p>
+<table class="siatka">
+<thead><tr><th rowspan="2">Rozmiar</th><th colspan="2">2 odcienie (czarno-biały)</th><th colspan="2">4 odcienie</th><th colspan="2">6 odcieni</th></tr><tr><th>krótkie</th><th>długie</th><th>krótkie</th><th>długie</th><th>krótkie</th><th>długie</th></tr></thead>
+<tr><th>mały (32)</th><td><b>2</b> 10 s</td><td><b>1</b> 5 s</td><td><b>4</b> 20 s</td><td><b>1</b> 5 s</td><td><b>5</b> 25 s</td><td><b>2</b> 10 s</td></tr>
+<tr><th>średni (64)</th><td><b>8</b> 40 s</td><td><b>3</b> 15 s</td><td><b>12</b> 1 min</td><td><b>4</b> 20 s</td><td><b>16</b> 1 min 20 s</td><td><b>5</b> 25 s</td></tr>
+<tr><th>duży (96)</th><td><b>15</b> 1 min 15 s</td><td><b>5</b> 25 s</td><td><b>21</b> 1 min 45 s</td><td><b>7</b> 35 s</td><td><b>28</b> 2 min 20 s</td><td><b>9</b> 45 s</td></tr>
+<tr><th>największy (128)</th><td><b>25</b> 2 min 5 s</td><td><b>8</b> 40 s</td><td><b>36</b> 3 min</td><td><b>11</b> 55 s</td><td><b>47</b> 3 min 55 s</td><td><b>15</b> 1 min 15 s</td></tr>
+</table>
+<table>
+<tr><th>Mało ramek (do ok. 10)</th><td>Mały lub średni rozmiar, czarno-biały, rysunek albo plamy. Idzie w niecałą minutę.</td></tr>
+<tr><th>Średnio (10–25)</th><td>Zdjęcie czarno-białe lub 3–4 odcienie w średnim i dużym rozmiarze. Od minuty do kilku minut; dobre, gdy kanał jest spokojny.</td></tr>
+<tr><th>Dużo (ponad 25)</th><td>Największy rozmiar i 4–6 odcieni. Zajmuje kanał na kilka minut; wysyłaj przez internet albo do bliskiej stacji.</td></tr>
+</table>
+<p class="uwaga"><b>Wskazówka:</b> liczby zależą od treści obrazka: gładkie tło pakuje się lepiej niż drobne szczegóły. Program pokazuje dokładną liczbę przed wysłaniem. Jeden obrazek może mieć najwyżej 90 części.</p>
+<h2>Ramki krótkie czy długie</h2>
+<table>
+<tr><th>Krótkie (domyślne)</th><td>Do 61 znaków treści. Łatwiej przechodzą przy słabym sygnale i przez obce digi.</td></tr>
+<tr><th>Długie</th><td>Do 200 znaków, więc ramek jest około trzy razy mniej. Każda łatwiej ginie w szumie, a inne programy lub digi mogą ją obciąć.</td></tr>
+</table>
+<h2>Co się dzieje po kliknięciu „Wyślij”</h2>
+<figure><svg viewBox="0 0 700 205" class="schemat"><rect x="5" y="3" width="190" height="34" rx="6" fill="#14303c"/><text x="100" y="25" class="b">Ty (nadawca)</text><rect x="505" y="3" width="190" height="34" rx="6" fill="#128a87"/><text x="600" y="25" class="b">Rozmówca (odbiorca)</text>
+<g stroke="#9aa9af" stroke-dasharray="4 4"><path d="M100 38v162M600 38v162"/></g>
+<g stroke="#e08a1a" stroke-width="2"><path d="M103 66h493" marker-end="url(#g)"/><path d="M597 98H104" marker-end="url(#g)"/><path d="M103 130h493" marker-end="url(#g)"/><path d="M597 162H104" marker-end="url(#g)"/><path d="M103 194h493" marker-end="url(#g)"/></g>
+<g class="o"><text x="350" y="60">1. zapowiedź: „jest obrazek, tyle części”</text><text x="350" y="92">2. odpowiedź: „przyjmuję”</text><text x="350" y="124">3. części, jedna co 5 sekund</text><text x="350" y="156">4. „brakuje części 3 i 7”</text><text x="350" y="188">5. tylko brakujące części</text></g></svg><figcaption>Przebieg wysyłania obrazka.</figcaption></figure>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/obrazek-czeka.jpg"><figcaption>Obrazek czeka na odpowiedź.</figcaption></figure>
+<p>Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Wysyłanie można przerwać.</p>
+<p>Gdy rozmówca tylko odbiera, nie poprosi o części. Kliknij wtedy przy obrazku <b>Nie czekaj</b>: pójdzie zapowiedź i od razu wszystkie części. <b>Nadaj jeszcze raz</b> uzupełni u odbiorcy braki.</p>
+</div>
+<h2>Odebrane obrazki</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/obrazek-u-odbiorcy.jpg"><figcaption>Tak obrazek widzi odbiorca.</figcaption></figure>
+<p>Obrazek wysłany na własny znak tylko pojawia się w rozmowie, bez nadawania. Tak najłatwiej zobaczyć, co dostanie rozmówca.</p>
+<p>Każdy odebrany obrazek zapisuje się jako PNG w <code>~/.eterion/obrazki</code>, z datą, godziną i znakiem nadawcy w nazwie. Usunięcie rozmowy nie kasuje plików.</p>
+<p class="uwaga"><b>Obrazki na maila:</b> gdy włączone są maile z depesz, każdy odebrany obrazek przychodzi też osobnym mailem „APRS: obrazek od ZNAK” z plikiem PNG w załączniku. Obrazek wysłany na własny znak również, więc tak sprawdzisz to bez radia. W trybie interfejsu pliki i maile powstają na serwerze.</p>
+</div>
+<p class="drobne">Zdjęcia przykładowe: zbiór scikit-image (licencja CC0).</p>
+
+<h1>Beacon i ścieżki</h1>
+<figure class="prawo"><img src="{{ZRZUTY}}/beacon.jpg"><figcaption>Okienko „Beacon”.</figcaption></figure>
+<p><b>Beacon</b> co ustalony czas nadaje Twoją pozycję, ikonkę i opis. Kliknij <b>Beacon</b> na górnej belce albo użyj <b>Ustawienia → Beacon</b>. Przycisk <b>TX</b> nadaje od razu.</p>
+<table class="obok">
+<tr><th>Włącz beacon</th><td>Nadawanie co ustalony czas.</td></tr>
+<tr><th>Interwał</th><td>Co ile minut; dla stacji domowej zwykle 30.</td></tr>
+<tr><th>Ścieżka</th><td>Tylko dla beacona, np. WIDE2-1.</td></tr>
+<tr><th>Opis</th><td>Do 43 znaków.</td></tr>
+<tr><th>Ikonka</th><td>Symbol APRS widoczny na mapach innych, z nakładką lub bez.</td></tr>
+<tr><th>Polskie litery</th><td>Opcja zamienia np. ż na z.</td></tr>
+</table>
+<h2>Dwie osobne ścieżki</h2>
+<p>Ścieżka beacona dotyczy tylko beacona. Druga ścieżka (<b>Ustawienia → Nadawanie</b> albo okienko „Moja stacja”) obowiązuje depesze, biuletyny i zapytania. Rozmowa może mieć jeszcze własną.</p>
+<h2>Co to jest ścieżka</h2>
+<p>Ścieżka mówi, które digi mają powtórzyć Twoją ramkę i ile razy.</p>
+<table>
+<tr><th>Digi lokalne</th><td>Ma mały zasięg, często stoi w domu. Uzupełnia miejsca, z których słabą stację trudno usłyszeć dalej. Powtarza tylko <code>WIDE1-1</code>.</td></tr>
+<tr><th>Digi regionalne</th><td>Stoi wysoko i ma duży zasięg. Powtarza <code>WIDE2-1</code> i <code>WIDE2-2</code>, a zwykle także <code>WIDE1-1</code>.</td></tr>
+</table>
+<p>Druga cyfra to liczba skoków, które jeszcze zostały: <code>WIDE2-2</code> po jednym powtórzeniu staje się <code>WIDE2-1</code>, a po drugim jest zużyte. Kilka części ścieżki digi wykorzystują po kolei, od lewej.</p>
+<h2>Którędy przejdzie ramka</h2>
+<table class="siatka sciezki">
+<thead><tr><th>Ścieżka</th><th>Skoki</th><th>Droga</th><th>Dla kogo</th></tr></thead>
+<tr><th>puste pole</th><td>0</td><td>tylko stacje w zasięgu</td><td>Żadne digi nie powtórzy ramki.</td></tr>
+<tr><th>WIDE1-1</th><td>1</td><td>lokalne lub regionalne</td><td>Powtórzą ją digi, które słyszą Cię bezpośrednio. Dalej nie pójdzie.</td></tr>
+<tr><th>WIDE2-1</th><td>1</td><td>regionalne</td><td>Stacja stała, którą słyszy digi regionalne.</td></tr>
+<tr><th>WIDE1-1,WIDE2-1</th><td>2</td><td>lokalne lub regionalne → regionalne</td><td>Stacja ruchoma i słaba: digi lokalne pomaga dotrzeć do regionalnego.</td></tr>
+<tr><th>WIDE2-2</th><td>2</td><td>regionalne → regionalne</td><td>Stacja stała, gdy jeden skok nie wystarcza.</td></tr>
+<tr><th>WIDE1-1,WIDE2-2</th><td>3</td><td>lokalne lub regionalne → regionalne → regionalne</td><td>Tylko tam, gdzie digi jest mało. Mocno zajmuje kanał.</td></tr>
+<tr><th>WIDE3-3</th><td>3</td><td>trzy razy regionalne</td><td>Zwykle niepotrzebna, część digi celowo ją ogranicza.</td></tr>
+<tr><th>ZNAK,WIDE2-1</th><td>2</td><td>digi o tym znaku → regionalne</td><td>Gdy chcesz wskazać konkretne digi.</td></tr>
+</table>
+<p class="uwaga"><b>Dobra praktyka:</b> każdy skok robią wszystkie pasujące digi w zasięgu, więc długa ścieżka zapycha kanał. Wybieraj najkrótszą, która wystarcza. Ścieżki z więcej niż trzema powtórzeniami program nie przyjmie.</p>
+<p>O tym, na co digi odpowiada, decyduje jego operator, więc pojedyncze digi może działać inaczej.</p>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/podpowiedzi.jpg"><figcaption>„Podpowiedz ścieżkę” w okienku beacona.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/pomoc.jpg"><figcaption>Zakładka Pomoc: ten sam opis ścieżek w programie.</figcaption></figure></div>
+<h2>Podpowiedz ścieżkę</h2>
+<p>Przycisk <b>Podpowiedz ścieżkę</b> jest przy każdym polu ścieżki. Proponuje ścieżki podstawowe oraz digi, które w ciągu 7 dni jako pierwsze powtórzyły Twoje ramki. Najechanie na propozycję rysuje ją na mapie, a kliknięcie wpisuje w pole. Gdy lista digi jest pusta, uzupełni się sama, na przykład po nadaniu beacona.</p>
+
+<h1>Biuletyny i zapytania</h1>
+<figure class="prawo"><img src="{{ZRZUTY}}/biuletyn.jpg"><figcaption>Zakładka Biuletyn.</figcaption></figure>
+<p><b>Biuletyn</b> to krótka wiadomość (do 67 znaków) do wszystkich w zasięgu, bez potwierdzeń. Nowa treść z tym samym numerem zastępuje poprzednią.</p>
+<ol><li>Otwórz zakładkę <b>Biuletyn</b> i wpisz treść.</li><li>Wybierz numer i powtarzanie: raz, 4 razy co 30 minut albo 12 razy co godzinę.</li><li>Ustaw ścieżkę i kliknij <b>Nadaj biuletyn</b>. Powtórki można przerwać.</li></ol>
+<p>Pod formularzem są biuletyny odebrane od innych. Krzyżyk usuwa wpis, a o nowym przypomina dźwięk.</p>
+<h2>Zapytaj eter</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/zapytaj-eter.jpg"><figcaption>Zapytania do wszystkich.</figcaption></figure>
+<p>Przycisk <b>Zapytaj eter</b> nad listą stacji zadaje pytanie wszystkim. Każde wymaga drugiego kliknięcia i można je powtórzyć po 5 minutach. Zaznaczenie <b>Przez digi</b> poszerza krąg odpowiadających.</p>
+<table class="obok"><tr><th>Kto tu jest?</th><td>Stacje w zasięgu odpowiadają pozycją.</td></tr><tr><th>Gdzie są bramki internetowe?</th><td>Bramki iGate podają, ile przekazują.</td></tr><tr><th>Jaka pogoda?</th><td>Stacje pogodowe nadają raport.</td></tr></table>
+</div>
+<h2>Zapytaj stację</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/zapytaj-stacje.jpg"><figcaption>Zapytania do jednej stacji.</figcaption></figure>
+<p>W szczegółach stacji możesz poprosić o:</p>
+<table class="obok">
+<tr><th>Gdzie jesteś?</th><td>Pozycję.</td></tr><tr><th>Jaki masz status?</th><td>Tekst statusu.</td></tr><tr><th>Kogo słyszysz?</th><td>Stacje odbierane bezpośrednio.</td></tr><tr><th>Czy słyszysz…?</th><td>Czy i kiedy słyszała podany znak.</td></tr><tr><th>Masz dla mnie depesze?</th><td>Ponowne nadanie niepotwierdzonych.</td></tr><tr><th>Jakie masz obiekty?</th><td>Obiekty nadawane przez tę stację.</td></tr><tr><th>Jaką drogą mnie słyszysz?</th><td>Trasę ramki od Ciebie do niej.</td></tr></table>
+</div>
+
+<h1>Meteo, Telemetria, Ramki, Monitor</h1>
+<h2>Meteo i Telemetria</h2>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/meteo.jpg"><figcaption>Meteo: ostatnie raporty stacji pogodowych.</figcaption></figure><figure><img src="{{ZRZUTY}}/telemetria.jpg"><figcaption>Telemetria: ostatnie odczyty.</figcaption></figure></div>
+<p><b>Meteo</b> pokazuje temperaturę, wilgotność, ciśnienie, wiatr z porywami i opady. <b>Telemetria</b> to odczyty z ramek <code>T#</code> i z komentarzy pozycji. Nazwy kanałów, jednostki i przeliczniki pojawiają się po odebraniu od stacji ramek <code>PARM</code>, <code>UNIT</code>, <code>EQNS</code> i <code>BITS</code>; do tego czasu widać surowe liczby.</p>
+<h2>Ramki</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/ramki.jpg"><figcaption>Zakładka Ramki.</figcaption></figure>
+<p>Wszystkie odebrane i nadane ramki: kto, kiedy, jaką ścieżką, jakim programem i w surowej postaci.</p>
+<p>Filtry u góry ukrywają źródło (eter, net, nadane) albo rodzaj: pozycje, obiekty, pogodę, depesze, biuletyny, statusy, telemetrię, inne. Ten sam filtr decyduje o dźwięku odebranej ramki.</p>
+<p>Gwiazdka w ścieżce stoi przy ostatniej wykorzystanej części: <code>SR9ABC*,WIDE2-1</code> znaczy, że ramkę powtórzyło SR9ABC i został jeden skok.</p>
+</div>
+<h2>Monitor</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/monitor.jpg"><figcaption>Zakładka Monitor.</figcaption></figure>
+<p>Dziennik Direwolfa na żywo: poziomy dźwięku i dekodowane ramki, w kolorach z terminala. W trybie interfejsu pokazuje dziennik z serwera.</p>
+<p>Przydaje się do ustawiania wejścia audio; poziom („audio level”) w okolicy 50 to zwykle dobry punkt wyjścia.</p>
+</div>
+
+<h1>Obciążenie i Blokady</h1>
+<h2>Obciążenie kanału</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/obciazenie.jpg"><figcaption>Stacja nadająca za często.</figcaption></figure>
+<p>Zakładka <b>Obciążenie</b> wskazuje stacje, które same nadały przez radio za dużo ramek: domyślnie co najmniej 15 w 30 minut. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
+<p>Przy stacji widać liczbę ramek, średni odstęp i przycisk <b>Zablokuj</b>. <b>Zmień próg</b> prowadzi do ustawień. Licznik zaczyna od zera po uruchomieniu programu i po wyczyszczeniu listy ramek.</p>
+</div>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-zamulacze.jpg"><figcaption>Ustawienia: Obciążenie.</figcaption></figure>
+<p>W Ustawieniach zmienisz próg: liczbę ramek i przedział w minutach.</p></div>
+<h2>Blokady</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/blokady.jpg"><figcaption>Zakładka Blokady.</figcaption></figure>
+<p>Wpisz znak i kliknij <b>Zablokuj</b>. <code>SP3ABC</code> obejmuje wszystkie końcówki, <code>SP3ABC-7</code> tylko tę jedną. <b>Odblokuj</b> przywraca.</p>
+<p>Gwiazdka zastępuje dowolny ciąg: <code>SP3*</code> blokuje wszystkie znaki od SP3, ale nigdy Twój własny.</p>
+<p>Eterion nie pokazuje wtedy stacji, jej ramek i biuletynów, nie przyjmuje od niej depesz, nie odpowiada i nie pika. Liczy się tylko nadawca ramki. Ramki nadal trafiają do dziennika, więc po odblokowaniu wracają. Blokada nie wpływa na to, co słychać w eterze.</p>
+</div>
+
+<h1>APRS-IS i poczta</h1>
+<h2>Ustawienia APRS-IS</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/u-aprsis.jpg"><figcaption>Ustawienia: APRS-IS.</figcaption></figure>
+<p><b>Ustawienia → APRS-IS</b>: zaznacz <b>Łącz z APRS-IS</b>, ustaw promień wokół stacji, wpisz passcode swojego znaku i kliknij <b>Zapisz</b>.</p>
+<table class="obok"><tr><th>Serwer i port</th><td>Domyślnie euro.aprs2.net, 14580.</td></tr><tr><th>Promień</th><td>Z jakiej odległości przychodzą stacje; wymaga znaku i pozycji. Depesze do Ciebie przychodzą zawsze.</td></tr><tr><th>Passcode</th><td>Bez niego program z internetu tylko odbiera. Eterion go nie wylicza.</td></tr></table>
+<p class="uwaga"><b>Wskazówka:</b> wybierz inne SSID (np. -5) niż na telefonie i pozostałych komputerach, żeby serwery ich nie myliły.</p>
+</div>
+<h2>Depesze na e-mail</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/u-maile.jpg"><figcaption>Ustawienia: Powiadomienia e-mail.</figcaption></figure>
+<p>W sekcji <b>Powiadomienia e-mail</b> zaznacz <b>Przekazuj depesze na email</b> i podaj serwer SMTP, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło oraz adresy. Kliknij <b>Zapisz</b>, a potem sprawdź ustawienia przyciskiem <b>Wyślij próbną</b>.</p>
+<p>Na maila idzie każda depesza do Twojego znaku (także z innym SSID). Odebrany obrazek przychodzi osobnym mailem z plikiem PNG w załączniku. Potwierdzeń program nie przekazuje, a powtórki pomija.</p>
+<p>Każdy mail jest wysyłany <b>raz</b>: po błędzie program nie próbuje ponownie, a opis błędu widać obok przycisku <b>Wyślij próbną</b>.</p>
+<p>Hasło zostaje w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki.</p>
+</div>
+
+<h1>Serwer i interfejs</h1>
+<p class="wstep">Radio i antena często stoją gdzie indziej niż wygodne biurko: na strychu, w piwnicy, w garażu. Eterion pozwala zostawić tam mały komputer z radiem, a całą obsługę prowadzić z drugiego, np. z laptopa w pokoju.</p>
+<figure><svg viewBox="0 0 700 215" class="schemat"><rect x="5" y="5" width="205" height="100" rx="6" fill="#14303c"/><text x="107" y="30" class="b">SERWER</text><text x="107" y="50">komputer przy radiu</text><text x="107" y="68">radio + Direwolf + Eterion</text><text x="107" y="86">ustawienia, dziennik, mapa</text>
+<rect x="490" y="5" width="205" height="100" rx="6" fill="#128a87"/><text x="592" y="30" class="b">INTERFEJS</text><text x="592" y="50">laptop albo drugi komputer</text><text x="592" y="68">tylko okno programu</text><text x="592" y="86">bez radia i Direwolfa</text>
+<rect x="25" y="155" width="165" height="54" rx="6" fill="#45606b"/><text x="107" y="179" class="b">Radio</text><text x="107" y="197">w domu / na działce</text><rect x="510" y="155" width="165" height="54" rx="6" fill="#45606b"/><text x="592" y="179" class="b">Ty</text><text x="592" y="197">czytasz, piszesz, klikasz</text>
+<g stroke="#e08a1a" stroke-width="2" marker-start="url(#g)" marker-end="url(#g)"><path d="M214 55h272"/><path d="M107 109v42"/><path d="M592 109v42"/></g><g class="o"><text x="350" y="45">tunel SSH (szyfrowany)</text><text x="350" y="76">obraz i polecenia,</text><text x="350" y="92">opcjonalnie dźwięk radia</text></g></svg><figcaption>Serwer robi całą robotę przy radiu, interfejs jest jego oknem na odległość.</figcaption></figure>
+<h2>O co w tym chodzi</h2>
+<p><b>Serwer</b> to komputer połączony z radiem. Działa na nim Direwolf i Eterion: odbiera, nadaje, wysyła beacon, potwierdza depesze i zapisuje dziennik, także wtedy, gdy nikt na niego nie patrzy. <b>Interfejs</b> to Eterion na drugim komputerze, który sam nie dotyka radia: pokazuje to, co ma serwer, i przekazuje mu Twoje kliknięcia. Depesza napisana na laptopie wychodzi więc z radia serwera, pod jego znakiem i ustawieniami.</p>
+<p>Łączność idzie przez <b>SSH</b>, standardowy szyfrowany dostęp do komputera z Linuksem. Eterion sam zestawia tak zwany tunel: nie trzeba nic pisać w terminalu ani otwierać panelu dla całej sieci, bo panel serwera słucha tylko lokalnie.</p>
+<table>
+<tr><th>Normalnie</th><td>Program z radiem i okno na tym samym komputerze.</td></tr>
+<tr><th>Jako serwer</th><td>Odbiera i nadaje w tle, bez otwierania okna. Można je otworzyć ikoną, a zamknięcie okna nie wyłącza programu; robi to „Zakończ Eterion APRS” z ikony przy zegarze.</td></tr>
+<tr><th>Jako interfejs</th><td>Okno panelu z innego komputera. Własne radio tego komputera nie jest wtedy używane.</td></tr>
+</table>
+<h2>Zmiana trybu pracy</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/u-tryb.jpg"><figcaption>Ustawienia: Tryb pracy i autostart.</figcaption></figure>
+<p>W sekcji <b>Tryb pracy i autostart</b> widać aktualny tryb. <b>Zmień tryb pracy</b> otwiera okienko z trzema przyciskami. „Normalnie” i „Jako serwer” wymagają drugiego kliknięcia, a „Jako interfejs…” prowadzi do strony z danymi serwera. Po zmianie Eterion uruchamia się od nowa.</p>
+<p>Do wyboru trybu prowadzi też pole trybu na pasku statusu i prawy przycisk na ikonie programu.</p>
+</div>
+<figure class="sredni"><img src="{{ZRZUTY}}/tryb.jpg"><figcaption>Okienko „Tryb pracy”.</figcaption></figure>
+<h2>Przygotowanie serwera (raz)</h2>
+<ol>
+<li>Zainstaluj Eteriona i Direwolfa, ustaw znak, pozycję i radio, sprawdź odbiór.</li>
+<li>Zainstaluj serwer SSH i sprawdź adres komputera:<pre>sudo apt install openssh-server
+hostname -I</pre></li>
+<li>Wybierz tryb <b>Jako serwer</b> (tryb normalny też wystarczy, ale nie znajdzie go „Szukaj w sieci”).</li>
+<li>Zaznacz <b>Uruchamiaj Eteriona przy starcie systemu</b>, żeby po zaniku prądu program wstał sam. Direwolf włączy się razem z nim.</li>
+<li>Jeśli masz zaporę, przepuść SSH i szukanie serwerów:<pre>sudo ufw allow ssh
+sudo ufw allow 8073/udp</pre></li>
+</ol>
+<h2>Łączenie krok po kroku (na drugim komputerze)</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/ssh-szukaj.jpg"><figcaption>Szukanie serwera.</figcaption></figure>
+<p><b>Krok 1.</b> Wybierz tryb <b>Jako interfejs</b> i kliknij <b>Szukaj w sieci</b>. Na liście pojawią się serwery z sieci lokalnej; kliknięcie wpisuje adres i porty. Odpowiadają tylko komputery w trybie „Jako serwer”.</p></div>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/ssh-dane.jpg"><figcaption>Dane serwera.</figcaption></figure>
+<p><b>Krok 2.</b> Wpisz użytkownika i hasło z <b>serwera</b> (nie z laptopa).</p>
+<table class="obok"><tr><th>Adres serwera</th><td>Np. 192.168.1.10.</td></tr><tr><th>Port SSH</th><td>Zwykle 22.</td></tr><tr><th>Użytkownik</th><td>Konto na serwerze, na którym działa Eterion.</td></tr><tr><th>Port panelu</th><td>Zwykle 8073.</td></tr><tr><th>Załóż klucz</th><td>Następne połączenia bez hasła.</td></tr></table>
+<p>Kliknij <b>Zapisz i uruchom</b>.</p></div>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/ssh-klucz.jpg"><figcaption>Pierwsze połączenie.</figcaption></figure>
+<p><b>Krok 3.</b> Przy pierwszym połączeniu program pokazuje <b>odcisk klucza</b> serwera. Możesz porównać go na serwerze poleceniem:</p>
+<pre class="obok">ssh-keygen -lf \
+  /etc/ssh/ssh_host_ed25519_key.pub</pre>
+<p>Gdy się zgadza, kliknij <b>Ufam, połącz</b>. Jeśli przy kolejnym połączeniu klucz się zmieni, program ostrzeże i nie połączy się.</p></div>
+<h2>Co widać po połączeniu</h2>
+<p>Na górnej belce interfejsu jest nazwa serwera, a na pasku statusu tryb <b>Interfejs</b> i przycisk <b>Podsłuch</b>.</p>
+<figure><img src="{{ZRZUTY}}/interfejs.jpg"><figcaption>Interfejs: ta sama mapa, stacje i depesze co na serwerze.</figcaption></figure>
+<h2>Podgląd na serwerze</h2>
+<p>Gdy ktoś jest podłączony, okno serwera pokazuje pod belką pasek: kto, co ma otwarte i co ostatnio zrobił. <b>Historia</b> to 50 ostatnich czynności, a <b>Podążaj</b> sprawia, że okno na serwerze samo otwiera tę samą zakładkę, stację i miejsce na mapie.</p>
+<figure><img src="{{ZRZUTY}}/serwer-pasek.jpg"></figure>
+<figure class="sredni"><img src="{{ZRZUTY}}/serwer.jpg"><figcaption>Serwer podąża za interfejsem (tu: zakładka Meteo).</figcaption></figure>
+<h2>Podsłuch radia i ponowne uruchamianie</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-serwer-zdalny.jpg"><figcaption>Komputer z radiem, widziany z interfejsu.</figcaption></figure>
+<p><b>Podsłuch</b> odtwarza na laptopie to, co radio serwera odbiera. Dźwięk idzie tym samym tunelem (ok. 16 KB/s), najwyżej do 3 osób; na serwerze nic nie jest odtwarzane ani nadawane. Potrzebne są <code>pulseaudio-utils</code> albo <code>alsa-utils</code>.</p>
+<p>W sekcji <b>Komputer z radiem</b> można ponownie uruchomić Direwolfa, Eteriona albo cały komputer. W trybie interfejsu przyciski mówią „zdalnego” i dotyczą serwera. Restart komputera działa tylko, gdy Eterion został uruchomiony z pulpitu zalogowanego użytkownika. Wyłączania celowo nie ma.</p></div>
+<h2>Bezpieczeństwo i połączenie spoza domu</h2>
+<table>
+<tr><th>Hasło</th><td>Program go nie zapisuje; po restarcie zapyta ponownie, chyba że założysz klucz.</td></tr>
+<tr><th>Klucz</th><td>Zapisany w <code>~/.eterion/klucze/</code>; na serwerze wiersz w <code>~/.ssh/authorized_keys</code> z dopiskiem <code>eterion</code>. Pozwala tylko połączyć się z panelem, nie daje powłoki. Usunięcie wiersza odwołuje dostęp.</td></tr>
+<tr><th>Krzyżyk okna</th><td>W interfejsie zamyka tylko interfejs; serwer pracuje dalej. W trybie serwer zamyka samo okno.</td></tr>
+<tr><th>Przez internet</th><td>„Szukaj w sieci” działa tylko lokalnie. Spoza domu wpisz adres ręcznie; potrzebny jest VPN albo przekierowanie portu SSH na routerze (wtedy z mocnym hasłem lub kluczem).</td></tr>
+</table>
+<h2>Gdy nie chce się połączyć</h2>
+<table class="siatka lewo"><thead><tr><th>Objaw</th><th>Co zrobić</th></tr></thead>
+<tr><th>Nic nie znaleziono</th><td>Serwer w trybie „Jako serwer”, ta sama sieć, port UDP 8073 nie zablokowany.</td></tr>
+<tr><th>Serwer nie przyjął hasła</th><td>To hasło konta na serwerze; sprawdź nazwę użytkownika.</td></tr>
+<tr><th>Brakuje programu ssh</th><td><code>sudo apt install openssh-client</code> na laptopie.</td></tr>
+<tr><th>Panel nie odpowiada</th><td>Sprawdź, czy Eterion na serwerze działa i czy port panelu się zgadza.</td></tr></table>
+
+<h1>Wygląd, powiększanie, dźwięki</h1>
+<h2>Pięć motywów (Ustawienia → Wygląd)</h2>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-jasny.jpg"><figcaption>Jasny</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-ciemny.jpg"><figcaption>Ciemny</figcaption></figure></div>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-aprsdroid.jpg"><figcaption>APRSdroid</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-wojskowy.jpg"><figcaption>Wojskowy</figcaption></figure></div>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-morski.jpg"><figcaption>Morski</figcaption></figure><figure><img src="{{ZRZUTY}}/u-wyglad.jpg"><figcaption>Ustawienia: Wygląd.</figcaption></figure></div>
+<p>Motyw zmienia wygląd okna od razu po wyborze. <b>APRSdroid</b> wygląda jak aplikacja na telefonie: na liście stacji obok odległości jest kierunek świata (np. 11 km NE), a pod nią godzina odbioru.</p>
+<p>W tej samej sekcji włączysz <b>kreski połączeń</b> na mapie przy ramkach oraz <b>dymki z podpowiedziami</b> po najechaniu na przycisk.</p>
+<h2>Okienko „Wielkości”</h2>
+<div class="blok"><figure class="prawo waski"><img src="{{ZRZUTY}}/wielkosci.jpg"><figcaption>Okienko „Wielkości”.</figcaption></figure>
+<p>Otwiera je <b>Okno ustawień</b> w sekcji Wygląd albo <b>Wielkości na mapie</b> w sekcji Mapa. Okienko można przesunąć i zostaje otwarte przy przełączaniu zakładek.</p>
+<table class="obok"><tr><th>Interfejs</th><td>Tekst, listy (stacje, depesze, ramki, monitor), elementy, odstępy, górna belka, pasek statusu.</td></tr><tr><th>Mapa</th><td>Ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw).</td></tr></table>
+<p>Wielkości zmienia się co 5%. Kliknięcie w wartość wraca do 100%, a <b>Domyślne</b> przywraca całą część.</p>
+<p>Zmiany widać od razu, ale na stałe zapisuje je dopiero <b>Zapisz</b>, w okienku albo w Ustawieniach. Dotyczą tego komputera.</p>
+<p>Na mapie z internetu „Nazwy” mają tylko dwa stopnie: 100% i 200%, a „Detale” nie działają.</p></div>
+<h2>Mały ekran</h2>
+<p>W mniejszym oknie układ zwęża się stopniowo: znikają ścieżki na liście, potem zamiast nazw zakładek pojawiają się ikony, a w najmniejszym zostają tylko najważniejsze dane.</p>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/maly.jpg"><figcaption>Okno 820 × 540.</figcaption></figure><figure><img src="{{ZRZUTY}}/najmniejszy.jpg" style="width:72%"><figcaption>Okno 520 × 460.</figcaption></figure></div>
+<h2>Dźwięki (Ustawienia → Dźwięki)</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-dzwieki.jpg"><figcaption>Ustawienia: Dźwięki.</figcaption></figure>
+<p>Osobno: depesza lub biuletyn, odebrana ramka (pyknięcie) i nadawanie. Każdy można odsłuchać.</p>
+<p><b>Wyjście dźwięku</b> to karta dźwiękowa albo głośniczek PC. Lista pojawia się tylko na komputerze, który ma głośniczek.</p>
+<p>Własne pliki <code>wiadomosc.wav</code>, <code>pakiet.wav</code> i <code>nadawanie.wav</code> włóż do <code>~/.eterion/dzwieki/</code>.</p>
+<p class="uwaga wazne"><b>Uwaga:</b> dźwięki grają z karty, dopóki nie wybierzesz głośniczka. Na komputerze nadającym przez radio dźwięk z karty może pójść w eter: wybierz tam głośniczek PC albo wyłącz dźwięki.</p></div>
+
+<h1>Pliki, polecenia, pomoc</h1>
+<h2>Gdzie są dane</h2>
+<table class="kod">
+<tr><th>~/.eterion/ustawienia.json</th><td>Ustawienia (także poczty).</td></tr>
+<tr><th>~/.eterion/widok.json</th><td>Stan okna: wielkości, filtry, dźwięki, zakładki mapy.</td></tr>
+<tr><th>~/.eterion/dziennik/</th><td>Ramki i stacje, osobny plik na każdy dzień. Program ich nie kasuje.</td></tr>
+<tr><th>~/.eterion/historia.db</th><td>Rozmowy i historia.</td></tr>
+<tr><th>~/.eterion/obrazki/</th><td>Odebrane obrazki.</td></tr>
+<tr><th>~/.eterion/biblioteka</th><td>Oryginały wysłanych obrazków.</td></tr>
+<tr><th>~/.eterion/klucze/</th><td>Klucze SSH interfejsu.</td></tr>
+<tr><th>~/.eterion/mapa.pmtiles</th><td>Mapa dokładna (można skopiować z innego komputera).</td></tr>
+</table>
+<p>Kopia zapasowa to po prostu kopia całego katalogu <code>~/.eterion</code> przy zamkniętym programie.</p>
+<h2>Polecenia i klawisze</h2>
+<table class="kod">
+<tr><th>eterion</th><td>Program we własnym oknie.</td></tr>
+<tr><th>eterion --pelny-ekran</th><td>Od razu na cały ekran.</td></tr>
+<tr><th>eterion --tryb serwer</th><td>Jednorazowo w trybie serwer (też <code>normalny</code>, <code>interfejs</code>).</td></tr>
+<tr><th>eterion --wybierz-tryb</th><td>Wybór trybu przed połączeniem z radiem.</td></tr>
+<tr><th>eterion --port 8074</th><td>Inny port strony (domyślnie 8073).</td></tr>
+<tr><th>eterion --bez-przegladarki</th><td>Bez otwierania okna.</td></tr>
+<tr><th>eterion --pobierz-mape</th><td>Pobiera mapę dokładną w terminalu.</td></tr>
+<tr><th>F11, F5, Ctrl+Q</th><td>W oknie: pełny ekran, odświeżenie, zamknięcie (jak krzyżyk okna).</td></tr>
+</table>
+<h2>Gdy coś nie działa</h2>
+<table class="siatka lewo"><thead><tr><th>Objaw</th><th>Co zrobić</th></tr></thead>
+<tr><th>Lampka eter nie świeci na zielono</th><td>Sprawdź, czy działa Direwolf i czy adres i port zgadzają się z jego konfiguracją (AGWPE 8000, KISS 8001). Zajrzyj do zakładki Monitor.</td></tr>
+<tr><th>Nie można nadawać</th><td>Wpisz znak i pozycję, zaznacz „Pozwól programowi nadawać”, kliknij Zapisz.</td></tr>
+<tr><th>Zmiana w Ustawieniach zniknęła</th><td>Kliknij Zapisz na dole zakładki, zanim zamkniesz program.</td></tr>
+<tr><th>Radio się nie kluczuje</th><td>Sprawdź linię <code>PTT</code> w <code>direwolf.conf</code> i uprawnienia do portu (grupa <code>dialout</code>).</td></tr>
+<tr><th>Brak stacji z internetu</th><td>Sprawdź „Łącz z APRS-IS”, promień i pozycję stacji.</td></tr>
+<tr><th>Depesza bez potwierdzenia</th><td>Rozmówca może tylko odbierać albo Cię nie słyszy; spróbuj innej ścieżki.</td></tr>
+<tr><th>Mail nie przyszedł</th><td>Kliknij „Wyślij próbną” i przeczytaj opis błędu obok. Program nie ponawia maili.</td></tr>
+<tr><th>„Port 8073 jest zajęty”</th><td>Uruchom <code>eterion --port 8074</code>.</td></tr>
+<tr><th>Brak własnego okna</th><td>Doinstaluj <code>python3-gi</code>, <code>gir1.2-gtk-3.0</code>, <code>gir1.2-webkit2-4.0</code>.</td></tr></table>
+<h2>Słowniczek</h2>
+<table>
+<tr><th>AGWPE, KISS</th><td>Dwa sposoby rozmowy programu z modemem.</td></tr>
+<tr><th>APRS-IS</th><td>Internetowa sieć serwerów APRS.</td></tr>
+<tr><th>Beacon</th><td>Ramka z Twoją pozycją, nadawana co ustalony czas.</td></tr>
+<tr><th>Digi (digipeater)</th><td>Stacja powtarzająca ramki.</td></tr>
+<tr><th>iGate</th><td>Bramka między radiem a APRS-IS.</td></tr>
+<tr><th>Passcode</th><td>Liczba pozwalająca nadawać do APRS-IS pod swoim znakiem.</td></tr>
+<tr><th>Ramka</th><td>Jedna porcja danych nadana w eter lub do APRS-IS, inaczej pakiet.</td></tr>
+<tr><th>SSID</th><td>Końcówka znaku po kresce, np. -9 dla samochodu.</td></tr>
+</table>
+<h2>O programie i usunięcie</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-about.jpg"><figcaption>O programie.</figcaption></figure>
+<p>Numer wersji i licencje znajdziesz w <b>Ustawienia → O programie</b>.</p>
+<p>Program usuwa polecenie:</p><pre class="obok">sudo apt remove eterion</pre><p>Dane w <code>~/.eterion</code> zostają.</p>
+<p class="koniec"><b>73 i miłych łączności!</b><br>Eterion APRS · SQ9ATK<br><a href="https://vhf.com.pl">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></p></div>
+</body>
+</html>
