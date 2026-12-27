@@ -513,8 +513,6 @@ summary { cursor: pointer; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
 .wojsko .leaflet-control-attribution { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
 .wojsko .leaflet-control-attribution a { color: var(--ink); }
-.mapa-osm.kolor-wojskowa .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(40deg) brightness(.85); }
-.mapa-plik.kolor-wojskowa .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(40deg); filter: grayscale(1) sepia(1) hue-rotate(40deg); }
 
 #spammers li { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding-right: calc(12px * var(--s)); }
 #spammers .who { flex: 1; min-width: 0; margin-right: calc(8px * var(--s)); padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-radius: 0; background: none; color: inherit; text-align: left; }
@@ -760,13 +758,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .dialog label[hidden] { display: none; }
 #sort-stations { flex-wrap: wrap; }  /* szerokie czcionki motywów: przyciski schodzą niżej */
 #sort-stations #ask-air, #sort-stations #stations-clear { flex: 0 0 auto; white-space: nowrap; }
-/* ciemna mapa z internetu: odwrócone jasności, obrót barw zostawia wodę niebieską, a lasy zielone */
-.mapa-osm.kolor-ciemna .leaflet-tile-pane { -webkit-filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.75); }
-/* morska: granat zamiast szarości */
-.mapa-osm.kolor-morska .leaflet-tile-pane { -webkit-filter: grayscale(1) invert(.92) sepia(1) hue-rotate(165deg) saturate(2.2) brightness(.72); filter: grayscale(1) invert(.92) sepia(1) hue-rotate(165deg) saturate(2.2) brightness(.72); }
-.mapa-plik.kolor-morska .leaflet-tile-pane { -webkit-filter: grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.4) brightness(1.4); filter: grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.4) brightness(1.4); }
-/* kremowa: jasna mapa jak na starym papierze */
-.mapa-osm.kolor-kremowa .leaflet-tile-pane, .mapa-plik.kolor-kremowa .leaflet-tile-pane { -webkit-filter: sepia(.45) saturate(.85) brightness(.96); filter: sepia(.45) saturate(.85) brightness(.96); }
 
 /* apla pod znakiem (Ustawienia -> Mapa): wyglądy, które ją mają od początku, zmieniają tylko kolor w Morskim i Kremowym */
 .apla.morski .mark .call { background: #071a29ea; color: #e6f4fa; }

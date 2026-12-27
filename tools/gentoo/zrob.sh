@@ -32,11 +32,6 @@ p = sys.argv[1] + '/eterion/okno.py'
 s = open(p, encoding='utf-8').read()
 assert 'pl.sq9atk.eterion' in s
 open(p, 'w', encoding='utf-8').write(s.replace('pl.sq9atk.eterion', 'pl.eterion'))
-p = sys.argv[1] + '/eterion/static/vendor/jquery.opTooltip.js'
-s = open(p, encoding='utf-8', newline='').read()
-s, n = re.subn(r'//author: [^\r\n]*/SQ9ATK(\r?\n)//[^\r\n]*@[^\r\n]*\r?\n', r'//author: SQ9ATK\1', s, count=1)
-assert n == 1, 'nagłówek opTooltip się zmienił'
-open(p, 'w', encoding='utf-8', newline='').write(s)
 KONIEC_PY
 sed "s/@WERSJA@/$V/g" "$(dirname "$0")/AGENTS.md" > "$S/AGENTS.md"
 cp "$S/AGENTS.md" "$S/CLAUDE.md"

@@ -316,7 +316,6 @@
         <summary>Wygląd</summary>
         <label>Motyw <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option><option value="morski" selected>Morski</option><option value="kremowy">Kremowy</option></select></label>
         <label class="check"><input type="checkbox" id="fale"> Kreski połączeń</label>
-        <label class="check"><input type="checkbox" id="dymki"> Dymki z podpowiedziami</label>
         <label class="check" id="ramka-row" hidden><input type="checkbox" id="ramka"> Ukryj ramkę okna</label>
         <label>Ikona przy starcie <select name="ikona"><option value="samo" selected>sama wybierze pulpit</option><option value="pasek">górny pasek</option><option value="zegar">stary obszar powiadomień</option><option value="brak">bez ikony</option></select></label>
         <p class="hint">Zmiana działa po ponownym uruchomieniu programu.</p>
@@ -462,7 +461,7 @@
           <dt>Dziennik ramek</dt><dd>~/.eterion/dziennik/</dd>
           <dt>Licencja</dt><dd>GPL w wersji 2 lub późniejszej</dd>
         </dl>
-        <p class="hint">Korzysta z: aprslib (GPL 2), Leaflet (BSD-2), protomaps-leaflet (BSD-3), jQuery (MIT), opTooltip (SQ9ATK), ikon hessu/aprs-symbols i spisu urządzeń aprs-deviceid (CC BY-SA 2.0). Mapy: © OpenStreetMap (ODbL), prosta mapa z Overture Maps.</p>
+        <p class="hint">Korzysta z: aprslib (GPL 2), Leaflet (BSD-2), protomaps-leaflet (BSD-3), ikon hessu/aprs-symbols i spisu urządzeń aprs-deviceid (CC BY-SA 2.0). Mapy: © OpenStreetMap (ODbL), prosta mapa z Overture Maps.</p>
       </details>
       </div>
       <div class="save"><button class="main">Zapisz</button> <output id="saved"></output></div>
@@ -492,6 +491,7 @@
 <script src="/tryb/widok.js"></script>
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/protomaps-leaflet.js"></script>
+<script src="kolory.js"></script>
 <script src="rzezba.js"></script>
 <script src="prosta.js"></script>
 <script src="wektor.js"></script>
@@ -515,8 +515,5 @@
 <script src="mapa.js"></script>
 <script src="app.js"></script>
 <script src="okno.js"></script>
-<script src="vendor/jquery.min.js"></script>
-<script src="vendor/jquery.opTooltip.js"></script>
-<script src="dymki.js"></script>
 </body>
 </html>

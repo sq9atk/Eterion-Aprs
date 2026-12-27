@@ -345,7 +345,7 @@ window.Mapa = function (app) {
     // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
     var offline = config.map === 'offline' && !!mapState.version;
     var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
-    var tiles = !simple && !own;  // gotowe obrazki kolorują filtry z style.css; mapa prosta i wektorowa mają palety
+    var tiles = !simple && !own;  // gotowe obrazki przelicza kolory.js; mapa prosta i wektorowa mają palety
     var tone = config.map_tone, dark = wektorSilnik.dark(tone);
     gridDark = dark;
     var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
@@ -355,13 +355,12 @@ window.Mapa = function (app) {
     showRelief();
     var look = ['kolor-' + tone];
     if (dark) look.push('mapa-ciemna');
-    if (tiles) look.push(offline ? 'mapa-plik' : 'mapa-osm');
     window.Wyglad.set(config.theme, look, wektorSilnik.land(tone));
     localStorage.setItem('mapa-silnik', own ? 'wektor' : '');  // od tego silnika strona zacznie następnym razem
     if (own !== vector) useEngine(own);
     var big = kind === 'osm' && scales.n > 1;  // napisy są w obrazku, więc „Nazwy” podwajają cały kafelek
     // Klucz ma tylko to, od czego zależy sam obrazek: zmiana samego motywu nie rusza mapy
-    var key = [kind].concat(offline ? [mapState.version, dark, app.mapSize()] : tiles ? [big] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
+    var key = [kind].concat(offline ? [mapState.version, tone, app.mapSize()] : tiles ? [big, tone] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
     drawPlate();
     drawGrid();
     drawCrowd();
@@ -370,26 +369,25 @@ window.Mapa = function (app) {
     baseKey = key;
     dropBase(oldLayer);
     oldLayer = null;
-    // Ta sama mapa w innych kolorach: stara zostaje pod spodem, aż nowa się narysuje. Inny rodzaj znika od razu,
-    // bo filtry kolorów działają na wszystkie kafelki naraz i stare mignęłyby w złych kolorach.
+    // Ta sama mapa w innych kolorach: stara zostaje pod spodem, aż nowa się narysuje. Inny rodzaj znika od razu.
     if (sameKind && baseLayer) { quiet(baseLayer); oldLayer = baseLayer; } else dropBase(baseLayer);
     baseLayer = null;
     showBusy(false);
     if (vector) return map.setStyle(tone, app.mapSize(), scales.d);
     if (offline) {
-      baseLayer = protomapsL.leafletLayer({
+      baseLayer = Kolory.file(protomapsL.leafletLayer({
         url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
         updateWhenZooming: false, keepBuffer: 3
-      });
+      }), tone);
       scaleLabels(baseLayer.labelRules, scales.n);
     } else if (simple) {
       baseLayer = prostaLayer(tone, app.mapSize(), scales.d);
     } else {
-      baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      baseLayer = Kolory.tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: big ? 512 : 256, zoomOffset: big ? -1 : 0,
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
-      });
+      }, tone);
     }
     baseLayer.on('loading', function () { showBusy(true); });
     baseLayer.on('load', function () {

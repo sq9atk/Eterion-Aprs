@@ -88,6 +88,16 @@ class Wyglad(unittest.TestCase):
             for tone in config.TONES:
                 self.assertIn(entry.format(tone), text, name)
 
+    def test_kolory_kafelkow_bez_filtra_css(self):
+        static = os.path.join(os.path.dirname(config.__file__), 'static')
+        with open(os.path.join(static, 'kolory.js'), encoding='utf-8') as f:
+            text = f.read()
+        for tone in config.TONES:
+            if tone != 'jasna':
+                self.assertIn(tone + ': [[', text)
+        with open(os.path.join(static, 'style.css'), encoding='utf-8') as f:
+            self.assertNotRegex(f.read(), r'leaflet-tile-pane[^}]*filter')  # bez akceleracji pół sekundy na odświeżenie
+
 
 class Restart(unittest.TestCase):
     def setUp(self):

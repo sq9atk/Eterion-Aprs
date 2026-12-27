@@ -5,7 +5,7 @@
 window.Wyglad = (function () {
   var root = document.documentElement;
   var THEMES = { ciemny: 'aprsdroid ciemny', aprsdroid: 'aprsdroid droid', wojskowy: 'wojsko', morski: 'morski', kremowy: 'kremowy' };
-  var ALL = ['aprsdroid', 'ciemny', 'droid', 'wojsko', 'morski', 'kremowy', 'mapa-ciemna', 'mapa-osm', 'mapa-plik',
+  var ALL = ['aprsdroid', 'ciemny', 'droid', 'wojsko', 'morski', 'kremowy', 'mapa-ciemna',
     'kolor-jasna', 'kolor-ciemna', 'kolor-wojskowa', 'kolor-morska', 'kolor-kremowa'];
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function paint(classes, land) {
