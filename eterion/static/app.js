@@ -1062,6 +1062,9 @@
     $(section).scrollIntoView();
   }
 
+  // pole „Tryb pracy” na pasku (tryb/pasek-tryb.js)
+  window.addEventListener('pokaz-tryb', function (e) { e.preventDefault(); openSettings('set-tryb'); });
+
   // --- po przeładowaniu strony (zmiana trybu, wersji) zostajemy tam, gdzie byliśmy ---
 
   function scroller(name) { var t = $('tab-' + name); return t.querySelector('.scroll') || t; }

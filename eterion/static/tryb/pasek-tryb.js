@@ -20,7 +20,9 @@
   box.appendChild(name);
   box.appendChild(info);
   box.onclick = function () {
-    // starszy panel na serwerze sam nie zapisuje wyglądu dla strony wyboru
+    // panel sam rozwija Ustawienia → Tryb pracy i odwołuje zdarzenie
+    if (!window.dispatchEvent(new Event('pokaz-tryb', { cancelable: true }))) return;
+    // starszy panel na serwerze tego nie umie: osobna strona wyboru, której trzeba przekazać wygląd
     var look = document.documentElement.classList;
     localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : 'jasny');
     location.href = '/tryb/';
@@ -43,7 +45,7 @@
 
   function show(s) {
     var d = describe(s), now = s.mode + '\n' + d[0];
-    box.title = d[1] + ' Kliknij, żeby zmienić tryb pracy.';
+    box.title = d[1] + ' Kliknij, żeby otworzyć ustawienia trybu pracy.';
     if (now === shown) return;
     shown = now;
     name.textContent = NAMES[s.mode] || s.mode;

@@ -117,7 +117,7 @@ W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacj
 
 ## Tryby pracy
 
-Tryb wybiera się w Ustawieniach („Tryb pracy”) albo prawym przyciskiem na ikonie „Eterion APRS” i „Tryb pracy”. Program go pamięta, a po zmianie sam uruchamia się od nowa (listy stacji i ramek zaczynają się puste, włączony beacon idzie po chwili).
+Tryb wybiera się w Ustawieniach → „Tryb pracy i autostart” (otwiera je też pole „Tryb pracy” na dolnym pasku) albo prawym przyciskiem na ikonie „Eterion APRS” i „Tryb pracy”. Program go pamięta, a po zmianie sam uruchamia się od nowa (listy stacji i ramek zaczynają się puste, włączony beacon idzie po chwili).
 
 Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie normalnym i serwer port panelu i liczbę zdalnych okien (otwartych interfejsów z innych komputerów), w trybie interfejs serwer i stan połączenia. Kliknięcie otwiera wybór trybu.
 
