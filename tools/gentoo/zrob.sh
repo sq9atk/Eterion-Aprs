@@ -8,17 +8,14 @@ V=$(sed -n "s/^VERSION = '\(.*\)'/\1/p" "$K/eterion/__init__.py")
 T=$(mktemp -d)
 S=$T/eterion-$V
 mkdir -p "$S" "$C"
-git -C "$K" archive HEAD eterion tests tools README.md LICENSE | tar x -C "$S"
+git -C "$K" archive HEAD eterion tests tools README.md LICENSE docs/opis.md | tar x -C "$S"
 rm -r "$S/tools/deb.sh" "$S/tools/instaluj.sh" "$S/tools/gentoo"
 python3 - "$S" <<'KONIEC_PY'
 import glob, re, sys
 p = sys.argv[1] + '/README.md'
 s = open(p, encoding='utf-8').read()
-s = re.sub(r'(?m)^Do wersji 0\.28 .*\n\n', '', s, count=1)
-s = s.replace(' Jedna paczka działa na Ubuntu od 14.04 do 24.04, także 32-bitowych. Na 14.04 nie ma własnego okna, program otwiera się w Firefoksie.', '')
-s = s.replace('standardowym pulpicie Ubuntu', 'bibliotekach systemu')
 s, n = re.subn(r'(?s)## Instalacja\n.*?\n## Pierwsze', '## Instalacja\n\nNa Gentoo opisuje ją plik README.md, dołączony obok tego archiwum. Bez instalacji: `python3 -m eterion` w tym katalogu.\n\n## Pierwsze', s, count=1)
-assert n == 1 and 'apt install' not in s and 'Do wersji 0.28' not in s, 'README się zmieniło'
+assert n == 1 and 'apt install' not in s, 'README się zmieniło'
 open(p, 'w', encoding='utf-8').write(s)
 p = sys.argv[1] + '/eterion/static/app.js'
 s = open(p, encoding='utf-8').read().replace('zapychałoby ekran i wyse', 'zapychałoby ekran i słaby komputer')

@@ -1,23 +1,55 @@
+<div align="center">
+
+<img src="eterion/static/icon.svg" width="96" alt="Ikona programu">
+
 # Eterion APRS
 
-Do wersji 0.28 pakiet i polecenie nazywały się `aprs-panel`. Instalacja pakietu `eterion` usuwa stary pakiet, a dane w `~/.eterion` zostają. Stare polecenie `aprs-panel` nadal działa jako dowiązanie do `eterion`.
+**Klient APRS / APRS-IS dla Ubuntu: mapa stacji, depesze jak w komunikatorze i obrazki przesyłane ramkami.**
 
-Klient APRS / APRS-IS we własnym oknie (albo w przeglądarce): mapa stacji, depesze i podgląd ramek z Direwolfa albo z internetu (APRS-IS). Jedna paczka działa na Ubuntu od 14.04 do 24.04, także 32-bitowych. Na 14.04 nie ma własnego okna, program otwiera się w Firefoksie.
+Radio przez Direwolfa, sam internet albo jedno i drugie naraz. Mapa działa bez internetu.
 
-Ma beacon (z przycisku i co ustalony czas) oraz czat depeszami APRS. Radio kluczuje Direwolf według swojej konfiguracji (linia `PTT` w `direwolf.conf`).
+[Instalacja](#instalacja) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Pełny opis](docs/opis.md) · [Artykuł i paczka .deb](https://vhf.com.pl/artykuly/eterion-aprs)
 
 ![Mapa ze stacjami i lista odebranych stacji, motyw Morski](docs/zrzuty/morski.jpg)
+
+</div>
+
+## Możliwości
+
+- **Mapa w paczce.** Wektorowa mapa Polski i okolic z drogami, nazwami, lasami, wodami i rzeźbą terenu działa bez internetu. Do tego siatka lokatorów do pięciu poziomów, zakładki i ślady stacji.
+- **Eter i internet naraz.** Stacje z radia i z APRS-IS widać razem, z osobnymi oznaczeniami. Własne ramki idą obiema drogami. Program nie jest bramką iGate.
+- **Depesze.** Rozmowy z potwierdzeniami, ponawianiem i ścieżką dobieraną do digi, które naprawdę Cię słyszą. Mogą też przychodzić na e-mail.
+- **Obrazki przez APRS.** Zdjęcie do 128 punktów i 6 odcieni szarości, z podpisem. Zgubione części odbiorca zamawia sam. Po drugiej stronie też musi być Eterion.
+- **Radio tam, laptop tu.** Komputer przy radiu pracuje jako serwer, a drugi jest jego oknem przez SSH, z podsłuchem radia.
+- **Pogoda, telemetria, biuletyny** i zapytania do stacji.
+- **Porządek w eterze.** Zakładka „Flood” pokazuje, kto nadaje za często, a „Blokady” go ukrywają.
+- **Lekki.** Sam Python i zwykły JavaScript, bez pip i bez npm. Działa na starych komputerach, także 32-bitowych.
+- **Sześć motywów i pięć kolorystyk mapy**, wybieranych osobno.
+
+## Galeria
 
 | | |
 |---|---|
 | ![Surowe ramki i siatka lokatorów, motyw Wojskowy](docs/zrzuty/wojskowy.jpg) | ![Rozmowa depeszami z wysłanym obrazkiem, motyw Kremowy](docs/zrzuty/depesze.jpg) |
-| Ramki z eteru i internetu, siatka lokatorów | Rozmowa depeszami, także z obrazkami |
+| Ramki z eteru i internetu, motyw Wojskowy | Rozmowa z obrazkiem, motyw Kremowy |
 | ![Raporty pogodowe i temperatury na mapie, motyw Ciemny](docs/zrzuty/pogoda.jpg) | ![Mapa z lasami, zabudową, wodami i rzeźbą terenu, motyw Jasny](docs/zrzuty/teren.jpg) |
-| Raporty stacji pogodowych | Lasy, zabudowa, wody i rzeźba terenu, bez internetu |
+| Stacje pogodowe, motyw Ciemny | Lasy, zabudowa, wody i rzeźba terenu, bez internetu |
+| ![Lista stacji w motywie APRSdroid](docs/zrzuty/aprsdroid.jpg) | ![Siatka lokatorów na mapie](docs/zrzuty/siatka.jpg) |
+| Motyw APRSdroid | Siatka lokatorów |
 
-Znaki i treści na zrzutach są zmyślone. Pełny opis z obrazkami: [instrukcja PDF](docs/instrukcja.pdf).
+| Wysyłanie obrazka | Szczegóły stacji | Dziennik Direwolfa |
+|---|---|---|
+| ![Okienko wysyłania obrazka](docs/zrzuty/wysylanie-obrazka.jpg) | ![Szczegóły stacji](docs/zrzuty/stacja.jpg) | ![Zakładka Monitor](docs/zrzuty/monitor.jpg) |
+
+| Tryb pracy: lokalnie, serwer albo interfejs | Małe okno, same ikony |
+|---|---|
+| ![Wybór trybu pracy](docs/zrzuty/tryb-pracy.jpg) | ![Program w małym oknie](docs/zrzuty/male-okno.jpg) |
+
+Znaki i treści na zrzutach są zmyślone.
 
 ## Instalacja
+
+Jedna paczka działa na Ubuntu od 14.04 do 24.04. Pobierz ją z [artykułu na vhf.com.pl](https://vhf.com.pl/artykuly/eterion-aprs) i zainstaluj:
 
     sudo apt install ./eterion_1.0.4_all.deb
 
@@ -25,182 +57,14 @@ Potem uruchom „Eterion APRS” z menu programów albo wpisz `eterion`. Program
 
 Na Ubuntu 14.04 zamiast `apt install ./…` użyj `sudo dpkg -i eterion_*.deb`. Bez internetu: `sh instaluj.sh` obok paczki i katalogu `dodatki/` (Direwolf i biblioteka ikony dla 16.04–24.04, 64-bit; skrypt jest w `tools/`). Direwolfa dla 14.04 nie ma w Ubuntu.
 
-## Pierwsze uruchomienie
+## Pierwsze kroki
 
-1. Uruchom Direwolfa. Program łączy się z portem 8000 (AGWPE).
-2. W Ustawieniach wpisz znak i wskaż swoją stację na mapie.
-3. Mapa jest od razu: wektorowa, wbudowana w program. Na słabym komputerze płynniej przesuwa się prosta. Dokładniejszą z ulicami (około 1,5 GB, wymaga internetu, raz) można pobrać w Ustawieniach, w sekcji „Mapa”.
+1. W Ustawieniach wpisz znak i wskaż swoją stację na mapie.
+2. Masz radio: uruchom Direwolfa, program sam połączy się z portem 8000 (AGWPE). Radio kluczuje Direwolf według linii `PTT` w `direwolf.conf`.
+3. Bez radia: w sekcji „APRS-IS” zaznacz „Włącz”. Do nadawania potrzebny jest passcode.
+4. Na początku program tylko odbiera. Nadawanie włącza „Pozwól nadawać” w sekcji „Moja stacja”; potrzebne jest do niego pozwolenie radiowe.
 
-## Bez internetu
-
-Po instalacji program działa bez sieci: mapy prosta i wektorowa, ikony, obrazki, spis urządzeń, własne okno i ikona przy zegarze są w paczce albo w standardowym pulpicie Ubuntu. Internetu wymagają tylko: APRS-IS, mapa „OpenStreetMap z internetu”, pobranie mapy dokładnej i maile (serwer SMTP może być w sieci lokalnej). Radio wymaga zainstalowanego Direwolfa, którego w paczce nie ma.
-
-## Radio i internet jednocześnie
-
-Gdy radio jest włączone, a w sekcji „APRS-IS (internet)” jest passcode, własne ramki (beacon, depesze, potwierdzenia, biuletyny i obrazki) idą jednocześnie w eter i prosto do APRS-IS. W zakładce „Ramki” widać obie. Zapytanie do wszystkich idzie tylko w eter. Program nie jest bramką: cudzych ramek nie przekazuje w żadną stronę. Gdy Direwolf nie odpowiada, ramki idą samym internetem.
-
-## Praca bez radia, przez internet
-
-Program może działać sam przez APRS-IS, jak APRSdroid na telefonie:
-
-1. W Ustawieniach wpisz znak (z innym numerem po kresce niż na telefonie i pozostałych komputerach) i wskaż stację na mapie.
-2. W sekcji „APRS-IS (internet)” zaznacz „Włącz” i wpisz passcode swojego znaku.
-3. W sekcji „Radio (Direwolf)” odznacz „Używaj radia”.
-4. W sekcji „Moja stacja” zaznacz „Pozwól nadawać”.
-
-Przy pracy przez sam APRS-IS program zatrzymuje Direwolfa na tym komputerze (także uruchomionego przez `aprs-start`), a po ponownym włączeniu radia uruchamia go z `~/direwolf.conf` (tak samo przy starcie programu z włączonym radiem). Gdy port Direwolfa w Ustawieniach wskazuje inny komputer, nic nie uruchamia. Po awarii Direwolfa sam go nie wznawia.
-
-Beacon, depesze, potwierdzenia, biuletyny i obrazki idą wtedy przez internet (ze ścieżką `TCPIP*`; ustawiona ścieżka radiowa nie jest używana). Odbierane są stacje z podanego promienia i depesze do Twojego znaku. Stan „nadano” znaczy tu tylko, że ramka poszła do serwera. Obrazek to wiele ramek; gdy odbiorca słucha radiem, bramki mogą je nadawać w eter.
-
-Przy włączonym radiu i przyjętym passcode własne ramki idą i w eter, i do APRS-IS (patrz „Radio i internet jednocześnie”). Panel nie jest bramką (iGate): tego, co usłyszy, nie przekazuje ani do internetu, ani w eter. Bez passcode z internetu tylko odbiera.
-
-## Przyciski na mapie
-
-Przycisk pełnego ekranu jest w prawym górnym rogu mapy. Pozostałe stoją w słupku w prawym dolnym rogu: przybliżanie i oddalanie, „Moja lokalizacja”, która pokazuje Twoją stację, „Zakładki mapy”, rzeźba terenu i siatka lokatorów. Siatka ma do pięciu poziomów, od JO do JO90mg55ab; ich liczbę i napisy (lokatory, współrzędne dziesiętne albo stopnie i minuty) wybiera się w Ustawieniach → Mapa.
-
-Zakładka zapamiętuje miejsce i przybliżenie mapy. Można ją nazwać (bez nazwy dostaje lokator środka mapy), przemianować i usunąć. Na górze są najczęściej używane. Jest ich najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zakładki zapisują się na komputerze, na którym otwarte jest okno.
-
-Mapę przesuwa się lewym albo środkowym przyciskiem albo strzałkami. Przeciągnij po niej prawym przyciskiem, żeby powiększyć zaznaczony obszar. Dwa kliknięcia lewym przybliżają, a prawym oddalają.
-
-Na górze mapy widać lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości.
-
-Czerwona chorągiewka przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Flood) przenosi mapę na tę stację.
-
-Enter w polu „Znak” (z lupką, na górnej belce) otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
-
-Okienka programu („Wyślij obrazek”, zapytania i „Okno ustawień”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
-
-## Wygląd i okno
-
-Jest sześć motywów (jasny, ciemny, APRSdroid, wojskowy, morski, kremowy) i pięć kolorystyk mapy (jasna, ciemna, wojskowa, morska, kremowa), wybieranych osobno. Ustawienia mapy program pamięta przy każdym motywie.
-
-Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i zamknięcie są na końcu górnej belki, a rozmiar zmienia się za brzeg okna. Ramkę przywraca odznaczenie „Ukryj ramkę okna” w Ustawieniach → Wygląd.
-
-## Powiększanie
-
-Wielkości zmienia się w Ustawieniach i widać je od razu. Otwiera je w osobnym okienku przycisk „Okno ustawień” w sekcji „Wygląd” albo „Mapa”. Część „Interfejs”: tekst, listy (litery na listach w zakładkach, razem z depeszami i monitorem), elementy, odstępy, górna belka i pasek statusu. Część „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora). Okienko zostaje otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz”: ten w okienku tylko je, a ten w Ustawieniach razem z resztą; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
-
-„100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia wielkości zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
-
-W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji chowa ścieżki i przycisk depeszy (są w widoku stacji). Do 820 × 540 px zamiast nazw zakładek są ikony, odstępy są o połowę mniejsze, pasek statusu jest niższy. Do 520 × 420 px na listach zostają tylko najważniejsze dane.
-
-## Nadawanie
-
-- Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól nadawać” w sekcji „Moja stacja”; dotyczy eteru i netu.
-- Beacon co ustalony czas jest na początku wyłączony. W Ustawieniach → Beacon włącza się go osobno „w eter” i „w net” (APRS-IS, z passcode). Przycisk „Beacon” wysyła tymi samymi drogami, a gdy żadna nie jest włączona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
-- Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
-- „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
-
-## Ikona stacji
-
-Ikonę swojej stacji na mapach wybiera się z listy wszystkich symboli APRS z polskimi nazwami. Na ikonach z tablicy dodatkowej można umieścić nakładkę: cyfrę 0–9 albo literę A–Z.
-
-## Ścieżki i biuletyny
-
-Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w Ustawieniach → Beacon (otwiera je też przycisk „Beacon” na górze), a ścieżkę depesz w Ustawieniach → Radio (Direwolf); tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
-
-Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Dostępne ścieżki”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
-
-Sekcja Ustawienia → O APRS opisuje APRS w praktyce i ścieżki WIDE oraz mówi, przez które digi (lokalne czy regionalne) przejdzie ramka z każdą z nich.
-
-W polu „Znak” i w polu nad listą w zakładce „Ramki” (szuka w całej treści ramki) gwiazdka zastępuje dowolne znaki, np. `SP3*-7` albo `WIDE2*:!`.
-
-Biuletyny są w zakładce „Biuletyn”. Można je nadać raz albo z powtórkami, które da się przerwać.
-
-W zakładce „Telemetria” są stacje, które nadały telemetrię (ramki `T#` albo dane w komentarzu pozycji), z ostatnim odczytem każdej. Nazwy kanałów, jednostki i przeliczniki pokazują się po odebraniu od stacji ramek `PARM`, `UNIT`, `EQNS` i `BITS`; do tego czasu widać surowe liczby.
-
-Depeszę można wysłać także na własny znak. Idzie w eter raz, bez ponawiania i potwierdzeń, i od razu pokazuje się jako odebrana; gdy powtórzy ją digi, stan zmienia się na „wróciła z eteru”. Obrazek do siebie tylko pojawia się w rozmowie, bez nadawania.
-
-Depesza, która przez ponad godzinę nie mogła wyjść (wyłączony komputer, nadawanie albo Direwolf), nie idzie już w eter sama. Czeka przy niej przycisk „Wyślij ponownie”.
-
-## Obrazki
-
-W rozmowie przycisk „Obrazek” wysyła mały obrazek (32–128 punktów z boku, 2–6 odcieni szarości) do innego użytkownika Eteriona APRS (dawniej aprs-panel) 0.9.0 lub nowszego. Obrazek wysłany z wersji 0.37.2 lub nowszej odbierze tylko wersja 0.37.2 lub nowsza. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez digi, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
-
-Każdy odebrany obrazek program zapisuje też jako plik PNG w `~/.eterion/obrazki`, z datą, godziną i znakiem nadawcy w nazwie, np. `2026-12-26_09-38-02_SQ9ABC-7.png` (punkt obrazka to 4×4 punkty w pliku). W trybie interfejsu pliki powstają na serwerze, bo to on odbiera. Usunięcie rozmowy nie kasuje plików.
-
-Gdy rozmówca tylko odbiera, nie poprosi o części. Przy wysłanym obrazku kliknij wtedy „⏩ Nie czekaj”: pójdzie zapowiedź i od razu wszystkie części. Zgubionych nikt nie zamówi, ale „⏩ Nadaj jeszcze raz” uzupełni u odbiorcy to, czego brakuje. Przycisk jest w programie nadawcy od wersji 0.19.0, odbiorcy wystarczy 0.9.0.
-
-Do wyboru jest 10 gotowych obrazków krótkofalarskich, własny plik albo sam tekst. Na obrazku średnim (64 punkty) mieści się w wierszu 16 małych, 12 zwykłych albo 6 dużych liter, także polskich; na małym (32) 8, 6 albo 3, na dużym (96) 24, 19 albo 9. Domyślnie tekst jest pod obrazkiem i zajmuje najwyżej połowę wysokości.
-
-Do własnych zdjęć są dwa rodzaje. „Zdjęcie w kropkach” oddaje odcienie szarości rozsianymi punktami (Floyd-Steinberg). „Zdjęcie w plamach” dzieli obraz na czerń i biel progiem liczonym osobno dla każdej okolicy: jest wyraźniejsze i ma zwykle mniej ramek. W obu program sam rozciąga kontrast i wyostrza, a suwak „Szczegóły zdjęcia (HDR)” wyrównuje cienie i światła. „Jasność” działa we wszystkich rodzajach.
-
-Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion/biblioteka` (ten sam plik tylko raz, najwyżej 25 MB). W okienku obrazka jest pod nagłówkiem „Albo wysłany wcześniej”, od ostatnio dodanego; można go wysłać ponownie z innym kadrem i napisem, a krzyżyk (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.
-
-## Monitor
-Zakładka „Monitor” pokazuje na żywo dziennik Direwolfa z tego komputera (w trybie interfejsu z serwera).
-
-## Flood
-W zakładce „Flood” są stacje, które same nadały przez radio za dużo ramek: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Flood”). Powtórzenia przez digi i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
-
-## Blokady
-W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę, a `SP3*` wszystkie znaki zaczynające się od SP3 (Twojego własnego gwiazdka nie obejmuje). Panel nie pika i nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
-
-## Tryby pracy
-
-Tryb wybiera się w Ustawieniach → „Tryb pracy i autostart” (otwiera je też pole „Tryb pracy” na dolnym pasku) albo prawym przyciskiem na ikonie „Eterion APRS” i „Tryb pracy”. Wybór jest w jednym okienku i działa od razu po kliknięciu, bez ponownego uruchamiania programu. „Jako interfejs” pyta o dane serwera tylko za pierwszym razem albo gdy nie może się połączyć; żeby zmienić serwer, rozwiń je strzałką na belce tego trybu. Między „Lokalnie” i „Jako serwer” odbiór się nie przerywa, a po powrocie z interfejsu listy stacji i ramek zaczynają się puste i włączony beacon idzie po chwili.
-
-Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie lokalnym i serwer port panelu i liczbę zdalnych okien (otwartych interfejsów z innych komputerów), w trybie interfejs serwer i stan połączenia. Kliknięcie otwiera wybór trybu.
-
-- **Lokalnie**: program z radiem i strona na tym samym komputerze.
-- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion APRS” ją otworzy. Po przełączeniu okno zostaje otwarte; po starcie komputera się nie otwiera. Program wyłącza „Zakończ Eterion APRS” z ikony przy zegarze.
-- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073); „Szukaj w sieci” pokazuje serwery z sieci lokalnej i po kliknięciu wpisuje wszystko poza użytkownikiem. Ten komputer nie używa wtedy swojego radia: beacon, depesze i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk okna zamyka samo okno, a „Zakończ Eterion APRS” z ikony przy zegarze sam interfejs.
-
-Na serwerze musi działać Eterion APRS (tryb lokalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `eterion` (klucze założone przed 0.29: `aprs-panel`); pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
-
-### Szukanie serwerów w sieci
-
-Program w trybie „Jako serwer” (od wersji 0.56.0) odpowiada na pytanie wysłane przez „Szukaj w sieci” na port UDP 8073. Podaje tylko nazwę komputera, port SSH (z ustawień `sshd`) i port panelu, i tylko adresom z sieci prywatnych. Sam się nie ogłasza, a panel nadal jest dostępny wyłącznie przez SSH. Zapora na serwerze musi przepuszczać ten port, np. `sudo ufw allow 8073/udp`; zapora na komputerze szukającym może zatrzymać odpowiedzi. Innych podsieci i internetu szukanie nie obejmuje.
-
-### Podgląd zdalnego sterowania
-
-Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w trybie lokalnym i serwer) pokazuje pod górną belką pasek: kto, co ma otwarte i co ostatnio zrobił. „Historia” to 50 ostatnich czynności od uruchomienia programu. „Podążaj” sprawia, że okno na serwerze samo otwiera tę samą zakładkę, stację lub rozmowę i to samo miejsce na mapie. Podgląd wymaga wersji 0.27.0 na serwerze; nazwę komputera przysyła interfejs od tej samej wersji.
-
-### Podsłuch radia i ponowne uruchamianie
-
-W trybie „Jako interfejs” na pasku statusu jest przycisk „Podsłuch”: to, co radio na serwerze odbiera, słychać na komputerze, przy którym siedzisz. Dźwięk idzie tym samym tunelem SSH (ok. 16 KB/s), a serwer nagrywa tylko wtedy, gdy ktoś słucha (najwyżej 3 osoby). Na serwerze nic nie jest odtwarzane ani nadawane. Potrzebne są `parec` na serwerze i `pacat` przy interfejsie (pakiet `pulseaudio-utils`), a bez PulseAudio `arecord` i `aplay` (`alsa-utils`). Serwer nagrywa domyślne wejście dźwięku.
-
-Ustawienia → „Komputer z radiem” ma przyciski ponownego uruchomienia Direwolfa, programu i komputera, na którym działa program; w trybie „Jako interfejs” dotyczą serwera. Restart komputera działa, gdy Eterion APRS został uruchomiony z pulpitu zalogowanego użytkownika, bo wtedy system nie pyta o hasło. Wyłączania nie ma, bo zdalnie nie dałoby się go już włączyć. Obie rzeczy wymagają wersji 0.48.0 na serwerze, a podsłuch także przy interfejsie.
-
-## Maile z depesz
-
-W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez serwer SMTP: serwer, port, szyfrowanie (STARTTLS, SSL/TLS albo brak), login, hasło, adres nadawcy i odbiorcy. Odebrany obrazek przychodzi osobnym mailem „APRS: obrazek od …” z plikiem PNG w załączniku. Potwierdzeń program nie przekazuje, powtórki pomija, po błędzie nie ponawia (opis błędu widać pod przyciskiem „Wyślij próbną”). Hasło jest zapisane w pliku ustawień czytelnym tylko dla właściciela i nie jest odsyłane do przeglądarki.
-
-## Dużo stacji na dużym obszarze
-
-Przy dużym oddaleniu, gdy widać ponad 100 stacji, zamiast ikon i śladów mapa pokazuje kolorowe pola. Kolor mówi, ile stacji jest w polu, a opis kolorów stoi nad podziałką. Barwy są dobrane do kolorów mapy. Własna i wybrana stacja zostają widoczne, a po przybliżeniu wracają zwykłe ikony. Wyłącznik: Ustawienia → Mapa → „Agregacja punktów”.
-
-## Mapa wektorowa
-
-Ustawienia → Mapa → „Wektorowa”: rysowana wprost na canvasie, bez Leafleta. Pokazuje miejscowości, drogi (z bliska też powiatowe) z numerami i nazwami ulic oraz granicę kraju (Polska z okolicami), z danych z paczki (napisy buduje `tools/mapa_napisy.py`), więc działa bez internetu. Mysz działa tak samo jak na pozostałych mapach. Zmiana z mapy wektorowej lub na nią nie wczytuje strony od nowa.
-
-## Prosta mapa
-
-W Ustawieniach „Mapa: Prosta, wbudowana”. Drogi do powiatowych, rzeki, jeziora, granice i miejscowości Polski i pogranicza. Jest w programie, nic nie trzeba pobierać.
-
-## Zamykanie i dziennik
-
-Przyciski „Wyczyść” (nad listą ramek, w szczegółach stacji, nad listą rozmów i w rozmowie) kasują po drugim kliknięciu to, co pokazuje program. Dziennik na dysku zostaje.
-
-Krzyżyk okna zamyka samo okno, a program działa dalej, w każdym trybie. Kończy go „Zakończ Eterion APRS” pod prawym przyciskiem na ikonie przy zegarze, a w przeglądarce ✕ na górnej belce (dwa kliknięcia). Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
-
-## Mapa z innego komputera
-
-Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
-
-## Polecenia
-
-- `eterion` otwiera program we własnym oknie (F11 pełny ekran, F5 odśwież, Ctrl+Q zamknij). Bez bibliotek `python3-gi`, `gir1.2-gtk-3.0` i `gir1.2-webkit2-4.0` otwiera przeglądarkę. Działa jedna kopia: drugie uruchomienie pokazuje to samo okno.
-- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Zakończ Eterion APRS”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
-- „Uruchamiaj Eteriona przy starcie systemu” jest w Ustawieniach, w sekcji „Tryb pracy i autostart”.
-- `eterion --bez-przegladarki` nie otwiera okna ani przeglądarki
-- `eterion --samo-okno` otwiera tylko okno do działającego programu, `--pelny-ekran` od razu na cały ekran
-- `eterion --tryb serwer` (albo `normalny` dla lokalnego, `interfejs`) uruchamia w tym trybie, bez zapamiętywania
-- `eterion --wybierz-tryb` otwiera wybór trybu, zanim program połączy się z radiem
-- `eterion --port 8074` zmienia port strony
-- `eterion --pobierz-mape` pobiera mapę w terminalu
-
-Ustawienia (także poczty), historia, mapa i dziennik są w katalogu `~/.eterion`. Przy pierwszym uruchomieniu program przenosi tam dane z `~/.config/aprs-panel`, `~/.local/share/aprs-panel` i dziennik z `~/aprs-panel`. W miejscu dwóch pierwszych katalogów zostają dowiązania do `~/.eterion`. Usunięcie programu: `sudo apt remove eterion`.
+Tryby pracy, ścieżki, obrazki, polecenia i pliki opisuje [pełny opis](docs/opis.md), a to samo z obrazkami [instrukcja PDF](docs/instrukcja.pdf).
 
 ## Autor
 

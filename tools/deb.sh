@@ -27,7 +27,7 @@ Categories=Network;HamRadio;
 X
 fi
 cp eterion/static/icon.svg "$R/usr/share/icons/hicolor/scalable/apps/eterion.svg"
-cp README.md "$R/usr/share/doc/eterion/"
+cp README.md docs/opis.md "$R/usr/share/doc/eterion/"
 cp LICENSE "$R/usr/share/doc/eterion/copyright"
 cat > "$R/usr/bin/eterion" <<'X'
 #!/bin/sh
