@@ -11,7 +11,7 @@ window.Serwer = function (env) {
   function drawLevel(value) { bar.style.transform = 'scaleX(' + value / 100 + ')'; }
   function drawButton() {
     $('podsluch').setAttribute('aria-pressed', wanted);
-    $('podsluch-graj').textContent = wanted ? 'Nie słuchaj' : 'Słuchaj radia';
+    $('podsluch-graj').textContent = wanted ? 'Nie słuchaj' : 'Podsłuch';
   }
   // opis na pasku jest krótki i w małym oknie znika, więc całość jest też w dymku
   function tell(text, bad) {
