@@ -1,6 +1,7 @@
 """Zrzuty ekranu do instrukcji: python3 zrzuty.py KATALOG_ZE_ŹRÓDŁAMI KATALOG_WYNIKU [krok…]
 
 Kroki: glowne okienka rozmowy zdalnie motywy (bez podania wszystkie). Każdy działa sam, więc można je puścić równolegle.
+Osobny krok github: obrazki na stronę projektu; wynik zmniejsza się i trafia do docs/zrzuty.
 
 Uruchamia osobną kopię programu z własnym HOME. „Radio” (KISS), „APRS-IS” i „ssh” to atrapy na 127.0.0.1,
 więc nic nie idzie w eter ani do sieci, a działającego Eteriona to nie rusza. Znaki i treści są zmyślone.
@@ -518,6 +519,44 @@ def motywy(st):
     st.okno(520, 460)
     time.sleep(1)
     st.zrzut('najmniejszy')
+
+
+def github(st):
+    """Obrazki do README: motyw z pasującą mapą i co innego w panelu na każdym."""
+    st.okno(1280, 760)
+    zakladka(st, 'chats')
+    st.napis('#chats', 'SQ9TST-9')
+    st.wpisz('#chat-send textarea', 'Slysze Cie bardzo dobrze. Gdzie jedziesz?')
+    st.js('document.querySelector("#chat-send").requestSubmit()')
+    time.sleep(3)
+    radio('SQ9TST-9', ':SP9ABC   :Na spotkanie klubu. Super, 73!{8', DEM)
+    time.sleep(1)
+    st.okno(1280, 1150)
+    obrazek(st, 'kot.jpg', 'Pozdrawiam!', 96, True)
+    st.okno(1280, 760)
+    for nazwa, motyw, ton, cien, temp, siatka, zoom, tab in (
+            ('morski', 'morski', 'morska', '0', False, 0, 11, 'stations'),
+            ('wojskowy', 'wojskowy', 'wojskowa', '0', False, 3, 11, 'frames'),
+            ('depesze', 'kremowy', 'kremowa', '0', False, 0, 11, 'chats'),
+            ('pogoda', 'ciemny', 'ciemna', '0', True, 0, 11, 'weather'),
+            ('teren', 'jasny', 'jasna', '2', False, 0, 11, 'stations')):
+        zakladka(st, 'settings')
+        st.wpisz('#tab-settings [name=theme]', motyw)
+        time.sleep(1.5)
+        st.wpisz('#tab-settings [name=map]', 'wektor')
+        time.sleep(1)
+        st.wpisz('#tab-settings [name=map_tone]', ton)
+        time.sleep(1)
+        st.wpisz('#cieniowanie', cien)
+        st.wpisz('#siatka', str(siatka))
+        st.js('(()=>{const e=document.querySelector("#temperatury");if(e.checked!==%s)e.click()})()' % ('true' if temp else 'false'))
+        zakladka(st, tab)
+        if tab == 'chats':
+            st.napis('#chats', 'SQ9TST-9')
+            st.js('(()=>{const m=document.querySelector("#messages");if(m)m.scrollTop=1e6})()')
+        ruch()
+        time.sleep(3)
+        st.zrzut('github-' + nazwa)
 
 
 try:

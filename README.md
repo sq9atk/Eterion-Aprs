@@ -6,6 +6,17 @@ Klient APRS / APRS-IS we własnym oknie (albo w przeglądarce): mapa stacji, dep
 
 Ma beacon (z przycisku i co ustalony czas) oraz czat depeszami APRS. Radio kluczuje Direwolf według swojej konfiguracji (linia `PTT` w `direwolf.conf`).
 
+![Mapa ze stacjami i lista odebranych stacji, motyw Morski](docs/zrzuty/morski.jpg)
+
+| | |
+|---|---|
+| ![Surowe ramki i siatka lokatorów, motyw Wojskowy](docs/zrzuty/wojskowy.jpg) | ![Rozmowa depeszami z wysłanym obrazkiem, motyw Kremowy](docs/zrzuty/depesze.jpg) |
+| Ramki z eteru i internetu, siatka lokatorów | Rozmowa depeszami, także z obrazkami |
+| ![Raporty pogodowe i temperatury na mapie, motyw Ciemny](docs/zrzuty/pogoda.jpg) | ![Mapa z rzeźbą terenu, motyw Jasny](docs/zrzuty/teren.jpg) |
+| Raporty stacji pogodowych | Rzeźba terenu, bez internetu |
+
+Znaki i treści na zrzutach są zmyślone. Pełny opis z obrazkami: [instrukcja PDF](docs/instrukcja.pdf).
+
 ## Instalacja
 
     sudo apt install ./eterion_1.0.2_all.deb
