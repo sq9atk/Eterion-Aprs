@@ -47,7 +47,7 @@ def enabled():
 
 def _command():
     """Na komputerze ze skryptem startowym on, bo uruchamia też Direwolfa."""
-    for name in ('aprs-start', 'aprs-start-acer'):
+    for name in ('aprs-start', 'aprs-start-dell'):
         path = os.path.join(config.HOME, '.local', 'bin', name)
         if os.access(path, os.X_OK):
             return path
