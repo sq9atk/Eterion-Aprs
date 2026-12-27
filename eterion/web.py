@@ -290,7 +290,8 @@ class Handler(BaseHTTPRequestHandler):
         if not re.match(r'^[0-9]{1,15}$', before):
             return self._send(404, {'error': 'Nie ma takiej ramki'})
         engine = self.server.engine
-        frames, following = engine.store.older_frames(int(before), self._query('ukryte').split(','), skip=engine._hidden_row)
+        frames, following = engine.store.older_frames(int(before), self._query('ukryte').split(','), skip=engine._hidden_row,
+                                                   text=self._query('tekst'))
         self._send(200, {'frames': frames, 'next': following})
 
     def _get_station(self, name):

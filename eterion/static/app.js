@@ -2,7 +2,7 @@
 (function () {
   var LIST_LIMIT = 200, KIND = { wiadomosc: 'depesza' };
   var SOURCE = { radio: 'Odebrana z eteru', aprsis: 'Odebrana z internetu', nadane: 'Nadana przez ten program' };
-  var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {};
+  var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {}, frameText = '', frameTextTimer = 0;
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, symbol = Pomoc.symbol, kmText = Pomoc.kmText, choice = Pomoc.choice;
   var twice = Pomoc.twice, failed = Pomoc.failed;
   var stations = {}, frames = [], config = null, mapState = {}, clockShift = 0;
@@ -495,11 +495,22 @@
     return row;
   }
 
+  // Szukanie w tekście: gwiazdka to dowolny ciąg znaków, wielkość liter bez znaczenia (ramki starsze dopasowuje store.matches)
+  function matches(text, pattern) {
+    var low = text.toLowerCase(), at = 0;
+    return pattern.toLowerCase().split('*').every(function (part) {
+      at = low.indexOf(part, at);
+      if (at < 0) return false;
+      at += part.length;
+      return true;
+    });
+  }
+
   var sortNear = localStorage.getItem('kolejnosc') === 'blisko';
   function drawList() {
     var find = $('search').value.trim().toUpperCase(), all = Object.keys(stations).map(function (k) { return stations[k]; });
     if (tab !== 'stations') return;
-    var list = all.filter(function (s) { return shown(s) && (!find || s.name.toUpperCase().indexOf(find) >= 0); });
+    var list = all.filter(function (s) { return shown(s) && matches(s.name, find); });
     var far = {};  // odległość liczymy raz na stację; bez pozycji trafiają na koniec
     if (sortNear) list.forEach(function (s) { var d = distance(s); far[s.name] = d ? d.km : 1e9; });
     list.sort(function (a, b) { return (far[a.name] - far[b.name]) || b.ts - a.ts; });
@@ -541,7 +552,7 @@
     if (tab !== 'weather') return;
     var find = $('search').value.trim().toUpperCase();
     var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.weather; });
-    var list = all.filter(function (s) { return !find || s.name.toUpperCase().indexOf(find) >= 0; });
+    var list = all.filter(function (s) { return matches(s.name, find); });
     list.sort(function (a, b) { return (b.weather_ts || b.ts) - (a.weather_ts || a.ts); });
     var used = {};
     place($('weather'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = weatherRow(s)); }), weatherRows, used);
@@ -578,7 +589,7 @@
     if (tab !== 'telemetry') return;
     var find = $('search').value.trim().toUpperCase();
     var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.telemetry; });
-    var list = all.filter(function (s) { return !find || s.name.toUpperCase().indexOf(find) >= 0; });
+    var list = all.filter(function (s) { return matches(s.name, find); });
     list.sort(function (a, b) { return (b.telemetry_ts || b.ts) - (a.telemetry_ts || a.ts); });
     var used = {};
     place($('telemetry'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = telemetryRow(s)); }), telemetryRows, used);
@@ -652,7 +663,7 @@
   }
   function drawFramesInfo() {
     $('frames-empty').hidden = frames.length > 0 || !framesEnd;
-    $('frames-empty').textContent = Object.keys(hiddenKinds).length ? 'Żadna ramka od uruchomienia nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnej ramki.';
+    $('frames-empty').textContent = frameText || Object.keys(hiddenKinds).length ? 'Żadna ramka od uruchomienia nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnej ramki.';
     $('frames-new').hidden = !framesUnseen;
     $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
     $('frames-more').hidden = !frames.length && framesEnd;
@@ -670,7 +681,7 @@
     var from = framesNext, asked = ++framesAsk;
     framesBusy = true;
     drawFramesInfo();
-    api('/api/frames/' + from + '?ukryte=' + Object.keys(hiddenKinds).join(',')).then(function (data) {
+    api('/api/frames/' + from + '?ukryte=' + Object.keys(hiddenKinds).join(',') + '&tekst=' + encodeURIComponent(frameText)).then(function (data) {
       if (asked !== framesAsk) return;  // w trakcie zmienił się filtr
       framesBusy = false;
       framesError = '';
@@ -694,15 +705,18 @@
   };
   // Filtr: ukryte źródła i rodzaje. Program pomija je też przy wczytywaniu starszych
   function kindOf(f) { return f.weather ? 'pogoda' : f.kind; }
-  function frameShown(f) { return !hiddenKinds[f.source] && !hiddenKinds[kindOf(f)]; }
+  function frameShown(f) { return !hiddenKinds[f.source] && !hiddenKinds[kindOf(f)] && matches(f.raw, frameText); }
   function drawFilter() {
     document.querySelectorAll('[data-hide]').forEach(function (b) { b.setAttribute('aria-pressed', !hiddenKinds[b.dataset.hide]); });
-    $('filter-all').hidden = !Object.keys(hiddenKinds).length;
+    $('filter-all').hidden = !frameText && !Object.keys(hiddenKinds).length;
   }
   function setFilter(hidden) {
     hiddenKinds = hidden;
     localStorage.setItem('ukryte', Object.keys(hidden).join(','));
     drawFilter();
+    reloadFrames();
+  }
+  function reloadFrames() {
     framesAsk++;
     frames = [];
     framesBusy = framesEnd = false;
@@ -715,12 +729,22 @@
   $('frame-filter').onclick = function (e) {
     var b = e.target.closest('button');
     if (!b) return;
+    if (b.id === 'filter-all') { clearTimeout(frameTextTimer); $('frame-text').value = frameText = ''; }
     var next = b.id === 'filter-all' ? {} : Object.assign({}, hiddenKinds);
     if (b.dataset.hide) { if (next[b.dataset.hide]) delete next[b.dataset.hide]; else next[b.dataset.hide] = 1; }
     setFilter(next);
   };
   (localStorage.getItem('ukryte') || '').split(',').forEach(function (k) { if (k) hiddenKinds[k] = 1; });
   drawFilter();
+  $('frame-text').oninput = function () {
+    var field = this;
+    clearTimeout(frameTextTimer);
+    frameTextTimer = setTimeout(function () {
+      frameText = field.value;
+      drawFilter();
+      reloadFrames();
+    }, 300);
+  };
   $('frames-new').onclick = function () { $('tab-frames').scrollTop = 0; };
 
   function select(name, pan) {
@@ -1710,12 +1734,12 @@
     };
   });
   $('search').oninput = function () { if (tab !== 'stations' && tab !== 'weather' && tab !== 'telemetry') openTab('stations'); dirty.list = true; schedule(); };
-  // Lupa albo Enter: jedna pasująca stacja (albo dokładny znak) od razu się otwiera, przy kilku zostaje lista
+  // Enter: jedna pasująca stacja (albo dokładny znak) od razu się otwiera, przy kilku zostaje lista
   $('search-box').onsubmit = function (e) {
     e.preventDefault();
     var find = $('search').value.trim().toUpperCase();
     if (!find) { $('search').focus(); return; }
-    var fit = Object.keys(stations).filter(function (n) { return shown(stations[n]) && n.toUpperCase().indexOf(find) >= 0; });
+    var fit = Object.keys(stations).filter(function (n) { return shown(stations[n]) && matches(n, find); });
     var exact = fit.filter(function (n) { return n.toUpperCase() === find; });
     if (exact.length || fit.length === 1) select(exact[0] || fit[0], true);
     else openTab('stations');

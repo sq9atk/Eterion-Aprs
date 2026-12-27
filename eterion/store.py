@@ -12,6 +12,17 @@ def group(frame):
     return 'pogoda' if 'weather' in frame else frame.get('kind', 'inne')
 
 
+def matches(text, pattern):
+    """Czy w tekście jest wzorzec. Gwiazdka to dowolny ciąg znaków, wielkość liter bez znaczenia."""
+    text, at = text.lower(), 0
+    for part in pattern.lower().split('*'):
+        at = text.find(part, at)
+        if at < 0:
+            return False
+        at += len(part)
+    return True
+
+
 class Store(object):
     def __init__(self, path):
         self.path = path
@@ -112,8 +123,8 @@ class Store(object):
         """Od najstarszych."""
         return [json.loads(r[0]) for r in self._rows('SELECT data FROM frames WHERE ts>=? ORDER BY id', (since,))]
 
-    def older_frames(self, before, hidden=(), limit=200, scan=3000, skip=None):
-        """Ramki starsze niż `before` bez ukrytych źródeł i rodzajów. Drugi wynik: skąd czytać dalej, None na końcu.
+    def older_frames(self, before, hidden=(), limit=200, scan=3000, skip=None, text=''):
+        """Ramki starsze niż `before` z tekstem `text`, bez ukrytych źródeł i rodzajów. Drugi wynik: skąd czytać dalej, None na końcu.
 
         Jedno wywołanie przegląda najwyżej `scan` ramek, żeby rzadki rodzaj nie zatrzymał programu na długo.
         """
@@ -124,6 +135,8 @@ class Store(object):
                 before = i
                 frame = json.loads(data)
                 if frame.get('source') in hidden or group(frame) in hidden or skip and skip(frame):
+                    continue
+                if text and not matches(frame.get('raw', ''), text):
                     continue
                 out.append(dict(frame, id=i))
                 if len(out) == limit:

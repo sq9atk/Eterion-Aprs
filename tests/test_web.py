@@ -7,6 +7,7 @@ import shutil
 import tempfile
 import threading
 import unittest
+import urllib.parse
 from unittest import mock
 
 from eterion import config, mapget
@@ -166,6 +167,18 @@ class Web(unittest.TestCase):
         self.assertEqual(ask('radio,aprsis')['frames'], [])
         frames, following = self.engine.store.older_frames(9999, ('radio', 'aprsis'), scan=400)
         self.assertEqual((frames, following), ([], 301))  # przerywa i mówi, skąd dalej
+
+    def test_filtr_tekstowy_ramek(self):
+        for i, raw in enumerate(('SP3ABC>APRS,WIDE2-1:>Dzien dobry', 'SQ9XYZ>APRS:>test', 'SP3ABC>APRS:>Żółw')):
+            self.engine.store.add_frame({'ts': i, 'name': raw[:6], 'sender': raw[:6], 'raw': raw})
+
+        def ask(text):
+            page = self.ask('GET', '/api/frames/9999?tekst=' + urllib.parse.quote(text))[1]
+            return [f['id'] for f in json.loads(page.decode())['frames']]
+        self.assertEqual(ask('sp3*wide2'), [1])
+        self.assertEqual(ask('*żół*'), [3])
+        self.assertEqual(ask('dobry*sp3'), [])
+        self.assertEqual(ask(''), [3, 2, 1])
 
     def test_obrazek(self):
         picture = {'w': 8, 'h': 8, 'bits': 'gYGBgYGBgYE=', 'to': 'SQ9XYZ'}

@@ -82,6 +82,8 @@ Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Podpowiedz ścieżkę
 
 Zakładka „Pomoc” opisuje ścieżki WIDE i mówi, przez które digi (lokalne czy regionalne) przejdzie ramka z każdą z nich.
 
+W polu „Szukaj stacji” i w polu nad listą w zakładce „Ramki” (szuka w całej treści ramki) gwiazdka zastępuje dowolne znaki, np. `SP3*-7` albo `WIDE2*:!`.
+
 Biuletyny są w zakładce „Biuletyn”. Można je nadać raz albo z powtórkami, które da się przerwać.
 
 W zakładce „Telemetria” są stacje, które nadały telemetrię (ramki `T#` albo dane w komentarzu pozycji), z ostatnim odczytem każdej. Nazwy kanałów, jednostki i przeliczniki pokazują się po odebraniu od stacji ramek `PARM`, `UNIT`, `EQNS` i `BITS`; do tego czasu widać surowe liczby.
