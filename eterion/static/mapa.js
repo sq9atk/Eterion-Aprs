@@ -377,12 +377,12 @@ window.Mapa = function (app) {
     lines.forEach(function (t) { box.appendChild(el('div', '', t)); });
     if (s.path) box.appendChild(el('code', 'raw', s.path));
     if (takesMessages(s)) {
-      var write = box.appendChild(el('button', 'main write-tip', 'Depesza'));
+      var write = box.appendChild(el('button', 'main write-tip', 'Wyślij depeszę'));
       L.DomEvent.disableClickPropagation(write);  // to nie jest kliknięcie w mapę
       write.onclick = function () { closeTip(); app.openChat(s.name); };
     }
     if (asks(s)) {
-      var ask = box.appendChild(el('button', 'write-tip', 'Zapytaj'));
+      var ask = box.appendChild(el('button', 'write-tip', 'Odpytaj'));
       L.DomEvent.disableClickPropagation(ask);
       ask.onclick = function () { closeTip(); app.ask(s.name); };
     }
