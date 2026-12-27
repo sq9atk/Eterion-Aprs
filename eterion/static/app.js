@@ -342,7 +342,7 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['station', 'mode', 'beacon', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['station', 'mode', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
 
   // --- okienko „Wielkości”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
 
@@ -1055,6 +1055,7 @@
       localStorage.setItem('sekcje', sections().filter(function (x) { return x.open; }).map(function (x) { return x.id; }).join(',') || '-');
     });
   });
+  $('beacon-setup').onclick = function () { openSettings('set-beacon'); };
   function openSettings(section) {
     openTab('settings');
     $(section).open = true;
@@ -1223,54 +1224,6 @@
     }, function (err) {
       saving--;
       $('station-error').textContent = err.message;
-    });
-  };
-
-  // --- okienko beacona ---
-
-  var beaconForm = $('beacon-dialog').querySelector('form').elements;
-  var beaconPaths = pathPicker(beaconForm.path.closest('.pair'), beaconForm.path, null, true);
-  var beaconSymbols = Ikony.picker($('beacon-symbols'), $('beacon-symbol'));
-  function closeBeaconDialog() {
-    beaconPaths.close();
-    $('beacon-dialog').hidden = true;
-  }
-  function openBeaconDialog() {
-    if (!config) return;
-    beaconSymbols.build();
-    beaconForm.radio.checked = config.beacon.radio;
-    beaconForm.net.checked = config.beacon.net;
-    beaconForm.minutes.value = config.beacon.minutes;
-    beaconForm.comment.value = config.beacon.comment;
-    beaconForm.path.value = config.beacon.path;
-    beaconForm.ascii.checked = config.ascii;
-    $('beacon-error').textContent = '';
-    beaconSymbols.show(config.beacon.symbol);
-    $('beacon-dialog').hidden = false;
-    beaconForm.radio.focus();
-  }
-  $('beacon-setup').onclick = openBeaconDialog;
-  $('beacon-close').onclick = closeBeaconDialog;
-  $('beacon-dialog').onkeydown = function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); closeBeaconDialog(); }
-  };
-  $('beacon-dialog').querySelector('form').onsubmit = function (e) {
-    e.preventDefault();
-    var data = Object.assign({}, config, {
-      ascii: beaconForm.ascii.checked,
-      beacon: Object.assign({}, config.beacon, {
-        radio: beaconForm.radio.checked, net: beaconForm.net.checked, minutes: beaconForm.minutes.value.trim(),
-        comment: beaconForm.comment.value.trim(), symbol: beaconSymbols.value, path: beaconForm.path.value
-      })
-    });
-    saving++;
-    api('/api/config', data).then(function (c) {
-      saving--;
-      useConfig(c, true);
-      closeBeaconDialog();
-    }, function (err) {
-      saving--;
-      $('beacon-error').textContent = err.message;
     });
   };
 
@@ -1597,7 +1550,7 @@
   }
   var pasek = window.Pasek({
     stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; }, version: function () { return version; },
-    now: now, ago: ago, distance: distance, kmText: kmText, openTab: openTab, openBeacon: openBeaconDialog, openAbout: function () { openSettings('set-about'); },
+    now: now, ago: ago, distance: distance, kmText: kmText, openTab: openTab, openBeacon: function () { openSettings('set-beacon'); }, openAbout: function () { openSettings('set-about'); },
     select: function (name) { select(name, true); }
   });
   var zapytania = window.Zapytania({ config: function () { return config; }, api: api, el: el, clock: clock });
