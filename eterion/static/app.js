@@ -837,8 +837,9 @@
     });
     return out;
   }
-  var formDirty = false, saving = false;
-  $('tab-settings').oninput = $('tab-settings').onchange = function () { formDirty = true; };
+  var formDirty = false, saving = 0;  // ile zapisów czeka na odpowiedź
+  var LOOK = ['map', 'map_tone', 'theme'];  // działają i zapisują się od razu po wyborze, więc nie czekają na „Zapisz”
+  $('tab-settings').oninput = $('tab-settings').onchange = function (e) { if (LOOK.indexOf(e.target.name) < 0) formDirty = true; };
   function useConfig(c, fill, quiet) {
     config = c;
     drawBlocked();
@@ -860,15 +861,15 @@
     note.textContent = 'Zapisano';
     setTimeout(function () { note.textContent = ''; }, 3000);
   }
-  function saveConfig(data) {
-    saving = true;
+  function saveConfig(data, fill) {
+    saving++;
     return api('/api/config', data).then(function (c) {
-      saving = false;
-      useConfig(c, true);
+      saving--;
+      useConfig(c, fill, true);
       $('saved').className = '';
       confirmSaved($('saved'));
     }, function (e) {
-      saving = false;
+      saving--;
       $('saved').className = 'bad';
       $('saved').textContent = e.message;
     });
@@ -876,14 +877,23 @@
   $('tab-settings').onsubmit = function (e) {
     e.preventDefault();
     storeScales();  // od razu, bo tryb/widok.js czyta je tuż po kliknięciu
-    saveConfig(readSettings());
+    saveConfig(readSettings(), true);
   };
   // motyw nie narzuca mapy: wraca tylko ta, którą ostatnio miał, a nowy motyw zostaje przy bieżącej
+  // zapisuje sam wygląd: reszta formularza zostaje, jak była, także niezapisane zmiany
+  function saveLook() {
+    var look = {};
+    LOOK.forEach(function (k) { look[k] = field(k).value; });
+    saveConfig(Object.assign({}, config, look), !formDirty);
+  }
+  field('map').onchange = field('map_tone').onchange = saveLook;
   field('theme').onchange = function () {
     var last = (config.theme_maps || {})[this.value];
-    if (!last) return;
-    field('map').value = last.map;
-    field('map_tone').value = last.map_tone;
+    if (last) {
+      field('map').value = last.map;
+      field('map_tone').value = last.map_tone;
+    }
+    saveLook();
   };
   field('direwolf.type').onchange = function () {
     var port = field('direwolf.port');
@@ -1143,13 +1153,13 @@
       call: stationForm.call.value, path: stationForm.path.value,
       beacon: Object.assign({}, config.beacon, { symbol: stationSymbols.value })
     });
-    saving = true;
+    saving++;
     api('/api/config', data).then(function (c) {
-      saving = false;
+      saving--;
       useConfig(c, true);
       closeStationDialog();
     }, function (err) {
-      saving = false;
+      saving--;
       $('station-error').textContent = err.message;
     });
   };
@@ -1190,13 +1200,13 @@
         comment: beaconForm.comment.value.trim(), symbol: beaconSymbols.value, path: beaconForm.path.value
       })
     });
-    saving = true;
+    saving++;
     api('/api/config', data).then(function (c) {
-      saving = false;
+      saving--;
       useConfig(c, true);
       closeBeaconDialog();
     }, function (err) {
-      saving = false;
+      saving--;
       $('beacon-error').textContent = err.message;
     });
   };
@@ -1564,7 +1574,8 @@
         connect();
       },
       remote: drawRemote,
-      config: function (c) { useConfig(c, !formDirty); dzwieki.redraw(); zapytania.redraw(); }
+      // echo własnego zapisu nie jest zmianą „w innym miejscu”
+      config: function (c) { useConfig(c, !formDirty, JSON.stringify(c) === JSON.stringify(config)); dzwieki.redraw(); zapytania.redraw(); }
     };
     Object.keys(handlers).forEach(function (kind) {
       es.addEventListener(kind, function (e) {
