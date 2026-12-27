@@ -291,7 +291,7 @@ class Engine(object):
                 'frames': self.store.frames(30, name)}
 
     def spammers(self, now=None):
-        """Stacje, które same nadały przez radio za dużo pakietów w ostatnich spam_minutes minutach."""
+        """Stacje, które same nadały przez radio za dużo ramek w ostatnich spam_minutes minutach."""
         now = now or time.time()
         limit, minutes = self.config['spam_count'], self.config['spam_minutes']
         heard = {}  # znak -> czasy kolejnych nadań

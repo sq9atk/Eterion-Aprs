@@ -98,7 +98,7 @@
   // są w jednym okienku, otwieranym z Ustawień → Interfejs i Ustawień → Mapa.
   // klucz, nazwa, co obejmuje
   var SCALE_ROWS = {
-    interface: [['t', 'Tekst', 'litery w panelu'], ['j', 'Listy', 'stacje, depesze, pakiety itd.'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
+    interface: [['t', 'Tekst', 'litery w panelu'], ['j', 'Listy', 'stacje, depesze, ramki itd.'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
       ['g', 'Górna belka', ''], ['b', 'Pasek statusu', '']],
     map: [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
       ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw']]
@@ -424,7 +424,7 @@
       bulletinPaths.close();
       drawBulletins();
     }
-    if (name === 'spammers') { if (!$('spammers').firstChild) { $('spammers-empty').hidden = true; $('spammers').appendChild(spin('Liczę pakiety')); } readSpammers(); }
+    if (name === 'spammers') { if (!$('spammers').firstChild) { $('spammers-empty').hidden = true; $('spammers').appendChild(spin('Liczę ramki')); } readSpammers(); }
   }
 
   function via(text, name, title) {
@@ -652,11 +652,11 @@
   }
   function drawFramesInfo() {
     $('frames-empty').hidden = frames.length > 0 || !framesEnd;
-    $('frames-empty').textContent = Object.keys(hiddenKinds).length ? 'Żaden pakiet od uruchomienia nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnego pakietu.';
+    $('frames-empty').textContent = Object.keys(hiddenKinds).length ? 'Żadna ramka od uruchomienia nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnej ramki.';
     $('frames-new').hidden = !framesUnseen;
-    $('frames-new').textContent = 'Nowe pakiety: ' + framesUnseen + ', pokaż';
+    $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
     $('frames-more').hidden = !frames.length && framesEnd;
-    var text = framesError || (framesEnd ? 'To pierwszy pakiet od uruchomienia. Wcześniejsze są w dzienniku w katalogu ~/.eterion/dziennik.' : '');
+    var text = framesError || (framesEnd ? 'To pierwsza ramka od uruchomienia. Wcześniejsze są w dzienniku w katalogu ~/.eterion/dziennik.' : '');
     if (text || !framesBusy) $('frames-more').textContent = text;  // kręciołek tylko podczas wczytywania
     else if (!$('frames-more').querySelector('.spin')) {
       $('frames-more').textContent = '';
@@ -780,7 +780,7 @@
     row('Telemetria', s.telemetry && telemetryLines(s).join('; ') + (s.ts - (s.telemetry_ts || s.ts) >= 60 ? ' (' + ago(s.telemetry_ts) + ')' : ''));
     row('Ścieżka', s.path);
     row('Nadaje', s.sender !== s.name && s.sender);
-    row('Pakiety', String(s.count));
+    row('Ramki', String(s.count));
     box.appendChild(dl);
     var from = s.sender || s.name;
     if (from !== config.call) {
@@ -797,7 +797,7 @@
     }
     if (rows) {
       old = el('div', 'rows');
-      old.appendChild(el('h3', '', 'Ostatnie pakiety'));
+      old.appendChild(el('h3', '', 'Ostatnie ramki'));
       if (rows.length) {
         var clear = old.appendChild(el('button', '', 'Wyczyść')), of = s.name;
         clear.type = 'button';
@@ -951,12 +951,12 @@
   }
   function drawSpammers(data) {
     var box = document.createDocumentFragment();
-    $('spammers-rule').textContent = 'Od ' + data.count + ' pakietów przez radio w ' + data.minutes + ' min.';
+    $('spammers-rule').textContent = 'Od ' + data.count + ' ramek przez radio w ' + data.minutes + ' min.';
     data.list.forEach(function (s) {
       var li = el('li'), who = el('button', 'who'), hide = el('button', '', 'Zablokuj');
       who.type = hide.type = 'button';
       who.appendChild(el('span', 'name', s.name));
-      who.appendChild(el('small', '', s.count + ' pakietów, średnio co ' + (s.every < 120 ? Math.round(s.every) + ' s' : Math.round(s.every / 60) + ' min') + ', ostatni ' + ago(s.last)));
+      who.appendChild(el('small', '', s.count + ' ramek, średnio co ' + (s.every < 120 ? Math.round(s.every) + ' s' : Math.round(s.every / 60) + ' min') + ', ostatnia ' + ago(s.last)));
       if (stations[s.name]) who.onclick = function () { select(s.name, true); };
       else who.disabled = true;  // nadaje tylko obiekty: nie ma własnej stacji do pokazania
       hide.onclick = function () {
@@ -1243,7 +1243,7 @@
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
   var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Telemetria', spammers: 'Obciążenie', chats: 'Depesze', chat: 'Rozmowa z',
-    bulletins: 'Biuletyn', frames: 'Pakiety', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia', help: 'Pomoc' };
+    bulletins: 'Biuletyn', frames: 'Ramki', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia', help: 'Pomoc' };
   function tellView() {
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
@@ -1576,7 +1576,7 @@
       gone: removeStation,
       'stations-cleared': function () { Object.keys(stations).forEach(removeStation); },
       frame: function (f) {
-        // pyknięcie tylko dla pakietów, które przepuszcza filtr zakładki „Pakiety”; nadawanie słychać zawsze
+        // pyknięcie tylko dla ramek, które przepuszcza filtr zakładki „Ramki”; nadawanie słychać zawsze
         if (f.source === 'nadane') dzwieki.play('nadawanie');
         else if (frameShown(f)) dzwieki.play('pakiet');
         pasek.frame(f);

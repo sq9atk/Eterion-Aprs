@@ -32,7 +32,7 @@ DEFAULTS = {
     'theme': 'jasny',
     'map_tone': 'jasna',  # kolory mapy, niezależne od motywu
     'theme_maps': {},  # motyw -> ostatnio wybrana przy nim mapa; uzupełnia validate()
-    'spam_count': 15,  # od tylu pakietów w spam_minutes minut stacja trafia do zakładki Obciążenie
+    'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Obciążenie
     'spam_minutes': 30,
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
 }
@@ -237,7 +237,7 @@ def validate(raw, old=None):
         'map': _choice(c['map'], MAPS, 'Mapa'),
         'map_tone': _choice(c['map_tone'], TONES, 'Kolory mapy'),
         'theme': _choice(c['theme'], THEMES, 'Wygląd'),
-        'spam_count': _number(c['spam_count'], 3, 1000, 'Obciążenie: liczba pakietów'),
+        'spam_count': _number(c['spam_count'], 3, 1000, 'Obciążenie: liczba ramek'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Obciążenie: czas w minutach'),
     }
     out['theme_maps'] = _theme_maps(c['theme_maps'], out['theme'], {'map': out['map'], 'map_tone': out['map_tone']})

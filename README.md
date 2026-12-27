@@ -26,7 +26,7 @@ Po instalacji program działa bez sieci: mapy prosta i wektorowa, ikony, obrazki
 
 ## Radio i internet jednocześnie
 
-Gdy radio jest włączone, a w sekcji „APRS-IS (internet)” jest passcode, własne ramki (beacon, depesze, potwierdzenia, biuletyny i obrazki) idą jednocześnie w eter i prosto do APRS-IS. W pakietach widać obie. Zapytanie do wszystkich idzie tylko w eter. Program nie jest bramką: cudzych ramek nie przekazuje w żadną stronę. Gdy Direwolf nie odpowiada, ramki idą samym internetem.
+Gdy radio jest włączone, a w sekcji „APRS-IS (internet)” jest passcode, własne ramki (beacon, depesze, potwierdzenia, biuletyny i obrazki) idą jednocześnie w eter i prosto do APRS-IS. W zakładce „Ramki” widać obie. Zapytanie do wszystkich idzie tylko w eter. Program nie jest bramką: cudzych ramek nie przekazuje w żadną stronę. Gdy Direwolf nie odpowiada, ramki idą samym internetem.
 
 ## Praca bez radia, przez internet
 
@@ -108,7 +108,7 @@ Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion
 Zakładka „Monitor” pokazuje na żywo dziennik Direwolfa z tego komputera (w trybie interfejsu z serwera).
 
 ## Obciążenie
-W zakładce „Obciążenie” są stacje, które same nadały przez radio za dużo pakietów: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Obciążenie”). Powtórzenia przez digi i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
+W zakładce „Obciążenie” są stacje, które same nadały przez radio za dużo ramek: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Obciążenie”). Powtórzenia przez digi i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
 
 ## Blokady
 W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę, a `SP3*` wszystkie znaki zaczynające się od SP3 (Twojego własnego gwiazdka nie obejmuje). Panel nie pika i nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.

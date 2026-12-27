@@ -117,7 +117,7 @@
         </div>
         <div class="radios levels" role="radiogroup" aria-label="Stopnie szarości" title="Więcej stopni to ładniejszy obrazek, ale więcej ramek. 2 to czarno-biały."><span>Stopnie szarości</span><label><input type="radio" name="levels" value="2" checked> 2</label><label><input type="radio" name="levels" value="3"> 3</label><label><input type="radio" name="levels" value="4"> 4</label><label><input type="radio" name="levels" value="5"> 5</label><label><input type="radio" name="levels" value="6"> 6</label></div>
         <div class="radios levels" role="radiogroup" aria-label="Ramki" title="Długie ramki niosą ponad 3 razy więcej, więc jest ich mniej, ale każda łatwiej ginie w szumie i obce programy albo digi mogą ją obciąć. Odbiorca potrzebuje nowej wersji Eteriona."><span>Ramki</span><label><input type="radio" name="frames" value="short" checked> Krótkie</label><label><input type="radio" name="frames" value="long"> Długie</label></div>
-        <p class="caption">Dłużej się wysyła: większy rozmiar, więcej stopni szarości i „zdjęcie w kropkach”. Pakiety mogą ginąć przy słabym sygnale i zajętym kanale, a długie ramki częściej niż krótkie. Zgubione części program dosyła na prośbę odbiorcy, co wydłuża wysyłkę.</p>
+        <p class="caption">Dłużej się wysyła: większy rozmiar, więcej stopni szarości i „zdjęcie w kropkach”. Ramki mogą ginąć przy słabym sygnale i zajętym kanale, a długie ramki częściej niż krótkie. Zgubione części program dosyła na prośbę odbiorcy, co wydłuża wysyłkę.</p>
         <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
         <label title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa przy zdjęciach.">Szczegóły zdjęcia (HDR) <input type="range" name="hdr" min="0" max="100" value="50"></label>
         <div class="zoom"><label title="Kadrowanie. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki.">Powiększenie <input type="range" name="zoom" min="100" max="800" value="100"></label><button type="button" id="image-zoom-out" title="Pomniejsz" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" title="Powiększ" aria-label="Powiększ">+</button></div>
@@ -162,7 +162,7 @@
       <button role="tab" data-tab="bulletins" title="Biuletyny: depesze do wszystkich"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-bulletins"/></svg>Biuletyn</button>
       <button role="tab" data-tab="weather" title="Raporty pogodowe"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-weather"/></svg>Meteo</button>
       <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-telemetry"/></svg>Telemetria</button>
-      <button role="tab" data-tab="frames" title="Odebrane i nadane pakiety"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>Pakiety</button>
+      <button role="tab" data-tab="frames" title="Odebrane i nadane ramki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>Ramki</button>
       <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-console"/></svg>Monitor</button>
       <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Obciążenie</button>
       <button role="tab" data-tab="blocked" title="Zablokowane znaki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-blocked"/></svg>Blokady</button>
@@ -235,17 +235,17 @@
       <button id="frames-new" class="main" hidden></button>
       <div class="bar"><button type="button" id="frames-clear">Wyczyść</button></div>
       <div id="frame-filter">
-        <div role="group" aria-label="Źródło pakietów">
+        <div role="group" aria-label="Źródło ramek">
           <button type="button" class="radio" data-hide="radio"><svg><use xlink:href="#i-radio"/></svg> eter</button><button type="button" class="aprsis" data-hide="aprsis"><svg><use xlink:href="#i-aprsis"/></svg> net</button><button type="button" class="nadane" data-hide="nadane"><svg><use xlink:href="#i-nadane"/></svg> nadane</button>
         </div>
-        <div role="group" aria-label="Rodzaj pakietów">
+        <div role="group" aria-label="Rodzaj ramek">
           <button type="button" data-hide="pozycja">pozycje</button><button type="button" data-hide="obiekt">obiekty</button><button type="button" data-hide="pogoda">pogoda</button><button type="button" data-hide="wiadomosc">depesze</button><button type="button" data-hide="biuletyn">biuletyny</button><button type="button" data-hide="status">statusy</button><button type="button" data-hide="telemetria">telemetria</button><button type="button" data-hide="inne">inne</button>
         </div>
         <small id="filter-info">Kliknij, żeby ukryć lub pokazać. <button type="button" id="filter-all" hidden>Pokaż wszystkie</button></small>
       </div>
       <ul id="frames"></ul>
       <p id="frames-more" role="status"></p>
-      <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnego pakietu.</p>
+      <p class="empty" id="frames-empty">Nie odebrano jeszcze żadnej ramki.</p>
     </div>
     <div class="tab" id="tab-console" hidden>
       <div id="console-top">
@@ -349,7 +349,7 @@
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-wiadomosc"> Otrzymana depesza lub biuletyn</label><button type="button" id="dzwiek-test-wiadomosc">Odsłuchaj</button></div>
-        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-pakiet"> Odebrany pakiet (pyknięcie), według filtra z zakładki „Pakiety”</label><button type="button" id="dzwiek-test-pakiet">Odsłuchaj</button></div>
+        <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-pakiet"> Odebrana ramka (pyknięcie), według filtra z zakładki „Ramki”</label><button type="button" id="dzwiek-test-pakiet">Odsłuchaj</button></div>
         <div class="sound"><label class="check"><input type="checkbox" id="dzwiek-nadawanie"> Nadawanie ramki</label><button type="button" id="dzwiek-test-nadawanie">Odsłuchaj</button></div>
         <label id="dzwiek-wyjscie-pole" hidden>Wyjście dźwięku <select id="dzwiek-wyjscie"><option value="karta">Karta dźwiękowa</option><option value="glosniczek">Głośniczek PC</option></select></label>
         <p class="hint" id="dzwiek-radio" hidden>Ten komputer nadaje przez radio: dźwięk z karty może pójść w eter.</p>
@@ -358,7 +358,7 @@
       <details class="section" id="set-zamulacze">
         <summary>Obciążenie</summary>
         <div class="pair">
-          <label>Od ilu pakietów <input name="spam_count" inputmode="numeric"></label>
+          <label>Od ilu ramek <input name="spam_count" inputmode="numeric"></label>
           <label>W ciągu ilu minut <input name="spam_minutes" inputmode="numeric"></label>
         </div>
         <p class="hint">Liczą się nadania odebrane przez radio. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
@@ -452,7 +452,7 @@
       <h3>Warto wiedzieć</h3>
       <ul>
         <li>Każdy skok robią wszystkie pasujące digi w zasięgu, nie jedno. Ramka rozchodzi się więc w różne strony, a każdy dodatkowy skok mocniej zajmuje kanał. Wybieraj najkrótszą ścieżkę, która wystarcza.</li>
-        <li>W zakładce Pakiety widać, którędy ramka przyszła. Gwiazdka stoi przy ostatniej wykorzystanej części: <code>SR9ABC*,WIDE2-1</code> znaczy, że powtórzyło ją SR9ABC i został jeden skok.</li>
+        <li>W zakładce Ramki widać, którędy ramka przyszła. Gwiazdka stoi przy ostatniej wykorzystanej części: <code>SR9ABC*,WIDE2-1</code> znaczy, że powtórzyło ją SR9ABC i został jeden skok.</li>
         <li>O tym, na co digi odpowiada, decyduje jego operator, więc pojedyncze digi może działać inaczej. Które słyszą Ciebie, pokaże „Podpowiedz ścieżkę” przy polu ścieżki.</li>
       </ul>
     </div>
