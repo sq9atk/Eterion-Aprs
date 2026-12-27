@@ -1,3 +1,4 @@
+import os
 import shutil
 import tempfile
 import time
@@ -78,18 +79,19 @@ class JednaKopia(unittest.TestCase):
     def test_drugie_okno_wola_pierwsze(self):
         directory = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, directory)
-        with mock.patch.object(config, 'DIR', directory), mock.patch.object(okno.os, 'kill') as kill:
-            first = okno._claim(8073, ':0')
-            self.assertIsNone(okno._claim(8073, ':0'))
-            kill.assert_not_called()  # pierwsze jeszcze się otwiera
-            first.write('1234')
-            first.flush()
-            self.assertIsNone(okno._claim(8073, ':0'))
-            kill.assert_called_once_with(1234, okno.signal.SIGUSR1)
-            other = okno._claim(8073, ':1')  # inny ekran ma własne okno
-            self.assertIsNotNone(other)
-            other.close()
-            first.close()
-            again = okno._claim(8073, ':0')
-            self.assertIsNotNone(again)
-            again.close()
+        path = os.path.join(directory, 'okno.lock')
+        first = okno._claim(path)
+        os.utime(path, (1, 1))
+        self.assertIsNone(okno._claim(path))
+        self.assertGreater(os.stat(path).st_mtime, 1)  # po tym otwarte okno poznaje, że ma wyjść na wierzch
+        first.close()
+        again = okno._claim(path)
+        self.assertIsNotNone(again)
+        again.close()
+
+    def test_kazdy_ekran_ma_wlasne_okno(self):
+        self.assertNotEqual(okno._lock_path(8073, ':0'), okno._lock_path(8073, ':1'))
+
+    def test_okno_nie_rusza_sygnalow_webkita(self):
+        with open(okno.__file__, encoding='utf-8') as f:
+            self.assertNotRegex(f.read(), r'signal\.SIG|unix_signal_add')

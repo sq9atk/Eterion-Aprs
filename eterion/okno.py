@@ -6,7 +6,6 @@ Biblioteki GTK są z systemu i mogą ich nie być: wtedy run() zgłasza NoWindow
 """
 import fcntl
 import os
-import signal
 
 from . import VERSION, config
 
@@ -49,23 +48,24 @@ def _data_dir():
     return old if os.path.isdir(old) else os.path.join(config.DIR, 'okno')
 
 
-def _claim(port, display):
+def _lock_path(port, display):
+    return os.path.join(config.DIR, 'okno-{}-{}.lock'.format(port, display.replace('/', '_')))
+
+
+def _claim(path):
     """Plik z blokadą jedynego okna na tym ekranie albo None, gdy okno już jest: wtedy wychodzi na wierzch.
 
-    Zwykle drugie uruchomienie łączy z pierwszym D-Bus. To działa także bez wspólnej szyny (np. start przez SSH).
+    Zwykle drugie uruchomienie łączy z pierwszym D-Bus. To działa także bez wspólnej szyny (np. start przez SSH):
+    zmienia czas pliku, a otwarte okno to zauważa. Nie sygnałem: SIGUSR1 (w starszych SIGUSR2) WebKit wstrzymuje
+    wątki przy sprzątaniu pamięci i okno z własną obsługą tego sygnału po chwili staje na zawsze.
     """
-    name = 'okno-{}-{}.lock'.format(port, display.replace('/', '_'))
-    f = open(os.path.join(config.DIR, name), 'a+')
+    f = open(path, 'a')
     try:
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        with f:
-            f.seek(0)
-            pid = f.read()
-        if pid:  # pusty: tamto okno dopiero się otwiera
-            os.kill(int(pid), signal.SIGUSR1)
+        f.close()
+        os.utime(path)
         return None
-    f.truncate(0)
     return f
 
 
@@ -278,23 +278,26 @@ def run(url, port, fullscreen=False):
                                      flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
             self.window = None
             self.lock = None
+            self.calls = None  # czuwa nad plikiem blokady
 
         def create(self, url):
             """Tworzy okno, chyba że ma je już proces, którego nie widać przez D-Bus."""
-            self.lock = _claim(port, Gdk.Display.get_default().get_name().split('.')[0])
+            path = _lock_path(port, Gdk.Display.get_default().get_name().split('.')[0])
+            self.lock = _claim(path)
             if self.lock is None:
                 return False
             self.window = Window(self, url)
             self.window.connect('destroy', self.gone)
-            on_signal = getattr(GLib, 'unix_signal_add', None) or GLib.unix_signal_add_full  # stare PyGObject
-            on_signal(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.to_front)
-            self.lock.write(str(os.getpid()))  # dopiero teraz: wcześniej sygnał zakończyłby proces
-            self.lock.flush()
+            self.calls = Gio.File.new_for_path(path).monitor_file(Gio.FileMonitorFlags.NONE, None)
+            self.calls.connect('changed', self.called)
             return True
+
+        def called(self, monitor, file, other, event):
+            if event == Gio.FileMonitorEvent.ATTRIBUTE_CHANGED:
+                self.to_front()
 
         def to_front(self):
             self.window.present()
-            return True
 
         def gone(self, *args):
             self.lock.close()  # od razu, żeby następne uruchomienie mogło otworzyć nowe okno
