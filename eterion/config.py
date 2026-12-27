@@ -28,7 +28,7 @@ DEFAULTS = {
     'beacon': {'radio': False, 'net': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},  # radio, net: automatycznie w eter i do APRS-IS
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
              'from': '', 'to': '', 'subject': ''},
-    'map': 'prosta',  # wbudowana: świeża instalacja ma mapę bez internetu
+    'map': 'wektor',  # wbudowana: świeża instalacja ma mapę bez internetu
     'theme': 'morski',
     'ikona': 'samo',  # gdzie ikona przy starcie: samo, pasek, zegar, brak (patrz tray.wybierz)
     'map_tone': 'ciemna',  # kolory mapy, niezależne od motywu

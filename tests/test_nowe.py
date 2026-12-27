@@ -64,7 +64,8 @@ class Wyglad(unittest.TestCase):
 
     def test_domyslny_wyglad_tylko_dla_nowych(self):
         fresh = config.validate({})
-        self.assertEqual((fresh['theme'], fresh['map'], fresh['map_tone']), ('morski', 'prosta', 'ciemna'))
+        self.assertEqual((fresh['theme'], fresh['map'], fresh['map_tone']), ('morski', 'wektor', 'ciemna'))
+        self.assertEqual(config.validate({'map': 'prosta'})['map'], 'prosta')  # wybrana wcześniej zostaje
         saved = config.validate({'theme': 'jasny', 'map': 'online', 'map_tone': 'jasna'})
         self.assertEqual((saved['theme'], saved['map'], saved['map_tone']), ('jasny', 'online', 'jasna'))
 
@@ -73,11 +74,11 @@ class Wyglad(unittest.TestCase):
         self.addCleanup(engine.store.close)
         engine.set_config({'theme': 'ciemny', 'map': 'wektor', 'map_tone': 'wojskowa'})
         out = engine.set_config({'theme': 'jasny', 'map': 'online', 'map_tone': 'jasna'})
-        self.assertEqual(out['theme_maps'], {'morski': {'map': 'prosta', 'map_tone': 'ciemna'}, 'ciemny': {'map': 'wektor', 'map_tone': 'wojskowa'},
+        self.assertEqual(out['theme_maps'], {'morski': {'map': 'wektor', 'map_tone': 'ciemna'}, 'ciemny': {'map': 'wektor', 'map_tone': 'wojskowa'},
                                              'jasny': {'map': 'online', 'map_tone': 'jasna'}})
         self.assertEqual(config.validate({'theme': 'jasny', 'theme_maps': {'inny': 1, 'lcd': {'map': 'online', 'map_tone': 'jasna'}, 'lab': {'map': 'x'},
                                                                   'morski': {'map': 'online', 'map_tone': 'lcd'}}})['theme_maps'],
-                         {'jasny': {'map': 'prosta', 'map_tone': 'jasna'}, 'morski': {'map': 'online', 'map_tone': 'jasna'}})
+                         {'jasny': {'map': 'wektor', 'map_tone': 'jasna'}, 'morski': {'map': 'online', 'map_tone': 'jasna'}})
 
     def test_kazda_kolorystyka_ma_palety_i_klase(self):
         static = os.path.join(os.path.dirname(config.__file__), 'static')

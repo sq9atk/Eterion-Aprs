@@ -18,7 +18,7 @@ Na Ubuntu 14.04 zamiast `apt install ./…` użyj `sudo dpkg -i eterion_*.deb`. 
 
 1. Uruchom Direwolfa. Program łączy się z portem 8000 (AGWPE).
 2. W Ustawieniach wpisz znak i wskaż swoją stację na mapie.
-3. Mapa jest od razu: prosta, wbudowana w program. Dokładniejszą z ulicami (około 1,5 GB, wymaga internetu, raz) można pobrać w Ustawieniach, w sekcji „Mapa”.
+3. Mapa jest od razu: wektorowa, wbudowana w program. Na słabym komputerze płynniej przesuwa się prosta. Dokładniejszą z ulicami (około 1,5 GB, wymaga internetu, raz) można pobrać w Ustawieniach, w sekcji „Mapa”.
 
 ## Bez internetu
 

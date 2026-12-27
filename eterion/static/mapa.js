@@ -144,7 +144,7 @@ window.Mapa = function (app) {
     app.moved();  // stacje i ślady rysują się od nowa z listy
   }
   var skala = window.Skala(), gestosc = window.Gestosc();
-  build(localStorage.getItem('mapa-silnik') === 'wektor', view.lat || 52.1, view.lon || 19.4, view.zoom || 6);
+  build(localStorage.getItem('mapa-silnik') !== '', view.lat || 52.1, view.lon || 19.4, view.zoom || 6);
 
   // przyciski mapy w jednym słupku: +, −, moja lokalizacja, zakładki…; pełny ekran osobno w prawym górnym rogu
   function mapButton(title, icon, action) {
