@@ -103,7 +103,7 @@ header .link:hover { background: #ffffff1c; }
 #search-box { display: flex; align-items: stretch; margin: 0 0 0 auto; }
 header #search-go { display: flex; align-items: center; justify-content: center; flex: none; margin: 0; padding: 0 calc(9px * var(--s)); border: 0; border-left: 1px solid #ffffff40; border-radius: 0 3px 3px 0; background: #ffffff24; color: #fff; }
 header #search-go .ico { display: block; margin: 0; }
-header #search { width: calc(190px * var(--m)); min-width: 0; padding: calc(4px * var(--s)) calc(10px * var(--s)); border: 0; border-radius: 3px 0 0 6px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
+header #search { width: calc(190px * var(--m)); min-width: 0; padding: calc(4px * var(--s)) calc(10px * var(--s)); border: 0; border-radius: 3px 0 0 3px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
 #search::placeholder { color: #c6d3d6; }
 
 main { flex: 1; display: flex; position: relative; min-height: 0; }
@@ -274,7 +274,7 @@ a.map-button svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); 
 #beacon:disabled { opacity: .6; }
 /* przycisk z dwóch części: „Beacon” otwiera ustawienia, „TX” nadaje */
 #beacon-split { display: flex; flex: none; }
-#beacon-setup { padding: calc(3px * var(--s)) calc(12px * var(--s)); border: 0; border-radius: 3px 0 0 6px; background: #ffb454; color: #14262d; font-weight: 600; }
+#beacon-setup { padding: calc(3px * var(--s)) calc(12px * var(--s)); border: 0; border-radius: 3px 0 0 3px; background: #ffb454; color: #14262d; font-weight: 600; }
 #beacon-setup:hover { background: #ffc67d; }
 #beacon { border-left: 2px solid #12303b; border-radius: 0 3px 3px 0; font-weight: 800; }
 #station-error:empty, #beacon-error:empty { display: none; }

@@ -41,7 +41,7 @@ Przy pracy przez sam APRS-IS program zatrzymuje Direwolfa na tym komputerze (tak
 
 Beacon, depesze, potwierdzenia, biuletyny i obrazki idą wtedy przez internet (ze ścieżką `TCPIP*`; ustawiona ścieżka radiowa nie jest używana). Odbierane są stacje z podanego promienia i depesze do Twojego znaku. Stan „nadano” znaczy tu tylko, że ramka poszła do serwera. Obrazek to wiele ramek; gdy odbiorca słucha radiem, bramki mogą je nadawać w eter.
 
-Przy włączonym radiu program nadaje wyłącznie przez radio, także gdy Direwolf nie odpowiada, więc nic nie idzie podwójnie. Panel nie jest bramką (iGate): tego, co usłyszy, nie przekazuje ani do internetu, ani w eter. Bez passcode z internetu tylko odbiera.
+Przy włączonym radiu i przyjętym passcode własne ramki idą i w eter, i do APRS-IS (patrz „Radio i internet jednocześnie”). Panel nie jest bramką (iGate): tego, co usłyszy, nie przekazuje ani do internetu, ani w eter. Bez passcode z internetu tylko odbiera.
 
 ## Przyciski na mapie
 
@@ -147,7 +147,7 @@ Przy dużym oddaleniu, gdy widać ponad 100 stacji, zamiast ikon i śladów mapa
 
 ## Mapa wektorowa
 
-Ustawienia → Mapa → „Wektorowa”: rysowana wprost na canvasie, bez Leafleta. Pokazuje miejscowości, drogi (z bliska też powiatowe) z numerami i nazwami ulic oraz granicę kraju (Polska z okolicami), z danych z paczki (napisy buduje `tools/mapa_napisy.py`), więc działa bez internetu. Przeciąganie, kółko, dwuklik, Ctrl i przeciągnięcie zaznacza obszar. Zmiana z mapy wektorowej lub na nią wczytuje stronę od nowa.
+Ustawienia → Mapa → „Wektorowa”: rysowana wprost na canvasie, bez Leafleta. Pokazuje miejscowości, drogi (z bliska też powiatowe) z numerami i nazwami ulic oraz granicę kraju (Polska z okolicami), z danych z paczki (napisy buduje `tools/mapa_napisy.py`), więc działa bez internetu. Przeciąganie, kółko, dwuklik, Ctrl i przeciągnięcie zaznacza obszar. Zmiana z mapy wektorowej lub na nią nie wczytuje strony od nowa.
 
 ## Prosta mapa
 
