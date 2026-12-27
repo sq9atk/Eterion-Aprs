@@ -45,6 +45,20 @@ var wektorSilnik = (function () {
 
   var index = null, info = null, cells = {};  // spis i komórki wspólne dla każdej kolejnej mapy
   var repaint = function () {};  // odrysowanie bieżącej mapy: dane mogą dojść już po jej podmianie na nową
+  // prostokąt komórki ze spisu we współrzędnych mapy
+  function cellBox(info, name) {
+    var at = name.split('_'), w = info.w + at[0] * info.dx, s = info.s + at[1] * info.dy;
+    return [toX(w), toY(s + info.dy), toX(w + info.dx), toY(s)];
+  }
+  // prostokąt obejmujący też linie: drogi i ulice wystają poza swoją komórkę
+  function around(box, lists) {
+    lists.forEach(function (list) {
+      list.forEach(function (f) {
+        box = [Math.min(box[0], f.box[0]), Math.min(box[1], f.box[1]), Math.max(box[2], f.box[2]), Math.max(box[3], f.box[3])];
+      });
+    });
+    return box;
+  }
   function get(name) {
     return fetch(DIR + name + '.json').then(function (r) {
       if (!r.ok) throw new Error(name);
@@ -239,11 +253,12 @@ var wektorSilnik = (function () {
           entry.data = d.n.map(function (n) {
             return { x: toX(n[0] / info.k), y: toY(n[1] / info.k), street: n[2], road: n[3], text: n[4], turn: n[5] * Math.PI / 180 };
           });
-          redraw();
+          redraw(boxOf(name));
         });
       }).catch(function () { delete captions[name]; });
       return null;
     }
+    function boxOf(name) { return name === 'ogolna' ? null : cellBox(info, name); }
     function cell(name) {
       if (cells[name]) return cells[name].data;
       var entry = cells[name] = { data: null };
@@ -252,7 +267,11 @@ var wektorSilnik = (function () {
       get(name).then(function (d) {
         return index.then(function (info) { entry.data = prepare(d, info.k); });
       }).then(done, function () { delete cells[name]; loading--; busy(); });
-      function done() { loading--; busy(); repaint(); }
+      function done() {
+        loading--;
+        busy();
+        repaint(name === 'ogolna' ? null : around(cellBox(info, name), entry.data.roads.concat([entry.data.borders])));
+      }
       return null;
     }
     // Przy oddaleniu jeden plik przeglądowy, z bliska komórki, które widać
@@ -310,26 +329,103 @@ var wektorSilnik = (function () {
         entry.data = d.u.map(function (packed) { return project(packed, streetInfo.k); });
         loading--;
         busy();
-        redraw();
+        redraw(around(cellBox(streetInfo, name), [entry.data]));
       }).catch(function () { delete streets[name]; loading--; busy(); });
       return null;
     }
 
     var shownCells = [];
+    // Gotowy obraz zostaje: po przesunięciu przenosimy go na drugie płótno i dorysowujemy tylko to, co się odsłoniło
+    // albo właśnie doszło z pliku. Całość od nowa (na komputerze z radiem ponad pół sekundy) tylko po zmianie
+    // przybliżenia, rozmiaru i wyglądu.
+    var drawn = null, fresh = [], labels = [];  // drawn: co jest na płótnie; fresh: prostokąty mapy z nowymi danymi
+    var spare = base.cloneNode(false), exact = MARGIN * ratio % 1 === 0;  // przy ułamku brzegi nie trafiałyby w piksele
     function draw() {
-      var ctx = context(base), s = scale(), ox = cx * s - width / 2, oy = cy * s - height / 2;
-      var view = [(ox - MARGIN) / s, (oy - MARGIN) / s, (ox + width + MARGIN) / s, (oy + height + MARGIN) / s];
-      var parts = visible();
+      var s = scale(), ox = cx * s - width / 2, oy = cy * s - height / 2, right = width + MARGIN, bottom = height + MARGIN;
+      var areas = [], dx = 0, dy = 0;
+      function snap(v, up) { return (up ? Math.ceil(v * ratio) : Math.floor(v * ratio)) / ratio; }
+      function area(x0, y0, x1, y1) {
+        x0 = Math.max(-MARGIN, snap(x0));
+        y0 = Math.max(-MARGIN, snap(y0));
+        x1 = Math.min(right, snap(x1, true));
+        y1 = Math.min(bottom, snap(y1, true));
+        if (x1 > x0 && y1 > y0) areas.push([x0, y0, x1, y1]);
+      }
+      var same = exact && drawn && drawn.zoom === zoom && drawn.width === width && drawn.height === height;
+      if (same) {
+        dx = (drawn.cx - cx) * s;
+        dy = (drawn.cy - cy) * s;
+        var px = Math.round(dx * ratio), py = Math.round(dy * ratio);
+        same = Math.abs(dx * ratio - px) < 0.02 && Math.abs(dy * ratio - py) < 0.02 && Math.abs(px) < base.width && Math.abs(py) < base.height;
+        dx = px / ratio;
+        dy = py / ratio;
+      }
+      var parts = visible(), small = streetCells();
+      if (same) {
+        if (px || py) {
+          if (spare.width !== base.width || spare.height !== base.height) { spare.width = base.width; spare.height = base.height; }
+          spare.style.cssText = base.style.cssText;
+          var copy = spare.getContext('2d');
+          copy.setTransform(1, 0, 0, 1, 0, 0);
+          copy.drawImage(base, px, py);
+          pane.replaceChild(spare, base);
+          var old = base;
+          base = spare;
+          spare = old;
+        }
+        if (dx > 0) area(-MARGIN, -MARGIN, dx - MARGIN, bottom);
+        if (dx < 0) area(right + dx, -MARGIN, right, bottom);
+        if (dy > 0) area(-MARGIN, -MARGIN, right, dy - MARGIN);
+        if (dy < 0) area(-MARGIN, bottom + dy, right, bottom);
+        fresh.forEach(function (b) { area(b[0] * s - ox - 4, b[1] * s - oy - 4, b[2] * s - ox + 4, b[3] * s - oy + 4); });
+      } else {
+        labels = [];
+        areas.push([-MARGIN, -MARGIN, right, bottom]);
+      }
+      fresh = [];
+      drawn = { cx: cx, cy: cy, zoom: zoom, width: width, height: height };
+      if (!areas.length) return;
+      var ctx = context(base);
+      // napisy, które już są, przecięte brzegiem dorysowanego kawałka, trzeba w nim powtórzyć
+      labels = labels.filter(function (l) {
+        l.sx = l.x * s - ox;
+        l.sy = l.y * s - oy;
+        return l.sx + l.half > -MARGIN - 20 && l.sx - l.half < right + 20 && l.sy + l.high > -MARGIN - 20 && l.sy - l.high < bottom + 20;
+      });
+      areas.forEach(function (a) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(a[0], a[1], a[2] - a[0], a[3] - a[1]);
+        ctx.clip();
+        ground(ctx, a, parts, small, s, ox, oy);
+        paintLabels(ctx, labels.filter(function (l) {
+          return l.sx + l.half > a[0] - 20 && l.sx - l.half < a[2] + 20 && l.sy + l.high > a[1] - 20 && l.sy - l.high < a[3] + 20;
+        }));
+        ctx.restore();
+      });
+      var added = names(areas, parts, s, ox, oy);
+      paintLabels(ctx, added);
+      labels = labels.concat(added);
+    }
+    // ląd, rzeźba, granice i drogi w prostokącie a płótna
+    function ground(ctx, a, parts, small, s, ox, oy) {
+      // z zapasem na grubość linii
+      var x0 = a[0] - 8, y0 = a[1] - 8, x1 = a[2] + 8, y1 = a[3] + 8;
+      var view = [(ox + x0) / s, (oy + y0) / s, (ox + x1) / s, (oy + y1) / s];
       ctx.fillStyle = colors.land;
-      ctx.fillRect(-MARGIN, -MARGIN, width + 2 * MARGIN, height + 2 * MARGIN);
+      ctx.fillRect(a[0], a[1], a[2] - a[0], a[3] - a[1]);
       function trace(f) {
         if (f.box[2] < view[0] || f.box[0] > view[2] || f.box[3] < view[1] || f.box[1] > view[3]) return;
-        var p = f.p, px = p[0] * s - ox, py = p[1] * s - oy, last = p.length - 2;
-        ctx.moveTo(px, py);
+        var p = f.p, px = p[0] * s - ox, py = p[1] * s - oy, last = p.length - 2, pen = false;
         for (var i = 2; i <= last; i += 2) {
           var nx = p[i] * s - ox, ny = p[i + 1] * s - oy;
           if (i < last && Math.abs(nx - px) < 1.5 && Math.abs(ny - py) < 1.5) continue;  // punkty prawie w miejscu
-          ctx.lineTo(nx, ny);
+          if (px < x0 && nx < x0 || px > x1 && nx > x1 || py < y0 && ny < y0 || py > y1 && ny > y1) pen = false;  // odcinek obok
+          else {
+            if (!pen) ctx.moveTo(px, py);
+            pen = true;
+            ctx.lineTo(nx, ny);
+          }
           px = nx;
           py = ny;
         }
@@ -340,111 +436,138 @@ var wektorSilnik = (function () {
         shownCells.forEach(function (name) {
           var r = rzezba.load(name);
           if (r.img) rzezba.paint(ctx, r.img, name, info, lngX, latY, colors.dark);
-          else if (!r.waiting) { r.waiting = true; r.promise.then(redraw); }
+          else if (!r.waiting) { r.waiting = true; r.promise.then(function () { redraw(boxOf(name)); }); }
         });
       }
       function stroke(pick, color, wide) {
         ctx.beginPath();
         parts.forEach(function (part) { pick(part).forEach(trace); });
+        line(color, wide);
+      }
+      function line(color, wide) {
+        var thin = wide < 2.5;  // na cienkich liniach zaokrągleń nie widać, a kosztują
+        ctx.lineJoin = thin ? 'bevel' : 'round';
+        ctx.lineCap = thin ? 'butt' : 'round';
         ctx.strokeStyle = color;
         ctx.lineWidth = wide;
         ctx.stroke();
       }
       stroke(function (p) { return p.borders; }, colors.border, zoom < 8 ? 1.5 : 2.5);
       // pod większymi drogami
-      var small = streetCells();
       if (small.length) {
         ctx.beginPath();
         small.forEach(function (list) { list.forEach(trace); });
-        ctx.strokeStyle = colors.road[4];
-        ctx.lineWidth = zoom < 13 ? 1 : zoom < 15 ? 1.6 : 3.5;
-        ctx.stroke();
+        line(colors.road[4], zoom < 13 ? 1 : zoom < 15 ? 1.6 : 3.5);
       }
       var wide = zoom < 7 ? 1 : zoom < 9 ? 1.5 : zoom < 11 ? 2 : zoom < 13 ? 3 : zoom < 15 ? 4.5 : 7;
       [4, 3, 2, 1, 0].forEach(function (c) {
         if (c === 2 && eff() < 8 || c === 3 && eff() < 10 || c === 4 && eff() < 12) return;
         stroke(function (p) { return p.roads[c]; }, colors.road[c], c < 3 ? wide : wide * (c === 3 ? 0.7 : 0.55));
       });
-      names(ctx, parts, s, ox, oy);
     }
-    // Najpierw miejscowości, potem numery dróg, na końcu nazwy ulic; nic na nic nie nachodzi
-    function names(ctx, parts, s, ox, oy) {
-      var level = eff(), most = level < 8 ? 0 : level < 13 ? 1 : 2, taken = [], same = {};
+    // Nowe napisy, których środek wypada w dorysowanych kawałkach; te, które już są na mapie, zostają na miejscu.
+    // Najpierw miejscowości, potem numery dróg, na końcu nazwy ulic; nic na nic nie nachodzi.
+    function names(areas, parts, s, ox, oy) {
+      var level = eff(), most = level < 8 ? 0 : level < 13 ? 1 : 2, taken = labels.slice(), added = [], same = {};
+      labels.forEach(function (l) { if (!l.place) remember(l.text, l.sx, l.sy); });
+      function remember(text, x, y) { (same[text] || (same[text] = [])).push([x, y]); }
+      function inside(x, y) {
+        for (var i = 0; i < areas.length; i++) if (x >= areas[i][0] && x <= areas[i][2] && y >= areas[i][1] && y <= areas[i][3]) return true;
+        return false;
+      }
       function free(x, y, half, high) {
-        if (x < -MARGIN || x > width + MARGIN || y < -MARGIN || y > height + MARGIN) return false;
         for (var i = 0; i < taken.length; i++) {
-          if (Math.abs(taken[i][0] - x) < taken[i][2] + half && Math.abs(taken[i][1] - y) < taken[i][3] + high) return false;
+          if (Math.abs(taken[i].sx - x) < taken[i].half + half && Math.abs(taken[i].sy - y) < taken[i].high + high) return false;
         }
         return true;
       }
-      function font(px, bold) { ctx.font = (bold ? 'bold ' : '') + px * size + 'px "Barlow", "DejaVu Sans", sans-serif'; }
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'alphabetic';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = colors.land;
-      ctx.fillStyle = colors.text;
+      // ten sam napis najwyżej co 260 px
+      function repeated(text, x, y) {
+        return (same[text] || []).some(function (at) { return Math.abs(at[0] - x) + Math.abs(at[1] - y) < 260 / (1 + Math.max(0, detail)); });
+      }
+      function add(from, text, x, y, half, high, more) {
+        if (!free(x, y, half, high) || !more.place && repeated(text, x, y)) return;
+        more.x = from.x;
+        more.y = from.y;
+        more.sx = x;
+        more.sy = y;
+        more.half = half;
+        more.high = high;
+        more.text = text;
+        if (!more.place) remember(text, x, y);
+        taken.push(more);
+        added.push(more);
+      }
+      function each(list, take) {
+        list.forEach(function (n) {
+          var x = n.x * s - ox, y = n.y * s - oy;
+          if (inside(x, y)) take(n, x, y);
+        });
+      }
       for (var rank = 0; rank <= most; rank++) {
-        font(13 - rank, !rank);
         parts.forEach(function (part) {
-          part.places.forEach(function (p) {
-            if (p.rank !== rank) return;
-            var x = p.x * s - ox, y = p.y * s - oy, half = (p.name.length * 3.6 + 4) * size;
-            if (!free(x, y, half, 9 * size)) return;
-            taken.push([x, y, half, 9 * size]);
-            ctx.strokeText(p.name, x, y - 5);
-            ctx.fillText(p.name, x, y - 5);
-            ctx.fillRect(x - 2, y - 2, 4, 4);
+          each(part.places, function (p, x, y) {
+            if (p.rank === rank) add(p, p.name, x, y, (p.name.length * 3.6 + 4) * size, 9 * size, { place: true, rank: rank });
           });
         });
       }
-      if (level < 8) return;
+      if (level < 8) return added;
       var lists = (zoom < nearFrom() ? ['ogolna'] : shownCells).map(caption).filter(Boolean);
-      // ten sam napis najwyżej co 260 px
-      function repeated(text, x, y) {
-        var at = same[text] || (same[text] = []);
-        for (var i = 0; i < at.length; i++) if (Math.abs(at[i][0] - x) + Math.abs(at[i][1] - y) < 260 / (1 + Math.max(0, detail))) return true;
-        at.push([x, y]);
-        return false;
-      }
-      ctx.textBaseline = 'middle';
-      font(10, true);
-      ctx.lineWidth = 1.5;
       lists.forEach(function (list) {
-        list.forEach(function (n) {
+        each(list, function (n, x, y) {
           if (n.street || n.road > (level < 11 ? 2 : level < 13 ? 3 : 4)) return;
-          var x = n.x * s - ox, y = n.y * s - oy, half = (n.text.length * 3.3 + 4) * size, high = 8 * size;
-          if (!free(x, y, half, high) || repeated(n.text, x, y)) return;
-          taken.push([x, y, half, high]);
-          ctx.fillStyle = colors.land;
-          ctx.strokeStyle = colors.road[n.road];
-          ctx.fillRect(x - half, y - high, 2 * half, 2 * high);
-          ctx.strokeRect(x - half, y - high, 2 * half, 2 * high);
-          ctx.fillStyle = colors.text;
-          ctx.fillText(n.text, x, y);
+          add(n, n.text, x, y, (n.text.length * 3.3 + 4) * size, 8 * size, { road: n.road });
         });
       });
-      if (level < 13) return;
-      font(11);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = colors.land;
-      ctx.fillStyle = colors.text;
+      if (level < 13) return added;
       lists.forEach(function (list) {
-        list.forEach(function (n) {
+        each(list, function (n, x, y) {
           if (!n.street) return;
-          var x = n.x * s - ox, y = n.y * s - oy, long = (n.text.length * 3 + 2) * size;
-          var half = Math.abs(Math.cos(n.turn)) * long + 6, high = Math.abs(Math.sin(n.turn)) * long + 6;
-          if (!free(x, y, half, high) || repeated(n.text, x, y)) return;
-          taken.push([x, y, half, high]);
+          var long = (n.text.length * 3 + 2) * size;
+          add(n, n.text, x, y, Math.abs(Math.cos(n.turn)) * long + 6, Math.abs(Math.sin(n.turn)) * long + 6, { turn: n.turn });
+        });
+      });
+      return added;
+    }
+    function paintLabels(ctx, list) {
+      function font(px, bold) { ctx.font = (bold ? 'bold ' : '') + px * size + 'px "Barlow", "DejaVu Sans", sans-serif'; }
+      ctx.textAlign = 'center';
+      list.forEach(function (l) {
+        var x = l.sx, y = l.sy, road = l.road !== undefined;
+        ctx.textBaseline = l.place ? 'alphabetic' : 'middle';
+        ctx.lineWidth = road ? 1.5 : 3;
+        ctx.strokeStyle = road ? colors.road[l.road] : colors.land;
+        ctx.fillStyle = colors.text;
+        if (l.place) {
+          font(13 - l.rank, !l.rank);
+          ctx.strokeText(l.text, x, y - 5);
+          ctx.fillText(l.text, x, y - 5);
+          ctx.fillRect(x - 2, y - 2, 4, 4);
+        } else if (road) {
+          font(10, true);
+          ctx.fillStyle = colors.land;
+          ctx.fillRect(x - l.half, y - l.high, 2 * l.half, 2 * l.high);
+          ctx.strokeRect(x - l.half, y - l.high, 2 * l.half, 2 * l.high);
+          ctx.fillStyle = colors.text;
+          ctx.fillText(l.text, x, y);
+        } else {
+          font(11);
           ctx.save();
           ctx.translate(x, y);
-          ctx.rotate(n.turn);
-          ctx.strokeText(n.text, 0, 0);
-          ctx.fillText(n.text, 0, 0);
+          ctx.rotate(l.turn);
+          ctx.strokeText(l.text, 0, 0);
+          ctx.fillText(l.text, 0, 0);
           ctx.restore();
-        });
+        }
       });
     }
-    function redraw() {
+    // part: prostokąt mapy z nowymi danymi; bez niego całość od nowa
+    function redraw(part) {
+      if (part) fresh.push(part);
+      else drawn = null;
+      later();
+    }
+    function later() {
       if (queued) return;
       queued = true;
       requestAnimationFrame(function () { queued = false; if (!gone) draw(); });
@@ -529,18 +652,21 @@ var wektorSilnik = (function () {
       tip.style.display = 'none';
     };
 
-    // Wszystko od nowa: po zmianie miejsca, przybliżenia, rozmiaru albo kolorów
+    // Po zmianie miejsca, przybliżenia albo rozmiaru
     function update() {
       pane.style.transform = pane.style.webkitTransform = '';
       markers.forEach(map.place);
       if (tipFor) map.showTip(tipFor);  // otwarta chmurka jedzie za stacją
       paintLines();
       fire('move');
-      redraw();
+      later();
     }
-    function moved(x, y, z) {
+    function shift(x, y) {
       cx = x;
       cy = Math.max(0, Math.min(256, y));
+    }
+    function moved(x, y, z) {
+      shift(x, y);
       zoom = z;
       update();
       fire('moveend');
@@ -617,8 +743,11 @@ var wektorSilnik = (function () {
         st.width = Math.abs(dx) + 'px';
         st.height = Math.abs(dy) + 'px';
       } else if (Math.abs(dx) > MARGIN || Math.abs(dy) > MARGIN) {
-        drag.from = at;  // koniec narysowanego zapasu: rysujemy od nowego miejsca
-        moved(cx - dx / scale(), cy - dy / scale(), zoom);
+        // koniec narysowanego zapasu: dorysowujemy od nowego miejsca; stacje i siatka poczekają na puszczenie, jak w Leaflecie
+        drag.from = at;
+        drag.far = true;
+        shift(cx - dx / scale(), cy - dy / scale());
+        update();
       } else {
         pane.style.transform = pane.style.webkitTransform = 'translate(' + dx + 'px,' + dy + 'px)';
       }
@@ -636,7 +765,7 @@ var wektorSilnik = (function () {
           var z = Math.log(Math.min(width / Math.abs(dx), height / Math.abs(dy))) / Math.LN2;
           moved(x, y, clamp(zoom + Math.floor(z)));
         }
-      } else if (map.dragged && (dx || dy)) {
+      } else if (map.dragged && (dx || dy || d.far)) {
         moved(cx - dx / s, cy - dy / s, zoom);
       }
     }
