@@ -59,6 +59,12 @@ window.Serwer = function (env) {
   // --- ponowne uruchamianie ---
 
   var KINDS = ['direwolf', 'program', 'komputer'], busy = false;
+  // w trybie interfejs przyciski restartują tamten komputer, więc to mówią
+  var NAMES = {
+    direwolf: ['Zrestartuj Direwolfa', 'Zrestartuj zdalnego Direwolfa'],
+    program: ['Zrestartuj Eteriona', 'Zrestartuj zdalnego Eteriona'],
+    komputer: ['Zrestartuj komputer', 'Zrestartuj zdalny komputer']
+  };
   function say(text) { $('serwer-stan').textContent = text; }
 
   function ask() {
@@ -108,6 +114,7 @@ window.Serwer = function (env) {
       if (on === far) return;
       far = on;
       $('podsluch').hidden = !on;
+      KINDS.forEach(function (k) { $('serwer-' + k).textContent = NAMES[k][on ? 1 : 0]; });
       $('serwer-kto').textContent = on ? 'Przyciski dotyczą serwera, nie komputera, przy którym siedzisz.' : 'Przyciski dotyczą tego komputera.';
       stop();
       env.fit();
