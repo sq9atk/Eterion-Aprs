@@ -512,6 +512,9 @@ def motywy(st):
     mapa('wektor', 'wojskowa', '0', False, 'mapa-wojskowa')
     mapa('wektor', 'jasna', '2', True, 'mapa-teren')
     mapa('wektor', 'jasna', '0', False, 'mapa-wektor')
+    detale(st, 3)
+    st.zrzut('mapa-tereny', '#map')
+    st.klik('#scale-d')  # wraca do zwykłych
     zakladka(st, 'stations')
     st.okno(820, 540)
     time.sleep(1)
@@ -519,6 +522,12 @@ def motywy(st):
     st.okno(520, 460)
     time.sleep(1)
     st.zrzut('najmniejszy')
+
+
+def detale(st, ile):
+    for _ in range(ile):
+        st.klik('#scale-d-more', .3)
+    time.sleep(2)
 
 
 def github(st):
@@ -550,6 +559,8 @@ def github(st):
         st.wpisz('#cieniowanie', cien)
         st.wpisz('#siatka', str(siatka))
         st.js('(()=>{const e=document.querySelector("#temperatury");if(e.checked!==%s)e.click()})()' % ('true' if temp else 'false'))
+        if nazwa == 'teren':
+            detale(st, 3)
         zakladka(st, tab)
         if tab == 'chats':
             st.napis('#chats', 'SQ9TST-9')

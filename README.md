@@ -12,14 +12,14 @@ Ma beacon (z przycisku i co ustalony czas) oraz czat depeszami APRS. Radio klucz
 |---|---|
 | ![Surowe ramki i siatka lokatorów, motyw Wojskowy](docs/zrzuty/wojskowy.jpg) | ![Rozmowa depeszami z wysłanym obrazkiem, motyw Kremowy](docs/zrzuty/depesze.jpg) |
 | Ramki z eteru i internetu, siatka lokatorów | Rozmowa depeszami, także z obrazkami |
-| ![Raporty pogodowe i temperatury na mapie, motyw Ciemny](docs/zrzuty/pogoda.jpg) | ![Mapa z rzeźbą terenu, motyw Jasny](docs/zrzuty/teren.jpg) |
-| Raporty stacji pogodowych | Rzeźba terenu, bez internetu |
+| ![Raporty pogodowe i temperatury na mapie, motyw Ciemny](docs/zrzuty/pogoda.jpg) | ![Mapa z lasami, zabudową, wodami i rzeźbą terenu, motyw Jasny](docs/zrzuty/teren.jpg) |
+| Raporty stacji pogodowych | Lasy, zabudowa, wody i rzeźba terenu, bez internetu |
 
 Znaki i treści na zrzutach są zmyślone. Pełny opis z obrazkami: [instrukcja PDF](docs/instrukcja.pdf).
 
 ## Instalacja
 
-    sudo apt install ./eterion_1.0.2_all.deb
+    sudo apt install ./eterion_1.0.3_all.deb
 
 Potem uruchom „Eterion APRS” z menu programów albo wpisz `eterion`. Program otworzy się we własnym oknie; strona jest też pod adresem http://127.0.0.1:8073/. Na komputerze, który ma używać radia, zainstaluj też Direwolfa: `sudo apt install direwolf`.
 
@@ -56,7 +56,7 @@ Przy włączonym radiu i przyjętym passcode własne ramki idą i w eter, i do A
 
 ## Przyciski na mapie
 
-Przycisk pełnego ekranu jest w prawym górnym rogu mapy. Pozostałe stoją w słupku w prawym dolnym rogu: przybliżanie i oddalanie, „Moja lokalizacja”, która pokazuje Twoją stację, „Zakładki mapy”, rzeźba terenu i siatka lokatorów. Siatka ma do pięciu poziomów, od JO do JO90mg55ab; ich liczbę wybiera się w Ustawieniach → Mapa.
+Przycisk pełnego ekranu jest w prawym górnym rogu mapy. Pozostałe stoją w słupku w prawym dolnym rogu: przybliżanie i oddalanie, „Moja lokalizacja”, która pokazuje Twoją stację, „Zakładki mapy”, rzeźba terenu i siatka lokatorów. Siatka ma do pięciu poziomów, od JO do JO90mg55ab; ich liczbę i napisy (lokatory, współrzędne dziesiętne albo stopnie i minuty) wybiera się w Ustawieniach → Mapa.
 
 Zakładka zapamiętuje miejsce i przybliżenie mapy. Można ją nazwać (bez nazwy dostaje lokator środka mapy), przemianować i usunąć. Na górze są najczęściej używane. Jest ich najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zakładki zapisują się na komputerze, na którym otwarte jest okno.
 
@@ -78,7 +78,7 @@ Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i 
 
 ## Powiększanie
 
-Wielkości zmienia się w Ustawieniach i widać je od razu. Otwiera je w osobnym okienku przycisk „Okno ustawień” w sekcji „Wygląd” albo „Mapa”. Część „Interfejs”: tekst, listy (litery na listach w zakładkach, razem z depeszami i monitorem), elementy, odstępy, górna belka i pasek statusu. Część „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw). Okienko zostaje otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz”: ten w okienku tylko je, a ten w Ustawieniach razem z resztą; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
+Wielkości zmienia się w Ustawieniach i widać je od razu. Otwiera je w osobnym okienku przycisk „Okno ustawień” w sekcji „Wygląd” albo „Mapa”. Część „Interfejs”: tekst, listy (litery na listach w zakładkach, razem z depeszami i monitorem), elementy, odstępy, górna belka i pasek statusu. Część „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora). Okienko zostaje otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz”: ten w okienku tylko je, a ten w Ustawieniach razem z resztą; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
 
 „100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia wielkości zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 
@@ -208,4 +208,4 @@ SQ9ATK, https://vhf.com.pl, sq9atk@vhf.com.pl
 
 ## Licencje
 
-Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Spis programów i urządzeń APRS: [aprs-deviceid](https://github.com/aprsorg/aprs-deviceid) (Hessu OH7LZB i inni), CC BY-SA 2.0; plik `vendor/aprs_deviceid/tocalls.json` to jego skrót na tej samej licencji. Czcionki na obrazkach: X11 misc-fixed (domena publiczna). Czcionka programu: Barlow, a dla znaków i ramek IBM Plex Mono, obie OFL 1.1 (`static/vendor/LICENSE-barlow`, `LICENSE-ibm-plex`). Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL); prosta mapa z wydania Overture Maps 2026-12-16.
+Program: GPL w wersji 2 lub późniejszej. aprslib: GPL 2. Leaflet: BSD-2. protomaps-leaflet: BSD-3. Spis programów i urządzeń APRS: [aprs-deviceid](https://github.com/aprsorg/aprs-deviceid) (Hessu OH7LZB i inni), CC BY-SA 2.0; plik `vendor/aprs_deviceid/tocalls.json` to jego skrót na tej samej licencji. Czcionki na obrazkach: X11 misc-fixed (domena publiczna). Czcionka programu: Barlow, a dla znaków i ramek IBM Plex Mono, obie OFL 1.1 (`static/vendor/LICENSE-barlow`, `LICENSE-ibm-plex`). Ikony APRS: hessu/aprs-symbols, szczegóły w `static/vendor/LICENSE-aprs-symbols.md`. Dane mapy: © OpenStreetMap (ODbL); prosta mapa z wydania Overture Maps 2026-12-16. Lasy, łąki i zabudowa: © ESA WorldCover (CC BY 4.0), zmienione dane Copernicus Sentinel 2020, przez Overture Maps.
