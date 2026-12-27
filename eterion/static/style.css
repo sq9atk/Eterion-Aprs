@@ -608,7 +608,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .leaflet-top .leaflet-control { margin-top: calc(10px * var(--s)); }
 .leaflet-bottom .leaflet-control { margin-bottom: calc(10px * var(--s)); }
 .leaflet-bottom.leaflet-right .leaflet-control-attribution { margin: 0; padding: 0 calc(5px * var(--s)); }
-/* Podziałka: same kreski i liczby bez tła. Kolor i obwódka zależą od kolorów mapy, nie od motywu */
+/* Podziałka: same kreski i liczby bez tła. Kolor zależy od kolorów mapy, nie od motywu; obwódkę mają tylko liczby, bo kreski mają mieć 1 px */
 .leaflet-left { --kreska: #14242b; --obwodka: #fff; }
 .kolor-ciemna .leaflet-left { --kreska: #eef4f6; --obwodka: #000; }
 .kolor-wojskowa .leaflet-left { --kreska: #ece3b0; --obwodka: #000; }
@@ -627,9 +627,9 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .crowd canvas { position: absolute; left: 0; top: 0; }
 .leaflet-zoom-anim .crowd { visibility: hidden; }
 .skala > div { position: relative; height: calc(1.2em + 12px); }
-.skala > div::before, .skala i { content: ""; position: absolute; background: var(--kreska); box-shadow: 0 0 0 1px var(--obwodka); }
-.skala > div::before { left: 0; right: -2px; height: 2px; z-index: 1; }
-.skala i { width: 2px; height: 11px; }
+.skala > div::before, .skala i { content: ""; position: absolute; background: var(--kreska); }
+.skala > div::before { left: 0; right: -1px; height: 1px; }
+.skala i { width: 1px; height: 11px; }
 .skala span { position: absolute; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
 .skala-km::before { bottom: 0; }
 .skala-km i { bottom: 0; }
