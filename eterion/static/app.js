@@ -795,7 +795,7 @@
     if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
       var write = box.appendChild(el('button', 'main write-top', 'Wyślij depeszę'));
       write.onclick = function () { depesze.open(s.name); };
-      var ask = box.appendChild(el('button', 'ask-top', 'Zapytaj stację'));
+      var ask = box.appendChild(el('button', 'ask-top', 'Odpytaj'));
       ask.onclick = function () { zapytania.open(s.name); };
     }
     var dl = el('dl'), d = distance(s);
