@@ -1361,6 +1361,7 @@
   var localMode = '';
   function drawMode(m) {
     localMode = m;
+    $('mode-now').textContent = 'Aktualny tryb: ' + ({ normalny: 'Normalny', serwer: 'Serwer', interfejs: 'Interfejs' }[m] || m);
     Array.prototype.forEach.call($('mode-pick').querySelectorAll('button'), function (b) {
       b.setAttribute('aria-pressed', b.dataset.mode === m);
       b.classList.toggle('main', b.dataset.mode === m);
