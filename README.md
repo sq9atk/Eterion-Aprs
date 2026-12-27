@@ -4,22 +4,34 @@
 
 # Eterion APRS
 
-**Klient APRS / APRS-IS dla Ubuntu: mapa stacji, depesze jak w komunikatorze i obrazki przesyłane ramkami.**
+**Klient APRS / APRS-IS dla Ubuntu, który przesyła też małe obrazki zwykłymi ramkami APRS.**
 
 Radio przez Direwolfa, sam internet albo jedno i drugie naraz. Mapa działa bez internetu.
 
-[**Pobierz .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Instalacja](#instalacja) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Pełny opis](docs/opis.md) · [Artykuł](https://vhf.com.pl/artykuly/eterion-aprs)
+[**Pobierz .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Instalacja](#instalacja) · [Obrazki](#obrazki-przez-aprs) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Pełny opis](docs/opis.md) · [Artykuł](https://vhf.com.pl/artykuly/eterion-aprs)
 
 ![Mapa ze stacjami i lista odebranych stacji, motyw Morski](docs/zrzuty/morski.jpg)
 
 </div>
+
+## Obrazki przez APRS
+
+Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez radio albo internet.
+
+| | |
+|---|---|
+| ![Rozmowa z wysłanym zdjęciem](docs/zrzuty/depesze.jpg) | ![Okienko wysyłania obrazka](docs/zrzuty/wysylanie-obrazka.jpg) |
+
+- Do 128 × 128 punktów i 6 odcieni szarości: własne zdjęcie, gotowy rysunek albo sam tekst.
+- Przed wysłaniem widać, ile to ramek. Czarno-biały 64 × 64 to około 8 ramek i 40 sekund.
+- Zgubione części odbiorca zamawia sam, bez powtarzania całości.
+- Po drugiej stronie też musi być Eterion.
 
 ## Możliwości
 
 - **Mapa w paczce.** Wektorowa mapa Polski i okolic z drogami, nazwami, lasami, wodami i rzeźbą terenu działa bez internetu. Do tego siatka lokatorów do pięciu poziomów, zakładki i ślady stacji.
 - **Eter i internet naraz.** Stacje z radia i z APRS-IS widać razem, z osobnymi oznaczeniami. Własne ramki idą obiema drogami. Program nie jest bramką iGate.
 - **Depesze.** Rozmowy z potwierdzeniami, ponawianiem i ścieżką dobieraną do digi, które naprawdę Cię słyszą. Mogą też przychodzić na e-mail.
-- **Obrazki przez APRS.** Zdjęcie do 128 punktów i 6 odcieni szarości, z podpisem. Zgubione części odbiorca zamawia sam. Po drugiej stronie też musi być Eterion.
 - **Radio tam, laptop tu.** Komputer przy radiu pracuje jako serwer, a drugi jest jego oknem przez SSH, z podsłuchem radia.
 - **Pogoda, telemetria, biuletyny** i zapytania do stacji.
 - **Porządek w eterze.** Zakładka „Flood” pokazuje, kto nadaje za często, a „Blokady” go ukrywają.
@@ -30,20 +42,16 @@ Radio przez Direwolfa, sam internet albo jedno i drugie naraz. Mapa działa bez 
 
 | | |
 |---|---|
-| ![Surowe ramki i siatka lokatorów, motyw Wojskowy](docs/zrzuty/wojskowy.jpg) | ![Rozmowa depeszami z wysłanym obrazkiem, motyw Kremowy](docs/zrzuty/depesze.jpg) |
-| Ramki z eteru i internetu, motyw Wojskowy | Rozmowa z obrazkiem, motyw Kremowy |
+| ![Surowe ramki i siatka lokatorów, motyw Wojskowy](docs/zrzuty/wojskowy.jpg) | ![Program w małym oknie](docs/zrzuty/male-okno.jpg) |
+| Ramki z eteru i internetu, motyw Wojskowy | Małe okno, same ikony |
 | ![Raporty pogodowe i temperatury na mapie, motyw Ciemny](docs/zrzuty/pogoda.jpg) | ![Mapa z lasami, zabudową, wodami i rzeźbą terenu, motyw Jasny](docs/zrzuty/teren.jpg) |
 | Stacje pogodowe, motyw Ciemny | Lasy, zabudowa, wody i rzeźba terenu, bez internetu |
 | ![Lista stacji w motywie APRSdroid](docs/zrzuty/aprsdroid.jpg) | ![Siatka lokatorów na mapie](docs/zrzuty/siatka.jpg) |
 | Motyw APRSdroid | Siatka lokatorów |
 
-| Wysyłanie obrazka | Szczegóły stacji | Dziennik Direwolfa |
+| Szczegóły stacji | Dziennik Direwolfa | Tryb pracy |
 |---|---|---|
-| ![Okienko wysyłania obrazka](docs/zrzuty/wysylanie-obrazka.jpg) | ![Szczegóły stacji](docs/zrzuty/stacja.jpg) | ![Zakładka Monitor](docs/zrzuty/monitor.jpg) |
-
-| Tryb pracy: lokalnie, serwer albo interfejs | Małe okno, same ikony |
-|---|---|
-| ![Wybór trybu pracy](docs/zrzuty/tryb-pracy.jpg) | ![Program w małym oknie](docs/zrzuty/male-okno.jpg) |
+| ![Szczegóły stacji](docs/zrzuty/stacja.jpg) | ![Zakładka Monitor](docs/zrzuty/monitor.jpg) | ![Wybór trybu pracy](docs/zrzuty/tryb-pracy.jpg) |
 
 Znaki i treści na zrzutach są zmyślone.
 

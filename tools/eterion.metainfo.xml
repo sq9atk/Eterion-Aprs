@@ -12,7 +12,8 @@
   <description>
     <p>Eterion APRS to program do pracy w sieci APRS przez radio (z modemem Direwolf) i przez internet (APRS-IS). Odbiera i nadaje, a stacje pokazuje na własnej mapie, także bez internetu.</p>
     <ul>
-      <li>depesze z potwierdzeniami, biuletyny i obrazki</li>
+      <li>przesyłanie małych obrazków i zdjęć zwykłymi ramkami APRS</li>
+      <li>depesze z potwierdzeniami i biuletyny</li>
       <li>beacon, zapytania do stacji i podpowiadanie ścieżek</li>
       <li>pogoda, telemetria i podgląd ramek</li>
       <li>tryby: lokalny, serwer i interfejs na drugim komputerze</li>

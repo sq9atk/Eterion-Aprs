@@ -69,7 +69,8 @@ Suggests: direwolf
 Section: hamradio
 Priority: optional
 Description: Eterion APRS, klient APRS / APRS-IS
- Program do pracy APRS przez radio (Direwolf) i przez APRS-IS. Autor: SQ9ATK.
+ Program do pracy APRS przez radio (Direwolf) i przez APRS-IS. Przesyla tez
+ male obrazki zwyklymi ramkami APRS. Autor: SQ9ATK.
 X
 cat > "$R/DEBIAN/postinst" <<'X'
 #!/bin/sh
