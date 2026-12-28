@@ -5,7 +5,6 @@ W szarościach (3-6 odcieni) to bajt na punkt: 0 biały, odcienie-1 czarny.
 """
 import binascii
 from bisect import bisect_left
-from functools import lru_cache
 
 # Znaki od ! do ~ bez {, | i ~, które mają w wiadomościach APRS własne znaczenie
 ALPHABET = ''.join(chr(c) for c in range(33, 127) if chr(c) not in '{|~')
@@ -108,8 +107,16 @@ NEAR_4, NEAR_10 = 0b0000000111000001, 0b0111001111100011
 NEAR_2 = 0b0000000010000001  # punkt z lewej i u góry wybierają wagi
 
 
-@lru_cache(maxsize=1)
+_TABLES = []
+
+
 def _mix_tables():
+    if not _TABLES:
+        _TABLES.append(_build_tables())
+    return _TABLES[0]
+
+
+def _build_tables():
     """(szansa na 65536 z logitu, logit stanu, następny stan po białym, następny po czarnym).
 
     Logit to ln(szansa / (1 - szansa)) razy 256, od -2047 do 2047. Stan to liczba białych i czarnych punktów
@@ -363,11 +370,19 @@ def _from_text(text):
     return number.to_bytes((number.bit_length() + 7) // 8, 'big')[1:]
 
 
-@lru_cache(maxsize=2)  # ten sam obrazek liczy podgląd, a potem wysłanie
+# Ostatnie wyniki: ten sam obrazek liczy podgląd, a potem wysłanie. Nie functools.lru_cache, bo w Pythonie 3.5
+# wysypuje się KeyError, gdy dwa wątki liczą naraz.
+_last = []
+
+
 def encode(width, height, bits, levels=2, strong=False):
     """(sposób zapisu, tekst): najkrótszy z możliwych. '0' to obrazek bez kompresji.
 
     `strong` dokłada do wyboru MIXED."""
+    key = width, height, bits, levels, strong
+    for known, found in list(_last):
+        if known == key:
+            return found
     best = '0', bits
     for codec in sorted(CONTEXTS) if levels == 2 else GRAY_CODECS:
         data = _pack(width, height, bits, codec) if levels == 2 else _pack_gray(width, height, levels, bits, codec)
@@ -377,7 +392,10 @@ def encode(width, height, bits, levels=2, strong=False):
         data = _mixed(width, height, bits) if levels == 2 else _mixed_gray(width, height, levels, bits)
         if data is not None and len(data) < len(best[1]):
             best = MIXED, data
-    return best[0], _to_text(best[1])
+    found = best[0], _to_text(best[1])
+    _last.append((key, found))
+    del _last[:-2]
+    return found
 
 
 def decode(width, height, codec, text, levels=2):

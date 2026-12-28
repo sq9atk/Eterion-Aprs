@@ -2,7 +2,6 @@
 
 Spis: vendor/aprs_deviceid/tocalls.json (aprs-deviceid, CC BY-SA 2.0), robi go tools/urzadzenia.py.
 """
-import functools
 import json
 import os
 import re
@@ -41,9 +40,17 @@ def program(dst, text):
     return _by_tocall(name)
 
 
-@functools.lru_cache(maxsize=1000)  # wzorów są setki, a nazwy w ramkach stale te same
+_seen = {}  # wzorów są setki, a nazwy w ramkach stale te same; nie lru_cache (Python 3.5, dwa wątki)
+
+
 def _by_tocall(name):
-    return _label(next((found for pattern, found in _TOCALLS if pattern.match(name)), None))
+    label = _seen.get(name, False)
+    if label is False:
+        label = _label(next((found for pattern, found in _TOCALLS if pattern.match(name)), None))
+        if len(_seen) >= 1000:
+            _seen.clear()
+        _seen[name] = label
+    return label
 
 
 def _mice(comment):
