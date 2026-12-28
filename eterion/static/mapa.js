@@ -4,7 +4,7 @@
 window.Mapa = function (app) {
   var OLD = 3600;
   var $ = Pomoc.$, el = Pomoc.el, symbol = Pomoc.symbol, kmText = Pomoc.kmText;
-  var now = app.now, ago = app.ago, stamp = app.stamp, distance = app.distance, isRadio = app.isRadio, shown = app.shown, scales = app.scales;
+  var now = app.now, ago = app.ago, stamp = app.stamp, distance = app.distance, isRadio = app.isRadio, shown = app.shown, heardShown = app.heardShown, scales = app.scales;
   var howHeard = app.howHeard, motionText = app.motionText, weatherText = app.weatherText, takesMessages = app.takesMessages, asks = app.asks;
   var markers = Object.create(null), tracks = Object.create(null), baseLayer = null, baseKey = '', oldLayer = null, ownMarker = null, area = null;
   function iconSize() { return [24 * scales.a, 24 * scales.a]; }
@@ -550,18 +550,21 @@ window.Mapa = function (app) {
   var CROWD_ZOOM = 7, CROWD_FROM = 100, CROWD_TO = 70;
   var crowd = false, crowdLayer = null;
   function drawCrowd() {
-    var config = app.config(), stations = app.stations(), view = map.getBounds(), points = [];
+    var config = app.config(), stations = app.stations(), view = map.getBounds(), points = [], all = [];
     if (!config) return;
     if ($('gestosc').checked && map.getZoom() <= CROWD_ZOOM) Object.keys(stations).forEach(function (name) {
       var s = stations[name];
-      if (s.lat !== undefined && shown(s)) points.push([s.lat, s.lon]);
+      if (s.lat === undefined || !heardShown(s)) return;
+      all.push([s.lat, s.lon]);
+      if (shown(s)) points.push([s.lat, s.lon]);
     });
-    var seen = points.filter(function (p) { return view.contains(p); }).length, was = crowd;
+    // Pola albo ikony i skala kolorów nie zależą od „z ostatnich”: zmiana przedziału zmienia tylko barwy pól
+    var seen = all.filter(function (p) { return view.contains(p); }).length, was = crowd;
     crowd = seen >= (crowd ? CROWD_TO : CROWD_FROM);
     gestosc.box.hidden = !crowd;
     if (crowd) {
       var a = edges(view.pad(0.3));  // zapas na przeciąganie
-      var at = gestosc.draw(points, a, map.getZoom(), config.map_tone);
+      var at = gestosc.draw(points, a, map.getZoom(), config.map_tone, all);
       gestosc.canvas.style.visibility = '';
       if (crowdLayer) crowdLayer.setLatLng(at);
       else {

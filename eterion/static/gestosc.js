@@ -33,23 +33,29 @@ window.Gestosc = function () {
   }
 
   // points: [szerokość, długość], area: obszar do narysowania {north, west, south, east}. Oddaje lewy górny róg płótna.
-  function draw(points, area, zoom, tone) {
-    var size = 256 * Math.pow(2, zoom), counts = {}, top = 0;
+  // Kolory są skalowane do `all` (wszystkie stacje bez filtra czasu), więc krótszy przedział daje chłodniejsze pola.
+  function draw(points, area, zoom, tone, all) {
+    var size = 256 * Math.pow(2, zoom), top = 0;
     function column(lon) { return Math.floor((lon + 180) / 360 * size / CELL); }
     function row(lat) {
       var sin = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180);
       return Math.floor((0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size / CELL);
     }
     var x0 = column(area.west), y0 = row(area.north), columns = column(area.east) - x0 + 1, rows = row(area.south) - y0 + 1;
-    points.forEach(function (p) {
-      var x = column(p[1]) - x0, y = row(p[0]) - y0;
-      if (x < 0 || y < 0 || x >= columns || y >= rows) return;
-      var key = y * columns + x;
-      counts[key] = (counts[key] || 0) + 1;
-      top = Math.max(top, counts[key]);
-    });
+    function count(list) {
+      var out = {};
+      list.forEach(function (p) {
+        var x = column(p[1]) - x0, y = row(p[0]) - y0;
+        if (x < 0 || y < 0 || x >= columns || y >= rows) return;
+        var key = y * columns + x;
+        out[key] = (out[key] || 0) + 1;
+      });
+      return out;
+    }
+    var counts = count(points), whole = count(all);
+    Object.keys(whole).forEach(function (key) { top = Math.max(top, whole[key]); });
     var corner = [Math.atan(Math.sinh(Math.PI * (1 - 2 * y0 * CELL / size))) * 180 / Math.PI, x0 * CELL / size * 360 - 180];
-    var state = [tone, zoom, x0, y0, columns, rows, JSON.stringify(counts)].join('|');
+    var state = [tone, zoom, x0, y0, columns, rows, top, JSON.stringify(counts)].join('|');
     if (state === drawn) return corner;
     drawn = state;
     var from = limits(top), colors = COLORS[tone] || COLORS.jasna, ratio = Math.min(2, window.devicePixelRatio || 1);

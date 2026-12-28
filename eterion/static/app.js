@@ -86,9 +86,8 @@
   // „z ostatnich”: jeden wybór dla mapy, listy stacji i ramek; pusty pokazuje wszystko, co program pamięta
   var period = +localStorage.getItem('okres') || 0;
   function recent(ts) { return !period || now() - ts <= period * 60; }
-  function shown(s) {
-    return recent(s.ts) && (isRadio(s) && $('show-radio').checked || !!s.heard.aprsis && $('show-aprsis').checked);
-  }
+  function heardShown(s) { return isRadio(s) && $('show-radio').checked || !!s.heard.aprsis && $('show-aprsis').checked; }
+  function shown(s) { return recent(s.ts) && heardShown(s); }
   function howHeard(s) {
     if (!isRadio(s)) return 'z internetu';
     if (s.gate) return 'przez bramkę ' + s.gate;
@@ -251,7 +250,7 @@
 
   var mapa = window.Mapa({
     stations: function () { return stations; }, config: function () { return config; }, selected: function () { return selected; }, mapState: function () { return mapState; },
-    scales: real, mapSize: mapSize, textSize: textSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown,
+    scales: real, mapSize: mapSize, textSize: textSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown, heardShown: heardShown,
     howHeard: howHeard, motionText: motionText, weatherText: weatherText, takesMessages: takesMessages, asks: asks,
     select: select, openSettings: openSettings,
     openChat: function (name) { depesze.open(name); }, ask: function (name) { zapytania.open(name); },
