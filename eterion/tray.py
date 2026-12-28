@@ -22,6 +22,19 @@ def wybierz(miejsce, desktop):
     return 'pasek' if 'GNOME' in desktop or 'UNITY' in desktop else 'zegar'
 
 
+def mala_ikona():
+    """Ikona programu z marginesem: bez niego glob jest przy zegarze większy od sąsiednich ikon."""
+    path = os.path.join(config.CONFIG_DIR, 'ikona-zegar.svg')
+    try:
+        with open(ICON, encoding='utf-8') as f:
+            svg = f.read().replace('viewBox="0 0 64 64"', 'viewBox="-8 -8 80 80"', 1)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(svg)
+    except OSError:
+        return ICON
+    return path
+
+
 def run(port, fullscreen=False):
     try:
         import gi
@@ -76,11 +89,12 @@ def run(port, fullscreen=False):
             Gtk.main_quit()
         return True
 
-    indicator = _indicator(menu, GLib) if sposob == 'pasek' else None
+    picture = mala_ikona()
+    indicator = _indicator(menu, GLib, picture) if sposob == 'pasek' else None
     if indicator is None:
         if sposob == 'pasek':
             print('Brak wskaźnika na górnym pasku, ikona przy zegarze')
-        icon = Gtk.StatusIcon.new_from_file(ICON)
+        icon = Gtk.StatusIcon.new_from_file(picture)
         icon.set_title('Eterion APRS')
         icon.set_tooltip_text('Eterion APRS działa. Kliknij, żeby otworzyć okno.')
         icon.connect('activate', open_window)
@@ -90,7 +104,7 @@ def run(port, fullscreen=False):
     Gtk.main()
 
 
-def _indicator(menu, GLib):
+def _indicator(menu, GLib, picture):
     """Wskaźnik na górnym pasku (AppIndicator); kliknięcie otwiera tam menu. Bez biblioteki: None."""
     import gi
     for name in ('AyatanaAppIndicator3', 'AppIndicator3'):
@@ -101,7 +115,7 @@ def _indicator(menu, GLib):
         except (ImportError, ValueError, AttributeError):
             continue
         try:
-            indicator = library.Indicator.new('eterion', ICON, library.IndicatorCategory.APPLICATION_STATUS)
+            indicator = library.Indicator.new('eterion', picture, library.IndicatorCategory.APPLICATION_STATUS)
         except GLib.Error:  # jest opis biblioteki (gir), a nie ma jej samej
             continue
         indicator.set_status(library.IndicatorStatus.ACTIVE)
