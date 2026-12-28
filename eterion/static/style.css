@@ -24,7 +24,7 @@ button:disabled, select:disabled, input:disabled { cursor: default; }
 select:disabled { opacity: .45; }
 html, body { height: 100%; margin: 0; }
 /* wielkość tekstu ustawiają „Wymiary”; telefon nie powiększa wybranych napisów po swojemu */
-html { -webkit-text-size-adjust: 100%; -moz-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: none; -moz-text-size-adjust: none; text-size-adjust: none; }  /* 100% nie wyłącza powiększania tekstu w Chrome na telefonie */
 body { display: flex; flex-direction: column; color: var(--ink); background: var(--bg);
   font: calc(14px * var(--t))/1.45 "Barlow", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
 /* Znaki stacji o stałej szerokości, żeby O i 0, I i 1 się nie myliły */
