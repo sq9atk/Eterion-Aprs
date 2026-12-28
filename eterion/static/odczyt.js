@@ -6,8 +6,8 @@ window.Odczyt = function (map, locator) {
   var $ = Pomoc.$, el = Pomoc.el, box = el('div', 'odczyt leaflet-control'), held = false, next = null;
   box.hidden = true;
   var qth = box.appendChild(el('span', 'qth')), pairs = [];
-  for (var i = 0; i < 5; i++) pairs.push(part(qth, 'Kopiuj lokator do tego miejsca', i));
-  var decimal = part(box, 'Kopiuj współrzędne dziesiętne'), marine = part(box, 'Kopiuj stopnie i minuty');
+  for (var i = 0; i < 5; i++) pairs.push(part(qth, Jezyk.t('Kopiuj lokator do tego miejsca'), i));
+  var decimal = part(box, Jezyk.t('Kopiuj współrzędne dziesiętne')), marine = part(box, Jezyk.t('Kopiuj stopnie i minuty'));
   var kinds = [qth, decimal, marine], any = true;
   var checks = [$('odczyt-qth'), $('odczyt-dziesietne'), $('odczyt-minuty')], saved = localStorage.getItem('odczyt');
   checks.forEach(function (c, i) {

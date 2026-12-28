@@ -2,12 +2,13 @@
 // Kliknięcie trybu od razu go zmienia. Pola pokazują się tylko dla interfejsu: gdy brakuje danych, coś jest nie tak
 // albo ktoś rozwinie je strzałką na belce.
 // Plik jest zawsze z tego komputera, więc zna jego program, także gdy panel idzie ze starszego serwera.
+function tr(text) { return window.Jezyk ? Jezyk.t(text) : text; }
 window.WyborTrybu = function (box, done) {
   'use strict';
   var MODES = [
-    ['normalny', 'Lokalnie', 'Radio i okno na tym komputerze.'],
-    ['serwer', 'Jako serwer', 'Pracuje w tle, steruje nim inny komputer.'],
-    ['interfejs', 'Jako interfejs', 'Okno do Eteriona na innym komputerze. Tutejsze radio nie działa.']
+    ['normalny', tr('Lokalnie'), tr('Radio i okno na tym komputerze.')],
+    ['serwer', tr('Jako serwer'), tr('Pracuje w tle, steruje nim inny komputer.')],
+    ['interfejs', tr('Jako interfejs'), tr('Okno do Eteriona na innym komputerze. Tutejsze radio nie działa.')]
   ];
   // wanted: true i false to pola rozwinięte i zwinięte ręcznie, null zostawia to programowi
   var now = null, going = false, busy = false, opened = false, wanted = null, timer = 0, problem = '', picks = {}, f = {};
@@ -37,7 +38,7 @@ window.WyborTrybu = function (box, done) {
     return fetch(path, data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : { cache: 'no-store' })
       .then(function (r) {
         return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j; });
-      }, function () { throw new Error('Program na tym komputerze nie odpowiada'); });
+      }, function () { throw new Error(tr('Program na tym komputerze nie odpowiada')); });
   }
 
   // --- budowa ---
@@ -56,39 +57,39 @@ window.WyborTrybu = function (box, done) {
     wanted = form.hidden;
     draw(now);
   }));
-  fold.title = 'Dane serwera';
-  fold.setAttribute('aria-label', 'Dane serwera');
+  fold.title = tr('Dane serwera');
+  fold.setAttribute('aria-label', tr('Dane serwera'));
   fold.setAttribute('aria-expanded', 'false');
   var state = box.appendChild(el('p', 'stan'));
   state.setAttribute('role', 'status');
 
   var trust = box.appendChild(el('div', 'zaufaj'));
-  trust.appendChild(el('p', '', 'Pierwsze połączenie. Sprawdź, czy odcisk klucza zgadza się z serwerem:'));
+  trust.appendChild(el('p', '', tr('Pierwsze połączenie. Sprawdź, czy odcisk klucza zgadza się z serwerem:')));
   var fingerprint = trust.appendChild(el('code'));
-  trust.appendChild(el('p', 'hint', 'Na serwerze pokaże go: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub. W domowej sieci zwykle wystarczy zaufać.'));
-  trust.appendChild(button('main', 'Ufam, połącz', function () {
+  trust.appendChild(el('p', 'hint', tr('Na serwerze pokaże go: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub. W domowej sieci zwykle wystarczy zaufać.')));
+  trust.appendChild(button('main', tr('Ufam, połącz'), function () {
     send('/tryb/zaufaj', { fingerprint: fingerprint.textContent, password: f.password.value, remember: f.remember.checked });
   }));
 
   var form = box.appendChild(el('form', 'dane'));
   form.noValidate = true;
-  var search = form.appendChild(button('szukaj', 'Szukaj w sieci', find));
+  var search = form.appendChild(button('szukaj', tr('Szukaj w sieci'), find));
   var info = form.appendChild(el('p', 'hint')), found = form.appendChild(el('div', 'znalezione'));
   info.setAttribute('role', 'status');
   var pair = form.appendChild(el('div', 'pair'));
-  pair.appendChild(field('host', 'Adres serwera', '', '192.168.1.10'));
-  pair.appendChild(field('port', 'Port SSH', 'krotkie', '22'));
+  pair.appendChild(field('host', tr('Adres serwera'), '', '192.168.1.10'));
+  pair.appendChild(field('port', tr('Port SSH'), 'krotkie', '22'));
   pair = form.appendChild(el('div', 'pair'));
-  pair.appendChild(field('user', 'Użytkownik na serwerze'));
-  pair.appendChild(field('panel_port', 'Port panelu', 'krotkie', '8073'));
-  form.appendChild(field('password', 'Hasło SSH (puste, jeśli logujesz się kluczem)'));
+  pair.appendChild(field('user', tr('Użytkownik na serwerze')));
+  pair.appendChild(field('panel_port', tr('Port panelu'), 'krotkie', '8073'));
+  form.appendChild(field('password', tr('Hasło SSH (puste, jeśli logujesz się kluczem)')));
   f.password.type = 'password';
   var check = form.appendChild(el('label', 'check'));
   f.remember = check.appendChild(el('input'));
   f.remember.type = 'checkbox';
   f.remember.name = 'remember';
-  check.appendChild(document.createTextNode(' Załóż klucz, żeby następnym razem nie pytać o hasło'));
-  form.appendChild(el('button', 'main', 'Połącz'));
+  check.appendChild(document.createTextNode(' ' + tr('Załóż klucz, żeby następnym razem nie pytać o hasło')));
+  form.appendChild(el('button', 'main', tr('Połącz')));
   form.onsubmit = function (e) {
     e.preventDefault();
     connect({ host: f.host.value, port: f.port.value, user: f.user.value, panel_port: f.panel_port.value });
@@ -119,7 +120,7 @@ window.WyborTrybu = function (box, done) {
     busy = going = true;
     problem = '';
     lock();
-    show('laczenie', data.mode === 'interfejs' || !data.mode ? 'Łączę…' : 'Przełączam…');
+    show('laczenie', data.mode === 'interfejs' || !data.mode ? tr('Łączę…') : tr('Przełączam…'));
     api(path, data).then(function (s) { busy = false; wanted = null; draw(s); }, function (e) {
       busy = going = false;
       show('blad', problem = e.message);  // zostaje do następnego kliknięcia
@@ -162,17 +163,17 @@ window.WyborTrybu = function (box, done) {
   function find() {
     search.disabled = true;
     found.textContent = '';
-    say(info, 'Szukam…');
+    say(info, tr('Szukam…'));
     api('/tryb/szukaj', {}).then(function (r) {
-      say(info, r.servers.length ? 'Kliknij serwer, żeby wpisać jego dane:'
-        : 'Nic nie znalazłem. Serwer musi być w tej samej sieci i w trybie „Jako serwer”, a zapora nie może blokować portu UDP 8073.');
+      say(info, r.servers.length ? tr('Kliknij serwer, żeby wpisać jego dane:')
+        : tr('Nic nie znalazłem. Serwer musi być w tej samej sieci i w trybie „Jako serwer”, a zapora nie może blokować portu UDP 8073.'));
       r.servers.forEach(function (s) {
         var b = found.appendChild(button('tryb', '', function () {
           ['host', 'port', 'panel_port'].forEach(function (k) { f[k].value = s[k]; });
           (f.user.value ? f.password : f.user).focus();
         }));
         b.appendChild(el('b', '', s.name));
-        b.appendChild(el('small', '', s.host + ', port SSH ' + s.port));
+        b.appendChild(el('small', '', s.host + ', ' + tr('port SSH') + ' ' + s.port));
       });
     }, function (e) { say(info, e.message); }).then(function () { search.disabled = busy; });
   }

@@ -2,18 +2,20 @@
 // Kolorystyki map z gotowych obrazków: z internetu (osm) i z pliku (plik). Kolory kafelka liczą się raz, przy jego
 // narysowaniu. Filtr CSS liczyłby je przy każdym odświeżeniu ekranu: bez akceleracji (komputer z radiem) to pół sekundy.
 window.Kolory = (function () {
-  // kroki o tych samych nazwach i wzorach co filtry CSS (Filter Effects); jasna nie zmienia nic
+  // kroki o tych samych nazwach i wzorach co filtry CSS (Filter Effects); jasna i eterion-jasna nie zmieniają nic
   var TONES = {
     osm: {
       ciemna: [['invert', 1], ['hue', 180], ['brightness', 0.95], ['contrast', 0.9], ['saturate', 0.75]],
       wojskowa: [['saturate', 0], ['invert', 0.92], ['sepia', 1], ['hue', 40], ['brightness', 0.85]],
       morska: [['saturate', 0], ['invert', 0.92], ['sepia', 1], ['hue', 165], ['saturate', 2.2], ['brightness', 0.72]],
-      kremowa: [['sepia', 0.45], ['saturate', 0.85], ['brightness', 0.96]]
+      kremowa: [['sepia', 0.45], ['saturate', 0.85], ['brightness', 0.96]],
+      'eterion-ciemna': [['saturate', 0], ['invert', 0.92], ['sepia', 1], ['hue', 180], ['saturate', 2.4], ['brightness', 0.72]]
     },
     plik: {
       wojskowa: [['saturate', 0], ['sepia', 1], ['hue', 40]],
       morska: [['saturate', 0], ['sepia', 1], ['hue', 165], ['saturate', 2.4], ['brightness', 1.4]],
-      kremowa: [['sepia', 0.45], ['saturate', 0.85], ['brightness', 0.96]]
+      kremowa: [['sepia', 0.45], ['saturate', 0.85], ['brightness', 0.96]],
+      'eterion-ciemna': [['saturate', 0], ['sepia', 1], ['hue', 180], ['saturate', 2.6], ['brightness', 1.4]]
     }
   };
   function scale(k, add) { return [k, 0, 0, 0, k, 0, 0, 0, k, add]; }

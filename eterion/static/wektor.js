@@ -9,7 +9,9 @@ var wektorSilnik = (function () {
     ciemna: { dark: true, land: '#232a2e', water: '#16405a', border: '#9b7fb0', text: '#dbe5e7', road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] },
     wojskowa: { dark: true, land: '#10160b', water: '#0c2320', border: '#9c9882', text: '#d6cc9c', road: ['#aeaa93', '#96927d', '#a89a62', '#6f6a3e', '#4b4a2c'] },
     morska: { dark: true, land: '#0e2a3d', water: '#17647f', border: '#4fe0c0', text: '#e6f4fa', road: ['#e0ae4e', '#bd9c58', '#8d9a77', '#54809a', '#3a627c'] },
-    kremowa: { land: '#f0e6d2', water: '#a9c9c4', border: '#8a5a44', text: '#3b3028', road: ['#c4572e', '#d58436', '#d9a94a', '#b5a180', '#cbbb9d'] }
+    kremowa: { land: '#f0e6d2', water: '#a9c9c4', border: '#8a5a44', text: '#3b3028', road: ['#c4572e', '#d58436', '#d9a94a', '#b5a180', '#cbbb9d'] },
+    'eterion-ciemna': { dark: true, land: '#132a52', water: '#1c5fb8', border: '#ffd500', text: '#e8efff', road: ['#ffd500', '#d4b62c', '#a3974f', '#5a7ab5', '#3f609c'] },
+    'eterion-jasna': { land: '#f4f7fc', water: '#b9d7f2', border: '#0057d9', text: '#0b1c3a', road: ['#ffd500', '#e5bf00', '#0057d9', '#8fa6cf', '#b9c9e4'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---

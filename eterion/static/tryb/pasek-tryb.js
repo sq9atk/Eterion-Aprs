@@ -5,7 +5,8 @@
   var bar = document.getElementById('pasek');
   if (window.paskowyTryb || !bar) return;
   window.paskowyTryb = true;
-  var NAMES = { normalny: 'Lokalny', serwer: 'Serwer', interfejs: 'Interfejs' };
+  function tr(text) { return window.Jezyk ? Jezyk.t(text) : text; }
+  var NAMES = { normalny: tr('Lokalny'), serwer: tr('Serwer'), interfejs: tr('Interfejs') };
   var box = document.createElement('button'), label = document.createElement('small'),
     name = document.createElement('b'), info = document.createElement('small'), shown = '';
   box.type = 'button';
@@ -13,7 +14,7 @@
   box.id = 'p-mode';
   box.hidden = true;
   box.style.display = 'none';  // starszy styl z serwera nie zna [hidden] na pasku
-  label.textContent = 'Tryb pracy';
+  label.textContent = tr('Tryb pracy');
   name.style.color = 'var(--p-glow)';
   name.style.fontSize = 'calc(17px * var(--t, 1))';
   box.appendChild(label);
@@ -24,28 +25,28 @@
     if (!window.dispatchEvent(new Event('pokaz-tryb', { cancelable: true }))) return;
     // starszy panel na serwerze tego nie umie: osobna strona wyboru, której trzeba przekazać wygląd
     var look = document.documentElement.classList;
-    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : look.contains('kremowy') ? 'kremowy' : 'jasny');
+    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : look.contains('kremowy') ? 'kremowy' : look.contains('eterion-ciemny') ? 'eterion-ciemny' : look.contains('eterion-jasny') ? 'eterion-jasny' : 'jasny');
     location.href = '/tryb/';
   };
   bar.insertBefore(box, bar.firstChild);
 
   function describe(s) {
     if (s.mode === 'interfejs') {
-      if (!s.ssh) return ['bez serwera', 'Nie wpisano danych serwera.'];
+      if (!s.ssh) return [tr('bez serwera'), tr('Nie wpisano danych serwera.')];
       var there = s.ssh.user + '@' + s.ssh.host, state = s.tunnel && s.tunnel.state;
-      var link = state === 'polaczono' ? '' : state === 'laczenie' ? 'łączę: ' : 'brak połączenia: ';
-      return [link + there, 'Strona z panelu na ' + there + ' (port SSH ' + s.ssh.port + ', port panelu ' +
-        s.ssh.panel_port + '). Nadaje tamto radio.'];
+      var link = state === 'polaczono' ? '' : state === 'laczenie' ? tr('łączę:') + ' ' : tr('brak połączenia:') + ' ';
+      return [link + there, tr('Strona z panelu na {0} (port SSH {1}, port panelu {2}). Nadaje tamto radio.')
+        .replace('{0}', there).replace('{1}', s.ssh.port).replace('{2}', s.ssh.panel_port)];
     }
-    var parts = ['port ' + s.port];
-    if (s.mode === 'serwer' || s.remote) parts.push('zdalne okna: ' + s.remote);
-    return [parts.join(' · '), (s.mode === 'serwer' ? 'Po starcie program nie otwiera okna. ' : 'Program i okno na tym komputerze. ') +
-      'Zdalne okna to otwarte strony interfejsów z innych komputerów.'];
+    var parts = [tr('port') + ' ' + s.port];
+    if (s.mode === 'serwer' || s.remote) parts.push(tr('zdalne okna:') + ' ' + s.remote);
+    return [parts.join(' · '), (s.mode === 'serwer' ? tr('Po starcie program nie otwiera okna.') : tr('Program i okno na tym komputerze.')) + ' ' +
+      tr('Zdalne okna to otwarte strony interfejsów z innych komputerów.')];
   }
 
   function show(s) {
     var d = describe(s), now = s.mode + '\n' + d[0];
-    box.title = d[1] + ' Kliknij, żeby otworzyć ustawienia trybu pracy.';
+    box.title = d[1] + ' ' + tr('Kliknij, żeby otworzyć ustawienia trybu pracy.');
     if (now === shown) return;
     shown = now;
     name.textContent = NAMES[s.mode] || s.mode;

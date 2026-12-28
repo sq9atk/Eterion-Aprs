@@ -157,7 +157,7 @@ window.Wysylka = function () {
     $('image-view').className = !plain && (view.w < photo.naturalWidth - .5 || view.h < photo.naturalHeight - .5) ? 'movable' : '';
     if (!plain && place !== 'pod') fit(p.h);
     room.className = 'caption' + (text.lost ? ' bad' : '');
-    room.textContent = (text.lost ? 'Nie zmieściło się znaków: ' + text.lost + '. ' : '') + 'Zmieści się znaków w wierszu: ' + text.columns + ', wierszy: ' + text.most + '.';
+    room.textContent = (text.lost ? Jezyk.t('Nie zmieściło się znaków: {0}.').replace('{0}', text.lost) + ' ' : '') + Jezyk.t('Zmieści się znaków w wierszu: {0}, wierszy: {1}.').replace('{0}', text.columns).replace('{1}', text.most);
     if (under) {  // obrazek na środku, tekst na białym pasku pod nim
       var wide = { w: side, h: p.h + tall, black: [] }, shift = Math.floor((side - p.w) / 2);
       for (i = 0; i < wide.w * wide.h; i++) wide.black.push(0);
@@ -175,7 +175,7 @@ window.Wysylka = function () {
     ready = { w: w, h: p.h, levels: levels, bits: btoa(String.fromCharCode.apply(null, bytes)) };
     $('image-ok').disabled = plain && !tall;
     clearTimeout(sizeTimer);
-    imageInfo('Przeliczam obrazek', false, true);
+    imageInfo(Jezyk.t('Przeliczam obrazek'), false, true);
     sizeTimer = setTimeout(function () {
       var asked = ready;
       if (!asked) return;
@@ -187,14 +187,14 @@ window.Wysylka = function () {
         var stop = NO_WAY[r.way];  // wtedy czas nadawania nic by nie mówił
         $('image-ok').disabled = big || !!stop || plain && !tall;
         var time = (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min');
-        imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + (stop ? '. ' + stop :
-          r.way === 'aprsis' ? '. Radio nie nadaje: pójdzie tylko przez internet, co najmniej ' + time + '.' : ', co najmniej ' + time + ' nadawania') +
-          (big ? '. Za dużo, najwięcej ' + r.max + ': zmniejsz rozmiar albo liczbę stopni.' : ''), big || !!stop);
+        imageInfo(w + 'x' + p.h + ', ' + Jezyk.t('ramek z treścią:') + ' ' + r.parts + (stop ? '. ' + stop :
+          r.way === 'aprsis' ? '. ' + Jezyk.t('Radio nie nadaje: pójdzie tylko przez internet, co najmniej {0}.').replace('{0}', time) : ', ' + Jezyk.t('co najmniej {0} nadawania').replace('{0}', time)) +
+          (big ? '. ' + Jezyk.t('Za dużo, najwięcej {0}: zmniejsz rozmiar albo liczbę stopni.').replace('{0}', r.max) : ''), big || !!stop);
       }, function (e) { if (asked === ready) imageInfo(e.message, true); });
     }, 250);
   }
-  var NO_WAY = { wylaczone: 'Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.', brak: 'Brak połączenia z radiem i z APRS-IS.',
-    'tylko-radio': 'Ramki 512 i 1024 idą tylko przez radio, a radio nie nadaje. Wybierz krótsze.' };
+  var NO_WAY = { wylaczone: Jezyk.t('Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.'), brak: Jezyk.t('Brak połączenia z radiem i z APRS-IS.'),
+    'tylko-radio': Jezyk.t('Ramki 512 i 1024 idą tylko przez radio, a radio nie nadaje. Wybierz krótsze.') };
   /* Numer długości ramek, jak PARTS w images.py */
   function frameLength() { return ['short', 'long', '256', '512', '1024'].indexOf(imageForm.frames.value); }
   function strong() { return imageForm.packing.value === 'mocna'; }
@@ -272,13 +272,13 @@ window.Wysylka = function () {
     var img = new Image();
     photo = ready = null;
     $('image-ok').disabled = true;
-    imageInfo('Przeliczam obrazek', false, true);
+    imageInfo(Jezyk.t('Przeliczam obrazek'), false, true);
     img.onload = function () { done(); if (current()) usePhoto(img); };
     img.onerror = function () {
       done();
       if (!current()) return;
       $('image-work').hidden = true;
-      imageInfo('Nie umiem otworzyć tego pliku. Wybierz obrazek PNG albo JPG.', true);
+      imageInfo(Jezyk.t('Nie umiem otworzyć tego pliku. Wybierz obrazek PNG albo JPG.'), true);
     };
     img.src = url;
   }
@@ -297,7 +297,7 @@ window.Wysylka = function () {
       img.src = '/api/thumb/' + name;
       b.appendChild(img);
       item.appendChild(b);
-      item.appendChild(Pomoc.cross('image ' + p.name, 'Usuń z biblioteki', function (x) {
+      item.appendChild(Pomoc.cross('image ' + p.name, Jezyk.t('Usuń z biblioteki'), function (x) {
         api('/api/library/delete', { name: p.name }).then(loadLibrary, Pomoc.failed(x));
       }));
       box.appendChild(item);
@@ -317,7 +317,7 @@ window.Wysylka = function () {
     return new Promise(function (done, fail) {
       var reader = new FileReader();
       reader.onload = function () { done(reader.result.slice(reader.result.indexOf(',') + 1)); };
-      reader.onerror = function () { fail(new Error('Nie można odczytać pliku')); };
+      reader.onerror = function () { fail(new Error(Jezyk.t('Nie można odczytać pliku'))); };
       reader.readAsDataURL(file);
     });
   }
@@ -353,10 +353,10 @@ window.Wysylka = function () {
     imageForm.hdr.value = 50;
     resetZoom();
     restoreChoices();
-    $('image-title').textContent = 'Wyślij obrazek do ' + peer;
+    $('image-title').textContent = Jezyk.t('Wyślij obrazek do {0}').replace('{0}', peer);
     $('image-work').hidden = true;
     $('image-ok').disabled = true;
-    imageInfo('Rozmówca też musi używać aktualnego Eterion APRS.');
+    imageInfo(Jezyk.t('Rozmówca też musi używać aktualnego Eterion APRS.'));
     $('image-dialog').hidden = false;
     imageForm.file.focus();
   }
@@ -397,13 +397,13 @@ window.Wysylka = function () {
     if (!ready) return;
     $('image-ok').disabled = true;
     var file = original, img = photo, mine = wanted;
-    imageInfo('Wysyłam obrazek', false, true);
+    imageInfo(Jezyk.t('Wysyłam obrazek'), false, true);
     api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: frameLength(), strong: strong(), bits: ready.bits, digi: imageForm.digi.checked })
       .then(function () {
         if (!file) { if (mine === wanted) closeImage(); return; }
-        imageInfo('Wysłane. Zapisuję oryginał w bibliotece');
+        imageInfo(Jezyk.t('Wysłane. Zapisuję oryginał w bibliotece'));
         keep(file, img).then(function () { if (mine === wanted) closeImage(); }, function (e) {
-          if (mine === wanted) imageInfo('Obrazek poszedł, ale oryginał nie zapisał się w bibliotece: ' + e.message, true);
+          if (mine === wanted) imageInfo(Jezyk.t('Obrazek poszedł, ale oryginał nie zapisał się w bibliotece:') + ' ' + e.message, true);
         });
       }, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
   };

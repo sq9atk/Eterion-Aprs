@@ -1,7 +1,8 @@
 'use strict';
 (function () {
-  var LIST_LIMIT = 200, KIND = { wiadomosc: 'depesza' };
-  var SOURCE = { radio: 'Odebrana z eteru', aprsis: 'Odebrana z internetu', nadane: 'Nadana przez ten program' };
+  var LIST_LIMIT = 200, KIND = { pozycja: Jezyk.t('pozycja'), obiekt: Jezyk.t('obiekt'), pogoda: Jezyk.t('pogoda'), wiadomosc: Jezyk.t('depesza'),
+    biuletyn: Jezyk.t('biuletyn'), status: Jezyk.t('status'), telemetria: Jezyk.t('telemetria'), inne: Jezyk.t('inne') };
+  var SOURCE = { radio: Jezyk.t('Odebrana z eteru'), aprsis: Jezyk.t('Odebrana z internetu'), nadane: Jezyk.t('Nadana przez ten program') };
   var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {}, frameText = '', frameTextTimer = 0;
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, symbol = Pomoc.symbol, kmText = Pomoc.kmText, choice = Pomoc.choice;
   var twice = Pomoc.twice, failed = Pomoc.failed;
@@ -16,10 +17,10 @@
   function now() { return Date.now() / 1000 + clockShift; }
   function ago(ts) {
     var s = Math.max(0, now() - ts);
-    if (s < 60) return 'przed chwilą';
-    if (s < 3600) return Math.floor(s / 60) + ' min temu';
-    if (s < 86400) return Math.floor(s / 3600) + ' godz. temu';
-    return Math.floor(s / 86400) + ' d temu';
+    if (s < 60) return Jezyk.t('przed chwilą');
+    if (s < 3600) return Jezyk.t('{0} min temu').replace('{0}', Math.floor(s / 60));
+    if (s < 86400) return Jezyk.t('{0} godz. temu').replace('{0}', Math.floor(s / 3600));
+    return Jezyk.t('{0} d temu').replace('{0}', Math.floor(s / 86400));
   }
   function clock(ts) {
     var d = new Date(ts * 1000);
@@ -39,8 +40,8 @@
   function weatherText(w) {
     var out = [];
     function add(key, unit, label) { if (w[key] !== undefined) out.push((label || '') + String(w[key]).replace('.', ',') + ' ' + unit); }
-    add('temperature', '°C'); add('humidity', '%', 'wilg. '); add('pressure', 'hPa');
-    add('wind_speed', 'm/s', 'wiatr ' + (w.wind_direction !== undefined ? w.wind_direction + '° ' : '')); add('wind_gust', 'm/s', 'porywy '); add('rain_1h', 'mm/h', 'deszcz ');
+    add('temperature', '°C'); add('humidity', '%', Jezyk.t('wilg.') + ' '); add('pressure', 'hPa');
+    add('wind_speed', 'm/s', Jezyk.t('wiatr') + ' ' + (w.wind_direction !== undefined ? w.wind_direction + '° ' : '')); add('wind_gust', 'm/s', Jezyk.t('porywy') + ' '); add('rain_1h', 'mm/h', Jezyk.t('deszcz') + ' ');
     return out.join(', ');
   }
   var COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -48,15 +49,15 @@
   // pełny raport do zakładki pogody: temperatura osobno, reszta w wierszach
   function weatherLines(w) {
     var air = [], wind = [], rain = [];
-    if (w.humidity !== undefined) air.push('wilgotność ' + w.humidity + ' %');
-    if (w.pressure !== undefined) air.push('ciśnienie ' + num(w.pressure) + ' hPa');
-    if (w.wind_speed !== undefined) wind.push('wiatr ' + num(w.wind_speed) + ' m/s' +
-      (w.wind_speed && w.wind_direction !== undefined ? ' z ' + COMPASS[Math.round(w.wind_direction / 45) % 8] + ' (' + w.wind_direction + '°)' : ''));
-    if (w.wind_gust !== undefined) wind.push('porywy ' + num(w.wind_gust) + ' m/s');
-    if (w.rain_1h !== undefined) rain.push(num(w.rain_1h) + ' mm przez godzinę');
-    if (w.rain_24h !== undefined) rain.push(num(w.rain_24h) + ' mm przez dobę');
-    if (w.rain_since_midnight !== undefined) rain.push(num(w.rain_since_midnight) + ' mm od północy');
-    return [air.join(', '), wind.join(', '), rain.length ? 'deszcz: ' + rain.join(', ') : ''].filter(Boolean);
+    if (w.humidity !== undefined) air.push(Jezyk.t('wilgotność') + ' ' + w.humidity + ' %');
+    if (w.pressure !== undefined) air.push(Jezyk.t('ciśnienie') + ' ' + num(w.pressure) + ' hPa');
+    if (w.wind_speed !== undefined) wind.push(Jezyk.t('wiatr') + ' ' + num(w.wind_speed) + ' m/s' +
+      (w.wind_speed && w.wind_direction !== undefined ? ' ' + Jezyk.t('z {0}').replace('{0}', COMPASS[Math.round(w.wind_direction / 45) % 8]) + ' (' + w.wind_direction + '°)' : ''));
+    if (w.wind_gust !== undefined) wind.push(Jezyk.t('porywy') + ' ' + num(w.wind_gust) + ' m/s');
+    if (w.rain_1h !== undefined) rain.push(num(w.rain_1h) + ' ' + Jezyk.t('mm przez godzinę'));
+    if (w.rain_24h !== undefined) rain.push(num(w.rain_24h) + ' ' + Jezyk.t('mm przez dobę'));
+    if (w.rain_since_midnight !== undefined) rain.push(num(w.rain_since_midnight) + ' ' + Jezyk.t('mm od północy'));
+    return [air.join(', '), wind.join(', '), rain.length ? Jezyk.t('deszcz') + ': ' + rain.join(', ') : ''].filter(Boolean);
   }
   // nazwy, jednostki i przeliczniki przychodzą osobnymi ramkami; bez nich pokazujemy surowe liczby
   function telemetryLines(s) {
@@ -65,22 +66,22 @@
       if (v === null) return;
       var e = def.EQNS && def.EQNS[i];
       if (e) v = e[0] * v * v + e[1] * v + e[2];
-      lines.push((names[i] || 'Kanał ' + (i + 1)) + ': ' + num(Math.round(v * 1000) / 1000) + (units[i] ? ' ' + units[i] : ''));
+      lines.push((names[i] || Jezyk.t('Kanał {0}').replace('{0}', i + 1)) + ': ' + num(Math.round(v * 1000) / 1000) + (units[i] ? ' ' + units[i] : ''));
     });
     if (t.bits) {
       var named = [];
       for (var i = 0; i < 8; i++) {
         if (!names[5 + i]) continue;
         var on = t.bits.charAt(i) === (def.BITS ? def.BITS.charAt(i) : '1');
-        named.push(names[5 + i] + ': ' + (on ? units[5 + i] || 'wł.' : 'wył.'));
+        named.push(names[5 + i] + ': ' + (on ? units[5 + i] || Jezyk.t('wł.') : Jezyk.t('wył.')));
       }
-      lines.push(named.length ? named.join(', ') : 'bity: ' + t.bits);
+      lines.push(named.length ? named.join(', ') : Jezyk.t('bity') + ': ' + t.bits);
     }
     return lines;
   }
   function motionText(s) {
     if (!s.speed) return '';
-    return s.speed + ' km/h' + (s.course ? ', kurs ' + s.course + '°' : '');
+    return s.speed + ' km/h' + (s.course ? ', ' + Jezyk.t('kurs') + ' ' + s.course + '°' : '');
   }
   function isRadio(s) { return !!s.heard.radio; }
   // „z ostatnich”: jeden wybór dla mapy, listy stacji i ramek; pusty pokazuje wszystko, co program pamięta
@@ -89,9 +90,9 @@
   function heardShown(s) { return isRadio(s) && $('show-radio').checked || !!s.heard.aprsis && $('show-aprsis').checked; }
   function shown(s) { return recent(s.ts) && heardShown(s); }
   function howHeard(s) {
-    if (!isRadio(s)) return 'z internetu';
-    if (s.gate) return 'przez bramkę ' + s.gate;
-    return s.direct ? 'z radia, bezpośrednio' : 'z radia, przez digi';
+    if (!isRadio(s)) return Jezyk.t('z internetu');
+    if (s.gate) return Jezyk.t('przez bramkę {0}').replace('{0}', s.gate);
+    return s.direct ? Jezyk.t('z radia, bezpośrednio') : Jezyk.t('z radia, przez digi');
   }
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
@@ -100,11 +101,11 @@
   // są w jednym okienku, otwieranym z Ustawień → Interfejs i Ustawień → Mapa.
   // klucz, nazwa, co obejmuje
   var SCALE_ROWS = {
-    interface: [['t', 'Tekst', 'litery w panelu'], ['j', 'Listy', 'stacje, depesze, ramki itd.'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
-      ['g', 'Górna belka', ''], ['b', 'Pasek statusu', '']],
-    map: [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
-      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['z', 'Lokatory', 'napisy na siatce'], ['p', 'Przyciski', 'na mapie'], ['k', 'Skala', 'kilometry i mile'],
-      ['d', 'Detale', 'więcej lub mniej dróg i nazw, na końcu tereny i wody']]
+    interface: [['t', Jezyk.t('Tekst'), Jezyk.t('litery w panelu')], ['j', Jezyk.t('Listy'), Jezyk.t('stacje, depesze, ramki itd.')], ['u', Jezyk.t('Elementy'), Jezyk.t('przyciski i ikony')], ['s', Jezyk.t('Odstępy'), Jezyk.t('marginesy')],
+      ['g', Jezyk.t('Górna belka'), ''], ['b', Jezyk.t('Pasek statusu'), '']],
+    map: [['a', Jezyk.t('Ikony stacji'), ''], ['c', Jezyk.t('Znaki'), Jezyk.t('przy ikonach')], ['h', Jezyk.t('Chmurki'), Jezyk.t('po kliknięciu stacji')],
+      ['l', Jezyk.t('Ślady'), Jezyk.t('linie i kropki trasy')], ['n', Jezyk.t('Nazwy'), Jezyk.t('miejscowości i ulice')], ['z', Jezyk.t('Lokatory'), Jezyk.t('napisy na siatce')], ['p', Jezyk.t('Przyciski'), Jezyk.t('na mapie')], ['k', Jezyk.t('Skala'), Jezyk.t('kilometry i mile')],
+      ['d', Jezyk.t('Detale'), Jezyk.t('więcej lub mniej dróg i nazw, na końcu tereny i wody')]]
   };
   function sizes(from) {  // od podanych procent do 200, co 5
     var out = [];
@@ -188,10 +189,10 @@
       $('scale-' + k + '-less').disabled = at <= 0;
       $('scale-' + k + '-more').disabled = at === able.length - 1;
     });
-    scaleNote('n', mapKind === 'osm' && 'tu tylko zwykłe albo podwójne',
-      'Na tej mapie nazwy są częścią gotowych obrazków, więc można je tylko podwoić razem z całą mapą. Co 5% zmieniają się na pozostałych mapach.');
-    scaleNote('d', !choices('d').length && 'tylko mapa prosta i wektorowa',
-      'Ta mapa to gotowe obrazki. „Detale” działają na mapie prostej i wektorowej.');
+    scaleNote('n', mapKind === 'osm' && Jezyk.t('tu tylko zwykłe albo podwójne'),
+      Jezyk.t('Na tej mapie nazwy są częścią gotowych obrazków, więc można je tylko podwoić razem z całą mapą. Co 5% zmieniają się na pozostałych mapach.'));
+    scaleNote('d', !choices('d').length && Jezyk.t('tylko mapa prosta i wektorowa'),
+      Jezyk.t('Ta mapa to gotowe obrazki. „Detale” działają na mapie prostej i wektorowej.'));
   }
   // dopisek pod nazwą kontrolki, która na tej mapie może mniej; bez niego wraca zwykły opis
   function scaleNote(k, note, why) {
@@ -226,14 +227,14 @@
       b.setAttribute('aria-label', b.title);
       b.onclick = function () { setScale(k, step ? choices(k)[choices(k).indexOf(scaleOf(k)) + step] : usual(k)); };
     }
-    button('scale-' + k + '-less', '−', k === 'd' ? 'mniej' : 'pomniejsz', -1);
-    button('scale-' + k, '', k === 'd' ? 'wróć do zwykłych' : 'wróć do 100%', 0);
-    button('scale-' + k + '-more', '+', k === 'd' ? 'więcej' : 'powiększ', 1);
+    button('scale-' + k + '-less', '−', k === 'd' ? Jezyk.t('mniej') : Jezyk.t('pomniejsz'), -1);
+    button('scale-' + k, '', k === 'd' ? Jezyk.t('wróć do zwykłych') : Jezyk.t('wróć do 100%'), 0);
+    button('scale-' + k + '-more', '+', k === 'd' ? Jezyk.t('więcej') : Jezyk.t('powiększ'), 1);
   }
   // wiersze jednego miejsca, a pod nimi przycisk zerujący tylko je
   function scaleList(box, rows) {
     rows.forEach(function (row) { scaleRow(box, row); });
-    var reset = box.appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', 'Zresetuj'));
+    var reset = box.appendChild(el('div', 'foot', '')).appendChild(el('button', 'all', Jezyk.t('Zresetuj')));
     reset.type = 'button';
     reset.onclick = function () {
       rows.forEach(function (row) { scales[row[0]] = usual(row[0]); });
@@ -346,7 +347,7 @@
     arrows.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-przesun"/></svg>';
     [title, arrows].forEach(function (handle) {
       handle.classList.add('grip');
-      handle.title = 'Przeciągnij, żeby przesunąć okienko';
+      handle.title = Jezyk.t('Przeciągnij, żeby przesunąć okienko');
       draggable(handle, function (p) {
         var r = box.getBoundingClientRect();
         grabbed = { x: innerWidth - r.right + p.clientX, y: r.top - p.clientY };
@@ -405,10 +406,10 @@
   function gb(n) { return (n / 1e9).toFixed(2).replace('.', ',') + ' GB'; }
   function showMapInfo() {
     var m = mapState;
-    var text = m.running && m.total ? m.message + ': ' + gb(m.done) + ' z ' + gb(m.total) : m.message;
+    var text = m.running && m.total ? m.message + ': ' + Jezyk.t('{0} z {1}').replace('{0}', gb(m.done)).replace('{1}', gb(m.total)) : m.message;
     $('map-info').textContent = m.running ? text : (m.message ? m.message + '. ' : '') +
-      (m.size ? 'Mapa na dysku: ' + gb(m.size) + ', z dnia ' + new Date(m.version * 1000).toLocaleDateString('pl-PL') + '.' : 'Nie ma mapy na dysku.');
-    $('map-update').textContent = m.running ? 'Wstrzymaj pobieranie' : m.partial ? 'Pobieraj mapę dalej' : 'Pobierz mapę offline';
+      (m.size ? Jezyk.t('Mapa na dysku: {0}, z dnia {1}.').replace('{0}', gb(m.size)).replace('{1}', new Date(m.version * 1000).toLocaleDateString('pl-PL')) : Jezyk.t('Nie ma mapy na dysku.'));
+    $('map-update').textContent = m.running ? Jezyk.t('Wstrzymaj pobieranie') : m.partial ? Jezyk.t('Pobieraj mapę dalej') : Jezyk.t('Pobierz mapę offline');
   }
   function setMapState(state) {
     mapState = state;
@@ -454,13 +455,13 @@
       bulletinPaths.close();
       drawBulletins();
     }
-    if (name === 'spammers') { if (!$('spammers').firstChild) { $('spammers-empty').hidden = true; $('spammers').appendChild(spin('Liczę ramki')); } readSpammers(); }
+    if (name === 'spammers') { if (!$('spammers').firstChild) { $('spammers-empty').hidden = true; $('spammers').appendChild(spin(Jezyk.t('Liczę ramki'))); } readSpammers(); }
   }
 
   function via(text, name, title) {
     var tag = el('span', 'via ' + text);
     tag.appendChild(icon(name));
-    tag.appendChild(document.createTextNode(text));
+    tag.appendChild(document.createTextNode(text === 'eter' ? Jezyk.t('eter') : Jezyk.t('net')));
     tag.title = title;
     return tag;
   }
@@ -486,8 +487,8 @@
     b.type = 'button';
     b.dataset.name = at.name;
     b.at = at;
-    b.title = 'Pokaż na mapie';
-    b.setAttribute('aria-label', 'Pokaż ' + at.name + ' na mapie');
+    b.title = Jezyk.t('Pokaż na mapie');
+    b.setAttribute('aria-label', Jezyk.t('Pokaż {0} na mapie').replace('{0}', at.name));
     b.appendChild(icon('flag'));
     return b;
   }
@@ -506,7 +507,7 @@
     if (document.documentElement.classList.contains('droid')) {
       when = (d ? kmText(d.km) + ' ' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d.bearing / 45) % 8] + '\n' : '') + (now() - s.ts < 86400 ? clock(s.ts).slice(0, -3) : ago(s.ts));
     }
-    var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? 'bez pozycji' : '');
+    var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? Jezyk.t('bez pozycji') : '');
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
     var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
     var write = takesMessages(s);
@@ -523,17 +524,17 @@
       if (own) {  // glob z ikony programu
         var globe = title.appendChild(el('img', 'eterion'));
         globe.src = 'icon.svg';
-        globe.alt = globe.title = 'Nadaje z Eteriona APRS';
+        globe.alt = globe.title = Jezyk.t('Nadaje z Eteriona APRS');
       }
-      if (air) title.appendChild(via('eter', 'radio', 'Odebrana z eteru'));
-      if (net) title.appendChild(via('net', 'aprsis', s.gate ? 'Z internetu, nadana w eter przez bramkę' : 'Odebrana z internetu'));
+      if (air) title.appendChild(via('eter', 'radio', Jezyk.t('Odebrana z eteru')));
+      if (net) title.appendChild(via('net', 'aprsis', s.gate ? Jezyk.t('Z internetu, nadana w eter przez bramkę') : Jezyk.t('Odebrana z internetu')));
       row.when = cells.appendChild(el('small', '', ''));
       row.note = cells.appendChild(el('small', 'note', ''));
       row.path = cells.appendChild(el('span', 'path', ''));
       row.appendChild(b);
       if (s.lat !== undefined) row.appendChild(flag(s));
       if (write) {
-        var send = row.appendChild(el('button', 'write', 'Wyślij depeszę'));
+        var send = row.appendChild(el('button', 'write', Jezyk.t('Wyślij depeszę')));
         send.dataset.name = s.name;
       }
     }
@@ -582,7 +583,7 @@
     var ul = $('stations'), used = Object.create(null);
     place(ul, list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = stationRow(s)); }), stationRows, used);
     stationRows = used;
-    showEmpty('stations', list, all, 'Żadna stacja nie pasuje.', 'Czekam na pierwszą stację.');
+    showEmpty('stations', list, all, Jezyk.t('Żadna stacja nie pasuje.'), Jezyk.t('Czekam na pierwszą stację.'));
     $('stations-clear').hidden = !all.length;
   }
 
@@ -600,8 +601,8 @@
       var head = b.appendChild(el('span', 'head'));
       head.appendChild(symbol(s.symbol));
       var title = head.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
-      if (air) title.appendChild(via('eter', 'radio', 'Odebrana z eteru'));
-      if (net) title.appendChild(via('net', 'aprsis', s.gate ? 'Z internetu, nadana w eter przez bramkę' : 'Odebrana z internetu'));
+      if (air) title.appendChild(via('eter', 'radio', Jezyk.t('Odebrana z eteru')));
+      if (net) title.appendChild(via('net', 'aprsis', s.gate ? Jezyk.t('Z internetu, nadana w eter przez bramkę') : Jezyk.t('Odebrana z internetu')));
       if (w.temperature !== undefined) head.appendChild(el('b', 'temp', num(w.temperature) + ' °C'));
       row.when = b.appendChild(el('small', '', ''));
       weatherLines(w).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
@@ -621,7 +622,7 @@
     var used = Object.create(null);
     place($('weather'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = weatherRow(s)); }), weatherRows, used);
     weatherRows = used;
-    showEmpty('weather', list, all, 'Żaden raport nie pasuje.', 'Nie odebrano jeszcze żadnego raportu pogodowego.');
+    showEmpty('weather', list, all, Jezyk.t('Żaden raport nie pasuje.'), Jezyk.t('Nie odebrano jeszcze żadnego raportu pogodowego.'));
   }
 
   var telemetryRows = Object.create(null);
@@ -638,8 +639,8 @@
       var head = b.appendChild(el('span', 'head'));
       head.appendChild(symbol(s.symbol));
       var title = head.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
-      if (air) title.appendChild(via('eter', 'radio', 'Odebrana z eteru'));
-      if (net) title.appendChild(via('net', 'aprsis', s.gate ? 'Z internetu, nadana w eter przez bramkę' : 'Odebrana z internetu'));
+      if (air) title.appendChild(via('eter', 'radio', Jezyk.t('Odebrana z eteru')));
+      if (net) title.appendChild(via('net', 'aprsis', s.gate ? Jezyk.t('Z internetu, nadana w eter przez bramkę') : Jezyk.t('Odebrana z internetu')));
       row.when = b.appendChild(el('small', '', ''));
       if (s.tdef && s.tdef.title) b.appendChild(el('small', 'note', s.tdef.title));
       telemetryLines(s).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
@@ -658,7 +659,7 @@
     var used = Object.create(null);
     place($('telemetry'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = telemetryRow(s)); }), telemetryRows, used);
     telemetryRows = used;
-    showEmpty('telemetry', list, all, 'Żaden raport nie pasuje.', 'Nie odebrano jeszcze żadnej telemetrii.');
+    showEmpty('telemetry', list, all, Jezyk.t('Żaden raport nie pasuje.'), Jezyk.t('Nie odebrano jeszcze żadnej telemetrii.'));
   }
 
   function drawFrames() {
@@ -701,9 +702,9 @@
         if (f.audio) f.node.appendChild(decoders(f));
         f.node.appendChild(icon(f.source));
         f.node.appendChild(b);
-        f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[kindOf(f)] || kindOf(f)) + (f.repeated ? ', powtórka' : '')));
+        f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[kindOf(f)] || kindOf(f)) + (f.repeated ? ', ' + Jezyk.t('powtórka') : '')));
         f.node.appendChild(framePath(f));
-        if (f.app) f.node.appendChild(el('div', 'path', 'Program: ' + f.app));
+        if (f.app) f.node.appendChild(el('div', 'path', Jezyk.t('Program') + ': ' + f.app));
         f.node.appendChild(el('code', '', f.raw));
       }
       box.appendChild(f.node);
@@ -728,14 +729,14 @@
         path.setAttribute('class', kind);
         path.setAttribute('d', paths[kind]);
       });
-      text.push('Dekodery Direwolfa, które odebrały ramkę: ' + (marks.length - count.nic) + ' z ' + marks.length);
-      if (count.ok) text.push('zielone, bez błędu: ' + count.ok);
-      if (count.bit) text.push('żółte, po drobnej naprawie: ' + count.bit);
-      if (count.wiecej) text.push('pomarańczowe, po większej naprawie: ' + count.wiecej);
-      if (count.nic) text.push('szare, nic nie odebrały: ' + count.nic);
+      text.push(Jezyk.t('Dekodery Direwolfa, które odebrały ramkę: {0} z {1}').replace('{0}', marks.length - count.nic).replace('{1}', marks.length));
+      if (count.ok) text.push(Jezyk.t('zielone, bez błędu') + ': ' + count.ok);
+      if (count.bit) text.push(Jezyk.t('żółte, po drobnej naprawie') + ': ' + count.bit);
+      if (count.wiecej) text.push(Jezyk.t('pomarańczowe, po większej naprawie') + ': ' + count.wiecej);
+      if (count.nic) text.push(Jezyk.t('szare, nic nie odebrały') + ': ' + count.nic);
     }
     var level = /^(\d+)\((\d+)\/(\d+)\)$/.exec(f.audio);
-    text.push('Poziom audio: ' + (level ? level[1] + ' (ton 1200 Hz: ' + level[2] + ', ton 2200 Hz: ' + level[3] + ')' : f.audio));
+    text.push(Jezyk.t('Poziom audio') + ': ' + (level ? level[1] + ' ' + Jezyk.t('(ton 1200 Hz: {0}, ton 2200 Hz: {1})').replace('{0}', level[2]).replace('{1}', level[3]) : f.audio));
     box.title = text.join('\n');
     if (!marks.length) box.textContent = 'audio ' + f.audio;
     return box;
@@ -744,30 +745,30 @@
     return pathBox(f.raw.slice(0, f.raw.indexOf(':')).split(',').slice(1), f.gate, f.source === 'radio');
   }
   function pathBox(hops, gate, radio) {
-    var used = -1, box = el('div', 'path', 'Ścieżka: ');
+    var used = -1, box = el('div', 'path', Jezyk.t('Ścieżka') + ': ');
     hops.forEach(function (h, i) { if (h.slice(-1) === '*') used = i; });  // gwiazdka: tędy i wcześniej już przeszła
     hops.forEach(function (h, i) {
       if (i) box.appendChild(document.createTextNode(', '));
       box.appendChild(i <= used ? el('b', '', h) : document.createTextNode(h));
     });
-    if (!hops.length) box.appendChild(document.createTextNode('brak'));
-    if (gate) box.appendChild(document.createTextNode(' (z internetu przez bramkę ' + gate + ')'));
-    else if (radio && used < 0) box.appendChild(document.createTextNode(' (usłyszana bezpośrednio)'));
-    box.title = 'Pogrubione: digi, przez które ramka już przeszła';
+    if (!hops.length) box.appendChild(document.createTextNode(Jezyk.t('brak')));
+    if (gate) box.appendChild(document.createTextNode(' ' + Jezyk.t('(z internetu przez bramkę {0})').replace('{0}', gate)));
+    else if (radio && used < 0) box.appendChild(document.createTextNode(' ' + Jezyk.t('(usłyszana bezpośrednio)')));
+    box.title = Jezyk.t('Pogrubione: digi, przez które ramka już przeszła');
     return box;
   }
   function drawFramesInfo() {
     $('frames-empty').hidden = frames.length > 0 || !framesEnd;
-    $('frames-empty').textContent = frameText || Object.keys(hiddenKinds).length ? 'Żadna ramka od uruchomienia nie pasuje do filtra.' : 'Nie odebrano jeszcze żadnej ramki.';
+    $('frames-empty').textContent = frameText || Object.keys(hiddenKinds).length ? Jezyk.t('Żadna ramka od uruchomienia nie pasuje do filtra.') : Jezyk.t('Nie odebrano jeszcze żadnej ramki.');
     $('frames-new').hidden = !framesUnseen;
-    $('frames-new').textContent = 'Nowe ramki: ' + framesUnseen + ', pokaż';
+    $('frames-new').textContent = Jezyk.t('Nowe ramki: {0}, pokaż').replace('{0}', framesUnseen);
     $('frames-more').hidden = !frames.length && framesEnd;
-    var text = framesError || (framesEnd ? period ? 'Starsze ramki ukrywa wybór „z ostatnich”.' : 'To pierwsza ramka od uruchomienia. Wcześniejsze są w dzienniku w katalogu ~/.eterion/dziennik.' : '');
+    var text = framesError || (framesEnd ? period ? Jezyk.t('Starsze ramki ukrywa wybór „z ostatnich”.') : Jezyk.t('To pierwsza ramka od uruchomienia. Wcześniejsze są w dzienniku w katalogu ~/.eterion/dziennik.') : '');
     if (text || !framesBusy) $('frames-more').textContent = text;  // kręciołek tylko podczas wczytywania
     else if (!$('frames-more').querySelector('.spin')) {
       $('frames-more').textContent = '';
       $('frames-more').appendChild(el('i', 'spin'));
-      $('frames-more').appendChild(document.createTextNode(' Wczytuję starsze'));
+      $('frames-more').appendChild(document.createTextNode(' ' + Jezyk.t('Wczytuję starsze')));
     }
   }
   function moreFrames() {
@@ -791,7 +792,7 @@
     }, function () {
       if (asked !== framesAsk) return;
       framesBusy = false;
-      framesError = 'Nie udało się wczytać starszych ramek. Przewiń jeszcze raz.';
+      framesError = Jezyk.t('Nie udało się wczytać starszych ramek. Przewiń jeszcze raz.');
       drawFramesInfo();
     });
   }
@@ -867,7 +868,7 @@
   function drawDetails(rows) {
     var s = stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
-    var back = el('button', '', 'Powrót');
+    var back = el('button', '', Jezyk.t('Powrót'));
     back.onclick = function () {
       var was = selected;
       selected = null;
@@ -875,7 +876,7 @@
       openTab(stationFrom);
     };
     box.appendChild(back);
-    if (!s) { box.appendChild(el('p', 'empty', 'Tej stacji już nie ma na liście.')); return; }
+    if (!s) { box.appendChild(el('p', 'empty', Jezyk.t('Tej stacji już nie ma na liście.'))); return; }
     var h = el('h2');
     h.appendChild(symbol(s.symbol));
     h.appendChild(el('span', '', s.name));
@@ -883,51 +884,51 @@
     box.appendChild(el('p', '', ago(s.ts) + ', ' + howHeard(s)));
     // na górze, żeby nie trzeba było przewijać; tu także do stacji, która nie zgłosiła obsługi wiadomości
     if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
-      var write = box.appendChild(el('button', 'main write-top', 'Wyślij depeszę'));
+      var write = box.appendChild(el('button', 'main write-top', Jezyk.t('Wyślij depeszę')));
       write.onclick = function () { depesze.open(s.name); };
-      var ask = box.appendChild(el('button', 'ask-top', 'Odpytaj'));
+      var ask = box.appendChild(el('button', 'ask-top', Jezyk.t('Odpytaj')));
       ask.onclick = function () { zapytania.open(s.name); };
     }
     var dl = el('dl'), d = distance(s);
     function row(label, value) { if (value) { dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', '', value)); } }
-    row('Opis', s.comment);
-    row('Status', s.status);
-    row('Program', s.app);
-    row('Odległość', d && kmText(d.km) + ', azymut ' + d.bearing + '°');
-    row('Pozycja', s.lat !== undefined && s.lat.toFixed(5) + ', ' + s.lon.toFixed(5));
-    row('Ruch', motionText(s));
-    row('Wysokość', s.altitude && s.altitude + ' m n.p.m.');
-    row('Pogoda', s.weather && weatherText(s.weather) + (s.ts - (s.weather_ts || s.ts) >= 60 ? ' (' + ago(s.weather_ts) + ')' : ''));
-    row('Telemetria', s.telemetry && telemetryLines(s).join('; ') + (s.ts - (s.telemetry_ts || s.ts) >= 60 ? ' (' + ago(s.telemetry_ts) + ')' : ''));
-    row('Ścieżka', s.path);
-    row('Nadaje', s.sender !== s.name && s.sender);
-    row('Ramki', String(s.count));
+    row(Jezyk.t('Opis'), s.comment);
+    row(Jezyk.t('Status'), s.status);
+    row(Jezyk.t('Program'), s.app);
+    row(Jezyk.t('Odległość'), d && kmText(d.km) + ', ' + Jezyk.t('azymut') + ' ' + d.bearing + '°');
+    row(Jezyk.t('Pozycja'), s.lat !== undefined && s.lat.toFixed(5) + ', ' + s.lon.toFixed(5));
+    row(Jezyk.t('Ruch'), motionText(s));
+    row(Jezyk.t('Wysokość'), s.altitude && s.altitude + ' ' + Jezyk.t('m n.p.m.'));
+    row(Jezyk.t('Pogoda'), s.weather && weatherText(s.weather) + (s.ts - (s.weather_ts || s.ts) >= 60 ? ' (' + ago(s.weather_ts) + ')' : ''));
+    row(Jezyk.t('Telemetria'), s.telemetry && telemetryLines(s).join('; ') + (s.ts - (s.telemetry_ts || s.ts) >= 60 ? ' (' + ago(s.telemetry_ts) + ')' : ''));
+    row(Jezyk.t('Ścieżka'), s.path);
+    row(Jezyk.t('Nadaje'), s.sender !== s.name && s.sender);
+    row(Jezyk.t('Ramki'), String(s.count));
     box.appendChild(dl);
     var from = s.sender || s.name;
     if (from !== config.call) {
-      var hide = el('button', '', 'Zablokuj ' + from);
+      var hide = el('button', '', Jezyk.t('Zablokuj {0}').replace('{0}', from));
       hide.style.margin = '12px 8px 0 0';
       hide.onclick = function () { openTab('blocked'); block(from, true); };
       box.appendChild(hide);
     }
     if (s.lat !== undefined) {
-      var show = el('button', '', 'Pokaż na mapie');
+      var show = el('button', '', Jezyk.t('Pokaż na mapie'));
       show.style.marginTop = '12px';
       show.onclick = function () { showOnMap(s, 13); };
       box.appendChild(show);
     }
     if (rows) {
       old = el('div', 'rows');
-      old.appendChild(el('h3', '', 'Ostatnie ramki'));
+      old.appendChild(el('h3', '', Jezyk.t('Ostatnie ramki')));
       if (rows.length) {
-        var clear = old.appendChild(el('button', '', 'Wyczyść')), of = s.name;
+        var clear = old.appendChild(el('button', '', Jezyk.t('Wyczyść'))), of = s.name;
         clear.type = 'button';
-        twice(clear, 'Na pewno wyczyścić?', function (b) { api('/api/clear', { what: 'frames', name: of }).catch(failed(b)); });
+        twice(clear, Jezyk.t('Na pewno wyczyścić?'), function (b) { api('/api/clear', { what: 'frames', name: of }).catch(failed(b)); });
       }
       rows.forEach(function (f) {
         var line = old.appendChild(el('code', 'raw', clock(f.ts) + '  ' + f.raw));
         if (f.audio) line.insertBefore(decoders(f), line.firstChild);
-        if (f.app) line.appendChild(el('div', '', 'Program: ' + f.app));
+        if (f.app) line.appendChild(el('div', '', Jezyk.t('Program') + ': ' + f.app));
       });
     }
     if (old) box.appendChild(old);
@@ -949,11 +950,11 @@
     return base && ssid.value && base.indexOf('-') < 0 ? base + '-' + ssid.value : base;
   }
   // przyjęte w APRS znaczenia końcówek; to zwyczaj, nie wymóg
-  var SSID = ['stacja domowa', 'dodatkowa', 'dodatkowa', 'dodatkowa', 'dodatkowa', 'telefon, inne sieci', 'teren, satelita', 'ręczne radio',
-    'łódź, drugi pojazd', 'samochód', 'bramka internetowa', 'balon, samolot', 'lokalizator', 'stacja pogodowa', 'ciężarówka', 'dodatkowa'];
+  var SSID = [Jezyk.t('stacja domowa'), Jezyk.t('dodatkowa'), Jezyk.t('dodatkowa'), Jezyk.t('dodatkowa'), Jezyk.t('dodatkowa'), Jezyk.t('telefon, inne sieci'), Jezyk.t('teren, satelita'), Jezyk.t('ręczne radio'),
+    Jezyk.t('łódź, drugi pojazd'), Jezyk.t('samochód'), Jezyk.t('bramka internetowa'), Jezyk.t('balon, samolot'), Jezyk.t('lokalizator'), Jezyk.t('stacja pogodowa'), Jezyk.t('ciężarówka'), Jezyk.t('dodatkowa')];
   function callFields(call, ssid) {
     SSID.forEach(function (about, n) {
-      var option = ssid.appendChild(el('option', '', (n ? '-' + n : 'brak') + ', ' + about));
+      var option = ssid.appendChild(el('option', '', (n ? '-' + n : Jezyk.t('brak')) + ', ' + about));
       option.value = n || '';
     });
     // wpisany w całości „SP3ABC-7” rozchodzi się na oba pola
@@ -962,7 +963,7 @@
   callFields(field('call'), field('ssid'));
   function fillSettings() {
     setCall(field('call'), field('ssid'), config.call);
-    ['lat', 'lon', 'path', 'map', 'map_tone', 'theme', 'spam_count', 'spam_minutes'].forEach(function (k) { field(k).value = config[k] === null || config[k] === undefined ? '' : config[k]; });
+    ['lat', 'lon', 'path', 'map', 'map_tone', 'theme', 'lang', 'spam_count', 'spam_minutes'].forEach(function (k) { field(k).value = config[k] === null || config[k] === undefined ? '' : config[k]; });
     field('ascii').checked = config.ascii;
     field('transmit').checked = config.transmit;
     field('remember').checked = config.remember;
@@ -973,12 +974,12 @@
         if (f.type === 'checkbox') f.checked = config[g][k]; else f.value = config[g][k];
       });
     });
-    field('smtp.password').placeholder = config.smtp.password_set ? 'zapisane, puste = bez zmian' : '';
+    field('smtp.password').placeholder = config.smtp.password_set ? Jezyk.t('zapisane, puste = bez zmian') : '';
     symbols.show(config.beacon.symbol);
   }
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
-    var out = { call: getCall(field('call'), field('ssid')), lat: coord('lat'), lon: coord('lon'), map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked, remember: field('remember').checked };
+    var out = { call: getCall(field('call'), field('ssid')), lat: coord('lat'), lon: coord('lon'), map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value, lang: field('lang').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked, remember: field('remember').checked };
     ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); if (f) out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
@@ -986,10 +987,11 @@
     return out;
   }
   var formDirty = false, saving = 0;  // ile zapisów czeka na odpowiedź
-  var LOOK = ['map', 'map_tone', 'theme'];  // działają i zapisują się od razu po wyborze, więc nie czekają na „Zapisz”
+  var LOOK = ['map', 'map_tone', 'theme', 'lang'];  // działają i zapisują się od razu po wyborze, więc nie czekają na „Zapisz”
   $('tab-settings').oninput = $('tab-settings').onchange = function (e) { if (LOOK.indexOf(e.target.name) < 0) formDirty = true; };
   function useConfig(c, fill, quiet) {
     config = c;
+    if (window.Jezyk && Jezyk.set(c.lang || 'pl')) { location.reload(); return; }
     drawBlocked();
     $('own').textContent = c.call || 'Eterion APRS';
     if (fill) {
@@ -999,14 +1001,14 @@
     }
     else if (!saving && !quiet) {
       $('saved').className = 'bad';
-      $('saved').textContent = 'Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.';
+      $('saved').textContent = Jezyk.t('Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.');
     }
     mapa.setBase();
     mapa.drawOwn();
     refresh();
   }
   function confirmSaved(note) {
-    note.textContent = 'Zapisano';
+    note.textContent = Jezyk.t('Zapisano');
     setTimeout(function () { note.textContent = ''; }, 3000);
   }
   function saveConfig(data, fill) {
@@ -1035,6 +1037,7 @@
     saveConfig(Object.assign({}, config, look), !formDirty);
   }
   field('map').onchange = field('map_tone').onchange = saveLook;
+  field('lang').onchange = saveLook;
   field('theme').onchange = function () {
     var last = (config.theme_maps || {})[this.value];
     if (last) {
@@ -1077,12 +1080,12 @@
   }
   function drawSpammers(data) {
     var box = document.createDocumentFragment();
-    $('spammers-rule').textContent = 'Od ' + data.count + ' ramek przez radio w ' + data.minutes + ' min.';
+    $('spammers-rule').textContent = Jezyk.t('Próg przez radio: ramek: {0}, minut: {1}.').replace('{0}', data.count).replace('{1}', data.minutes);
     data.list.forEach(function (s) {
-      var li = el('li'), who = el('button', 'who'), hide = el('button', '', 'Zablokuj');
+      var li = el('li'), who = el('button', 'who'), hide = el('button', '', Jezyk.t('Zablokuj'));
       who.type = hide.type = 'button';
       who.appendChild(el('span', 'name', s.name));
-      who.appendChild(el('small', '', s.count + ' ramek, średnio co ' + (s.every < 120 ? Math.round(s.every) + ' s' : Math.round(s.every / 60) + ' min') + ', ostatnia ' + ago(s.last)));
+      who.appendChild(el('small', '', Jezyk.t('ramek') + ': ' + s.count + ', ' + Jezyk.t('średnio co {0}').replace('{0}', s.every < 120 ? Math.round(s.every) + ' s' : Math.round(s.every / 60) + ' min') + ', ' + Jezyk.t('ostatnia {0}').replace('{0}', ago(s.last))));
       if (stations[s.name]) who.onclick = function () { select(s.name, true); };
       else who.disabled = true;  // nadaje tylko obiekty: nie ma własnej stacji do pokazania
       hide.onclick = function () {
@@ -1102,7 +1105,7 @@
     });
     $('spammers').textContent = '';
     $('spammers').appendChild(box);
-    $('spammers-empty').textContent = 'Nikt nie nadaje za często.';
+    $('spammers-empty').textContent = Jezyk.t('Nikt nie nadaje za często.');
     $('spammers-empty').hidden = data.list.length > 0;
   }
   $('spammers-set').onclick = function () { openSettings('set-zamulacze'); };
@@ -1120,7 +1123,7 @@
   function drawBlocked() {
     var list = (config && config.blocked) || [], box = document.createDocumentFragment();
     list.forEach(function (call) {
-      var li = el('li'), b = el('button', '', 'Odblokuj');
+      var li = el('li'), b = el('button', '', Jezyk.t('Odblokuj'));
       b.type = 'button';
       b.onclick = function () { block(call, false); };
       li.appendChild(el('span', 'name', call));
@@ -1190,7 +1193,7 @@
     $('about-version').textContent = version || '–';
     $('about-call').textContent = (config && config.call) || '–';
     var list = Object.keys(stations).map(function (k) { return stations[k]; });
-    $('about-stations').textContent = list.length + ', w tym z radia ' + list.filter(isRadio).length;
+    $('about-stations').textContent = list.length + ', ' + Jezyk.t('w tym z radia') + ' ' + list.filter(isRadio).length;
     $('about-address').textContent = location.host;
   }
   $('set-about').addEventListener('toggle', drawAbout);
@@ -1216,16 +1219,16 @@
     } else if (error) beaconWaitEnd = 0;
     var left = Math.ceil((beaconWaitEnd - Date.now()) / 1000);
     if (left > 0) {
-      showBeacon('Beacon można znów nadać za ' + left + ' s');
+      showBeacon(Jezyk.t('Beacon można znów nadać za {0} s').replace('{0}', left));
       return;
     }
     clearInterval(beaconTick);
     beaconTick = 0;
     var b = beaconState, sent = b.state === 'nadano' || b.state === 'przekazano', parts = [];
     if (error || (b.state && !sent)) { showBeacon(error || b.state); return; }
-    if (sent && b.last) parts.push('Wysłano ' + ago(b.last));
-    if (parts.length && b.echo.length) parts.push('powtórzył ' + b.echo.join(', '));
-    if (b.next) parts.push((parts.length ? 'następny o ' : 'Następny o ') + clock(b.next).slice(0, 5));
+    if (sent && b.last) parts.push(Jezyk.t('Wysłano {0}').replace('{0}', ago(b.last)));
+    if (parts.length && b.echo.length) parts.push(Jezyk.t('powtórzył {0}').replace('{0}', b.echo.join(', ')));
+    if (b.next) parts.push((parts.length ? Jezyk.t('następny o {0}') : Jezyk.t('Następny o {0}')).replace('{0}', clock(b.next).slice(0, 5)));
     showBeacon('', parts);
   }
   $('beacon').onclick = function () {
@@ -1263,18 +1266,18 @@
     var box = document.createDocumentFragment();
     bulletins.forEach(function (b) {
       var li = el('li'), mine = b.dir === 'out', state = ago(b.ts);
-      li.appendChild(el('span', 'name ' + (mine ? 'nadane' : b.source), (mine ? 'Ty' : b.sender) + ', nr ' + b.slot));
+      li.appendChild(el('span', 'name ' + (mine ? 'nadane' : b.source), (mine ? Jezyk.t('Ty') : b.sender) + ', ' + Jezyk.t('nr') + ' ' + b.slot));
       li.appendChild(el('div', '', b.text));
-      if (mine) state = !b.left ? 'zakończony, ' + state : b.due <= now() ? 'czeka na nadanie' : 'nadano ' + state + ', zostało nadań: ' + b.left + ', następne o ' + clock(b.due).slice(0, 5);
-      var small = el('small', '', state + ', ścieżka: ' + (b.path || 'brak') + ' ');
+      if (mine) state = !b.left ? Jezyk.t('zakończony') + ', ' + state : b.due <= now() ? Jezyk.t('czeka na nadanie') : Jezyk.t('nadano {0}, zostało nadań: {1}, następne o {2}').replace('{0}', state).replace('{1}', b.left).replace('{2}', clock(b.due).slice(0, 5));
+      var small = el('small', '', state + ', ' + Jezyk.t('ścieżka') + ': ' + (b.path || Jezyk.t('brak')) + ' ');
       if (mine && b.left) {
-        var stop = el('button', '', 'Przerwij');
+        var stop = el('button', '', Jezyk.t('Przerwij'));
         stop.onclick = function () { stop.disabled = true; api('/api/bulletin', { action: 'stop', id: b.id }); };
         small.appendChild(stop);
       }
       li.appendChild(small);
       li.appendChild(Pomoc.cross('biuletyn ' + [b.dir, b.sender, b.slot, b.text].join(' '),
-        mine && b.left ? 'Usuń biuletyn i przestań go nadawać' : 'Usuń biuletyn',
+        mine && b.left ? Jezyk.t('Usuń biuletyn i przestań go nadawać') : Jezyk.t('Usuń biuletyn'),
         function (x) { api('/api/bulletin', { action: 'delete', id: b.id }).catch(failed(x)); }));
       box.appendChild(li);
     });
@@ -1288,14 +1291,14 @@
   document.addEventListener('visibilitychange', readBulletins);
   bulletinForm.text.oninput = function () {
     $('bulletin-state').className = '';
-    $('bulletin-state').textContent = this.value ? this.value.length + ' z 67' : '';
+    $('bulletin-state').textContent = this.value ? Jezyk.t('{0} z 67').replace('{0}', this.value.length) : '';
   };
   $('bulletin-form').onsubmit = function (e) {
     e.preventDefault();
     var button = this.querySelector('button.main'), state = $('bulletin-state');
     button.disabled = true;
     api('/api/bulletin', { slot: bulletinForm.slot.value, text: bulletinForm.text.value, path: bulletinForm.path.value, repeat: bulletinForm.repeat.value })
-      .then(function () { bulletinForm.text.value = ''; state.className = ''; state.textContent = 'Przekazano do nadania'; },
+      .then(function () { bulletinForm.text.value = ''; state.className = ''; state.textContent = Jezyk.t('Przekazano do nadania'); },
         function (e) { state.className = 'bad'; state.textContent = e.message; })
       .then(function () { button.disabled = false; });
   };
@@ -1305,8 +1308,8 @@
   // --- podgląd zdalnego sterowania ---
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
-  var VIEWS = { stations: 'Stacje', station: 'Stacja', weather: 'Meteo', telemetry: 'Telemetria', spammers: 'Flood', chats: 'Depesze', chat: 'Rozmowa z',
-    bulletins: 'Biuletyn', frames: 'Ramki', console: 'Monitor', blocked: 'Blokady', settings: 'Ustawienia' };
+  var VIEWS = { stations: Jezyk.t('Stacje'), station: Jezyk.t('Stacja'), weather: Jezyk.t('Meteo'), telemetry: Jezyk.t('Telemetria'), spammers: Jezyk.t('Flood'), chats: Jezyk.t('Depesze'), chat: Jezyk.t('Rozmowa z'),
+    bulletins: Jezyk.t('Biuletyn'), frames: Jezyk.t('Ramki'), console: Jezyk.t('Monitor'), blocked: Jezyk.t('Blokady'), settings: Jezyk.t('Ustawienia') };
   function tellView() {
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
@@ -1333,8 +1336,8 @@
     // przy kilku interfejsach pokazujemy ten, za którym idziemy, albo ten, który coś ostatnio zrobił
     r.clients.forEach(function (x) { if (x.name === (following || (last && last.name))) c = x; });
     shownRemote = c.name;
-    $('remote-who').textContent = '⇄ ' + c.name + (r.clients.length > 1 ? ' (podłączonych: ' + r.clients.length + ')' : '');
-    $('remote-view').textContent = c.view ? 'ma otwarte: ' + (VIEWS[c.view.tab] || c.view.tab) + (c.view.name ? ' ' + c.view.name : '') : 'jest podłączony';
+    $('remote-who').textContent = '⇄ ' + c.name + (r.clients.length > 1 ? ' ' + Jezyk.t('(podłączonych: {0})').replace('{0}', r.clients.length) : '');
+    $('remote-view').textContent = c.view ? Jezyk.t('ma otwarte') + ': ' + (VIEWS[c.view.tab] || c.view.tab) + (c.view.name ? ' ' + c.view.name : '') : Jezyk.t('jest podłączony');
     $('remote-last').textContent = last ? clock(last.ts) + ' ' + last.text : '';
     if (!$('remote-log').hidden) drawRemoteLog();
     if (following) follow(c.view);
@@ -1384,7 +1387,7 @@
   }
   $('quit').onclick = function () {
     if (!quitArmed) {
-      $('quit').textContent = 'Zamknąć program?';
+      $('quit').textContent = Jezyk.t('Zamknąć program?');
       $('quit').classList.add('armed');
       quitArmed = setTimeout(disarmQuit, 4000);
       return;
@@ -1411,18 +1414,18 @@
     picking = on;
     document.body.classList.toggle('picking', on);
     $('pick-cancel').hidden = !on;
-    pickNote(on ? 'Kliknij na mapie miejsce swojej stacji' : '');
+    pickNote(on ? Jezyk.t('Kliknij na mapie miejsce swojej stacji') : '');
   }
-  twice($('stations-clear'), 'Na pewno?', function (b) { api('/api/clear', { what: 'stations' }).catch(failed(b)); });
-  twice($('frames-clear'), 'Na pewno wyczyścić?', function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
-  twice($('frames-old'), 'Na pewno usunąć ramki starsze niż 7 dni?', function (b) { api('/api/clear', { what: 'old-frames' }).catch(failed(b)); });
+  twice($('stations-clear'), Jezyk.t('Na pewno?'), function (b) { api('/api/clear', { what: 'stations' }).catch(failed(b)); });
+  twice($('frames-clear'), Jezyk.t('Na pewno wyczyścić?'), function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
+  twice($('frames-old'), Jezyk.t('Na pewno usunąć ramki starsze niż 7 dni?'), function (b) { api('/api/clear', { what: 'old-frames' }).catch(failed(b)); });
 
   // --- tryb pracy w ustawieniach (zawsze tego komputera, także w trybie „interfejs”) ---
 
   var localMode = '';
   function drawMode(m) {
     localMode = m;
-    $('mode-now').textContent = 'Aktualny tryb: ' + ({ normalny: 'Lokalny', serwer: 'Serwer', interfejs: 'Interfejs' }[m] || m);
+    $('mode-now').textContent = Jezyk.t('Aktualny tryb') + ': ' + ({ normalny: Jezyk.t('Lokalny'), serwer: Jezyk.t('Serwer'), interfejs: Jezyk.t('Interfejs') }[m] || m);
   }
   function tellServer() {  // po przejściu w tryb serwer: okno można zamknąć, program działa dalej
     if (!localStorage.getItem('nowy-serwer')) return;
@@ -1487,7 +1490,7 @@
     formDirty = true;
     field('lat').value = p.lat.toFixed(5);
     field('lon').value = p.lng.toFixed(5);
-    pickNote('Kliknij „Zapisz”, żeby zachować pozycję');
+    pickNote(Jezyk.t('Kliknij „Zapisz”, żeby zachować pozycję'));
   });
   $('map-update').onclick = function () { (mapState.running ? mapStop : mapStart)(); };
 
@@ -1522,7 +1525,7 @@
     var view = $('tab-console'), box = $('console');
     // przewinięte w górę zostaje na miejscu, na dole idzie za nowymi liniami
     var follow = opened === true || view.scrollHeight - view.scrollTop - view.clientHeight < 30;
-    if (opened === true && !box.firstChild) box.appendChild(spin('Wczytuję konsolę'));
+    if (opened === true && !box.firstChild) box.appendChild(spin(Jezyk.t('Wczytuję konsolę')));
     var query = consolePos === null ? '' : '?od=' + consolePos + '&plik=' + consoleId;
     api('/api/console' + query).then(function (data) {
       consoleBusy = false;
@@ -1534,8 +1537,8 @@
       data.lines.forEach(function (line) { part.appendChild(consoleLine(line)); });
       box.appendChild(part);
       while (box.childNodes.length > CONSOLE_LINES) box.removeChild(box.firstChild);
-      $('console-info').textContent = data.exists ? 'Direwolf, ostatni wpis: ' + stamp(data.time) + (consoleColor || !box.firstChild ? '' : ' · log bez kolorów')
-        : 'Brak pliku ' + data.path + '. Pojawi się, gdy Direwolfa uruchomi skrypt aprs-start.';
+      $('console-info').textContent = data.exists ? Jezyk.t('Direwolf, ostatni wpis') + ': ' + stamp(data.time) + (consoleColor || !box.firstChild ? '' : ' · ' + Jezyk.t('log bez kolorów'))
+        : Jezyk.t('Brak pliku {0}. Pojawi się, gdy Direwolfa uruchomi skrypt aprs-start.').replace('{0}', data.path);
       if (follow) view.scrollTop = view.scrollHeight;
       consoleTimer = setTimeout(readConsole, 2000);
     }, function () {
@@ -1608,9 +1611,10 @@
   function setLink(source, state) {
     var b = $('link-' + source);
     b.className = 'link ' + state.state;
-    b.title = b.textContent + ': ' + state.text;  // w małym oknie zostaje sama lampka, nazwę daje dymek
+    var text = Jezyk.t(state.text);  // tekst stanu przychodzi z programu po polsku
+    b.title = b.textContent + ': ' + text;  // w małym oknie zostaje sama lampka, nazwę daje dymek
     b.setAttribute('aria-label', b.title);
-    if (source === 'mail') $('mail-state').textContent = state.text;
+    if (source === 'mail') $('mail-state').textContent = text;
   }
   function addFrame(f) {
     if (!frameShown(f)) return;

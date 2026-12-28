@@ -7,7 +7,7 @@ window.Zakladki = function (map, button, locator) {
   var panel = el('div', 'bookmarks'), editing = null, made = 0;
   panel.hidden = true;
   panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', 'Zakładki mapy');
+  panel.setAttribute('aria-label', Jezyk.t('Zakładki mapy'));
   // kliknięcia, kółko i strzałki w okienku nie mogą ruszać mapy pod spodem
   L.DomEvent.disableClickPropagation(panel);
   L.DomEvent.disableScrollPropagation(panel);
@@ -72,9 +72,9 @@ window.Zakladki = function (map, button, locator) {
   function row(mark) {
     var li = el('li');
     if (editing === mark.id) {
-      var form = el('form'), field = input(mark.n, 'Nazwa zakładki');
+      var form = el('form'), field = input(mark.n, Jezyk.t('Nazwa zakładki'));
       form.appendChild(field);
-      form.appendChild(textButton('OK', 'Zapisz nazwę', 'submit'));
+      form.appendChild(textButton('OK', Jezyk.t('Zapisz nazwę'), 'submit'));
       form.onsubmit = function (e) {
         e.preventDefault();
         editing = null;
@@ -86,25 +86,25 @@ window.Zakladki = function (map, button, locator) {
     }
     var name = textButton(mark.n);
     name.className = 'name';
-    name.title = 'Pokaż na mapie';
+    name.title = Jezyk.t('Pokaż na mapie');
     name.onclick = function () { go(mark); };
-    var rename = textButton('✎', 'Zmień nazwę');
+    var rename = textButton('✎', Jezyk.t('Zmień nazwę'));
     rename.onclick = function () { editing = mark.id; draw(); };
     li.appendChild(name);
     li.appendChild(rename);
-    var remove = textButton('✕', 'Usuń zakładkę');
+    var remove = textButton('✕', Jezyk.t('Usuń zakładkę'));
     remove.onclick = function () { change(mark.id, function (list, i) { list.splice(i, 1); }); };
     li.appendChild(remove);
     return li;
   }
 
-  var list = el('ul'), empty = el('p', 'hint', 'Ustaw mapę, wpisz nazwę i zapisz.');
-  var newForm = el('form'), newName = input('', 'Nazwa zakładki');
-  var head = el('div', 'head'), x = textButton('✕', 'Zamknij');
-  head.appendChild(el('b', '', 'Zakładki mapy'));
+  var list = el('ul'), empty = el('p', 'hint', Jezyk.t('Ustaw mapę, wpisz nazwę i zapisz.'));
+  var newForm = el('form'), newName = input('', Jezyk.t('Nazwa zakładki'));
+  var head = el('div', 'head'), x = textButton('✕', Jezyk.t('Zamknij'));
+  head.appendChild(el('b', '', Jezyk.t('Zakładki mapy')));
   head.appendChild(x);
   newForm.appendChild(newName);
-  newForm.appendChild(textButton('Zapisz', 'Zapisz ten widok', 'submit'));
+  newForm.appendChild(textButton(Jezyk.t('Zapisz'), Jezyk.t('Zapisz ten widok'), 'submit'));
   [head, list, empty, newForm].forEach(function (part) { panel.appendChild(part); });
   x.onclick = close;
   newForm.onsubmit = function (e) {

@@ -4,38 +4,38 @@
 window.Sciezki = function (app) {
   var el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, kmText = Pomoc.kmText, ago = app.ago, distance = app.distance;
 
-  function times(n) { return n === 1 ? 'raz' : n + ' razy'; }
+  function times(n) { return Jezyk.t('razy') + ': ' + n; }
   function pathNote(item, part) {
     if (part === 'basic') {
       if (!item.skill) return item.note;
-      return item.note + (item.digis.length ? ' Tu obsługuje to: ' + item.digis.join(', ') + '.' : ' Nie wiadomo jeszcze, czy robi to któreś digi, które Cię słyszy.');
+      return item.note + ' ' + (item.digis.length ? Jezyk.t('Tu obsługuje to: {0}.').replace('{0}', item.digis.join(', ')) : Jezyk.t('Nie wiadomo jeszcze, czy robi to któreś digi, które Cię słyszy.'));
     }
-    if (part === 'peer') return item.path ? 'Tędy przyszła ostatnia ramka rozmówcy, tylko w drugą stronę.' : 'Słyszysz rozmówcę bezpośrednio.';
-    if (item.then) return 'Najpierw ' + item.digis[0] + ', potem digi regionalne, na przykład ' + item.then.join(' albo ') + '.';
-    if (item.link) return item.digis[1] + ' słyszy ' + item.digis[0] + ' (' + times(item.link) + ').';
+    if (part === 'peer') return item.path ? Jezyk.t('Tędy przyszła ostatnia ramka rozmówcy, tylko w drugą stronę.') : Jezyk.t('Słyszysz rozmówcę bezpośrednio.');
+    if (item.then) return Jezyk.t('Najpierw {0}, potem digi regionalne, na przykład {1}.').replace('{0}', item.digis[0]).replace('{1}', item.then.join(' ' + Jezyk.t('albo') + ' '));
+    if (item.link) return Jezyk.t('{0} słyszy {1} ({2}).').replace('{0}', item.digis[1]).replace('{1}', item.digis[0]).replace('{2}', times(item.link));
     var s = app.stations()[item.path], d = s && distance(s);
-    return 'Powtórzył Twoją ramkę ' + times(item.us) + (item.ts ? ', ostatnio ' + ago(item.ts) : '') + (d ? ', ' + kmText(d.km) + ' stąd' : '') + '.';
+    return Jezyk.t('Powtórzył Twoją ramkę {0}').replace('{0}', times(item.us)) + (item.ts ? ', ' + Jezyk.t('ostatnio {0}').replace('{0}', ago(item.ts)) : '') + (d ? ', ' + Jezyk.t('{0} stąd').replace('{0}', kmText(d.km)) : '') + '.';
   }
   // `beacon`: pole beacona, więc bez znaczka „domyślna”, który dotyczy depesz
   function pathPicker(after, input, peerOf, beacon) {
-    var box = el('div', 'paths'), toggle = el('button', 'main', 'Dostępne ścieżki'), list = el('div', 'list');
+    var box = el('div', 'paths'), toggle = el('button', 'main', Jezyk.t('Dostępne ścieżki')), list = el('div', 'list');
     toggle.type = 'button';
     list.hidden = true;
     box.appendChild(toggle);
     box.appendChild(list);
     after.parentNode.insertBefore(box, after.nextSibling);
-    function close() { list.hidden = true; toggle.textContent = 'Dostępne ścieżki'; app.showPath(null); }
+    function close() { list.hidden = true; toggle.textContent = Jezyk.t('Dostępne ścieżki'); app.showPath(null); }
     function fill(data, peer) {
       list.textContent = '';
-      [['basic', 'Podstawowe'], ['peer', 'Sprawdzona droga do ' + peer], ['heard', 'Przez digi, które Cię słyszą']].forEach(function (part) {
+      [['basic', Jezyk.t('Podstawowe')], ['peer', Jezyk.t('Sprawdzona droga do {0}').replace('{0}', peer)], ['heard', Jezyk.t('Przez digi, które Cię słyszą')]].forEach(function (part) {
         if (part[0] === 'peer' && !data.peer.length) return;
         list.appendChild(el('h4', '', part[1]));
-        if (!data[part[0]].length) list.appendChild(el('p', '', 'Żadne digi nie powtórzyło jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu beacona.'));
+        if (!data[part[0]].length) list.appendChild(el('p', '', Jezyk.t('Żadne digi nie powtórzyło jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu beacona.')));
         data[part[0]].forEach(function (item) {
           var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
           b.type = 'button';
-          b.appendChild(el('b', '', item.path || 'bez digi'));
-          if (!beacon && item.path === data.default) b.appendChild(el('em', '', 'domyślna'));
+          b.appendChild(el('b', '', item.path || Jezyk.t('bez digi')));
+          if (!beacon && item.path === data.default) b.appendChild(el('em', '', Jezyk.t('domyślna')));
           if (digi && digi.wide1) b.appendChild(el('em', '', 'WIDE1-1'));
           if (digi && digi.widen) b.appendChild(el('em', '', 'WIDE2'));
           b.appendChild(el('small', '', pathNote(item, part[0])));
@@ -54,9 +54,9 @@ window.Sciezki = function (app) {
       if (!list.hidden) { close(); return; }
       var peer = peerOf ? peerOf() : null;
       list.hidden = false;
-      toggle.textContent = 'Zwiń podpowiedzi';
+      toggle.textContent = Jezyk.t('Zwiń podpowiedzi');
       list.textContent = '';
-      list.appendChild(spin('Sprawdzam digi'));
+      list.appendChild(spin(Jezyk.t('Sprawdzam digi')));
       api('/api/paths' + (peer ? '/' + encodeURIComponent(peer) : '')).then(function (data) {
         if (!peerOf || peer === peerOf()) fill(data, peer);
       }, function (e) { list.textContent = ''; list.appendChild(el('p', '', e.message)); });
