@@ -121,13 +121,14 @@ header #search-clear { position: absolute; right: 0; top: 0; bottom: 0; width: c
 header #search-clear:hover { color: #fff; }
 
 main { flex: 1; display: flex; position: relative; min-height: 0; }
-#map { flex: 1; min-width: 0; background: var(--mapa-tlo, #d6e0df); }  /* kolor lądu bieżącej mapy, ustawia wyglad.js */
+.zamienione main { flex-direction: row-reverse; }
+#map { flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: var(--mapa-tlo, #d6e0df); }  /* kolor lądu bieżącej mapy, ustawia wyglad.js */
 #split { position: relative; z-index: 1001; flex: none; width: calc(7px * var(--u)); background: var(--line); cursor: col-resize; touch-action: none; }
 #split::after { content: ""; position: absolute; top: 50%; left: 50%; width: calc(3px * var(--u)); height: calc(34px * var(--u)); margin: calc(-17px * var(--u)) 0 0 -1.5px; border-radius: 2px; background: var(--dim); }
 #split:focus { outline: none; background: var(--accent); }
 #split:hover, .splitting #split { background: var(--accent); }
 .splitting { cursor: col-resize; -webkit-user-select: none; user-select: none; }
-aside { width: var(--side); min-width: 280px; max-width: calc(100% - 200px); display: flex; flex-direction: column; background: var(--bg); }
+aside { width: var(--side); min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); }
 nav { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
 nav button { flex: 1 1 15%; white-space: nowrap; font-size: calc(14px * var(--t)); padding: calc(10px * var(--s) + 16px * (var(--u, 1) - 1)) calc(2px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(2px * var(--s)); border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--dim); }
 nav button[aria-selected=true] { border-color: var(--accent); color: var(--ink); }
@@ -388,6 +389,7 @@ summary { cursor: pointer; }
 #busy { visibility: hidden; animation: none; color: #ffc857; }  /* ukryta animacja też zajmuje procesor */
 .busy #busy { visibility: visible; animation: spin 1s steps(10) infinite; }
 #map-busy { position: absolute; z-index: 1000; left: calc(12px * var(--u)); top: calc(20px + 24px * var(--t)); padding: calc(4px * var(--s)) calc(11px * var(--s)); border-radius: 3px; background: var(--bg); color: var(--dim); box-shadow: 0 1px 6px #0004; font-size: calc(12.5px * var(--t)); }
+.zamienione #map-busy { left: auto; right: calc(60px * var(--u)); }
 
 .bar { padding: calc(8px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }
 .bar b { font-weight: normal; color: var(--dim); }
@@ -416,9 +418,11 @@ summary { cursor: pointer; }
 /* okno wyższe niż szersze: mapa nad panelem, kreska pozioma; szersze: obok siebie, kreska pionowa */
 @media (orientation: portrait) {
   main { flex-direction: column; }
+  .zamienione main { flex-direction: column-reverse; }
+  .zamienione #map-busy { top: auto; bottom: calc(40px * var(--u)); }
   #split { width: 100%; height: calc(11px * var(--u)); cursor: row-resize; }
   #split::after { width: calc(34px * var(--u)); height: calc(3px * var(--u)); margin: -1.5px 0 0 calc(-17px * var(--u)); }
-  aside, .ciasne aside { width: 100%; max-width: none; min-width: 0; height: var(--side-h); }
+  aside { width: 100%; height: var(--side-h); }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after, .wave i { animation: none; } }
 .wave { pointer-events: none; }
@@ -667,7 +671,6 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .ciasne #beacon-setup { font-size: 0; }
 .ciasne #beacon-setup .ico { display: inline-block; }
 .ciasne #search-box { flex: 0 1 auto; min-width: 90px; }
-.ciasne aside { min-width: 220px; }
 .ciasne { --side: calc(290px * var(--ms, 1)); }
 .ciasne .dialog { max-width: calc(100% - 8px); max-height: calc(100% - 8px); }
 

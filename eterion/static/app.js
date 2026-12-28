@@ -276,7 +276,8 @@
       rootStyle.removeProperty(name);
       localStorage.removeItem('podzial' + name);
     } else {
-      size = Math.round(Math.max(narrow ? 120 : document.documentElement.classList.contains('ciasne') ? 220 : 280, Math.min(full - (narrow ? 100 : 200), size)));
+      // od zera (nie widać panelu) do całości (nie widać mapy); „całość” ma zostać całością także po powiększeniu okna
+      size = size >= full - (narrow ? split.offsetHeight : split.offsetWidth) ? 9999 : Math.round(Math.max(0, size));
       rootStyle.setProperty(name, size + 'px');
       localStorage.setItem('podzial' + name, size);
     }
@@ -285,9 +286,20 @@
   function sideSize() { var r = document.querySelector('aside').getBoundingClientRect(); return stacked() ? r.height : r.width; }
   ['--side', '--side-h'].forEach(function (name) {
     var size = parseInt(localStorage.getItem('podzial' + name), 10);
-    if (size > 0) rootStyle.setProperty(name, size + 'px');
+    if (size >= 0) rootStyle.setProperty(name, size + 'px');
   });
-  map.invalidateSize({ pan: false });
+  // zamiana stron: panel przed mapą (z lewej, a w wysokim oknie na górze)
+  function swapped() { return document.documentElement.classList.contains('zamienione'); }
+  function showSwap() {
+    $('zamiana').checked = localStorage.getItem('zamiana') === '1';
+    document.documentElement.classList.toggle('zamienione', $('zamiana').checked);
+    map.invalidateSize({ pan: false });
+  }
+  $('zamiana').onchange = function () {
+    localStorage.setItem('zamiana', this.checked ? '1' : '0');
+    showSwap();
+  };
+  showSwap();
   // Przeciąganie: start, move i stop dostają miejsce wskaźnika (clientX, clientY).
   // Mysz i dotyk osobno, bo WebKit z Ubuntu 16.04 nie zna zdarzeń pointer
   function draggable(handle, start, move, stop) {
@@ -309,12 +321,13 @@
   draggable(split, function () { document.body.classList.add('splitting'); }, function (p) {
     var r = split.parentNode.getBoundingClientRect();
     if (splitQueued === null) requestAnimationFrame(function () { setSplit(splitQueued); splitQueued = null; });
-    splitQueued = stacked() ? r.bottom - p.clientY - 5 : r.right - p.clientX - 3;
+    if (stacked()) splitQueued = (swapped() ? p.clientY - r.top : r.bottom - p.clientY) - 5;
+    else splitQueued = (swapped() ? p.clientX - r.left : r.right - p.clientX) - 3;
   }, function () { document.body.classList.remove('splitting'); });
   split.ondblclick = function () { setSplit(null); };
   split.onkeydown = function (e) {
     var step = { ArrowLeft: 20, ArrowUp: 20, ArrowRight: -20, ArrowDown: -20 }[e.key];
-    if (step) { e.preventDefault(); setSplit(sideSize() + step); }
+    if (step) { e.preventDefault(); setSplit(sideSize() + (swapped() ? -step : step)); }
   };
 
   // --- przesuwanie okienek za nagłówek albo czterostrzałkę ---
@@ -356,7 +369,8 @@
   var sizesWindow = $('sizes-window');
   var placeWindow = movable(sizesWindow, function () {
     var side = document.querySelector('aside').getBoundingClientRect();
-    return { right: stacked() ? 12 : innerWidth - side.left + 60, top: split.parentNode.getBoundingClientRect().top + 12 };
+    var beside = swapped() ? innerWidth - side.right - 60 - sizesWindow.offsetWidth : innerWidth - side.left + 60;
+    return { right: stacked() ? 12 : beside, top: $('map').getBoundingClientRect().top + 12 };
   });
   var openers = { 'sizes-interface': $('interface-open'), 'sizes-map': $('map-open') }, opener = null;
   function showOpeners() {
