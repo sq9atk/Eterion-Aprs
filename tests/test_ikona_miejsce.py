@@ -26,6 +26,7 @@ class Wybor(unittest.TestCase):
         self.assertEqual(tray.wybierz('zegar', 'GNOME'), 'zegar')
         self.assertEqual(tray.wybierz('pasek', ''), 'pasek')
         self.assertEqual(tray.wybierz('brak', 'UNITY'), 'brak')
+        self.assertEqual(tray.wybierz('siec', 'MATE'), 'siec')
 
 
 class Ustawienie(unittest.TestCase):

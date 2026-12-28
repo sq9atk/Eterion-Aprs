@@ -16,7 +16,8 @@ import webbrowser
 from . import config
 from .okno import ICON
 
-MIEJSCA = ('samo', 'pasek', 'zegar', 'brak')
+MIEJSCA = ('samo', 'pasek', 'siec', 'zegar', 'brak')
+PRZY_SIECI = 2  # kolejność wskaźników: nm-applet ma na stałe 1 (ordering-override.keyfile), większe stają dalej
 KROPKI = {'zegar': None, 'wiadomosc': '#e3001b', 'biuletyn': '#ff8c00'}  # obrazek ikony -> kolor kropki
 HINT = 'Eterion APRS działa. Kliknij, żeby otworzyć okno.'
 
@@ -87,7 +88,7 @@ class Ikona(object):
 
 
 def wybierz(miejsce, desktop):
-    """Gdzie pokazać ikonę: 'pasek' (wskaźnik na górnym pasku), 'zegar' (stary obszar powiadomień) albo 'brak'.
+    """Gdzie pokazać ikonę: 'pasek' (wskaźnik na górnym pasku), 'siec' (wskaźnik tuż przy ikonie sieci), 'zegar' (stary obszar powiadomień) albo 'brak'.
     'samo' zostawia wybór pulpitowi: GNOME i Unity pokazują wskaźniki, reszta obszar powiadomień."""
     if miejsce != 'samo':
         return miejsce
@@ -193,10 +194,10 @@ def run(port, fullscreen=False):
         return True
 
     pictures = obrazki()
-    indicator = _indicator(menu, GLib, pictures['zegar']) if sposob == 'pasek' else None
+    indicator = _indicator(menu, GLib, pictures['zegar'], sposob == 'siec') if sposob in ('pasek', 'siec') else None
     icon = None
     if indicator is None:
-        if sposob == 'pasek':
+        if sposob != 'zegar':
             print('Brak wskaźnika na górnym pasku, ikona przy zegarze')
         icon = Gtk.StatusIcon.new_from_file(pictures['zegar'])
         icon.set_title('Eterion APRS')
@@ -230,7 +231,7 @@ def run(port, fullscreen=False):
     Gtk.main()
 
 
-def _indicator(menu, GLib, picture):
+def _indicator(menu, GLib, picture, przy_sieci):
     """Wskaźnik na górnym pasku (AppIndicator); kliknięcie otwiera tam menu. Bez biblioteki: None."""
     import gi
     for name in ('AyatanaAppIndicator3', 'AppIndicator3'):
@@ -244,6 +245,8 @@ def _indicator(menu, GLib, picture):
             indicator = library.Indicator.new('eterion', picture, library.IndicatorCategory.APPLICATION_STATUS)
         except GLib.Error:  # jest opis biblioteki (gir), a nie ma jej samej
             continue
+        if przy_sieci:  # przed włączeniem: potem pasek już jej nie przestawi
+            indicator.set_ordering_index(PRZY_SIECI)
         indicator.set_status(library.IndicatorStatus.ACTIVE)
         indicator.set_title('Eterion APRS')
         indicator.set_menu(menu)
