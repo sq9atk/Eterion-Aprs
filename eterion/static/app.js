@@ -691,12 +691,43 @@
         f.node.appendChild(icon(f.source));
         f.node.appendChild(b);
         f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[kindOf(f)] || kindOf(f)) + (f.repeated ? ', powtórka' : '')));
+        if (f.audio) f.node.appendChild(decoders(f));
         f.node.appendChild(framePath(f));
         if (f.app) f.node.appendChild(el('div', 'path', 'Program: ' + f.app));
         f.node.appendChild(el('code', '', f.raw));
       }
       box.appendChild(f.node);
     }
+    return box;
+  }
+  // Klocek na każdy dekoder Direwolfa (znaki opisuje odbior.py); jedna ścieżka SVG na kolor, bo lista jest długa
+  var DECODED = { '|': 'ok', '0': 'ok', ':': 'bit', '_': 'nic', '.': 'wiecej', '+': 'wiecej' };
+  function decoders(f) {
+    var marks = (f.decoders || '').split(''), paths = {}, count = { ok: 0, bit: 0, wiecej: 0, nic: 0 }, box = el('span', 'dekodery'), text = [];
+    marks.forEach(function (m, i) {
+      var kind = DECODED[m] || 'bit';  // cyfra: tyle poprawek w FX.25 albo IL2P
+      count[kind]++;
+      paths[kind] = (paths[kind] || '') + 'M' + i * 7 + ' 0h6v10h-6z';
+    });
+    if (marks.length) {
+      var ns = 'http://www.w3.org/2000/svg', svg = box.appendChild(document.createElementNS(ns, 'svg')), width = marks.length * 7 - 1;
+      svg.setAttribute('viewBox', '0 0 ' + width + ' 10');
+      svg.style.width = 'calc(' + width + 'px * var(--u))';
+      Object.keys(paths).forEach(function (kind) {
+        var path = svg.appendChild(document.createElementNS(ns, 'path'));
+        path.setAttribute('class', kind);
+        path.setAttribute('d', paths[kind]);
+      });
+      text.push('Dekodery Direwolfa, które odebrały ramkę: ' + (marks.length - count.nic) + ' z ' + marks.length);
+      if (count.ok) text.push('zielone, bez błędu: ' + count.ok);
+      if (count.bit) text.push('żółte, po drobnej naprawie: ' + count.bit);
+      if (count.wiecej) text.push('pomarańczowe, po większej naprawie: ' + count.wiecej);
+      if (count.nic) text.push('szare, nic nie odebrały: ' + count.nic);
+    }
+    var level = /^(\d+)\((\d+)\/(\d+)\)$/.exec(f.audio);
+    text.push('Poziom audio: ' + (level ? level[1] + ' (ton 1200 Hz: ' + level[2] + ', ton 2200 Hz: ' + level[3] + ')' : f.audio));
+    box.title = text.join('\n');
+    if (!marks.length) box.textContent = 'audio ' + f.audio;
     return box;
   }
   function framePath(f) {
@@ -885,6 +916,7 @@
       }
       rows.forEach(function (f) {
         var line = old.appendChild(el('code', 'raw', clock(f.ts) + '  ' + f.raw));
+        if (f.audio) line.insertBefore(decoders(f), line.firstChild);
         if (f.app) line.appendChild(el('div', '', 'Program: ' + f.app));
       });
     }

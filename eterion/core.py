@@ -13,9 +13,11 @@ from .bulletin import Bulletins
 from .chat import Chat
 from .decode import decode
 from .digis import Digis
+from .direwolf import LOCAL
 from .images import GAP, MAX_PARTS, part_count
 from .links import AgwLink, AprsIsLink, KissLink
 from .mail import Mail
+from .odbior import Reception
 from .programs import TOCALL
 
 DUPLICATE_SECONDS = 30
@@ -53,6 +55,7 @@ def _route(source, frame, report):
 class Engine(object):
     def __init__(self, store, config, config_path=None, journal=None, direwolf=None):
         self.direwolf = direwolf  # None: nie uruchamiamy i nie zatrzymujemy Direwolfa
+        self.reception = Reception(direwolf.log) if direwolf else None
         self.store = store
         self.config = config
         self.config_path = config_path
@@ -656,6 +659,8 @@ class Engine(object):
         now = time.time()
         report = decode(frame)
         row = dict(report, ts=now, source=source, raw=frame.tnc2())
+        if source == 'radio' and self.reception and self.config['direwolf']['host'] in LOCAL:
+            row.update(self.reception.of(row['raw']))
         with self.lock:
             key = (report['sender'], frame.info if 'gate' not in report else frame.info.partition(b':')[2])
             if now >= self._next_forget:  # nie przy każdej ramce: przy dużym ruchu to tysiące wpisów

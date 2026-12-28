@@ -12,6 +12,7 @@
   --side: calc(375px * var(--ms, 1)); --side-h: 45%;
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
   --bar: #12303b; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e;
+  --dek-ok: #2e9b3f; --dek-bit: #e0b000; --dek-wiecej: #e0661a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -214,6 +215,15 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames .path { color: var(--ink); font-size: calc(12.5px * var(--t)); overflow-wrap: anywhere; word-break: break-word; }
 #frames svg, #frame-filter svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 #frames svg { margin-right: calc(7px * var(--s)); }
+/* klocki dekoderów Direwolfa przy ramce z radia */
+:root.aprsdroid, :root.wojsko, :root.morski { --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
+.dekodery { display: inline-block; margin: 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
+.raw .dekodery { margin-left: 0; }
+#frames .dekodery svg, .raw .dekodery svg { height: calc(10px * var(--u)); margin: 0; vertical-align: -1px; stroke: none; }
+.dekodery .ok { fill: var(--dek-ok); }
+.dekodery .bit { fill: var(--dek-bit); }
+.dekodery .wiecej { fill: var(--dek-wiecej); }
+.dekodery .nic { fill: var(--dim); opacity: .3; }
 .nadane { color: var(--accent); }
 #frame-filter { padding: calc(8px * var(--s)) calc(12px * var(--s)) calc(6px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }
 .okres { white-space: nowrap; }
