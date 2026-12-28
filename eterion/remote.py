@@ -64,6 +64,10 @@ def view(data):
     return out
 
 
+LIMIT = 5  # tyle interfejsów naraz
+FULL = 'Do tego serwera jest już podłączonych {} interfejsów, więcej się nie da'.format(LIMIT)
+
+
 class Remote(object):
     def __init__(self, publish):
         self.publish = publish  # (rodzaj, dane): wysyła zdarzenie do otwartych stron
@@ -75,6 +79,11 @@ class Remote(object):
     def windows(self):
         with self.lock:
             return sum(c['windows'] for c in self.clients.values())
+
+    def full(self, name):
+        """True, gdy `name` to kolejny interfejs ponad limit."""
+        with self.lock:
+            return name not in self.clients and len(self.clients) >= LIMIT
 
     def snapshot(self):
         with self.lock:

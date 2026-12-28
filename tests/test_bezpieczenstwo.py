@@ -2,7 +2,7 @@
 import http.client
 import json
 import unittest
-from eterion import config, dostep
+from eterion import config, dostep, remote
 
 from eterion import images
 from eterion.ax25 import Frame
@@ -70,6 +70,18 @@ class Naglowki(unittest.TestCase):
             r.read()
             self.assertEqual(r.getheader('X-Frame-Options'), 'DENY')
             self.assertIn("frame-ancestors 'none'", r.getheader('Content-Security-Policy'))
+
+
+class Interfejsy(unittest.TestCase):
+    def test_najwyzej_piec(self):
+        r = remote.Remote(lambda kind, data: None)
+        for i in range(remote.LIMIT):
+            self.assertFalse(r.full('a{}@b'.format(i)))
+            r.opened('a{}@b'.format(i))
+        self.assertTrue(r.full('szosty@b'))
+        self.assertFalse(r.full('a0@b'))
+        r.closed('a0@b')
+        self.assertFalse(r.full('szosty@b'))
 
 
 class Dostep(unittest.TestCase):

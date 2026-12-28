@@ -301,10 +301,12 @@ class Tunnel(object):
             return ''
         c = http.client.HTTPConnection('127.0.0.1', port, timeout=10)
         try:
-            c.request('HEAD', '/', headers={'Host': '127.0.0.1:{}'.format(self.ssh['panel_port']), MARK: '1'})
+            c.request('HEAD', '/', headers={'Host': '127.0.0.1:{}'.format(self.ssh['panel_port']), MARK: own_name()})
             r = c.getresponse()
             if not (r.getheader('Server') or '').startswith(SERVER_NAMES):
                 return 'Na porcie {panel_port} serwera działa inny program niż Eterion APRS'.format(**self.ssh)
+            if r.status == 503:
+                return 'Na serwerze jest już najwięcej interfejsów naraz (5)'
             if r.status != 200:
                 return 'Panel na serwerze sam działa jako interfejs. Ustaw go tam jako serwer'
             return None
