@@ -217,8 +217,8 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames svg { margin-right: calc(7px * var(--s)); }
 /* klocki dekoderów Direwolfa przy ramce z radia */
 :root.aprsdroid, :root.wojsko, :root.morski { --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
-.dekodery { display: inline-block; margin: 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
-.raw .dekodery { margin-left: 0; }
+.dekodery { float: right; margin: 0 calc(28px * var(--u) - 12px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
+.flag + .dekodery, .raw .dekodery { margin-right: 0; }  /* bez chorągiewki zostaje po niej miejsce, żeby klocki stały równo */
 #frames .dekodery svg, .raw .dekodery svg { height: calc(10px * var(--u)); margin: 0; vertical-align: -1px; stroke: none; }
 .dekodery .ok { fill: var(--dek-ok); }
 .dekodery .bit { fill: var(--dek-bit); }

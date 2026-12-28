@@ -688,10 +688,10 @@
         var b = el('button', '', f.name);
         b.dataset.name = f.name;
         if (f.lat !== undefined) f.node.appendChild(flag(f));  // tylko ramki z pozycją
+        if (f.audio) f.node.appendChild(decoders(f));
         f.node.appendChild(icon(f.source));
         f.node.appendChild(b);
         f.node.appendChild(el('small', '', '  ' + stamp(f.ts) + ', ' + (KIND[kindOf(f)] || kindOf(f)) + (f.repeated ? ', powtórka' : '')));
-        if (f.audio) f.node.appendChild(decoders(f));
         f.node.appendChild(framePath(f));
         if (f.app) f.node.appendChild(el('div', 'path', 'Program: ' + f.app));
         f.node.appendChild(el('code', '', f.raw));
