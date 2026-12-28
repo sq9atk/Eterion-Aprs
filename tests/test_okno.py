@@ -1,7 +1,9 @@
 """Polecenia między stroną a oknem programu: obie strony muszą znać te same nazwy."""
 import os
 import re
+import tempfile
 import unittest
+from unittest import mock
 
 from eterion import okno
 
@@ -25,6 +27,26 @@ class Window(unittest.TestCase):
         self.assertEqual(okno.list_place(340, 152, 466, 320, 0, 480), (0, 312))     # nigdzie się nie mieści
         self.assertEqual(okno.list_place(100, 150, 950, 90, 0, 1000), (100, 900))
         self.assertEqual(okno.list_place(900, 80, 174, 300, 0, 1000), (726, 174))   # otwarta z klawiatury
+
+    def test_place_fits_the_screens(self):
+        one, two = (0, 30, 1440, 870), (1440, 0, 1920, 1080)
+        self.assertEqual(okno.fit_place(200, 100, 900, 600, [one]), (200, 100, 900, 600))
+        self.assertEqual(okno.fit_place(1200, 700, 900, 600, [one]), (1200, 700, 900, 600))  # wystaje, ale da się chwycić
+        self.assertEqual(okno.fit_place(1500, 50, 1000, 800, [one, two]), (1500, 50, 1000, 800))
+        self.assertEqual(okno.fit_place(1500, 50, 1000, 800, [one]), (220, 65, 1000, 800))   # drugiego ekranu już nie ma
+        self.assertEqual(okno.fit_place(200, -300, 900, 600, [one]), (270, 165, 900, 600))   # góra poza ekranem
+        self.assertEqual(okno.fit_place(0, 30, 1900, 1000, [one]), (0, 30, 1440, 870))       # mniejsza rozdzielczość
+
+    def test_place_is_remembered(self):
+        place = {'x': -5, 'y': 40, 'width': 900, 'height': 600, 'maximized': False, 'full': False, 'frameless': True}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(okno.config, 'DIR', folder):
+            self.assertIsNone(okno.load_place())
+            okno.save_place(place)
+            self.assertEqual(okno.load_place(), place)
+            for broken in ('', '[]', '{"x": null}', '{"x": 1, "y": 1, "width": 0, "height": 5}'):
+                with open(okno._place_path(), 'w') as f:
+                    f.write(broken)
+                self.assertIsNone(okno.load_place())
 
     def test_frame_option_is_remembered(self):
         with open(os.path.join(ROOT, 'static', 'tryb', 'widok.js'), encoding='utf-8') as f:

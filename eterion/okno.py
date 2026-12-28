@@ -5,6 +5,7 @@ Zamknięcie okna nie kończy programu: działa dalej, a kończy go „Zakończ E
 Biblioteki GTK są z systemu i mogą ich nie być: wtedy run() zgłasza NoWindow i zostaje przeglądarka.
 """
 import fcntl
+import json
 import os
 
 from . import VERSION, config
@@ -22,6 +23,8 @@ ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'icon.
 # tytuł i treść powiadomienia po zamknięciu okna
 RUNNING = ('Eterion APRS nadal działa w tle',
            'Okno otworzysz ikoną przy zegarze albo z menu programów. Program kończy „Zakończ Eterion APRS” w menu tej ikony.')
+GRIP = 100    # tyle okna musi być widać w poziomie, żeby dało się je chwycić; w pionie połowa
+SETTLE = 400  # tyle milisekund spokoju po zmianie rozmiaru albo miejsca, zanim je zapiszemy
 CLOSE = 'zamknij'  # zamiast adresu: zamknij otwarte okno i nie twórz nowego
 
 
@@ -71,6 +74,47 @@ def _claim(path):
         os.utime(path)
         return None
     return f
+
+
+def _place_path():
+    return os.path.join(config.DIR, 'okno.json')
+
+
+def load_place():
+    """Okno z ostatniego zamknięcia: rozmiar, miejsce i stany. None, gdy nic nie zapisano."""
+    try:
+        with open(_place_path(), encoding='utf-8') as f:
+            data = json.load(f)
+        place = dict((k, int(data[k])) for k in ('x', 'y', 'width', 'height'))
+        place.update((k, data.get(k) is True) for k in ('maximized', 'full', 'frameless'))
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+    return place if place['width'] > 0 and place['height'] > 0 else None
+
+
+def save_place(place):
+    temporary = _place_path() + '.tmp'
+    try:
+        with open(temporary, 'w', encoding='utf-8') as f:
+            json.dump(place, f)
+        os.replace(temporary, _place_path())
+    except OSError as e:  # pełny dysk nie może zatrzymać okna
+        print('Bez zapisu miejsca okna: {}'.format(e), flush=True)
+
+
+def fit_place(x, y, width, height, areas):
+    """Miejsce i rozmiar okna na dzisiejszych ekranach; `areas` to ich (x, y, szerokość, wysokość), główny pierwszy.
+
+    Okno, które da się chwycić za górę, zostaje tam, gdzie było, nawet gdy trochę wystaje.
+    """
+    def seen(area):
+        return min(x + width, area[0] + area[2]) - max(x, area[0])
+    held = [a for a in areas if seen(a) >= min(GRIP, width) and a[1] <= y <= a[1] + a[3] - GRIP // 2]
+    left, top, wide, high = max(held, key=seen) if held else areas[0]
+    width, height = min(width, wide), min(height, high)
+    if held:
+        return x, y, width, height
+    return left + (wide - width) // 2, top + (high - height) // 2, width, height
 
 
 def list_place(y, height, wanted, pointer, top, bottom):
@@ -136,7 +180,10 @@ def run(url, port, fullscreen=False):
             self.frameless = False
             self.asked = False  # czy wczytywana strona poprosiła o okno bez ramki
             self.press = None  # ostatnie naciśnięcie myszy na stronie: od niego zaczyna się przesuwanie okna
-            self.set_default_size(1000, 700)
+            self.settling = 0  # odliczanie do zapisu miejsca okna
+            self.place = load_place() or {'x': None, 'y': None, 'width': 1000, 'height': 700, 'maximized': True,
+                                          'full': False, 'frameless': False}
+            self.restore()
             try:
                 self.set_icon_from_file(ICON)
             except GLib.Error:
@@ -178,6 +225,7 @@ def run(url, port, fullscreen=False):
             self.view.connect('web-process-crashed', self.crashed)
             self.connect('key-press-event', self.key)
             self.connect('window-state-event', self.state)
+            self.connect('configure-event', self.changed)
             self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.POINTER_MOTION_MASK |
                             Gdk.EventMask.LEAVE_NOTIFY_MASK)
             self.connect('button-press-event', self.edge_pressed)
@@ -188,16 +236,63 @@ def run(url, port, fullscreen=False):
             self.get_style_context().add_provider(style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
             self.add(self.view)
             self.view.load_uri(url)
+            if self.place['frameless']:
+                self.set_frame(False)  # od razu, bo zdjęcie ramki dopiero przez stronę przesuwałoby okno
             self.show_all()
-            if fullscreen:
-                self.fullscreen()
-            else:
+            if self.place['maximized']:
                 self.maximize()
+            if fullscreen or self.place['full']:
+                self.fullscreen()
+
+        # --- rozmiar i miejsce z ostatniego zamknięcia ---
+
+        def restore(self):
+            place = self.place
+            if place['x'] is None:
+                self.set_default_size(place['width'], place['height'])
+                return
+            screen = self.get_screen()
+            first = max(0, screen.get_primary_monitor())
+            areas = [screen.get_monitor_workarea(n) for n in
+                     sorted(range(screen.get_n_monitors()), key=lambda n: n != first)]
+            x, y, width, height = fit_place(place['x'], place['y'], place['width'], place['height'],
+                                            [(a.x, a.y, a.width, a.height) for a in areas])
+            self.set_default_size(width, height)
+            self.move(x, y)  # w Waylandzie bez skutku: tam miejsce wybiera system
+
+        def changed(self, *args):
+            if self.settling:
+                GLib.source_remove(self.settling)
+            self.settling = GLib.timeout_add(SETTLE, self.settled)
+            return False
+
+        def settled(self):
+            self.settling = 0
+            self.remember()
+            return False
+
+        def remember(self):
+            """Zapisuje okno od razu po zmianie, więc wylogowanie albo awaria też nic nie gubi."""
+            place = dict(self.place, maximized=self.maximized, full=self.full, frameless=self.frameless)
+            if not self.maximized and not self.full:
+                place['x'], place['y'] = self.get_position()
+                place['width'], place['height'] = self.get_size()
+            if place != self.place and place['x'] is not None:  # nic, dopóki okno było tylko na cały ekran
+                self.place = place
+                save_place(place)
+
+        def finish(self):
+            """Ostatni zapis przed zamknięciem, także gdy odliczanie jeszcze trwa."""
+            if self.settling:
+                GLib.source_remove(self.settling)
+                self.settling = 0
+                self.remember()
 
         def titled(self, *args):
             """Strona przez tytuł prosi o zamknięcie okna albo o przełączenie pełnego ekranu."""
             title = self.view.get_title()
             if title == 'APRS-ZAMKNIJ':
+                self.finish()
                 self.destroy()  # program właśnie się skończył, więc bez „działa dalej”
             elif title == 'APRS-EKRAN':
                 self.toggle()
@@ -214,6 +309,7 @@ def run(url, port, fullscreen=False):
             self.full = bool(event.new_window_state & Gdk.WindowState.FULLSCREEN)
             self.maximized = bool(event.new_window_state & Gdk.WindowState.MAXIMIZED)
             self.fit_edge()
+            self.changed()
 
         # --- okno bez ramki systemu ---
 
@@ -352,6 +448,7 @@ def run(url, port, fullscreen=False):
 
         def closed(self, *args):
             """Okno zamknął użytkownik (nie „Zakończ Eterion APRS”): przypomina, że program nadal działa."""
+            self.window.finish()
             try:
                 Gio.bus_get_sync(Gio.BusType.SESSION, None).call_sync(
                     'org.freedesktop.Notifications', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications',
@@ -373,6 +470,7 @@ def run(url, port, fullscreen=False):
             wanted = command_line.get_arguments()[1]
             if wanted == CLOSE:
                 if self.window is not None:
+                    self.window.finish()
                     self.window.destroy()
                 return 0
             if self.window is None:
