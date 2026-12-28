@@ -80,10 +80,10 @@ window.Dzwieki = function (env) {
     $('dzwiek-wyjscie').value = speaker() ? 'glosniczek' : 'karta';
     $('dzwiek-wyjscie').options[1].disabled = state !== 'gotowy';
     $('dzwiek-radio').hidden = !radioHere() || !!speaker();
-    var note = phone ? ['Grają w tym urządzeniu, dopóki strona jest na ekranie. Po otwarciu strony dotknij jej raz, bo wcześniej przeglądarka nie pozwala grać.'] : [];
-    if (state === 'wymaga') note.push('Żeby włączyć głośniczek komputera, wpisz raz w terminalu: ' + here.command);
-    if (here && !here.player) note.push('Brak programu paplay ani aplay, więc karta dźwiękowa nie zagra.');
-    if (here && here.own.length) note.push('Grają Twoje pliki: ' + here.own.map(function (k) { return k + '.wav'; }).join(', ') + '.');
+    var note = phone ? [Jezyk.t('Grają w tym urządzeniu, dopóki strona jest na ekranie. Po otwarciu strony dotknij jej raz, bo wcześniej przeglądarka nie pozwala grać.')] : [];
+    if (state === 'wymaga') note.push(Jezyk.t('Żeby włączyć głośniczek komputera, wpisz raz w terminalu: {0}').replace('{0}', here.command));
+    if (here && !here.player) note.push(Jezyk.t('Brak programu paplay ani aplay, więc karta dźwiękowa nie zagra.'));
+    if (here && here.own.length) note.push(Jezyk.t('Grają Twoje pliki: {0}.').replace('{0}', here.own.map(function (k) { return k + '.wav'; }).join(', ')));
     $('dzwiek-info').textContent = note.join(' ');
   }
 

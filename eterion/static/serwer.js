@@ -4,7 +4,7 @@
 window.Serwer = function (env) {
   var $ = function (id) { return document.getElementById(id); };
   var far = false, source = null, wanted = false, timer = 0;
-  var bar = $('podsluch-poziom').firstChild, HINT = 'Podsłuch radia: na tym komputerze słychać to, co odbiera radio na serwerze';
+  var bar = $('podsluch-poziom').firstChild, HINT = Jezyk.t('Podsłuch radia: na tym komputerze słychać to, co odbiera radio na serwerze');
 
   // --- podsłuch ---
 
@@ -14,7 +14,7 @@ window.Serwer = function (env) {
   }
   // opis na pasku jest krótki i w małym oknie znika, więc całość jest też w dymku
   function tell(text, bad) {
-    $('podsluch-stan').textContent = text || 'wyłączony';
+    $('podsluch-stan').textContent = text || Jezyk.t('wyłączony');
     $('podsluch').classList.toggle('blad', !!bad);
     $('podsluch').title = text || HINT;
   }
@@ -35,10 +35,10 @@ window.Serwer = function (env) {
     hang();
     wanted = true;
     drawButton();
-    tell(again ? 'Łączę ponownie…' : 'Łączę…');
+    tell(again ? Jezyk.t('Łączę ponownie…') : Jezyk.t('Łączę…'));
     source = new EventSource('/tryb/podsluch');
     source.addEventListener('poziom', function (e) {
-      if (!played) tell('włączony');
+      if (!played) tell(Jezyk.t('włączony'));
       played = true;
       drawLevel(JSON.parse(e.data));
     });
@@ -46,11 +46,11 @@ window.Serwer = function (env) {
       var text = JSON.parse(e.data);
       if (!played && !again) { stop(text); return; }
       hang();
-      tell(text + '. Próbuję ponownie…', true);
+      tell(Jezyk.t('{0}. Próbuję ponownie…').replace('{0}', text), true);
       timer = setTimeout(function () { start(true); }, 5000);
     });
     source.onerror = function () {
-      if (source && source.readyState === 2) stop('Ten komputer ma starszą wersję Eteriona APRS, bez podsłuchu');
+      if (source && source.readyState === 2) stop(Jezyk.t('Ten komputer ma starszą wersję Eteriona APRS, bez podsłuchu'));
     };
   }
   $('podsluch').onclick = function () { if (wanted) stop(); else start(false); };
@@ -60,9 +60,9 @@ window.Serwer = function (env) {
   var KINDS = ['direwolf', 'program', 'komputer'], busy = false;
   // w trybie interfejs przyciski restartują tamten komputer, więc to mówią
   var NAMES = {
-    direwolf: ['Zrestartuj Direwolfa', 'Zrestartuj zdalnego Direwolfa'],
-    program: ['Zrestartuj Eteriona', 'Zrestartuj zdalnego Eteriona'],
-    komputer: ['Zrestartuj komputer', 'Zrestartuj zdalny komputer']
+    direwolf: [Jezyk.t('Zrestartuj Direwolfa'), Jezyk.t('Zrestartuj zdalnego Direwolfa')],
+    program: [Jezyk.t('Zrestartuj Eteriona'), Jezyk.t('Zrestartuj zdalnego Eteriona')],
+    komputer: [Jezyk.t('Zrestartuj komputer'), Jezyk.t('Zrestartuj zdalny komputer')]
   };
   function say(text) { $('serwer-stan').textContent = text; }
 
@@ -73,7 +73,7 @@ window.Serwer = function (env) {
         $('serwer-' + k).disabled = !!s[k];
         // pod przyciskiem tylko to, co trzeba wiedzieć: czemu nie działa albo że po restarcie program nie wstanie
         $('serwer-' + k + '-info').textContent = s[k] ? s[k] + '.' : (k === 'komputer' && !s.autostart
-          ? 'Uruchamianie Eteriona przy starcie systemu jest tam wyłączone. Po restarcie włącz go ręcznie.' : '');
+          ? Jezyk.t('Uruchamianie Eteriona przy starcie systemu jest tam wyłączone. Po restarcie włącz go ręcznie.') : '');
       });
     }, function (e) { say(e.message); });
   }
@@ -89,23 +89,23 @@ window.Serwer = function (env) {
     }).catch(function () {
       if (left) { setTimeout(function () { wait(boot, left - 1); }, 3000); return; }
       busy = false;
-      say('Program nadal się nie odzywa. Sprawdź tamten komputer.');
+      say(Jezyk.t('Program nadal się nie odzywa. Sprawdź tamten komputer.'));
       ask();
     });
   }
 
   function restart(kind) {
     if (busy) return;
-    say('Wysyłam polecenie…');
+    say(Jezyk.t('Wysyłam polecenie…'));
     env.api('/api/serwer', { what: kind }).then(function (s) {
-      if (kind === 'direwolf') { say('Direwolf uruchamia się ponownie.'); return; }
+      if (kind === 'direwolf') { say(Jezyk.t('Direwolf uruchamia się ponownie.')); return; }
       busy = true;
       KINDS.forEach(function (k) { $('serwer-' + k).disabled = true; });
-      say(kind === 'komputer' ? 'Komputer uruchamia się ponownie. Strona odświeży się sama.' : 'Program uruchamia się ponownie…');
+      say(kind === 'komputer' ? Jezyk.t('Komputer uruchamia się ponownie. Strona odświeży się sama.') : Jezyk.t('Program uruchamia się ponownie…'));
       wait(s.boot, kind === 'komputer' ? 200 : 30);
     }, function (e) { say(e.message); });
   }
-  KINDS.forEach(function (k) { env.twice($('serwer-' + k), 'Na pewno?', function () { restart(k); }); });
+  KINDS.forEach(function (k) { env.twice($('serwer-' + k), Jezyk.t('Na pewno?'), function () { restart(k); }); });
   $('set-serwer').addEventListener('toggle', ask);
 
   return {
@@ -114,8 +114,8 @@ window.Serwer = function (env) {
       far = on;
       $('podsluch').hidden = !on;
       KINDS.forEach(function (k) { $('serwer-' + k).textContent = NAMES[k][on ? 1 : 0]; });
-      $('serwer-nazwa').textContent = on ? 'Zdalny komputer z radiem' : 'Komputer z radiem';
-      $('serwer-kto').textContent = on ? 'Przyciski dotyczą serwera, nie komputera, przy którym siedzisz.' : 'Przyciski dotyczą tego komputera.';
+      $('serwer-nazwa').textContent = on ? Jezyk.t('Zdalny komputer z radiem') : Jezyk.t('Komputer z radiem');
+      $('serwer-kto').textContent = on ? Jezyk.t('Przyciski dotyczą serwera, nie komputera, przy którym siedzisz.') : Jezyk.t('Przyciski dotyczą tego komputera.');
       stop();
       env.fit();
     }

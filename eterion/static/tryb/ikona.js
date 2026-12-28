@@ -2,6 +2,7 @@
 // Ustawienia → Wygląd → „Ikona w obszarze powiadomień”. Dotyczy tego komputera, także gdy strona idzie z serwera,
 // i działa od razu po wyborze, bez „Zapisz”.
 (function () {
+  function tr(text) { return window.Jezyk ? Jezyk.t(text) : text; }
   var list = document.getElementById('ikona'), info = document.getElementById('ikona-info'), last = 'samo';
   if (!list) return;  // strona ze starszego serwera
   function call(data) {
@@ -19,7 +20,7 @@
     e.stopPropagation();
     call({ miejsce: list.value }).then(show, function (error) {
       list.value = last;
-      info.textContent = error.message || 'Program nie odpowiada.';
+      info.textContent = error.message || tr('Program nie odpowiada.');
     });
   };
 }());

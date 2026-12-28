@@ -203,12 +203,12 @@ nav b { font-weight: normal; color: var(--dim); }
 #console .c34 { color: #3465a4; }
 #console .c35 { color: #75507b; }
 #console .c36 { color: #06989a; }
-.aprsdroid #console .c31, .wojsko #console .c31, .morski #console .c31 { color: #ff6b6b; }
-.aprsdroid #console .c32, .wojsko #console .c32, .morski #console .c32 { color: #8ae234; }
-.aprsdroid #console .c33, .wojsko #console .c33, .morski #console .c33 { color: #fce94f; }
-.aprsdroid #console .c34, .wojsko #console .c34, .morski #console .c34 { color: #8ab8f0; }
-.aprsdroid #console .c35, .wojsko #console .c35, .morski #console .c35 { color: #d3a0d0; }
-.aprsdroid #console .c36, .wojsko #console .c36, .morski #console .c36 { color: #34e2e2; }
+.aprsdroid #console .c31, .wojsko #console .c31, .morski #console .c31, .eterion #console .c31 { color: #ff6b6b; }
+.aprsdroid #console .c32, .wojsko #console .c32, .morski #console .c32, .eterion #console .c32 { color: #8ae234; }
+.aprsdroid #console .c33, .wojsko #console .c33, .morski #console .c33, .eterion #console .c33 { color: #fce94f; }
+.aprsdroid #console .c34, .wojsko #console .c34, .morski #console .c34, .eterion #console .c34 { color: #8ab8f0; }
+.aprsdroid #console .c35, .wojsko #console .c35, .morski #console .c35, .eterion #console .c35 { color: #d3a0d0; }
+.aprsdroid #console .c36, .wojsko #console .c36, .morski #console .c36, .eterion #console .c36 { color: #34e2e2; }
 #console-top { position: -webkit-sticky; position: sticky; top: 0; z-index: 1; background: var(--bg); color: var(--ink); }
 #frames li { padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(9px * var(--s)); border-bottom: 1px solid var(--line); border-left: 3px solid; }
 #frames button { color: inherit; }
@@ -216,7 +216,7 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames svg, #frame-filter svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 #frames svg { margin-right: calc(7px * var(--s)); }
 /* klocki dekoderów Direwolfa przy ramce z radia */
-:root.aprsdroid, :root.wojsko, :root.morski { --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
+:root.aprsdroid, :root.wojsko, :root.morski, :root.eterion { --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
 .dekodery { float: right; margin: 0 calc(28px * var(--u) - 12px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
 .flag + .dekodery, .raw .dekodery { margin-right: 0; }  /* bez chorągiewki zostaje po niej miejsce, żeby klocki stały równo */
 #frames .dekodery svg, .raw .dekodery svg { height: calc(10px * var(--u)); margin: 0; vertical-align: -1px; stroke: none; }
@@ -648,6 +648,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .kolor-wojskowa .leaflet-left { --kreska: #ece3b0; --obwodka: #000; }
 .kolor-morska .leaflet-left { --kreska: #e6f4fa; --obwodka: #071a29; }
 .kolor-kremowa .leaflet-left { --kreska: #3b3028; --obwodka: #f8f1e2; }
+.kolor-eterion .leaflet-left { --kreska: #f2f5fb; --obwodka: #071429; }
 .skala, .gestosc-opis { font-size: calc(13px * var(--t)); line-height: 1.2; white-space: nowrap; color: var(--kreska); pointer-events: none;
   text-shadow: 1px 0 1px var(--obwodka), -1px 0 1px var(--obwodka), 0 1px 1px var(--obwodka), 0 -1px 1px var(--obwodka), 0 0 3px var(--obwodka); }
 .leaflet-bottom.leaflet-left .skala { font-size: calc(13px * var(--t) * var(--ku)); float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
@@ -788,6 +789,26 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .kremowy .section > summary { color: #84391a; }
 .kremowy #messages .out { background: #d5e0cd; }
 .kremowy #pasek { --p-bg: #3d3029; --p-ink: #f7eedd; --p-dim: #cbb79c; --p-glow: #eeb469; --p-line: #ffffff1f; }
+
+/* Eterion: granat, błękit i żółć z ikony programu */
+:root.eterion { --bg: #0b1c3a; --soft: #132a52; --line: #27457a; --ink: #f2f5fb; --dim: #9fb3d6; --bar: #071429; --ramka: #0057d9; --radio: #ffd500; --net: #8fb6ff; --accent: #ffd500; --bad: #ff9a8a; }
+.eterion header { box-shadow: inset 0 -2px #ffd500; }
+.eterion .via { color: #071429; }
+.eterion .section > summary { color: #ffd500; }
+.eterion #messages .out { background: #123c7a; }
+.eterion #pasek { --p-bg: #071429; --p-ink: #f2f5fb; --p-dim: #8fa6cf; --p-glow: #ffd500; --p-line: #ffffff1f; }
+
+/* Pośredni: w pół drogi między Jasnym a Ciemnym; napisy przyciemnione, bo średnie ze średnich byłyby nieczytelne na szarym */
+:root.posredni { --bg: #8b8c8d; --soft: #888c8e; --line: #5f6567; --ink: #14262d; --dim: #232524; --bar: #1a292f; --ramka: #88898a; --radio: #193324; --net: #352841; --accent: #432709; --bad: #472321; }
+.posredni header { box-shadow: inset 0 -2px #d97f20; }
+.posredni #messages .out { background: #8c8a82; }
+.posredni #pasek { --p-bg: #1a292f; --p-glow: #d97f20; }
+.posredni #console .c31 { color: #591515; }
+.posredni #console .c32 { color: #1d3307; }
+.posredni #console .c33 { color: #352e0a; }
+.posredni #console .c34 { color: #1f2f42; }
+.posredni #console .c35 { color: #39293a; }
+.posredni #console .c36 { color: #083435; }
 .leaflet-tooltip .x-tip { float: right; margin: calc(-4px * var(--s)) calc(-6px * var(--s)) 0 calc(8px * var(--s)); padding: 0 calc(6px * var(--s)); min-height: 0; border: 0; background: none; color: inherit; font-size: calc(16px * var(--t)); line-height: 1.3; pointer-events: auto; cursor: pointer; }
 .leaflet-tooltip .write-tip { display: block; margin-top: calc(7px * var(--s)); pointer-events: auto; cursor: pointer; }
 
@@ -811,11 +832,15 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #sort-stations { flex-wrap: wrap; }  /* szerokie czcionki motywów: przyciski schodzą niżej */
 #sort-stations #ask-air, #sort-stations #stations-clear { flex: 0 0 auto; white-space: nowrap; }
 
-/* apla pod znakiem (Ustawienia -> Mapa): wyglądy, które ją mają od początku, zmieniają tylko kolor w Morskim i Kremowym */
+/* apla pod znakiem (Ustawienia -> Mapa): wyglądy, które ją mają od początku, zmieniają tylko kolor w Morskim, Kremowym, Eterion i Pośrednim */
 .apla.morski .mark .call { background: #071a29ea; color: #e6f4fa; }
 .apla.morski .mark.net .call { background: #2b3170ea; }
 .apla.kremowy .mark .call { background: #2b685cea; color: #fffaf0; }
 .apla.kremowy .mark.net .call { background: #77477aea; }
+.apla.eterion .mark .call { background: #0057d9ea; color: #fff; }
+.apla.eterion .mark.net .call { background: #2b3170ea; }
+.apla.posredni .mark .call { background: #1a292fea; color: #fff; }
+.apla.posredni .mark.net .call { background: #4a3a6eea; }
 .apla.aprsdroid .mark .call, .apla.aprsdroid .mark.net .call { padding: 0 2px; line-height: calc(16px * var(--t) - 2px); background: #c8ffc8e6; text-shadow: none; }
 .apla.aprsdroid .mark.net .call { background: #d6d6ffe6; }
 .apla.aprsdroid.mapa-ciemna .mark .call, .apla.aprsdroid.mapa-ciemna .mark.net .call { background: #000000d9; }

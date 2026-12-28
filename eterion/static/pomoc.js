@@ -84,7 +84,7 @@ window.Pomoc = (function () {
     b.setAttribute('aria-label', title);
     function show() {
       var left = (armed[key] || 0) - Date.now();
-      b.textContent = left > 0 ? 'Usuń?' : '✕';
+      b.textContent = left > 0 ? Jezyk.t('Usuń?') : '✕';
       b.classList.toggle('armed', left > 0);
       if (left > 0) setTimeout(show, left + 20);
     }
@@ -97,7 +97,7 @@ window.Pomoc = (function () {
     show();
     return b;
   }
-  function failed(b) { return function (e) { b.title = e.message; b.textContent = 'Nie udało się'; }; }
+  function failed(b) { return function (e) { b.title = e.message; b.textContent = Jezyk.t('Nie udało się'); }; }
 
   // obrazek z punktów, powiększony całkowitą liczbę razy; black(i) mówi, czy punkt jest czarny
   /* shade(i): 0 albo false to biały punkt, levels - 1 (przy czarno-białym true) to czarny */

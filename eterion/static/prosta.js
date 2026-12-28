@@ -13,6 +13,10 @@ var prostaLayer = (function () {
     road: ['#e0ae4e', '#bd9c58', '#8d9a77', '#54809a', '#3a627c'] };
   var CREAM = { land: '#f0e6d2', water: '#a9c9c4', country: '#8a5a44', region: '#c9ae94', text: '#3b3028', halo: '#f5eddd',
     road: ['#c4572e', '#d58436', '#d9a94a', '#b5a180', '#cbbb9d'] };
+  var ETERION = { dark: true, land: '#132a52', water: '#1c5fb8', country: '#ffd500', region: '#2c4f8a', text: '#e8efff', halo: '#132a52',
+    road: ['#ffd500', '#d4b62c', '#a3974f', '#5a7ab5', '#3f609c'] };
+  var MIDDLE = { land: '#8b8e8d', water: '#6088a0', country: '#594765', region: '#73667e', text: '#242728', halo: '#8b8e8d',
+    road: ['#d6713d', '#d18e3e', '#c7a343', '#93948e', '#90918d'] };
 
   function get(url) {
     return fetch(url).then(function (r) {
@@ -194,7 +198,7 @@ var prostaLayer = (function () {
 
   return function (tone, size, detail) {
     return new Layer({
-      colors: { jasna: LIGHT, ciemna: DARK, wojskowa: ARMY, morska: SEA, kremowa: CREAM }[tone], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+      colors: { jasna: LIGHT, ciemna: DARK, wojskowa: ARMY, morska: SEA, kremowa: CREAM, eterion: ETERION, posrednia: MIDDLE }[tone], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>'
     });
   };

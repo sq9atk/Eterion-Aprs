@@ -4,14 +4,14 @@ window.Depesze = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, cross = Pomoc.cross, failed = Pomoc.failed, paint = Pomoc.paint;
   var ago = app.ago, clock = app.clock, wysylka = window.Wysylka();
   var chats = Object.create(null), chatPeer = null, chatRows = [];
-  var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano', bez_odpowiedzi: 'nadano w całości, bez czekania na odpowiedź',
-    wyslano: 'nadano do siebie', wrocilo: 'wróciła z eteru', bez_nadawania: 'do siebie, bez nadawania',
-    zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
+  var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('nadano'), potwierdzono: Jezyk.t('potwierdzono'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('nadano w całości, bez czekania na odpowiedź'),
+    wyslano: Jezyk.t('nadano do siebie'), wrocilo: Jezyk.t('wróciła z eteru'), bez_nadawania: Jezyk.t('do siebie, bez nadawania'),
+    zapowiedz: Jezyk.t('czekam na odpowiedź rozmówcy'), wysylanie: Jezyk.t('wysyłam'), odbieranie: Jezyk.t('odbieram'), niepelny: Jezyk.t('niepełny') };
 
   function goingText(s) {
-    if (s.state === 'wysylanie') return 'obrazek, ' + (s.left ? 'zostało części: ' + s.left + ' z ' + s.count : 'czeka na potwierdzenie');
-    if (s.state === 'zapowiedz') return 'obrazek (części: ' + s.count + '), czeka na odpowiedź';
-    return 'depesza, czeka na potwierdzenie' + (s.tries > 1 ? ', próba ' + s.tries + ' z 5' : '');
+    if (s.state === 'wysylanie') return s.left ? Jezyk.t('obrazek, zostało części: {0} z {1}').replace('{0}', s.left).replace('{1}', s.count) : Jezyk.t('obrazek, czeka na potwierdzenie');
+    if (s.state === 'zapowiedz') return Jezyk.t('obrazek (części: {0}), czeka na odpowiedź').replace('{0}', s.count);
+    return Jezyk.t('depesza, czeka na potwierdzenie') + (s.tries > 1 ? Jezyk.t(', próba {0} z 5').replace('{0}', s.tries) : '');
   }
   function drawChats() {
     var list = Object.keys(chats).map(function (k) { return chats[k]; }), unread = 0, box = document.createDocumentFragment();
@@ -25,10 +25,10 @@ window.Depesze = function (app) {
       var cells = b.appendChild(el('span', 'cells'));
       cells.appendChild(el('span', 'name', c.peer));
       cells.appendChild(el('small', '', c.last ? ago(c.last.ts) : ''));
-      cells.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? 'Ty: ' : '') + c.last.text : 'pusta rozmowa'));
+      cells.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? Jezyk.t('Ty:') + ' ' : '') + c.last.text : Jezyk.t('pusta rozmowa')));
       if (c.unread) cells.appendChild(el('b', 'badge', c.unread));
       li.appendChild(b);
-      li.appendChild(cross('rozmowa ' + c.peer, 'Usuń rozmowę z ' + c.peer, function (x) {
+      li.appendChild(cross('rozmowa ' + c.peer, Jezyk.t('Usuń rozmowę z {0}').replace('{0}', c.peer), function (x) {
         api('/api/chat', { action: 'delete', peer: c.peer }).catch(failed(x));
       }));
       box.appendChild(li);
@@ -39,7 +39,7 @@ window.Depesze = function (app) {
     $('chats-clear').parentNode.hidden = !list.length;
     $('sending').hidden = !going.length;
     var tab = $('sending').parentNode;
-    tab.title = going.length ? 'Wysyłam:\n' + going.join('\n') : 'Rozmowy z innymi stacjami';
+    tab.title = going.length ? Jezyk.t('Wysyłam:') + '\n' + going.join('\n') : Jezyk.t('Rozmowy z innymi stacjami');
     $('unread').hidden = !unread;
     $('unread').textContent = unread;
     document.title = (unread ? '(' + unread + ') ' : '') + (app.config() && app.config().call ? app.config().call + ' ' : '') + 'Eterion APRS' + (app.version() ? ' ' + app.version() : '');
@@ -47,7 +47,7 @@ window.Depesze = function (app) {
   }
   function drawPath() {
     var own = chats[chatPeer] ? chats[chatPeer].path : null;
-    $('chat-path').textContent = 'Ścieżka: ' + ((own === null ? app.config().path : own) || 'bez digi') + (own === null ? ' (domyślna)' : ' (własna)');
+    $('chat-path').textContent = Jezyk.t('Ścieżka:') + ' ' + ((own === null ? app.config().path : own) || Jezyk.t('bez digi')) + ' ' + (own === null ? Jezyk.t('(domyślna)') : Jezyk.t('(własna)'));
   }
   function openChat(peer, quietly) {
     chatPeer = peer;
@@ -62,7 +62,7 @@ window.Depesze = function (app) {
     form.path.value = own === null ? app.config().path : own;
     chatPaths.close();
     app.openTab('chat');
-    $('messages').appendChild(spin('Wczytuję rozmowę'));
+    $('messages').appendChild(spin(Jezyk.t('Wczytuję rozmowę')));
     loadChat();
     if (!quietly) $('chat-send').elements.text.focus();
   }
@@ -92,13 +92,13 @@ window.Depesze = function (app) {
     return pictures[m.id];
   }
   function about(image) {
-    return [image.w + '×' + image.h + 'px', 'ramki: ' + [61, 200, 256, 512, 1024][image.long] + '×' + image.count,
-      image.codec === '4' ? 'kompresja mocniejsza' : 'kompresja zwykła'].join(' · ');
+    return [image.w + '×' + image.h + 'px', Jezyk.t('ramki:') + ' ' + [61, 200, 256, 512, 1024][image.long] + '×' + image.count,
+      image.codec === '4' ? Jezyk.t('kompresja mocniejsza') : Jezyk.t('kompresja zwykła')].join(' · ');
   }
   function progress(m) {
     var got = m.image.count - m.image.left;
-    if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? ', zostało części: ' + m.image.left + ' z ' + m.image.count : ', czekam na potwierdzenie') : '';
-    return m.state === 'odebrano' ? '' : (STATE[m.state] ? ', ' + STATE[m.state] : '') + ', części: ' + got + ' z ' + m.image.count;
+    if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? Jezyk.t(', zostało części: {0} z {1}').replace('{0}', m.image.left).replace('{1}', m.image.count) : Jezyk.t(', czekam na potwierdzenie')) : '';
+    return m.state === 'odebrano' ? '' : (STATE[m.state] ? ', ' + STATE[m.state] : '') + Jezyk.t(', części: {0} z {1}').replace('{0}', got).replace('{1}', m.image.count);
   }
   function drawMessages() {
     var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
@@ -109,31 +109,31 @@ window.Depesze = function (app) {
       // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
       var route = m.route ? m.route.split(',').join(', ') : '';
       if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
-      else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? 'net' : 'eter');
+      else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
       li.appendChild(el('b', 'kto', (m.dir === 'out' ? app.config().call + ' →' : '← ' + chatPeer) + (route ? ' · ' + route : '')));
       li.appendChild(el('div', '', m.text));
       if (m.image && m.image.bits) li.appendChild(picture(m));
       if (m.image) li.appendChild(el('small', '', about(m.image)));
       if (m.dir === 'out') {
-        state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? ', próba ' + m.tries + ' z 5' : '');
+        state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? Jezyk.t(', próba {0} z 5').replace('{0}', m.tries) : '');
         li.classList.add(m.state);
       }
       if (m.image) state += progress(m);
       // rozmówca odbiera zapowiedź i prosi trzeci raz o części: długie ramki giną, a której digi to wina, nie słychać
       if (m.image && m.dir === 'out' && m.image.long && m.state !== 'potwierdzono' && m.image.rounds > 2) {
-        li.appendChild(el('small', '', 'Części nie dochodzą. Skróć ramki i wyślij obrazek jeszcze raz.'));
+        li.appendChild(el('small', '', Jezyk.t('Części nie dochodzą. Skróć ramki i wyślij obrazek jeszcze raz.')));
       }
       var small = el('small', '', state + ' ');
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action) {
-        var b = el('button', '', action === 'cancel' ? 'Przerwij' : m.dir === 'in' ? 'Poproś o resztę' : 'Wyślij ponownie');
+        var b = el('button', '', action === 'cancel' ? Jezyk.t('Przerwij') : m.dir === 'in' ? Jezyk.t('Poproś o resztę') : Jezyk.t('Wyślij ponownie'));
         b.onclick = function () { api('/api/chat', { action: action, id: m.id }); };
         small.appendChild(b);
       }
       if (m.image && m.dir === 'out' && /^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state)) {
-        var push = el('button', '', m.state === 'bez_odpowiedzi' ? '⏩ Nadaj jeszcze raz' : '⏩ Nie czekaj');
-        push.title = 'Nadaj zapowiedź i od razu wszystkie części, bez czekania na odpowiedź. Dla rozmówcy, który tylko odbiera.';
+        var push = el('button', '', m.state === 'bez_odpowiedzi' ? Jezyk.t('⏩ Nadaj jeszcze raz') : Jezyk.t('⏩ Nie czekaj'));
+        push.title = Jezyk.t('Nadaj zapowiedź i od razu wszystkie części, bez czekania na odpowiedź. Dla rozmówcy, który tylko odbiera.');
         push.onclick = function () { api('/api/chat', { action: 'push', id: m.id }); };
         small.appendChild(push);
       }
@@ -163,19 +163,19 @@ window.Depesze = function (app) {
     var b = this;
     if (Date.now() - deleteArmed < 4000) {
       deleteArmed = 0;
-      b.textContent = 'Usuń rozmowę';
+      b.textContent = Jezyk.t('Usuń rozmowę');
       api('/api/chat', { action: 'delete', peer: chatPeer }).then(function () { chatPeer = null; app.openTab('chats'); });
       return;
     }
     deleteArmed = Date.now();
-    b.textContent = 'Kliknij jeszcze raz, żeby usunąć';
-    setTimeout(function () { b.textContent = 'Usuń rozmowę'; }, 4000);
+    b.textContent = Jezyk.t('Kliknij jeszcze raz, żeby usunąć');
+    setTimeout(function () { b.textContent = Jezyk.t('Usuń rozmowę'); }, 4000);
   };
   var text = $('chat-send').elements.text;
   text.oninput = function () {
     var n = text.value.trim().length;
     chatError();
-    $('chat-count').textContent = n > 67 ? n + ' znaków, pójdzie w ' + Math.ceil(n / 67) + ' lub więcej depeszach' : n ? n + ' z 67' : '';
+    $('chat-count').textContent = n > 67 ? Jezyk.t('znaków: {0}, depesz co najmniej: {1}').replace('{0}', n).replace('{1}', Math.ceil(n / 67)) : n ? Jezyk.t('{0} z 67').replace('{0}', n) : '';
   };
   text.onkeydown = function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-send').onsubmit(e); }
@@ -191,8 +191,8 @@ window.Depesze = function (app) {
   $('chat-image').onclick = function () { wysylka.open(chatPeer); };
   wysylka.dropTarget($('messages').parentNode, function () { wysylka.open(chatPeer); });
   var chatPaths = app.pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer; });
-  twice($('chats-clear'), 'Usunąć wszystkie rozmowy?', function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
-  twice($('chat-clear'), 'Usunąć depesze?', function () {
+  twice($('chats-clear'), Jezyk.t('Usunąć wszystkie rozmowy?'), function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
+  twice($('chat-clear'), Jezyk.t('Usunąć depesze?'), function () {
     api('/api/chat', { action: 'clear', peer: chatPeer }).catch(function (e) { chatError(e.message); });
   });
 

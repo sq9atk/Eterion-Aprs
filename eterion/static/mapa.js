@@ -99,7 +99,7 @@ window.Mapa = function (app) {
     vector = own;
     G = own ? wektorSilnik : L;
     map = G.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 }).setView([lat, lon], zoom);
-    zoomBox = G.control.zoom({ position: 'bottomright', zoomInTitle: 'Przybliż', zoomOutTitle: 'Oddal' }).addTo(map).getContainer();
+    zoomBox = G.control.zoom({ position: 'bottomright', zoomInTitle: Jezyk.t('Przybliż'), zoomOutTitle: Jezyk.t('Oddal') }).addTo(map).getContainer();
     map.attributionControl.setPrefix(false);
     map.getContainer().addEventListener('contextmenu', function (e) { e.preventDefault(); });  // prawy przycisk zaznacza
     zoomOutOnRight(map.getContainer());
@@ -167,7 +167,7 @@ window.Mapa = function (app) {
   // numer powiększenia między plusem a minusem; samo pokazuje, nie jest przyciskiem
   var zoomLevel = document.createElement('span');
   zoomLevel.className = 'zoom-level';
-  zoomLevel.title = 'Poziom powiększenia mapy';
+  zoomLevel.title = Jezyk.t('Poziom powiększenia mapy');
   function showZoom() { zoomLevel.textContent = Math.round(map.getZoom()); }
   build(localStorage.getItem('mapa-silnik') !== '', view.lat || 52.1, view.lon || 19.4, view.zoom || 6);
 
@@ -183,10 +183,10 @@ window.Mapa = function (app) {
     L.DomEvent.disableClickPropagation(a);  // inaczej kliknięcie przycisku liczy się też jako kliknięcie w mapę
     return a;
   }
-  var ownButton = mapButton('Moja lokalizacja',
+  var ownButton = mapButton(Jezyk.t('Moja lokalizacja'),
     'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', showOwn);
   // cieniowanie: przycisk na mapie chodzi w kółko (wyłączone, zwykłe, mocne), to samo wybiera się w Ustawieniach
-  var reliefButton = mapButton('Rzeźba terenu', 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', function () {
+  var reliefButton = mapButton(Jezyk.t('Rzeźba terenu'), 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', function () {
     setRelief({ '0': '', '': '2', '2': '0' }[rzezba.level()]);
   });
   function setRelief(level) {
@@ -195,7 +195,7 @@ window.Mapa = function (app) {
     setBase();
   }
   function showRelief() {
-    var level = rzezba.level(), title = 'Rzeźba terenu: ' + { '0': 'wyłączone', '': 'zwykłe', '2': 'mocne' }[level];
+    var level = rzezba.level(), title = Jezyk.t('Rzeźba terenu') + ': ' + { '0': Jezyk.t('wyłączone'), '': Jezyk.t('zwykłe'), '2': Jezyk.t('mocne') }[level];
     reliefButton.title = title;
     reliefButton.setAttribute('aria-label', title);
     reliefButton.setAttribute('aria-pressed', level !== '0');
@@ -204,11 +204,11 @@ window.Mapa = function (app) {
   }
   $('cieniowanie').onchange = function () { setRelief(this.value); };
   showRelief();
-  var bookmarkButton = mapButton('Zakładki mapy', 'M4 1.5h8v13l-4-3.500-4 3.500z', function () { bookmarks.toggle(); });
+  var bookmarkButton = mapButton(Jezyk.t('Zakładki mapy'), 'M4 1.5h8v13l-4-3.500-4 3.500z', function () { bookmarks.toggle(); });
   var bookmarks = window.Zakladki(front, bookmarkButton, locator);
   var fullBox = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
   L.DomEvent.disableClickPropagation(fullBox);
-  fullBox.appendChild(mapButton('Pełny ekran', 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', toggleFullscreen));
+  fullBox.appendChild(mapButton(Jezyk.t('Pełny ekran'), 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', toggleFullscreen));
   front.on('move', drawScale);
   front.on('moveend', function () {
     var c = map.getCenter();
@@ -288,7 +288,7 @@ window.Mapa = function (app) {
     }
   }
   // Przycisk tylko pokazuje i chowa siatkę; liczbę poziomów (1 … 5) wybiera się w Ustawieniach
-  var gridButton = mapButton('Siatka lokatorów', 'M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13', function () {
+  var gridButton = mapButton(Jezyk.t('Siatka lokatorów'), 'M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13', function () {
     localStorage.setItem('siatka-widac', gridOn ? '0' : '1');
     readGrid();
     drawGrid();
@@ -305,7 +305,7 @@ window.Mapa = function (app) {
     gridOn = shown === null ? +(level === null ? localStorage.getItem('siatka') : level) > 0 : shown === '1';
     gridLevel = /^[1-5]$/.test(level) ? +level : 5;
     $('siatka').value = gridLevel;
-    var title = 'Siatka lokatorów: ' + (gridOn ? 'włączona' : 'wyłączona');
+    var title = Jezyk.t('Siatka lokatorów') + ': ' + (gridOn ? Jezyk.t('włączona') : Jezyk.t('wyłączona'));
     gridButton.title = title;
     gridButton.setAttribute('aria-label', title);
     gridButton.setAttribute('aria-pressed', gridOn);
@@ -484,22 +484,22 @@ window.Mapa = function (app) {
     var box = el('div');
     box.appendChild(el('b', isRadio(s) ? 'radio' : 'aprsis', s.name));
     var d = distance(s), lines = [ago(s.ts) + ', ' + howHeard(s)];
-    if (d) lines.push(kmText(d.km) + ' od Ciebie, azymut ' + d.bearing + '°');
+    if (d) lines.push(Jezyk.t('{0} od Ciebie, azymut {1}°').replace('{0}', kmText(d.km)).replace('{1}', d.bearing));
     var motion = motionText(s);
-    if (motion || s.altitude) lines.push([motion, s.altitude ? s.altitude + ' m n.p.m.' : ''].filter(Boolean).join(', '));
+    if (motion || s.altitude) lines.push([motion, s.altitude ? Jezyk.t('{0} m n.p.m.').replace('{0}', s.altitude) : ''].filter(Boolean).join(', '));
     if (s.weather) lines.push(weatherText(s.weather));
     if (s.comment) lines.push(s.comment);
     if (s.status) lines.push(s.status);
-    if (s.app) lines.push('Program: ' + s.app);
+    if (s.app) lines.push(Jezyk.t('Program') + ': ' + s.app);
     lines.forEach(function (t) { box.appendChild(el('div', '', t)); });
     if (s.path) box.appendChild(el('code', 'raw', s.path));
     if (takesMessages(s)) {
-      var write = box.appendChild(el('button', 'main write-tip', 'Wyślij depeszę'));
+      var write = box.appendChild(el('button', 'main write-tip', Jezyk.t('Wyślij depeszę')));
       L.DomEvent.disableClickPropagation(write);  // to nie jest kliknięcie w mapę
       write.onclick = function () { closeTip(); app.openChat(s.name); };
     }
     if (asks(s)) {
-      var ask = box.appendChild(el('button', 'write-tip', 'Odpytaj'));
+      var ask = box.appendChild(el('button', 'write-tip', Jezyk.t('Odpytaj')));
       L.DomEvent.disableClickPropagation(ask);
       ask.onclick = function () { closeTip(); app.ask(s.name); };
     }
@@ -511,7 +511,7 @@ window.Mapa = function (app) {
   function withClose(box) {  // krzyżyk w rogu chmurki; ma stać przed treścią, żeby tekst go opływał
     var x = el('button', 'x-tip', '✕');
     x.type = 'button';
-    x.title = 'Zamknij';
+    x.title = Jezyk.t('Zamknij');
     x.setAttribute('aria-label', x.title);
     L.DomEvent.disableClickPropagation(x);
     x.onclick = closeTip;
@@ -738,12 +738,12 @@ window.Mapa = function (app) {
     if (before) {
       var km = between(before, p), sec = p[2] - before[2];
       // prędkość wynika z dwóch pozycji; przy odstępie kilku sekund byłaby przypadkowa
-      if (sec >= 5) lines.push('średnio ' + Math.round(km / sec * 3600) + ' km/h od poprzedniego punktu');
-      lines.push('odcinek ' + kmText(km) + (sec > 0 ? ' w ' + (sec < 90 ? Math.round(sec) + ' s' : Math.round(sec / 60) + ' min') : ''));
+      if (sec >= 5) lines.push(Jezyk.t('średnio {0} km/h od poprzedniego punktu').replace('{0}', Math.round(km / sec * 3600)));
+      lines.push((sec > 0 ? Jezyk.t('odcinek {0} w {1}').replace('{1}', sec < 90 ? Math.round(sec) + ' s' : Math.round(sec / 60) + ' min') : Jezyk.t('odcinek {0}')).replace('{0}', kmText(km)));
     }
     var far = distance({ lat: p[0], lon: p[1] });
-    if (far) lines.push(kmText(far.km) + ' od Ciebie, azymut ' + far.bearing + '°');
-    lines.push('punkt ' + (i + 1) + ' z ' + t.points.length);
+    if (far) lines.push(Jezyk.t('{0} od Ciebie, azymut {1}°').replace('{0}', kmText(far.km)).replace('{1}', far.bearing));
+    lines.push(Jezyk.t('punkt {0} z {1}').replace('{0}', i + 1).replace('{1}', t.points.length));
     lines.filter(Boolean).forEach(function (line) { box.appendChild(el('div', '', line)); });
     return box;
   }
@@ -791,9 +791,9 @@ window.Mapa = function (app) {
   function ownTip() {
     var config = app.config();
     var box = el('div'), b = config.beacon;
-    box.appendChild(el('b', 'radio', config.call || 'Moja stacja'));
-    ['Twoja stacja', b.comment, config.lat.toFixed(5) + ', ' + config.lon.toFixed(5),
-      config.transmit && (b.radio || b.net) && 'Beacon co ' + b.minutes + ' min'].forEach(function (line) {
+    box.appendChild(el('b', 'radio', config.call || Jezyk.t('Moja stacja')));
+    [Jezyk.t('Twoja stacja'), b.comment, config.lat.toFixed(5) + ', ' + config.lon.toFixed(5),
+      config.transmit && (b.radio || b.net) && Jezyk.t('Beacon co {0} min').replace('{0}', b.minutes)].forEach(function (line) {
       if (line) box.appendChild(el('div', '', line));
     });
     return box;

@@ -31,6 +31,7 @@ DEFAULTS = {
              'from': '', 'to': '', 'subject': ''},
     'map': 'wektor',  # wbudowana: świeża instalacja ma mapę bez internetu
     'theme': 'morski',
+    'lang': 'pl',  # język interfejsu strony
     'map_tone': 'ciemna',  # kolory mapy, niezależne od motywu
     'theme_maps': {},  # motyw -> ostatnio wybrana przy nim mapa; uzupełnia validate()
     'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Flood
@@ -41,8 +42,9 @@ DEFAULTS = {
 # (tak samo „Pustynna burza” i „Moro” z 0.81-0.84 oraz „LCD” do 0.99.3, „Instytut 1975” i zielony oscyloskop do 0.99.5, „Karyna” z próbnej 0.99.9)
 REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy', 'lcd': 'jasny', 'lab': 'ciemny', 'karyna': 'kremowy'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'lcd': 'jasna', 'abc': 'jasna', 'oscyloskop': 'ciemna', 'karyna': 'kremowa'}}
 MAPS = ('offline', 'online', 'prosta', 'wektor')
-TONES = ('jasna', 'ciemna', 'wojskowa', 'morska', 'kremowa')
-THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy')
+TONES = ('jasna', 'ciemna', 'wojskowa', 'morska', 'kremowa', 'eterion', 'posrednia')
+THEMES = ('jasny', 'ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy', 'eterion', 'posredni')
+LANGS = ('pl', 'en')
 # do 0.88 puste „Kolory mapy” (dziś „Kolorystyka”) znaczyły „jak wygląd”: tak wyglądała wtedy mapa przy każdym motywie
 OLD_TONES = {'ciemny': 'ciemna', 'wojskowy': 'wojskowa'}
 CALL = re.compile(r'^[A-Z0-9]{3,6}(-([1-9]|1[0-5]))?$')
@@ -249,6 +251,7 @@ def validate(raw, old=None):
         'map': _choice(c['map'], MAPS, 'Mapa'),
         'map_tone': _choice(c['map_tone'], TONES, 'Kolorystyka mapy'),
         'theme': _choice(c['theme'], THEMES, 'Wygląd'),
+        'lang': _choice(c['lang'], LANGS, 'Język'),
         'spam_count': _number(c['spam_count'], 3, 1000, 'Flood: liczba ramek'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Flood: czas w minutach'),
     }

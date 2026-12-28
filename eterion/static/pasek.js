@@ -66,7 +66,7 @@ window.Pasek = function (app) {
         g.fillRect(x * 6, h - (y + 1) * 4, 5, 3);
       }
     });
-    text('p-total', 'ramki z 30 min: ' + total);
+    text('p-total', Jezyk.t('ramki z 30 min') + ': ' + total);
   }
 
   function last() {
@@ -74,7 +74,7 @@ window.Pasek = function (app) {
     var r = heard.radio, f = r && (!heard.aprsis || app.now() - r.ts < 600) ? r : heard.aprsis;
     if (!f) return;
     var s = app.stations()[f.name], d = s ? app.distance(s) : null;
-    var parts = [f === r ? 'z radia' : 'z internetu'];
+    var parts = [f === r ? Jezyk.t('z radia') : Jezyk.t('z internetu')];
     if (d) parts.push(app.kmText(d.km));
     parts.push(app.ago(f.ts));
     text('p-call', f.name);
@@ -112,7 +112,7 @@ window.Pasek = function (app) {
 
   function beacon() {
     var b = app.beacon(), config = app.config(), left = b.next ? Math.max(0, Math.round(b.next - app.now())) : null;
-    text('p-left', left === null ? 'wyłączony' : Math.floor(left / 60) + ':' + two(left % 60));
+    text('p-left', left === null ? Jezyk.t('wyłączony') : Math.floor(left / 60) + ':' + two(left % 60));
     var done = left === null || !config ? 0 : Math.max(0, Math.min(1, 1 - left / (config.beacon.minutes * 60)));
     var width = Math.round(done * 100) + '%';
     if ($('p-fill').style.width !== width) $('p-fill').style.width = width;

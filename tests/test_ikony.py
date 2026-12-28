@@ -6,7 +6,7 @@ import unittest
 from eterion import config, web
 
 IKONY = os.path.join(os.path.dirname(web.__file__), 'static', 'ikony.js')
-KEY = re.compile(r"""(?:'(\\?[^'])'|"(')"|\b(\w)): '""")
+KEY = re.compile(r"""(?:'(\\?[^'])'|"(')"|\b(\w)): (?:Jezyk\.t\()?'""")
 
 
 def names(table):

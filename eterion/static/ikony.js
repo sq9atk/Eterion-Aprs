@@ -4,30 +4,30 @@ var Ikony = (function () {
   'use strict';
   var el = Pomoc.el, symbol = Pomoc.symbol;
   var BASIC = {
-    '!': 'Policja', '#': 'Digi', '$': 'Telefon', '%': 'DX cluster', '&': 'Bramka KF', "'": 'Mały samolot', '(': 'Ruchoma stacja satelitarna',
-    ')': 'Wózek inwalidzki', '*': 'Skuter śnieżny', '+': 'Czerwony Krzyż', ',': 'Skauci', '-': 'Dom', '.': 'Znak X', '/': 'Czerwona kropka',
-    '0': 'Numer 0', '1': 'Numer 1', '2': 'Numer 2', '3': 'Numer 3', '4': 'Numer 4', '5': 'Numer 5', '6': 'Numer 6', '7': 'Numer 7',
-    '8': 'Numer 8', '9': 'Numer 9', ':': 'Pożar', ';': 'Kemping', '<': 'Motocykl', '=': 'Pociąg', '>': 'Samochód', '?': 'Serwer plików',
-    '@': 'Prognoza huraganu', A: 'Punkt pomocy', B: 'BBS', C: 'Kajak', E: 'Oko', F: 'Traktor', G: 'Siatka lokatorów', H: 'Hotel',
-    I: 'Sieć TCP/IP', K: 'Szkoła', L: 'Komputer', M: 'Mac', N: 'Stacja NTS', O: 'Balon', P: 'Radiowóz', Q: 'Okręgi', R: 'Kamper',
-    S: 'Prom kosmiczny', T: 'SSTV', U: 'Autobus', V: 'Telewizja ATV', W: 'Służba pogodowa', X: 'Śmigłowiec', Y: 'Żaglówka', Z: 'Windows',
-    '[': 'Pieszy', '\\': 'Namierzanie (DF)', ']': 'Poczta', '^': 'Duży samolot', _: 'Stacja pogodowa', '`': 'Antena satelitarna',
-    a: 'Karetka', b: 'Rower', c: 'Punkt dowodzenia', d: 'Remiza', e: 'Koń', f: 'Wóz strażacki', g: 'Lotnia, szybowiec', h: 'Szpital',
-    i: 'Wyspa (IOTA)', j: 'Jeep', k: 'Pickup', l: 'Laptop', m: 'Mic-E', n: 'Węzeł', o: 'Centrum kryzysowe', p: 'Pies',
-    q: 'Kwadrat lokatora', r: 'Maszt z anteną', s: 'Statek', t: 'Postój ciężarówek', u: 'Ciężarówka', v: 'Furgonetka', w: 'Wodociągi',
-    x: 'X (Unix)', y: 'Dom z anteną Yagi', z: 'Schronienie'
+    '!': Jezyk.t('Policja'), '#': Jezyk.t('Digi'), '$': Jezyk.t('Telefon'), '%': Jezyk.t('DX cluster'), '&': Jezyk.t('Bramka KF'), "'": Jezyk.t('Mały samolot'), '(': Jezyk.t('Ruchoma stacja satelitarna'),
+    ')': Jezyk.t('Wózek inwalidzki'), '*': Jezyk.t('Skuter śnieżny'), '+': Jezyk.t('Czerwony Krzyż'), ',': Jezyk.t('Skauci'), '-': Jezyk.t('Dom'), '.': Jezyk.t('Znak X'), '/': Jezyk.t('Czerwona kropka'),
+    '0': Jezyk.t('Numer 0'), '1': Jezyk.t('Numer 1'), '2': Jezyk.t('Numer 2'), '3': Jezyk.t('Numer 3'), '4': Jezyk.t('Numer 4'), '5': Jezyk.t('Numer 5'), '6': Jezyk.t('Numer 6'), '7': Jezyk.t('Numer 7'),
+    '8': Jezyk.t('Numer 8'), '9': Jezyk.t('Numer 9'), ':': Jezyk.t('Pożar'), ';': Jezyk.t('Kemping'), '<': Jezyk.t('Motocykl'), '=': Jezyk.t('Pociąg'), '>': Jezyk.t('Samochód'), '?': Jezyk.t('Serwer plików'),
+    '@': Jezyk.t('Prognoza huraganu'), A: Jezyk.t('Punkt pomocy'), B: Jezyk.t('BBS'), C: Jezyk.t('Kajak'), E: Jezyk.t('Oko'), F: Jezyk.t('Traktor'), G: Jezyk.t('Siatka lokatorów'), H: Jezyk.t('Hotel'),
+    I: Jezyk.t('Sieć TCP/IP'), K: Jezyk.t('Szkoła'), L: Jezyk.t('Komputer'), M: Jezyk.t('Mac'), N: Jezyk.t('Stacja NTS'), O: Jezyk.t('Balon'), P: Jezyk.t('Radiowóz'), Q: Jezyk.t('Okręgi'), R: Jezyk.t('Kamper'),
+    S: Jezyk.t('Prom kosmiczny'), T: Jezyk.t('SSTV'), U: Jezyk.t('Autobus'), V: Jezyk.t('Telewizja ATV'), W: Jezyk.t('Służba pogodowa'), X: Jezyk.t('Śmigłowiec'), Y: Jezyk.t('Żaglówka'), Z: Jezyk.t('Windows'),
+    '[': Jezyk.t('Pieszy'), '\\': Jezyk.t('Namierzanie (DF)'), ']': Jezyk.t('Poczta'), '^': Jezyk.t('Duży samolot'), _: Jezyk.t('Stacja pogodowa'), '`': Jezyk.t('Antena satelitarna'),
+    a: Jezyk.t('Karetka'), b: Jezyk.t('Rower'), c: Jezyk.t('Punkt dowodzenia'), d: Jezyk.t('Remiza'), e: Jezyk.t('Koń'), f: Jezyk.t('Wóz strażacki'), g: Jezyk.t('Lotnia, szybowiec'), h: Jezyk.t('Szpital'),
+    i: Jezyk.t('Wyspa (IOTA)'), j: Jezyk.t('Jeep'), k: Jezyk.t('Pickup'), l: Jezyk.t('Laptop'), m: Jezyk.t('Mic-E'), n: Jezyk.t('Węzeł'), o: Jezyk.t('Centrum kryzysowe'), p: Jezyk.t('Pies'),
+    q: Jezyk.t('Kwadrat lokatora'), r: Jezyk.t('Maszt z anteną'), s: Jezyk.t('Statek'), t: Jezyk.t('Postój ciężarówek'), u: Jezyk.t('Ciężarówka'), v: Jezyk.t('Furgonetka'), w: Jezyk.t('Wodociągi'),
+    x: Jezyk.t('X (Unix)'), y: Jezyk.t('Dom z anteną Yagi'), z: Jezyk.t('Schronienie')
   };
   var EXTRA = {
-    '!': 'Zagrożenie', '#': 'Digi', '$': 'Bank, bankomat', '&': 'Bramka', "'": 'Miejsce wypadku', '(': 'Chmury', ')': 'Firenet',
-    '*': 'Śnieg', '+': 'Kościół', ',': 'Skautki', '-': 'Dom z anteną KF', '.': 'Pozycja nieznana', '/': 'Punkt docelowy', '0': 'Kółko (EchoLink, IRLP)',
-    '9': 'Stacja paliw', ':': 'Grad', ';': 'Park, piknik', '<': 'Ostrzeżenie (flaga)', '>': 'Samochód', '?': 'Informacja', '@': 'Huragan',
-    A: 'Kwadrat', B: 'Zamieć', C: 'Straż przybrzeżna', D: 'Mżawka', E: 'Dym', F: 'Marznący deszcz', G: 'Przelotny śnieg', H: 'Zamglenie',
-    I: 'Przelotny deszcz', J: 'Błyskawica', K: 'Kenwood', L: 'Latarnia morska', N: 'Boja', O: 'Rakieta', P: 'Parking',
-    Q: 'Trzęsienie ziemi', R: 'Restauracja', S: 'Satelita', T: 'Burza', U: 'Słońce', V: 'Beacon VORTAC', W: 'Służba pogodowa',
-    X: 'Apteka', '[': 'Chmura stropowa', '^': 'Samolot', _: 'Stacja pogodowa', '`': 'Deszcz', a: 'Romb (ARES)', b: 'Pył, piasek',
-    c: 'Obrona cywilna', d: 'Spot DX', e: 'Deszcz ze śniegiem', f: 'Lej kondensacyjny', g: 'Ostrzeżenie o wichurze', h: 'Sklep',
-    i: 'Ciekawe miejsce', j: 'Roboty', k: 'SUV', m: 'Tablica z liczbą', n: 'Trójkąt', o: 'Małe kółko', p: 'Częściowe zachmurzenie',
-    r: 'Toalety', s: 'Statek z góry', t: 'Tornado', u: 'Ciężarówka', v: 'Furgonetka', w: 'Powódź', y: 'Skywarn', z: 'Schronienie', '{': 'Mgła'
+    '!': Jezyk.t('Zagrożenie'), '#': Jezyk.t('Digi'), '$': Jezyk.t('Bank, bankomat'), '&': Jezyk.t('Bramka'), "'": Jezyk.t('Miejsce wypadku'), '(': Jezyk.t('Chmury'), ')': Jezyk.t('Firenet'),
+    '*': Jezyk.t('Śnieg'), '+': Jezyk.t('Kościół'), ',': Jezyk.t('Skautki'), '-': Jezyk.t('Dom z anteną KF'), '.': Jezyk.t('Pozycja nieznana'), '/': Jezyk.t('Punkt docelowy'), '0': Jezyk.t('Kółko (EchoLink, IRLP)'),
+    '9': Jezyk.t('Stacja paliw'), ':': Jezyk.t('Grad'), ';': Jezyk.t('Park, piknik'), '<': Jezyk.t('Ostrzeżenie (flaga)'), '>': Jezyk.t('Samochód'), '?': Jezyk.t('Informacja'), '@': Jezyk.t('Huragan'),
+    A: Jezyk.t('Kwadrat'), B: Jezyk.t('Zamieć'), C: Jezyk.t('Straż przybrzeżna'), D: Jezyk.t('Mżawka'), E: Jezyk.t('Dym'), F: Jezyk.t('Marznący deszcz'), G: Jezyk.t('Przelotny śnieg'), H: Jezyk.t('Zamglenie'),
+    I: Jezyk.t('Przelotny deszcz'), J: Jezyk.t('Błyskawica'), K: Jezyk.t('Kenwood'), L: Jezyk.t('Latarnia morska'), N: Jezyk.t('Boja'), O: Jezyk.t('Rakieta'), P: Jezyk.t('Parking'),
+    Q: Jezyk.t('Trzęsienie ziemi'), R: Jezyk.t('Restauracja'), S: Jezyk.t('Satelita'), T: Jezyk.t('Burza'), U: Jezyk.t('Słońce'), V: Jezyk.t('Beacon VORTAC'), W: Jezyk.t('Służba pogodowa'),
+    X: Jezyk.t('Apteka'), '[': Jezyk.t('Chmura stropowa'), '^': Jezyk.t('Samolot'), _: Jezyk.t('Stacja pogodowa'), '`': Jezyk.t('Deszcz'), a: Jezyk.t('Romb (ARES)'), b: Jezyk.t('Pył, piasek'),
+    c: Jezyk.t('Obrona cywilna'), d: Jezyk.t('Spot DX'), e: Jezyk.t('Deszcz ze śniegiem'), f: Jezyk.t('Lej kondensacyjny'), g: Jezyk.t('Ostrzeżenie o wichurze'), h: Jezyk.t('Sklep'),
+    i: Jezyk.t('Ciekawe miejsce'), j: Jezyk.t('Roboty'), k: Jezyk.t('SUV'), m: Jezyk.t('Tablica z liczbą'), n: Jezyk.t('Trójkąt'), o: Jezyk.t('Małe kółko'), p: Jezyk.t('Częściowe zachmurzenie'),
+    r: Jezyk.t('Toalety'), s: Jezyk.t('Statek z góry'), t: Jezyk.t('Tornado'), u: Jezyk.t('Ciężarówka'), v: Jezyk.t('Furgonetka'), w: Jezyk.t('Powódź'), y: Jezyk.t('Skywarn'), z: Jezyk.t('Schronienie'), '{': Jezyk.t('Mgła')
   };
 
   // list: miejsce na ikony, now: podgląd wybranej, picked: co zrobić po kliknięciu ikony albo zmianie nakładki
@@ -74,15 +74,15 @@ var Ikony = (function () {
     }
     function build() {
       if (overlay) return;
-      list.appendChild(el('p', 'caption', 'Podstawowe'));
+      list.appendChild(el('p', 'caption', Jezyk.t('Podstawowe')));
       group(BASIC, '/');
-      var head = el('div', 'extra'), label = el('label', 'overlay', 'Nakładka (0-9,A-Z)');
+      var head = el('div', 'extra'), label = el('label', 'overlay', Jezyk.t('Nakładka (0-9,A-Z)'));
       overlay = el('input');
       overlay.maxLength = 1;
       overlay.autocomplete = 'off';
-      overlay.placeholder = 'brak';
+      overlay.placeholder = Jezyk.t('brak');
       label.appendChild(overlay);
-      head.appendChild(el('p', 'caption', 'Dodatkowe'));
+      head.appendChild(el('p', 'caption', Jezyk.t('Dodatkowe')));
       head.appendChild(label);
       list.appendChild(head);
       group(EXTRA, '\\');

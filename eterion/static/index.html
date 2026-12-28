@@ -7,6 +7,12 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="wyglad.js"></script>
+<script src="jezyk/en.js"></script>
+<script src="jezyk.js"></script>
+<script src="jezyk/app.js"></script>
+<script src="jezyk/depesze.js"></script>
+<script src="jezyk/mapa.js"></script>
+<script src="jezyk/tryb.js"></script>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="/tryb/wybor.css">
@@ -307,7 +313,7 @@
       <details class="section" id="set-mapa">
         <summary>Mapa</summary>
         <label>Mapa <select name="map"><option value="wektor" selected>Wektorowa, wbudowana: drogi z numerami i nazwami</option><option value="prosta">Prosta, wbudowana (najszybsza na słabym komputerze)</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
-        <label>Kolorystyka <select name="map_tone"><option value="jasna">jasna</option><option value="ciemna" selected>ciemna</option><option value="wojskowa">wojskowa</option><option value="morska">morska</option><option value="kremowa">kremowa</option></select></label>
+        <label>Kolorystyka <select name="map_tone"><option value="jasna">jasna</option><option value="ciemna" selected>ciemna</option><option value="wojskowa">wojskowa</option><option value="morska">morska</option><option value="kremowa">kremowa</option><option value="eterion">Eterion</option><option value="posrednia">Pośrednia</option></select></label>
         <button type="button" class="main" id="map-open" aria-expanded="false" aria-controls="sizes-window">Wymiary</button>
         <label>Rzeźba terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>
         <p class="hint" id="cieniowanie-blokada" hidden>Rzeźba terenu działa na mapie prostej i wektorowej: wybierz jedną z nich wyżej.</p>
@@ -332,7 +338,8 @@
       </details>
       <details class="section" id="set-wyglad">
         <summary>Wygląd</summary>
-        <label>Motyw <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option><option value="morski" selected>Morski</option><option value="kremowy">Kremowy</option></select></label>
+        <label>Motyw <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option><option value="morski" selected>Morski</option><option value="kremowy">Kremowy</option><option value="eterion">Eterion</option><option value="posredni">Pośredni</option></select></label>
+        <label>Język <select name="lang"><option value="pl">Polski</option><option value="en">English</option></select></label>
         <label class="check"><input type="checkbox" id="zamiana"> Zamień panele miejscami</label>
         <label class="check" id="ramka-row" hidden><input type="checkbox" id="ramka"> Ukryj ramkę okna</label>
         <label id="ikona-row" hidden>Ikona w obszarze powiadomień <select id="ikona"><option value="samo" selected>sama wybierze obszar powiadomień</option><option value="pasek">nowy obszar powiadomień</option><option value="siec">nowy, tuż przy ikonie sieci</option><option value="zegar">stary obszar powiadomień</option><option value="brak">bez ikony</option></select></label>
