@@ -717,7 +717,6 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .odczyt .kopia { white-space: nowrap; cursor: pointer; }
 .odczyt .kopia:hover { color: var(--accent); }
 .odczyt .kopia.gotowe { background: var(--accent); color: var(--bg); }
-.odczyt .qth .kopia + .kopia { margin-left: .45em; }
 .schowek { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
 
 /* Zakładki mapy: okienko obok słupka przycisków */
