@@ -320,11 +320,14 @@ option { background-color: var(--bg); color: var(--ink); }
 .leaflet-control-zoom-in, .leaflet-control-zoom-out, .leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out { font-size: calc(22px * var(--u)); }
 .leaflet-tooltip { font-size: calc(14px * var(--t)); max-width: calc(300px * var(--t)); padding: calc(8px * var(--s)) calc(11px * var(--s)); border: 0; border-radius: 3px; white-space: normal; overflow-wrap: anywhere; width: max-content; opacity: 1; background: var(--bg); color: var(--ink); box-shadow: 0 3px 16px #0004; }
 .leaflet-tooltip:before { display: none; }
-.leaflet-tooltip[data-side]::after { content: ""; position: absolute; border: 7px solid transparent; }  /* ogonek do ikonki, której chmurka dotyczy; o 1 px wchodzi w chmurkę, żeby nie było szczeliny */
-.leaflet-tooltip[data-side=down]::after { left: calc(var(--tail) - 7px); bottom: -6px; border-top-color: var(--bg); border-bottom: 0; }
-.leaflet-tooltip[data-side=up]::after { left: calc(var(--tail) - 7px); top: -6px; border-bottom-color: var(--bg); border-top: 0; }
-.leaflet-tooltip[data-side=left]::after { top: calc(var(--tail) - 7px); left: -6px; border-right-color: var(--bg); border-left: 0; }
-.leaflet-tooltip[data-side=right]::after { top: calc(var(--tail) - 7px); right: -6px; border-left-color: var(--bg); border-right: 0; }
+/* ogonek-klin jak w komiksie: podstawa przylega do chmurki (1 px w niej), wierzchołek sięga brzegu ikony.
+   --len i --half liczy ogonekChmurki() z odstępu, więc proporcje są takie same przy każdym przybliżeniu */
+.leaflet-tooltip-top, .leaflet-tooltip-bottom, .leaflet-tooltip-left, .leaflet-tooltip-right { margin: 0; }  /* Leaflet dosuwa chmurkę o 6 px; położenie liczymy sami */
+.leaflet-tooltip[data-side]::after { content: ""; position: absolute; border: 0 solid transparent; }
+.leaflet-tooltip[data-side=down]::after { left: calc(var(--tail) - var(--half)); top: calc(100% - 1px); border-width: var(--len) var(--half) 0; border-top-color: var(--bg); }
+.leaflet-tooltip[data-side=up]::after { left: calc(var(--tail) - var(--half)); bottom: calc(100% - 1px); border-width: 0 var(--half) var(--len); border-bottom-color: var(--bg); }
+.leaflet-tooltip[data-side=left]::after { top: calc(var(--tail) - var(--half)); left: calc(-1 * var(--len) + 1px); border-width: var(--half) var(--len) var(--half) 0; border-right-color: var(--bg); }
+.leaflet-tooltip[data-side=right]::after { top: calc(var(--tail) - var(--half)); right: calc(-1 * var(--len) + 1px); border-width: var(--half) 0 var(--half) var(--len); border-left-color: var(--bg); }
 .leaflet-tooltip .raw { margin-top: calc(5px * var(--s)); }
 .leaflet-tooltip b { font-size: calc(15px * var(--t)); }
 .leaflet-bar a { background: var(--bg); color: var(--ink); border-color: var(--line); }

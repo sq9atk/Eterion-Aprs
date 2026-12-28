@@ -8,7 +8,7 @@ window.Mapa = function (app) {
   var howHeard = app.howHeard, motionText = app.motionText, weatherText = app.weatherText, takesMessages = app.takesMessages, asks = app.asks;
   var markers = Object.create(null), tracks = Object.create(null), baseLayer = null, baseKey = '', oldLayer = null, ownMarker = null, area = null;
   function iconSize() { return [24 * scales.a, 24 * scales.a]; }
-  function tipOptions() { return { direction: 'top', offset: [0, -10 * scales.a] }; }
+  function tipOptions() { return { direction: 'top', offset: [0, -18 * scales.a] }; }
 
   var view = {};
   try { view = JSON.parse(localStorage.getItem('widok')) || {}; } catch (e) { /* brak zapisanego widoku */ }
@@ -541,9 +541,9 @@ window.Mapa = function (app) {
     tipped.openTooltip();
     if (vector || !tipped.isTooltipOpen()) return;  // wektor.js ustawia chmurkę sam
     var t = tipped.getTooltip(), node = t.getElement(), size = map.getSize();
-    var at = map.latLngToContainerPoint(tipped.getLatLng()), gap = 10 * scales.a;
+    var at = map.latLngToContainerPoint(tipped.getLatLng()), gap = 18 * scales.a;
     var spot = window.ustawChmurke(node, at.x, at.y, gap, size.x, size.y);
-    window.ogonekChmurki(node, spot);
+    window.ogonekChmurki(node, spot, gap);
     t.options.offset = L.point(Math.round(spot[0] - at.x + node.offsetWidth / 2), Math.round(spot[1] - at.y + node.offsetHeight));
     t.setLatLng(tipped.getLatLng());  // przelicza położenie bez budowania treści od nowa
   }

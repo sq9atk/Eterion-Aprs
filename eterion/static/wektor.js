@@ -134,9 +134,12 @@ var wektorSilnik = (function () {
     return [fit(left, w, width), top, right ? 'left' : 'right', tail(y, top, h)];
   };
   // ogonek chmurki i jego położenie; wspólne dla obu silników
-  window.ogonekChmurki = function (node, spot) {
+  // gap: odstęp chmurki od środka ikony. Promień ikony to 2/3 gap, więc klin od chmurki kończy się na jej brzegu (+1 px w ikonę)
+  window.ogonekChmurki = function (node, spot, gap) {
     node.dataset.side = spot[2];
     node.style.setProperty('--tail', Math.round(spot[3]) + 'px');
+    node.style.setProperty('--len', Math.round(gap / 3) + 1 + 'px');
+    node.style.setProperty('--half', Math.round(gap * 0.4) + 'px');
   };
 
   function marker(at, options) {
@@ -793,7 +796,7 @@ var wektorSilnik = (function () {
       tip.style.display = 'block';
       tip.style.left = tip.style.top = '0';  // w rogu ma pełną szerokość do zmierzenia
       var spot = window.ustawChmurke(tip, at[0], at[1], -m.tipOptions.offset[1], width, height);
-      window.ogonekChmurki(tip, spot);
+      window.ogonekChmurki(tip, spot, -m.tipOptions.offset[1]);
       tip.style.left = Math.round(spot[0]) + 'px';
       tip.style.top = Math.round(spot[1]) + 'px';
     };
