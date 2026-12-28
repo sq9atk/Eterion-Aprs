@@ -13,13 +13,13 @@ from . import VERSION, config
 
 # Starsze WebKity znają tylko nazwę z przedrostkiem; bez tego przeciąganie mapy zaznacza napisy
 CSS = '.leaflet-container, header, [role=separator] { -webkit-user-select: none !important; }'
-# Bez ramki systemu wokół strony zostaje wąski brzeg, za który zmienia się rozmiar okna. Ma kolor górnej belki:
-# podaje go strona (static/okno.js), a do tego czasu jest to belka domyślnego motywu
+# Bez ramki systemu wokół strony zostaje wąski brzeg, za który zmienia się rozmiar okna. Kolor ma z motywu:
+# podaje go strona (static/okno.js), a do tego czasu jest to kolor domyślnego motywu
 EDGE_CSS = '.bez-ramki { background-color: %s; background-image: none; }'
-EDGE_COLOR = 'rgb(7, 26, 41)'
+EDGE_COLOR = 'rgb(47, 88, 114)'
 EDGE_COLOR_RE = re.compile(r'^rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)$')
 EDGE_MESSAGE = re.compile(r'^APRS-BRZEG (rgb\(\d{1,3}, \d{1,3}, \d{1,3}\))$')
-EDGE = 5     # szerokość tego brzegu w punktach
+EDGE = 3     # szerokość tego brzegu w punktach
 CORNER = 24  # tyle od rogu brzeg ciągnie okno na ukos
 FIELD = 80   # najwyższe pole wyboru: mysz dalej nad listą znaczy, że otwarto ją z klawiatury
 ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'icon.svg')

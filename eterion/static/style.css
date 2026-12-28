@@ -11,7 +11,7 @@
   --t: 1; --u: 1; --s: 1; --m: 1;
   --side: calc(375px * var(--ms, 1)); --side-h: 45%;
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
-  --bar: #12303b; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e;
+  --bar: #12303b; --ramka: #e2e2e2; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e;
   --dek-ok: #2e9b3f; --dek-bit: #e0b000; --dek-wiecej: #e0661a;
 }
 * { box-sizing: border-box; }
@@ -447,7 +447,7 @@ summary { cursor: pointer; }
 /* Motyw ciemny i APRSdroid (Android Holo): tylko kolory i wygląd, bez zmian rozkładu */
 :root.aprsdroid {
   --bg: #000; --soft: #1c1c1c; --line: #333; --ink: #fff; --dim: #b0b0b0;
-  --bar: #222; --radio: #1fd11f; --net: #8080e8; --accent: #33b5e5; --bad: #ffb0b0;
+  --bar: #222; --ramka: #2e3032; --radio: #1fd11f; --net: #8080e8; --accent: #33b5e5; --bad: #ffb0b0;
 }
 .aprsdroid body { font-family: "Barlow", "Noto Sans", "DejaVu Sans", sans-serif; }
 .aprsdroid button { border-color: #3d3d3d; border-radius: 2px; background: #333; }
@@ -526,7 +526,7 @@ summary { cursor: pointer; }
 /* Styl wojskowy (mapa taktyczna): oliwkowa czerń i szarawe khaki, proste rogi. Tylko kolory i wygląd */
 :root.wojsko {
   --bg: #111208; --soft: #222313; --line: #5e5a32; --ink: #ddd6a8; --dim: #a8a075;
-  --bar: #35341b; --radio: #c6c3ae; --net: #d8b56a; --accent: #bdb9a1; --bad: #ff6b4a;
+  --bar: #35341b; --ramka: #5e5a32; --radio: #c6c3ae; --net: #d8b56a; --accent: #bdb9a1; --bad: #ff6b4a;
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #pick, .wojsko .leaflet-tooltip,
@@ -775,14 +775,14 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .jasny #pasek { --p-bg: #eef3f3; --p-ink: #14262d; --p-dim: #5a6e74; --p-glow: #0b7a75; --p-line: #c9d6d6; --p-radio: #178344; --p-aprsis: #6a4fb3; --p-nadane: #b35300; --p-tx: #d61f14; --p-off: #00000021; }
 .jasny #pasek button.p-box:hover { background: #00000010; }
 /* Morski: granat i turkus jak na mostku */
-:root.morski { --bg: #0e2a3d; --soft: #16384f; --line: #2f5872; --ink: #e6f4fa; --dim: #97bccd; --bar: #071a29; --radio: #4fe0c0; --net: #aebcff; --accent: #ffc857; --bad: #ffab9a; }
+:root.morski { --bg: #0e2a3d; --soft: #16384f; --line: #2f5872; --ink: #e6f4fa; --dim: #97bccd; --bar: #071a29; --ramka: #2f5872; --radio: #4fe0c0; --net: #aebcff; --accent: #ffc857; --bad: #ffab9a; }
 .morski header { box-shadow: inset 0 -2px #4fe0c0; }
 .morski .via { color: #06202e; }
 .morski #messages .out { background: #14495a; }
 .morski #pasek { --p-bg: #071a29; --p-ink: #e6f4fa; --p-dim: #86aec2; --p-glow: #5fd4f0; --p-line: #ffffff1f; }
 
 /* Kremowy: papier, brąz i terakota */
-:root.kremowy { --bg: #f4ebd9; --soft: #e9dcc3; --line: #cdbb9c; --ink: #3b3028; --dim: #6d5c4a; --bar: #5b483a; --radio: #2b685c; --net: #77477a; --accent: #a5461d; --bad: #a3271c; --lift: rgba(190, 140, 70, .22); }
+:root.kremowy { --bg: #f4ebd9; --soft: #e9dcc3; --line: #cdbb9c; --ink: #3b3028; --dim: #6d5c4a; --bar: #5b483a; --ramka: #d9a05b; --radio: #2b685c; --net: #77477a; --accent: #a5461d; --bad: #a3271c; --lift: rgba(190, 140, 70, .22); }
 .kremowy header { box-shadow: inset 0 -2px #d9a05b; }
 .kremowy .section > summary { color: #84391a; }
 .kremowy #messages .out { background: #d5e0cd; }
@@ -827,7 +827,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 :root.bez-apli.wojsko.mapa-ciemna .mark.net .call { color: #f0cf85; }
 
 /* Motyw APRSdroid ze zrzutów z telefonu (klasa droid; motywu ciemnego nie zmienia) */
-:root.droid { --bg: #000; --soft: #21272d; --line: #2a2d30; --bar: #000; --radio: #30b030; --net: #8080b0; --bad: #ffb0b0; }
+:root.droid { --bg: #000; --soft: #21272d; --line: #2a2d30; --bar: #000; --ramka: #15566f; --radio: #30b030; --net: #8080b0; --bad: #ffb0b0; }
 .droid header { background: #000; }
 .droid nav { background: #000; }
 .droid button { border-width: 1px 0 0; border-color: #3a3d40; background: #1d1f21; }

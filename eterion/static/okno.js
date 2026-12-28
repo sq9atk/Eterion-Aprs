@@ -11,9 +11,10 @@
     $('window-buttons').hidden = !hidden();
     tell(hidden() ? 'oknoBezRamki' : 'oknoZRamka');
   }
-  // brzeg okna w kolorze górnej belki, także po zmianie motywu (klasy na <html>)
+  // ramka okna w kolorze motywu (--ramka w style.css), także po jego zmianie (klasy na <html>)
   function paintEdge() {
-    var color = getComputedStyle(document.querySelector('header')).backgroundColor;
+    var hex = getComputedStyle(document.documentElement).getPropertyValue('--ramka').trim();
+    var color = 'rgb(' + [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }).join(', ') + ')';
     if (color === edge) return;
     edge = color;
     window.alert('APRS-BRZEG ' + color);  // okno przechwytuje to i nic nie pokazuje
