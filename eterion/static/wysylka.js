@@ -7,6 +7,23 @@ window.Wysylka = function () {
       font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look),
       levels: choice(f.levels), frames: choice(f.frames), packing: choice(f.packing) };
   }($('image-dialog').querySelector('form').elements));
+  /* Wybory nadawcy zostają na następny raz (localStorage, a przez widok.js także po zamknięciu programu) */
+  var KEPT = ['side', 'look', 'font', 'place', 'levels', 'frames', 'packing'];
+  function keepChoices(e) {
+    if (KEPT.indexOf(e.target.name) < 0 && e.target.name !== 'digi') return;
+    var kept = restored();
+    kept[e.target.name] = e.target.name === 'digi' ? e.target.checked : e.target.value;
+    localStorage.setItem('obrazek', JSON.stringify(kept));
+  }
+  function restored() {
+    try { return JSON.parse(localStorage.getItem('obrazek')) || {}; } catch (error) { return {}; }
+  }
+  function restoreChoices() {
+    var kept = restored();
+    KEPT.forEach(function (name) { if (kept[name]) imageForm[name].value = kept[name]; });
+    imageForm.digi.checked = !!kept.digi;
+  }
+  $('image-dialog').addEventListener('change', keepChoices);
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
   var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; gotowe obrazki i sam tekst zostają bez niego
   var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
@@ -357,7 +374,8 @@ window.Wysylka = function () {
     imageForm.light.value = 0;
     imageForm.hdr.value = 50;
     resetZoom();
-    imageForm.digi.checked = false;
+    restoreChoices();
+    drawing = false;
     $('image-title').textContent = 'Wyślij obrazek do ' + peer;
     $('image-work').hidden = true;
     $('image-ok').disabled = true;
