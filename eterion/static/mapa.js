@@ -531,6 +531,10 @@ window.Mapa = function (app) {
     tipped = m;
     showTipped();
   }
+  function choose(name, m) {  // klik w ikonę stacji albo punkt jej śladu: cała trasa na czerwono i chmurka
+    app.select(name);
+    openTip(m);
+  }
   // Leaflet zna tylko stałą stronę, więc miejsce wyliczamy sami i podajemy mu jako przesunięcie
   function showTipped() {
     if (!tipped || !$('dymki').checked) return;  // wyłączone dymki: szczegóły zostają w bocznym panelu
@@ -612,7 +616,7 @@ window.Mapa = function (app) {
     if (!m) {
       m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false });
       clickTip(m, function () { return tip(app.stations()[name]); });
-      m.on('click', function () { if (!spiderfy(m)) { app.select(name); openTip(m); } });
+      m.on('click', function () { if (!spiderfy(m)) choose(name, m); });
     } else if (!spreadOf(m) && (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon)) {
       m.setLatLng([s.lat, s.lon]);
     }
@@ -785,8 +789,12 @@ window.Mapa = function (app) {
     var m = G.marker([p[0], p[1]], { keyboard: false, zIndexOffset: vector ? 0 : -1000 });
     m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18 * scales.l, 18 * scales.l], html: dot }));
     clickTip(m, function () { return pointTip(name, Math.max(0, tracks[name].points.indexOf(p))); });
-    m.on('click', function () { openTip(m); });
-    return m.addTo(map);
+    m.on('click', function () { choose(name, m); });
+    m.spot = name + ' ' + p[0] + ' ' + p[1];
+    m.addTo(map);
+    // wybór stacji rysuje punkty od nowa (inny kolor, pełny ślad z programu): otwarta chmurka przechodzi na nowy punkt
+    if (tipped && tipped.spot === m.spot) openTip(m);
+    return m;
   }
   function drawDots() {
     var scale = 256 * Math.pow(2, map.getZoom()), view = map.getBounds().pad(0.1), left = DOTS_ALL;

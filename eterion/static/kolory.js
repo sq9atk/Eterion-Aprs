@@ -2,20 +2,22 @@
 // Kolorystyki map z gotowych obrazków: z internetu (osm) i z pliku (plik). Kolory kafelka liczą się raz, przy jego
 // narysowaniu. Filtr CSS liczyłby je przy każdym odświeżeniu ekranu: bez akceleracji (komputer z radiem) to pół sekundy.
 window.Kolory = (function () {
-  // kroki o tych samych nazwach i wzorach co filtry CSS (Filter Effects); jasna i eterion-jasna nie zmieniają nic
+  // kroki o tych samych nazwach i wzorach co filtry CSS (Filter Effects); jasna nie zmienia nic
   var TONES = {
     osm: {
       ciemna: [['invert', 1], ['hue', 180], ['brightness', 0.95], ['contrast', 0.9], ['saturate', 0.75]],
-      wojskowa: [['saturate', 0], ['invert', 0.92], ['sepia', 1], ['hue', 40], ['brightness', 0.85]],
-      morska: [['saturate', 0], ['invert', 0.92], ['sepia', 1], ['hue', 165], ['saturate', 2.2], ['brightness', 0.72]],
+      wojskowa: [['saturate', 0], ['invert', 0.92], ['sepia', 1], ['hue', 40], ['brightness', 0.7]],
+      morska: [['saturate', 0], ['invert', 0.92], ['sepia', 1], ['hue', 165], ['saturate', 2.2], ['brightness', 0.6]],
       kremowa: [['sepia', 0.45], ['saturate', 0.85], ['brightness', 0.96]],
-      'eterion-ciemna': [['saturate', 0], ['invert', 0.92], ['sepia', 1], ['hue', 180], ['saturate', 2.4], ['brightness', 0.72]]
+      'eterion-ciemna': [['saturate', 0], ['invert', 0.92], ['sepia', 1], ['hue', 180], ['saturate', 2.4], ['brightness', 0.6]],
+      'eterion-jasna': [['saturate', 0.45], ['brightness', 0.92]]
     },
     plik: {
-      wojskowa: [['saturate', 0], ['sepia', 1], ['hue', 40]],
-      morska: [['saturate', 0], ['sepia', 1], ['hue', 165], ['saturate', 2.4], ['brightness', 1.4]],
+      wojskowa: [['saturate', 0], ['sepia', 1], ['hue', 40], ['brightness', 0.85]],
+      morska: [['saturate', 0], ['sepia', 1], ['hue', 165], ['saturate', 2.4], ['brightness', 1.1]],
       kremowa: [['sepia', 0.45], ['saturate', 0.85], ['brightness', 0.96]],
-      'eterion-ciemna': [['saturate', 0], ['sepia', 1], ['hue', 180], ['saturate', 2.6], ['brightness', 1.4]]
+      'eterion-ciemna': [['saturate', 0], ['sepia', 1], ['hue', 180], ['saturate', 2.6], ['brightness', 1.1]],
+      'eterion-jasna': [['saturate', 0.45], ['brightness', 0.93]]
     }
   };
   function scale(k, add) { return [k, 0, 0, 0, k, 0, 0, 0, k, add]; }

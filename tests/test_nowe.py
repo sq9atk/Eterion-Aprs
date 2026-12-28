@@ -95,7 +95,7 @@ class Wyglad(unittest.TestCase):
         with open(os.path.join(static, 'kolory.js'), encoding='utf-8') as f:
             text = re.sub(r"'(\w+-\w+)': ", r'\1: ', f.read())
         for tone in config.TONES:
-            if tone not in ('jasna', 'eterion-jasna'):
+            if tone != 'jasna':
                 self.assertIn(tone + ': [[', text)
         with open(os.path.join(static, 'style.css'), encoding='utf-8') as f:
             self.assertNotRegex(f.read(), r'leaflet-tile-pane[^}]*filter')  # bez akceleracji pół sekundy na odświeżenie
