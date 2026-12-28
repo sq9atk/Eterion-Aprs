@@ -313,6 +313,7 @@ option { background-color: var(--bg); color: var(--ink); }
 .leaflet-tooltip .raw { margin-top: calc(5px * var(--s)); }
 .leaflet-tooltip b { font-size: calc(15px * var(--t)); }
 .leaflet-bar a { background: var(--bg); color: var(--ink); border-color: var(--line); }
+:root .leaflet-bar a:hover, :root .leaflet-bar a:focus { background: var(--soft); }  /* Leaflet ma tu swoje prawie białe tło */
 .leaflet-touch .leaflet-bar { border-color: var(--line); }
 .leaflet-bar a.map-button { display: flex; align-items: center; justify-content: center; }
 a.map-button svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.6; }
