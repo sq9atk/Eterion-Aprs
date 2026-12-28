@@ -433,11 +433,16 @@
     return svg;
   }
 
+  var settingsTop = 0;  // po powrocie do Ustawień ta sama sekcja jest otwarta w tym samym miejscu
   function openTab(name) {
-    // wyjście z Ustawień zwija sekcje; odtwarzanie miejsca po przeładowaniu to nie wyjście
-    if (tab === 'settings' && name !== 'settings') sections().forEach(function (d) { d.open = false; });
+    var from = tab;
+    if (from === 'settings' && name !== 'settings') {
+      settingsTop = scroller('settings').scrollTop;
+      if (picking) pick(false);
+    }
     tab = name;
     ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    if (name === 'settings' && from !== 'settings') scroller('settings').scrollTop = settingsTop;
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || (name === 'chat' && b.dataset.tab === 'chats'));
     });
@@ -1466,7 +1471,7 @@
   var serwer = window.Serwer({ api: api, twice: twice, fit: fitBar });
   $('pick-start').onclick = function () { pick(true); };
   $('pick-cancel').onclick = function () { pick(false); };
-  // zwinięta sekcja (także po wyjściu z Ustawień) chowa komunikat, więc kończy też wskazywanie
+  // zwinięta sekcja chowa komunikat, więc kończy też wskazywanie
   $('set-stacja').addEventListener('toggle', function () { if (!this.open && picking) pick(false); });
   map.on('click', function (e) {
     if (!picking) return;
