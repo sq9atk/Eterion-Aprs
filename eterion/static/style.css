@@ -663,7 +663,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 
 /* Małe okno (klasę ustawia app.js): napisy chowają się, zostają ikony, lampki i liczby */
 .ciasne nav { flex-wrap: nowrap; }
-.ciasne nav button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; font-size: 0; }
+:root.ciasne nav button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; font-size: 0; }
 .ciasne nav .ico { display: inline-block; }
 .ciasne nav b { font-size: calc(10px * var(--t)); vertical-align: top; }
 .ciasne nav b:empty { display: none; }
