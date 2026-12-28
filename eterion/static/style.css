@@ -345,6 +345,7 @@ a.map-button svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); 
 #beacon-state.parts::before { content: ""; width: 1px; height: 100%; }
 #beacon-state.parts span { flex: none; padding-right: calc(5px * var(--s)); }
 header button { flex: none; }
+#sending svg { width: calc(12px * var(--u)); height: calc(14px * var(--u)); margin-right: 2px; vertical-align: -2px; fill: #e5332a; }
 .badge { display: inline-block; min-width: calc(19px * var(--t)); padding: 0 calc(5px * var(--s)); border-radius: 3px; background: var(--accent); color: var(--bg) !important; font: 600 calc(12px * var(--t))/calc(19px * var(--t)) inherit; font-size: calc(12px * var(--t)); font-weight: 600; text-align: center; }
 .nadane { color: var(--accent); }
 #chat-new { display: flex; padding: calc(10px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }

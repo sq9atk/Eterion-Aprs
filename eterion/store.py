@@ -237,7 +237,18 @@ class Store(object):
                 'SELECT peer, path, seen FROM chats' + (' WHERE peer=?' if peer else ''), (peer,) if peer else ()):
             last = self._messages('WHERE peer=? ORDER BY id DESC LIMIT 1', (name,))
             unread = self._rows("SELECT COUNT(*) FROM messages WHERE peer=? AND dir='in' AND id>?", (name, seen))
-            out.append({'peer': name, 'path': path, 'unread': unread[0][0], 'last': last[0] if last else None})
+            out.append({'peer': name, 'path': path, 'unread': unread[0][0], 'last': last[0] if last else None,
+                        'sending': self._sending(name)})
+        return out
+
+    def _sending(self, peer):
+        """Nasze depesze i obrazki, które jeszcze idą: do pioruna na zakładce."""
+        out = []
+        for row in self._messages("WHERE peer=? AND dir='out' AND state IN ('czeka', 'przekazano', 'nadano', "
+                                  "'zapowiedz', 'wysylanie') ORDER BY id", (peer,)):
+            image = row.get('image')
+            out.append({'state': row['state'], 'tries': row['tries'],
+                        'left': image and image['left'], 'count': image and image['count']})
         return out
 
     def set_chat(self, peer, path):

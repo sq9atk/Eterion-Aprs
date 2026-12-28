@@ -8,11 +8,18 @@ window.Depesze = function (app) {
     wyslano: 'nadano do siebie', wrocilo: 'wróciła z eteru', bez_nadawania: 'do siebie, bez nadawania',
     zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
 
+  function goingText(s) {
+    if (s.state === 'wysylanie') return 'obrazek, ' + (s.left ? 'zostało części: ' + s.left + ' z ' + s.count : 'czeka na potwierdzenie');
+    if (s.state === 'zapowiedz') return 'obrazek (części: ' + s.count + '), czeka na odpowiedź';
+    return 'depesza, czeka na potwierdzenie' + (s.tries > 1 ? ', próba ' + s.tries + ' z 5' : '');
+  }
   function drawChats() {
     var list = Object.keys(chats).map(function (k) { return chats[k]; }), unread = 0, box = document.createDocumentFragment();
+    var going = [];
     list.sort(function (a, b) { return (b.last ? b.last.ts : 0) - (a.last ? a.last.ts : 0); });
     list.forEach(function (c) {
       unread += c.unread;
+      (c.sending || []).forEach(function (s) { going.push(c.peer + ': ' + goingText(s)); });
       var li = el('li'), b = el('button');
       b.dataset.name = c.peer;
       var cells = b.appendChild(el('span', 'cells'));
@@ -30,6 +37,9 @@ window.Depesze = function (app) {
     $('chats').appendChild(box);
     $('chats-empty').hidden = list.length > 0;
     $('chats-clear').parentNode.hidden = !list.length;
+    $('sending').hidden = !going.length;
+    var tab = $('sending').parentNode;
+    tab.title = going.length ? 'Wysyłam:\n' + going.join('\n') : 'Rozmowy z innymi stacjami';
     $('unread').hidden = !unread;
     $('unread').textContent = unread;
     document.title = (unread ? '(' + unread + ') ' : '') + (app.config() && app.config().call ? app.config().call + ' ' : '') + 'Eterion APRS' + (app.version() ? ' ' + app.version() : '');
