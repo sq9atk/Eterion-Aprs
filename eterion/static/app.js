@@ -511,7 +511,8 @@
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
     var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
     var write = takesMessages(s);
-    var look = [s.symbol, air, net, write, s.lat !== undefined].join('|');
+    var own = s.app === 'Eterion APRS';
+    var look = [s.symbol, air, net, write, own, s.lat !== undefined].join('|');
     if (!row || row.look !== look) {
       row = el('li');
       row.look = look;
@@ -520,6 +521,11 @@
       var cells = b.appendChild(el('span', 'cells'));
       cells.appendChild(symbol(s.symbol));
       var title = cells.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
+      if (own) {  // glob z ikony programu
+        var globe = title.appendChild(el('img', 'eterion'));
+        globe.src = 'icon.svg';
+        globe.alt = globe.title = 'Nadaje z Eteriona APRS';
+      }
       if (air) title.appendChild(via('eter', 'radio', 'Odebrana z eteru'));
       if (net) title.appendChild(via('net', 'aprsis', s.gate ? 'Z internetu, nadana w eter przez bramkę' : 'Odebrana z internetu'));
       row.when = cells.appendChild(el('small', '', ''));

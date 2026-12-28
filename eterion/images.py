@@ -9,10 +9,11 @@ Wszystkie ramki to zwykłe wiadomości bez numeru, więc inne programy ich nie p
 
 W szarościach zapowiedź ma po rozmiarze liczbę odcieni: „Obrazek 64x64/4 z Eterion …”.
 
-Dłuższe ramki (wybór nadawcy) niosą po 200, 239 albo 495 znaków treści zamiast 61, czyli więcej niż 67 znaków
-wiadomości ze specyfikacji APRS. W zapowiedzi jest wtedy po rozmiarze jeden, dwa albo trzy „+”: „Obrazek 64x64+ z Eterion …”.
+Dłuższe ramki (wybór nadawcy) niosą po 200, 239, 495 albo 1007 znaków treści zamiast 61, czyli więcej niż 67 znaków
+wiadomości ze specyfikacji APRS. W zapowiedzi jest wtedy po rozmiarze od jednego do czterech „+”: „Obrazek 64x64+ z Eterion …”.
 239 daje ramkę 256 bajtów, którą AX.25 i APRS-IS jeszcze mieszczą. 495 daje 512 bajtów: to próba, idzie tylko radiem,
-bo APRS-IS przyjmuje linie do 512 znaków razem z nagłówkiem, a digi mogą taką ramkę zgubić.
+bo APRS-IS przyjmuje linie do 512 znaków razem z nagłówkiem. 1007 daje 1024 bajty. Obie próbne długości idą wprost, bez digi,
+które mogłyby je zgubić, a przerwa między nimi rośnie o czas ich nadawania.
 
 Odebrane obrazki lądują też jako PNG w katalogu `obrazki` obok historia.db (~/.eterion/obrazki).
 Części idą dopiero po prośbie. Gdy rozmówca nie ma tego programu albo nie słyszy, w eter idzie tylko zapowiedź.
@@ -27,7 +28,7 @@ import time
 from . import bitmap, png
 
 # znaków treści w jednej części, po jednym na każdą długość ramek; 61 to 67 ze specyfikacji bez #%k7:!
-PARTS = (61, 200, 239, 495)
+PARTS = (61, 200, 239, 495, 1007)
 MAX_INFO = 256  # dłuższej ramki nie dajemy do APRS-IS
 MAX_PARTS = 90  # numer części musi zmieścić się w jednym znaku
 GAP = 5  # przerwa między częściami, żeby inni też mogli nadawać
@@ -44,12 +45,17 @@ OUT, IN = ('zapowiedz', 'wysylanie'), ('odbieranie',)
 DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 # nazwa w zapowiedzi to część protokołu
-START = re.compile(r'^Obrazek (\d{1,3})x(\d{1,3})(?:/([3-6]))?(\+{1,3})? z Eterion #%([0-9a-z]{2})=(\d\d)([0-3])([db])([0-9a-f]{8})$')
-OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,23})|:([!-z}])([!-z}]{1,495}))$')
+START = re.compile(r'^Obrazek (\d{1,3})x(\d{1,3})(?:/([3-6]))?(\+{1,4})? z Eterion #%([0-9a-z]{2})=(\d\d)([0-3])([db])([0-9a-f]{8})$')
+OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,23})|:([!-z}])([!-z}]{1,1007}))$')
 
 
 def part_count(text, long=0):
     return -(-len(text) // PARTS[long])
+
+
+def gap(long):
+    """Sekundy od części do części. Próbne długości nadają się kilka sekund (ok. 150 bajtów na sekundę)."""
+    return GAP + (PARTS[long] // 150 if PARTS[long] > MAX_INFO else 0)
 
 
 def _title(width, height, levels):
@@ -121,6 +127,8 @@ class Images(object):
 
     def send(self, peer, width, height, bits, via, levels=2, long=0):
         now = time.time()
+        if PARTS[long] > MAX_INFO:
+            via = 'b'
         codec, text = bitmap.encode(width, height, bits, levels)
         title = _title(width, height, levels)
         row = self.store.add_message(peer, 'out', now, title, None, 'zapowiedz', 'radio')
@@ -312,7 +320,7 @@ class Images(object):
         for row, image in self.store.active_images(IN + OUT):
             done = (self._tick_in if row['dir'] == 'in' else self._tick_out)(row, image, now)
             if done is not False:
-                return GAP
+                return gap(image.get('long', 0)) if row['dir'] == 'out' else GAP
         return 0
 
     def cancel(self, row):

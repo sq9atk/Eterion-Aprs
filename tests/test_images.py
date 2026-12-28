@@ -352,16 +352,16 @@ class LongTest(unittest.TestCase):
         self.assertIn('Obrazek 64x64+ z Eterion', sent[0])
 
     def test_ramki_256_i_512(self):
-        for long, info in ((2, 256), (3, 512)):
+        for long, info in ((2, 256), (3, 512), (4, 1024)):
             del self.log[:]
-            data = dict(picture(noise=.2), long=long)
+            data = dict(picture(128, 128, noise=.2), long=long)
             self.a.image_send('SQ9XYZ', data)
             self.run_for(300)
             row = self.b.store.messages('SP3ABC-1')[-1]
             self.assertEqual((row['state'], row['image']['bits']), ('odebrano', data['bits']))
             sent = [f.info for _, me, f in self.log if me == 'SP3ABC-1']
             self.assertEqual(max(map(len, sent)), info)
-            self.assertIn('64x64' + '+' * long + ' z Eterion', sent[0].decode())
+            self.assertIn('128x128' + '+' * long + ' z Eterion', sent[0].decode())
 
     def test_dosyla_zgubione_dlugie_ramki(self):
         lost = []

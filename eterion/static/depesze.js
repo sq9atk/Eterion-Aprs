@@ -81,6 +81,10 @@ window.Depesze = function (app) {
     }
     return pictures[m.id];
   }
+  function about(image) {
+    return [image.w + '×' + image.h + ' punktów', image.levels > 2 ? 'odcieni: ' + image.levels : 'czarno-biały', 'części: ' + image.count,
+      ['krótkie ramki', 'długie ramki', 'ramki 256 bajtów', 'ramki 512 bajtów', 'ramki 1024 bajty'][image.long]].join(' · ');
+  }
   function progress(m) {
     var got = m.image.count - m.image.left;
     if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? ', zostało części: ' + m.image.left + ' z ' + m.image.count : ', czekam na potwierdzenie') : '';
@@ -99,6 +103,7 @@ window.Depesze = function (app) {
       li.appendChild(el('b', 'kto', (m.dir === 'out' ? app.config().call + ' →' : '← ' + chatPeer) + (route ? ' · ' + route : '')));
       li.appendChild(el('div', '', m.text));
       if (m.image && m.image.bits) li.appendChild(picture(m));
+      if (m.image) li.appendChild(el('small', '', about(m.image)));
       if (m.dir === 'out') {
         state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? ', próba ' + m.tries + ' z 5' : '');
         li.classList.add(m.state);

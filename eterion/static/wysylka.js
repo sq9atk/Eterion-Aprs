@@ -162,7 +162,7 @@ window.Wysylka = function () {
     }, 250);
   }
   /* Numer długości ramek, jak PARTS w images.py */
-  function frameLength() { return ['short', 'long', '256', '512'].indexOf(imageForm.frames.value); }
+  function frameLength() { return ['short', 'long', '256', '512', '1024'].indexOf(imageForm.frames.value); }
   function resetZoom() {
     imageForm.zoom.value = 100;
     centerX = centerY = .5;
@@ -345,13 +345,22 @@ window.Wysylka = function () {
     $('image-dialog').hidden = false;
     $('image-picks').firstChild.focus();
   }
-  imageForm.file.onchange = function () {
-    var file = this.files[0], mine = ++wanted;
+  function useFile(file) {
+    var mine = ++wanted;
     if (!file) return;
     var url = URL.createObjectURL(file);
     markPick(null);
     original = file;
     loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
+  }
+  imageForm.file.onchange = function () { useFile(this.files[0]); };
+  /* Zdjęcie upuszczone na okienko (i na tło wokół), inaczej przeglądarka otworzyłaby je zamiast programu */
+  $('image-dialog').ondragover = function (e) { e.preventDefault(); };
+  $('image-dialog').ondrop = function (e) {
+    e.preventDefault();
+    var file = e.dataTransfer.files[0];
+    if (file) imageForm.file.value = '';  // żeby nazwa w polu nie myliła
+    useFile(file);
   };
   imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
   $('image-zoom-in').onclick = function () { zoomBy(1.25); };
