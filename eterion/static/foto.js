@@ -88,5 +88,10 @@ window.Foto = (function () {
     var near = mean(v, w, h, Math.max(3, Math.round(Math.min(w, h) / 6)));  // przed zmianą jasności, inaczej próg by ją zniósł
     return lighten(sharpen(v, w, h, .3), light).map(function (x, i) { return +(x < .5 + (near[i] - .5) * (.4 + .4 * hdr / 100)); });
   }
-  return { dots: dots };
+  /* Samo „HDR” na odcieniach 0-255, dla rysunku, który nie przechodzi przez dots */
+  function boost(gray, w, h, hdr) {
+    var v = gray.map(function (x) { return x / 255; });
+    return even(v, w, h, hdr / 100).map(function (x) { return clamp(x) * 255; });
+  }
+  return { dots: dots, boost: boost };
 }());

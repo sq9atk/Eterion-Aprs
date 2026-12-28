@@ -100,12 +100,14 @@ window.Wysylka = function () {
   function dots(maxW, maxH) {
     var p = grays(maxW, maxH), look = imageForm.look.value, light = +imageForm.light.value, black;
     var top = imageForm.levels.value - 1;  // najciemniejszy odcień
+    var hdr = +imageForm.hdr.value;
+    if (look === 'kreska' && hdr) p.v = Foto.boost(p.v, p.w, p.h, hdr);
     if (look === 'kreska' && top === 1) {
       var limit = threshold(p.v) - light * 1.2;
       black = p.v.map(function (x) { return +(x < limit); });
     } else if (look === 'kreska') {
       black = p.v.map(function (x) { return Math.round((1 - Math.min(1, Math.max(0, (x + light * 1.2) / 255))) * top); });
-    } else black = Foto.dots(p.v, p.w, p.h, look, light, +imageForm.hdr.value, top + 1);
+    } else black = Foto.dots(p.v, p.w, p.h, look, light, hdr, top + 1);
     return { w: p.w, h: p.h, black: black.map(function (x) { return inverted ? top - x : x; }) };
   }
   function drawImage() {
@@ -122,7 +124,7 @@ window.Wysylka = function () {
     if (!plain && place === 'pod') fit(side / 2);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
     imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
-    imageForm.hdr.disabled = plain || imageForm.look.value === 'kreska';
+    imageForm.hdr.disabled = plain;
     if (plain) {
       p = { w: side, h: Math.min(side, Math.max(8, tall + 1)), black: [] };
       for (i = 0; i < p.w * p.h; i++) p.black.push(0);
@@ -239,7 +241,7 @@ window.Wysylka = function () {
     var img = new Image();
     photo = ready = null;
     $('image-ok').disabled = true;
-    imageInfo('Wczytuję obrazek');
+    imageInfo('Przeliczam obrazek');
     img.onload = function () { done(); if (current()) usePhoto(img); };
     img.onerror = function () {
       done();
@@ -249,7 +251,7 @@ window.Wysylka = function () {
     };
     img.src = url;
   }
-  var wanted = 0;  // liczy się tylko ostatni wybór
+  var wanted = 0, drawing = false;  // liczy się tylko ostatni wybór; drawing: ustawienia zmienił gotowy rysunek
   function fillPicks() {
     var first = el('button', '', 'Sam tekst');
     first.type = 'button';
@@ -321,6 +323,8 @@ window.Wysylka = function () {
     imageForm.file.value = '';
     original = null;
     imageForm.look.value = 'kreska';
+    imageForm.hdr.value = 0;  // gotowy rysunek jest już czysty
+    drawing = true;
     imageForm.light.value = 0;
     if (b.dataset.name) loadPhoto('/obrazki/' + b.dataset.name + '.png', function () { return mine === wanted; }, function () {});
     else { ready = null; usePhoto('tekst'); imageForm.caption.focus(); }
@@ -350,6 +354,11 @@ window.Wysylka = function () {
   function useFile(file) {
     var mine = ++wanted;
     if (!file) return;
+    if (drawing) {  // po gotowym rysunku własne zdjęcie wraca do zwykłych ustawień
+      imageForm.look.value = 'zdjecie';
+      imageForm.hdr.value = 50;
+      drawing = false;
+    }
     var url = URL.createObjectURL(file);
     markPick(null);
     original = file;
