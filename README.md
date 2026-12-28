@@ -6,7 +6,7 @@
 
 **Klient APRS / APRS-IS dla Ubuntu, który przesyła też małe obrazki zwykłymi ramkami APRS.**
 
-Lżejsza i prostsza alternatywa dla Xastira, który muli i jest przeładowany funkcjami. Radio przez Direwolfa, sam internet albo jedno i drugie naraz. Mapa działa bez internetu.
+Lżejsza i prostsza alternatywa dla Xastira, który zacina się i jest przeładowany funkcjami. Radio przez Direwolfa, sam internet albo jedno i drugie naraz. Mapa działa bez internetu.
 
 [**Pobierz .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Instalacja](#instalacja) · [Obrazki](#obrazki-przez-aprs) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Pełny opis](docs/opis.md) · [Artykuł](https://vhf.com.pl/artykuly/eterion-aprs)
 
