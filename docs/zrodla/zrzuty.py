@@ -87,7 +87,18 @@ def nadaj(nazwa, dane):
             pass
 
 
+DEKODERY = ('__|||||__', '_|||||||_', '___||:___', '_||||____', '______|__')
+logi = []  # direwolf.log każdej kopii programu
+
+
 def radio(src, info, path=()):
+    # przed ramką jej wpis w logu, jak w Direwolfie: stąd klocki dekoderów w zakładce Ramki
+    n = sum(info.encode())
+    wpis = '%s audio level = %d(%d/%d)   [NONE]   %s\n[0.3] %s>%s:%s\n\n' % (
+        path[-1].rstrip('*') if path else src, 40 + n % 25, 20 + n % 9, 12 + n % 7, DEKODERY[n % 5], src, ','.join(('APRS',) + tuple(path)), info)
+    for plik in logi:
+        with open(plik, 'a') as f:
+            f.write(wpis)
     nadaj('kiss', kiss(ax25(src, info, path)))
 
 
@@ -192,6 +203,7 @@ def kopia(nazwa, port, ustawienia, bin_=None):
         json.dump(ustawienia, f)
     with open(os.path.join(dom, '.eterion', 'direwolf.log'), 'w') as f:
         f.write(DZIENNIK)
+        logi.append(f.name)
     env = dict(os.environ, HOME=dom, PYTHONPATH=SRC, PULSE_SERVER='127.0.0.1:1', PYTHONDONTWRITEBYTECODE='1')
     for k in ('XDG_CONFIG_HOME', 'XDG_DATA_HOME'):
         env.pop(k, None)
@@ -333,10 +345,11 @@ def glowne(st):
         st.zrzut('lampki-' + nazwa, 'header', szer=282)
     st.idz(PORT)
     # mapa
-    st.js(MAPA % '\\"Siatka lokatorów: wyłączona\\"')
+    siatka = 'const s=document.querySelector("#siatka");s.value=%d;s.onchange()'
+    st.js('{' + siatka % 3 + '}')
     time.sleep(1)
     st.zrzut('siatka', '#map')
-    st.js('document.querySelector("[title^=Siatka]").click()')
+    st.js('{' + siatka % 0 + '}')
     st.js('localStorage.setItem("zakladki",JSON.stringify(["Dom","Śląsk","Beskidy","Cała Polska"].map((n,i)=>({id:"z"+i,n:n,lat:50,lon:19,z:9,c:9-i,t:1}))))')
     st.klik('[title="Zakładki mapy"]')
     st.zrzut('zakladki', '#map')

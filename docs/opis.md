@@ -55,7 +55,7 @@ Okienka programu („Wyślij obrazek”, zapytania i „Wymiary”) można przes
 
 Jest sześć motywów (jasny, ciemny, APRSdroid, wojskowy, morski, kremowy) i pięć kolorystyk mapy (jasna, ciemna, wojskowa, morska, kremowa), wybieranych osobno. Ustawienia mapy program pamięta przy każdym motywie.
 
-Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i zamknięcie są na końcu górnej belki, a rozmiar zmienia się za brzeg okna. Ramkę przywraca odznaczenie „Ukryj ramkę okna” w Ustawieniach → Wygląd.
+Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i zamknięcie są na końcu górnej belki, a rozmiar zmienia się za brzeg okna. Program pamięta rozmiar i miejsce okna z ostatniego zamknięcia (w Waylandzie sam rozmiar). Ramkę przywraca odznaczenie „Ukryj ramkę okna” w Ustawieniach → Wygląd.
 
 ## Powiększanie
 
@@ -107,6 +107,9 @@ Do wyboru jest 10 gotowych obrazków krótkofalarskich, własny plik albo sam te
 Do własnych zdjęć są dwa rodzaje. „Zdjęcie w kropkach” oddaje odcienie szarości rozsianymi punktami (Floyd-Steinberg). „Zdjęcie w plamach” dzieli obraz na czerń i biel progiem liczonym osobno dla każdej okolicy: jest wyraźniejsze i ma zwykle mniej ramek. W obu program sam rozciąga kontrast i wyostrza, a suwak „Szczegóły zdjęcia (HDR)” wyrównuje cienie i światła. „Jasność” działa we wszystkich rodzajach.
 
 Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion/biblioteka` (ten sam plik tylko raz, najwyżej 25 MB). W okienku obrazka jest pod nagłówkiem „Albo wysłany wcześniej”, od ostatnio dodanego; można go wysłać ponownie z innym kadrem i napisem, a krzyżyk (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.
+
+## Klocki przy ramkach z radia
+Dziewięć klocków przy ramce to dekodery Direwolfa: zielony odebrał ją bez błędu, żółty po drobnej naprawie, pomarańczowy po większej, szary nic. Dużo zielonych to odbiór z zapasem, jeden to odbiór na styk. W dymku jest też poziom audio. Dane są w logu `~/.eterion/direwolf.log`, więc Direwolf musi działać na tym samym komputerze co program.
 
 ## Monitor
 Zakładka „Monitor” pokazuje na żywo dziennik Direwolfa z tego komputera (w trybie interfejsu z serwera).
