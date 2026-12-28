@@ -554,6 +554,13 @@
   }
 
   var sortNear = localStorage.getItem('kolejnosc') === 'blisko';
+  // pusta lista: dopisek, a gdy wiersze chowa filtr, także guzik, który go czyści
+  function showEmpty(name, list, all, filtered, none) {
+    $(name + '-empty').hidden = list.length > 0;
+    $(name + '-empty').textContent = all.length ? filtered : none;
+    $(name + '-unfilter').hidden = list.length > 0 || !all.length;
+  }
+
   function drawList() {
     var find = $('search').value.trim().toUpperCase(), all = Object.keys(stations).map(function (k) { return stations[k]; });
     if (tab !== 'stations') return;
@@ -565,9 +572,8 @@
     var ul = $('stations'), used = {};
     place(ul, list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = stationRow(s)); }), stationRows, used);
     stationRows = used;
-    $('stations-empty').hidden = list.length > 0;
+    showEmpty('stations', list, all, 'Żadna stacja nie pasuje.', 'Czekam na pierwszą stację.');
     $('stations-clear').hidden = !all.length;
-    $('stations-empty').textContent = all.length ? 'Żadna stacja nie pasuje.' : 'Czekam na pierwszą stację.';
   }
 
   var weatherRows = {};
@@ -605,8 +611,7 @@
     var used = {};
     place($('weather'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = weatherRow(s)); }), weatherRows, used);
     weatherRows = used;
-    $('weather-empty').hidden = list.length > 0;
-    $('weather-empty').textContent = all.length ? 'Żaden raport nie pasuje.' : 'Nie odebrano jeszcze żadnego raportu pogodowego.';
+    showEmpty('weather', list, all, 'Żaden raport nie pasuje.', 'Nie odebrano jeszcze żadnego raportu pogodowego.');
   }
 
   var telemetryRows = {};
@@ -643,8 +648,7 @@
     var used = {};
     place($('telemetry'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = telemetryRow(s)); }), telemetryRows, used);
     telemetryRows = used;
-    $('telemetry-empty').hidden = list.length > 0;
-    $('telemetry-empty').textContent = all.length ? 'Żaden raport nie pasuje.' : 'Nie odebrano jeszcze żadnej telemetrii.';
+    showEmpty('telemetry', list, all, 'Żaden raport nie pasuje.', 'Nie odebrano jeszcze żadnej telemetrii.');
   }
 
   function drawFrames() {
@@ -1735,6 +1739,19 @@
     field.oninput();
     field.focus();
   };
+  // listę stacji zawężają też „eter”, „net” i „z ostatnich”, pogodę i telemetrię tylko szukanie
+  ['stations', 'weather', 'telemetry'].forEach(function (name) {
+    $(name + '-unfilter').onclick = function () {
+      $('search').value = '';
+      $('search').oninput();
+      if (name !== 'stations') return;
+      $('show-radio').checked = $('show-aprsis').checked = true;
+      $('show-radio').onchange();
+      var okres = document.querySelector('[data-okres]');
+      okres.value = '';
+      okres.onchange();
+    };
+  });
   // Enter: jedna pasująca stacja (albo dokładny znak) od razu się otwiera, przy kilku zostaje lista
   $('search-box').onsubmit = function (e) {
     e.preventDefault();
