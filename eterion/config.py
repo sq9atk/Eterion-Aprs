@@ -30,7 +30,7 @@ DEFAULTS = {
              'from': '', 'to': '', 'subject': ''},
     'map': 'wektor',  # wbudowana: świeża instalacja ma mapę bez internetu
     'theme': 'morski',
-    'ikona': 'samo',  # gdzie ikona przy starcie: samo, pasek, zegar, brak (patrz tray.wybierz)
+    'ikona': 'samo',  # gdzie ikona programu: samo, pasek, zegar, brak (patrz tray.wybierz)
     'map_tone': 'ciemna',  # kolory mapy, niezależne od motywu
     'theme_maps': {},  # motyw -> ostatnio wybrana przy nim mapa; uzupełnia validate()
     'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Flood
@@ -246,7 +246,7 @@ def validate(raw, old=None):
         'map': _choice(c['map'], MAPS, 'Mapa'),
         'map_tone': _choice(c['map_tone'], TONES, 'Kolorystyka mapy'),
         'theme': _choice(c['theme'], THEMES, 'Wygląd'),
-        'ikona': _choice(c['ikona'], ICON_PLACES, 'Ikona przy starcie'),
+        'ikona': _choice(c['ikona'], ICON_PLACES, 'Ikona w obszarze powiadomień'),
         'spam_count': _number(c['spam_count'], 3, 1000, 'Flood: liczba ramek'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Flood: czas w minutach'),
     }
