@@ -463,6 +463,9 @@ def rozmowy(st):
 
 def zdalnie(st):
     """Interfejs łączy się przez atrapę ssh z tą samą kopią programu, która udaje serwer."""
+    urllib.request.urlopen(urllib.request.Request(  # interfejsy przyjmuje tylko tryb serwer
+        'http://127.0.0.1:%d/tryb/ustaw' % PORT, b'{"mode": "serwer"}', {'Content-Type': 'application/json'}), timeout=10).read()
+    time.sleep(2)
     ui = Strona(PORT2, 620, 1150)
     ui.idz(PORT2, '/tryb/')
     ui.js('''(()=>{const f=fetch;window.fetch=(u,o)=>u==="/tryb/szukaj"?Promise.resolve(new Response(JSON.stringify({servers:[{name:"eter-pc",host:"192.168.1.10",port:22,panel_port:8073}]}))):f(u,o)})()''')
