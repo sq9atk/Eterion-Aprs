@@ -79,9 +79,9 @@
     <label>albo własny plik (można przeciągnąć zdjęcie na to okno) <input type="file" name="file" accept="image/*"></label>
     <div id="image-work" hidden>
       <div class="look">
-        <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas></div>
-        <div class="zoom"><label title="Kadrowanie. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki.">Powiększenie <input type="range" name="zoom" min="100" max="800" value="100"></label><button type="button" id="image-zoom-out" title="Pomniejsz" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" title="Powiększ" aria-label="Powiększ">+</button></div>
-        <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Zamień czerń z bielą</button></div>
+        <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas><div class="zoom" title="Powiększanie kadru. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki."><button type="button" id="image-zoom-out" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" aria-label="Powiększ">+</button></div></div>
+        <input type="hidden" name="zoom" value="100">
+        <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Negatyw</button></div>
       </div>
       <div class="controls">
         <label>Tekst na obrazku <input name="caption" maxlength="200" autocomplete="off"></label>

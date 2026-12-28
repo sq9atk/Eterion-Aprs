@@ -26,7 +26,8 @@ def size(width, height, levels=2):
 
 def checksum(width, height, bits, levels=2):
     head = (width, height) if levels == 2 else (width, height, levels)
-    return '{:08x}'.format(binascii.crc32(bytes(head) + bits) & 0xffffffff)
+    # bok 256 nie mieści się w bajcie; reszta z dzielenia zostawia sumy mniejszych obrazków bez zmian
+    return '{:08x}'.format(binascii.crc32(bytes(n & 255 for n in head) + bits) & 0xffffffff)
 
 
 class _Model(object):

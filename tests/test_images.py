@@ -447,6 +447,16 @@ class LongTest(unittest.TestCase):
             self.assertEqual(max(map(len, sent)), info)
             self.assertIn('128x128' + '+' * long + ' z Eterion', sent[0].decode())
 
+    def test_najwiekszy_obrazek_dochodzi(self):
+        for levels in (2, 6):
+            data = bytes(bytearray((x // 32 + y // 32) % levels for y in range(256) for x in range(256))) if levels > 2 else \
+                bytes(bytearray(256 * 256 // 8))
+            data = {'w': 256, 'h': 256, 'levels': levels, 'long': 2, 'bits': base64.b64encode(data).decode()}
+            self.a.image_send('SQ9XYZ', data)
+            self.run_for(900)
+            row = self.b.store.messages('SP3ABC-1')[-1]
+            self.assertEqual((row['state'], row['image']['bits']), ('odebrano', data['bits']))
+
     def test_dosyla_zgubione_dlugie_ramki(self):
         lost = []
 

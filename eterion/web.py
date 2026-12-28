@@ -237,6 +237,11 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error as e:  # np. pełny dysk
             if self.code is None:
                 self._send(500, {'error': 'Nie można zapisać w bazie: {}'.format(e)})
+        except Exception:  # błąd w programie ma dojść do strony jako błąd, a nie jako zerwane połączenie
+            if self.code is not None:
+                raise
+            logging.getLogger(__name__).warning('Błąd przy zapytaniu %s', self.path, exc_info=True)
+            self._send(500, {'error': 'Błąd programu. Szczegóły są w dzienniku na komputerze z radiem.'})
         if self.code == 200 and self._client() and self.server.engine:
             self.server.remote.action(self._client(), self.path, self.posted)
 

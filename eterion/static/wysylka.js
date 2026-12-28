@@ -11,7 +11,15 @@ window.Wysylka = function () {
   var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; gotowe obrazki i sam tekst zostają bez niego
   var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
   var view = null;  // ostatni kadr: rozmiar w punktach zdjęcia i ile ich przypada na punkt obrazka
-  function imageInfo(text, bad) { $('image-info').className = bad ? 'bad' : ''; $('image-info').textContent = text; }
+  /* busy: coś się liczy, więc kręciołek w opisie i na podglądzie */
+  function imageInfo(text, bad, busy) {
+    var info = $('image-info');
+    info.className = bad ? 'bad' : '';
+    info.textContent = '';
+    if (busy) info.appendChild(el('i', 'spin'));
+    info.appendChild(document.createTextNode((busy ? ' ' : '') + text));
+    $('image-view').parentNode.classList.toggle('liczy', !!busy);
+  }
   function canvasOf(w, h) { var c = el('canvas'); c.width = w; c.height = h; return c; }
   /* Zmniejsza po połowie, bo starsze przeglądarki przy dużej różnicy gubią cienkie linie */
   function shrink(source, box, w, h) {
@@ -150,6 +158,7 @@ window.Wysylka = function () {
     ready = { w: w, h: p.h, levels: levels, bits: btoa(String.fromCharCode.apply(null, bytes)) };
     $('image-ok').disabled = plain && !tall;
     clearTimeout(sizeTimer);
+    imageInfo('Przeliczam obrazek', false, true);
     sizeTimer = setTimeout(function () {
       var asked = ready;
       if (!asked) return;
@@ -241,7 +250,7 @@ window.Wysylka = function () {
     var img = new Image();
     photo = ready = null;
     $('image-ok').disabled = true;
-    imageInfo('Przeliczam obrazek');
+    imageInfo('Przeliczam obrazek', false, true);
     img.onload = function () { done(); if (current()) usePhoto(img); };
     img.onerror = function () {
       done();
@@ -381,7 +390,7 @@ window.Wysylka = function () {
     };
   }
   dropTarget($('image-dialog'));
-  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
+  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = drawImage;
   $('image-zoom-in').onclick = function () { zoomBy(1.25); };
   $('image-zoom-out').onclick = function () { zoomBy(.8); };
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
@@ -393,6 +402,7 @@ window.Wysylka = function () {
     if (!ready) return;
     $('image-ok').disabled = true;
     var file = original, img = photo, mine = wanted;
+    imageInfo('Wysyłam obrazek', false, true);
     api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: frameLength(), strong: strong(), bits: ready.bits, digi: imageForm.digi.checked })
       .then(function () {
         if (!file) { if (mine === wanted) closeImage(); return; }
