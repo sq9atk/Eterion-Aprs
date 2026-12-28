@@ -1,7 +1,7 @@
 """Zrzuty ekranu do instrukcji: python3 zrzuty.py KATALOG_ZE_ŹRÓDŁAMI KATALOG_WYNIKU [krok…]
 
 Kroki: glowne okienka rozmowy zdalnie motywy telefon (bez podania wszystkie). Każdy działa sam, więc można je puścić równolegle.
-Osobny krok github: obrazki na stronę projektu; wynik zmniejsza się i trafia do docs/zrzuty.
+Osobne kroki: github, obrazki na stronę projektu (wynik zmniejsza się i trafia do docs/zrzuty), i artykul.
 
 Uruchamia osobną kopię programu z własnym HOME. „Radio” (KISS), „APRS-IS” i „ssh” to atrapy na 127.0.0.1,
 więc nic nie idzie w eter ani do sieci, a działającego Eteriona to nie rusza. Znaki i treści są zmyślone.
@@ -94,7 +94,7 @@ logi = []  # direwolf.log każdej kopii programu
 def radio(src, info, path=()):
     # przed ramką jej wpis w logu, jak w Direwolfie: stąd klocki dekoderów w zakładce Ramki
     n = sum(info.encode())
-    wpis = '%s audio level = %d(%d/%d)   [NONE]   %s\n[0.3] %s>%s:%s\n\n' % (
+    wpis = '\x1b[0;32m%s audio level = %d(%d/%d)   [NONE]   %s\x1b[0m\n\x1b[0;34m[0.3] %s>%s:%s\x1b[0m\n\n' % (
         path[-1].rstrip('*') if path else src, 40 + n % 25, 20 + n % 9, 12 + n % 7, DEKODERY[n % 5], src, ','.join(('APRS',) + tuple(path)), info)
     for plik in logi:
         with open(plik, 'a') as f:
@@ -597,7 +597,24 @@ def github(st):
             st.js('(()=>{const m=document.querySelector("#messages");if(m)m.scrollTop=1e6})()')
         ruch()
         time.sleep(3)
+        if tab == 'frames':  # na górze są ramki z internetu, a klocki dekoderów mają te z radia
+            st.js('(()=>{const e=document.querySelector("#frames li.radio");e.parentNode.parentNode.scrollTop+=e.getBoundingClientRect().top-e.parentNode.parentNode.getBoundingClientRect().top})()')
+            time.sleep(1)
         st.zrzut('github-' + nazwa)
+
+
+def artykul(st):
+    """Wąskie okno do artykułu na vhf.com.pl (tam 358 px szerokości)."""
+    zakladka(st, 'settings')
+    st.wpisz('#tab-settings [name=theme]', 'morski')
+    time.sleep(1.5)
+    st.wpisz('#tab-settings [name=map_tone]', 'morska')
+    time.sleep(1)
+    zakladka(st, 'stations')
+    st.okno(400, 650)
+    ruch()
+    time.sleep(3)
+    st.zrzut('waskie')
 
 
 try:
