@@ -70,13 +70,12 @@
 <div id="image-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="image-title">
     <h2 id="image-title">Wyślij obrazek</h2>
-    <p class="caption">Wybierz gotowy obrazek</p>
-    <div id="image-picks" class="picks"></div>
     <div id="image-library-part" hidden>
       <p class="caption">Albo wysłany wcześniej</p>
       <div id="image-library" class="picks"></div>
     </div>
     <label>albo własny plik (można przeciągnąć zdjęcie na to okno) <input type="file" name="file" accept="image/*"></label>
+    <div class="row"><button type="button" id="image-text">Sam tekst, bez zdjęcia</button></div>
     <div id="image-work" hidden>
       <div class="look">
         <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas><div class="zoom" title="Powiększanie kadru. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki."><button type="button" id="image-zoom-out" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" aria-label="Powiększ">+</button></div></div>
@@ -536,7 +535,6 @@
 <script src="prosta.js"></script>
 <script src="wektor.js"></script>
 <script src="czcionka.js"></script>
-<script src="obrazki.js"></script>
 <script src="pasek.js"></script>
 <script src="dzwieki.js"></script>
 <script src="serwer.js"></script>

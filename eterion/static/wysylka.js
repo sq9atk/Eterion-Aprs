@@ -25,7 +25,7 @@ window.Wysylka = function () {
   }
   $('image-dialog').addEventListener('change', keepChoices);
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
-  var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; gotowe obrazki i sam tekst zostają bez niego
+  var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; sam tekst i obrazki z biblioteki zostają bez niego
   var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
   var view = null;  // ostatni kadr: rozmiar w punktach zdjęcia i ile ich przypada na punkt obrazka
   /* busy: coś się liczy, więc kręciołek w opisie i na podglądzie */
@@ -282,23 +282,7 @@ window.Wysylka = function () {
     };
     img.src = url;
   }
-  var wanted = 0, drawing = false;  // liczy się tylko ostatni wybór; drawing: ustawienia zmienił gotowy rysunek
-  function fillPicks() {
-    var first = el('button', '', 'Sam tekst');
-    first.type = 'button';
-    first.dataset.name = '';
-    $('image-picks').appendChild(first);
-    OBRAZKI.forEach(function (p) {
-      var b = el('button'), img = el('img');
-      b.type = 'button';
-      b.title = p[1];
-      b.dataset.name = p[0];
-      img.alt = p[1];
-      img.src = '/obrazki/' + p[0] + '.png';
-      b.appendChild(img);
-      $('image-picks').appendChild(b);
-    });
-  }
+  var wanted = 0;  // liczy się tylko ostatni wybór
   /* Biblioteka: oryginały wysłanych obrazków leżą na komputerze z radiem, na liście są miniatury */
   function showLibrary(list) {
     var box = $('image-library');
@@ -347,21 +331,15 @@ window.Wysylka = function () {
     var thumb = thumbnail(img);
     return base64Of(file).then(function (data) { return api('/api/library', { title: file.name, data: data, thumb: thumb }); });
   }
-  $('image-picks').onclick = function (e) {
-    var b = e.target.closest('button'), mine = ++wanted;
-    if (!b) return;
-    markPick(b);
+  $('image-text').onclick = function () {
+    wanted++;
+    markPick(null);
     imageForm.file.value = '';
-    original = null;
-    imageForm.look.value = 'kreska';
-    imageForm.hdr.value = 0;  // gotowy rysunek jest już czysty
-    drawing = true;
-    imageForm.light.value = 0;
-    if (b.dataset.name) loadPhoto('/obrazki/' + b.dataset.name + '.png', function () { return mine === wanted; }, function () {});
-    else { ready = null; usePhoto('tekst'); imageForm.caption.focus(); }
+    original = ready = null;
+    usePhoto('tekst');
+    imageForm.caption.focus();
   };
   function open(peer) {
-    if (!$('image-picks').firstChild) fillPicks();
     markPick(null);
     imageForm.caption.value = '';
     imageTo = peer;
@@ -375,22 +353,16 @@ window.Wysylka = function () {
     imageForm.hdr.value = 50;
     resetZoom();
     restoreChoices();
-    drawing = false;
     $('image-title').textContent = 'Wyślij obrazek do ' + peer;
     $('image-work').hidden = true;
     $('image-ok').disabled = true;
     imageInfo('Rozmówca też musi używać aktualnego Eterion APRS.');
     $('image-dialog').hidden = false;
-    $('image-picks').firstChild.focus();
+    imageForm.file.focus();
   }
   function useFile(file) {
     var mine = ++wanted;
     if (!file) return;
-    if (drawing) {  // po gotowym rysunku własne zdjęcie wraca do zwykłych ustawień
-      imageForm.look.value = 'zdjecie';
-      imageForm.hdr.value = 50;
-      drawing = false;
-    }
     var url = URL.createObjectURL(file);
     markPick(null);
     original = file;
