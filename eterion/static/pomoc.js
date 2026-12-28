@@ -101,8 +101,8 @@ window.Pomoc = (function () {
 
   // obrazek z punktów, powiększony całkowitą liczbę razy; black(i) mówi, czy punkt jest czarny
   /* shade(i): 0 albo false to biały punkt, levels - 1 (przy czarno-białym true) to czarny */
-  function paint(canvas, w, h, shade, levels) {
-    var zoom = Math.max(w, h) > 128 ? 1 : Math.max(w, h) > 100 ? 2 : Math.floor(200 / Math.max(w, h)), top = (levels || 2) - 1, g;
+  function paint(canvas, w, h, shade, levels, most) {  // `most`: podgląd ma się zmieścić w tylu punktach ekranu
+    var zoom = most ? Math.max(1, Math.floor(most / Math.max(w, h))) : Math.max(w, h) > 128 ? 1 : Math.max(w, h) > 100 ? 2 : Math.floor(200 / Math.max(w, h)), top = (levels || 2) - 1, g;
     canvas.width = w * zoom;
     canvas.height = h * zoom;
     g = canvas.getContext('2d');

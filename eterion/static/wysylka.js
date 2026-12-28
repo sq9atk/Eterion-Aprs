@@ -144,7 +144,7 @@ window.Wysylka = function () {
       if (i % 8 === 0) bytes.push(0);
       if (black[i]) bytes[bytes.length - 1] |= 128 >> i % 8;
     }
-    paint($('image-view'), w, p.h, function (k) { return black[k]; }, levels);
+    paint($('image-view'), w, p.h, function (k) { return black[k]; }, levels, 200);
     ready = { w: w, h: p.h, levels: levels, bits: btoa(String.fromCharCode.apply(null, bytes)) };
     $('image-ok').disabled = plain && !tall;
     clearTimeout(sizeTimer);
