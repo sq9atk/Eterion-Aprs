@@ -7,13 +7,17 @@ Biblioteki GTK są z systemu i mogą ich nie być: wtedy run() zgłasza NoWindow
 import fcntl
 import json
 import os
+import re
 
 from . import VERSION, config
 
 # Starsze WebKity znają tylko nazwę z przedrostkiem; bez tego przeciąganie mapy zaznacza napisy
 CSS = '.leaflet-container, header, [role=separator] { -webkit-user-select: none !important; }'
-# Bez ramki systemu wokół strony zostaje wąski brzeg, za który zmienia się rozmiar okna
-FRAMELESS_CSS = b'.bez-ramki { background-color: #12303b; background-image: none; }'
+# Bez ramki systemu wokół strony zostaje wąski brzeg, za który zmienia się rozmiar okna. Ma kolor górnej belki:
+# podaje go strona (static/okno.js), a do tego czasu jest to belka domyślnego motywu
+EDGE_CSS = '.bez-ramki { background-color: %s; background-image: none; }'
+EDGE_COLOR = 'rgb(7, 26, 41)'
+EDGE_MESSAGE = re.compile(r'^APRS-BRZEG (rgb\(\d{1,3}, \d{1,3}, \d{1,3}\))$')
 EDGE = 5     # szerokość tego brzegu w punktach
 CORNER = 24  # tyle od rogu brzeg ciągnie okno na ukos
 FIELD = 80   # najwyższe pole wyboru: mysz dalej nad listą znaczy, że otwarto ją z klawiatury
@@ -198,7 +202,7 @@ def run(url, port, fullscreen=False):
                 CSS, WebKit2.UserContentInjectedFrames.TOP_FRAME, WebKit2.UserStyleLevel.USER, None, None))
             # po tym strona poznaje, że przycisk pełnego ekranu ma przełączyć okno
             content.add_script(WebKit2.UserScript(
-                'window.aprsOkno = true;', WebKit2.UserContentInjectedFrames.TOP_FRAME,
+                'window.aprsOkno = window.aprsBrzeg = true;', WebKit2.UserContentInjectedFrames.TOP_FRAME,
                 WebKit2.UserScriptInjectionTime.START, None, None))
             # Polecenia strony (static/okno.js). Osobna nazwa na każde, bo treści wiadomości nie da się
             # odczytać w Pythonie na WebKicie 2.20
@@ -231,9 +235,10 @@ def run(url, port, fullscreen=False):
             self.connect('button-press-event', self.edge_pressed)
             self.connect('motion-notify-event', self.edge_cursor)
             self.connect('leave-notify-event', self.edge_cursor)
-            style = Gtk.CssProvider()
-            style.load_from_data(FRAMELESS_CSS)
-            self.get_style_context().add_provider(style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            self.view.connect('script-dialog', self.dialog)
+            self.edge_style = Gtk.CssProvider()
+            self.paint_edge(EDGE_COLOR)
+            self.get_style_context().add_provider(self.edge_style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
             self.add(self.view)
             self.view.load_uri(url)
             if self.place['frameless']:
@@ -330,6 +335,16 @@ def run(url, port, fullscreen=False):
         def fit_edge(self):
             """Brzeg do zmiany rozmiaru jest tylko tam, gdzie działa: nie w oknie na cały ekran."""
             self.set_border_width(EDGE if self.frameless and not self.full and not self.maximized else 0)
+
+        def paint_edge(self, color):
+            self.edge_style.load_from_data((EDGE_CSS % color).encode())
+
+        def dialog(self, _, dialog):
+            """Kolor brzegu przychodzi jako alert(), bo jego treść da się odczytać w każdym WebKicie."""
+            message = EDGE_MESSAGE.match(dialog.get_message() or '')
+            if message:
+                self.paint_edge(message.group(1))
+            return bool(message)  # inne okienka strony pokazuje WebKit
 
         def loading(self, _, event):
             """Ramkę zdejmuje strona, która ma własne przyciski okna. Każda inna dostaje ją z powrotem."""

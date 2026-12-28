@@ -2,7 +2,7 @@
 // Ramkę zdejmuje eterion/okno.py na prośbę strony; w przeglądarce i w starszym oknie nic się nie pokazuje.
 (function () {
   'use strict';
-  var $ = window.Pomoc.$, handlers = window.webkit && window.webkit.messageHandlers;
+  var $ = window.Pomoc.$, handlers = window.webkit && window.webkit.messageHandlers, edge;
   if (!window.aprsOkno || !handlers || !handlers.oknoBezRamki) return;
 
   function tell(command) { handlers[command].postMessage(''); }
@@ -10,6 +10,13 @@
   function show() {
     $('window-buttons').hidden = !hidden();
     tell(hidden() ? 'oknoBezRamki' : 'oknoZRamka');
+  }
+  // brzeg okna w kolorze górnej belki, także po zmianie motywu (klasy na <html>)
+  function paintEdge() {
+    var color = getComputedStyle(document.querySelector('header')).backgroundColor;
+    if (color === edge) return;
+    edge = color;
+    window.alert('APRS-BRZEG ' + color);  // okno przechwytuje to i nic nie pokazuje
   }
   function drag(e) {
     if (e.button !== 0 || !hidden()) return;
@@ -31,4 +38,8 @@
     show();
   };
   show();
+  if (window.aprsBrzeg) {  // starsze okno pokazałoby ten alert
+    paintEdge();
+    new MutationObserver(paintEdge).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
 }());

@@ -20,6 +20,13 @@ class Window(unittest.TestCase):
         self.assertTrue(commands('okno.py'))
         self.assertEqual(commands('static', 'okno.js'), commands('okno.py'))
 
+    def test_edge_takes_only_a_color(self):
+        with open(os.path.join(ROOT, 'static', 'okno.js'), encoding='utf-8') as f:
+            self.assertIn("'APRS-BRZEG '", f.read())
+        self.assertEqual(okno.EDGE_MESSAGE.match('APRS-BRZEG rgb(7, 26, 41)').group(1), 'rgb(7, 26, 41)')
+        for other in ('', 'Na pewno?', 'APRS-BRZEG rgba(0, 0, 0, 0)', 'APRS-BRZEG red; } * { color: red'):
+            self.assertIsNone(okno.EDGE_MESSAGE.match(other))
+
     def test_list_grows_away_from_its_field(self):
         self.assertEqual(okno.list_place(100, 150, 174, 90, 0, 1000), (100, 174))   # w dół
         self.assertEqual(okno.list_place(700, 150, 174, 870, 0, 1000), (676, 174))  # nad polem: w górę
