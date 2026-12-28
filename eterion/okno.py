@@ -109,6 +109,35 @@ def save_place(place):
         print('Bez zapisu miejsca okna: {}'.format(e), flush=True)
 
 
+ZOOM_KEYS = {'plus': 1, 'equal': 1, 'KP_Add': 1, 'minus': -1, 'KP_Subtract': -1, '0': 0, 'KP_0': 0}
+
+
+def next_zoom(zoom, step):
+    """Powiększenie całej strony po Ctrl+plus (1), Ctrl+minus (-1) albo Ctrl+0 (0: zwykłe)."""
+    return min(2.0, max(0.5, round(zoom + step * 0.1, 1))) if step else 1.0
+
+
+def _zoom_path():  # osobno od miejsca okna, które nie powstaje, gdy okno jest zawsze na pełnym ekranie
+    return os.path.join(config.DIR, 'okno-zoom')
+
+
+def load_zoom():
+    try:
+        with open(_zoom_path(), encoding='ascii') as f:
+            zoom = float(f.read())
+    except (OSError, ValueError):
+        return 1.0
+    return zoom if 0.5 <= zoom <= 2.0 else 1.0
+
+
+def save_zoom(zoom):
+    try:
+        with open(_zoom_path(), 'w', encoding='ascii') as f:
+            f.write(str(zoom))
+    except OSError as e:
+        print('Bez zapisu powiększenia: {}'.format(e), flush=True)
+
+
 def fit_place(x, y, width, height, areas):
     """Miejsce i rozmiar okna na dzisiejszych ekranach; `areas` to ich (x, y, szerokość, wysokość), główny pierwszy.
 
@@ -242,6 +271,7 @@ def run(url, port, fullscreen=False):
             self.edge_style = Gtk.CssProvider()
             self.paint_edge(self.place.get('edge', EDGE_COLOR))  # z ostatniego razu, zanim strona go poda
             self.get_style_context().add_provider(self.edge_style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            self.view.set_zoom_level(load_zoom())
             self.add(self.view)
             self.view.load_uri(url)
             if self.place['frameless']:
@@ -408,6 +438,10 @@ def run(url, port, fullscreen=False):
                 self.view.reload()
             elif name in ('q', 'Q') and event.state & Gdk.ModifierType.CONTROL_MASK:
                 self.close()
+            elif name in ZOOM_KEYS and event.state & Gdk.ModifierType.CONTROL_MASK:
+                zoom = next_zoom(self.view.get_zoom_level(), ZOOM_KEYS[name])
+                self.view.set_zoom_level(zoom)
+                save_zoom(zoom)
             else:
                 return False
             return name != 'Escape'

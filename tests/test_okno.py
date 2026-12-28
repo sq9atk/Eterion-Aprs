@@ -55,6 +55,14 @@ class Window(unittest.TestCase):
                     f.write(broken)
                 self.assertIsNone(okno.load_place())
 
+    def test_zoom(self):
+        self.assertEqual([okno.next_zoom(1.0, 1), okno.next_zoom(2.0, 1), okno.next_zoom(0.5, -1), okno.next_zoom(1.7, 0)],
+                         [1.1, 2.0, 0.5, 1.0])
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(okno.config, 'DIR', folder):
+            self.assertEqual(okno.load_zoom(), 1.0)
+            okno.save_zoom(1.3)
+            self.assertEqual(okno.load_zoom(), 1.3)
+
     def test_frame_option_is_remembered(self):
         with open(os.path.join(ROOT, 'static', 'tryb', 'widok.js'), encoding='utf-8') as f:
             self.assertIn("'ramka'", f.read())
