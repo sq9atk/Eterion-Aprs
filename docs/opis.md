@@ -139,7 +139,7 @@ Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w t
 
 ### Dostęp z telefonu
 
-Ustawienia → Dostęp z telefonu włącza stronę programu dla sieci lokalnej, na porcie o jeden wyższym (zwykle 8074) i po haśle. Program pokazuje adres do wpisania w telefonie. Domyślnie jest to wyłączone. Wpuszczane są tylko adresy z sieci prywatnych, po pięciu błędnych hasłach trzeba odczekać minutę, a zmiana hasła wylogowuje wszystkie urządzenia. Z telefonu nie da się zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie. Połączenie nie jest szyfrowane, więc nie wystawiaj tego portu na routerze; spoza domu użyj SSH.
+Ustawienia → Dostęp z telefonu włącza stronę programu dla sieci lokalnej, na porcie o jeden wyższym (zwykle 8074) i po haśle. Program pokazuje adres do wpisania w telefonie. Domyślnie jest to wyłączone. Wpuszczane są tylko adresy z sieci prywatnych, po pięciu błędnych hasłach trzeba odczekać minutę, a zmiana hasła wylogowuje wszystkie urządzenia. Dźwięki gra wtedy sam telefon, według własnego wyboru w Ustawienia → Dźwięki (na początku depesze i biuletyny), dopóki strona jest na ekranie; po jej otwarciu trzeba raz dotknąć strony. Z telefonu nie da się zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie. Połączenie nie jest szyfrowane, więc nie wystawiaj tego portu na routerze; spoza domu użyj SSH.
 
 ### Podsłuch radia i ponowne uruchamianie
 

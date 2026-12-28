@@ -51,7 +51,7 @@ class Dostep(unittest.TestCase):
 
     def test_bez_hasla_nic(self):
         self.assertIn(b'haslo', self.ask('GET', '/')[1])
-        for path in ('/api/state', '/api/events', '/app.js', '/tryb/stan', '/tryb/widok.js', '/index.html/../app.js'):
+        for path in ('/api/state', '/api/events', '/app.js', '/tryb/stan', '/tryb/widok.js', '/dzwieki/wiadomosc.wav', '/index.html/../app.js'):
             self.assertEqual(self.ask('GET', path)[0], 401, path)
         for path in ('/api/message', '/api/beacon', '/api/config', '/api/quit', '/tryb/dostep'):
             self.assertEqual(self.ask('POST', path, '{}', JSON)[0], 401, path)
@@ -63,6 +63,8 @@ class Dostep(unittest.TestCase):
         me = {'Cookie': cookie}
         self.assertEqual(self.ask('GET', '/api/state', headers=me)[0], 200)
         self.assertIn(b'id="stations"', self.ask('GET', '/', headers=me)[1])
+        self.assertEqual(self.ask('GET', '/dzwieki/wiadomosc.wav', headers=me)[1][:4], b'RIFF')
+        self.assertEqual(self.ask('GET', '/dzwieki/../ustawienia.wav', headers=me)[0], 404)
         for path in ('/tryb/dostep', '/tryb/aktualizacja', '/tryb/podsluch', '/tryb/dzwiek'):
             self.assertEqual(self.ask('GET', path, headers=me)[0], 403, path)
         for path in list(web.POST_HERE) + ['/api/serwer', '/api/serwer?x', '/tryb/dostep?x']:

@@ -16,7 +16,7 @@ import threading
 import time
 import urllib.parse
 
-from . import config, web
+from . import config, dzwiek, web
 from .config import ConfigError
 
 DAYS = 30        # tyle pamięta zalogowany telefon
@@ -231,6 +231,9 @@ class LanHandler(web.Handler):
             return self._send(200, b"document.documentElement.classList.add('z-telefonu');", 'application/javascript')
         if path.startswith('/tryb/') and path not in OPEN:
             return self._send(403, {'error': 'Z telefonu niedostępne'})
+        if path.startswith('/dzwieki/') and path[9:-4] in dzwiek.KINDS and path.endswith('.wav'):  # gra je telefon
+            with open(dzwiek.sound_file(path[9:-4]), 'rb') as f:
+                return self._send(200, f.read(), 'audio/wav')
         if path == '/api/events':  # bez liczenia: przy samym telefonie dźwięki w tle grają dalej
             return self._remote() or self._get_events()
         super(LanHandler, self).do_GET()

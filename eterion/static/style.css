@@ -85,7 +85,8 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 #image-work .controls { flex: 1 1 calc(260px * var(--u)); min-width: 0; }
 #image-work .caption { margin: calc(-4px * var(--s)) 0 calc(8px * var(--s)); font-size: calc(13px * var(--t)); }
 /* strona otwarta z telefonu (dostep.py): bez tego, co dotyczy samego komputera */
-.z-telefonu #quit, .z-telefonu #set-telefon, .z-telefonu #set-tryb, .z-telefonu #set-serwer, .z-telefonu #set-dzwieki, .z-telefonu #nowa-wersja { display: none; }
+.z-telefonu #quit, .z-telefonu #set-telefon, .z-telefonu #set-tryb, .z-telefonu #set-serwer, .z-telefonu #nowa-wersja { display: none; }
+.z-telefonu .sounds th:nth-child(2), .z-telefonu .sounds th:nth-child(3), .z-telefonu .sounds td:nth-child(3), .z-telefonu #set-dzwieki .tlo { display: none; }
 .z-telefonu #p-mode { pointer-events: none; }
 #image-work .caption.bad, #nowa-stan.bad, #telefon-stan.bad { color: var(--bad); }
 #image-work .pair { display: flex; }
