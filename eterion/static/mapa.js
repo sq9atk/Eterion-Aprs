@@ -774,7 +774,7 @@ window.Mapa = function (app) {
     var box = el('div'), b = config.beacon;
     box.appendChild(el('b', 'radio', config.call || 'Moja stacja'));
     ['Twoja stacja', b.comment, config.lat.toFixed(5) + ', ' + config.lon.toFixed(5),
-      b.enabled ? 'Beacon co ' + b.minutes + ' min' : 'Beacon wyłączony'].forEach(function (line) {
+      config.transmit && (b.radio || b.net) && 'Beacon co ' + b.minutes + ' min'].forEach(function (line) {
       if (line) box.appendChild(el('div', '', line));
     });
     return box;
