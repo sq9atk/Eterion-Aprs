@@ -2,6 +2,7 @@
 import http.client
 import json
 import unittest
+from eterion import config, dostep
 
 from eterion import images
 from eterion.ax25 import Frame
@@ -69,6 +70,23 @@ class Naglowki(unittest.TestCase):
             r.read()
             self.assertEqual(r.getheader('X-Frame-Options'), 'DENY')
             self.assertIn("frame-ancestors 'none'", r.getheader('Content-Security-Policy'))
+
+
+class Dostep(unittest.TestCase):
+    def test_limit_polaczen(self):
+        server = dostep.LanServer.__new__(dostep.LanServer)
+        server.open = {}
+        self.assertTrue(server.verify_request(None, ('192.168.1.5', 1)))
+        server.open = dict((object(), '192.168.1.5') for _ in range(dostep.PER_ADDRESS))
+        self.assertFalse(server.verify_request(None, ('192.168.1.5', 1)))
+        self.assertTrue(server.verify_request(None, ('192.168.1.6', 1)))
+
+    def test_haslo_poczty_po_zmianie_szyfrowania(self):
+        old = config.validate({'smtp': {'host': 'a.pl', 'user': 'u', 'password': 'tajne', 'encryption': 'starttls'}})
+        with self.assertRaises(config.ConfigError):
+            config.validate({'smtp': {'host': 'a.pl', 'user': 'u', 'password': '', 'encryption': 'none'}}, old)
+        kept = config.validate({'smtp': {'host': 'a.pl', 'user': 'u', 'password': '', 'encryption': 'starttls'}}, old)
+        self.assertEqual(kept['smtp']['password'], 'tajne')
 
 
 if __name__ == '__main__':

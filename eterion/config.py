@@ -122,6 +122,9 @@ def _smtp(part, call, old):
         raise ConfigError('Serwer poczty: zły adres')
     # strona nie dostaje hasła, więc puste pole znaczy „bez zmian”, ale tylko dla tego samego konta
     if not s['password'] and old and (old['host'], old['user']) == (s['host'], s['user']):
+        if old['password'] and (old['port'], old['encryption']) != (s['port'], s['encryption']):
+            # inaczej ktoś mógłby wyłączyć szyfrowanie i wysłać zapamiętane hasło otwartym tekstem
+            raise ConfigError('Po zmianie portu lub szyfrowania wpisz hasło poczty jeszcze raz')
         s['password'] = old['password']
     if not s['user']:
         s['password'] = ''

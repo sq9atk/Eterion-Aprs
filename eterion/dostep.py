@@ -163,13 +163,17 @@ class Access(object):
         return bool(token) and self.data['devices'].get(_digest(token), 0) > time.time()
 
 
+# Połączenia naraz: z jednego adresu i razem. Każde to osobny wątek, także przed zalogowaniem.
+PER_ADDRESS, CONNECTIONS = 16, 64
+
+
 class LanServer(web.ThreadingMixIn, web.HTTPServer):
     daemon_threads = True
     request_queue_size = 32
 
     def __init__(self, address, access):
         self.access = access
-        self.open = set()
+        self.open = {}  # połączenie -> adres
         super(LanServer, self).__init__(address, LanHandler)
 
     def __getattr__(self, name):  # silnik, tunel, mapa i reszta są wspólne z głównym serwerem
@@ -178,14 +182,16 @@ class LanServer(web.ThreadingMixIn, web.HTTPServer):
         return getattr(self.access.main, name)
 
     def verify_request(self, request, client_address):
-        return private(client_address[0])
+        address = client_address[0]
+        others = list(self.open.values())
+        return private(address) and len(others) < CONNECTIONS and others.count(address) < PER_ADDRESS
 
     def process_request(self, request, client_address):
-        self.open.add(request)
+        self.open[request] = client_address[0]
         super(LanServer, self).process_request(request, client_address)
 
     def shutdown_request(self, request):
-        self.open.discard(request)
+        self.open.pop(request, None)
         super(LanServer, self).shutdown_request(request)
 
     def drop(self):
@@ -200,6 +206,8 @@ class LanServer(web.ThreadingMixIn, web.HTTPServer):
 
 
 class LanHandler(web.Handler):
+    timeout = 20  # niedokończone zapytanie nie może długo zajmować miejsca
+
     def _client(self):
         return None
 
