@@ -67,4 +67,4 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 Zaczynaj od tańszego. Przejdź na mocniejszy po dwóch nieudanych próbach. Podagenta uruchamiaj tylko do dużej, osobnej pracy, bo sam start kosztuje.
 - `eterion/powitanie.txt` grafika ASCII wyświetlana przy instalacji (postinst w `tools/deb.sh`); kolory ANSI 256 i znaki brajla (UTF-8), do 80 kolumn
 - `tools/eterion.metainfo.xml` strona programu w centrum oprogramowania; zrzuty w `eterion/zrzuty/` (dane przykładowe, adresy `file://`, więc nic nie trzeba publikować)
-- `docs/instrukcja.pdf` instrukcja, składana z `docs/zrodla/`: najpierw `zrzuty.py` (kopia programu z atrapą radia, nic nie nadaje), potem `zrob.py`; `tools/deb.sh` dokłada ją do paczki z wpisem w menu „Eterion APRS - instrukcja”
+- `docs/instrukcja.pdf` instrukcja, składana z `docs/zrodla/`: najpierw `zrzuty.py` (kopia programu z atrapą radia, nic nie nadaje), potem `zrob.py`; `tools/deb.sh` dokłada ją do paczki z wpisem w menu „Eterion APRS - instrukcja” i ikoną `docs/instrukcja.svg` (glob z `icon.svg` i kartka PDF)

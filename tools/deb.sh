@@ -14,6 +14,7 @@ find "$R" -name __pycache__ -prune -exec rm -r {} +
 mkdir -p "$R/usr/share/metainfo"
 cp tools/eterion.metainfo.xml "$R/usr/share/metainfo/"
 if [ -f docs/instrukcja.pdf ]; then
+  cp docs/instrukcja.svg "$R/usr/share/icons/hicolor/scalable/apps/eterion-instrukcja.svg"
   cp docs/instrukcja.pdf "$R/usr/share/doc/eterion/instrukcja.pdf"
   cat > "$R/usr/share/applications/eterion-instrukcja.desktop" <<'X'
 [Desktop Entry]
@@ -21,7 +22,7 @@ Type=Application
 Name=Eterion APRS - instrukcja
 Comment=Instrukcja obsługi (PDF)
 Exec=xdg-open /usr/share/doc/eterion/instrukcja.pdf
-Icon=x-office-document
+Icon=eterion-instrukcja
 Terminal=false
 Categories=Network;HamRadio;
 X
