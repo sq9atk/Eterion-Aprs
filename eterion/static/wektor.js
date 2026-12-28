@@ -116,10 +116,25 @@ var wektorSilnik = (function () {
     if (node.offsetWidth > width - 8 || node.offsetHeight > height - 8) node.style.maxWidth = (width - 8) + 'px';
     var w = node.offsetWidth, h = node.offsetHeight;
     function fit(v, size, room) { return Math.max(4, Math.min(room - size - 4, v)); }
-    if (y - gap - h >= 4) return [fit(x - w / 2, w, width), fit(y - gap - h, h, height)];
-    if (y + gap + h <= height - 4) return [fit(x - w / 2, w, width), fit(y + gap, h, height)];
-    var side = x + gap + w <= width - 4 ? x + gap : x - gap - w;
-    return [fit(side, w, width), fit(y - h / 2, h, height)];
+    // [lewy, górny, strona ogonka, położenie ogonka w px]: ogonek wskazuje ikonę, którą chmurka dotyczy
+    function tail(v, start, size) { return Math.max(8, Math.min(size - 8, v - start)); }
+    var left, top;
+    if (y - gap - h >= 4) {
+      left = fit(x - w / 2, w, width); top = fit(y - gap - h, h, height);
+      return [left, top, 'down', tail(x, left, w)];
+    }
+    if (y + gap + h <= height - 4) {
+      left = fit(x - w / 2, w, width); top = fit(y + gap, h, height);
+      return [left, top, 'up', tail(x, left, w)];
+    }
+    var right = x + gap + w <= width - 4;
+    left = right ? x + gap : x - gap - w; top = fit(y - h / 2, h, height);
+    return [fit(left, w, width), top, right ? 'left' : 'right', tail(y, top, h)];
+  };
+  // ogonek chmurki i jego położenie; wspólne dla obu silników
+  window.ogonekChmurki = function (node, spot) {
+    node.dataset.side = spot[2];
+    node.style.setProperty('--tail', Math.round(spot[3]) + 'px');
   };
 
   function marker(at, options) {
@@ -776,6 +791,7 @@ var wektorSilnik = (function () {
       tip.style.display = 'block';
       tip.style.left = tip.style.top = '0';  // w rogu ma pełną szerokość do zmierzenia
       var spot = window.ustawChmurke(tip, at[0], at[1], -m.tipOptions.offset[1], width, height);
+      window.ogonekChmurki(tip, spot);
       tip.style.left = Math.round(spot[0]) + 'px';
       tip.style.top = Math.round(spot[1]) + 'px';
     };
@@ -852,7 +868,7 @@ var wektorSilnik = (function () {
       size = textSize || 1;
       redraw();
     };
-    map.on = function (type, f) { events[type].push(f); return map; };
+    map.on = function (type, f) { if (events[type]) events[type].push(f); return map; };  // zdarzeń Leafleta, których ten silnik nie zgłasza (np. zoomstart), po prostu nie ma
 
     // --- mysz i dotyk (WebKit z Ubuntu 16.04 nie zna zdarzeń pointer) ---
 

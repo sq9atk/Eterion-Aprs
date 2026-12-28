@@ -75,6 +75,11 @@ class Store(object):
                 self.db.execute('DELETE FROM ' + table)
             self.db.commit()
 
+    def clear_frames_before(self, before):
+        with self.lock:
+            self.db.execute('DELETE FROM frames WHERE ts<?', (before,))
+            self.db.commit()
+
     def clear_stations(self):
         with self.lock:
             for table in ('stations', 'track'):
@@ -149,6 +154,9 @@ class Store(object):
                 return out, None
             scan -= limit
         return out, before
+
+    def tracks_since(self, since):
+        return self._rows('SELECT name, ts, lat, lon FROM track WHERE ts>=? ORDER BY name, ts', (since,))
 
     def track(self, name, since):
         return self._rows('SELECT ts, lat, lon FROM track WHERE name=? AND ts>=? ORDER BY ts', (name, since))

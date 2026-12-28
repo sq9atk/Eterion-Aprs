@@ -42,6 +42,7 @@ GET = {
     '/api/podsluch': '_get_radio',
     '/api/serwer': '_get_abilities',
     '/api/spammers': '_get_spammers',
+    '/api/tracks': '_get_tracks',
     '/api/console': '_get_console',
     '/api/map': '_get_map_state',
     '/api/library': '_get_library',
@@ -341,6 +342,9 @@ class Handler(BaseHTTPRequestHandler):
     def _get_abilities(self):
         self._send(200, self._abilities())
 
+    def _get_tracks(self):
+        self._send(200, self.server.engine.tracks())
+
     def _get_spammers(self):
         self._send(200, self.server.engine.spammers())
 
@@ -449,6 +453,8 @@ class Handler(BaseHTTPRequestHandler):
         if data.get('what') == 'frames':
             name = data.get('name')
             self.server.engine.clear_frames(name if isinstance(name, str) else None)
+        elif data.get('what') == 'old-frames':
+            self.server.engine.clear_old_frames()
         elif data.get('what') == 'stations':
             self.server.engine.clear_stations()
         elif data.get('what') == 'chats':

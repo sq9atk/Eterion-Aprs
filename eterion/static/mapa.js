@@ -324,6 +324,9 @@ window.Mapa = function (app) {
     var text = localStorage.getItem('lokatory');  // „1” z dawnego pola wyboru to nadal lokatory
     $('lokatory').value = /^[0-3]$/.test(text) ? text : '1';
     $('temperatury').checked = localStorage.getItem('temperatury') === '1';
+    $('dymki').checked = localStorage.getItem('dymki') !== '0';
+    $('rozsuwanie').checked = localStorage.getItem('rozsuwanie') !== '0';
+    $('slady-wiek').value = localStorage.getItem('slady-wiek') || '0';
     $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
     var back = localStorage.getItem('skala-tlo');
     $('skala-tlo').value = /^[0-2]$/.test(back) ? back : '0';
@@ -520,7 +523,8 @@ window.Mapa = function (app) {
   }
   function clickTip(m, content) {
     m.bindTooltip(function () { return withClose(content()); }, tipOptions());
-    if (!vector) m.off('mouseover').off('mouseout');  // Leaflet sam pokazuje po najechaniu
+    // Leaflet sam pokazuje chmurkę po najechaniu i po kliknięciu; chmurkę otwiera tylko wybór stacji (openTip)
+    if (!vector) m.off('mouseover').off('mouseout').off('click');
   }
   function openTip(m) {
     if (tipped && tipped !== m) tipped.closeTooltip();
@@ -529,12 +533,13 @@ window.Mapa = function (app) {
   }
   // Leaflet zna tylko stałą stronę, więc miejsce wyliczamy sami i podajemy mu jako przesunięcie
   function showTipped() {
-    if (!tipped) return;
+    if (!tipped || !$('dymki').checked) return;  // wyłączone dymki: szczegóły zostają w bocznym panelu
     tipped.openTooltip();
     if (vector || !tipped.isTooltipOpen()) return;  // wektor.js ustawia chmurkę sam
     var t = tipped.getTooltip(), node = t.getElement(), size = map.getSize();
     var at = map.latLngToContainerPoint(tipped.getLatLng()), gap = 10 * scales.a;
     var spot = window.ustawChmurke(node, at.x, at.y, gap, size.x, size.y);
+    window.ogonekChmurki(node, spot);
     t.options.offset = L.point(Math.round(spot[0] - at.x + node.offsetWidth / 2), Math.round(spot[1] - at.y + node.offsetHeight));
     t.setLatLng(tipped.getLatLng());  // przelicza położenie bez budowania treści od nowa
   }
@@ -591,14 +596,14 @@ window.Mapa = function (app) {
       dropTrack(name);
       return;
     }
+    if (!area) area = map.getBounds().pad(0.3);
     growTrack(s);
     // własną ikonę rysuje drawOwn, a przy kolorowych polach z pozostałych zostaje tylko wybrana
     if (config && config.lat !== null && name === config.call || crowd && name !== app.selected()) {
       if (m) { map.removeLayer(m); delete markers[name]; }
       return;
     }
-    if (!area) area = map.getBounds().pad(0.3);
-    if (!area.contains([s.lat, s.lon])) {  // ikony spoza ekranu tylko spowalniałyby mapę
+    if (!area.contains([s.lat, s.lon])) {  // ikony spoza ekranu nie są przetwarzane ani rysowane
       if (m) { map.removeLayer(m); delete markers[name]; }
       return;
     }
@@ -635,6 +640,18 @@ window.Mapa = function (app) {
     if (!$('temperatury').checked || !w || w.temperature === undefined || now() - (s.weather_ts || s.ts) > OLD) return null;
     return Math.round(w.temperature);
   }
+  $('slady-wiek').onchange = function () {
+    localStorage.setItem('slady-wiek', this.value);
+    app.moved();  // ślady przerysowują się od razu
+  };
+  $('rozsuwanie').onchange = function () {
+    localStorage.setItem('rozsuwanie', this.checked ? '1' : '0');
+    if (!this.checked) collapse();
+  };
+  $('dymki').onchange = function () {
+    localStorage.setItem('dymki', this.checked ? '1' : '0');
+    if (!this.checked) closeTip();
+  };
   $('temperatury').onchange = function () {
     localStorage.setItem('temperatury', this.checked ? '1' : '0');
     app.moved();
@@ -700,16 +717,31 @@ window.Mapa = function (app) {
       made.forEach(function (layer) { on.removeLayer(layer); });
     }, 2200);
   }
+  // punkty śladu z wybranego okresu: starsze niż „Ślady starsze niż” w Ustawieniach nie są już rysowane
+  function trackPoints(t) {
+    var age = +$('slady-wiek').value;
+    if (!age) return t.points;
+    var from = now() - age * 60;
+    return t.points.filter(function (p) { return p[2] >= from; });
+  }
   function growTrack(s) {
     var t = tracks[s.name], last = t && t.points[t.points.length - 1];
-    if (!t) t = tracks[s.name] = { points: [], line: null };
+    if (!t) t = tracks[s.name] = { points: [], line: null, shown: 0 };
     var moved = !last || last[0] !== s.lat || last[1] !== s.lon;
     if (moved) t.points.push([s.lat, s.lon, s.ts]);
     if (t.points.length > 500) t.points.shift();
-    var want = t.points.length > 1 && ($('show-tracks').checked && !crowd || s.name === app.selected());
-    if (want && !t.line) t.line = G.polyline(t.points, { interactive: false }).addTo(map);
-    else if (want && moved) t.line.setLatLngs(t.points);
-    else if (t.line) { map.removeLayer(t.line); t.line = null; }
+    var pts = trackPoints(t), changed = pts.length !== t.shown;
+    t.shown = pts.length;
+    // ślad rysujemy, gdy część jego punktów (co dziesiąty) jest na ekranie, nawet jeśli sama stacja już nie
+    // ślad rysujemy, gdy jego obszar (choćby częściowo) leży na ekranie, także gdy nie widać wszystkich punktów
+    var box = [90, 180, -90, -180];  // s, w, n, e
+    pts.forEach(function (p) { box[0] = Math.min(box[0], p[0]); box[1] = Math.min(box[1], p[1]); box[2] = Math.max(box[2], p[0]); box[3] = Math.max(box[3], p[1]); });
+    var v = area.getSouth ? [area.getSouth(), area.getWest(), area.getNorth(), area.getEast()] : [area.s, area.w, area.n, area.e];
+    var seen = box[0] <= v[2] && box[2] >= v[0] && box[1] <= v[3] && box[3] >= v[1];
+    var want = pts.length > 1 && (($('show-tracks').checked && seen) || s.name === app.selected());
+    if (want && !t.line) t.line = G.polyline(pts, { interactive: false }).addTo(map);
+    else if (want && (moved || changed)) t.line.setLatLngs(pts);
+    else if (!want && t.line) { map.removeLayer(t.line); t.line = null; }  // ślad ma być i już jest: zostaje
     if (t.line) t.line.setStyle(s.name === app.selected() ? { color: '#e8590c', weight: 4 * scales.l, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5 * scales.l, opacity: .7 });
   }
   function dropTrack(name) {
@@ -818,41 +850,120 @@ window.Mapa = function (app) {
 
   // --- stacje leżące na sobie: klik rozkłada je w okrąg, z liniami do punktu wyjścia ---
 
-  var spread = null;  // {zoom, center, items: [{m, at}], lines}: `at` to pozycja sprzed rozłożenia
+  var spread = null;  // {zoom, center, offsets, items: [{m, at}], lines}: offsety w pikselach od środka, `at` to pozycja sprzed rozłożenia
   function spreadOf(m) {
     return !!spread && spread.items.some(function (it) { return it.m === m; });
   }
+  // rozsunięte stacje na wierzchu: Leaflet sam ustawia z-index przy każdym przesunięciu, więc używamy jego offsetu
+  function raise(m, on) {
+    var node = m.getElement();
+    if (!node) return;  // stacja już zniknęła z mapy
+    if (m.setZIndexOffset) m.setZIndexOffset(on ? 5000 : 0);
+    else node.style.zIndex = on ? 3 : '';  // wektor: wyżej niż zwykłe ikony, niżej niż chmurka
+    node.classList.toggle('rozsuniety', on);  // cień, który przyciemnia to, co pod spodem
+    // napis rozsuniętej stacji bez przezroczystości motywu (apla daje półprzezroczyste tło)
+    var call = node.querySelector('.call');
+    if (call) call.style.backgroundColor = on ? solid(getComputedStyle(call).backgroundColor) : '';
+  }
+  // kreska od środka grupy do stacji jako znacznik z DOM: leży nad nieprzezroczystym tłem, którego nie da się narysować pod spodem na płótnie
+  function spoke(a, b) {
+    var p = map.latLngToContainerPoint(a), q = map.latLngToContainerPoint(b);
+    var len = Math.hypot(q.x - p.x, q.y - p.y), w = 1.5 * scales.l, bar = el('div');
+    bar.style.cssText = 'width:100%;height:100%;background:#8a8f96;transform:rotate(' + Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 'deg)';
+    var mid = map.containerPointToLatLng({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+    return G.marker(mid, { icon: G.divIcon({ className: 'kreska-rozsuniecia', iconSize: [len, w], html: bar }), keyboard: false, interactive: false, zIndexOffset: vector ? 2 : 4500 }).addTo(map);
+  }
+  function solid(color) {
+    var n = (color || '').match(/[\d.]+/g);
+    if (!n || n.length < 3) return '';
+    if (n.length === 4 && +n[3] === 0) return '';  // brak tła zostaje brakiem
+    return 'rgb(' + n[0] + ', ' + n[1] + ', ' + n[2] + ')';
+  }
   function collapse() {
     if (!spread) return;
-    spread.items.forEach(function (it) { it.m.setLatLng(it.at); });
+    spread.items.forEach(function (it) {
+      it.m.setLatLng(it.at);
+      raise(it.m, false);
+    });
     spread.lines.forEach(function (line) { map.removeLayer(line); });
     spread = null;
   }
   // true, gdy klik rozłożył nakładające się stacje; klik w już rozłożoną albo samotną stację idzie do jej wyboru
+  // Punkty na okręgu wokół środka `c` (w pikselach ekranu). Dobiera kąt startu i promień tak, żeby napisy
+  // (nazwy po prawej stronie ikony) nachodziły na siebie jak najmniej. Przy remisie zostaje promień bazowy i kąt od góry.
+  function ringPoints(group, c, step) {
+    var s = scales.a, size = iconSize()[0], n = group.length;
+    var base = Math.max(step, n * step / (2 * Math.PI));
+    var widths = group.map(function (o) {
+      var call = o.getElement().querySelector('.call');
+      return call ? call.offsetWidth : 40 * s;
+    });
+    function hit(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
+    var best = null, bestScore = Infinity;
+    [1, 1.25, 1.5].forEach(function (k) {
+      var R = base * k;
+      for (var deg = -90; deg < 270; deg += 5) {
+        var pts = [], boxes = [], icons = [], score = 0;
+        for (var i = 0; i < n; i++) {
+          var a = deg * Math.PI / 180 + 2 * Math.PI * i / n;
+          var x = c.x + R * Math.cos(a), y = c.y + R * Math.sin(a);
+          pts.push({ x: x, y: y });
+          boxes.push({ l: x + 10 * s, r: x + 10 * s + widths[i], t: y - 8 * s, b: y + 8 * s });
+          icons.push({ l: x - size / 2, r: x + size / 2, t: y - size / 2, b: y + size / 2 });
+        }
+        for (var p = 0; p < n; p++) for (var q = 0; q < n; q++) {
+          if (p === q) continue;
+          if (hit(boxes[p], boxes[q])) score += 1;
+          if (hit(boxes[p], icons[q])) score += 1;
+        }
+        if (score < bestScore) { bestScore = score; best = pts; }
+      }
+    });
+    return best;
+  }
   function spiderfy(m) {
     if (spreadOf(m)) return false;
     collapse();
+    if (!$('rozsuwanie').checked || map.getZoom() < 10) return false;  // przy mniejszym zoomie klik działa jak dotąd, bez rozsuwania
     var size = iconSize()[0], c = map.latLngToContainerPoint(m.getLatLng());
-    var group = Object.keys(markers).map(function (name) { return markers[name]; }).filter(function (o) {
-      if (!map.hasLayer(o)) return false;
+    // ikona z nazwą wystaje poza kwadrat ikony, więc za nakładające się uznajemy stacje bliżej niż 30 px
+    var near = Object.keys(markers).map(function (name) { return markers[name]; }).map(function (o) {
       var p = map.latLngToContainerPoint(o.getLatLng());
-      return Math.hypot(p.x - c.x, p.y - c.y) < size;
-    });
+      return { m: o, d: Math.hypot(p.x - c.x, p.y - c.y) };
+    }).filter(function (x) { return map.hasLayer(x.m) && x.d < 30; });
+    // rozsuwamy najwyżej 5 najbliższych: reszta zostaje na swoim miejscu
+    var group = near.sort(function (a, b) { return a.d - b.d; }).slice(0, 5).map(function (x) { return x.m; });
     if (group.length < 2) return false;
-    var center = m.getLatLng(), step = size + 8 * scales.a;
-    var radius = Math.max(step, group.length * step / (2 * Math.PI));  // ile się zmieści na jednym okręgu
-    spread = { zoom: map.getZoom(), items: [], lines: [] };
+    // środek grupy: geometryczny środek ikon, które system złapał, a nie miejsce kliknięcia
+    var sum = { x: 0, y: 0 };
+    group.forEach(function (o) { var p = map.latLngToContainerPoint(o.getLatLng()); sum.x += p.x; sum.y += p.y; });
+    c = { x: sum.x / group.length, y: sum.y / group.length };
+    var center = map.containerPointToLatLng(c), step = size + 8 * scales.a;
+    var points = ringPoints(group, c, step);
+    spread = { zoom: map.getZoom(), center: center, offsets: [], items: [], lines: [] };
     group.forEach(function (o, i) {
-      var a = -Math.PI / 2 + 2 * Math.PI * i / group.length;
-      var to = map.containerPointToLatLng({ x: c.x + radius * Math.cos(a), y: c.y + radius * Math.sin(a) });
       spread.items.push({ m: o, at: o.getLatLng() });
-      spread.lines.push(G.polyline([center, to], { color: '#8a8f96', weight: linkWidth(), interactive: false }).addTo(map));
-      o.setLatLng(to);
+      spread.offsets.push({ x: points[i].x - c.x, y: points[i].y - c.y });
+      raise(o, true);  // rozsunięte wychodzą na wierzch
     });
+    placeSpread();
+    closeTip();  // chmurka dopiero przy drugim kliknięciu w rozsuniętą stację, nie zasłania rozsuniętych
     return true;
   }
+  // Ikony trzymają rozmiar na ekranie: przy zmianie skali grupa zostaje rozsunięta, tylko się przelicza wokół tego samego środka
+  function placeSpread() {
+    var c = map.latLngToContainerPoint(spread.center);
+    spread.items.forEach(function (it, i) {
+      var o = spread.offsets[i];
+      it.m.setLatLng(map.containerPointToLatLng({ x: c.x + o.x, y: c.y + o.y }));
+    });
+    spread.lines.forEach(function (line) { map.removeLayer(line); });
+    spread.lines = spread.items.map(function (it) { return spoke(spread.center, it.m.getLatLng()); });
+  }
   front.on('click', collapse);
-  front.on('moveend', function () { if (spread && map.getZoom() !== spread.zoom) collapse(); });  // przy zmianie skali odległości się zmieniają
+  // przy zoomowaniu grupa się zwija, zanim mapa zacznie zmieniać skalę; kliknięcie ją rozsunie ponownie
+  front.on('zoomstart', collapse);
+  front.on('move', function () { if (spread && map.getZoom() !== spread.zoom) collapse(); });  // silnik wektor nie zgłasza zoomstart
 
   // --- droga ramki przy podpowiadaniu ścieżki ---
 

@@ -210,7 +210,7 @@
     </div>
     <div class="tab" id="tab-frames" hidden>
       <button id="frames-new" class="main" hidden></button>
-      <div class="bar"><button type="button" id="frames-clear">Wyczyść</button></div>
+      <div class="bar"><button type="button" id="frames-clear">Wyczyść</button> <button type="button" id="frames-old">Usuń starsze niż 7 dni</button></div>
       <div id="frame-filter">
         <label class="okres">z ostatnich <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
         <input type="search" id="frame-text" aria-label="Szukaj w treści ramki" placeholder="Szukaj w treści, * zastępuje dowolne znaki" autocomplete="off" spellcheck="false">
@@ -324,6 +324,9 @@
         <label class="check"><input type="checkbox" id="skala-mile" checked> Skala mil</label>
         <label>Tło pod skalą <select id="skala-tlo"><option value="0" selected>brak</option><option value="1">półprzezroczyste</option><option value="2">nieprzezroczyste</option></select></label>
         <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach meteo</label>
+        <label class="check"><input type="checkbox" id="dymki" checked> Dymki przy stacjach na mapie (szczegóły są też w bocznym panelu)</label>
+        <label class="check"><input type="checkbox" id="rozsuwanie" checked> Rozsuwaj nakładające się stacje po kliknięciu</label>
+        <label>Ślady starsze niż <select id="slady-wiek"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">godzinę</option><option value="120">2 godziny</option><option value="1440">24 godziny</option><option value="0" selected>bez limitu</option></select></label>
         <label class="check"><input type="checkbox" id="gestosc"> Agregacja punktów</label>
         <label class="check"><input type="checkbox" id="apla"> Tło pod znakiem stacji</label>
         <label class="check"><input type="checkbox" id="fale"> Kreski połączeń</label>

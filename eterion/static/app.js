@@ -5,7 +5,7 @@
   var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {}, frameText = '', frameTextTimer = 0;
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, symbol = Pomoc.symbol, kmText = Pomoc.kmText, choice = Pomoc.choice;
   var twice = Pomoc.twice, failed = Pomoc.failed;
-  var stations = Object.create(null), frames = [], config = null, mapState = {}, clockShift = 0;
+  var stations = Object.create(null), frames = [], config = null, mapState = {}, clockShift = 0, tracksLoaded = false;
   var selected = null, stationFrom = 'stations', tab = 'stations', picking = false;
   var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0;
   var beaconState = {}, version = null, bulletins = [];
@@ -103,7 +103,7 @@
     interface: [['t', 'Tekst', 'litery w panelu'], ['j', 'Listy', 'stacje, depesze, ramki itd.'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
       ['g', 'Górna belka', ''], ['b', 'Pasek statusu', '']],
     map: [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
-      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['k', 'Skala', 'kilometry i mile'],
+      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['z', 'Lokatory', 'napisy na siatce'], ['p', 'Przyciski', 'na mapie'], ['k', 'Skala', 'kilometry i mile'],
       ['d', 'Detale', 'więcej lub mniej dróg i nazw, na końcu tereny i wody']]
   };
   function sizes(from) {  // od podanych procent do 200, co 5
@@ -113,7 +113,7 @@
   }
   var scales = {}, SCALES = {};
   // tyle naprawdę znaczy „100%” w każdej kontrolce (wygląd, który Izera wybrał(a) 26.12.2026)
-  var BASE = { t: 0.8, j: 1, u: 0.8, s: 0.9, g: 1, b: 0.9, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, p: 1.1, k: 1 };
+  var BASE = { t: 0.8, j: 1, u: 0.8, s: 0.9, g: 1, b: 0.9, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, z: 1, p: 1.1, k: 1 };
   var real = {};  // wielkości po przeliczeniu przez BASE; z nich rysują strona i mapa
   function usual(k) { return k === 'd' ? 0 : 1; }  // „Detale” to nie procent, tylko ile więcej albo mniej
   Object.keys(SCALE_ROWS).forEach(function (place) {
@@ -149,7 +149,7 @@
     set('--du', real.h);              // chmurki
     set('--dt', real.h * TEXT);
     set('--lu', real.l);              // ślady
-    set('--gt', mapSize());             // siatka lokatorów
+    set('--lk', real.z);              // napisy lokatorów na siatce
     set('--pu', real.p);              // przyciski mapy
     set('--ku', real.k);              // podziałka km/mile
     set('--gu', real.g);              // górna belka
@@ -1415,6 +1415,7 @@
   }
   twice($('stations-clear'), 'Na pewno?', function (b) { api('/api/clear', { what: 'stations' }).catch(failed(b)); });
   twice($('frames-clear'), 'Na pewno wyczyścić?', function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
+  twice($('frames-old'), 'Na pewno usunąć ramki starsze niż 7 dni?', function (b) { api('/api/clear', { what: 'old-frames' }).catch(failed(b)); });
 
   // --- tryb pracy w ustawieniach (zawsze tego komputera, także w trybie „interfejs”) ---
 
@@ -1546,6 +1547,22 @@
 
   // --- odświeżanie: zmiany zbieramy i rysujemy najwyżej raz na klatkę ---
 
+  // ślady z bazy: mapa rysuje je od startu, a nie dopiero po kliknięciu stacji
+  function loadTracks() {
+    api('/api/tracks').then(function (data) {
+      var names = Object.keys(data), at = 0;
+      // po kilkadziesiąt stacji naraz, żeby tysiąc śladów nie zablokowało jednej klatki
+      (function batch() {
+        names.slice(at, at + 60).forEach(function (name) {
+          mapa.setTrack(name, data[name]);
+          dirty.map[name] = 1;
+        });
+        at += 60;
+        schedule();
+        if (at < names.length) setTimeout(batch, 30);
+      })();
+    }, function () {});
+  }
   function schedule() {
     if (scheduled) return;
     scheduled = true;
@@ -1644,6 +1661,9 @@
       chat: depesze.changed,
       'chat-gone': depesze.gone,
       'chat-cleared': depesze.cleared,
+      'frames-old-cleared': function (before) {
+        frames = frames.filter(function (f) { return f.ts >= before; });
+      },
       'frames-cleared': function (name) {
         framesAsk++;
         frames = name ? frames.filter(function (f) { return f.name !== name; }) : [];
@@ -1686,6 +1706,7 @@
         state.stations.forEach(function (s) { fresh[s.name] = s; });
         Object.keys(stations).forEach(function (n) { if (!fresh[n]) removeStation(n); });
         stations = fresh;
+        if (!tracksLoaded) { tracksLoaded = true; loadTracks(); }  // historia śladów z bazy, żeby były od razu
         var at = frames.length ? state.frames.findIndex(function (f) { return f.id === frames[0].id; }) : -1;
         if (at < 0) {
           framesAsk++;

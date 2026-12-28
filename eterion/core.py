@@ -11,6 +11,7 @@ from . import beacon, bitmap, config as cfg, query
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
 from .chat import Chat
+from .store import FRAME_DAYS
 from .decode import decode, finite
 from .digis import Digis
 from .direwolf import LOCAL
@@ -294,6 +295,13 @@ class Engine(object):
         return {'station': station, 'track': self.store.track(name, self._since()),
                 'frames': self.store.frames(30, name)}
 
+    def tracks(self):
+        """Ślady wszystkich stacji z ostatnich STATION_HOURS: najwyżej 500 ostatnich punktów na stację."""
+        out = {}
+        for name, ts, lat, lon in self.store.tracks_since(self._since()):
+            out.setdefault(name, []).append([lat, lon, ts])
+        return dict((name, pts[-500:]) for name, pts in out.items())
+
     def spammers(self, now=None):
         """Stacje, które same nadały przez radio za dużo ramek w ostatnich spam_minutes minutach."""
         now = now or time.time()
@@ -318,6 +326,13 @@ class Engine(object):
         with self.lock:
             self.store.clear_frames(name)
             self._publish('frames-cleared', name or '')
+
+    def clear_old_frames(self):
+        """Usuwa ramki starsze niż tydzień; nowsze zostają."""
+        before = time.time() - FRAME_DAYS * 86400
+        with self.lock:
+            self.store.clear_frames_before(before)
+            self._publish('frames-old-cleared', before)
 
     def clear_stations(self):
         """Czyści listę stacji i ślady. Ramki, rozmowy i biuletyny zostają."""
