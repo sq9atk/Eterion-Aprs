@@ -25,7 +25,7 @@
     if (!window.dispatchEvent(new Event('pokaz-tryb', { cancelable: true }))) return;
     // starszy panel na serwerze tego nie umie: osobna strona wyboru, której trzeba przekazać wygląd
     var look = document.documentElement.classList;
-    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : look.contains('kremowy') ? 'kremowy' : look.contains('eterion') ? 'eterion' : look.contains('posredni') ? 'posredni' : 'jasny');
+    localStorage.setItem('wyglad', look.contains('wojsko') ? 'wojskowy' : look.contains('droid') ? 'aprsdroid' : look.contains('aprsdroid') ? 'ciemny' : look.contains('morski') ? 'morski' : look.contains('kremowy') ? 'kremowy' : look.contains('eterion-ciemny') ? 'eterion-ciemny' : look.contains('eterion-jasny') ? 'eterion-jasny' : 'jasny');
     location.href = '/tryb/';
   };
   bar.insertBefore(box, bar.firstChild);

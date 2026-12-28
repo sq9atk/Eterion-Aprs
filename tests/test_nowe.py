@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import tempfile
 import threading
@@ -85,16 +86,16 @@ class Wyglad(unittest.TestCase):
         for name, entry in (('prosta.js', '{}: '), ('wektor.js', '{}: {{'), ('gestosc.js', '{}: ['), ('tereny.js', '{}: ['), ('wyglad.js', "'kolor-{}'"),
                             ('index.html', '<option value="{}"')):
             with open(os.path.join(static, name), encoding='utf-8') as f:
-                text = f.read()
+                text = re.sub(r"'(\w+-\w+)': ", r'\1: ', f.read())  # klucz z myślnikiem stoi w cudzysłowie
             for tone in config.TONES:
                 self.assertIn(entry.format(tone), text, name)
 
     def test_kolory_kafelkow_bez_filtra_css(self):
         static = os.path.join(os.path.dirname(config.__file__), 'static')
         with open(os.path.join(static, 'kolory.js'), encoding='utf-8') as f:
-            text = f.read()
+            text = re.sub(r"'(\w+-\w+)': ", r'\1: ', f.read())
         for tone in config.TONES:
-            if tone != 'jasna':
+            if tone not in ('jasna', 'eterion-jasna'):
                 self.assertIn(tone + ': [[', text)
         with open(os.path.join(static, 'style.css'), encoding='utf-8') as f:
             self.assertNotRegex(f.read(), r'leaflet-tile-pane[^}]*filter')  # bez akceleracji pół sekundy na odświeżenie

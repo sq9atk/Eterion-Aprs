@@ -9,8 +9,8 @@ var tereny = (function () {
     wojskowa: ['#1d3212', '#18250f', '#35341f'],
     morska: ['#124440', '#113840', '#2c4256'],
     kremowa: ['#ccd3a4', '#e1ddb8', '#dcc8b0'],
-    eterion: ['#14463f', '#163a4a', '#2e3f66'],
-    posrednia: ['#748e71', '#85927d', '#8e8a88']
+    'eterion-ciemna': ['#14463f', '#163a4a', '#2e3f66'],
+    'eterion-jasna': ['#cfe3d2', '#dde9e4', '#d5def0']
   };
   var MOST = 30, cache = {}, order = [], tone = null;  // obrazek po przeliczeniu to ok. 2 MB pamięci
   function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
