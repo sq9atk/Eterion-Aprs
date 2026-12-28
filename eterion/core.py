@@ -610,7 +610,19 @@ class Engine(object):
         width, height, bits, levels = self._picture(data)
         long = self._frame_length(data)
         parts = part_count(self._encoded(data, width, height, bits, levels), long)
-        return {'parts': parts, 'seconds': parts * gap(long), 'max': MAX_PARTS}
+        way = self._image_way()
+        if PARTS[long] > MAX_INFO and way == 'aprsis':
+            way = 'tylko-radio'
+        return {'parts': parts, 'seconds': parts * gap(long), 'max': MAX_PARTS, 'way': way}
+
+    def _image_way(self):
+        """Którędy teraz poszedłby obrazek: 'radio', 'aprsis', 'brak' połączenia albo 'wylaczone' nadawanie."""
+        if not self.config['transmit']:
+            return 'wylaczone'
+        for way in self.ways():
+            if self.states.get(way, {}).get('state') == 'polaczono':
+                return way
+        return 'brak'
 
     def image_send(self, peer, data):
         peer = self._peer(peer)

@@ -167,12 +167,17 @@ window.Wysylka = function () {
       api('/api/image/size', asked).then(function (r) {
         if (asked !== ready) return;
         var big = r.parts > r.max;
-        $('image-ok').disabled = big || plain && !tall;
-        imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + ', co najmniej ' + (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min') + ' nadawania' +
-          (big ? '. Za dużo, najwięcej ' + r.max + ': zmniejsz rozmiar albo liczbę stopni.' : ''), big);
+        var stop = NO_WAY[r.way];  // wtedy czas nadawania nic by nie mówił
+        $('image-ok').disabled = big || !!stop || plain && !tall;
+        var time = (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min');
+        imageInfo(w + 'x' + p.h + ', ramek z treścią: ' + r.parts + (stop ? '. ' + stop :
+          r.way === 'aprsis' ? '. Radio nie nadaje: pójdzie tylko przez internet, co najmniej ' + time + '.' : ', co najmniej ' + time + ' nadawania') +
+          (big ? '. Za dużo, najwięcej ' + r.max + ': zmniejsz rozmiar albo liczbę stopni.' : ''), big || !!stop);
       }, function (e) { if (asked === ready) imageInfo(e.message, true); });
     }, 250);
   }
+  var NO_WAY = { wylaczone: 'Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.', brak: 'Brak połączenia z radiem i z APRS-IS.',
+    'tylko-radio': 'Ramki 512 i 1024 idą tylko przez radio, a radio nie nadaje. Wybierz krótsze.' };
   /* Numer długości ramek, jak PARTS w images.py */
   function frameLength() { return ['short', 'long', '256', '512', '1024'].indexOf(imageForm.frames.value); }
   function strong() { return imageForm.packing.value === 'mocna'; }
