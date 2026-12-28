@@ -22,7 +22,7 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 |---|---|
 | ![Rozmowa z wysłanym zdjęciem](docs/zrzuty/depesze.jpg) | ![Okienko wysyłania obrazka](docs/zrzuty/wysylanie-obrazka.jpg) |
 
-- Do 128 × 128 punktów i 6 odcieni szarości: własne zdjęcie, gotowy rysunek albo sam tekst.
+- Do 192 × 192 punktów i 6 odcieni szarości: własne zdjęcie, gotowy rysunek albo sam tekst.
 - Przed wysłaniem widać, ile to ramek. Czarno-biały 64 × 64 to około 8 ramek i 40 sekund.
 - Zgubione części odbiorca zamawia sam, bez powtarzania całości.
 - Po drugiej stronie też musi być Eterion.

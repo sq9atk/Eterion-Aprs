@@ -96,7 +96,7 @@ Depesza, która przez ponad godzinę nie mogła wyjść (wyłączony komputer, n
 
 ## Obrazki
 
-W rozmowie przycisk „Obrazek” wysyła mały obrazek (32–128 punktów z boku, 2–6 odcieni szarości) do innego użytkownika Eteriona APRS (dawniej aprs-panel) 0.9.0 lub nowszego. Obrazek wysłany z wersji 0.37.2 lub nowszej odbierze tylko wersja 0.37.2 lub nowsza. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez digi, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
+W rozmowie przycisk „Obrazek” wysyła mały obrazek (32–192 punktów z boku, 2–6 odcieni szarości) do innego użytkownika Eteriona APRS (dawniej aprs-panel) 0.9.0 lub nowszego. Obrazek wysłany z wersji 0.37.2 lub nowszej odbierze tylko wersja 0.37.2 lub nowsza, a większy niż 128 punktów tylko wersja nowsza niż 1.0.12. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez digi, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
 
 Każdy odebrany obrazek program zapisuje też jako plik PNG w `~/.eterion/obrazki`, z datą, godziną i znakiem nadawcy w nazwie, np. `2026-12-26_09-38-02_SQ9ABC-7.png` (punkt obrazka to 4×4 punkty w pliku). W trybie interfejsu pliki powstają na serwerze, bo to on odbiera. Usunięcie rozmowy nie kasuje plików.
 
