@@ -357,14 +357,22 @@ window.Wysylka = function () {
     loadPhoto(url, function () { return mine === wanted; }, function () { URL.revokeObjectURL(url); });
   }
   imageForm.file.onchange = function () { useFile(this.files[0]); };
-  /* Zdjęcie upuszczone na okienko (i na tło wokół), inaczej przeglądarka otworzyłaby je zamiast programu */
-  $('image-dialog').ondragover = function (e) { e.preventDefault(); };
-  $('image-dialog').ondrop = function (e) {
-    e.preventDefault();
-    var file = e.dataTransfer.files[0];
-    if (file) imageForm.file.value = '';  // żeby nazwa w polu nie myliła
-    useFile(file);
-  };
+  /* Zdjęcie upuszczone na element, inaczej przeglądarka otworzyłaby je zamiast programu. Przeciągany tekst
+     zostaje, jak był. `before` otwiera okienko, gdy jeszcze go nie ma. */
+  function dropTarget(node, before) {
+    function files(e) { return Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0; }
+    node.ondragover = function (e) { if (files(e)) e.preventDefault(); };
+    node.ondrop = function (e) {
+      if (!files(e)) return;
+      e.preventDefault();
+      var file = e.dataTransfer.files[0];
+      if (!file) return;
+      if (before) before();
+      imageForm.file.value = '';  // żeby nazwa w polu nie myliła
+      useFile(file);
+    };
+  }
+  dropTarget($('image-dialog'));
   imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
   $('image-zoom-in').onclick = function () { zoomBy(1.25); };
   $('image-zoom-out').onclick = function () { zoomBy(.8); };
@@ -387,5 +395,5 @@ window.Wysylka = function () {
       }, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
   };
 
-  return { open: open };
+  return { open: open, dropTarget: dropTarget };
 };

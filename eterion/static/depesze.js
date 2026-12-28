@@ -175,6 +175,7 @@ window.Depesze = function (app) {
   };
   document.addEventListener('visibilitychange', markRead);
   $('chat-image').onclick = function () { wysylka.open(chatPeer); };
+  wysylka.dropTarget($('messages').parentNode, function () { wysylka.open(chatPeer); });
   var chatPaths = app.pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer; });
   twice($('chats-clear'), 'Usunąć wszystkie rozmowy?', function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
   twice($('chat-clear'), 'Usunąć depesze?', function () {
