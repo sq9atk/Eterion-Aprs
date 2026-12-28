@@ -62,3 +62,19 @@ class Window(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Edge(unittest.TestCase):
+    def load(self, text):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'okno.json')
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(text)
+            with mock.patch.object(okno, '_place_path', return_value=path):
+                return okno.load_place()
+
+    def test_remembers_last_color_and_drops_bad_ones(self):
+        base = '"x": 1, "y": 2, "width": 300, "height": 200'
+        self.assertEqual(self.load('{%s, "edge": "rgb(1, 2, 3)"}' % base)['edge'], 'rgb(1, 2, 3)')
+        self.assertNotIn('edge', self.load('{%s}' % base))
+        self.assertNotIn('edge', self.load('{%s, "edge": "red; } * {"}' % base))

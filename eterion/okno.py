@@ -17,6 +17,7 @@ CSS = '.leaflet-container, header, [role=separator] { -webkit-user-select: none 
 # podaje go strona (static/okno.js), a do tego czasu jest to belka domyślnego motywu
 EDGE_CSS = '.bez-ramki { background-color: %s; background-image: none; }'
 EDGE_COLOR = 'rgb(7, 26, 41)'
+EDGE_COLOR_RE = re.compile(r'^rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)$')
 EDGE_MESSAGE = re.compile(r'^APRS-BRZEG (rgb\(\d{1,3}, \d{1,3}, \d{1,3}\))$')
 EDGE = 5     # szerokość tego brzegu w punktach
 CORNER = 24  # tyle od rogu brzeg ciągnie okno na ukos
@@ -91,6 +92,8 @@ def load_place():
             data = json.load(f)
         place = dict((k, int(data[k])) for k in ('x', 'y', 'width', 'height'))
         place.update((k, data.get(k) is True) for k in ('maximized', 'full', 'frameless'))
+        if EDGE_COLOR_RE.match(str(data.get('edge', ''))):
+            place['edge'] = data['edge']  # kolor brzegu z ostatniego razu; bez niego domyślny
     except (OSError, ValueError, TypeError, KeyError):
         return None
     return place if place['width'] > 0 and place['height'] > 0 else None
@@ -237,7 +240,7 @@ def run(url, port, fullscreen=False):
             self.connect('leave-notify-event', self.edge_cursor)
             self.view.connect('script-dialog', self.dialog)
             self.edge_style = Gtk.CssProvider()
-            self.paint_edge(EDGE_COLOR)
+            self.paint_edge(self.place.get('edge', EDGE_COLOR))  # z ostatniego razu, zanim strona go poda
             self.get_style_context().add_provider(self.edge_style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
             self.add(self.view)
             self.view.load_uri(url)
@@ -344,6 +347,8 @@ def run(url, port, fullscreen=False):
             message = EDGE_MESSAGE.match(dialog.get_message() or '')
             if message:
                 self.paint_edge(message.group(1))
+                self.place['edge'] = message.group(1)
+                save_place(self.place)
             return bool(message)  # inne okienka strony pokazuje WebKit
 
         def loading(self, _, event):
