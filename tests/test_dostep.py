@@ -49,6 +49,10 @@ class Dostep(unittest.TestCase):
         r = self.ask('POST', '/logowanie', 'haslo=' + password, FORM, raw=True)
         return r.status, (r.getheader('Set-Cookie') or '').partition(';')[0]
 
+    def test_ikony_zakladki_bez_hasla(self):
+        for path in dostep.ICONS:
+            self.assertEqual(self.ask('GET', path, raw=True).status, 200, path)
+
     def test_bez_hasla_nic(self):
         self.assertIn(b'haslo', self.ask('GET', '/')[1])
         for path in ('/api/state', '/api/events', '/app.js', '/tryb/stan', '/tryb/widok.js', '/dzwieki/wiadomosc.wav', '/index.html/../app.js'):

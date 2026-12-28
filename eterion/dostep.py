@@ -28,9 +28,10 @@ COOKIE = 'eterion'
 # z plików i adresów /tryb/ telefon potrzebuje tylko tych
 OPEN = ('/tryb/stan', '/tryb/pasek-tryb.js', '/tryb/wybor.js', '/tryb/wybor.css', '/tryb/aktualizacja.js', '/tryb/dostep.js',
         '/tryb/wyglad.js')
+ICONS = ('/icon.svg', '/apple-touch-icon.png')  # bez hasła, żeby zakładka miała ikonę już przy logowaniu
 PAGE = '''<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eterion APRS</title><link rel="icon" href="data:,"><style>
+<title>Eterion APRS</title><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style>
 body { margin: 0; background: #071a29; color: #e6f4fa; font: 18px/1.4 sans-serif; }
 form { max-width: 20em; margin: 18vh auto 0; padding: 0 1.2em; }
 input, button { box-sizing: border-box; width: 100%%; margin-top: .7em; padding: .7em; border: 1px solid #54809a; border-radius: 4px; font: inherit; }
@@ -223,7 +224,7 @@ class LanHandler(web.Handler):
         if not self._allowed():
             return self._send(403, {'error': 'Niedozwolony adres'})
         path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
-        if not self._logged():
+        if not self._logged() and path not in ICONS:
             return self._login_page() if path in ('/', '/index.html', '/logowanie') else self._send(401, {'error': 'Zaloguj się'})
         if path in ('/logowanie', '/tryb', '/tryb/'):
             return self.redirect('/')
