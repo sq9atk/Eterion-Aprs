@@ -285,27 +285,28 @@ window.Mapa = function (app) {
       }
     }
   }
-  // Przycisk włącza i wyłącza, a poziom wybiera się w Ustawieniach. Wyłączona siatka pamięta poziom jako liczbę ujemną.
+  // Przycisk chodzi w kółko po tych samych poziomach co lista w Ustawieniach: bez siatki, 1 … 5
   var gridButton = mapButton('Siatka lokatorów', 'M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13', function () {
-    setGrid(gridMode ? 0 : Math.abs(savedGrid()) || 5);
+    setGrid((gridMode + 1) % (GRID_LEVELS.length + 1));
   });
   $('siatka').onchange = function () { setGrid(+this.value); };
   function savedGrid() {  // dawna „siatka” (1 zwykła, 2 gęsta) sama dobierała podział do zbliżenia, tak jak dziś komplet poziomów
     var v = localStorage.getItem('siatka-poziom');
-    return v === null ? (+localStorage.getItem('siatka') ? 5 : 0) : Math.max(-5, Math.min(5, Math.round(+v) || 0));
+    return v === null ? (+localStorage.getItem('siatka') ? 5 : 0) : Math.max(0, Math.min(5, Math.round(+v) || 0));
   }
   function setGrid(mode) {
-    localStorage.setItem('siatka-poziom', mode || -Math.abs(savedGrid()));
+    localStorage.setItem('siatka-poziom', mode);
     gridMode = mode;
     showGridMode();
     drawGrid();
   }
   function showGridMode() {
-    var title = 'Siatka lokatorów: ' + (gridMode ? 'włączona' : 'wyłączona');
+    var list = $('siatka');
+    list.value = gridMode;
+    var title = 'Siatka lokatorów: ' + list.options[list.selectedIndex].text;
     gridButton.title = title;
     gridButton.setAttribute('aria-label', title);
     gridButton.setAttribute('aria-pressed', gridMode > 0);
-    $('siatka').value = gridMode;
   }
 
   var odczyt = window.Odczyt(front, locator);
@@ -317,7 +318,7 @@ window.Mapa = function (app) {
   // Motyw wybrany pierwszy raz przejmuje to, co było na mapie.
   var THEME_KEYS = ['siatka-poziom', 'lokatory', 'rzezba', 'temperatury', 'gestosc', 'apla'];
   function showSwitches() {  // rzeźbę i tło pod znakiem pokazuje setBase
-    gridMode = Math.max(0, savedGrid());
+    gridMode = savedGrid();
     showGridMode();
     var text = localStorage.getItem('lokatory');  // „1” z dawnego pola wyboru to nadal lokatory
     $('lokatory').value = /^[0-3]$/.test(text) ? text : '1';
