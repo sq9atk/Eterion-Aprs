@@ -9,7 +9,7 @@ from bisect import bisect_left
 # Znaki od ! do ~ bez {, | i ~, które mają w wiadomościach APRS własne znaczenie
 ALPHABET = ''.join(chr(c) for c in range(33, 127) if chr(c) not in '{|~')
 BASE = len(ALPHABET)
-MIN_SIDE, MAX_SIDE = 8, 192
+MIN_SIDE, MAX_SIDE = 8, 256
 MAX_LEVELS = 6
 TOP = 1 << 32
 # Sąsiednie, znane już punkty (dx, dy), z których zgadujemy następny. Koder wybiera najlepszy zestaw.

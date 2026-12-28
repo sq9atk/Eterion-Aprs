@@ -69,7 +69,8 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 /* „Wymiary” nie zasłania reszty: bez tła, nad mapą i pod okienkami, które czekają na odpowiedź */
 #sizes-window { position: fixed; z-index: 1900; overflow-x: hidden; width: calc(320px * var(--m)); }
 #sizes-window .row { flex-wrap: wrap; }  /* „Zapisano” przechodzi pod przyciski, zamiast wystawać w bok */
-#image-dialog .dialog { width: calc(900px * var(--m)); }
+#image-dialog .dialog { width: calc(900px * var(--m)); resize: vertical; }  /* wysokość ciągnie się za prawy dolny róg */
+#image-dialog h2, #image-dialog .dialog > .caption { margin-bottom: 0; }
 .picks { display: flex; flex-wrap: wrap; margin: calc(6px * var(--s)) 0 calc(4px * var(--s)); }
 .picks button { width: calc(46px * var(--u)); height: calc(46px * var(--u)); margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; padding: 2px; font-size: calc(12px * var(--t)); line-height: 1.1; }
 .picks button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -80,8 +81,8 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 #image-library img { object-fit: contain; }
 #image-library .del { position: absolute; top: -6px; right: -6px; width: auto; height: auto; min-width: 15px; padding: 0 2px; line-height: 13px; font-size: calc(9px * var(--t)); border: 1px solid; border-radius: 3px; background: var(--bg, #fff); }
 #image-work { display: flex; flex-wrap: wrap; }
-#image-work .look { flex: none; width: 212px; margin-right: calc(16px * var(--s)); }
-#image-work .picture { display: flex; align-items: center; justify-content: center; height: 212px; margin: 0 0 calc(8px * var(--s)); border-radius: 3px; background: var(--soft); }
+#image-work .look { flex: none; width: 256px; margin-right: calc(16px * var(--s)); }
+#image-work .picture { display: flex; align-items: center; justify-content: center; height: 256px; margin: 0 0 calc(8px * var(--s)); border-radius: 3px; background: var(--soft); }
 #image-work .zoom { display: flex; align-items: flex-end; }
 #image-work .zoom label { flex: 1; min-width: 0; }
 #image-work .zoom button { flex: none; width: calc(34px * var(--m)); margin: 0 0 calc(10px * var(--s)) calc(6px * var(--s)); padding-left: 0; padding-right: 0; }
