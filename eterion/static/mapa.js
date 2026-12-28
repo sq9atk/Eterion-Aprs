@@ -110,6 +110,8 @@ window.Mapa = function (app) {
     if (own) map.onBusy = showBusy;
     else {
       map.on('zoomend resize', showTipped);
+      // Leaflet przy zbliżaniu palcami przesuwa kolorowe pola, ale ich nie skaluje; wracają przerysowane (drawCrowd)
+      map.on('zoomstart', function () { gestosc.canvas.style.visibility = 'hidden'; });
       map.on('resize', drawScale);  // silnik „wektor” zgłasza zmianę rozmiaru jako „move”
     }
     $('map').classList.toggle('far', map.getZoom() < 9);
@@ -555,6 +557,7 @@ window.Mapa = function (app) {
     if (crowd) {
       var a = edges(view.pad(0.3));  // zapas na przeciąganie
       var at = gestosc.draw(points, a, map.getZoom(), config.map_tone);
+      gestosc.canvas.style.visibility = '';
       if (crowdLayer) crowdLayer.setLatLng(at);
       else {
         var html = el('div');

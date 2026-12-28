@@ -647,7 +647,6 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 /* pola z liczbą stacji (gestosc.js) leżą na mapie jak znacznik; w czasie zmiany przybliżenia miałyby złą wielkość */
 .crowd { pointer-events: none; }
 .crowd canvas { position: absolute; left: 0; top: 0; }
-.leaflet-zoom-anim .crowd { visibility: hidden; }
 .skala > div { position: relative; height: calc(1.2em + 1px + 11px * var(--ku)); }
 .skala > div::before, .skala i { content: ""; position: absolute; background: var(--kreska); }
 .skala > div::before { left: 0; right: -1px; height: 1px; }
