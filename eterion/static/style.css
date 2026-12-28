@@ -748,9 +748,9 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .morski #messages .out { background: #14495a; }
 .morski #pasek { --p-bg: #071a29; --p-ink: #e6f4fa; --p-dim: #86aec2; --p-glow: #5fd4f0; --p-line: #ffffff1f; }
 
-/* Kremowy: papier, brąz i terakota; górna belka w cienką kratkę jak papier milimetrowy */
+/* Kremowy: papier, brąz i terakota */
 :root.kremowy { --bg: #f4ebd9; --soft: #e9dcc3; --line: #cdbb9c; --ink: #3b3028; --dim: #6d5c4a; --bar: #5b483a; --radio: #2b685c; --net: #77477a; --accent: #a5461d; --bad: #a3271c; --lift: rgba(190, 140, 70, .22); }
-.kremowy header { background: linear-gradient(#ffffff12 1px, transparent 1px) 0 0 / 12px 12px, linear-gradient(90deg, #ffffff12 1px, transparent 1px) 0 0 / 12px 12px, #5b483a; box-shadow: inset 0 -2px #d9a05b; }
+.kremowy header { box-shadow: inset 0 -2px #d9a05b; }
 .kremowy .section > summary { color: #84391a; }
 .kremowy #messages .out { background: #d5e0cd; }
 .kremowy #pasek { --p-bg: #3d3029; --p-ink: #f7eedd; --p-dim: #cbb79c; --p-glow: #eeb469; --p-line: #ffffff1f; }
