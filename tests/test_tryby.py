@@ -101,6 +101,7 @@ class Tryby(unittest.TestCase):
     def test_przekazywanie(self):
         far, near = self.server(), self.server(engine=False)
         near.tunnel = FakeTunnel(far.server_address[1])
+        far.panel.mode = 'serwer'
         near.panel.mode = 'interfejs'
         page = self.ask(near, 'GET', '/')
         self.assertIn(b'/tryb/wstawka.js', page[1])
@@ -121,6 +122,7 @@ class Tryby(unittest.TestCase):
     def test_zdarzenia_na_biezaco(self):
         far, near = self.server(), self.server(engine=False)
         near.tunnel = FakeTunnel(far.server_address[1])
+        far.panel.mode = 'serwer'
         c = http.client.HTTPConnection('127.0.0.1', near.server_address[1], timeout=5)
         self.addCleanup(c.close)
         c.request('GET', '/api/events')
@@ -138,6 +140,7 @@ class Tryby(unittest.TestCase):
     def test_podglad_zdalnego_sterowania(self):
         far, near = self.server(), self.server(engine=False)
         near.tunnel = FakeTunnel(far.server_address[1])
+        far.panel.mode = 'serwer'
 
         def state(server):
             return json.loads(self.ask(server, 'GET', '/api/state')[1].decode())
@@ -196,7 +199,7 @@ class Tryby(unittest.TestCase):
     def test_polaczony_sam_ze_soba(self):
         near = self.server(engine=False)
         near.tunnel = FakeTunnel(near.server_address[1])
-        self.assertEqual(self.ask(near, 'GET', '/api/state')[0], 503)
+        self.assertEqual(self.ask(near, 'GET', '/api/state')[0], 409)  # odmawia sam sobie, bez pętli
 
 
 class Tunel(unittest.TestCase):

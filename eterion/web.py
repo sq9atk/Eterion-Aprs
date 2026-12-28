@@ -218,8 +218,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._allowed():
             return self._send(403, {'error': 'Niedozwolony adres'})
-        if self._over_limit():
-            return self._send(503, {'error': remote.FULL})
+        refused = self._refused()
+        if refused:
+            return self._send(*refused)
         path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
         action = GET_HERE.get(path)
         if action:
@@ -247,9 +248,15 @@ class Handler(BaseHTTPRequestHandler):
     def _client(self):
         return remote.client(self.headers.get(tunnel.MARK))
 
-    def _over_limit(self):
+    def _refused(self):
+        """(kod, treść) odmowy dla interfejsu z innego komputera albo None. Przyjmuje je tylko tryb serwer."""
         name = self._client()
-        return bool(name) and self.server.remote.full(name)
+        if not name:
+            return None
+        if self.server.panel and self.server.panel.mode != 'serwer':
+            return 409, {'error': 'Ten komputer nie jest w trybie Serwer, więc nie przyjmuje interfejsów'}
+        if self.server.remote.full(name):
+            return 503, {'error': remote.FULL}
 
     def do_POST(self):
         self.code, self.posted = None, None
@@ -278,8 +285,9 @@ class Handler(BaseHTTPRequestHandler):
         body = self.rfile.read(length)
         if not self._allowed() or not self.headers.get('Content-Type', '').startswith('application/json'):
             return self._send(403, {'error': 'Niedozwolone zapytanie'})
-        if self._over_limit():
-            return self._send(503, {'error': remote.FULL})
+        refused = self._refused()
+        if refused:
+            return self._send(*refused)
         try:
             data = self.posted = json.loads(body.decode('utf-8'))
         except ValueError:

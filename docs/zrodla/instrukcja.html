@@ -418,7 +418,7 @@ KISSPORT 8001</pre>
 <p><b>Serwer</b> to komputer połączony z radiem. Działa na nim Direwolf i Eterion: odbiera, nadaje, wysyła beacon, potwierdza depesze i zapisuje dziennik, także wtedy, gdy nikt na niego nie patrzy. <b>Interfejs</b> to Eterion na drugim komputerze, który sam nie dotyka radia: pokazuje to, co ma serwer, i przekazuje mu Twoje kliknięcia. Depesza napisana na laptopie wychodzi więc z radia serwera, pod jego znakiem i ustawieniami.</p>
 <p>Łączność idzie przez <b>SSH</b>, standardowy szyfrowany dostęp do komputera z Linuksem. Eterion sam zestawia tak zwany tunel: nie trzeba nic pisać w terminalu ani otwierać panelu dla całej sieci, bo panel serwera słucha tylko lokalnie.</p>
 <table>
-<tr><th>Lokalnie</th><td>Program z radiem i okno na tym samym komputerze.</td></tr>
+<tr><th>Lokalnie</th><td>Program z radiem i okno na tym samym komputerze. Interfejsy z innych komputerów są odrzucane: przyjmuje je tylko tryb Serwer, najwyżej 5 naraz.</td></tr>
 <tr><th>Jako serwer</th><td>Odbiera i nadaje w tle, a po starcie komputera nie otwiera okna. Można je otworzyć ikoną.</td></tr>
 <tr><th>Jako interfejs</th><td>Okno panelu z innego komputera. Własne radio tego komputera nie jest wtedy używane.</td></tr>
 </table>

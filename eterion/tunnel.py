@@ -305,6 +305,8 @@ class Tunnel(object):
             r = c.getresponse()
             if not (r.getheader('Server') or '').startswith(SERVER_NAMES):
                 return 'Na porcie {panel_port} serwera działa inny program niż Eterion APRS'.format(**self.ssh)
+            if r.status == 409:
+                return 'Na serwerze ustaw tryb „Serwer”, teraz nie przyjmuje interfejsów'
             if r.status == 503:
                 return 'Na serwerze jest już najwięcej interfejsów naraz (5)'
             if r.status != 200:

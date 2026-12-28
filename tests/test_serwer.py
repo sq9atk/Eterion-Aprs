@@ -27,6 +27,7 @@ class SerwerTest(Baza):
         self.far, self.near = self.server(), self.server(engine=False)
         self.near.tunnel = FakeTunnel(self.far.server_address[1])
         self.near.panel.mode = 'interfejs'
+        self.far.panel.mode = 'serwer'  # tylko on przyjmuje interfejsy
         self.played = os.path.join(self.dir, 'zagrane')
 
     def programs(self, **bodies):

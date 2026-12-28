@@ -2,7 +2,8 @@
 import http.client
 import json
 import unittest
-from eterion import config, dostep, remote
+from unittest import mock
+from eterion import config, dostep, remote, web
 
 from eterion import images
 from eterion.ax25 import Frame
@@ -82,6 +83,22 @@ class Interfejsy(unittest.TestCase):
         self.assertFalse(r.full('a0@b'))
         r.closed('a0@b')
         self.assertFalse(r.full('szosty@b'))
+
+
+class TylkoSerwer(unittest.TestCase):
+    def test_odmowa_poza_trybem_serwer(self):
+        handler = web.Handler.__new__(web.Handler)
+        handler.server = mock.Mock()
+        handler._client = lambda: 'a@b'
+        handler.server.remote.full.return_value = False
+        for mode, code in (('normalny', 409), ('interfejs', 409)):
+            handler.server.panel.mode = mode
+            self.assertEqual(handler._refused()[0], code)
+        handler.server.panel.mode = 'serwer'
+        self.assertIsNone(handler._refused())
+        handler._client = lambda: None
+        handler.server.panel.mode = 'normalny'
+        self.assertIsNone(handler._refused())
 
 
 class Dostep(unittest.TestCase):
