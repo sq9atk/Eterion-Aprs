@@ -1,6 +1,7 @@
 'use strict';
 // Podziałka mapy: kilometry u góry, mile pod spodem, obie od tego samego zera i z tą samą liczbą.
-// Dłuższa (mile) zajmuje do 60% szerokości mapy. Jedna dla obu silników; kolory ma w style.css wg kolorów mapy.
+// Każdą można wyłączyć osobno. Dłuższa (mile) zajmuje przy 100% do 65% szerokości mapy; „Skala” w „Wymiarach” zmienia
+// długość, liczby i kreski. Jedna dla obu silników; kolory ma w style.css wg kolorów mapy.
 window.Skala = function () {
   var MILE = 1609.344;
   var NICE = [8, 6, 5, 4, 3, 2.4, 2, 1.6, 1.2, 1];  // wszystkie dają równą liczbę także w połowie
@@ -24,22 +25,30 @@ window.Skala = function () {
     for (var i = 0; NICE[i] * unit > most; i++);
     return NICE[i] * unit;
   }
-  function fill(r, total, metres, unit, perMetre) {
+  function fill(r, total, metres, unit, perMetre, font) {
     var width = Math.round(total * metres / perMetre);
     r.row.style.width = width + 'px';
     r.ticks.forEach(function (tick, i) { tick.style.left = Math.round(width * i / 8) + 'px'; });  // pełne piksele, żeby każda kreska była tak samo gruba
+    var longest = 0;
     r.labels.forEach(function (label, i) {
       label.textContent = String(Math.round(total * i * 500) / 1000).replace('.', ',') + ' ' + unit;
+      longest = Math.max(longest, label.textContent.length);
     });
+    r.labels[1].hidden = width / 2 < longest * font * 0.6;  // duże liczby na krótkiej podziałce zachodziłyby na siebie
   }
-  function draw(map) {
+  // show: { km, miles } co widać, size: wielkość z „Wymiarów”, font: wysokość liczb w px
+  function draw(map, show, size, font) {
     var width = map.getContainer().clientWidth;
-    if (!width) return;
+    km.row.hidden = !show.km;
+    miles.row.hidden = !show.miles;
+    box.hidden = !show.km && !show.miles;
+    if (!width || box.hidden) return;
+    var most = Math.max(0.3 * width, Math.min(0.65 * size * width, width - 5 * font));  // zapas na margines i skrajne liczby
     var metre = 40075016 * Math.cos(map.getCenter().lat * Math.PI / 180) / (256 * Math.pow(2, map.getZoom()));  // w 1 px
-    var total = nice(0.65 * width * metre / MILE);
-    fill(miles, total, MILE, 'mi', metre);
-    if (total < 1) fill(km, total * 1000, 1, 'm', metre);  // poniżej kilometra w metrach
-    else fill(km, total, 1000, 'km', metre);
+    var total = nice(most * metre / MILE);
+    fill(miles, total, MILE, 'mi', metre, font);
+    if (total < 1) fill(km, total * 1000, 1, 'm', metre, font);  // poniżej kilometra w metrach
+    else fill(km, total, 1000, 'km', metre, font);
   }
   return { box: box, draw: draw };
 };

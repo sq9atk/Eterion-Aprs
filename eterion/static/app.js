@@ -104,7 +104,8 @@
     interface: [['t', 'Tekst', 'litery w panelu'], ['j', 'Listy', 'stacje, depesze, ramki itd.'], ['u', 'Elementy', 'przyciski i ikony'], ['s', 'Odstępy', 'marginesy'],
       ['g', 'Górna belka', ''], ['b', 'Pasek statusu', '']],
     map: [['a', 'Ikony stacji', ''], ['c', 'Znaki', 'przy ikonach'], ['h', 'Chmurki', 'po kliknięciu stacji'],
-      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['d', 'Detale', 'więcej lub mniej dróg i nazw, na końcu tereny i wody']]
+      ['l', 'Ślady', 'linie i kropki trasy'], ['n', 'Nazwy', 'miejscowości i ulice'], ['p', 'Przyciski', 'na mapie'], ['k', 'Skala', 'kilometry i mile'],
+      ['d', 'Detale', 'więcej lub mniej dróg i nazw, na końcu tereny i wody']]
   };
   function sizes(from) {  // od podanych procent do 200, co 5
     var out = [];
@@ -113,13 +114,13 @@
   }
   var scales = {}, SCALES = {};
   // tyle naprawdę znaczy „100%” w każdej kontrolce (wygląd, który Izera wybrał(a) 26.12.2026)
-  var BASE = { t: 0.8, j: 1, u: 0.8, s: 0.9, g: 1, b: 0.9, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, p: 1.1 };
+  var BASE = { t: 0.8, j: 1, u: 0.8, s: 0.9, g: 1, b: 0.9, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, p: 1.1, k: 1 };
   var real = {};  // wielkości po przeliczeniu przez BASE; z nich rysują strona i mapa
   function usual(k) { return k === 'd' ? 0 : 1; }  // „Detale” to nie procent, tylko ile więcej albo mniej
   Object.keys(SCALE_ROWS).forEach(function (place) {
     SCALE_ROWS[place].forEach(function (row) {
       scales[row[0]] = usual(row[0]);
-      SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2, 3] : sizes({ s: 25, u: 80, g: 55 }[row[0]] || 70);
+      SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2, 3] : sizes({ s: 25, u: 80, g: 55, k: 50 }[row[0]] || 70);
     });
   });
   var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
@@ -151,6 +152,7 @@
     set('--lu', real.l);              // ślady
     set('--gt', mapSize());             // siatka lokatorów
     set('--pu', real.p);              // przyciski mapy
+    set('--ku', real.k);              // podziałka km/mile
     set('--gu', real.g);              // górna belka
     set('--bu', real.b);              // pasek statusu
     set('--lt', textSize() * real.j);   // wszystkie listy, depesze i monitor: względem „Tekstu”
@@ -249,7 +251,7 @@
 
   var mapa = window.Mapa({
     stations: function () { return stations; }, config: function () { return config; }, selected: function () { return selected; }, mapState: function () { return mapState; },
-    scales: real, mapSize: mapSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown,
+    scales: real, mapSize: mapSize, textSize: textSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown,
     howHeard: howHeard, motionText: motionText, weatherText: weatherText, takesMessages: takesMessages, asks: asks,
     select: select, openSettings: openSettings,
     openChat: function (name) { depesze.open(name); }, ask: function (name) { zapytania.open(name); },

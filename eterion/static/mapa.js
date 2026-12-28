@@ -114,7 +114,9 @@ window.Mapa = function (app) {
     }
     $('map').classList.toggle('far', map.getZoom() < 9);
   }
-  function drawScale() { skala.draw(map); }
+  function drawScale() {
+    skala.draw(map, { km: $('skala-km').checked, miles: $('skala-mile').checked }, app.scales.k, 13 * app.textSize() * app.scales.k);
+  }
   // przyciski, podziałka i okienko zakładek powstają raz i przechodzą na każdą następną mapę
   function mount() {
     var corner = map.getContainer().querySelector('.leaflet-bottom.leaflet-left');
@@ -151,6 +153,10 @@ window.Mapa = function (app) {
     drawOwn();
     app.moved();  // stacje i ślady rysują się od nowa z listy
   }
+  ['skala-km', 'skala-mile'].forEach(function (id) {
+    $(id).checked = localStorage.getItem(id) !== '0';
+    $(id).onchange = function () { localStorage.setItem(id, this.checked ? '1' : '0'); drawScale(); };
+  });
   var skala = window.Skala(), gestosc = window.Gestosc();
   build(localStorage.getItem('mapa-silnik') !== '', view.lat || 52.1, view.lon || 19.4, view.zoom || 6);
 
@@ -820,6 +826,7 @@ window.Mapa = function (app) {
     if (pathLine) pathLine.line.setStyle({ weight: linkWidth() });
     Object.keys(markers).forEach(function (name) { map.removeLayer(markers[name]); delete markers[name]; });
     front.invalidateSize({ pan: false });
+    drawScale();
   }
   function setTrack(name, points) {
     dropTrack(name);

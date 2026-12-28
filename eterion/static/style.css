@@ -629,7 +629,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .kolor-kremowa .leaflet-left { --kreska: #3b3028; --obwodka: #f8f1e2; }
 .skala, .gestosc-opis { font-size: calc(13px * var(--t)); line-height: 1.2; white-space: nowrap; color: var(--kreska); pointer-events: none;
   text-shadow: 1px 0 1px var(--obwodka), -1px 0 1px var(--obwodka), 0 1px 1px var(--obwodka), 0 -1px 1px var(--obwodka), 0 0 3px var(--obwodka); }
-.leaflet-bottom.leaflet-left .skala { float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
+.leaflet-bottom.leaflet-left .skala { font-size: calc(13px * var(--t) * var(--ku)); float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
 .leaflet-bottom.leaflet-left .gestosc-opis { float: left; clear: both; margin: 0 0 calc(8px * var(--t)) 2em; }
 .gestosc-opis b { display: block; margin-bottom: 3px; }
 .gestosc-opis > span { display: inline-block; margin-right: calc(9px * var(--t)); }
@@ -639,15 +639,15 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .crowd { pointer-events: none; }
 .crowd canvas { position: absolute; left: 0; top: 0; }
 .leaflet-zoom-anim .crowd { visibility: hidden; }
-.skala > div { position: relative; height: calc(1.2em + 12px); }
+.skala > div { position: relative; height: calc(1.2em + 1px + 11px * var(--ku)); }
 .skala > div::before, .skala i { content: ""; position: absolute; background: var(--kreska); }
 .skala > div::before { left: 0; right: -1px; height: 1px; }
-.skala i { width: 1px; height: 11px; }
+.skala i { width: 1px; height: calc(11px * var(--ku)); }
 .skala span { position: absolute; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
 .skala-km::before { bottom: 0; }
 .skala-km i { bottom: 0; }
 .skala-km span { top: 0; }
-.skala-mile { margin-top: 7px; }
+.skala-km:not([hidden]) + .skala-mile { margin-top: 7px; }
 .skala-mile::before, .skala-mile i { top: 0; }
 .skala-mile span { bottom: 0; }
 
