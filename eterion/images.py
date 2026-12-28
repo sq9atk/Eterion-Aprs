@@ -12,8 +12,8 @@ W szarościach zapowiedź ma po rozmiarze liczbę odcieni: „Obrazek 64x64/4 z 
 Dłuższe ramki (wybór nadawcy) niosą po 200, 239, 495 albo 1007 znaków treści zamiast 61, czyli więcej niż 67 znaków
 wiadomości ze specyfikacji APRS. W zapowiedzi jest wtedy po rozmiarze od jednego do czterech „+”: „Obrazek 64x64+ z Eterion …”.
 239 daje ramkę 256 bajtów, którą AX.25 i APRS-IS jeszcze mieszczą. 495 daje 512 bajtów, a 1007 daje 1024: to próby. Idą wszystkimi drogami, ale APRS-IS przyjmuje linie do 512 znaków
-razem z nagłówkiem, więc przez internet serwer może je odrzucić. Idą wprost, bez digi, które mogłyby je zgubić,
-a przerwa między nimi rośnie o czas ich nadawania przez radio.
+razem z nagłówkiem, więc przez internet serwer może je odrzucić. Digi też mogą je zgubić. Przerwa między nimi
+rośnie o czas ich nadawania przez radio.
 
 Zapis to sposób kompresji z bitmap.py. „4” (mocniejsza) idzie dopiero z wyboru nadawcy,
 bo starsze wersje programu go nie znają. Odbiorca rozpoznaje sposób sam, z zapowiedzi.
@@ -32,7 +32,7 @@ from . import bitmap, png
 
 # znaków treści w jednej części, po jednym na każdą długość ramek; 61 to 67 ze specyfikacji bez #%k7:!
 PARTS = (61, 200, 239, 495, 1007)
-MAX_INFO = 256  # dłuższa ramka to próba: idzie bez digi i z dłuższą przerwą
+MAX_INFO = 256  # dłuższa ramka to próba: ma dłuższą przerwę
 MAX_PARTS = 90  # numer części musi zmieścić się w jednym znaku
 GAP = 5  # przerwa między częściami, żeby inni też mogli nadawać
 SAME_GAP = 30  # przekaźniki odrzucają szybsze powtórki tej samej treści
@@ -129,8 +129,6 @@ class Images(object):
 
     def send(self, peer, width, height, bits, via, levels=2, long=0, strong=False):
         now = time.time()
-        if PARTS[long] > MAX_INFO:
-            via = 'b'
         codec, text = bitmap.encode(width, height, bits, levels, strong)
         title = _title(width, height, levels)
         row = self.store.add_message(peer, 'out', now, title, None, 'zapowiedz', 'radio')

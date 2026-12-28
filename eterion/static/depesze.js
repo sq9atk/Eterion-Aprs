@@ -109,6 +109,10 @@ window.Depesze = function (app) {
         li.classList.add(m.state);
       }
       if (m.image) state += progress(m);
+      // rozmówca odbiera zapowiedź i prosi trzeci raz o części: długie ramki giną, a której digi to wina, nie słychać
+      if (m.image && m.dir === 'out' && m.image.long && m.state !== 'potwierdzono' && m.image.rounds > 2) {
+        li.appendChild(el('small', '', 'Części nie dochodzą. Skróć ramki i wyślij obrazek jeszcze raz.'));
+      }
       var small = el('small', '', state + ' ');
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
