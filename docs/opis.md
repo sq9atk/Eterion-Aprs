@@ -135,6 +135,10 @@ Program w trybie „Jako serwer” (od wersji 0.56.0) odpowiada na pytanie wysł
 
 Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w trybie lokalnym i serwer) pokazuje pod górną belką pasek: kto, co ma otwarte i co ostatnio zrobił. „Historia” to 50 ostatnich czynności od uruchomienia programu. „Podążaj” sprawia, że okno na serwerze samo otwiera tę samą zakładkę, stację lub rozmowę i to samo miejsce na mapie. Podgląd wymaga wersji 0.27.0 na serwerze; nazwę komputera przysyła interfejs od tej samej wersji.
 
+### Dostęp z telefonu
+
+Ustawienia → Dostęp z telefonu włącza stronę programu dla sieci lokalnej, na porcie o jeden wyższym (zwykle 8074) i po haśle. Program pokazuje adres do wpisania w telefonie. Domyślnie jest to wyłączone. Wpuszczane są tylko adresy z sieci prywatnych, po pięciu błędnych hasłach trzeba odczekać minutę, a zmiana hasła wylogowuje wszystkie urządzenia. Z telefonu nie da się zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie. Połączenie nie jest szyfrowane, więc nie wystawiaj tego portu na routerze; spoza domu użyj SSH.
+
 ### Podsłuch radia i ponowne uruchamianie
 
 W trybie „Jako interfejs” na pasku statusu jest przycisk „Podsłuch”: to, co radio na serwerze odbiera, słychać na komputerze, przy którym siedzisz. Dźwięk idzie tym samym tunelem SSH (ok. 16 KB/s), a serwer nagrywa tylko wtedy, gdy ktoś słucha (najwyżej 3 osoby). Na serwerze nic nie jest odtwarzane ani nadawane. Potrzebne są `parec` na serwerze i `pacat` przy interfejsie (pakiet `pulseaudio-utils`), a bez PulseAudio `arecord` i `aplay` (`alsa-utils`). Serwer nagrywa domyślne wejście dźwięku.

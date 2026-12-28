@@ -1,6 +1,6 @@
 """Zrzuty ekranu do instrukcji: python3 zrzuty.py KATALOG_ZE_ŹRÓDŁAMI KATALOG_WYNIKU [krok…]
 
-Kroki: glowne okienka rozmowy zdalnie motywy (bez podania wszystkie). Każdy działa sam, więc można je puścić równolegle.
+Kroki: glowne okienka rozmowy zdalnie motywy telefon (bez podania wszystkie). Każdy działa sam, więc można je puścić równolegle.
 Osobny krok github: obrazki na stronę projektu; wynik zmniejsza się i trafia do docs/zrzuty.
 
 Uruchamia osobną kopię programu z własnym HOME. „Radio” (KISS), „APRS-IS” i „ssh” to atrapy na 127.0.0.1,
@@ -11,7 +11,7 @@ import base64, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, 
 SRC, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 TU = os.path.dirname(os.path.abspath(__file__))
 TMP = tempfile.mkdtemp(prefix='eterion-zrzuty-')
-KROKI = sys.argv[3:] or ['glowne', 'okienka', 'rozmowy', 'zdalnie', 'motywy']
+KROKI = sys.argv[3:] or ['glowne', 'okienka', 'rozmowy', 'zdalnie', 'motywy', 'telefon']
 
 
 def wolny_port():
@@ -528,6 +528,23 @@ def detale(st, ile):
     for _ in range(ile):
         st.klik('#scale-d-more', .3)
     time.sleep(2)
+
+
+def telefon(st):
+    zakladka(st, 'settings')
+    st.js('document.querySelector("#set-telefon").open=true;document.querySelector("#telefon-wlacz").click();'
+          'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-zapisz").click()')
+    time.sleep(2)
+    st.js('document.querySelector("#telefon-stan").textContent="Na telefonie otwórz: http://192.168.1.20:8074/";'
+          'document.querySelector("#set-telefon").scrollIntoView()')
+    time.sleep(.4)
+    st.zrzut('u-telefon', '#set-telefon')
+    st.okno(375, 700)
+    st.cdp('Page.navigate', url='http://127.0.0.1:%d/' % (PORT + 1))
+    time.sleep(2)
+    st.js('document.querySelector("#h").value="przyklad-73";document.forms[0].submit()')
+    time.sleep(5)
+    st.zrzut('telefon')
 
 
 def github(st):

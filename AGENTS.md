@@ -11,7 +11,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - W tekstach programu „digi”, nie „przekaźnik”. Czcionki: Barlow, a znaki stacji i ramki IBM Plex Mono (pliki w `static/vendor/fonts/`).
 - Radio kluczuje Direwolf, nigdy ten program.
 - Dane z eteru są niezaufane: w JS tylko `textContent`, nigdy `innerHTML`.
-- Serwer słucha na 127.0.0.1.
+- Serwer słucha na 127.0.0.1; z sieci lokalnej wpuszcza tylko `dostep.py`, po haśle. Nowy adres, który zmienia coś w komputerze, musi być w `POST_HERE`, bo te są z telefonu zablokowane.
 - Po każdej zmianie mała refaktoryzacja: poprawki wracają do swoich reguł i funkcji, bez dopisywania nadpisań na końcu plików i bez martwego kodu.
 
 ## Gdzie co jest
@@ -30,7 +30,8 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `eterion/dzwiek.py` dźwięki (paplay/aplay, PC speaker) · `static/dzwieki.js` kiedy grać przy otwartej stronie, `eterion/tlo.py` w tle · `eterion/wav/` liczy je `tools/dzwieki.py`
 - `eterion/modes.py` tryby pracy (`normalny`, w programie „Lokalnie”, serwer, interfejs) · `tunnel.py` tunel SSH i przekazywanie strony z serwera · `static/tryb/` zawsze z tego komputera: `wybor.js` okienko wyboru, wspólne dla panelu i strony `/tryb/`
 - `eterion/aktualizacja.py` nowa wersja z wydań na GitHubie, instalowana po kliknięciu „Aktualizuj” · `static/tryb/aktualizacja.js` jej pole w „O programie”
-- `eterion/szukaj.py` szukanie serwerów w sieci lokalnej (UDP 8073): pytanie interfejsu i odpowiedź serwera; jedyne miejsce, które słucha poza 127.0.0.1
+- `eterion/dostep.py` „Dostęp z telefonu”: ta sama strona po haśle na porcie o jeden wyższym, tylko z sieci lokalnej, bez tego, co dotyczy samego komputera · `static/tryb/dostep.js` ustawienia
+- `eterion/szukaj.py` szukanie serwerów w sieci lokalnej (UDP 8073): pytanie interfejsu i odpowiedź serwera; poza 127.0.0.1 słucha tylko ono i włączony `dostep.py`
 - `eterion/remote.py` podgląd zdalnego sterowania na serwerze (kto podłączony, co otwiera i robi)
 - `eterion/podsluch.py` podsłuch radia: serwer nagrywa (parec), program przy interfejsie gra (pacat) · `komputer.py` restart komputera przez logind · `static/serwer.js` ich przyciski
 - `eterion/console.py` zakładka „Monitor”: czyta `direwolf.log` zapisywany przez skrypt `aprs-start`

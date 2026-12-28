@@ -1,0 +1,265 @@
+"""Dostęp z telefonu albo innego komputera w sieci lokalnej: ta sama strona na osobnym porcie, po haśle.
+
+Domyślnie wyłączony. Główny serwer dalej słucha tylko na 127.0.0.1. Ten wpuszcza wyłącznie adresy prywatne i nie
+pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja, restart, ten dostęp).
+Połączenie nie jest szyfrowane, więc nadaje się do domowej sieci, a nie do wystawiania w internecie.
+"""
+import hashlib
+import hmac
+import http.cookies
+import ipaddress
+import json
+import os
+import socket
+import subprocess
+import threading
+import time
+import urllib.parse
+
+from . import config, web
+from .config import ConfigError
+
+DAYS = 30        # tyle pamięta zalogowany telefon
+DEVICES = 20     # najwyżej tylu zalogowanych
+ROUNDS = 100000  # na słabym komputerze ok. pół sekundy na próbę
+TRIES, TRIES_ALL = 5, 30  # błędnych haseł na minutę: z jednego adresu i razem
+SHORTEST = 8
+COOKIE = 'eterion'
+# z plików i adresów /tryb/ telefon potrzebuje tylko tych
+OPEN = ('/tryb/stan', '/tryb/pasek-tryb.js', '/tryb/wybor.js', '/tryb/wybor.css', '/tryb/aktualizacja.js', '/tryb/dostep.js',
+        '/tryb/wyglad.js')
+PAGE = '''<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eterion APRS</title><link rel="icon" href="data:,"><style>
+body { margin: 0; background: #071a29; color: #e6f4fa; font: 18px/1.4 sans-serif; }
+form { max-width: 20em; margin: 18vh auto 0; padding: 0 1.2em; }
+input, button { box-sizing: border-box; width: 100%%; margin-top: .7em; padding: .7em; border: 1px solid #54809a; border-radius: 4px; font: inherit; }
+button { border: 0; background: #ffb454; color: #071a29; font-weight: bold; }
+p { color: #ffb454; min-height: 1.4em; }
+</style></head><body><form method="post" action="/logowanie"><h1>Eterion APRS</h1>
+<label for="h">Hasło</label><input id="h" name="haslo" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus required>
+<button>Zaloguj</button><p role="alert">%s</p></form></body></html>'''
+
+
+def private(address):
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return False
+    return ip.version == 4 and (ip.is_private or ip.is_link_local)
+
+
+def addresses():
+    try:
+        out = subprocess.check_output(['hostname', '-I'], stderr=subprocess.DEVNULL, timeout=5).decode()
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return [a for a in out.split() if private(a)]
+
+
+def _hex(data):  # bytes.hex() jest dopiero od Pythona 3.5
+    return ''.join('%02x' % b for b in data)
+
+
+def _hash(password, salt):
+    return _hex(hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), bytes.fromhex(salt), ROUNDS))
+
+
+def _digest(token):
+    return hashlib.sha256(token.encode('utf-8')).hexdigest()
+
+
+def _random():
+    return _hex(os.urandom(32))
+
+
+class Access(object):
+    def __init__(self, main, path=None):
+        self.main = main
+        self.path = path or os.path.join(config.DIR, 'dostep.json')
+        self.lock = threading.Lock()
+        self.server = None
+        self.error = ''
+        self.wrong = []  # (czas, adres) błędnych haseł z ostatniej minuty
+        self.data = {'enabled': False, 'salt': '', 'hash': '', 'devices': {}}
+        try:
+            with open(self.path, encoding='utf-8') as f:
+                saved = json.load(f)
+            self.data.update((k, saved[k]) for k, v in list(self.data.items()) if type(saved.get(k)) is type(v))
+        except (OSError, ValueError, AttributeError):
+            pass
+
+    def _save(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        temporary = self.path + '.tmp'
+        with os.fdopen(os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w', encoding='utf-8') as f:
+            json.dump(self.data, f)
+        os.replace(temporary, self.path)
+
+    def port(self):
+        return self.main.server_address[1] + 1
+
+    def status(self):
+        return {'enabled': self.data['enabled'], 'password': bool(self.data['hash']), 'error': self.error,
+                'devices': len(self.data['devices']),
+                'addresses': ['http://{}:{}/'.format(a, self.port()) for a in addresses()] if self.server else []}
+
+    def change(self, data):
+        password = data.get('password')
+        with self.lock:
+            if password:
+                if not isinstance(password, str) or not SHORTEST <= len(password) <= 200:
+                    raise ConfigError('Hasło musi mieć co najmniej {} znaków'.format(SHORTEST))
+                salt = _random()
+                self.data.update(salt=salt, hash=_hash(password, salt), devices={})
+            if data.get('enabled') is True and not self.data['hash']:
+                raise ConfigError('Najpierw wpisz hasło')
+            self.data['enabled'] = data.get('enabled') is True
+            self._save()
+        if password:
+            self.stop()  # nowe hasło wylogowuje wszystkich, także już połączonych
+        self.apply()
+
+    def apply(self):
+        if not self.data['enabled']:
+            return self.stop()
+        if self.server or not self.data['hash']:
+            return
+        self.error = ''
+        try:
+            self.server = LanServer(('0.0.0.0', self.port()), self)
+        except OSError as e:
+            self.error = 'Port {} jest zajęty: {}'.format(self.port(), e.strerror or e)
+            return
+        threading.Thread(target=self.server.serve_forever, name='dostep', daemon=True).start()
+
+    def stop(self):
+        server, self.server, self.error = self.server, None, ''
+        if server:
+            server.shutdown()
+            server.server_close()
+            server.drop()
+
+    def login(self, password, address):
+        """Nowy klucz do ciasteczka albo None. Zgłasza ConfigError przy zbyt wielu próbach."""
+        with self.lock:  # po kolei, żeby zgadywanie nie zajęło całego procesora
+            now = time.time()
+            self.wrong = [w for w in self.wrong if now - w[0] < 60]
+            if len(self.wrong) >= TRIES_ALL or sum(w[1] == address for w in self.wrong) >= TRIES:
+                raise ConfigError('Za dużo błędnych prób. Spróbuj za minutę')
+            if not self.data['hash'] or len(password) > 200 \
+                    or not hmac.compare_digest(_hash(password, self.data['salt']), self.data['hash']):
+                self.wrong.append((now, address))
+                return None
+            token = _random()
+            devices = sorted(((e, d) for d, e in self.data['devices'].items() if e > now), reverse=True)[:DEVICES - 1]
+            self.data['devices'] = dict((d, e) for e, d in devices)
+            self.data['devices'][_digest(token)] = now + DAYS * 86400
+            self._save()
+            return token
+
+    def valid(self, token):
+        return bool(token) and self.data['devices'].get(_digest(token), 0) > time.time()
+
+
+class LanServer(web.ThreadingMixIn, web.HTTPServer):
+    daemon_threads = True
+    request_queue_size = 32
+
+    def __init__(self, address, access):
+        self.access = access
+        self.open = set()
+        super(LanServer, self).__init__(address, LanHandler)
+
+    def __getattr__(self, name):  # silnik, tunel, mapa i reszta są wspólne z głównym serwerem
+        if name in ('access', 'open'):
+            raise AttributeError(name)
+        return getattr(self.access.main, name)
+
+    def verify_request(self, request, client_address):
+        return private(client_address[0])
+
+    def process_request(self, request, client_address):
+        self.open.add(request)
+        super(LanServer, self).process_request(request, client_address)
+
+    def shutdown_request(self, request):
+        self.open.discard(request)
+        super(LanServer, self).shutdown_request(request)
+
+    def drop(self):
+        for s in list(self.open):
+            try:
+                s.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+    def handle_error(self, request, client_address):
+        pass
+
+
+class LanHandler(web.Handler):
+    def _client(self):
+        return None
+
+    def _allowed(self):
+        """Tylko adres liczbowy: nazwa mogłaby należeć do obcej strony (DNS rebinding)."""
+        host = self.headers.get('Host', '')
+        origin = self.headers.get('Origin')
+        return private(urllib.parse.urlsplit('//' + host).hostname or '') \
+            and (origin is None or urllib.parse.urlsplit(origin).netloc == host)
+
+    def _logged(self):
+        try:
+            cookie = http.cookies.SimpleCookie(self.headers.get('Cookie', '')).get(COOKIE)
+        except http.cookies.CookieError:
+            return False
+        return self.server.access.valid(cookie and cookie.value)
+
+    def _login_page(self, code=200, text=''):
+        self._send(code, (PAGE % text).encode('utf-8'), 'text/html; charset=utf-8')
+
+    def do_GET(self):
+        if not self._allowed():
+            return self._send(403, {'error': 'Niedozwolony adres'})
+        path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+        if not self._logged():
+            return self._login_page() if path in ('/', '/index.html', '/logowanie') else self._send(401, {'error': 'Zaloguj się'})
+        if path in ('/logowanie', '/tryb', '/tryb/'):
+            return self.redirect('/')
+        if path == '/tryb/widok.js':  # wygląd telefonu jest jego własny, nie z okna na komputerze
+            return self._send(200, b"document.documentElement.classList.add('z-telefonu');", 'application/javascript')
+        if path.startswith('/tryb/') and path not in OPEN:
+            return self._send(403, {'error': 'Z telefonu niedostępne'})
+        if path == '/api/events':  # bez liczenia: przy samym telefonie dźwięki w tle grają dalej
+            return self._remote() or self._get_events()
+        super(LanHandler, self).do_GET()
+
+    do_HEAD = do_GET
+
+    def do_POST(self):
+        path = urllib.parse.urlsplit(self.path).path
+        if path == '/logowanie':
+            return self._login()
+        if not self._logged() or path in web.POST_HERE or path.startswith('/tryb') or path == '/api/serwer':
+            self.close_connection = True
+            return self._send(403 if self._logged() else 401, {'error': 'Z telefonu niedostępne' if self._logged() else 'Zaloguj się'})
+        super(LanHandler, self).do_POST()
+
+    def _login(self):
+        self.close_connection = True
+        try:
+            length = int(self.headers.get('Content-Length', ''))
+        except ValueError:
+            length = -1
+        if not self._allowed() or not 0 <= length <= 4096:
+            return self._send(403, {'error': 'Niedozwolone zapytanie'})
+        password = urllib.parse.parse_qs(self.rfile.read(length).decode('utf-8', 'replace')).get('haslo', [''])[0]
+        try:
+            token = self.server.access.login(password, self.client_address[0])
+        except ConfigError as e:
+            return self._login_page(429, str(e))
+        if not token:
+            return self._login_page(401, 'Złe hasło')
+        self._send(303, b'', 'text/plain', [('Location', '/'), ('Cache-Control', 'no-store'), (
+            'Set-Cookie', '{}={}; Path=/; Max-Age={}; HttpOnly; SameSite=Strict'.format(COOKIE, token, DAYS * 86400))])

@@ -33,6 +33,7 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 - **Eter i internet naraz.** Stacje z radia i z APRS-IS widać razem, z osobnymi oznaczeniami. Własne ramki idą obiema drogami. Program nie jest bramką iGate.
 - **Depesze.** Rozmowy z potwierdzeniami, ponawianiem i ścieżką dobieraną do digi, które naprawdę Cię słyszą. Mogą też przychodzić na e-mail.
 - **Radio tam, laptop tu.** Komputer przy radiu pracuje jako serwer, a drugi jest jego oknem przez SSH, z podsłuchem radia.
+- **Dostęp z telefonu.** Mapa, depesze i nadawanie w przeglądarce telefonu po wifi, po haśle. Domyślnie wyłączony.
 - **Pogoda, telemetria, biuletyny** i zapytania do stacji.
 - **Porządek w eterze.** Zakładka „Flood” pokazuje, kto nadaje za często, a „Blokady” go ukrywają.
 - **Lekki.** Sam Python i zwykły JavaScript, bez pip i bez npm. Działa na starych komputerach, także 32-bitowych.
@@ -49,9 +50,9 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 | ![Lista stacji w motywie APRSdroid](docs/zrzuty/aprsdroid.jpg) | ![Siatka lokatorów na mapie](docs/zrzuty/siatka.jpg) |
 | Motyw APRSdroid | Siatka lokatorów |
 
-| Szczegóły stacji | Dziennik Direwolfa | Tryb pracy |
-|---|---|---|
-| ![Szczegóły stacji](docs/zrzuty/stacja.jpg) | ![Zakładka Monitor](docs/zrzuty/monitor.jpg) | ![Wybór trybu pracy](docs/zrzuty/tryb-pracy.jpg) |
+| W telefonie | Szczegóły stacji | Dziennik Direwolfa | Tryb pracy |
+|---|---|---|---|
+| ![Eterion w telefonie](docs/zrzuty/telefon.jpg) | ![Szczegóły stacji](docs/zrzuty/stacja.jpg) | ![Zakładka Monitor](docs/zrzuty/monitor.jpg) | ![Wybór trybu pracy](docs/zrzuty/tryb-pracy.jpg) |
 
 Znaki i treści na zrzutach są zmyślone.
 

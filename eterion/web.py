@@ -27,6 +27,7 @@ GET_HERE = {
     '/tryb/stan': '_get_mode',
     '/tryb/dzwiek': '_get_sounds',
     '/tryb/aktualizacja': '_get_update',
+    '/tryb/dostep': '_get_access',
     '/tryb/podsluch': '_get_listen',
     '/tryb/widok.js': '_get_view',
 }
@@ -56,6 +57,7 @@ POST_HERE = {
     '/tryb/autostart': '_post_autostart',
     '/tryb/dzwiek': '_post_sound',
     '/tryb/aktualizacja': '_post_update',
+    '/tryb/dostep': '_post_access',
     '/tryb/szukaj': '_post_search',
     '/tryb/ustaw': '_post_mode',
     '/tryb/zaufaj': '_post_mode',
@@ -132,6 +134,7 @@ class Server(ThreadingMixIn, HTTPServer):
         self.tunnel = None
         self.remote = remote.Remote(self._publish)  # podłączone interfejsy z innych komputerów
         self.panel = None  # modes.Panel, gdy można zmieniać tryb pracy
+        self.access = None  # dostep.Access: dostęp z telefonu w sieci lokalnej
         self.map = MapFile(map_path)
         self.library = os.path.join(DATA_DIR, 'biblioteka')
         self.updater = aktualizacja.Updater(self._restart)
@@ -356,6 +359,18 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.server.updater.check()
         self._send(200, self.server.updater.status())
+
+    def _get_access(self):
+        self._send(200, self.server.access.status())
+
+    def _post_access(self, data):
+        try:
+            self.server.access.change(data)
+        except ConfigError as e:
+            return self._send(400, {'error': str(e)})
+        except OSError as e:
+            return self._send(500, {'error': 'Nie udało się zapisać: {}'.format(e)})
+        self._send(200, self.server.access.status())
 
     def _post_search(self, data):  # serwery w sieci, dla strony wyboru trybu
         try:

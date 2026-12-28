@@ -10,7 +10,7 @@ import time
 import urllib.request
 import webbrowser
 
-from . import SERVER_NAMES, VERSION, config, mapget, migrate, modes, okno, podsluch, szukaj, tlo, tray
+from . import SERVER_NAMES, VERSION, config, dostep, mapget, migrate, modes, okno, podsluch, szukaj, tlo, tray
 from .core import Engine
 from .direwolf import Direwolf
 from .journal import Journal
@@ -121,6 +121,8 @@ def main():
             threading.Thread(target=_show, args=(first, args), daemon=True).start()
     icon = None if args.bez_ikony else _icon(args)
     tlo.Background(server).start()
+    server.access = dostep.Access(server)
+    server.access.apply()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
