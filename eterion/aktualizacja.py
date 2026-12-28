@@ -18,7 +18,7 @@ from . import VERSION, config
 LATEST = 'https://api.github.com/repos/sq9atk/Eterion-Aprs/releases/latest'
 FILES = 'https://github.com/sq9atk/Eterion-Aprs/releases/download/'  # tylko stąd pobieramy paczkę
 MOST = 200 * 1024 * 1024
-FRESH = 3600  # tyle sekund nie pytamy GitHuba ponownie
+FRESH = 60  # tyle sekund nie pytamy GitHuba ponownie; dłużej „Sprawdź wersję” nie widziałoby nowego wydania
 HERE = os.path.dirname(os.path.abspath(__file__))
 INSIDE = '/usr/share/eterion/eterion'  # miejsce programu w paczce
 
