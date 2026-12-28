@@ -11,7 +11,7 @@ var wektorSilnik = (function () {
     morska: { dark: true, land: '#0e2a3d', water: '#124a61', border: '#2f8a79', text: '#a9bfca', road: ['#7d6636', '#6a5a3a', '#51604f', '#33526a', '#254259'] },
     kremowa: { land: '#f0e6d2', water: '#a9c9c4', border: '#8a5a44', text: '#3b3028', road: ['#c4572e', '#d58436', '#d9a94a', '#b5a180', '#cbbb9d'] },
     'eterion-ciemna': { dark: true, land: '#132a52', water: '#17478a', border: '#8f7c1e', text: '#a8b6d4', road: ['#857420', '#73662a', '#5d5c3c', '#37507d', '#2a4470'] },
-    'eterion-jasna': { land: '#e4e9f1', water: '#adc6de', border: '#6d8bb8', text: '#2f3b52', road: ['#c3ad55', '#bba95f', '#7a93bd', '#a9b6cc', '#bfc9da'] }
+    'eterion-jasna': { land: '#eef4fc', water: '#7fb4e4', border: '#2f6fc4', text: '#1a2d52', road: ['#d9b200', '#c9a400', '#2f63b8', '#8fa6cf', '#b9c9e4'] }
   };
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---
