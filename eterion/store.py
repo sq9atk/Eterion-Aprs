@@ -325,6 +325,13 @@ class Store(object):
             self.db.execute('UPDATE bulletins SET unread=0 WHERE unread')
             self.db.commit()
 
+    def unread(self):
+        """Ile nieprzeczytanych wiadomości i biuletynów (sygnał na ikonie przy zegarze)."""
+        messages = self._rows("SELECT COUNT(*) FROM chats JOIN messages ON messages.peer=chats.peer "
+                              "AND messages.id>chats.seen WHERE messages.dir='in'", ())
+        bulletins = self._rows('SELECT COUNT(*) FROM bulletins WHERE unread', ())
+        return {'wiadomosci': messages[0][0], 'biuletyny': bulletins[0][0]}
+
     def update_bulletin(self, bulletin_id, left, due, ts=None):
         with self.lock:
             self.db.execute('UPDATE bulletins SET "left"=?, due=?, ts=COALESCE(?, ts) WHERE id=? AND dir=\'out\'',

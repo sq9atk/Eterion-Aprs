@@ -3,15 +3,21 @@
 Osobny proces uruchamiany przez program (GTK nie może dzielić wątku z serwerem). Bez bibliotek albo
 pulpitu po prostu jej nie ma.
 """
+import http.client
 import json
 import os
 import subprocess
 import sys
+import threading
+import time
 import urllib.request
 import webbrowser
 
 from . import config
 from .okno import ICON
+
+KROPKI = {'zegar': None, 'wiadomosc': '#e3001b', 'biuletyn': '#ff8c00'}  # obrazek ikony -> kolor kropki
+HINT = 'Eterion APRS działa. Kliknij, żeby otworzyć okno.'
 
 
 def wybierz(miejsce, desktop):
@@ -22,17 +28,45 @@ def wybierz(miejsce, desktop):
     return 'pasek' if 'GNOME' in desktop or 'UNITY' in desktop else 'zegar'
 
 
-def mala_ikona():
-    """Ikona programu z marginesem: bez niego glob jest przy zegarze większy od sąsiednich ikon."""
-    path = os.path.join(config.CONFIG_DIR, 'ikona-zegar.svg')
+def obrazki():
+    """Pliki ikony: zwykła i z kropką. Margines, bo bez niego glob jest przy zegarze większy od sąsiednich ikon."""
+    out = {}
     try:
         with open(ICON, encoding='utf-8') as f:
-            svg = f.read().replace('viewBox="0 0 64 64"', 'viewBox="-8 -8 80 80"', 1)
-        with open(path, 'w', encoding='utf-8') as f:
-            f.write(svg)
+            svg = f.read().replace('viewBox="0 0 64 64"', 'viewBox="-12 -12 88 88"', 1)
+        for name, color in KROPKI.items():
+            dot = '<circle cx="56" cy="8" r="17" fill="{}" stroke="#fff" stroke-width="5"/>'.format(color) if color else ''
+            path = os.path.join(config.CONFIG_DIR, 'ikona-{}.svg'.format(name))
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(svg.replace('</svg>', dot + '</svg>'))
+            out[name] = path
     except OSError:
-        return ICON
-    return path
+        return dict.fromkeys(KROPKI, ICON)
+    return out
+
+
+def sygnal(wiadomosci, biuletyny):
+    """Który obrazek pokazać i co napisać; '' gdy wszystko przeczytane. Wiadomość jest ważniejsza od biuletynu."""
+    parts = []
+    if wiadomosci:
+        parts.append('nowe wiadomości: {}'.format(wiadomosci))
+    if biuletyny:
+        parts.append('nowe biuletyny: {}'.format(biuletyny))
+    text = ', '.join(parts)
+    return 'wiadomosc' if wiadomosci else 'biuletyn' if biuletyny else 'zegar', text[:1].upper() + text[1:]
+
+
+def nieprzeczytane(port):
+    """(wiadomości, biuletyny) z programu; zera, gdy nie wiadomo, np. bez połączenia z serwerem."""
+    try:
+        r = urllib.request.urlopen('http://127.0.0.1:{}/api/nieprzeczytane'.format(port), timeout=10)
+        try:
+            data = json.loads(r.read().decode('utf-8'))
+        finally:
+            r.close()
+        return int(data['wiadomosci']), int(data['biuletyny'])
+    except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
+        return 0, 0
 
 
 def run(port, fullscreen=False):
@@ -76,12 +110,16 @@ def run(port, fullscreen=False):
             print('Nie udało się zamknąć programu: {}'.format(e))
 
     menu = Gtk.Menu()
+    news = Gtk.MenuItem(label='')  # widać ją tylko, gdy jest coś nowego
+    news.connect('activate', open_window)
+    menu.append(news)
     for label, action in (('Otwórz okno', open_window), ('Otwórz w przeglądarce', open_browser),
                           ('Zakończ Eterion APRS', quit_program)):
         item = Gtk.MenuItem(label=label)
         item.connect('activate', action)
         menu.append(item)
     menu.show_all()
+    news.hide()
 
     def watch():
         children[:] = [c for c in children if c.poll() is None]
@@ -89,17 +127,40 @@ def run(port, fullscreen=False):
             Gtk.main_quit()
         return True
 
-    picture = mala_ikona()
-    indicator = _indicator(menu, GLib, picture) if sposob == 'pasek' else None
+    pictures = obrazki()
+    indicator = _indicator(menu, GLib, pictures['zegar']) if sposob == 'pasek' else None
+    icon = None
     if indicator is None:
         if sposob == 'pasek':
             print('Brak wskaźnika na górnym pasku, ikona przy zegarze')
-        icon = Gtk.StatusIcon.new_from_file(picture)
+        icon = Gtk.StatusIcon.new_from_file(pictures['zegar'])
         icon.set_title('Eterion APRS')
-        icon.set_tooltip_text('Eterion APRS działa. Kliknij, żeby otworzyć okno.')
+        icon.set_tooltip_text(HINT)
         icon.connect('activate', open_window)
         icon.connect('popup-menu', lambda i, button, time: menu.popup(None, None, Gtk.StatusIcon.position_menu,
                                                                       i, button, time))
+
+    def show(counts):
+        name, text = sygnal(*counts)
+        news.set_label(text)
+        news.set_visible(bool(text))
+        if icon:
+            icon.set_from_file(pictures[name])
+            icon.set_tooltip_text(text + '. Kliknij, żeby otworzyć okno.' if text else HINT)
+        else:
+            indicator.set_icon_full(pictures[name], text or 'Eterion APRS')
+        return False
+
+    def ask():  # osobny wątek: odpowiedź serwera zza tunelu nie może wstrzymać menu
+        shown = (0, 0)
+        while True:
+            counts = nieprzeczytane(port)
+            if counts != shown:
+                shown = counts
+                GLib.idle_add(show, counts)
+            time.sleep(3)
+
+    threading.Thread(target=ask, name='nieprzeczytane', daemon=True).start()
     GLib.timeout_add_seconds(2, watch)
     Gtk.main()
 

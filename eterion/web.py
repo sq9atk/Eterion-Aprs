@@ -34,6 +34,7 @@ GET_HERE = {
 GET = {
     '/api/state': '_get_state',
     '/api/events': '_get_events',
+    '/api/nieprzeczytane': '_get_unread',
     '/api/podsluch': '_get_radio',
     '/api/serwer': '_get_abilities',
     '/api/spammers': '_get_spammers',
@@ -291,6 +292,9 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, dict(
             self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION, boot=modes.BOOT,
             mode=self._mode_name(), remote=dict(self.server.remote.snapshot(), me=self._client())))
+
+    def _get_unread(self):
+        self._send(200, self.server.engine.store.unread())
 
     def _get_abilities(self):
         self._send(200, self._abilities())
