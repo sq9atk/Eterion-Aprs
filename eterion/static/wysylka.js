@@ -151,7 +151,7 @@ window.Wysylka = function () {
     sizeTimer = setTimeout(function () {
       var asked = ready;
       if (!asked) return;
-      var long = asked.long = imageForm.frames.value === 'long';
+      var long = asked.long = frameLength();
       api('/api/image/size', asked).then(function (r) {
         if (asked !== ready) return;
         var big = r.parts > r.max;
@@ -161,6 +161,8 @@ window.Wysylka = function () {
       }, function (e) { if (asked === ready) imageInfo(e.message, true); });
     }, 250);
   }
+  /* Numer długości ramek, jak PARTS w images.py */
+  function frameLength() { return ['short', 'long', '256', '512'].indexOf(imageForm.frames.value); }
   function resetZoom() {
     imageForm.zoom.value = 100;
     centerX = centerY = .5;
@@ -363,7 +365,7 @@ window.Wysylka = function () {
     if (!ready) return;
     $('image-ok').disabled = true;
     var file = original, img = photo, mine = wanted;
-    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: imageForm.frames.value === 'long', bits: ready.bits, digi: imageForm.digi.checked })
+    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: frameLength(), bits: ready.bits, digi: imageForm.digi.checked })
       .then(function () {
         if (!file) { if (mine === wanted) closeImage(); return; }
         imageInfo('Wysłane. Zapisuję oryginał w bibliotece');

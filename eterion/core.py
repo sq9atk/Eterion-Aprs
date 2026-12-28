@@ -14,7 +14,7 @@ from .chat import Chat
 from .decode import decode
 from .digis import Digis
 from .direwolf import LOCAL
-from .images import GAP, MAX_PARTS, part_count
+from .images import GAP, MAX_PARTS, PARTS, part_count
 from .links import AgwLink, AprsIsLink, KissLink
 from .mail import Mail
 from .odbior import Reception
@@ -598,10 +598,13 @@ class Engine(object):
             bits[-1] &= 0xff << (-width * height % 8) & 0xff  # punkty za końcem obrazka nie istnieją
         return width, height, bytes(bits), levels
 
+    def _frame_length(self, data):
+        return cfg._number(data.get('long', 0), 0, len(PARTS) - 1, 'Długość ramek')
+
     def image_size(self, data):
         """Ile ramek zajmie obrazek i ile sekund potrwa, bez powtórek."""
         width, height, bits, levels = self._picture(data)
-        parts = part_count(bitmap.encode(width, height, bits, levels)[1], data.get('long') is True)
+        parts = part_count(bitmap.encode(width, height, bits, levels)[1], self._frame_length(data))
         return {'parts': parts, 'seconds': parts * GAP, 'max': MAX_PARTS}
 
     def image_send(self, peer, data):
@@ -609,7 +612,9 @@ class Engine(object):
         self._may_transmit()
         self._not_blocked(peer)
         width, height, bits, levels = self._picture(data)
-        long = data.get('long') is True
+        long = self._frame_length(data)
+        if PARTS[long] > PARTS[2] and 'radio' not in self.ways():
+            raise cfg.ConfigError('Ramki 512 bajtów idą tylko przez radio. Wybierz krótsze.')
         if part_count(bitmap.encode(width, height, bits, levels)[1], long) > MAX_PARTS:
             raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
         with self.lock:

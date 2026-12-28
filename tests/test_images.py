@@ -340,16 +340,28 @@ class LongTest(unittest.TestCase):
     setUp, make, run_for = ImageTest.setUp, ImageTest.make, ImageTest.run_for
 
     def test_dlugie_ramki(self):
-        data = dict(picture(noise=.05), long=True)
+        data = dict(picture(noise=.05), long=1)
         parts = self.a.image_size(data)['parts']
-        self.assertLess(parts, self.a.image_size(dict(data, long=False))['parts'])
+        self.assertLess(parts, self.a.image_size(dict(data, long=0))['parts'])
         self.a.image_send('SQ9XYZ', data)
         self.run_for(300)
         row = self.b.store.messages('SP3ABC-1')[-1]
         self.assertEqual((row['state'], row['image']['bits'], row['image']['count']), ('odebrano', data['bits'], parts))
         sent = [f.info.decode() for _, me, f in self.log if me == 'SP3ABC-1']
-        self.assertEqual(max(map(len, sent)), 11 + 6 + images.LONG_PART)
+        self.assertEqual(max(map(len, sent)), 11 + 6 + images.PARTS[1])
         self.assertIn('Obrazek 64x64+ z Eterion', sent[0])
+
+    def test_ramki_256_i_512(self):
+        for long, info in ((2, 256), (3, 512)):
+            del self.log[:]
+            data = dict(picture(noise=.2), long=long)
+            self.a.image_send('SQ9XYZ', data)
+            self.run_for(300)
+            row = self.b.store.messages('SP3ABC-1')[-1]
+            self.assertEqual((row['state'], row['image']['bits']), ('odebrano', data['bits']))
+            sent = [f.info for _, me, f in self.log if me == 'SP3ABC-1']
+            self.assertEqual(max(map(len, sent)), info)
+            self.assertIn('64x64' + '+' * long + ' z Eterion', sent[0].decode())
 
     def test_dosyla_zgubione_dlugie_ramki(self):
         lost = []
@@ -359,7 +371,7 @@ class LongTest(unittest.TestCase):
                 lost.append(info)
                 return len(lost) == 1
         self.lose = lose
-        data = dict(picture(noise=.1), long=True)
+        data = dict(picture(noise=.1), long=1)
         self.a.image_send('SQ9XYZ', data)
         self.run_for(400)
         row = self.b.store.messages('SP3ABC-1')[-1]
