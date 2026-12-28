@@ -117,6 +117,7 @@ window.Mapa = function (app) {
     $('map').classList.toggle('far', map.getZoom() < 9);
   }
   function drawScale() {
+    skala.box.setAttribute('data-tlo', $('skala-tlo').value);
     skala.draw(map, { km: $('skala-km').checked, miles: $('skala-mile').checked }, app.scales.k, 13 * app.textSize() * app.scales.k);
   }
   // przyciski, podziałka i okienko zakładek powstają raz i przechodzą na każdą następną mapę
@@ -162,6 +163,7 @@ window.Mapa = function (app) {
     $(id).onchange = function () { localStorage.setItem(id, this.checked ? '1' : '0'); drawScale(); };
   });
   var skala = window.Skala(), gestosc = window.Gestosc();
+  $('skala-tlo').onchange = function () { localStorage.setItem('skala-tlo', this.value); drawScale(); };
   // numer powiększenia między plusem a minusem; samo pokazuje, nie jest przyciskiem
   var zoomLevel = document.createElement('span');
   zoomLevel.className = 'zoom-level';
@@ -316,7 +318,7 @@ window.Mapa = function (app) {
 
   // Bieżące wartości leżą pod swoimi kluczami, a „mapa-motywy” trzyma te z pozostałych motywów i nazwę bieżącego.
   // Motyw wybrany pierwszy raz przejmuje to, co było na mapie.
-  var THEME_KEYS = ['siatka-poziom', 'lokatory', 'rzezba', 'temperatury', 'gestosc', 'apla'];
+  var THEME_KEYS = ['siatka-poziom', 'lokatory', 'rzezba', 'temperatury', 'gestosc', 'apla', 'skala-tlo'];
   function showSwitches() {  // rzeźbę i tło pod znakiem pokazuje setBase
     gridMode = savedGrid();
     showGridMode();
@@ -324,6 +326,9 @@ window.Mapa = function (app) {
     $('lokatory').value = /^[0-3]$/.test(text) ? text : '1';
     $('temperatury').checked = localStorage.getItem('temperatury') === '1';
     $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
+    var back = localStorage.getItem('skala-tlo');
+    $('skala-tlo').value = /^[0-2]$/.test(back) ? back : '0';
+    drawScale();
   }
   function followTheme(theme) {
     var kept = null;
