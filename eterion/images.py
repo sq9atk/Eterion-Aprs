@@ -15,6 +15,9 @@ wiadomości ze specyfikacji APRS. W zapowiedzi jest wtedy po rozmiarze od jedneg
 bo APRS-IS przyjmuje linie do 512 znaków razem z nagłówkiem. 1007 daje 1024 bajty. Obie próbne długości idą wprost, bez digi,
 które mogłyby je zgubić, a przerwa między nimi rośnie o czas ich nadawania.
 
+Zapis to sposób kompresji z bitmap.py. „4” (mocniejsza, tylko czarno-białe) idzie dopiero z wyboru nadawcy,
+bo starsze wersje programu go nie znają. Odbiorca rozpoznaje sposób sam, z zapowiedzi.
+
 Odebrane obrazki lądują też jako PNG w katalogu `obrazki` obok historia.db (~/.eterion/obrazki).
 Części idą dopiero po prośbie. Gdy rozmówca nie ma tego programu albo nie słyszy, w eter idzie tylko zapowiedź.
 Z przycisku „Nie czekaj” (`blind`) idzie zapowiedź i od razu wszystkie części, żeby odebrała je stacja, która nie nadaje.
@@ -45,7 +48,7 @@ OUT, IN = ('zapowiedz', 'wysylanie'), ('odbieranie',)
 DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 # nazwa w zapowiedzi to część protokołu
-START = re.compile(r'^Obrazek (\d{1,3})x(\d{1,3})(?:/([3-6]))?(\+{1,4})? z Eterion #%([0-9a-z]{2})=(\d\d)([0-3])([db])([0-9a-f]{8})$')
+START = re.compile(r'^Obrazek (\d{1,3})x(\d{1,3})(?:/([3-6]))?(\+{1,4})? z Eterion #%([0-9a-z]{2})=(\d\d)([0-4])([db])([0-9a-f]{8})$')
 OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,23})|:([!-z}])([!-z}]{1,1007}))$')
 
 
@@ -125,11 +128,11 @@ class Images(object):
 
     # --- nadawca ---
 
-    def send(self, peer, width, height, bits, via, levels=2, long=0):
+    def send(self, peer, width, height, bits, via, levels=2, long=0, strong=False):
         now = time.time()
         if PARTS[long] > MAX_INFO:
             via = 'b'
-        codec, text = bitmap.encode(width, height, bits, levels)
+        codec, text = bitmap.encode(width, height, bits, levels, strong)
         title = _title(width, height, levels)
         row = self.store.add_message(peer, 'out', now, title, None, 'zapowiedz', 'radio')
         image = {

@@ -5,7 +5,7 @@ window.Wysylka = function () {
   var imageForm = (function (f) {
     return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi,
       font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look),
-      levels: choice(f.levels), frames: choice(f.frames) };
+      levels: choice(f.levels), frames: choice(f.frames), packing: choice(f.packing) };
   }($('image-dialog').querySelector('form').elements));
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
   var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; gotowe obrazki i sam tekst zostają bez niego
@@ -122,6 +122,7 @@ window.Wysylka = function () {
     if (!plain && place === 'pod') fit(side / 2);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
     imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
+    imageForm.packing.disabled = levels > 2;
     imageForm.hdr.disabled = plain || imageForm.look.value === 'kreska';
     if (plain) {
       p = { w: side, h: Math.min(side, Math.max(8, tall + 1)), black: [] };
@@ -151,7 +152,8 @@ window.Wysylka = function () {
     sizeTimer = setTimeout(function () {
       var asked = ready;
       if (!asked) return;
-      var long = asked.long = frameLength();
+      asked.long = frameLength();
+      asked.strong = strong();
       api('/api/image/size', asked).then(function (r) {
         if (asked !== ready) return;
         var big = r.parts > r.max;
@@ -163,6 +165,7 @@ window.Wysylka = function () {
   }
   /* Numer długości ramek, jak PARTS w images.py */
   function frameLength() { return ['short', 'long', '256', '512', '1024'].indexOf(imageForm.frames.value); }
+  function strong() { return imageForm.packing.value === 'mocna'; }
   function resetZoom() {
     imageForm.zoom.value = 100;
     centerX = centerY = .5;
@@ -362,7 +365,7 @@ window.Wysylka = function () {
     if (file) imageForm.file.value = '';  // żeby nazwa w polu nie myliła
     useFile(file);
   };
-  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
+  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = imageForm.zoom.oninput = drawImage;
   $('image-zoom-in').onclick = function () { zoomBy(1.25); };
   $('image-zoom-out').onclick = function () { zoomBy(.8); };
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
@@ -374,7 +377,7 @@ window.Wysylka = function () {
     if (!ready) return;
     $('image-ok').disabled = true;
     var file = original, img = photo, mine = wanted;
-    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: frameLength(), bits: ready.bits, digi: imageForm.digi.checked })
+    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: frameLength(), strong: strong(), bits: ready.bits, digi: imageForm.digi.checked })
       .then(function () {
         if (!file) { if (mine === wanted) closeImage(); return; }
         imageInfo('Wysłane. Zapisuję oryginał w bibliotece');

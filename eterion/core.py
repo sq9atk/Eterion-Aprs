@@ -601,11 +601,15 @@ class Engine(object):
     def _frame_length(self, data):
         return cfg._number(data.get('long', 0), 0, len(PARTS) - 1, 'Długość ramek')
 
+    @staticmethod
+    def _encoded(data, width, height, bits, levels):
+        return bitmap.encode(width, height, bits, levels, data.get('strong') is True)[1]
+
     def image_size(self, data):
         """Ile ramek zajmie obrazek i ile sekund potrwa, bez powtórek."""
         width, height, bits, levels = self._picture(data)
         long = self._frame_length(data)
-        parts = part_count(bitmap.encode(width, height, bits, levels)[1], long)
+        parts = part_count(self._encoded(data, width, height, bits, levels), long)
         return {'parts': parts, 'seconds': parts * gap(long), 'max': MAX_PARTS}
 
     def image_send(self, peer, data):
@@ -616,10 +620,11 @@ class Engine(object):
         long = self._frame_length(data)
         if PARTS[long] > MAX_INFO and 'radio' not in self.ways():
             raise cfg.ConfigError('Ramki 512 i 1024 bajty idą tylko przez radio. Wybierz krótsze.')
-        if part_count(bitmap.encode(width, height, bits, levels)[1], long) > MAX_PARTS:
+        if part_count(self._encoded(data, width, height, bits, levels), long) > MAX_PARTS:
             raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
         with self.lock:
-            return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b', levels, long)
+            return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b', levels, long,
+                                         data.get('strong') is True)
 
     def _not_blocked(self, peer):
         if self.hidden(peer):

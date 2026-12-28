@@ -90,6 +90,44 @@ class ImageTest(unittest.TestCase):
             for codec in bitmap.CONTEXTS:
                 self.assertEqual(bitmap._unpack(w, h, bitmap._pack(w, h, bits, codec), codec), bytes(bits))
 
+    def test_mocniejszy_zapis(self):
+        r = random.Random(6)
+        for w, h in ((8, 8), (9, 31), (8, 192), (192, 8), (61, 47), (192, 192)):
+            for share in (0, .02, .5, 1):
+                bits = bytearray(bitmap.size(w, h))
+                for i in range(w * h):
+                    bits[i >> 3] |= (r.random() < share) << (7 - (i & 7))
+                bits = bytes(bits)
+                data = bitmap._mixed(w, h, bits)
+                if data is not None:
+                    self.assertEqual(bitmap._mixed(w, h, None, data), bits)
+                codec, text = bitmap.encode(w, h, bits, strong=True)
+                self.assertEqual(bitmap.decode(w, h, codec, text), bits)
+                self.assertLessEqual(len(text), len(bitmap.encode(w, h, bits)[1]))
+        for data in (b'', b'\xff' * 9, b'abc' * 500):  # śmieci z eteru dają zły obrazek, nie błąd
+            self.assertEqual(len(bitmap._mixed(40, 40, None, data)), 200)
+
+    def test_mocniejszy_zapis_jest_staly(self):
+        """Inny wynik znaczy, że nowa wersja nie odczyta obrazków ze starej."""
+        sent = base64.b64decode(picture(noise=.03)['bits'])
+        text = bitmap._to_text(bitmap._mixed(64, 64, sent))
+        self.assertEqual(text, (
+            'fkX(4g:@i>X6:QA(zwckO0z8HW7s-Tj2b6>xPaa+ogoGf;]AEJt2eFn0I"VPq)*;=(86>.@vwO]T8IvCfG:Cl<Py!}Sc^%]y@&VP'
+            "I&neTiH!Iq&h'[uzAWEwEBR+)Lh7/M8OJLNZn0*t\\-9r52p.ALR*=9dh/sv-Vk<#^gsza%)#rkg[^U_*i}53AdZ4'!Maz+u]@3mc"
+            '8uvZ`k)*.ZeIc4'))
+        self.assertEqual(bitmap.decode(64, 64, '4', text), sent)
+
+    def test_mocniejszy_zapis_dochodzi(self):
+        plain = picture(96, 96)
+        sent = dict(plain, strong=True)
+        self.a.image_send('SQ9XYZ', sent)
+        self.run_for(300)
+        self.check_arrived(sent)
+        self.assertRegex(self.texts('SP3ABC-1')[0], r'=\d\d4b')
+        self.assertEqual((self.row(self.a)['image']['codec'], self.row(self.b)['image']['codec']), ('4', '4'))
+        self.a.image_send('SQ9XYZ', plain)
+        self.assertNotEqual(self.row(self.a)['image']['codec'], '4')
+
     def test_bez_strat(self):
         sent = picture(noise=0.02)
         self.a.image_send('sq9xyz', sent)

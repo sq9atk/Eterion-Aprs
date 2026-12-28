@@ -165,7 +165,8 @@ class Store(object):
             if r[-1]:  # interfejsowi wystarczy wygląd i postęp
                 image = json.loads(r[-1])
                 row['image'] = {'w': image['w'], 'h': image['h'], 'bits': image['bits'], 'levels': image.get('levels', 2),
-                                'left': image['left'], 'count': len(image['parts']), 'long': image.get('long', 0)}
+                                'left': image['left'], 'count': len(image['parts']), 'long': image.get('long', 0),
+                                'codec': image['codec']}
         return out
 
     def message(self, message_id):

@@ -4,6 +4,8 @@ Czarno-biały (2 odcienie) to bajty po 8 punktów, wierszami bez dopełniania, 1
 W szarościach (3-6 odcieni) to bajt na punkt: 0 biały, odcienie-1 czarny.
 """
 import binascii
+from bisect import bisect_left
+from functools import lru_cache
 
 # Znaki od ! do ~ bez {, | i ~, które mają w wiadomościach APRS własne znaczenie
 ALPHABET = ''.join(chr(c) for c in range(33, 127) if chr(c) not in '{|~')
@@ -99,6 +101,102 @@ def _unpack(width, height, data, codec):
     return bytes(out)
 
 
+MIXED = '4'  # sposób z mieszaniem zgadywań, tylko na życzenie nadawcy
+# Sąsiedztwo to 16 bitów: 4 punkty z lewej, 7 z wiersza wyżej (dx od -3 do 3), 4 sprzed dwóch (od -1 do 2)
+# i jeden sprzed trzech. Zgadujemy z 4 i 10 najbliższych oraz ze wszystkich.
+NEAR_4, NEAR_10 = 0b0000000111000001, 0b0111001111100011
+NEAR_2 = 0b0000000010000001  # punkt z lewej i u góry wybierają wagi
+
+
+@lru_cache(maxsize=1)
+def _mix_tables():
+    """(szansa na 65536 z logitu, logit stanu, następny stan po białym, następny po czarnym).
+
+    Logit to ln(szansa / (1 - szansa)) razy 256, od -2047 do 2047. Stan to liczba białych i czarnych punktów
+    widzianych przy danym sąsiedztwie. Same liczby całkowite, żeby na każdym komputerze wyszło to samo.
+    """
+    one = 1 << 48
+    powers = [one]  # e do potęgi z/256
+    for _ in range(2047):
+        powers.append(powers[-1] * 4311777323 >> 32)
+    chance = [16] * 4096
+    for z, power in enumerate(powers):
+        up = min((power << 16) // (power + one), 65520)
+        chance[2048 + z], chance[2048 - z] = up, 65536 - up
+    states, numbers = [(0, 0)], {(0, 0): 0}
+    logit, after = [], ([], [])
+    for white, black in states:  # lista rośnie w trakcie
+        big, small = 5 * max(white, black) + 2, 5 * min(white, black) + 2
+        z = bisect_left(powers, big * one // small)
+        logit.append(z if black > white else -z)
+        for bit, following in enumerate(after):
+            state = white + 1 - bit, black + bit
+            if sum(state) > 30:  # dawne punkty liczą się coraz mniej
+                state = state[0] // 2, state[1] // 2
+            if state not in numbers:
+                numbers[state] = len(states)
+                states.append(state)
+            following.append(numbers[state])
+    return chance, logit, after[0], after[1]
+
+
+def _mixed(width, height, bits, data=None):
+    """Koduje `bits`, a gdy jest `data`, odczytuje je. Jedna pętla, żeby obie strony zgadywały tak samo.
+
+    Trzy zgadywania łączy suma logitów z wagami, które po każdym punkcie przesuwają się ku trafniejszym.
+    """
+    chance, logit, after_white, after_black = _mix_tables()
+    seen_4, seen_10, seen_16 = ([0] * 65536 for _ in range(3))
+    all_weights = dict((key, [21845] * 3) for key in (0, 1, 128, 129))
+    encoding = data is None
+    low, span, length = 0, TOP, 4
+    if not encoding:
+        bits, code = bytearray(size(width, height)), int.from_bytes(data[:4].ljust(4, b'\0'), 'big')
+    i, blank = 0, [0] * (width + 3)
+    above = above_2 = above_3 = blank  # trzy ostatnie wiersze
+    for _ in range(height):
+        row, left = blank[:], 0
+        near, near_2 = above[0] << 2 | above[1] << 1 | above[2], above_2[0] << 1 | above_2[1]
+        for x in range(width):
+            near = (near << 1 | above[x + 3]) & 127
+            near_2 = (near_2 << 1 | above_2[x + 2]) & 15
+            key = left | near << 4 | near_2 << 11 | above_3[x] << 15
+            key_4, key_10 = key & NEAR_4, key & NEAR_10
+            state_4, state_10, state_16 = seen_4[key_4], seen_10[key_10], seen_16[key]
+            guess_4, guess_10, guess_16 = logit[state_4], logit[state_10], logit[state_16]
+            weights = all_weights[key & NEAR_2]
+            weight_4, weight_10, weight_16 = weights
+            z = weight_4 * guess_4 + weight_10 * guess_10 + weight_16 * guess_16 >> 16
+            black = chance[2048 + z if -2048 < z < 2048 else 1 if z < 0 else 4095]
+            part = span * (65536 - black) >> 16
+            if bits[i >> 3] >> (7 - (i & 7)) & 1 if encoding else code >= part:
+                if encoding:
+                    low += part
+                else:
+                    code -= part
+                    bits[i >> 3] |= 128 >> (i & 7)
+                span -= part
+                row[x] = 1
+                left = (left << 1 | 1) & 15
+                error, after = 3 * (65536 - black), after_black
+            else:
+                span = part
+                left = left << 1 & 15
+                error, after = -3 * black, after_white
+            weights[:] = (weight_4 + (guess_4 * error + 32768 >> 16), weight_10 + (guess_10 * error + 32768 >> 16),
+                          weight_16 + (guess_16 * error + 32768 >> 16))
+            seen_4[key_4], seen_10[key_10], seen_16[key] = after[state_4], after[state_10], after[state_16]
+            i += 1
+            while span < 1 << 24:
+                if encoding:
+                    low <<= 8
+                else:
+                    code = code << 8 | (data[length] if length < len(data) else 0)
+                span, length = span << 8, length + 1
+        above_3, above_2, above = above_2, above, row
+    return _finish(low, span, length) if encoding else bytes(bits)
+
+
 class _GrayModel(object):
     """Odcień zapisany jako pytania „ciemniejszy niż k?”, od k=0 do pierwszego „nie”. Sąsiedztwo dla każdego k osobno."""
 
@@ -189,13 +287,20 @@ def _from_text(text):
     return number.to_bytes((number.bit_length() + 7) // 8, 'big')[1:]
 
 
-def encode(width, height, bits, levels=2):
-    """(sposób zapisu, tekst): najkrótszy z możliwych. '0' to obrazek bez kompresji."""
+@lru_cache(maxsize=2)  # ten sam obrazek liczy podgląd, a potem wysłanie
+def encode(width, height, bits, levels=2, strong=False):
+    """(sposób zapisu, tekst): najkrótszy z możliwych. '0' to obrazek bez kompresji.
+
+    `strong` dokłada do wyboru MIXED, tylko dla czarno-białych."""
     best = '0', bits
     for codec in sorted(CONTEXTS) if levels == 2 else GRAY_CODECS:
         data = _pack(width, height, bits, codec) if levels == 2 else _pack_gray(width, height, levels, bits, codec)
         if data is not None and len(data) < len(best[1]):
             best = codec, data
+    if strong and levels == 2:
+        data = _mixed(width, height, bits)
+        if data is not None and len(data) < len(best[1]):
+            best = MIXED, data
     return best[0], _to_text(best[1])
 
 
@@ -204,6 +309,8 @@ def decode(width, height, codec, text, levels=2):
     data = _from_text(text)
     if codec != '0':
         if levels == 2:
+            if codec == MIXED:
+                return _mixed(width, height, None, data)
             return _unpack(width, height, data, codec)
         if codec not in GRAY_CODECS:
             raise ValueError('nieznany sposób zapisu')
