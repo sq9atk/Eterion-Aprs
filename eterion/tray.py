@@ -16,8 +16,74 @@ import webbrowser
 from . import config
 from .okno import ICON
 
+MIEJSCA = ('samo', 'pasek', 'zegar', 'brak')
 KROPKI = {'zegar': None, 'wiadomosc': '#e3001b', 'biuletyn': '#ff8c00'}  # obrazek ikony -> kolor kropki
 HINT = 'Eterion APRS działa. Kliknij, żeby otworzyć okno.'
+
+
+def _plik():
+    return os.path.join(config.CONFIG_DIR, 'ikona.json')
+
+
+def _odczyt(path, key):
+    try:
+        with open(path, encoding='utf-8') as f:
+            miejsce = json.load(f)[key]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return miejsce if miejsce in MIEJSCA else None
+
+
+def miejsce_ikony():
+    """Wybór dla tego komputera. Osobno od ustawień stacji, bo te w trybie „interfejs” należą do serwera."""
+    return _odczyt(_plik(), 'miejsce') or 'samo'
+
+
+class Ikona(object):
+    """Proces ikony. Zmiana miejsca uruchamia go od nowa, więc działa od razu, bez restartu programu."""
+
+    def __init__(self, command, wlaczona=True):
+        self.command = command
+        self.wlaczona = wlaczona  # False: program uruchomiony z --bez-ikony
+        self.process = None
+        self.lock = threading.Lock()
+        # do 1.0.9 wybór był w ustawieniach stacji; przenosimy go, zanim zapis ustawień go zgubi
+        dawny = _odczyt(os.path.join(config.CONFIG_DIR, 'ustawienia.json'), 'ikona')
+        if dawny and not os.path.exists(_plik()):
+            try:
+                config.save(_plik(), {'miejsce': dawny})
+            except OSError as e:
+                print('Nie udało się przenieść wyboru ikony: {}'.format(e))
+
+    def start(self):
+        with self.lock:
+            self._start()
+
+    def stop(self):
+        with self.lock:
+            self._stop()
+
+    def change(self, miejsce):
+        if miejsce not in MIEJSCA:
+            raise config.ConfigError('Ikona w obszarze powiadomień: zła wartość')
+        with self.lock:
+            config.save(_plik(), {'miejsce': miejsce})
+            self._stop()
+            self._start()
+
+    def _start(self):
+        if not self.wlaczona or miejsce_ikony() == 'brak':
+            return
+        try:
+            self.process = subprocess.Popen(self.command)
+        except OSError as e:
+            print('Bez ikony przy zegarze: {}'.format(e))
+
+    def _stop(self):
+        process, self.process = self.process, None
+        if process:
+            process.terminate()
+            process.wait()
 
 
 def wybierz(miejsce, desktop):
@@ -79,8 +145,7 @@ def run(port, fullscreen=False):
         return
     if not Gtk.init_check(sys.argv[:1])[0]:
         return
-    sposob = wybierz(config.load(os.path.join(config.CONFIG_DIR, 'ustawienia.json'))['ikona'],
-                     os.environ.get('XDG_CURRENT_DESKTOP', '').upper())
+    sposob = wybierz(miejsce_ikony(), os.environ.get('XDG_CURRENT_DESKTOP', '').upper())
     if sposob == 'brak':
         return
     parent = os.getppid()

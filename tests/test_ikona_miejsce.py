@@ -1,10 +1,13 @@
 """Ikona przy zegarze: wybór miejsca i kropka przy nieprzeczytanych wiadomościach i biuletynach."""
+import json
 import os
 import shutil
 import tempfile
 import threading
 import time
 import unittest
+import urllib.error
+import urllib.request
 from unittest import mock
 
 from eterion import config, core, tray, web
@@ -26,15 +29,82 @@ class Wybor(unittest.TestCase):
 
 
 class Ustawienie(unittest.TestCase):
-    def test_domyslnie_samo(self):
-        self.assertEqual(config.validate({})['ikona'], 'samo')
+    """Wybór działa od razu: stara ikona znika, a nowa rusza (tu zamiast niej „sleep”)."""
 
-    def test_zapisany_wybor_zostaje(self):
-        self.assertEqual(config.validate({'ikona': 'zegar'})['ikona'], 'zegar')
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+        patch = mock.patch.object(config, 'CONFIG_DIR', self.folder)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def ikona(self, *args):
+        icon = tray.Ikona(['sleep', '60'], *args)
+        self.addCleanup(icon.stop)
+        icon.start()
+        return icon
+
+    def dawne(self, miejsce):
+        with open(os.path.join(self.folder, 'ustawienia.json'), 'w') as f:
+            json.dump({'ikona': miejsce}, f)
+
+    def test_domyslnie_samo(self):
+        self.assertEqual(tray.miejsce_ikony(), 'samo')
+
+    def test_zmiana_i_ukrycie_od_razu(self):
+        icon = self.ikona()
+        first = icon.process
+        icon.change('zegar')
+        self.assertIsNotNone(first.poll())
+        self.assertIsNone(icon.process.poll())
+        second = icon.process
+        icon.change('brak')
+        self.assertIsNotNone(second.poll())
+        self.assertIsNone(icon.process)
+        self.assertEqual(tray.miejsce_ikony(), 'brak')
+        icon.change('samo')
+        self.assertIsNone(icon.process.poll())
 
     def test_nieznana_wartosc_odrzucona(self):
-        with self.assertRaises(config.ConfigError):
-            config.validate({'ikona': 'gora'})
+        icon = self.ikona()
+        for wrong in ('gora', None, []):
+            with self.assertRaises(config.ConfigError):
+                icon.change(wrong)
+        self.assertIsNone(icon.process.poll())
+
+    def test_bez_ikony_z_wiersza_polecen(self):
+        icon = self.ikona(False)
+        icon.change('zegar')
+        self.assertIsNone(icon.process)
+
+    def test_dawny_wybor_przeniesiony_raz(self):
+        self.dawne('brak')
+        self.assertIsNone(self.ikona().process)
+        os.remove(os.path.join(self.folder, 'ustawienia.json'))
+        self.assertEqual(tray.miejsce_ikony(), 'brak')
+        self.dawne('pasek')
+        self.ikona()
+        self.assertEqual(tray.miejsce_ikony(), 'brak')
+
+    def test_przez_strone_takze_bez_programu_z_radiem(self):
+        server = web.Server(('127.0.0.1', 0), None, '/nie/ma')  # jak w trybie „interfejs”
+        self.addCleanup(server.server_close)
+        server.icon = self.ikona()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        url = 'http://127.0.0.1:{}/tryb/ikona'.format(server.server_address[1])
+
+        def ask(data=None):
+            body = data and json.dumps(data).encode()
+            with urllib.request.urlopen(urllib.request.Request(url, body, {'Content-Type': 'application/json'})) as r:
+                return json.loads(r.read().decode())
+        self.assertEqual(ask(), {'miejsce': 'samo'})
+        self.assertEqual(ask({'miejsce': 'brak'}), {'miejsce': 'brak'})
+        self.assertIsNone(server.icon.process)
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            ask({'miejsce': 'gora'})
+        e.exception.close()
+        self.assertEqual((e.exception.code, ask()), (400, {'miejsce': 'brak'}))
 
 
 class Kropka(unittest.TestCase):

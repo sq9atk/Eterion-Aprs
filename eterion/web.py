@@ -11,7 +11,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import aktualizacja, autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, podsluch, remote, szukaj, tlo, tunnel, widok
+from . import aktualizacja, autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, podsluch, remote, szukaj, tlo, tray, tunnel, widok
 from .config import DATA_DIR, ConfigError
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -28,6 +28,7 @@ GET_HERE = {
     '/tryb/dzwiek': '_get_sounds',
     '/tryb/aktualizacja': '_get_update',
     '/tryb/dostep': '_get_access',
+    '/tryb/ikona': '_get_icon',
     '/tryb/podsluch': '_get_listen',
     '/tryb/widok.js': '_get_view',
 }
@@ -59,6 +60,7 @@ POST_HERE = {
     '/tryb/dzwiek': '_post_sound',
     '/tryb/aktualizacja': '_post_update',
     '/tryb/dostep': '_post_access',
+    '/tryb/ikona': '_post_icon',
     '/tryb/szukaj': '_post_search',
     '/tryb/ustaw': '_post_mode',
     '/tryb/zaufaj': '_post_mode',
@@ -135,6 +137,7 @@ class Server(ThreadingMixIn, HTTPServer):
         self.tunnel = None
         self.remote = remote.Remote(self._publish)  # podłączone interfejsy z innych komputerów
         self.panel = None  # modes.Panel, gdy można zmieniać tryb pracy
+        self.icon = None  # tray.Ikona: ikona przy zegarze
         self.access = None  # dostep.Access: dostęp z telefonu w sieci lokalnej
         self.map = MapFile(map_path)
         self.library = os.path.join(DATA_DIR, 'biblioteka')
@@ -375,6 +378,20 @@ class Handler(BaseHTTPRequestHandler):
         except OSError as e:
             return self._send(500, {'error': 'Nie udało się zapisać: {}'.format(e)})
         self._send(200, self.server.access.status())
+
+    def _get_icon(self):
+        self._send(200, {'miejsce': tray.miejsce_ikony()})
+
+    def _post_icon(self, data):
+        if not self.server.icon:
+            return self._send(404, {'error': 'Nie ma takiego adresu'})
+        try:
+            self.server.icon.change(data.get('miejsce'))
+        except ConfigError as e:
+            return self._send(400, {'error': str(e)})
+        except OSError as e:
+            return self._send(500, {'error': 'Nie udało się zapisać: {}'.format(e)})
+        self._get_icon()
 
     def _post_search(self, data):  # serwery w sieci, dla strony wyboru trybu
         try:

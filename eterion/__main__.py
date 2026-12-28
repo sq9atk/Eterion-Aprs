@@ -119,7 +119,8 @@ def main():
         print('Działa pod adresem {} (koniec: Ctrl+C)'.format(url), flush=True)
         if not args.bez_przegladarki:
             threading.Thread(target=_show, args=(first, args), daemon=True).start()
-    icon = None if args.bez_ikony else _icon(args)
+    server.icon = tray.Ikona(_icon_command(args), not args.bez_ikony)
+    server.icon.start()
     tlo.Background(server).start()
     server.access = dostep.Access(server)
     server.access.apply()
@@ -127,9 +128,7 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         pass
-    if icon:  # także przed restartem: nowe uruchomienie pokaże swoją
-        icon.terminate()
-        icon.wait()
+    server.icon.stop()  # także przed restartem: nowe uruchomienie pokaże swoją
     podsluch.stop_all()
     panel.stop()
     if again.is_set():
@@ -206,12 +205,9 @@ def _open_here(first, port, fullscreen):
         webbrowser.open(first)
 
 
-def _icon(args):
-    command = [sys.executable, '-m', 'eterion', '--ikona', '--port', str(args.port)]
-    try:
-        return subprocess.Popen(command + (['--pelny-ekran'] if args.pelny_ekran else []))
-    except OSError as e:
-        print('Bez ikony przy zegarze: {}'.format(e))
+def _icon_command(args):
+    return [sys.executable, '-m', 'eterion', '--ikona', '--port', str(args.port)] + \
+        (['--pelny-ekran'] if args.pelny_ekran else [])
 
 
 def _show(first, args):
