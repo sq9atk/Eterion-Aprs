@@ -289,13 +289,13 @@ option { background-color: var(--bg); color: var(--ink); }
 .track-dot { --u: var(--lu, 1); }
 .grid-label { --t: var(--gt, 1.3); }  /* siatka lokatorów idzie z nazwami mapy */
 .mark { transition: opacity .3s; }
-/* na aplach tekst stoi 1 px wyżej niż środek: 2 px odstępu od dołu, o tyle niższy wiersz */
+/* na apli temperatury tekst stoi 1 px wyżej niż środek: 2 px odstępu od dołu, o tyle niższy wiersz */
 .mark .temp { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); padding: 0 calc(4px * var(--s)) 2px; border-radius: 4px; white-space: nowrap; font: 400 calc(11px * var(--t))/calc(15px * var(--t) - 2px) "Barlow", "DejaVu Sans", sans-serif; color: #fff; }
 .mark .temp.cold { background: #1d4ed8; }
 .mark .temp.cool { background: #0e7490; }
 .mark .temp.mild { background: #3f7d20; }
 .mark .temp.hot { background: #c2410c; }
-.mark .call { position: absolute; left: calc(25px * var(--u)); top: calc(12px * var(--u) - 8px * var(--t)); padding: 0 calc(5px * var(--s)) 2px; border-radius: 4px; white-space: nowrap; font: 400 calc(11px * var(--t))/calc(16px * var(--t) - 2px) "Barlow", "DejaVu Sans", sans-serif;
+.mark .call { position: absolute; left: calc(25px * var(--u)); top: calc(12px * var(--u) - 8px * var(--t)); padding: 0 calc(3px * var(--s)); border-radius: 4px; white-space: nowrap; font: 400 calc(11px * var(--t))/calc(16px * var(--t) - 2px) "Barlow", "DejaVu Sans", sans-serif;
   background: #0b5f5bea; color: #fff; }
 .mark.net .call { background: #573d9fea; }
 .mark.old { opacity: .5; }
@@ -800,7 +800,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .apla.morski .mark.net .call { background: #2b3170ea; }
 .apla.kremowy .mark .call { background: #2b685cea; color: #fffaf0; }
 .apla.kremowy .mark.net .call { background: #77477aea; }
-.apla.aprsdroid .mark .call, .apla.aprsdroid .mark.net .call { padding: 0 4px 2px; line-height: calc(16px * var(--t) - 2px); background: #c8ffc8e6; text-shadow: none; }
+.apla.aprsdroid .mark .call, .apla.aprsdroid .mark.net .call { padding: 0 2px; line-height: calc(16px * var(--t) - 2px); background: #c8ffc8e6; text-shadow: none; }
 .apla.aprsdroid .mark.net .call { background: #d6d6ffe6; }
 .apla.aprsdroid.mapa-ciemna .mark .call, .apla.aprsdroid.mapa-ciemna .mark.net .call { background: #000000d9; }
 /* bez apli: sam znak z poświatą w kolorze tła (APRSdroid ma tak od początku) */
