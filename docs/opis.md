@@ -39,7 +39,7 @@ Zakładka zapamiętuje miejsce i przybliżenie mapy. Można ją nazwać (bez naz
 
 Mapę przesuwa się lewym albo środkowym przyciskiem albo strzałkami. Przeciągnij po niej prawym przyciskiem, żeby powiększyć zaznaczony obszar. Dwa kliknięcia lewym przybliżają, a prawym oddalają.
 
-Na górze mapy widać lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości.
+Na górze mapy widać lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości. Co ma być na pasku, wybierasz w Ustawienia → Mapa → „Współrzędne na górze mapy”; bez żadnego zaznaczenia paska nie ma.
 
 „z ostatnich” (nad listą stacji i w zakładce „Ramki”) ogranicza stacje na mapie i liście oraz ramki do ostatnich 10, 30, 60 albo 120 minut lub 24 godzin. To jeden wspólny wybór.
 

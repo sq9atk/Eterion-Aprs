@@ -1,12 +1,30 @@
 'use strict';
 // Odczyt na górze mapy: lokator i współrzędne miejsca pod myszką. Klik w mapę zatrzymuje go w tym miejscu, żeby dało się
 // dojechać do paska i skopiować; następny klik albo Esc puszcza. Pasek („box”) wkłada na mapę mapa.js.
+// Co na nim jest, wybierają trzy pola w Ustawieniach → Mapa (klucz „odczyt”: po jednej cyfrze 0 albo 1); bez żadnego nie ma paska.
 window.Odczyt = function (map, locator) {
-  var el = Pomoc.el, box = el('div', 'odczyt leaflet-control'), held = false, next = null;
+  var $ = Pomoc.$, el = Pomoc.el, box = el('div', 'odczyt leaflet-control'), held = false, next = null;
   box.hidden = true;
   var qth = box.appendChild(el('span', 'qth')), pairs = [];
   for (var i = 0; i < 5; i++) pairs.push(part(qth, 'Kopiuj lokator do tego miejsca', i));
   var decimal = part(box, 'Kopiuj współrzędne dziesiętne'), marine = part(box, 'Kopiuj stopnie i minuty');
+  var kinds = [qth, decimal, marine], any = true;
+  var checks = [$('odczyt-qth'), $('odczyt-dziesietne'), $('odczyt-minuty')], saved = localStorage.getItem('odczyt');
+  checks.forEach(function (c, i) {
+    c.checked = !/^[01]{3}$/.test(saved) || saved.charAt(i) === '1';
+    c.onchange = function () {
+      localStorage.setItem('odczyt', checks.map(function (c) { return c.checked ? '1' : '0'; }).join(''));
+      choose();
+    };
+  });
+  choose();
+
+  function choose() {
+    kinds.forEach(function (k, i) { k.hidden = !checks[i].checked; });
+    any = checks.some(function (c) { return c.checked; });
+    if (!any) hold(false);
+    box.hidden = !any || !decimal.textContent;  // pusty, dopóki myszka nie była nad mapą
+  }
 
   function part(parent, title, pair) {
     var b = parent.appendChild(el('span', 'kopia'));
@@ -44,6 +62,7 @@ window.Odczyt = function (map, locator) {
     box.classList.toggle('stoi', on);
   }
   map.on('click', function (e) {
+    if (!any) return;
     hold(!held);
     show(e.latlng);
   });
@@ -53,11 +72,11 @@ window.Odczyt = function (map, locator) {
     box: box,
     // ruch myszy nad mapą; najwyżej raz na klatkę, a przy przeciąganiu wcale
     move: function (e, toLatLng) {
-      if (held || e.buttons || box.contains(e.target)) return;
+      if (!any || held || e.buttons || box.contains(e.target)) return;
       if (!next) requestAnimationFrame(function () {
         var at = next();
         next = null;
-        if (at && !held) show(at);
+        if (at && any && !held) show(at);
       });
       next = function () { return toLatLng(e); };
     }

@@ -245,6 +245,8 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 .section[open] > summary { padding-bottom: calc(8px * var(--s)); }
 .section label { display: block; margin-bottom: calc(8px * var(--s)); color: var(--dim); }
 .section label.check { color: var(--ink); }
+#odczyt-opis { margin: 0 0 calc(4px * var(--s)); color: var(--dim); }
+#odczyt-opis ~ label { margin-left: calc(12px * var(--s)); }
 #map-open { display: block; margin-bottom: calc(8px * var(--s)); }
 .sounds { width: 100%; border-collapse: collapse; margin-bottom: calc(8px * var(--s)); }
 .sounds th { font-weight: normal; font-size: .85em; }
@@ -710,7 +712,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .odczyt { position: absolute; z-index: 1000; top: 8px; left: 8px; display: flex; flex-wrap: wrap; max-width: calc(100% - 30px * var(--pu, 1) - 40px); padding: 2px calc(6px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: 600 calc(13px * var(--t))/1.5 "IBM Plex Mono", "DejaVu Sans Mono", monospace; -webkit-user-select: text; user-select: text; }
 .odczyt[hidden] { display: none; }
 .odczyt.stoi { border-color: var(--accent); }
-.odczyt > * + * { margin-left: calc(14px * var(--s)); }
+.odczyt > :not([hidden]) ~ * { margin-left: calc(14px * var(--s)); }
 .odczyt .kopia { white-space: nowrap; cursor: pointer; }
 .odczyt .kopia:hover { color: var(--accent); }
 .odczyt .kopia.gotowe { background: var(--accent); color: var(--bg); }
