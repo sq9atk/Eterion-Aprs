@@ -47,7 +47,7 @@ Czerwona chorągiewka przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Floo
 
 Enter w polu „Znak” (z lupką, na górnej belce) otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
 
-Okienka programu („Wyślij obrazek”, zapytania i „Okno ustawień”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
+Okienka programu („Wyślij obrazek”, zapytania i „Wymiary”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
 
 ## Wygląd i okno
 

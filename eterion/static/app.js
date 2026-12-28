@@ -349,7 +349,7 @@
   }
   ['mode', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
 
-  // --- „Okno ustawień”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
+  // --- „Wymiary”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
 
   var sizesWindow = $('sizes-window');
   var placeWindow = movable(sizesWindow, function () {

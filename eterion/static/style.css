@@ -63,7 +63,7 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 .dialog .check input { display: inline-block; width: auto; margin: 0 calc(4px * var(--s)) 0 0; }
 .dialog input[type=range] { padding: 0; border: 0; }
 .dialog .row { margin-bottom: calc(8px * var(--s)); }
-/* „Okno ustawień” nie zasłania reszty: bez tła, nad mapą i pod okienkami, które czekają na odpowiedź */
+/* „Wymiary” nie zasłania reszty: bez tła, nad mapą i pod okienkami, które czekają na odpowiedź */
 #sizes-window { position: fixed; z-index: 1900; overflow-x: hidden; width: calc(320px * var(--m)); }
 #sizes-window .row { flex-wrap: wrap; }  /* „Zapisano” przechodzi pod przyciski, zamiast wystawać w bok */
 #image-dialog .dialog { width: calc(680px * var(--m)); }
