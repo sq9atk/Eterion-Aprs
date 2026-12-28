@@ -1,11 +1,13 @@
 """Interfejs w przeglądarce: pliki, API i strumień zdarzeń (Server-Sent Events)."""
 import json
+import logging
 import mimetypes
 import os
 import queue
 import re
 import shutil
 import sqlite3
+import sys
 import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -162,7 +164,8 @@ class Server(ThreadingMixIn, HTTPServer):
             self.pages += change
 
     def handle_error(self, request, client_address):
-        pass  # zerwane połączenia przeglądarki
+        if not isinstance(sys.exc_info()[1], ConnectionError):  # zerwane połączenia przeglądarki to nie błąd
+            logging.getLogger(__name__).warning('Błąd przy zapytaniu', exc_info=True)
 
 
 class Handler(BaseHTTPRequestHandler):

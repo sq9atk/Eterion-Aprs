@@ -101,8 +101,8 @@ def _unpack(width, height, data, codec):
     return bytes(out)
 
 
-MIXED = '4'  # sposób z mieszaniem zgadywań, tylko na życzenie nadawcy
-# Sąsiedztwo to 16 bitów: 4 punkty z lewej, 7 z wiersza wyżej (dx od -3 do 3), 4 sprzed dwóch (od -1 do 2)
+MIXED = '4'  # sposób z mieszaniem zgadywań, tylko na życzenie nadawcy; szarości liczy _mixed_gray
+# Czarno-białe: sąsiedztwo to 16 bitów: 4 punkty z lewej, 7 z wiersza wyżej (dx od -3 do 3), 4 sprzed dwóch (od -1 do 2)
 # i jeden sprzed trzech. Zgadujemy z 4 i 10 najbliższych oraz ze wszystkich.
 NEAR_4, NEAR_10 = 0b0000000111000001, 0b0111001111100011
 NEAR_2 = 0b0000000010000001  # punkt z lewej i u góry wybierają wagi
@@ -195,6 +195,82 @@ def _mixed(width, height, bits, data=None):
                 span, length = span << 8, length + 1
         above_3, above_2, above = above_2, above, row
     return _finish(low, span, length) if encoding else bytes(bits)
+
+
+# Szarości: przy pytaniu „ciemniejszy niż k?” sąsiedztwo to po 10 bitów, które mówią to samo o sąsiadach: 2 punkty z lewej,
+# 5 z wiersza wyżej (dx od -2 do 2) i 3 sprzed dwóch (od -1 do 1). Bity dla kolejnych k leżą obok siebie w jednej liczbie,
+# od dziesiątego, więc jedno przesunięcie zmienia je wszystkie, a wycinek 20 bitów porównuje sąsiadów z k-1 i z k.
+FIELD = 10
+KEEP = sum(0b0110111101 << FIELD * k for k in range(1, MAX_LEVELS)) << 1  # bity, które po przesunięciu zostają w swoim rzędzie
+NEAR_7 = 0b01001111110100111111  # bez trzech najdalszych punktów
+
+
+def _mixed_gray(width, height, levels, pixels, data=None):
+    """To samo co _mixed dla szarości, z pytaniami jak w _GrayModel. Zgadujemy z czterech sąsiedztw:
+    odcieni po lewej i u góry, odcienia przewidzianego z gradientu, 7 sąsiadów wobec k-1 i k, 10 sąsiadów wobec k."""
+    chance, logit, after_white, after_black = _mix_tables()
+    seen_shade, seen_7, seen_10 = [0] * 1024, {}, [0] * (levels << FIELD)
+    all_weights = [[22938] * 4 for _ in range(3 * levels)]
+    masks = [sum(1 << FIELD * k for k in range(1, value + 1)) for value in range(levels)]
+    top = levels - 1
+    encoding = data is None
+    low, span, length = 0, TOP, 4
+    if not encoding:
+        pixels, code = bytearray(width * height), int.from_bytes(data[:4].ljust(4, b'\0'), 'big')
+    i, above, above_2 = 0, [0] * (width + 3), [0] * (width + 3)  # dwa ostatnie wiersze, punkt x pod x + 1
+    for _ in range(height):
+        row, left = [0] * (width + 3), 0
+        near = masks[above[1]] << 3 | masks[above[2]] << 2 | masks[above_2[1]] << 7
+        for x in range(width):
+            up, right = above[x + 1], above[x + 2]
+            near = near << 1 & KEEP | masks[left] | masks[above[x + 3]] << 2 | masks[above_2[x + 2]] << 7
+            slope = left + up - above[x]
+            shades = left << 6 | up << 3
+            slopes = 512 | (0 if slope < 0 else top if slope > top else slope) << 6 | right << 3
+            value, planes = top, near
+            for k in range(top):
+                key_7 = (planes & NEAR_7) << 3 | k
+                planes >>= FIELD
+                field = planes & 1023
+                key_10 = k << FIELD | field
+                state_1, state_2 = seen_shade[shades | k], seen_shade[slopes | k]
+                state_7, state_10 = seen_7.get(key_7, 0), seen_10[key_10]
+                guess_1, guess_2, guess_7, guess_10 = logit[state_1], logit[state_2], logit[state_7], logit[state_10]
+                weights = all_weights[3 * k + (field & 1) + (field >> 4 & 1)]
+                weight_1, weight_2, weight_7, weight_10 = weights
+                z = weight_1 * guess_1 + weight_2 * guess_2 + weight_7 * guess_7 + weight_10 * guess_10 >> 16
+                black = chance[2048 + z if -2048 < z < 2048 else 1 if z < 0 else 4095]
+                part = span * (65536 - black) >> 16
+                darker = pixels[i] > k if encoding else code >= part
+                if darker:
+                    if encoding:
+                        low += part
+                    else:
+                        code -= part
+                    span -= part
+                    error, after = 2 * (65536 - black), after_black
+                else:
+                    span = part
+                    error, after = -2 * black, after_white
+                weights[:] = (weight_1 + (guess_1 * error + 32768 >> 16), weight_2 + (guess_2 * error + 32768 >> 16),
+                              weight_7 + (guess_7 * error + 32768 >> 16), weight_10 + (guess_10 * error + 32768 >> 16))
+                seen_shade[shades | k], seen_shade[slopes | k] = after[state_1], after[state_2]
+                seen_7[key_7], seen_10[key_10] = after[state_7], after[state_10]
+                while span < 1 << 24:
+                    if encoding:
+                        low <<= 8
+                    else:
+                        code = code << 8 | (data[length] if length < len(data) else 0)
+                    span, length = span << 8, length + 1
+                if not darker:
+                    value = k
+                    break
+            left = row[x + 1] = value
+            if not encoding:
+                pixels[i] = value
+            i += 1
+        above_2, above = above, row
+    return _finish(low, span, length) if encoding else bytes(pixels)
 
 
 class _GrayModel(object):
@@ -291,14 +367,14 @@ def _from_text(text):
 def encode(width, height, bits, levels=2, strong=False):
     """(sposób zapisu, tekst): najkrótszy z możliwych. '0' to obrazek bez kompresji.
 
-    `strong` dokłada do wyboru MIXED, tylko dla czarno-białych."""
+    `strong` dokłada do wyboru MIXED."""
     best = '0', bits
     for codec in sorted(CONTEXTS) if levels == 2 else GRAY_CODECS:
         data = _pack(width, height, bits, codec) if levels == 2 else _pack_gray(width, height, levels, bits, codec)
         if data is not None and len(data) < len(best[1]):
             best = codec, data
-    if strong and levels == 2:
-        data = _mixed(width, height, bits)
+    if strong:
+        data = _mixed(width, height, bits) if levels == 2 else _mixed_gray(width, height, levels, bits)
         if data is not None and len(data) < len(best[1]):
             best = MIXED, data
     return best[0], _to_text(best[1])
@@ -312,6 +388,8 @@ def decode(width, height, codec, text, levels=2):
             if codec == MIXED:
                 return _mixed(width, height, None, data)
             return _unpack(width, height, data, codec)
+        if codec == MIXED:
+            return _mixed_gray(width, height, levels, None, data)
         if codec not in GRAY_CODECS:
             raise ValueError('nieznany sposób zapisu')
         return _unpack_gray(width, height, levels, data, codec)

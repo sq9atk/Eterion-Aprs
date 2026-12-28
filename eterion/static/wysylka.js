@@ -122,7 +122,6 @@ window.Wysylka = function () {
     if (!plain && place === 'pod') fit(side / 2);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
     imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
-    imageForm.packing.disabled = levels > 2;
     imageForm.hdr.disabled = plain || imageForm.look.value === 'kreska';
     if (plain) {
       p = { w: side, h: Math.min(side, Math.max(8, tall + 1)), black: [] };

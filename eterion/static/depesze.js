@@ -83,7 +83,7 @@ window.Depesze = function (app) {
   }
   function about(image) {
     return [image.w + '×' + image.h + ' punktów', image.levels > 2 ? 'odcieni: ' + image.levels : 'czarno-biały', 'części: ' + image.count,
-      ['krótkie ramki', 'długie ramki', 'ramki 256 bajtów', 'ramki 512 bajtów', 'ramki 1024 bajty'][image.long]].concat(image.levels === 2 && image.codec === '4' ? 'mocniejsza kompresja' : []).join(' · ');
+      ['krótkie ramki', 'długie ramki', 'ramki 256 bajtów', 'ramki 512 bajtów', 'ramki 1024 bajty'][image.long]].concat(image.codec === '4' ? 'mocniejsza kompresja' : []).join(' · ');
   }
   function progress(m) {
     var got = m.image.count - m.image.left;

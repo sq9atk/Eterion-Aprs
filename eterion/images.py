@@ -15,7 +15,7 @@ wiadomości ze specyfikacji APRS. W zapowiedzi jest wtedy po rozmiarze od jedneg
 bo APRS-IS przyjmuje linie do 512 znaków razem z nagłówkiem. 1007 daje 1024 bajty. Obie próbne długości idą wprost, bez digi,
 które mogłyby je zgubić, a przerwa między nimi rośnie o czas ich nadawania.
 
-Zapis to sposób kompresji z bitmap.py. „4” (mocniejsza, tylko czarno-białe) idzie dopiero z wyboru nadawcy,
+Zapis to sposób kompresji z bitmap.py. „4” (mocniejsza) idzie dopiero z wyboru nadawcy,
 bo starsze wersje programu go nie znają. Odbiorca rozpoznaje sposób sam, z zapowiedzi.
 
 Odebrane obrazki lądują też jako PNG w katalogu `obrazki` obok historia.db (~/.eterion/obrazki).

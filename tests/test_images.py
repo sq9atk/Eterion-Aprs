@@ -17,6 +17,11 @@ def picture(width=64, height=64, noise=0.0, seed=1):
     return {'w': width, 'h': height, 'bits': base64.b64encode(bytes(bits)).decode()}
 
 
+def shades(width, height, levels, noise, r):
+    return bytes(r.randrange(levels) if r.random() < noise else (x * x + y * y) // 300 % levels
+                 for y in range(height) for x in range(width))
+
+
 class Air(object):
     """Wspólny kanał: ramka jednej stacji trafia do drugiej, chyba że `lose` ją zgubi."""
 
@@ -116,6 +121,47 @@ class ImageTest(unittest.TestCase):
             "I&neTiH!Iq&h'[uzAWEwEBR+)Lh7/M8OJLNZn0*t\\-9r52p.ALR*=9dh/sv-Vk<#^gsza%)#rkg[^U_*i}53AdZ4'!Maz+u]@3mc"
             '8uvZ`k)*.ZeIc4'))
         self.assertEqual(bitmap.decode(64, 64, '4', text), sent)
+
+    def test_mocniejszy_zapis_szarosci(self):
+        r = random.Random(7)
+        for levels in range(3, bitmap.MAX_LEVELS + 1):
+            for w, h in ((8, 8), (9, 31), (8, 192), (192, 8), (61, 47)):
+                for noise in (0, .1, 1):
+                    pixels = shades(w, h, levels, noise, r)
+                    data = bitmap._mixed_gray(w, h, levels, pixels)
+                    if data is not None:
+                        self.assertEqual(bitmap._mixed_gray(w, h, levels, None, data), pixels)
+                    codec, text = bitmap.encode(w, h, pixels, levels, strong=True)
+                    self.assertEqual(bitmap.decode(w, h, codec, text, levels), pixels)
+                    self.assertLessEqual(len(text), len(bitmap.encode(w, h, pixels, levels)[1]))
+            for value in (0, levels - 1):
+                pixels = bytes([value]) * (192 * 192)
+                data = bitmap._mixed_gray(192, 192, levels, pixels)
+                if data is not None:
+                    self.assertEqual(bitmap._mixed_gray(192, 192, levels, None, data), pixels)
+            for data in (b'', b'\xff' * 9, b'abc' * 500):  # śmieci z eteru dają zły obrazek, nie błąd
+                got = bitmap._mixed_gray(40, 40, levels, None, data)
+                self.assertEqual((len(got), max(got) < levels), (1600, True))
+
+    def test_mocniejszy_zapis_szarosci_jest_staly(self):
+        """Inny wynik znaczy, że nowa wersja nie odczyta obrazków ze starej."""
+        for levels, vector in (
+                (3, '%Am&$m9,9[Yu@M%[ZGG!7\'3`\\"oW4XL^Gt)o9*t\\I/jCX3+4AAR,E?x/`@aQEDl]EZ@r=Kt*ykAmKXd3Z`@_n@dg4%'
+                    "<#Lr>_*%8.'(=#4D)c0zN,-F<QCN7ViWB>5%)0'xus)UyubSZXRm}O.=FH@c_T+Nvn^`wpe7$"),
+                (6, '"\'(}n6>/3@Qb:z8L.buO/-(%HR/(wqtkmWs7<.crqcFq"o\'r8hNg$<qrz["I<Qaz+Nw;=8v6A%N^/Ps.zG=LYK`EwW'
+                    'E/TLc^Zub0(tN@uI\\tXc=e7Rb:\\*E:iyC+&]#b=5Sibh&]"dAmvXK.]9*G(3O]`S;BEbvVeg=!tQ3')):
+            sent = bytes((x * x + y * y * 2 + x * y % 7 * 90) // 700 % levels for y in range(32) for x in range(40))
+            text = bitmap._to_text(bitmap._mixed_gray(40, 32, levels, sent))
+            self.assertEqual(text, vector)
+            self.assertEqual(bitmap.decode(40, 32, '4', text, levels), sent)
+
+    def test_mocniejszy_zapis_szarosci_dochodzi(self):
+        pixels = shades(64, 64, 6, .05, random.Random(8))
+        sent = {'w': 64, 'h': 64, 'levels': 6, 'bits': base64.b64encode(pixels).decode(), 'strong': True}
+        self.a.image_send('SQ9XYZ', sent)
+        self.run_for(600)
+        self.check_arrived(sent)
+        self.assertEqual((self.row(self.a)['image']['codec'], self.row(self.b)['image']['codec']), ('4', '4'))
 
     def test_mocniejszy_zapis_dochodzi(self):
         plain = picture(96, 96)
