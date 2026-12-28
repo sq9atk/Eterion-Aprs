@@ -698,6 +698,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .mini .via { font-size: 0; padding: 0 calc(3px * var(--s)); line-height: 0; vertical-align: -1px; }
 .mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
+.mini header #search { width: calc(80px * var(--m)); }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
 .radios { margin: calc(8px * var(--s)) 0; }
