@@ -607,8 +607,8 @@ window.Mapa = function (app) {
     if (!m) {
       m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false });
       clickTip(m, function () { return tip(app.stations()[name]); });
-      m.on('click', function () { app.select(name); openTip(m); });
-    } else if (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon) {
+      m.on('click', function () { if (!spiderfy(m)) { app.select(name); openTip(m); } });
+    } else if (!spreadOf(m) && (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon)) {
       m.setLatLng([s.lat, s.lon]);
     }
     if (m.look !== look) {
@@ -815,6 +815,44 @@ window.Mapa = function (app) {
     clickTip(own, ownTip);
     own.on('click', function () { if (app.stations()[call]) app.select(call); openTip(own); });
   }
+
+  // --- stacje leżące na sobie: klik rozkłada je w okrąg, z liniami do punktu wyjścia ---
+
+  var spread = null;  // {zoom, center, items: [{m, at}], lines}: `at` to pozycja sprzed rozłożenia
+  function spreadOf(m) {
+    return !!spread && spread.items.some(function (it) { return it.m === m; });
+  }
+  function collapse() {
+    if (!spread) return;
+    spread.items.forEach(function (it) { it.m.setLatLng(it.at); });
+    spread.lines.forEach(function (line) { map.removeLayer(line); });
+    spread = null;
+  }
+  // true, gdy klik rozłożył nakładające się stacje; klik w już rozłożoną albo samotną stację idzie do jej wyboru
+  function spiderfy(m) {
+    if (spreadOf(m)) return false;
+    collapse();
+    var size = iconSize()[0], c = map.latLngToContainerPoint(m.getLatLng());
+    var group = Object.keys(markers).map(function (name) { return markers[name]; }).filter(function (o) {
+      if (!map.hasLayer(o)) return false;
+      var p = map.latLngToContainerPoint(o.getLatLng());
+      return Math.hypot(p.x - c.x, p.y - c.y) < size;
+    });
+    if (group.length < 2) return false;
+    var center = m.getLatLng(), step = size + 8 * scales.a;
+    var radius = Math.max(step, group.length * step / (2 * Math.PI));  // ile się zmieści na jednym okręgu
+    spread = { zoom: map.getZoom(), items: [], lines: [] };
+    group.forEach(function (o, i) {
+      var a = -Math.PI / 2 + 2 * Math.PI * i / group.length;
+      var to = map.containerPointToLatLng({ x: c.x + radius * Math.cos(a), y: c.y + radius * Math.sin(a) });
+      spread.items.push({ m: o, at: o.getLatLng() });
+      spread.lines.push(G.polyline([center, to], { color: '#8a8f96', weight: linkWidth(), interactive: false }).addTo(map));
+      o.setLatLng(to);
+    });
+    return true;
+  }
+  front.on('click', collapse);
+  front.on('moveend', function () { if (spread && map.getZoom() !== spread.zoom) collapse(); });  // przy zmianie skali odległości się zmieniają
 
   // --- droga ramki przy podpowiadaniu ścieżki ---
 

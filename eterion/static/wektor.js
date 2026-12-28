@@ -862,8 +862,17 @@ var wektorSilnik = (function () {
       return [e.clientX - r.left, e.clientY - r.top];
     }
     map.mouseEventToLatLng = function (e) {
-      var at = local(e), s = scale();
-      return latLng([toLat(cy + (at[1] - height / 2) / s), toLng(cx + (at[0] - width / 2) / s)]);
+      var at = local(e);
+      return map.containerPointToLatLng({ x: at[0], y: at[1] });
+    };
+    // to samo co w Leafletcie: punkt na ekranie (od lewego górnego rogu mapy) i z powrotem
+    map.latLngToContainerPoint = function (p) {
+      var at = screen(p.lat, p.lng);
+      return { x: at[0], y: at[1] };
+    };
+    map.containerPointToLatLng = function (pt) {
+      var s = scale();
+      return latLng([toLat(cy + (pt.y - height / 2) / s), toLng(cx + (pt.x - width / 2) / s)]);
     };
     function outside(target) { return !controls.contains(target) && !tip.contains(target); }
     function start(at, select) {
