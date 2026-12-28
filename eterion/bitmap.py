@@ -4,6 +4,7 @@ Czarno-biały (2 odcienie) to bajty po 8 punktów, wierszami bez dopełniania, 1
 W szarościach (3-6 odcieni) to bajt na punkt: 0 biały, odcienie-1 czarny.
 """
 import binascii
+import math
 from bisect import bisect_left
 
 # Znaki od ! do ~ bez {, | i ~, które mają w wiadomościach APRS własne znaczenie
@@ -22,6 +23,11 @@ CONTEXTS = {
 
 def size(width, height, levels=2):
     return (width * height + 7) // 8 if levels == 2 else width * height
+
+
+def max_text(width, height, levels=2):
+    """Najdłuższa treść, jaką może dać `encode`: obrazek bez kompresji."""
+    return int((size(width, height, levels) * 8 + 1) / math.log(BASE, 2)) + 1
 
 
 def checksum(width, height, bits, levels=2):

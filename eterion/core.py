@@ -11,7 +11,7 @@ from . import beacon, bitmap, config as cfg, query
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
 from .chat import Chat
-from .decode import decode
+from .decode import decode, finite
 from .digis import Digis
 from .direwolf import LOCAL
 from .images import MAX_INFO, MAX_PARTS, PARTS, gap, part_count
@@ -80,7 +80,7 @@ class Engine(object):
         self.own_paths = {}  # treść naszej ramki -> (czas, ścieżka), żeby ocenić jej powrót
         if not self.digis.known:
             self._learn_history()
-        self.stations = dict((s['name'], s) for s in store.stations(self._since()))
+        self.stations = dict((s['name'], finite(s)) for s in store.stations(self._since()))
         self.tdefs = {}  # opisy kanałów telemetrii, także dla stacji jeszcze niesłyszanych
 
     def _since(self):

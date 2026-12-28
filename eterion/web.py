@@ -15,6 +15,7 @@ from socketserver import ThreadingMixIn
 
 from . import aktualizacja, autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, podsluch, remote, szukaj, tlo, tray, tunnel, widok
 from .config import DATA_DIR, ConfigError
+from .decode import finite
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
 mimetypes.add_type('application/javascript', '.js')
@@ -130,6 +131,14 @@ class MapFile(object):
         self.running = False
 
 
+def to_json(data):
+    """Bezpiecznik: inf i NaN to nie JSON, więc w razie czego usuwamy je zamiast wysłać stronie błąd."""
+    try:
+        return json.dumps(data, allow_nan=False)
+    except ValueError:
+        return json.dumps(finite(data))
+
+
 class Server(ThreadingMixIn, HTTPServer):
     daemon_threads = True
     request_queue_size = 32
@@ -177,6 +186,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def end_headers(self):
+        # obca strona nie pokaże panelu w ramce; drugi nagłówek CSP zaostrza pierwszy, nie zastępuje go
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('Content-Security-Policy', "frame-ancestors 'none'")
+        super(Handler, self).end_headers()
+
     def _allowed(self):
         """Broni przed obcą stroną otwartą w tej samej przeglądarce (DNS rebinding, CSRF)."""
         name = urllib.parse.urlsplit('//' + self.headers.get('Host', '')).hostname
@@ -187,7 +202,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send(self, code, body, kind='application/json; charset=utf-8', headers=()):
         if not isinstance(body, bytes):
-            body = json.dumps(body).encode('utf-8')
+            body = to_json(body).encode('utf-8')
         self.code = code
         self.send_response(code)
         self.send_header('Content-Type', kind)
@@ -565,7 +580,7 @@ class Handler(BaseHTTPRequestHandler):
                         if kind not in tlo.EVENTS:
                             continue
                         data = tlo.slim(kind, data)
-                    text = 'event: {}\ndata: {}\n\n'.format(kind, json.dumps(data))
+                    text = 'event: {}\ndata: {}\n\n'.format(kind, to_json(data))
                 except queue.Empty:
                     text = ': \n\n'
                 self.wfile.write(text.encode('utf-8'))

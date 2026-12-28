@@ -174,7 +174,7 @@ KISSPORT 8001</pre>
 <p>Kliknięcie nazwy przenosi mapę. Ołówek zmienia nazwę, a ✕ od razu usuwa zakładkę. Na górze są najczęściej używane. Zakładek jest najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zapisują się na komputerze, na którym otwarte jest okno.</p>
 <h2>Lista i szczegóły stacji</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/stacja.jpg"><figcaption>Szczegóły stacji.</figcaption></figure>
-<p>Zakładka <b>Stacje</b> pokazuje, kogo słychać: odległość, czas, opis i ścieżkę, którą przyszła ramka. Przełączniki <b>eter</b>, <b>net</b> i <b>ślady</b> filtrują widok, a <b>CZAS</b> i <b>ODLEGŁOŚĆ</b> zmieniają kolejność. <b>Wyczyść</b> usuwa listę i ślady.</p>
+<p>Zakładka <b>Stacje</b> pokazuje, kogo słychać: odległość, czas, opis i ścieżkę, którą przyszła ramka. Przełączniki <b>eter</b>, <b>net</b> i <b>ślady</b> filtrują widok, a <b>CZAS</b> i <b>ODLEGŁOŚĆ</b> zmieniają kolejność. <b>Wyczyść</b> usuwa listę i ślady. Glob przy znaku oznacza stację, która nadaje z Eteriona. Listy zostają po zamknięciu programu; wyłącza się to w Ustawienia → Moja stacja (<b>Pamiętaj odebrane ramki po zamknięciu programu</b>).</p>
 <p>Kliknięcie stacji otwiera szczegóły: opis, status, odległość i azymut, pozycję, prędkość i kurs, wysokość, ścieżkę, liczbę ramek i ostatnie z nich. Stąd możesz:</p>
 <ul><li><b>wysłać depeszę</b>,</li><li><b>odpytać stację</b> przyciskiem <b>Odpytaj</b> (pozycja, status, kogo słyszy…),</li><li><b>zablokować</b> ją albo <b>pokazać na mapie</b>.</li></ul>
 <p><b>z ostatnich</b> (nad listą stacji i w zakładce Ramki) pokazuje na mapie i na listach tylko to, co przyszło w ostatnich 10, 30, 60 albo 120 minutach lub 24 godzinach.</p>
@@ -208,7 +208,7 @@ KISSPORT 8001</pre>
 
 <h1>Depesze</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/rozmowy.jpg"><figcaption>Lista rozmów.</figcaption></figure>
-<p>Zakładka <b>Depesze</b> to rozmowy z innymi stacjami. Liczba przy nazwie oznacza nieprzeczytane, a lista pokazuje ostatnią treść każdej rozmowy.</p>
+<p>Zakładka <b>Depesze</b> to rozmowy z innymi stacjami. Liczba przy nazwie oznacza nieprzeczytane, a lista pokazuje ostatnią treść każdej rozmowy. Czerwony piorun na zakładce znaczy, że coś się jeszcze wysyła; po najechaniu widać co i ile zostało.</p>
 <ol><li>Wpisz znak i kliknij <b>Nowa rozmowa</b> (albo wybierz stację i <b>Wyślij depeszę</b>).</li><li>Napisz treść i kliknij <b>Wyślij</b>.</li></ol>
 <h2>Stan depeszy</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/rozmowa.jpg"><figcaption>Rozmowa z potwierdzeniem.</figcaption></figure>
@@ -220,18 +220,18 @@ KISSPORT 8001</pre>
 <p>Depeszę można wysłać także na własny znak: idzie w eter raz, bez ponawiania, i od razu pokazuje się jako odebrana. Gdy powtórzy ją digi, stan zmienia się na „wróciła z eteru”. To dobry test zasięgu.</p>
 
 <h1>Obrazki i zdjęcia</h1>
-<p>W rozmowie przycisk <b>Obrazek</b> wysyła mały obrazek do innego użytkownika Eteriona. Możesz wybrać jeden z 10 gotowych obrazków krótkofalarskich, obrazek wysłany wcześniej, własny plik (np. zdjęcie) albo sam tekst.</p>
+<p>W rozmowie przycisk <b>Obrazek</b> wysyła mały obrazek do innego użytkownika Eteriona. Możesz wybrać jeden z 10 gotowych obrazków krótkofalarskich, obrazek wysłany wcześniej, własny plik (np. zdjęcie) albo sam tekst. Zdjęcie można też przeciągnąć myszą z pulpitu na rozmowę albo na okno obrazka.</p>
 <h2>Jak wysłać obrazek</h2>
 <figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>Zdjęcie przygotowane do wysłania.</figcaption></figure>
 <ol>
 <li>Wybierz gotowy obrazek, wysłany wcześniej albo własny plik.</li>
-<li>Ustaw rozmiar (32–256 punktów; powyżej 128 odbiorca potrzebuje wersji nowszej niż 1.0.12) i stopnie szarości (2–6).</li>
+<li>Ustaw rozmiar (32–256 punktów; powyżej 128 odbiorca potrzebuje wersji 1.0.13 lub nowszej) i stopnie szarości (2–6). Domyślnie jest zdjęcie w kropkach, 4 odcienie, ramki 256 bajtów i mocniejsza kompresja; program pamięta to, co wybierzesz.</li>
 <li>Wybierz rodzaj: rysunek albo zdjęcie.</li>
 <li>Dodaj napis: małe, zwykłe lub duże litery, pod obrazkiem, na górze, w środku lub na dole.</li>
-<li>Popraw jasność i szczegóły (HDR), powiększ i wykadruj, obróć, zamień czerń z bielą.</li>
+<li>Popraw jasność i szczegóły (HDR, także przy rysunku), powiększ przyciskami <b>−</b> i <b>+</b> na podglądzie i wykadruj, obróć albo zrób <b>Negatyw</b>. Wysokość okna można ciągnąć za prawy dolny róg.</li>
 <li>Sprawdź liczbę ramek na dole okna i kliknij <b>Wyślij</b>.</li>
 </ol>
-<p class="uwaga wazne"><b>Zgodność:</b> obie strony powinny mieć Eteriona 0.68.0 lub nowszego i włączone nadawanie. Obrazek idzie wprost, bez digi, chyba że zaznaczysz <b>Przez digi</b>.</p>
+<p class="uwaga wazne"><b>Zgodność:</b> obie strony powinny mieć Eteriona 1.0.13 lub nowszego i włączone nadawanie. Obrazek idzie wprost, bez digi, chyba że zaznaczysz <b>Przez digi</b>.</p>
 <h2>Biblioteka wysłanych</h2>
 <p>Oryginał każdego wysłanego własnego pliku trafia do biblioteki (ten sam plik tylko raz, najwyżej 25 MB). W oknie obrazka leży pod nagłówkiem <b>Albo wysłany wcześniej</b>, od ostatnio dodanego. Można wysłać go ponownie z innym kadrem i napisem, a ✕ (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.</p>
 <h2>Od zdjęcia do obrazka: trzy rodzaje</h2>
@@ -268,13 +268,13 @@ KISSPORT 8001</pre>
 <p class="uwaga"><b>Wskazówka:</b> liczby zależą od treści obrazka: gładkie tło pakuje się lepiej niż drobne szczegóły. Program pokazuje dokładną liczbę przed wysłaniem. Jeden obrazek może mieć najwyżej 90 części.</p>
 <h2>Ramki krótkie czy długie</h2>
 <table>
-<tr><th>Krótkie (domyślne)</th><td>Do 61 znaków treści. Łatwiej przechodzą przy słabym sygnale i przez obce digi.</td></tr>
+<tr><th>Krótkie</th><td>Do 61 znaków treści. Łatwiej przechodzą przy słabym sygnale i przez obce digi.</td></tr>
 <tr><th>Długie</th><td>Do 200 znaków, więc ramek jest około trzy razy mniej. Każda łatwiej ginie w szumie, a inne programy lub digi mogą ją obciąć.</td></tr>
-<tr><th>256 bajtów</th><td>Do 239 znaków w części. Trochę mniej ramek niż przy „Długich”.</td></tr>
-<tr><th>512 bajtów</th><td>Eksperymentalne: do 495 znaków w części, tylko radiem, wprost, bez digi.</td></tr>
-<tr><th>1024 bajty</th><td>Eksperymentalne: do 1007 znaków w części, tak jak 512. Jeden błąd w odbiorze kasuje całą ramkę.</td></tr>
+<tr><th>256 bajtów (domyślne)</th><td>Do 239 znaków w części. Trochę mniej ramek niż przy „Długich”.</td></tr>
+<tr><th>512 bajtów</th><td>Testowe: do 495 znaków w części, tylko radiem, wprost, bez digi.</td></tr>
+<tr><th>1024 bajty</th><td>Testowe: do 1007 znaków w części, tak jak 512. Jeden błąd w odbiorze kasuje całą ramkę.</td></tr>
 </table>
-<p><b>Kompresja mocniejsza</b> (eksperymentalna) skraca zwykle obrazki czarno-białe o 4–7%, a w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca rozpoznaje ją sam, musi mieć tylko tę samą wersję programu.</p>
+<p><b>Kompresja mocniejsza</b> (testowo, domyślnie włączona) skraca zwykle obrazki czarno-białe o 4–7%, a w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca rozpoznaje ją sam, musi mieć tylko tę samą wersję programu.</p>
 <h2>Co się dzieje po kliknięciu „Wyślij”</h2>
 <figure><svg viewBox="0 0 700 205" class="schemat"><rect x="5" y="3" width="190" height="34" rx="6" fill="#14303c"/><text x="100" y="25" class="b">Ty (nadawca)</text><rect x="505" y="3" width="190" height="34" rx="6" fill="#128a87"/><text x="600" y="25" class="b">Rozmówca (odbiorca)</text>
 <g stroke="#9aa9af" stroke-dasharray="4 4"><path d="M100 38v162M600 38v162"/></g>

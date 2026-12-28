@@ -16,7 +16,7 @@ window.Zapytania = function (app) {
   ];
   var LISTEN = 300, LIMIT = 50;  // ile sekund po zapytaniu zbieramy odpowiedzi i ile ich trzymamy
   function $(id) { return document.getElementById(id); }
-  var el = app.el, asked = {}, target = '', sending = false;
+  var el = app.el, asked = Object.create(null), target = '', sending = false;
 
   function info(f) { return f.raw.slice(f.raw.indexOf(':') + 1); }
 

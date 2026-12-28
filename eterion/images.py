@@ -44,6 +44,10 @@ AFTER = 60  # tyle nadawca czeka po ostatniej części
 ANSWER_GAP = 10  # kopie tej samej ramki przez kilka przekaźników
 EXPIRE = 1800  # przerwany dawno obrazek nie rusza sam, na przykład po włączeniu komputera
 MAX_INCOMING = 4  # odbierane naraz, żeby nikt nie zmusił stacji do ciągłego nadawania
+MAX_BROKEN = 3  # tyle złych sum i dalsze części dopiero po ręcznym ponowieniu
+# automatyczne odpowiedzi (potwierdzenia i odpowiedzi o obrazkach) na minutę, żeby nikt nie kluczował nimi radia
+PEER_REPLIES, ALL_REPLIES = 6, 15
+UNKNOWN_GAP = 300  # o nieznany obrazek odpowiadamy nadawcy najwyżej raz na tyle
 OUT, IN = ('zapowiedz', 'wysylanie'), ('odbieranie',)
 DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
@@ -77,6 +81,20 @@ def _mask(numbers):
     return '{:x}'.format(sum(1 << i for i in numbers))
 
 
+class Replies(object):
+    """Limit automatycznych odpowiedzi: na nadawcę i łącznie."""
+
+    def __init__(self):
+        self.sent = []  # (kiedy, nadawca) z ostatniej minuty
+
+    def allows(self, peer, now):
+        self.sent = [s for s in self.sent if now - s[0] < 60]
+        return len(self.sent) < ALL_REPLIES and sum(s[1] == peer for s in self.sent) < PEER_REPLIES
+
+    def add(self, peer, now):
+        self.sent.append((now, peer))
+
+
 class Images(object):
     """Wszystkie metody woła Engine albo Chat, trzymając blokadę silnika."""
 
@@ -85,6 +103,8 @@ class Images(object):
         self.store = engine.store
         self.answers = []  # krótkie odpowiedzi do nadania: (kiedy, rozmówca, ścieżka, treść)
         self.answered = {}  # (rozmówca, treść) -> kiedy, żeby nie odpowiadać na każdą kopię
+        self.replies = Replies()
+        self.unknown = {}  # nadawca -> kiedy odpowiedzieliśmy o nieznanym obrazku
         path = self.store.path
         self.folder = None if path == ':memory:' else os.path.join(os.path.dirname(path), 'obrazki')
         for row, image in self.store.active_images(('odebrano',)):  # odebrane przez starszą wersję
@@ -114,10 +134,15 @@ class Images(object):
             except (OSError, ValueError, IndexError) as error:
                 logging.getLogger(__name__).warning('Nie zapisano obrazka do pliku: %s', error)
 
-    def _answer(self, peer, image, body, now):
+    def _answer(self, peer, image, body, now, asked=True):
+        """`asked`: na ramkę z eteru, więc z limitem; False po kliknięciu użytkownika."""
         text = '#%{}{}'.format(image['ref'], body)
         if now - self.answered.get((peer, text), 0) < ANSWER_GAP:
             return
+        if asked:
+            if not self.replies.allows(peer, now):
+                return
+            self.replies.add(peer, now)
         self.answered = dict((k, t) for k, t in self.answered.items() if now - t < ANSWER_GAP)
         self.answered[peer, text] = now
         self.answers = self.answers[-20:] + [(now, peer, self._path(peer, image), text)]
@@ -201,8 +226,13 @@ class Images(object):
         want = [i for i in range(len(image['parts']) if image else 0) if mask >> i & 1]
         if image and image.get('rounds', 0) >= ROUNDS:
             return
-        if not row or row['state'] in ('anulowano', 'odrzucono'):
-            self._answer(peer, image or {'ref': ref, 'via': 'b'}, '-', now)
+        if not row:
+            self.unknown = dict((k, t) for k, t in self.unknown.items() if now - t < UNKNOWN_GAP)
+            if peer not in self.unknown and self.replies.allows(peer, now):
+                self.unknown[peer] = now
+                self._answer(peer, {'ref': ref, 'via': 'b'}, '-', now)
+        elif row['state'] in ('anulowano', 'odrzucono'):
+            self._answer(peer, image, '-', now)
         elif want and row['state'] != 'potwierdzono' and not (  # kopia tej samej prośby z przekaźnika
                 mask == image.get('mask') and now - image['asked'] < ANSWER_GAP):
             image.update(want=want, left=len(want), mask=mask, asked=now, last=now, tries=0, blind='',
@@ -216,7 +246,8 @@ class Images(object):
         ref, codec, via, crc = (found.group(n) for n in (5, 7, 8, 9))
         long = len(found.group(4) or '')
         if not (all(bitmap.MIN_SIDE <= s <= bitmap.MAX_SIDE for s in (width, height))
-                and 1 <= count <= MAX_PARTS):
+                and 1 <= count <= MAX_PARTS
+                and (count - 1) * PARTS[long] < bitmap.max_text(width, height, levels)):
             return
         row, image = self.store.find_image(peer, 'in', ref)
         same = image and (image['crc'], image['codec'], image['w'], image['h'], len(image['parts']),
@@ -226,6 +257,8 @@ class Images(object):
             return self._answer(peer, image, '+', now)
         if same and row['state'] == 'anulowano':
             return self._answer(peer, image, '!', now)
+        if same and row['state'] == 'niepelny' and image.get('broken', 0) >= MAX_BROKEN:
+            return
         if not same or row['state'] != 'odbieranie':
             if len(self.store.active_images(IN)) >= MAX_INCOMING:
                 return
@@ -245,6 +278,8 @@ class Images(object):
         row, image = self.store.find_image(peer, 'in', ref)
         if not row or row['state'] not in ('odbieranie', 'niepelny') or index >= len(image['parts']):
             return
+        if row['state'] == 'niepelny' and image.get('broken', 0) >= MAX_BROKEN:
+            return
         if len(text) > PARTS[image.get('long', 0)]:
             return
         if image['parts'][index] is not None:
@@ -263,7 +298,7 @@ class Images(object):
         if bitmap.checksum(image['w'], image['h'], bits, levels) != image['crc']:
             image.update(parts=[None] * len(image['parts']), left=len(image['parts']), due=now + 3)
             image['broken'] = image.get('broken', 0) + 1
-            return self._save(row, image, 'odbieranie' if image['broken'] < 3 else 'niepelny')
+            return self._save(row, image, 'odbieranie' if image['broken'] < MAX_BROKEN else 'niepelny')
         image['bits'] = base64.b64encode(bits).decode('ascii')
         self._save(row, image, 'odebrano')
         self._answer(peer, image, '+', now)
@@ -333,7 +368,7 @@ class Images(object):
             image['want'] = []
             self._save(row, image, 'anulowano')
             if told:
-                self._answer(row['peer'], image, '!' if row['dir'] == 'in' else '-', time.time())
+                self._answer(row['peer'], image, '!' if row['dir'] == 'in' else '-', time.time(), False)
 
     def drop(self, hidden):
         """Jak cancel, ale bez zawiadamiania rozmówcy."""

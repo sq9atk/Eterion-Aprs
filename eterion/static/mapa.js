@@ -6,7 +6,7 @@ window.Mapa = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, symbol = Pomoc.symbol, kmText = Pomoc.kmText;
   var now = app.now, ago = app.ago, stamp = app.stamp, distance = app.distance, isRadio = app.isRadio, shown = app.shown, scales = app.scales;
   var howHeard = app.howHeard, motionText = app.motionText, weatherText = app.weatherText, takesMessages = app.takesMessages, asks = app.asks;
-  var markers = {}, tracks = {}, baseLayer = null, baseKey = '', oldLayer = null, ownMarker = null, area = null;
+  var markers = Object.create(null), tracks = Object.create(null), baseLayer = null, baseKey = '', oldLayer = null, ownMarker = null, area = null;
   function iconSize() { return [24 * scales.a, 24 * scales.a]; }
   function tipOptions() { return { direction: 'top', offset: [0, -10 * scales.a] }; }
 
@@ -146,7 +146,7 @@ window.Mapa = function (app) {
     box.removeAttribute('tabindex');
     old.parentNode.replaceChild(box, old);
     // wszystko, co leżało na starej mapie, zniknęło razem z nią; zostają same punkty śladów
-    markers = {};
+    markers = Object.create(null);
     Object.keys(tracks).forEach(function (name) { tracks[name].line = null; tracks[name].dots = {}; });
     gridLayers = [];
     ownMarker = crowdLayer = baseLayer = oldLayer = pathLine = area = null;

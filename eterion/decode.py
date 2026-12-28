@@ -22,7 +22,28 @@ WEATHER = ('temperature', 'humidity', 'pressure', 'wind_direction', 'wind_speed'
 ITEM = re.compile(r'^\)([^!_]{3,9})([!_])(.*)$', re.S)
 
 
+def _endless(value):
+    """inf, NaN albo liczba za duża na float."""
+    return isinstance(value, (int, float)) and not -sys.float_info.max <= value <= sys.float_info.max
+
+
+def finite(value):
+    """Kopia bez takich liczb: JSON z nimi wywraca stronę. W listach zostaje po nich None."""
+    if isinstance(value, dict):
+        out = dict((k, finite(v)) for k, v in value.items() if not _endless(v))
+        if 'EQNS' in out:  # zepsuty przelicznik kanału zastępuje „bez przeliczania”
+            out['EQNS'] = [[0, 1, 0] if any(_endless(n) for n in e) else list(e) for e in value['EQNS']]
+        return out
+    if isinstance(value, (list, tuple)):
+        return [None if _endless(v) else finite(v) for v in value]
+    return value
+
+
 def decode(frame):
+    return finite(_decode(frame))
+
+
+def _decode(frame):
     """Zwraca słownik z kluczem `kind`; `name` to stacja albo obiekt, którego ramka dotyczy."""
     text = frame.text_info()
     if text.startswith('}'):

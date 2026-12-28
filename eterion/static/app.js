@@ -5,11 +5,11 @@
   var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {}, frameText = '', frameTextTimer = 0;
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, symbol = Pomoc.symbol, kmText = Pomoc.kmText, choice = Pomoc.choice;
   var twice = Pomoc.twice, failed = Pomoc.failed;
-  var stations = {}, frames = [], config = null, mapState = {}, clockShift = 0;
+  var stations = Object.create(null), frames = [], config = null, mapState = {}, clockShift = 0;
   var selected = null, stationFrom = 'stations', tab = 'stations', picking = false;
   var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0;
   var beaconState = {}, version = null, bulletins = [];
-  var dirty = { map: {}, list: false, frames: false }, scheduled = false;
+  var dirty = { map: Object.create(null), list: false, frames: false }, scheduled = false;
 
   // --- pomocnicze ---
 
@@ -500,7 +500,7 @@
     if (s && s.lat !== undefined) map.setView([s.lat, s.lon], Math.max(map.getZoom(), zoom));
   }
 
-  var stationRows = {};
+  var stationRows = Object.create(null);
   function stationRow(s) {
     var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
     // APRSdroid: odległość z kierunkiem, pod nią godzina
@@ -576,18 +576,18 @@
     var find = $('search').value.trim().toUpperCase(), all = Object.keys(stations).map(function (k) { return stations[k]; });
     if (tab !== 'stations') return;
     var list = all.filter(function (s) { return shown(s) && matches(s.name, find); });
-    var far = {};  // odległość liczymy raz na stację; bez pozycji trafiają na koniec
+    var far = Object.create(null);  // odległość liczymy raz na stację; bez pozycji trafiają na koniec
     if (sortNear) list.forEach(function (s) { var d = distance(s); far[s.name] = d ? d.km : 1e9; });
     list.sort(function (a, b) { return (far[a.name] - far[b.name]) || b.ts - a.ts; });
     // Wiersze zostają między odświeżeniami; przestawiamy i zmieniamy tylko to, co się zmieniło
-    var ul = $('stations'), used = {};
+    var ul = $('stations'), used = Object.create(null);
     place(ul, list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = stationRow(s)); }), stationRows, used);
     stationRows = used;
     showEmpty('stations', list, all, 'Żadna stacja nie pasuje.', 'Czekam na pierwszą stację.');
     $('stations-clear').hidden = !all.length;
   }
 
-  var weatherRows = {};
+  var weatherRows = Object.create(null);
   function weatherRow(s) {
     var row = weatherRows[s.name], w = s.weather, d = distance(s);
     var when = (d ? kmText(d.km) + ', ' : '') + ago(s.weather_ts || s.ts);
@@ -619,13 +619,13 @@
     var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.weather; });
     var list = all.filter(function (s) { return matches(s.name, find); });
     list.sort(function (a, b) { return (b.weather_ts || b.ts) - (a.weather_ts || a.ts); });
-    var used = {};
+    var used = Object.create(null);
     place($('weather'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = weatherRow(s)); }), weatherRows, used);
     weatherRows = used;
     showEmpty('weather', list, all, 'Żaden raport nie pasuje.', 'Nie odebrano jeszcze żadnego raportu pogodowego.');
   }
 
-  var telemetryRows = {};
+  var telemetryRows = Object.create(null);
   function telemetryRow(s) {
     var row = telemetryRows[s.name], t = s.telemetry, d = distance(s);
     var when = (d ? kmText(d.km) + ', ' : '') + ago(s.telemetry_ts || s.ts);
@@ -656,7 +656,7 @@
     var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.telemetry; });
     var list = all.filter(function (s) { return matches(s.name, find); });
     list.sort(function (a, b) { return (b.telemetry_ts || b.ts) - (a.telemetry_ts || a.ts); });
-    var used = {};
+    var used = Object.create(null);
     place($('telemetry'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = telemetryRow(s)); }), telemetryRows, used);
     telemetryRows = used;
     showEmpty('telemetry', list, all, 'Żaden raport nie pasuje.', 'Nie odebrano jeszcze żadnej telemetrii.');
@@ -1561,7 +1561,7 @@
   function flush() {
     scheduled = false;
     var changed = dirty.map;
-    dirty.map = {};
+    dirty.map = Object.create(null);
     Object.keys(changed).forEach(function (n) { mapa.drawStation(n, changed[n] === 2); });
     if (Object.keys(changed).length) { mapa.drawDots(); mapa.drawCrowd(); }
     if (selected && changed[selected] === 2) drawDetails();
@@ -1683,7 +1683,7 @@
       api('/api/state').then(function (state) {
         $('lost').hidden = true;
         clockShift = state.now - Date.now() / 1000;
-        var fresh = {};
+        var fresh = Object.create(null);
         state.stations.forEach(function (s) { fresh[s.name] = s; });
         Object.keys(stations).forEach(function (n) { if (!fresh[n]) removeStation(n); });
         stations = fresh;

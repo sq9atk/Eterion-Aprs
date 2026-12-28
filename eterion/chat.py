@@ -110,7 +110,10 @@ class Chat(object):
         # potwierdzamy tylko to, co przyszło drogą, którą sami nadajemy
         if source not in self.engine.ways() or now - self.acked.get((peer, number), 0) < ACK_GAP:
             return
-        if self.engine.transmit(':{:<9}:ack{}'.format(peer, number), self.path(peer)):
+        replies = self.images.replies  # wspólny limit z odpowiedziami o obrazkach
+        if replies.allows(peer, now) and self.engine.transmit(':{:<9}:ack{}'.format(peer, number), self.path(peer)):
+            replies.add(peer, now)
+            self.acked = dict((k, t) for k, t in self.acked.items() if now - t < ACK_GAP)
             self.acked[peer, number] = now
 
     def _answered(self, peer, number, state):

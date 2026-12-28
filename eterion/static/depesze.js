@@ -3,7 +3,7 @@
 window.Depesze = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, cross = Pomoc.cross, failed = Pomoc.failed, paint = Pomoc.paint;
   var ago = app.ago, clock = app.clock, wysylka = window.Wysylka();
-  var chats = {}, chatPeer = null, chatRows = [];
+  var chats = Object.create(null), chatPeer = null, chatRows = [];
   var STATE = { czeka: 'czeka na nadanie', przekazano: 'w Direwolfie', nadano: 'nadano', potwierdzono: 'potwierdzono', odrzucono: 'odrzucono', brak: 'brak odpowiedzi', anulowano: 'anulowano', bez_odpowiedzi: 'nadano w całości, bez czekania na odpowiedź',
     wyslano: 'nadano do siebie', wrocilo: 'wróciła z eteru', bez_nadawania: 'do siebie, bez nadawania',
     zapowiedz: 'czekam na odpowiedź rozmówcy', wysylanie: 'wysyłam', odbieranie: 'odbieram', niepelny: 'niepełny' };
@@ -199,7 +199,7 @@ window.Depesze = function (app) {
   // --- zdarzenia z programu ---
 
   function seed(list) {
-    chats = {};
+    chats = Object.create(null);
     list.forEach(function (c) { chats[c.peer] = c; });
     if (chatPeer) loadChat();
   }
