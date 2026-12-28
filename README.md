@@ -58,7 +58,7 @@ Znaki i treści na zrzutach są zmyślone.
 
 ## Instalacja
 
-Jedna paczka działa na Ubuntu od 14.04 do 24.04. **[Pobierz najnowszą paczkę .deb](https://github.com/sq9atk/Eterion-Aprs/releases/latest)** (jest też w [artykule na vhf.com.pl](https://vhf.com.pl/artykuly/eterion-aprs)) i zainstaluj:
+Jedna paczka działa na Ubuntu od 14.04 do 26.04. **[Pobierz najnowszą paczkę .deb](https://github.com/sq9atk/Eterion-Aprs/releases/latest)** (jest też w [artykule na vhf.com.pl](https://vhf.com.pl/artykuly/eterion-aprs)) i zainstaluj:
 
     sudo apt install ./eterion_*_all.deb
 
