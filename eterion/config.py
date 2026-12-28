@@ -25,6 +25,7 @@ DEFAULTS = {
     'path': 'WIDE2-1',  # depesze, biuletyny, zapytania; beacon ma własną w 'beacon'
     'ascii': True,
     'transmit': False,
+    'remember': True,  # stacje i ramki zostają na listach po zamknięciu programu
     'beacon': {'radio': False, 'net': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},  # radio, net: automatycznie w eter i do APRS-IS
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
              'from': '', 'to': '', 'subject': ''},
@@ -230,6 +231,7 @@ def validate(raw, old=None):
         'path': valid_path(c['path']),
         'ascii': bool(c['ascii']),
         'transmit': bool(c['transmit']),
+        'remember': bool(c['remember']),
         'beacon': {
             'radio': bool(b['radio']),
             'net': bool(b['net']),

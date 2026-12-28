@@ -966,6 +966,7 @@
     ['lat', 'lon', 'path', 'map', 'map_tone', 'theme', 'spam_count', 'spam_minutes'].forEach(function (k) { field(k).value = config[k] === null || config[k] === undefined ? '' : config[k]; });
     field('ascii').checked = config.ascii;
     field('transmit').checked = config.transmit;
+    field('remember').checked = config.remember;
     ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
       Object.keys(config[g]).forEach(function (k) {
         var f = field(g + '.' + k);
@@ -978,7 +979,7 @@
   }
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
-    var out = { call: getCall(field('call'), field('ssid')), lat: coord('lat'), lon: coord('lon'), map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked };
+    var out = { call: getCall(field('call'), field('ssid')), lat: coord('lat'), lon: coord('lon'), map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked, remember: field('remember').checked };
     ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); if (f) out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });

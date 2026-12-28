@@ -100,8 +100,10 @@ def main():
 
     def make_engine():
         store = Store(os.path.join(config.DATA_DIR, 'historia.db'))
-        store.clear_heard()  # po otwarciu listy są puste; to, co było, zostało w dzienniku
-        return Engine(store, config.load(config_path), config_path, Journal(config.LOG_DIR), Direwolf())
+        settings = config.load(config_path)
+        if not settings['remember']:
+            store.clear_heard()  # po otwarciu listy są puste; to, co było, zostało w dzienniku
+        return Engine(store, settings, config_path, Journal(config.LOG_DIR), Direwolf())
 
     panel = server.panel = modes.Panel(server, config.CONFIG_DIR, make_engine)
     panel.answerer = szukaj.Answerer(args.port)
