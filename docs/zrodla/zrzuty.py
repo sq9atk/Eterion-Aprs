@@ -345,11 +345,10 @@ def glowne(st):
         st.zrzut('lampki-' + nazwa, 'header', szer=282)
     st.idz(PORT)
     # mapa
-    siatka = 'const s=document.querySelector("#siatka");s.value=%d;s.onchange()'
-    st.js('{' + siatka % 3 + '}')
+    siatka(st, 3)
     time.sleep(1)
     st.zrzut('siatka', '#map')
-    st.js('{' + siatka % 0 + '}')
+    siatka(st, 0)
     st.js('localStorage.setItem("zakladki",JSON.stringify(["Dom","Śląsk","Beskidy","Cała Polska"].map((n,i)=>({id:"z"+i,n:n,lat:50,lon:19,z:9,c:9-i,t:1}))))')
     st.klik('[title="Zakładki mapy"]')
     st.zrzut('zakladki', '#map')
@@ -537,6 +536,14 @@ def motywy(st):
     st.zrzut('najmniejszy')
 
 
+def siatka(st, poziom):
+    """0 chowa siatkę, 1-5 pokazuje ją z tyloma poziomami."""
+    if poziom:
+        st.wpisz('#siatka', str(poziom))
+    st.js('(()=>{const b=document.querySelector(\'[title^="Siatka lokatorów"]\');if((b.getAttribute("aria-pressed")==="true")!==%s)b.click()})()'
+          % ('true' if poziom else 'false'))
+
+
 def detale(st, ile):
     for _ in range(ile):
         st.klik('#scale-d-more', .3)
@@ -573,7 +580,7 @@ def github(st):
     st.okno(1280, 1150)
     obrazek(st, 'kot.jpg', 'Pozdrawiam!', 96, True)
     st.okno(1280, 760)
-    for nazwa, motyw, ton, cien, temp, siatka, zoom, tab in (
+    for nazwa, motyw, ton, cien, temp, poziom, zoom, tab in (
             ('morski', 'morski', 'morska', '0', False, 0, 11, 'stations'),
             ('wojskowy', 'wojskowy', 'wojskowa', '0', False, 3, 11, 'frames'),
             ('depesze', 'kremowy', 'kremowa', '0', False, 0, 11, 'chats'),
@@ -587,7 +594,7 @@ def github(st):
         st.wpisz('#tab-settings [name=map_tone]', ton)
         time.sleep(1)
         st.wpisz('#cieniowanie', cien)
-        st.wpisz('#siatka', str(siatka))
+        siatka(st, poziom)
         st.js('(()=>{const e=document.querySelector("#temperatury");if(e.checked!==%s)e.click()})()' % ('true' if temp else 'false'))
         if nazwa == 'teren':
             detale(st, 3)

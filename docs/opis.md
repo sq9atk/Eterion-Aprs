@@ -33,7 +33,7 @@ Przy włączonym radiu i przyjętym passcode własne ramki idą i w eter, i do A
 
 ## Przyciski na mapie
 
-Przycisk pełnego ekranu jest w prawym górnym rogu mapy. Pozostałe stoją w słupku w prawym dolnym rogu: przybliżanie i oddalanie, „Moja lokalizacja”, która pokazuje Twoją stację, „Zakładki mapy”, rzeźba terenu i siatka lokatorów. Siatka ma do pięciu poziomów, od JO do JO90mg55ab; ich liczbę i napisy (lokatory, współrzędne dziesiętne albo stopnie i minuty) wybiera się w Ustawieniach → Mapa.
+Przycisk pełnego ekranu jest w prawym górnym rogu mapy. Pozostałe stoją w słupku w prawym dolnym rogu: przybliżanie i oddalanie, „Moja lokalizacja”, która pokazuje Twoją stację, „Zakładki mapy”, rzeźba terenu i siatka lokatorów. Przycisk siatki ją włącza i wyłącza. Siatka ma do pięciu poziomów, od JO do JO90mg55ab; ich liczbę i napisy (lokatory, współrzędne dziesiętne albo stopnie i minuty) wybiera się w Ustawieniach → Mapa.
 
 Zakładka zapamiętuje miejsce i przybliżenie mapy. Można ją nazwać (bez nazwy dostaje lokator środka mapy), przemianować i usunąć. Na górze są najczęściej używane. Jest ich najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zakładki zapisują się na komputerze, na którym otwarte jest okno.
 

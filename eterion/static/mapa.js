@@ -223,7 +223,7 @@ window.Mapa = function (app) {
 
   // --- siatka lokatorów (QTH): pięć poziomów jak w lokatorze, od pola JO do JO90mg55ab ---
 
-  var gridLayers = [], gridDark = false, gridMode = 0;  // do którego poziomu, 0 to bez siatki
+  var gridLayers = [], gridDark = false, gridOn = false, gridLevel = 5;  // do którego poziomu
   $('lokatory').onchange = function () { localStorage.setItem('lokatory', this.value); drawGrid(); };
   function locator(lat, lon, level) {
     var x = lon + 180, y = lat + 90, up = 'ABCDEFGHIJKLMNOPQR', low = 'abcdefghijklmnopqrstuvwx';
@@ -248,11 +248,11 @@ window.Mapa = function (app) {
   function drawGrid() {
     gridLayers.forEach(function (l) { map.removeLayer(l); });
     gridLayers = [];
-    if (!gridMode) return;
+    if (!gridOn) return;
     // Poziomy są w sobie zagnieżdżone: przy przybliżaniu grubsze linie zostają na miejscu, a między nimi dochodzą
     // drobniejsze, gdy ich oczko ma już 20 px. Najdrobniejsze widoczne są słabsze, a całkiem drobne ledwo widać.
     var perDegree = 256 * Math.pow(2, map.getZoom()) / 360, finest = 0, named = 0;
-    GRID_LEVELS.slice(0, gridMode).forEach(function (l, k) {
+    GRID_LEVELS.slice(0, gridLevel).forEach(function (l, k) {
       if (l[0] * perDegree >= 20) finest = k;
       if (l[0] * perDegree >= 100) named = k;  // napisy rzadziej niż linie
     });
@@ -287,28 +287,28 @@ window.Mapa = function (app) {
       }
     }
   }
-  // Przycisk chodzi w kółko po tych samych poziomach co lista w Ustawieniach: bez siatki, 1 … 5
+  // Przycisk tylko pokazuje i chowa siatkę; liczbę poziomów (1 … 5) wybiera się w Ustawieniach
   var gridButton = mapButton('Siatka lokatorów', 'M1.5 1.5h13v13h-13zM5.8 1.5v13M10.2 1.5v13M1.5 5.8h13M1.5 10.2h13', function () {
-    setGrid((gridMode + 1) % (GRID_LEVELS.length + 1));
-  });
-  $('siatka').onchange = function () { setGrid(+this.value); };
-  function savedGrid() {  // dawna „siatka” (1 zwykła, 2 gęsta) sama dobierała podział do zbliżenia, tak jak dziś komplet poziomów
-    var v = localStorage.getItem('siatka-poziom');
-    return v === null ? (+localStorage.getItem('siatka') ? 5 : 0) : Math.max(0, Math.min(5, Math.round(+v) || 0));
-  }
-  function setGrid(mode) {
-    localStorage.setItem('siatka-poziom', mode);
-    gridMode = mode;
-    showGridMode();
+    localStorage.setItem('siatka-widac', gridOn ? '0' : '1');
+    readGrid();
     drawGrid();
-  }
-  function showGridMode() {
-    var list = $('siatka');
-    list.value = gridMode;
-    var title = 'Siatka lokatorów: ' + list.options[list.selectedIndex].text;
+  });
+  $('siatka').onchange = function () {
+    localStorage.setItem('siatka-widac', gridOn ? '1' : '0');  // starszy zapis miał widoczność w samym poziomie
+    localStorage.setItem('siatka-poziom', this.value);
+    readGrid();
+    drawGrid();
+  };
+  function readGrid() {
+    var level = localStorage.getItem('siatka-poziom'), shown = localStorage.getItem('siatka-widac');
+    // do 1.0.9 poziom 0 znaczył „bez siatki”, a jeszcze wcześniej była sama „siatka” (1 zwykła, 2 gęsta)
+    gridOn = shown === null ? +(level === null ? localStorage.getItem('siatka') : level) > 0 : shown === '1';
+    gridLevel = /^[1-5]$/.test(level) ? +level : 5;
+    $('siatka').value = gridLevel;
+    var title = 'Siatka lokatorów: ' + (gridOn ? 'włączona' : 'wyłączona');
     gridButton.title = title;
     gridButton.setAttribute('aria-label', title);
-    gridButton.setAttribute('aria-pressed', gridMode > 0);
+    gridButton.setAttribute('aria-pressed', gridOn);
   }
 
   var odczyt = window.Odczyt(front, locator);
@@ -318,10 +318,9 @@ window.Mapa = function (app) {
 
   // Bieżące wartości leżą pod swoimi kluczami, a „mapa-motywy” trzyma te z pozostałych motywów i nazwę bieżącego.
   // Motyw wybrany pierwszy raz przejmuje to, co było na mapie.
-  var THEME_KEYS = ['siatka-poziom', 'lokatory', 'rzezba', 'temperatury', 'gestosc', 'apla', 'skala-tlo'];
+  var THEME_KEYS = ['siatka-poziom', 'siatka-widac', 'lokatory', 'rzezba', 'temperatury', 'gestosc', 'apla', 'skala-tlo'];
   function showSwitches() {  // rzeźbę i tło pod znakiem pokazuje setBase
-    gridMode = savedGrid();
-    showGridMode();
+    readGrid();
     var text = localStorage.getItem('lokatory');  // „1” z dawnego pola wyboru to nadal lokatory
     $('lokatory').value = /^[0-3]$/.test(text) ? text : '1';
     $('temperatury').checked = localStorage.getItem('temperatury') === '1';
