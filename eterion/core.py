@@ -14,7 +14,7 @@ from .chat import Chat
 from .decode import decode
 from .digis import Digis
 from .direwolf import LOCAL
-from .images import MAX_INFO, MAX_PARTS, PARTS, gap, part_count
+from .images import MAX_PARTS, PARTS, gap, part_count
 from .links import AgwLink, AprsIsLink, KissLink
 from .mail import Mail
 from .odbior import Reception
@@ -618,8 +618,6 @@ class Engine(object):
         self._not_blocked(peer)
         width, height, bits, levels = self._picture(data)
         long = self._frame_length(data)
-        if PARTS[long] > MAX_INFO and 'radio' not in self.ways():
-            raise cfg.ConfigError('Ramki 512 i 1024 bajty idą tylko przez radio. Wybierz krótsze.')
         if part_count(self._encoded(data, width, height, bits, levels), long) > MAX_PARTS:
             raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
         with self.lock:
