@@ -315,6 +315,7 @@ option { background-color: var(--bg); color: var(--ink); }
 .leaflet-bar a { background: var(--bg); color: var(--ink); border-color: var(--line); }
 :root .leaflet-bar a:hover, :root .leaflet-bar a:focus { background: var(--soft); }  /* Leaflet ma tu swoje prawie białe tło */
 .leaflet-touch .leaflet-bar { border-color: var(--line); }
+.leaflet-bar .zoom-level { display: block; width: calc(30px * var(--u)); height: calc(24px * var(--u)); background: var(--bg); color: var(--dim); border-bottom: 1px solid var(--line); font-weight: 700; font-size: calc(13px * var(--u)); line-height: calc(24px * var(--u)); text-align: center; cursor: default; }
 .leaflet-bar a.map-button { display: flex; align-items: center; justify-content: center; }
 a.map-button svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.6; }
 
@@ -501,7 +502,7 @@ summary { cursor: pointer; }
 .aprsdroid .mark .call, .aprsdroid .mark.net .call { padding: 0 2px; background: none; color: #000; font: 400 calc(13px * var(--t))/calc(16px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace;
   text-shadow: 0 0 3px #c8ffc8, 0 0 3px #c8ffc8, 0 0 2px #c8ffc8, 0 0 2px #c8ffc8; }
 .aprsdroid .mark.net .call { color: #30307a; }
-.aprsdroid .leaflet-bar a { background: #222; color: #fff; border-color: #444; }
+.aprsdroid .leaflet-bar a, .aprsdroid .leaflet-bar .zoom-level { background: #222; color: #fff; border-color: #444; }
 .aprsdroid .leaflet-control-attribution { background: #ffffffcc; color: #333; }
 .aprsdroid .leaflet-control-attribution a { color: #0078a8; }
 .aprsdroid .leaflet-tooltip { border-radius: 2px; background: #222; }

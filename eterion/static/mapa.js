@@ -123,6 +123,8 @@ window.Mapa = function (app) {
     corner.appendChild(gestosc.box);
     corner.appendChild(skala.box);
     drawScale();
+    zoomBox.insertBefore(zoomLevel, zoomBox.children[1]);
+    showZoom();
     buttons.forEach(function (b) { zoomBox.appendChild(b); });
     map.getContainer().querySelector('.leaflet-top.leaflet-right').appendChild(fullBox);
     map.getContainer().querySelector('.leaflet-control-container').appendChild(bookmarks.panel);
@@ -158,6 +160,11 @@ window.Mapa = function (app) {
     $(id).onchange = function () { localStorage.setItem(id, this.checked ? '1' : '0'); drawScale(); };
   });
   var skala = window.Skala(), gestosc = window.Gestosc();
+  // numer powiększenia między plusem a minusem; samo pokazuje, nie jest przyciskiem
+  var zoomLevel = document.createElement('span');
+  zoomLevel.className = 'zoom-level';
+  zoomLevel.title = 'Poziom powiększenia mapy';
+  function showZoom() { zoomLevel.textContent = Math.round(map.getZoom()); }
   build(localStorage.getItem('mapa-silnik') !== '', view.lat || 52.1, view.lon || 19.4, view.zoom || 6);
 
   // przyciski mapy w jednym słupku: +, −, moja lokalizacja, zakładki…; pełny ekran osobno w prawym górnym rogu
@@ -203,6 +210,7 @@ window.Mapa = function (app) {
     var c = map.getCenter();
     localStorage.setItem('widok', JSON.stringify({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }));
     $('map').classList.toggle('far', map.getZoom() < 9);
+    showZoom();
     area = null;
     drawCrowd();  // od razu, żeby pola nie mignęły w starym miejscu
     app.moved();
