@@ -107,6 +107,7 @@ class Images(object):
         self.unknown = {}  # nadawca -> kiedy odpowiedzieliśmy o nieznanym obrazku
         path = self.store.path
         self.folder = None if path == ':memory:' else os.path.join(os.path.dirname(path), 'obrazki')
+        self.store.drop_empty_images()
         for row, image in self.store.active_images(('odebrano',)):  # odebrane przez starszą wersję
             if row['dir'] == 'in' and 'file' not in image:
                 self._export(row, image)

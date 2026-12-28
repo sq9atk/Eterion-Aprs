@@ -457,6 +457,14 @@ class LongTest(unittest.TestCase):
             row = self.b.store.messages('SP3ABC-1')[-1]
             self.assertEqual((row['state'], row['image']['bits']), ('odebrano', data['bits']))
 
+    def test_resztki_po_nieudanym_wyslaniu_znikaja(self):
+        store = self.a.store
+        store.set_chat('SQ9XYZ', None)
+        store.add_message('SQ9XYZ', 'out', 1, 'Obrazek 8x8', None, 'zapowiedz', 'radio')
+        self.assertEqual(len(store.chats()[0]['sending']), 1)
+        store.drop_empty_images()
+        self.assertEqual((store.chats()[0]['sending'], store.messages('SQ9XYZ')), ([], []))
+
     def test_dosyla_zgubione_dlugie_ramki(self):
         lost = []
 

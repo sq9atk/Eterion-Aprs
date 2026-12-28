@@ -251,6 +251,13 @@ class Store(object):
                         'left': image and image['left'], 'count': image and image['count']})
         return out
 
+    def drop_empty_images(self):
+        """Depesze obrazka bez obrazka (program padł w trakcie wysyłania): wisiałyby jako „wysyłane” bez końca."""
+        with self.lock:
+            self.db.execute("DELETE FROM messages WHERE dir='out' AND state IN ('zapowiedz', 'wysylanie') "
+                            "AND id NOT IN (SELECT message_id FROM images)")
+            self.db.commit()
+
     def set_chat(self, peer, path):
         with self.lock:
             self.db.execute('INSERT OR IGNORE INTO chats(peer) VALUES(?)', (peer,))
