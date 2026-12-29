@@ -595,8 +595,8 @@ def siatka(st, poziom):
     """0 chowa siatkę, 1-5 pokazuje ją z tyloma poziomami."""
     if poziom:
         st.wpisz('#siatka', str(poziom))
-    st.js('(()=>{const b=document.querySelector(\'[title^="Siatka lokatorów"]\');if((b.getAttribute("aria-pressed")==="true")!==%s)b.click()})()'
-          % ('true' if poziom else 'false'))
+    st.js('(()=>{const b=document.querySelector(\'[title^="%s"]\');if((b.getAttribute("aria-pressed")==="true")!==%s)b.click()})()'
+          % ('Locator grid' if EN else 'Siatka lokatorów', 'true' if poziom else 'false'))
 
 
 def detale(st, ile):
@@ -629,10 +629,10 @@ def github(st):
     st.okno(1280, 760)
     zakladka(st, 'chats')
     st.napis('#chats', 'SQ9TST-9')
-    st.wpisz('#chat-send textarea', 'Slysze Cie bardzo dobrze. Gdzie jedziesz?')
+    st.wpisz('#chat-send textarea', 'Copy you very well. Where are you going?' if EN else 'Slysze Cie bardzo dobrze. Gdzie jedziesz?')
     st.js('document.querySelector("#chat-send").requestSubmit()')
     time.sleep(3)
-    radio('SQ9TST-9', ':SP9ABC   :Na spotkanie klubu. Super, 73!{8', DEM)
+    radio('SQ9TST-9', ':SP9ABC   :' + ('To the club meeting. Great, 73!' if EN else 'Na spotkanie klubu. Super, 73!') + '{8', DEM)
     time.sleep(1)
     st.okno(1280, 1150)
     obrazek(st, 'kot.jpg', 'Greetings!' if EN else 'Pozdrawiam!', 96, True)

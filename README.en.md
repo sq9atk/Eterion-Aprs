@@ -12,7 +12,7 @@ A lighter and simpler alternative to Xastir, which hangs and is overloaded with 
 
 [**Download .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Installation](#installation) · [Pictures](#pictures-over-aprs) · [Features](#features) · [Gallery](#gallery) · [Manual (PDF)](docs/manual.pdf)
 
-![Map with stations and the list of heard stations, Marine theme](docs/zrzuty/morski.jpg)
+![Map with stations and the list of heard stations, Marine theme](docs/zrzuty/en/morski.jpg)
 
 </div>
 
@@ -22,7 +22,7 @@ Eterion sends and receives small pictures and photos in ordinary APRS frames, ov
 
 | | |
 |---|---|
-| ![Conversation with a sent photo](docs/zrzuty/depesze.jpg) | ![Picture sending window](docs/zrzuty/wysylanie-obrazka.jpg) |
+| ![Conversation with a sent photo](docs/zrzuty/en/depesze.jpg) | ![Picture sending window](docs/zrzuty/en/wysylanie-obrazka.jpg) |
 
 - Up to 256 × 256 points and 6 shades of grey: your own photo or just text.
 - You see the number of frames before sending. A black and white 64 × 64 picture takes about 8 frames and 40 seconds.
@@ -46,20 +46,18 @@ Eterion sends and receives small pictures and photos in ordinary APRS frames, ov
 
 ## Gallery
 
-The screenshots show the Polish interface. The [manual](docs/manual.pdf) has English ones.
-
 | | |
 |---|---|
-| ![Raw frames and locator grid, Military theme](docs/zrzuty/wojskowy.jpg) | ![The program in a small window](docs/zrzuty/male-okno.jpg) |
+| ![Raw frames and locator grid, Military theme](docs/zrzuty/en/wojskowy.jpg) | ![The program in a small window](docs/zrzuty/en/male-okno.jpg) |
 | Frames from radio and internet, Military theme | Small window, icons only |
-| ![Weather reports and temperatures on the map, Dark theme](docs/zrzuty/pogoda.jpg) | ![Map with forests, buildings, waters and terrain relief, Light theme](docs/zrzuty/teren.jpg) |
+| ![Weather reports and temperatures on the map, Dark theme](docs/zrzuty/en/pogoda.jpg) | ![Map with forests, buildings, waters and terrain relief, Light theme](docs/zrzuty/en/teren.jpg) |
 | Weather stations, Dark theme | Forests, buildings, waters and terrain relief, without internet |
-| ![Station list in the APRSdroid theme](docs/zrzuty/aprsdroid.jpg) | ![Locator grid on the map](docs/zrzuty/siatka.jpg) |
+| ![Station list in the APRSdroid theme](docs/zrzuty/en/aprsdroid.jpg) | ![Locator grid on the map](docs/zrzuty/en/siatka.jpg) |
 | APRSdroid theme | Locator grid |
 
 | On a phone | Station details | Direwolf log | Operating mode |
 |---|---|---|---|
-| ![Eterion on a phone](docs/zrzuty/telefon.jpg) | ![Station details](docs/zrzuty/stacja.jpg) | ![Monitor tab](docs/zrzuty/monitor.jpg) | ![Choosing the operating mode](docs/zrzuty/tryb-pracy.jpg) |
+| ![Eterion on a phone](docs/zrzuty/en/telefon.jpg) | ![Station details](docs/zrzuty/en/stacja.jpg) | ![Monitor tab](docs/zrzuty/en/monitor.jpg) | ![Choosing the operating mode](docs/zrzuty/en/tryb-pracy.jpg) |
 
 Callsigns and texts in the screenshots are made up.
 
