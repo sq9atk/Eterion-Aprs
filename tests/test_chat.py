@@ -32,7 +32,8 @@ class ChatTest(unittest.TestCase):
             self.addCleanup(setattr, module, 'time', module.time)
             module.time = self.clock
         self.engine = core.Engine(Store(':memory:'), config.validate(
-            {'call': 'SP3ABC-1', 'lat': 52.4, 'lon': 16.9, 'path': 'WIDE2-1', 'transmit': True}))
+            {'call': 'SP3ABC-1', 'lat': 52.4, 'lon': 16.9, 'path': 'WIDE2-1', 'transmit': True,
+             'beacons': [{'call': 'SP3ABC-1', 'lat': 52.4, 'lon': 16.9, 'path': 'WIDE2-1', 'radio': True, 'net': True}]}))
         self.addCleanup(self.engine.store.close)
         self.link = self.engine.links['radio'] = FakeLink()
 

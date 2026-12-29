@@ -161,9 +161,13 @@ class Engine(object):
 
     def _beacons_after(self, raw):
         """Lista beaconów po zapisaniu stacji: beacon ze znakiem stacji dostaje jej nowy znak, a gdy stał tam,
-        gdzie ona, także nową pozycję."""
+        gdzie ona, także nową pozycję. Przy pierwszym zapisie znaku i pozycji dochodzi pierwszy, wyłączony."""
         old, out = self.config, []
         call = str(raw.get('call') or '').strip().upper()
+        unset = not old['call'] or old['lat'] is None
+        if unset and not old['beacons'] and call and None not in (raw.get('lat'), raw.get('lon')):
+            return [{'call': call, 'lat': raw['lat'], 'lon': raw['lon'], 'path': raw.get('path', old['path']),
+                     'radio': True, 'net': True}]
         for item in old['beacons']:
             if item['call'] == old['call']:
                 if call:
@@ -188,11 +192,8 @@ class Engine(object):
         with self.config_lock:
             if isinstance(raw, dict):  # formularz ich nie wysyła: zmieniają je block() i set_beacons()
                 raw = dict(raw, blocked=self.config['blocked'])
-                raw.pop('beacon', None)
                 if 'beacons' not in raw:
                     raw['beacons'] = self._beacons_after(raw)
-                    if 'beacon' in self.config:  # pierwszy beacon jeszcze czeka na znak i pozycję
-                        raw['beacon'] = self.config['beacon']
             new = cfg.validate(raw, self.config)
             old, self.config = self.config, new
             if self.config_path:
@@ -654,7 +655,7 @@ class Engine(object):
                 item = next((b for b in self.config['beacons'] if b['call'] == str(call).upper()), None)
             if not item:
                 raise cfg.ConfigError('Nie ma takiego beacona' if call is not None
-                                      else 'Najpierw wpisz znak i wskaż pozycję stacji' if 'beacon' in self.config
+                                      else 'Najpierw wpisz znak i wskaż pozycję stacji' if not self.config['call'] or self.config['lat'] is None
                                       else 'Nie ma żadnego beacona. Dodaj go w Ustawieniach')
             state = self._beacon_state(item['call'])
             if state['next']:

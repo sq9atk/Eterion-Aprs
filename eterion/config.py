@@ -26,7 +26,7 @@ DEFAULTS = {
     'ascii': True,
     'transmit': False,
     'remember': True,  # stacje i ramki zostają na listach po zamknięciu programu
-    'beacons': [],  # każdy z własnym znakiem i pozycją; pierwszy dodaje validate()
+    'beacons': [],  # każdy z własnym znakiem i pozycją; pierwszy dodaje Engine przy pierwszym zapisie stacji
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
              'from': '', 'to': '', 'subject': ''},
     'map': 'wektor',  # wbudowana: świeża instalacja ma mapę bez internetu
@@ -176,22 +176,6 @@ def is_blocked(blocked, name):
         re.match(re.escape(entry).replace('\\*', '.*') + r'\Z', f) for entry in blocked if '*' in entry for f in forms)
 
 
-def _first_beacon(saved, path):
-    """Pola pierwszego beacona, jeszcze bez znaku i pozycji. `saved` to dawny beacon główny (klucz `beacon`),
-    a w nowej instalacji pusty słownik."""
-    if not isinstance(saved, dict):
-        raise ConfigError('Złe ustawienia')
-    if 'radio' in saved or 'net' in saved:
-        radio, net = bool(saved.get('radio')), bool(saved.get('net'))
-        enabled = radio or net
-    else:  # do 0.99.6 był jeden przełącznik „enabled” i beacon szedł każdą dostępną drogą
-        enabled = bool(saved.get('enabled'))
-        radio = net = enabled or 'enabled' not in saved
-    return {'symbol': saved.get('symbol'), 'comment': saved.get('comment'), 'minutes': saved.get('minutes', 30),
-            'path': saved.get('path', path),  # do 0.68 była jedna wspólna ścieżka
-            'radio': radio, 'net': net, 'enabled': enabled}
-
-
 def _beacons(items, main):
     """Lista beaconów; `main` to znak stacji, którego passcode jest w „APRS-IS”."""
     if not isinstance(items, list) or len(items) > MAX_BEACONS:
@@ -249,18 +233,6 @@ def validate(raw, old=None):
     if c['lat'] is not None and c['lon'] is not None:
         lat = round(_number(c['lat'], -90, 90, 'Szerokość', float), 6)
         lon = round(_number(c['lon'], -180, 180, 'Długość', float), 6)
-    path, items = valid_path(c['path']), c['beacons']
-    # Klucz `beacon` czeka na znak i pozycję stacji, wtedy staje się zwykłym wpisem na liście i znika.
-    # Ustawienia bez obu kluczy to nowa instalacja; sama lista, także pusta, znaczy, że wpis już był.
-    waiting = raw.get('beacon', None if 'beacons' in raw else {})
-    if waiting is not None:
-        first = _first_beacon(waiting, path)
-        if call and lat is not None:
-            waiting = None
-            if isinstance(items, list) and call not in [b.get('call') for b in items if isinstance(b, dict)]:
-                items = [dict(first, call=call, lat=lat, lon=lon)] + items
-        else:
-            _beacons([dict(first, call='N0CALL', lat=0, lon=0)], '')  # tylko sprawdzenie
     out = {
         'call': call, 'lat': lat, 'lon': lon,
         'direwolf': {
@@ -276,11 +248,11 @@ def validate(raw, old=None):
             'radius': _number(i['radius'], 1, 20000, 'Promień'),
             'passcode': _passcode(i['passcode']),
         },
-        'path': path,
+        'path': valid_path(c['path']),
         'ascii': bool(c['ascii']),
         'transmit': bool(c['transmit']),
         'remember': bool(c['remember']),
-        'beacons': _beacons(items, call),
+        'beacons': _beacons(c['beacons'], call),
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
         'map': _choice(c['map'], MAPS, 'Mapa'),
@@ -294,8 +266,6 @@ def validate(raw, old=None):
         raise ConfigError('APRS-IS wymaga znaku i pozycji stacji')
     if out['transmit'] and not call:
         raise ConfigError('Nadawanie wymaga znaku')
-    if waiting is not None:
-        out['beacon'] = waiting
     return out
 
 
@@ -361,7 +331,7 @@ def _salvage(raw):
                 part = trial
         return part
     first = ('call', 'lat', 'lon')
-    for key in first + tuple(sorted(k for k in list(DEFAULTS) + ['beacon'] if k not in first)):
+    for key in first + tuple(sorted(k for k in DEFAULTS if k not in first)):
         if key not in raw:
             continue
         if key == 'beacons' and isinstance(raw[key], list):

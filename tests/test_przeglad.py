@@ -180,7 +180,8 @@ class FilesTest(unittest.TestCase):
         path = os.path.join(self.dir, 'ustawienia.json')
         good = config.validate({
             'call': 'SP3ABC', 'lat': 52.4, 'lon': 16.9, 'transmit': True, 'theme': 'jasny', 'blocked': ['SP1AAA'],
-            'aprsis': {'enabled': True, 'passcode': '123'}, 'beacon': {'enabled': True, 'minutes': 45},
+            'aprsis': {'enabled': True, 'passcode': '123'}, 
+            'beacons': [{'call': 'SP3ABC', 'lat': 52.4, 'lon': 16.9, 'net': True, 'enabled': True, 'minutes': 45}],
             'smtp': {'enabled': True, 'host': 'a.pl', 'user': 'b@a.pl', 'password': 'tajne', 'to': 'c@a.pl'}})
         first = good['beacons'][0]
         second = dict(first, call='SP3ABC-7')

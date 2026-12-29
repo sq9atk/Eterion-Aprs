@@ -41,7 +41,8 @@ class Paths(unittest.TestCase):
     def setUp(self):
         self.store = Store(':memory:')
         self.addCleanup(self.store.close)
-        self.config = config.validate({'call': 'SQ9ATK', 'lat': 50.3, 'lon': 18.9, 'path': 'WIDE1-1', 'transmit': True})
+        self.config = config.validate({'call': 'SQ9ATK', 'lat': 50.3, 'lon': 18.9, 'path': 'WIDE1-1', 'transmit': True,
+                                       'beacons': [{'call': 'SQ9ATK', 'lat': 50.3, 'lon': 18.9, 'path': 'WIDE1-1', 'radio': True, 'net': True}]})
         self.engine = core.Engine(self.store, self.config)
         self.link = self.engine.links['radio'] = FakeLink()
 

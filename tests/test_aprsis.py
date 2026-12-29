@@ -92,6 +92,7 @@ class AprsIsSendTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         c = config.validate({
             'call': 'SP3ABC-5', 'lat': 52.4, 'lon': 16.9, 'transmit': True,
+            'beacons': [{'call': 'SP3ABC-5', 'lat': 52.4, 'lon': 16.9, 'path': 'WIDE2-1', 'radio': True, 'net': True}],
             'direwolf': {'enabled': radio, 'port': 1},
             'aprsis': {'enabled': True, 'host': '127.0.0.1', 'port': self.server.port, 'passcode': passcode}})
         engine = Engine(Store(os.path.join(folder.name, 'h.db')), c)

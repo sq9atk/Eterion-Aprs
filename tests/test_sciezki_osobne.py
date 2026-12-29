@@ -16,46 +16,10 @@ class Clock(object):
         return self.now
 
 
-def old(**beacon):
-    """Beacon z ustawień, w których był jeszcze główny (klucz `beacon`)."""
-    out = config.validate(dict(BASE, beacon=beacon, beacons=[]))
-    assert 'beacon' not in out
-    return out['beacons'][0]
-
-
-class Migration(unittest.TestCase):
-    def test_main_beacon_becomes_first_entry(self):
-        extra = {'call': 'SP3ABC-7', 'lat': 50, 'lon': 19, 'net': True, 'enabled': True}
-        main = {'radio': True, 'net': False, 'minutes': 45, 'symbol': '/>', 'comment': 'dom', 'path': 'WIDE2-2'}
-        out = config.validate(dict(BASE, beacon=main, beacons=[extra]))
-        self.assertEqual(out['beacons'][0], dict(main, call='SP3ABC', lat=52.4, lon=16.9, enabled=True, passcode=''))
-        self.assertEqual([b['call'] for b in out['beacons']], ['SP3ABC', 'SP3ABC-7'])
-        self.assertEqual(config.validate(out), out)
-
-    def test_turned_off_stays_off(self):
-        for beacon in ({'radio': False, 'net': False}, {'enabled': False}):
-            entry = old(**beacon)
-            self.assertEqual((entry['radio'], entry['net'], entry['enabled']), (False, False, False))
-
-    def test_main_and_ten_extra_fit(self):
-        extra = [{'call': 'SP3ABC-{}'.format(n), 'lat': 50, 'lon': 19} for n in range(1, 11)]
-        self.assertEqual(len(config.validate(dict(BASE, beacon={'radio': True}, beacons=extra))['beacons']), 11)
-
-    def test_old_settings_copy_common_path(self):
-        self.assertEqual(old(enabled=True)['path'], 'WIDE1-1,WIDE2-1')
-        self.assertEqual(old(path='')['path'], '')
-
-    def test_old_switch_turns_on_both_ways(self):
-        for beacon, expected in (({'enabled': True}, (True, True, True)), ({'net': True}, (False, True, True))):
-            entry = old(**beacon)
-            self.assertEqual((entry['radio'], entry['net'], entry['enabled']), expected)
-
-    def test_without_position_waits_for_it(self):
-        c = config.validate({'call': 'SP3ABC', 'beacon': {'radio': False, 'net': False, 'symbol': '/>'}, 'beacons': []})
-        self.assertEqual(c['beacons'], [])
-        engine = core.Engine(Store(':memory:'), c)
-        engine.set_config(dict(BASE))
-        self.assertEqual([(b['call'], b['symbol'], b['enabled']) for b in engine.config['beacons']], [('SP3ABC', '/>', False)])
+def station(**beacon):
+    """Ustawienia stacji z jednym beaconem o jej znaku."""
+    entry = dict({'call': BASE['call'], 'lat': BASE['lat'], 'lon': BASE['lon'], 'path': BASE['path']}, **beacon)
+    return config.validate(dict(BASE, beacons=[entry]))
 
 
 class FirstBeacon(unittest.TestCase):
@@ -73,7 +37,7 @@ class FirstBeacon(unittest.TestCase):
             self.engine.send_beacon()
         self.engine.set_config({'call': 'SP3ABC'})
         self.assertEqual(self.calls(), [])
-        self.engine.config = config.load(self.path)  # po ponownym uruchomieniu dalej czeka
+        self.engine.config = config.load(self.path)
         self.engine.set_config(BASE)
         self.assertEqual(self.calls(), ['SP3ABC'])
         self.assertFalse(self.engine.config['beacons'][0]['enabled'])
@@ -97,7 +61,7 @@ class SeparatePaths(unittest.TestCase):
     def test_beacon_goes_only_chosen_ways(self):
         for chosen, expected in (({'radio': True}, ['radio']), ({'net': True}, ['aprsis']), ({}, ['radio', 'aprsis']),
                                  ({'radio': True, 'net': True}, ['radio', 'aprsis'])):
-            engine = core.Engine(Store(':memory:'), config.validate(dict(BASE, beacon=chosen)))
+            engine = core.Engine(Store(':memory:'), station(**chosen))
             sent = []
             engine.ways = lambda: ['radio', 'aprsis']
             engine.transmit = lambda info, path, message_id=None, ways=None, src=None: sent.extend(ways) or ways
@@ -105,14 +69,14 @@ class SeparatePaths(unittest.TestCase):
             self.assertEqual(sent, expected, chosen)
 
     def test_net_only_without_internet_sends_nothing(self):
-        engine = core.Engine(Store(':memory:'), config.validate(dict(BASE, beacon={'net': True})))
+        engine = core.Engine(Store(':memory:'), station(net=True))
         engine.ways = lambda: ['radio']
         engine.transmit = lambda *a, **k: self.fail('nie wolno nadać')
         with self.assertRaisesRegex(config.ConfigError, 'APRS-IS'):
             engine.send_beacon()
 
     def test_digi_has_level_of_its_last_radio_frame(self):
-        engine = core.Engine(Store(':memory:'), config.validate(BASE))
+        engine = core.Engine(Store(':memory:'), station())
         for raw, audio in (('SQ9AAA>APRS,SR9DIG*,WIDE2-1:x', '40(20/20)'), ('SR9DIG>APRS:y', '50(25/25)'),
                            ('SQ9AAA>APRS,WIDE1*:z', '60(30/30)')):
             engine.store.add_frame({'ts': 1, 'name': 'x', 'sender': raw.split('>')[0], 'raw': raw, 'source': 'radio', 'audio': audio})
@@ -124,8 +88,8 @@ class SeparatePaths(unittest.TestCase):
         clock = Clock()
         self.addCleanup(setattr, core, 'time', core.time)
         core.time = clock
-        engine = core.Engine(Store(':memory:'), config.validate(BASE))
-        first = dict(engine.config['beacons'][0], enabled=True)
+        engine = core.Engine(Store(':memory:'), station())
+        first = dict(engine.config['beacons'][0], enabled=True, radio=True)
         entry = {'call': 'SP3ABC-7', 'lat': 52.5, 'lon': 17.0, 'radio': True, 'enabled': True, 'path': 'WIDE1-1', 'minutes': 10}
         engine.set_beacons([first, entry])
         sent = []
@@ -150,7 +114,7 @@ class SeparatePaths(unittest.TestCase):
         self.assertEqual([s[0] for s in sent], ['SP3ABC', 'SP3ABC-7', 'SP3ABC-7'])
 
     def test_failed_beacon_does_not_stop_others(self):
-        engine = core.Engine(Store(':memory:'), config.validate(BASE))
+        engine = core.Engine(Store(':memory:'), station())
         entry = {'lat': 52.5, 'lon': 17.0, 'enabled': True}
         engine.set_beacons([dict(entry, call='SP3ABC', net=True), dict(entry, call='SP3ABC-7', radio=True)])
         sent = []
@@ -164,7 +128,7 @@ class SeparatePaths(unittest.TestCase):
         self.assertGreater(engine.beacon()['next'], time.time() + 5)
 
     def test_frames_of_beacon(self):
-        engine = core.Engine(Store(':memory:'), config.validate(BASE))
+        engine = core.Engine(Store(':memory:'), station())
         for info in ('=x', ':SQ9XYZ   :hej'):
             engine.store.add_frame({'ts': 1, 'name': 'SP3ABC', 'sender': 'SP3ABC', 'raw': 'SP3ABC>APZETR:' + info, 'source': 'nadane'})
         self.assertEqual(engine.beacon_frames('sp3abc'), {'packets': [{'raw': 'SP3ABC>APZETR:=x', 'sent': 1}]})
@@ -172,7 +136,7 @@ class SeparatePaths(unittest.TestCase):
             engine.beacon_frames('SP3ABC-7')
 
     def test_bad_lists(self):
-        engine = core.Engine(Store(':memory:'), config.validate(BASE))
+        engine = core.Engine(Store(':memory:'), station())
         entry = {'call': 'SP3ABC-7', 'lat': 52.5, 'lon': 17.0, 'radio': True, 'enabled': True}
         for bad in ([dict(entry, radio=False)], [dict(entry, lat=None)]):
             with self.assertRaises(config.ConfigError):
@@ -182,8 +146,8 @@ class SeparatePaths(unittest.TestCase):
         self.assertEqual(len(engine.set_beacons([entry, dict(entry, call='SP3ABC-8')])['beacons']), 2)
 
     def test_beacon_follows_station(self):
-        engine = core.Engine(Store(':memory:'), config.validate(BASE))
-        first = dict(engine.config['beacons'][0], enabled=True)
+        engine = core.Engine(Store(':memory:'), station())
+        first = dict(engine.config['beacons'][0], enabled=True, radio=True)
         engine.set_beacons([first, dict(first, call='SP3ABC-7')])
 
         def beacons():
@@ -200,16 +164,16 @@ class SeparatePaths(unittest.TestCase):
         self.assertEqual((beacons(), engine.config['lat']), ([('SQ9XYZ', 49)], 51))
 
     def test_top_beacon_without_station_call(self):
-        engine = core.Engine(Store(':memory:'), config.validate(BASE))
+        engine = core.Engine(Store(':memory:'), station())
         engine.set_beacons([{'call': 'SP3ABC-7', 'lat': 50, 'lon': 19}, {'call': 'SP3ABC-8', 'lat': 50, 'lon': 19}])
         self.assertEqual(engine.beacon()['call'], 'SP3ABC-7')
 
     def test_bad_beacon_path(self):
         with self.assertRaisesRegex(config.ConfigError, 'Ścieżka beacona'):
-            config.validate(dict(BASE, beacon={'path': 'WIDE7-7'}))
+            station(path='WIDE7-7')
 
     def test_beacon_and_message_use_own_path(self):
-        engine = core.Engine(Store(':memory:'), config.validate(dict(BASE, beacon={'path': 'WIDE2-2'})))
+        engine = core.Engine(Store(':memory:'), station(path='WIDE2-2'))
         sent = []
         engine.transmit = lambda info, path, *rest, **kwargs: sent.append(path) or ['radio']
         engine.send_beacon()
