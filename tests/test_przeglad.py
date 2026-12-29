@@ -159,8 +159,8 @@ class MaintainTest(unittest.TestCase):
             self.addCleanup(engine.stop)
             with mock.patch.object(engine.store, 'commit', full):
                 engine.start()
-                self.wait(lambda: 'wstrzymane' in engine.beacon['state'])
-            self.wait(lambda: engine.beacon['state'] == '')
+                self.wait(lambda: 'wstrzymane' in engine.beacon()['state'])
+            self.wait(lambda: engine.beacon()['state'] == '')
             self.assertTrue(engine._thread.is_alive())
 
     def wait(self, ready):
@@ -182,8 +182,10 @@ class FilesTest(unittest.TestCase):
             'call': 'SP3ABC', 'lat': 52.4, 'lon': 16.9, 'transmit': True, 'theme': 'jasny', 'blocked': ['SP1AAA'],
             'aprsis': {'enabled': True, 'passcode': '123'}, 'beacon': {'enabled': True, 'minutes': 45},
             'smtp': {'enabled': True, 'host': 'a.pl', 'user': 'b@a.pl', 'password': 'tajne', 'to': 'c@a.pl'}})
-        config.save(path, dict(good, theme='z przyszłości', beacon=dict(good['beacon'], minutes=1)))
-        self.assertEqual(config.load(path), dict(good, theme='morski', beacon=dict(good['beacon'], minutes=30)))
+        first = good['beacons'][0]
+        second = dict(first, call='SP3ABC-7')
+        config.save(path, dict(good, theme='z przyszłości', beacons=[dict(first, minutes=1), second, second, 5]))
+        self.assertEqual(config.load(path), dict(good, theme='morski', beacons=[dict(first, minutes=30), second]))
         self.assertEqual(os.stat(path + '.zle').st_mode & 0o777, 0o600)
         for text in ('{', '[]', '{"call": 5, "smtp": 3, "blocked": 1}'):
             with open(path, 'w') as f:

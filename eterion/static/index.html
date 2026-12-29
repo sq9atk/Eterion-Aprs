@@ -45,7 +45,7 @@
   <button class="link" id="link-radio" title="Direwolf"><i></i><span>eter</span></button>
   <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>net</span></button>
   <button class="link" id="link-mail" title="Powiadomienia e-mail"><i></i><span>e-mail</span></button>
-  <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia beacona"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Beacon</button><button type="button" id="beacon" title="Nadaj teraz swoją pozycję" aria-label="Nadaj teraz swoją pozycję"><svg aria-hidden="true"><use xlink:href="#i-piorun"/></svg><span id="beacon-left"></span></button></span>
+  <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia beacona"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Beacon</button><button type="button" id="beacon" title="Nadaj teraz" aria-label="Nadaj teraz"><svg aria-hidden="true"><use xlink:href="#i-piorun"/></svg><span id="beacon-left"></span></button></span>
   <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
@@ -144,11 +144,10 @@
 </div>
 <div id="beacon-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-dialog-title">
-    <h2 id="beacon-dialog-title">Dodatkowy beacon</h2>
+    <h2 id="beacon-dialog-title">Beacon</h2>
     <div class="cols">
     <div>
-    <p class="caption main-only">Znak zmienisz w sekcji Moja stacja. Pozycja jest wspólna z nią.</p>
-    <div class="pair extra"><label>Znak <input name="call" autocomplete="off" maxlength="9" spellcheck="false" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
+    <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" spellcheck="false" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
     <label>Opis <input name="comment" maxlength="43" autocomplete="off"></label>
     <label>Interwał (minut) <input name="minutes" inputmode="numeric" autocomplete="off"></label>
     <label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label>
@@ -164,9 +163,9 @@
     </div>
     </div>
     </div>
-    <label class="check extra"><input type="checkbox" name="enabled"> Włączony</label>
+    <label class="check"><input type="checkbox" name="enabled"> Włączony</label>
     <p class="caption bad" role="status"></p>
-    <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-close">Anuluj</button><button type="button" id="beacon-delete" class="extra">Usuń</button></div>
+    <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-close">Anuluj</button><button type="button" id="beacon-delete">Usuń</button></div>
   </form>
 </div>
 <div id="query-dialog" class="veil" hidden>

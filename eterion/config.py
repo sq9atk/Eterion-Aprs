@@ -22,12 +22,11 @@ DEFAULTS = {
     'lon': None,
     'direwolf': {'enabled': True, 'type': 'agwpe', 'host': '127.0.0.1', 'port': 8000},
     'aprsis': {'enabled': False, 'host': 'euro.aprs2.net', 'port': 14580, 'radius': 100, 'passcode': ''},
-    'path': 'WIDE2-1',  # depesze, biuletyny, zapytania; beacon ma własną w 'beacon'
+    'path': 'WIDE2-1',  # depesze, biuletyny, zapytania; każdy beacon ma własną
     'ascii': True,
     'transmit': False,
     'remember': True,  # stacje i ramki zostają na listach po zamknięciu programu
-    'beacon': {'radio': False, 'net': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},  # radio, net: automatycznie w eter i do APRS-IS
-    'beacons': [],  # dodatkowe beacony, każdy z własnym znakiem i pozycją
+    'beacons': [],  # każdy z własnym znakiem i pozycją; pierwszy dodaje validate()
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
              'from': '', 'to': '', 'subject': ''},
     'map': 'wektor',  # wbudowana: świeża instalacja ma mapę bez internetu
@@ -54,7 +53,7 @@ HOST = re.compile(r'^[A-Za-z0-9.:_-]{1,253}$')
 # nazwy obiektów i znaki z APRS-IS mają różne kształty, więc wystarczy 1-9 drukowalnych znaków
 BLOCKED = re.compile(r'^[!-~]([ -~]{0,7}[!-~])?$')
 MAX_BLOCKED = 200
-MAX_BEACONS = 10
+MAX_BEACONS = 11  # dawny główny i 10 dodatkowych
 
 
 class ConfigError(ValueError):
@@ -177,17 +176,33 @@ def is_blocked(blocked, name):
         re.match(re.escape(entry).replace('\\*', '.*') + r'\Z', f) for entry in blocked if '*' in entry for f in forms)
 
 
+def _first_beacon(saved, path):
+    """Pola pierwszego beacona, jeszcze bez znaku i pozycji. `saved` to dawny beacon główny (klucz `beacon`),
+    a w nowej instalacji pusty słownik."""
+    if not isinstance(saved, dict):
+        raise ConfigError('Złe ustawienia')
+    if 'radio' in saved or 'net' in saved:
+        radio, net = bool(saved.get('radio')), bool(saved.get('net'))
+        enabled = radio or net
+    else:  # do 0.99.6 był jeden przełącznik „enabled” i beacon szedł każdą dostępną drogą
+        enabled = bool(saved.get('enabled'))
+        radio = net = enabled or 'enabled' not in saved
+    return {'symbol': saved.get('symbol'), 'comment': saved.get('comment'), 'minutes': saved.get('minutes', 30),
+            'path': saved.get('path', path),  # do 0.68 była jedna wspólna ścieżka
+            'radio': radio, 'net': net, 'enabled': enabled}
+
+
 def _beacons(items, main):
-    """Dodatkowe beacony; `main` to znak stacji, którego żaden z nich nie może zająć."""
+    """Lista beaconów; `main` to znak stacji, którego passcode jest w „APRS-IS”."""
     if not isinstance(items, list) or len(items) > MAX_BEACONS:
         raise ConfigError('Beacony: najwyżej {}'.format(MAX_BEACONS))
-    out, calls = [], {main}
+    out, calls = [], set()
     for item in items:
         if not isinstance(item, dict):
             raise ConfigError('Złe ustawienia')
         call = valid_call(item.get('call'))
         if call in calls:
-            raise ConfigError('Beacon {}: ten znak jest już zajęty, wybierz inny SSID'.format(call))
+            raise ConfigError('Beacon {}: ten znak jest już na liście, wybierz inny SSID'.format(call))
         calls.add(call)
         symbol, comment = str(item.get('symbol') or '/-'), str(item.get('comment') or '').strip()
         if not re.match(r'^[/\\0-9A-Z][!-}]$', symbol):
@@ -215,7 +230,7 @@ def validate(raw, old=None):
     if not isinstance(raw, dict):
         raise ConfigError('Złe ustawienia')
     parts = {}
-    for key in ('direwolf', 'aprsis', 'beacon', 'smtp'):
+    for key in ('direwolf', 'aprsis', 'smtp'):
         part = raw.get(key, {})
         if not isinstance(part, dict):
             raise ConfigError('Złe ustawienia')
@@ -226,23 +241,26 @@ def validate(raw, old=None):
             c[key] = names.get(c[key], c[key])
     if raw.get('theme') and not raw.get('map_tone'):  # bez motywu to świeża instalacja: zostają domyślne
         c['map_tone'] = OLD_TONES.get(str(c['theme']), 'jasna')
-    d, i, b = parts['direwolf'], parts['aprsis'], parts['beacon']
-    # do 0.99.6 był jeden przełącznik „enabled” i beacon szedł każdą dostępną drogą
-    saved = raw.get('beacon', {})
-    if 'radio' not in saved and 'net' not in saved:
-        b['radio'] = b['net'] = bool(saved.get('enabled'))
+    d, i = parts['direwolf'], parts['aprsis']
     call = valid_call(c['call']) if str(c['call'] or '').strip() else ''
-    symbol, comment = str(b['symbol']), str(b['comment'] or '').strip()
-    if not re.match(r'^[/\\0-9A-Z][!-}]$', symbol):
-        raise ConfigError('Ikona: nieznany symbol')
-    if len(comment) > 43:
-        raise ConfigError('Opis beacona: najwyżej 43 znaki')
     if not isinstance(c['blocked'], list) or len(c['blocked']) > MAX_BLOCKED:
         raise ConfigError('Blokady: najwyżej {} znaków'.format(MAX_BLOCKED))
     lat = lon = None
     if c['lat'] is not None and c['lon'] is not None:
         lat = round(_number(c['lat'], -90, 90, 'Szerokość', float), 6)
         lon = round(_number(c['lon'], -180, 180, 'Długość', float), 6)
+    path, items = valid_path(c['path']), c['beacons']
+    # Klucz `beacon` czeka na znak i pozycję stacji, wtedy staje się zwykłym wpisem na liście i znika.
+    # Ustawienia bez obu kluczy to nowa instalacja; sama lista, także pusta, znaczy, że wpis już był.
+    waiting = raw.get('beacon', None if 'beacons' in raw else {})
+    if waiting is not None:
+        first = _first_beacon(waiting, path)
+        if call and lat is not None:
+            waiting = None
+            if isinstance(items, list) and call not in [b.get('call') for b in items if isinstance(b, dict)]:
+                items = [dict(first, call=call, lat=lat, lon=lon)] + items
+        else:
+            _beacons([dict(first, call='N0CALL', lat=0, lon=0)], '')  # tylko sprawdzenie
     out = {
         'call': call, 'lat': lat, 'lon': lon,
         'direwolf': {
@@ -258,20 +276,11 @@ def validate(raw, old=None):
             'radius': _number(i['radius'], 1, 20000, 'Promień'),
             'passcode': _passcode(i['passcode']),
         },
-        'path': valid_path(c['path']),
+        'path': path,
         'ascii': bool(c['ascii']),
         'transmit': bool(c['transmit']),
         'remember': bool(c['remember']),
-        'beacon': {
-            'radio': bool(b['radio']),
-            'net': bool(b['net']),
-            'minutes': _number(b['minutes'], 10, 1440, 'Odstęp beacona'),
-            'symbol': symbol,
-            'comment': comment,
-            # do 0.68 była jedna wspólna ścieżka, więc beacon bez własnej dostaje tamtą
-            'path': valid_path(b.get('path', c['path']), 'Ścieżka beacona'),
-        },
-        'beacons': _beacons(c['beacons'], call),
+        'beacons': _beacons(items, call),
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
         'map': _choice(c['map'], MAPS, 'Mapa'),
@@ -285,8 +294,8 @@ def validate(raw, old=None):
         raise ConfigError('APRS-IS wymaga znaku i pozycji stacji')
     if out['transmit'] and not call:
         raise ConfigError('Nadawanie wymaga znaku')
-    if (out['beacon']['radio'] or out['beacon']['net']) and (not call or lat is None):
-        raise ConfigError('Beacon wymaga znaku i pozycji stacji')
+    if waiting is not None:
+        out['beacon'] = waiting
     return out
 
 
@@ -342,21 +351,30 @@ def _salvage(raw):
             return True
         except (ValueError, TypeError):
             return False
-    # włączniki sekcji na końcu, bo wymagają innych pól
+
+    def fields(values, start, wrap):
+        # włączniki na końcu, bo wymagają innych pól
+        part = dict(start)
+        for name in sorted(values, key=lambda n: (n == 'enabled', n)):
+            trial = dict(part, **{name: values[name]})
+            if fits(wrap(trial)):
+                part = trial
+        return part
     first = ('call', 'lat', 'lon')
-    for key in first + tuple(sorted(k for k in DEFAULTS if k not in first)):
+    for key in first + tuple(sorted(k for k in list(DEFAULTS) + ['beacon'] if k not in first)):
         if key not in raw:
             continue
-        if not isinstance(DEFAULTS[key], dict):
-            if fits(dict(good, **{key: raw[key]})):
-                good[key] = raw[key]
-        elif isinstance(raw[key], dict):
-            part = {}
-            for name in sorted(raw[key], key=lambda n: (n == 'enabled', n)):
-                trial = dict(part, **{name: raw[key][name]})
-                if fits(dict(good, **{key: trial})):
-                    part = trial
-            good[key] = part
+        if key == 'beacons' and isinstance(raw[key], list):
+            good[key] = []
+            for item in raw[key]:
+                start = dict((k, item[k]) for k in first if k in item) if isinstance(item, dict) else {}
+                if fits(dict(good, beacons=good[key] + [start])):
+                    good[key] = good[key] + [fields(item, start, lambda t: dict(good, beacons=good['beacons'] + [t]))]
+        elif isinstance(DEFAULTS.get(key, {}), dict):
+            if isinstance(raw[key], dict):
+                good[key] = fields(raw[key], {}, lambda t: dict(good, **{key: t}))
+        elif fits(dict(good, **{key: raw[key]})):
+            good[key] = raw[key]
     return validate(good)
 
 

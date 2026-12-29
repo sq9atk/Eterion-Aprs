@@ -687,7 +687,7 @@ try:
         'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'transmit': True, 'map': 'wektor', 'theme': 'eterion-jasny', 'map_tone': 'eterion-jasna',
         'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': kp},
         'aprsis': {'enabled': True, 'host': '127.0.0.1', 'port': ip, 'radius': 100, 'passcode': ''},
-        'beacon': {'radio': True, 'net': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - home station' if EN else 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}})
+        'beacons': [{'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'enabled': True, 'radio': True, 'net': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - home station' if EN else 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}]})
     atrapy = os.path.join(TMP, 'bin')
     os.makedirs(atrapy)
     for n, t in (('ssh', SSH), ('ssh-keyscan', KEYSCAN)):

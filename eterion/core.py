@@ -26,6 +26,7 @@ MAX_PLAIN = 500  # znaków w długiej wiadomości bez kompresji, czyli ok. 8 ram
 STATION_HOURS = 24  # tyle cicha stacja zostaje na liście i mapie
 BEACON_GAP = 30  # najkrótszy odstęp między beaconami, tyle przekaźniki pamiętają powtórki
 FIRST_BEACON = 30  # po starcie dajemy chwilę na sprawdzenie ustawień
+BEACON_RETRY = 10  # tyle po nieudanej próbie
 JUMP_KMH = 1500  # szybszy ruch to błąd dekodowania albo GPS
 DATABASE_WAIT = 60  # po błędzie bazy tyle czekamy z nadawaniem, żeby nie powtarzać w kółko tej samej ramki
 PAUSED = 'Nadawanie wstrzymane na minutę'
@@ -65,19 +66,18 @@ class Engine(object):
         self.lock = threading.RLock()
         self.config_lock = threading.RLock()
         self.links = {}
-        self.beacon_links = {}  # znak bez SSID -> BeaconLink, dla dodatkowych beaconów z innym znakiem
+        self.beacon_links = {}  # znak bez SSID -> BeaconLink, dla beaconów z innym znakiem niż stacja
         self.states = {}
         self.recent = {}
         self._next_forget = 0
         self.listeners = []
         self._stop = threading.Event()
         self._thread = None
-        self.sending = []  # (bajty treści, id wiadomości albo None), czekają na potwierdzenie nadania
+        self.sending = []  # (znak, bajty treści, id wiadomości albo None), czekają na potwierdzenie nadania
         self.queries = {}  # (kod, adresat): kiedy nadane zapytanie
-        self.beacon = {'last': None, 'state': '', 'echo': [], 'next': None}
-        self.extra_due, self.extra_next = {}, 0  # dodatkowe beacony: kiedy który i najbliższa wolna chwila
-        self.extra_sent = {}  # znak dodatkowego beacona: kiedy ostatnio wyszedł
-        self.beacon_info = None
+        self.beacon_states = {}  # znak beacona -> stan (_beacon_state)
+        self.beacon_free = 0  # od kiedy wolno nadać z rozkładu następny beacon
+        self.paused = ''  # dlaczego całe nadawanie stoi
         self.chat = Chat(self)
         self.mail = Mail(self)
         self.bulletins = Bulletins(self)
@@ -99,7 +99,7 @@ class Engine(object):
         self._start_beacon_links()
         if self.direwolf:
             self.direwolf.apply(self.config)
-        self._plan_beacon()
+        self._plan_beacons()
         self.mail.start()
         self._thread = threading.Thread(target=self._maintain, name='porzadki')
         self._thread.daemon = True
@@ -155,99 +155,44 @@ class Engine(object):
                 link.args = args
                 link.start()
 
-    def set_beacon(self, item):
-        """Zapisuje ustawienia głównego beacona; `lat` i `lon` z mapki są pozycją stacji."""
-        raw = dict(self.config, beacon=item)
-        if isinstance(item, dict) and 'lat' in item and 'lon' in item:
-            raw.update(lat=item['lat'], lon=item['lon'])
-        return self.set_config(raw)
-
     def set_beacons(self, items):
-        """Zapisuje całą listę dodatkowych beaconów."""
+        """Zapisuje całą listę beaconów."""
         return self.set_config(dict(self.config, beacons=items))
 
-    def _extra_beacons(self, now):
-        """Nadaje najwyżej jeden zaległy dodatkowy beacon, z odstępem od poprzedniego."""
-        c, due = self.config, {}
-        for item in c['beacons']:
-            if item['enabled']:
-                key = tuple(sorted(item.items()))  # po zmianie beacon planuje się od nowa
-                due[key] = self.extra_due.get(key, now + FIRST_BEACON)
-        self.extra_due = due
-        if not c['transmit'] or now < self.extra_next:
-            return
-        for key in sorted(due, key=due.get):
-            if due[key] > now:
-                return
-            item = dict(key)
-            used = self._send_extra(item, now, [way for way in self._extra_ways(item) if item['radio' if way == 'radio' else 'net']])
-            due[key] = now + (item['minutes'] * 60 if used else 60)
-            if used:
-                return
-
-    def _extra_ways(self, item):
-        """Drogi dodatkowego beacona. Z innym znakiem przez internet idzie tylko własnym logowaniem."""
-        call = cfg.base(item['call'])
-        if call == cfg.base(self.config['call']):
-            return self.ways()
-        ways = [way for way in self.ways() if way == 'radio']
-        return ways + ['aprsis'] if getattr(self.beacon_links.get(call), 'verified', False) else ways
-
-    def _extra_problem(self, item):
-        """Dlaczego dodatkowy beacon nie wyszedł."""
-        call = cfg.base(item['call'])
-        if item['net'] and self.config['aprsis']['enabled'] and call != cfg.base(self.config['call']):
-            if not item['passcode']:
-                return 'Do nadawania przez internet wpisz w ustawieniach tego beacona passcode jego znaku'
-            link = self.beacon_links.get(call)
-            if link and link.refused():
-                return 'Serwer APRS-IS nie przyjął passcode tego beacona'
-        return 'Brak połączenia: beacon nie wyszedł'
-
-    def _send_extra(self, item, now, ways):
-        info = beacon.position(item['lat'], item['lon'], item['symbol'], self.clean(item['comment']))
-        used = self.transmit(info, item['path'], ways=ways, src=item['call'])
-        if used:
-            self.extra_sent[item['call']] = now
-            self.extra_next = now + BEACON_GAP
-        return used
-
-    def send_extra_beacon(self, call):
-        """Nadaje od ręki dodatkowy beacon; bez zaznaczonej drogi idzie wszystkimi, jak główny."""
-        now = time.time()
-        self._may_transmit()
-        with self.lock:
-            item = next((b for b in self.config['beacons'] if b['call'] == str(call).upper()), None)
-            if not item:
-                raise cfg.ConfigError('Nie ma takiego beacona')
-            wait = BEACON_GAP - (now - self.extra_sent.get(item['call'], 0))
-            if wait > 0:
-                raise cfg.ConfigError('Beacon można znów nadać za {} s'.format(int(wait) + 1))
-            ways = self._extra_ways(item)
-            if item['radio'] or item['net']:
-                ways = [way for way in ways if item['radio' if way == 'radio' else 'net']]
-            if not self._send_extra(item, now, ways):
-                raise cfg.ConfigError(self._extra_problem(item))
-            for key in self.extra_due:  # następny z rozkładu liczy się od tego nadania
-                if dict(key)['call'] == item['call']:
-                    self.extra_due[key] = now + item['minutes'] * 60
-            return {}
+    def _beacons_after(self, raw):
+        """Lista beaconów po zapisaniu stacji: beacon ze znakiem stacji dostaje jej nowy znak, a gdy stał tam,
+        gdzie ona, także nową pozycję."""
+        old, out = self.config, []
+        call = str(raw.get('call') or '').strip().upper()
+        for item in old['beacons']:
+            if item['call'] == old['call']:
+                if call:
+                    item = dict(item, call=call)
+                elif item['enabled']:  # inaczej po wpisaniu innego znaku nadawałby dalej starym
+                    raise cfg.ConfigError('Beacon {} nadaje znakiem stacji. Najpierw go wyłącz albo usuń'.format(item['call']))
+                if (item['lat'], item['lon']) == (old['lat'], old['lon']) and None not in (raw.get('lat'), raw.get('lon')):
+                    item = dict(item, lat=raw['lat'], lon=raw['lon'])
+            out.append(item)
+        return out
 
     def beacon_frames(self, call):
-        """Ostatnie nadane ramki dodatkowego beacona o znaku `call`."""
+        """Ostatnie nadane ramki beacona o znaku `call`, bez depesz i innych ramek tego znaku."""
         call = str(call or '').upper()
         if call not in [b['call'] for b in self.config['beacons']]:
             raise cfg.ConfigError('Nie ma takiego beacona')
-        sent = [f for f in self.store.frames(200, call) if f['source'] == 'nadane'][:50]
+        sent = [f for f in self.store.frames(200, call) if f['source'] == 'nadane' and f['raw'].partition(':')[2].startswith('=')][:50]
         return {'packets': [{'raw': f['raw'], 'sent': f['ts']} for f in reversed(sent)]}
 
     def set_config(self, raw):
         """Zgłasza ConfigError, gdy ustawienia są złe."""
         with self.config_lock:
-            if isinstance(raw, dict):  # formularz ich nie wysyła: zmieniają je block(), set_beacons() i set_beacon()
+            if isinstance(raw, dict):  # formularz ich nie wysyła: zmieniają je block() i set_beacons()
                 raw = dict(raw, blocked=self.config['blocked'])
-                raw.setdefault('beacons', self.config['beacons'])
-                raw.setdefault('beacon', self.config['beacon'])
+                raw.pop('beacon', None)
+                if 'beacons' not in raw:
+                    raw['beacons'] = self._beacons_after(raw)
+                    if 'beacon' in self.config:  # pierwszy beacon jeszcze czeka na znak i pozycję
+                        raw['beacon'] = self.config['beacon']
             new = cfg.validate(raw, self.config)
             old, self.config = self.config, new
             if self.config_path:
@@ -262,8 +207,7 @@ class Engine(object):
             if self.direwolf and (old['direwolf'] != new['direwolf']
                                   or old['aprsis']['enabled'] != new['aprsis']['enabled']):
                 self.direwolf.apply(new)
-            if any(old[k] != new[k] for k in ('call', 'beacon', 'transmit')):
-                self._plan_beacon()
+            self._plan_beacons(old)
             if old['smtp'] != new['smtp']:
                 self.mail.error = ''
                 self.mail.report()
@@ -318,26 +262,20 @@ class Engine(object):
                     return
                 traceback.print_exc()
                 self._pause, broken = now + DATABASE_WAIT, True
-                self._beacon_state(PAUSED + ', nie można zapisać w bazie: {}'.format(e))
+                self._pause_note(PAUSED + ', nie można zapisać w bazie: {}'.format(e))
             except Exception:  # błąd nie może zatrzymać beacona i ponowień
                 traceback.print_exc()
             else:
                 if broken:
                     broken = False
-                    if self.beacon['state'].startswith(PAUSED):
-                        self._beacon_state('')
+                    self._pause_note('')
 
     def _step(self, now):
         try:
             with self.lock:
                 self.chat.tick(now)
                 self.bulletins.tick(now)
-                self._extra_beacons(now)
-                due = self.beacon['next']
-            if due and now >= due:
-                self.send_beacon()
-        except cfg.ConfigError:
-            pass  # powód widać przy przycisku beacona
+                self._due_beacon(now)
         except sqlite3.Error:
             raise
         except Exception:  # błąd nadawania nie może zatrzymać porządków
@@ -381,10 +319,12 @@ class Engine(object):
                     self.listeners.remove(q)
                     q.closed = True
 
+    def _own_calls(self):
+        return set([self.config['call']] + [b['call'] for b in self.config['beacons']]) - {''}
+
     def _own_frames(self):
         """Ostatnia ramka każdego mojego znaku: moje ramki nie są stacjami, a dymek ma pokazać ich czas i ścieżkę."""
-        calls = [self.config['call']] + [b['call'] for b in self.config['beacons']]
-        return dict((c, f) for c in calls if c for f in self.store.frames(1, c))
+        return dict((c, f) for c in self._own_calls() for f in self.store.frames(1, c))
 
     def snapshot(self):
         with self.lock:
@@ -399,7 +339,7 @@ class Engine(object):
                 'frames': frames,
                 'own_frames': self._own_frames(),
                 'chats': self.store.chats(),
-                'beacon': dict(self.beacon),
+                'beacon': self.beacon(),
                 'bulletins': self._bulletin_rows(self.store.bulletins()),
                 'now': time.time(),
             }
@@ -408,8 +348,7 @@ class Engine(object):
         with self.lock:
             station = self.stations.get(name)
         # własnych beaconów nie ma na liście stacji, dopóki ktoś ich nie powtórzy, a ich ramki są w bazie
-        own = name in [self.config['call']] + [b['call'] for b in self.config['beacons']]
-        if not own and (station is None or self._hidden_row(station)):
+        if name not in self._own_calls() and (station is None or self._hidden_row(station)):
             return None
         return {'station': station, 'track': self.store.track(name, self._since()),
                 'frames': self.store.frames(30, name)}
@@ -533,7 +472,7 @@ class Engine(object):
         # najpierw zapis: gdy baza nie działa, ramka nie wychodzi, bo program nie pamiętałby, że ją nadał
         row['id'] = self.store.add_frame(row)
         self.store.commit()
-        entry = (frame.info, message_id)
+        entry = (frame.src, frame.info, message_id)
         if way == 'radio':
             self.sending = self.sending[-50:] + [entry]
         if not link.send(frame):
@@ -550,11 +489,12 @@ class Engine(object):
         self._publish('frame', row)
         return True
 
-    def _may_transmit(self):
+    def _may_transmit(self, foreign=False):
+        """`foreign`: beacon z innym znakiem, który przez internet idzie własnym logowaniem."""
         if not self.config['transmit']:
             raise cfg.ConfigError('Nadawanie jest wyłączone. Włącz je w Ustawieniach')
         part = self.config['aprsis']
-        if self.via() == 'aprsis' and not (part['enabled'] and part['passcode']):
+        if not foreign and self.via() == 'aprsis' and not (part['enabled'] and part['passcode']):
             raise cfg.ConfigError('Bez radia nadaje się przez internet: włącz APRS-IS i wpisz passcode w Ustawieniach')
 
     def query(self, code, to=None, heard=None, digi=False):
@@ -591,77 +531,15 @@ class Engine(object):
     def on_sent(self, call, body):
         with self.lock:
             for entry in self.sending:
-                if entry[0] in body and call == self.config['call']:
+                sender, info, message_id = entry
+                if info in body and call == sender:
                     self.sending.remove(entry)
-                    if entry[1] is not None:
-                        self.chat.sent(entry[1])
-                    elif entry[0] == self.beacon_info:
-                        self._beacon_state('nadano')
+                    if message_id is not None:
+                        self.chat.sent(message_id)
+                    elif info == self.beacon_states.get(call, {}).get('info'):
+                        self.beacon_states[call]['state'] = 'nadano'
+                        self._publish_beacon()
                     return
-
-    def _plan_beacon(self):
-        with self.lock:
-            b = self.config['beacon']
-            due = None
-            if (b['radio'] or b['net']) and self.config['transmit']:
-                due = max(time.time() + FIRST_BEACON, (self.beacon['last'] or 0) + b['minutes'] * 60)
-            self.beacon['next'] = due
-            self._publish('beacon', dict(self.beacon))
-
-    def _beacon_state(self, state):
-        self.beacon['state'] = state
-        self._publish('beacon', dict(self.beacon))
-
-    def _beacon_ways(self):
-        """Drogi wybrane dla beacona, z tych, które teraz działają. Bez żadnego wyboru (beacon automatyczny
-        wyłączony) przycisk nadaje wszystkimi."""
-        b = self.config['beacon']
-        if not (b['radio'] or b['net']):
-            return self.ways()
-        return [way for way in self.ways() if b['radio' if way == 'radio' else 'net']]
-
-    def send_beacon(self):
-        """Nadaje beacon. Zgłasza ConfigError z powodem, gdy się nie da."""
-        c, now = self.config, time.time()
-        self._may_transmit()
-        with self.lock:
-            if not c['call'] or c['lat'] is None:
-                raise cfg.ConfigError('Najpierw wpisz znak i wskaż pozycję stacji')
-            wait = BEACON_GAP - (now - (self.beacon['last'] or 0))
-            if wait > 0:
-                raise cfg.ConfigError('Beacon można znów nadać za {} s'.format(int(wait) + 1))
-            info = beacon.position(c['lat'], c['lon'], c['beacon']['symbol'], self.clean(c['beacon']['comment']))
-            self.beacon_info = info.encode('utf-8')
-            ways = self._beacon_ways()
-            used = self.transmit(info, c['beacon']['path'], ways=ways) if ways else []
-            if not used:
-                if self.beacon['next']:
-                    self.beacon['next'] = max(self.beacon['next'], now + 10)
-                if c['beacon']['net'] and not c['beacon']['radio']:
-                    problem = 'Brak połączenia z APRS-IS'
-                elif c['beacon']['radio'] and self.via() != 'radio' and not c['beacon']['net']:
-                    problem = 'Radio jest wyłączone w Ustawieniach'
-                else:
-                    problem = 'Brak połączenia z ' + ('Direwolfem' if self.via() == 'radio' else 'APRS-IS')
-                self._beacon_state(problem)
-                raise cfg.ConfigError(problem)
-            self.beacon['last'], self.beacon['echo'] = now, []
-            self.beacon['next'] = now + c['beacon']['minutes'] * 60 if c['beacon']['radio'] or c['beacon']['net'] else None
-            # z internetu nie ma potwierdzeń nadania, więc wysłane to nadane
-            self._beacon_state('przekazano' if 'radio' in used else 'nadano')
-            return dict(self.beacon)
-
-    def _heard_own(self, frame):
-        """Własna ramka wróciła przez przekaźnik."""
-        digis = [p for p in frame.path if p.endswith('*')]
-        if frame.info == self.beacon_info and digis:
-            digi = digis[-1][:-1]
-            before = frame.path[:frame.path.index(digis[-1])]
-            if cfg.HOP.match(digi) and digi.startswith('WIDE') and before:
-                digi = before[-1]
-            if digi not in self.beacon['echo']:
-                self.beacon['echo'] = self.beacon['echo'] + [digi]
-                self._publish('beacon', dict(self.beacon))
 
     def mail_test(self):
         if not self.config['smtp']['enabled']:
@@ -684,6 +562,135 @@ class Engine(object):
     def bulletin_delete(self, bulletin_id):
         with self.lock:
             self.bulletins.delete(bulletin_id)
+
+    # --- beacony ---
+
+    def _top_beacon(self):
+        """Beacon, którego dotyczą przycisk i odliczanie: ze znakiem stacji, a gdy takiego nie ma, pierwszy."""
+        items = self.config['beacons']
+        return next((b for b in items if b['call'] == self.config['call']), items[0] if items else None)
+
+    def _beacon_state(self, call):
+        return self.beacon_states.setdefault(call, {'last': None, 'state': '', 'echo': [], 'next': None, 'info': None})
+
+    def beacon(self):
+        """Stan beacona z górnego paska; pusty znak znaczy, że nie ma żadnego."""
+        with self.lock:
+            item = self._top_beacon()
+            state = self._beacon_state(item['call']) if item else {}
+            return {'call': item['call'] if item else '', 'last': state.get('last'), 'next': state.get('next'),
+                    'echo': state.get('echo', []), 'state': self.paused or state.get('state', '')}
+
+    def _publish_beacon(self):
+        self._publish('beacon', self.beacon())
+
+    def _pause_note(self, text):
+        self.paused = text
+        self._publish_beacon()
+
+    def _plan_beacons(self, before=None):
+        """Ustala, kiedy nadać który beacon. Ten sam co w ustawieniach `before` zachowuje swój czas."""
+        now = time.time()
+        with self.lock:
+            c, states = self.config, {}
+            same = before['beacons'] if before and before['transmit'] == c['transmit'] else []
+            for item in c['beacons']:
+                state = states[item['call']] = self._beacon_state(item['call'])
+                if item not in same:
+                    state['next'] = None
+                    if item['enabled'] and c['transmit']:
+                        state['next'] = max(now + FIRST_BEACON, (state['last'] or 0) + item['minutes'] * 60)
+            self.beacon_states = states
+            self._publish_beacon()
+
+    def _due_beacon(self, now):
+        """Nadaje najwyżej jeden zaległy beacon, z odstępem od poprzedniego."""
+        if now < self.beacon_free:
+            return
+        due = [(self._beacon_state(b['call'])['next'], b['call']) for b in self.config['beacons']]
+        for _, call in sorted((d for d in due if d[0] and d[0] <= now), key=lambda d: d[0]):
+            try:
+                self.send_beacon(call)
+                return
+            except cfg.ConfigError:
+                pass  # powód zostaje w stanie beacona
+
+    def _is_foreign(self, item):
+        return cfg.base(item['call']) != cfg.base(self.config['call'])
+
+    def _beacon_ways(self, item):
+        """Drogi wybrane dla beacona, z tych, które teraz działają; bez żadnego wyboru wszystkie.
+        Z innym znakiem przez internet idzie tylko własnym logowaniem."""
+        ways = self.ways()
+        if self._is_foreign(item):
+            ways = [way for way in ways if way == 'radio']
+            if getattr(self.beacon_links.get(cfg.base(item['call'])), 'verified', False):
+                ways.append('aprsis')
+        if not (item['radio'] or item['net']):
+            return ways
+        return [way for way in ways if item['radio' if way == 'radio' else 'net']]
+
+    def _beacon_problem(self, item):
+        """Dlaczego beacon nie wyszedł."""
+        if self._is_foreign(item) and self.config['aprsis']['enabled'] and (item['net'] or not item['radio']):
+            if not item['passcode']:
+                return 'Do nadawania przez internet wpisz w ustawieniach tego beacona passcode jego znaku'
+            link = self.beacon_links.get(cfg.base(item['call']))
+            if link and link.refused():
+                return 'Serwer APRS-IS nie przyjął passcode tego beacona'
+        if item['radio'] and not item['net'] and self.via() != 'radio':
+            return 'Radio jest wyłączone w Ustawieniach'
+        if self.via() != 'radio' or item['net'] and not item['radio']:
+            return 'Brak połączenia z APRS-IS'
+        return 'Brak połączenia z Direwolfem'
+
+    def send_beacon(self, call=None):
+        """Nadaje beacon o znaku `call`, a bez niego ten z górnego paska. Zgłasza ConfigError z powodem, gdy się nie da."""
+        now = time.time()
+        with self.lock:
+            if call is None:
+                item = self._top_beacon()
+            else:
+                item = next((b for b in self.config['beacons'] if b['call'] == str(call).upper()), None)
+            if not item:
+                raise cfg.ConfigError('Nie ma takiego beacona' if call is not None
+                                      else 'Najpierw wpisz znak i wskaż pozycję stacji' if 'beacon' in self.config
+                                      else 'Nie ma żadnego beacona. Dodaj go w Ustawieniach')
+            state = self._beacon_state(item['call'])
+            if state['next']:
+                state['next'] = max(state['next'], now + BEACON_RETRY)
+            self._may_transmit(self._is_foreign(item))
+            wait = BEACON_GAP - (now - (state['last'] or 0))
+            if wait > 0:
+                raise cfg.ConfigError('Beacon można znów nadać za {} s'.format(int(wait) + 1))
+            info = beacon.position(item['lat'], item['lon'], item['symbol'], self.clean(item['comment']))
+            state['info'] = info.encode('utf-8')
+            ways = self._beacon_ways(item)
+            used = self.transmit(info, item['path'], ways=ways, src=item['call']) if ways else []
+            if used:
+                self.beacon_free = now + BEACON_GAP
+                state.update(last=now, echo=[], next=now + item['minutes'] * 60 if item['enabled'] else None,
+                             # z internetu nie ma potwierdzeń nadania, więc wysłane to nadane
+                             state='przekazano' if 'radio' in used else 'nadano')
+            else:
+                state['state'] = self._beacon_problem(item)
+            self._publish_beacon()
+            if not used:
+                raise cfg.ConfigError(state['state'])
+            return self.beacon()
+
+    def _heard_beacon(self, frame):
+        """Własny beacon wrócił przez przekaźnik."""
+        state = self.beacon_states.get(frame.src)
+        digis = [p for p in frame.path if p.endswith('*')]
+        if state and frame.info == state['info'] and digis:
+            digi = digis[-1][:-1]
+            before = frame.path[:frame.path.index(digis[-1])]
+            if cfg.HOP.match(digi) and digi.startswith('WIDE') and before:
+                digi = before[-1]
+            if digi not in state['echo']:
+                state['echo'] = state['echo'] + [digi]
+                self._publish_beacon()
 
     # --- ścieżki ---
 
@@ -938,8 +945,8 @@ class Engine(object):
             self._publish('frame', row)
             if source != 'nadane':
                 self._learn(source, frame, now)
+            self._heard_beacon(frame)
             if report['sender'] == self.config['call']:
-                self._heard_own(frame)
                 if report['kind'] == 'wiadomosc' and (source == 'aprsis' or any(p.endswith('*') for p in frame.path)):
                     self.chat.heard_own(report['body'])
                 return

@@ -201,7 +201,7 @@ class ChatTest(unittest.TestCase):
         self.assertEqual(info, '=5224.00N/01654.00E-')
         self.assertRaises(config.ConfigError, self.engine.send_beacon)
         self.hear(info, src='SP3ABC-1', path=['SP3YDE', 'WIDE2*'])
-        self.assertEqual(self.engine.beacon['echo'], ['SP3YDE'])
+        self.assertEqual(self.engine.beacon()['echo'], ['SP3YDE'])
         self.assertNotIn('SP3ABC-1', self.engine.stations)
         self.clock.now += 31
         self.link.up = False
@@ -218,13 +218,30 @@ class ChatTest(unittest.TestCase):
         self.assertFalse(config.validate({})['transmit'])
 
     def test_harmonogram(self):
-        c = dict(self.engine.config, beacon={'enabled': True, 'minutes': 20})
-        self.engine.set_config(c)
-        self.assertEqual(self.engine.beacon['next'], 1e9 + core.FIRST_BEACON)
+        self.engine.set_beacons([dict(self.engine.config['beacons'][0], enabled=True, minutes=20)])
+        self.assertEqual(self.engine.beacon()['next'], 1e9 + core.FIRST_BEACON)
         self.engine.links['radio'] = self.link
         self.clock.now += 30
         self.engine.send_beacon()
-        self.assertEqual(self.engine.beacon['next'], self.clock.now + 1200)
+        self.assertEqual(self.engine.beacon()['next'], self.clock.now + 1200)
+
+    def test_stan_kazdego_beacona_osobno(self):
+        first = self.engine.config['beacons'][0]
+        self.engine.set_beacons([first, dict(first, call='SP3ABC-7')])
+        self.engine.links['radio'] = self.link
+        self.engine.send_beacon('SP3ABC-7')
+        self.assertEqual(self.engine.beacon()['state'], '')
+        self.engine.send_beacon()
+        info = self.sent()[0]
+        self.assertEqual(self.engine.beacon()['state'], 'przekazano')
+        self.engine.on_sent('SP3ABC-7', b'x' + info.encode())
+        self.assertEqual(self.engine.beacon()['state'], 'przekazano')
+        self.engine.on_sent('SP3ABC-1', b'x' + info.encode())
+        self.assertEqual(self.engine.beacon()['state'], 'nadano')
+        self.assertEqual(self.engine.sending, [])
+        self.hear(info, src='SP3ABC-7', path=['SP3YDE*'])
+        self.assertEqual(self.engine.beacon()['echo'], [])
+        self.assertEqual(self.engine.beacon_states['SP3ABC-7']['echo'], ['SP3YDE'])
 
     def test_wspolrzedne(self):
         self.assertEqual(beacon.position(-0.99999, 179.99999, '/>', ''), '=0100.00S/18000.00E>')

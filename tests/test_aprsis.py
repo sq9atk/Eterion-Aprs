@@ -128,13 +128,13 @@ class AprsIsSendTest(unittest.TestCase):
         self.assertFalse(engine.links['aprsis'].send(Frame('SP3ABC-5', 'APRS', [], b'>x\r\nSP9XYZ>APRS:>y')))
 
     def test_own_call_with_other_ssid(self):
-        engine = self.engine()  # dodatkowe beacony: ten sam znak, inne SSID, ten sam passcode
+        engine = self.engine()  # beacony: ten sam znak, inne SSID, ten sam passcode
         self.ready(engine)
         self.assertTrue(engine.links['aprsis'].send(Frame('SP3ABC-1', 'APRS', [], b'>x')))
         self.assertEqual(self.server.line(), b'SP3ABC-1>APRS,TCPIP*:>x')
 
     def beacon(self, engine, **kw):
-        """Dodatkowy beacon z innym znakiem i osobny serwer, na którym się loguje."""
+        """Beacon z innym znakiem i osobny serwer, na którym się loguje."""
         self.other = Server(kw.pop('answer', b'verified'))
         self.addCleanup(self.other.close)
         engine.config['aprsis']['port'] = self.other.port  # połączenie główne już stoi
@@ -142,13 +142,22 @@ class AprsIsSendTest(unittest.TestCase):
         engine.config['beacons'] = config.validate({'call': 'SP3ABC-5', 'beacons': [item]})['beacons']
         engine._start_beacon_links()
 
+    def test_foreign_beacon_needs_no_own_passcode(self):
+        engine = self.engine(passcode='')
+        self.beacon(engine)
+        self.other.accept()
+        wait(lambda: engine.beacon_links['SR9WX'].verified)
+        engine._beacon_state('SR9WX')['next'] = 1
+        engine._due_beacon(time.time())
+        self.assertTrue(self.other.line().startswith(b'SR9WX>APZETR,TCPIP*:'))
+
     def test_beacon_with_foreign_call(self):
         engine = self.engine()
         self.ready(engine)
         self.beacon(engine)
         self.assertTrue(self.other.accept().startswith(b'user SR9WX-BN pass 777 vers eterion'))
         wait(lambda: engine.beacon_links['SR9WX'].verified)
-        engine.send_extra_beacon('SR9WX')
+        engine.send_beacon('SR9WX')
         self.assertTrue(self.other.line().startswith(b'SR9WX>APZETR,TCPIP*:'))
         self.assertEqual(self.server.data, b'')  # głównym logowaniem cudzy znak nie wychodzi
         engine.config['beacons'][0]['enabled'] = False
@@ -161,12 +170,12 @@ class AprsIsSendTest(unittest.TestCase):
         self.beacon(engine, passcode='')
         self.assertEqual(engine.beacon_links, {})
         with self.assertRaisesRegex(config.ConfigError, 'wpisz'):
-            engine.send_extra_beacon('SR9WX')
+            engine.send_beacon('SR9WX')
         self.beacon(engine, answer=b'unverified')
         self.other.accept()
         wait(lambda: engine.beacon_links['SR9WX'].refused())
         with self.assertRaisesRegex(config.ConfigError, 'nie przyjął'):
-            engine.send_extra_beacon('SR9WX')
+            engine.send_beacon('SR9WX')
 
     def test_unverified_only_receives(self):
         engine = self.engine(answer=b'unverified')

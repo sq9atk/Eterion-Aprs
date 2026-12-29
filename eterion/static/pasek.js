@@ -112,8 +112,9 @@ window.Pasek = function (app) {
 
   function beacon() {
     var b = app.beacon(), config = app.config(), left = b.next ? Math.max(0, Math.round(b.next - app.now())) : null;
-    text('p-left', left === null ? Jezyk.t('wyłączony') : Math.floor(left / 60) + ':' + two(left % 60));
-    var done = left === null || !config ? 0 : Math.max(0, Math.min(1, 1 - left / (config.beacon.minutes * 60)));
+    var entry = config && config.beacons.filter(function (x) { return x.call === b.call; })[0];
+    text('p-left', left === null ? Jezyk.t(b.call === '' ? 'brak' : 'wyłączony') : Math.floor(left / 60) + ':' + two(left % 60));
+    var done = left === null || !entry ? 0 : Math.max(0, Math.min(1, 1 - left / (entry.minutes * 60)));
     var width = Math.round(done * 100) + '%';
     if ($('p-fill').style.width !== width) $('p-fill').style.width = width;
   }

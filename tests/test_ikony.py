@@ -21,8 +21,8 @@ class IconsTest(unittest.TestCase):
         self.assertEqual((len(chars), len(set(chars))), (count, count))
         for first in tables:
             for ch in chars:
-                c = config.validate({'call': 'SP3ABC', 'beacon': {'symbol': first + ch}})
-                self.assertEqual(c['beacon']['symbol'], first + ch)
+                c = config.validate({'beacons': [{'call': 'SP3ABC', 'lat': 50, 'lon': 19, 'symbol': first + ch}]})
+                self.assertEqual(c['beacons'][0]['symbol'], first + ch)
 
     def test_podstawowe(self):
         self.check('BASIC', 87, '/')

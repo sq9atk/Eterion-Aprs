@@ -194,8 +194,8 @@ class AgwLink(Link):
 class AprsIsLink(Link):
     """APRS-IS. Bez passcode tylko odbiór (-1); z passcode, gdy serwer go przyjmie, także nadawanie.
 
-    Nadaje wyłącznie ramki własnego znaku z dowolnym SSID (tyle obejmuje passcode; tak wychodzą dodatkowe
-    beacony), więc nie da się nim przekazać do internetu cudzych ramek z radia: panel nie jest bramką (iGate).
+    Nadaje wyłącznie ramki własnego znaku z dowolnym SSID (tyle obejmuje passcode; tak wychodzą beacony),
+    więc nie da się nim przekazać do internetu cudzych ramek z radia: panel nie jest bramką (iGate).
     """
 
     source = 'aprsis'
@@ -261,7 +261,7 @@ class AprsIsLink(Link):
 
 
 class BeaconLink(AprsIsLink):
-    """Osobne logowanie do APRS-IS dla dodatkowych beaconów z innym znakiem: passcode obejmuje tylko jeden znak.
+    """Osobne logowanie do APRS-IS dla beaconów z innym znakiem niż stacja: passcode obejmuje tylko jeden znak.
 
     Tylko nadaje. Loguje się z końcówką -BN, bo serwer rozłącza starsze połączenie o tym samym znaku, a ta stacja
     może pracować na innym komputerze.

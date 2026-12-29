@@ -68,7 +68,7 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 ## Nadawanie
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól nadawać” w sekcji „Moja stacja”; dotyczy eteru i netu.
-- Beacon co ustalony czas jest na początku wyłączony. W Ustawieniach → Beacon włącza się go osobno „w eter” i „w net” (APRS-IS, z passcode). Przycisk „Beacon” wysyła tymi samymi drogami, a gdy żadna nie jest włączona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
+- Beacon co ustalony czas jest na początku wyłączony. Beacon ze znakiem stacji pojawia się na liście w Ustawieniach → Beacon po pierwszym zapisaniu znaku i pozycji; można go włączyć, zmienić albo usunąć jak każdy inny, a drogi „eter” i „net” (APRS-IS, z passcode) wybiera się osobno. Piorun na górze nadaje beacon ze znakiem stacji, a gdy takiego nie ma, pierwszy z listy, tymi samymi drogami; gdy żadna nie jest zaznaczona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
 

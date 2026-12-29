@@ -83,17 +83,21 @@
     if (!s.speed) return '';
     return s.speed + ' km/h' + (s.course ? ', ' + Jezyk.t('kurs') + ' ' + s.course + '°' : '');
   }
-  // Własne beacony, główny i włączone dodatkowe, są stacjami także wtedy, gdy nikt ich nie powtórzył:
+  // Moja stacja i włączone beacony są na mapie także wtedy, gdy nikt ich nie powtórzył:
   // miejsce, ikonę i opis mają z ustawień, a resztę z tego, co o nich słychać
   var pointed = null;  // miejsce stacji wskazane na mapie, jeszcze niezapisane: ikona stoi już tam
   function beaconOf(name) {
     if (!config || !name) return null;
-    if (name !== config.call) return config.beacons.filter(function (b) { return b.enabled && b.call === name; })[0] || null;
-    var at = pointed || config;
-    return at.lat === null ? null : Object.assign({}, config.beacon, { lat: at.lat, lon: at.lon });
+    var b = config.beacons.filter(function (x) { return x.call === name; })[0];
+    if (name !== config.call) return b && b.enabled ? b : null;
+    // beacon stacji stojący tam, gdzie ona, przesunie się z nią po zapisaniu
+    var at = pointed && (!b || b.lat === config.lat && b.lon === config.lon) ? pointed : b || config;
+    return at.lat === null ? null : Object.assign({ symbol: '/-', comment: '' }, b, { lat: at.lat, lon: at.lon });
   }
   function ownNames() {
-    return config ? [config.call].concat(config.beacons.map(function (b) { return b.call; })).filter(beaconOf) : [];
+    if (!config) return [];
+    var calls = config.beacons.map(function (b) { return b.call; });
+    return (calls.indexOf(config.call) < 0 ? calls.concat(config.call) : calls).filter(beaconOf);
   }
   function station(name) {
     var b = beaconOf(name);
@@ -120,7 +124,7 @@
   }
 
   function heardText(s) {
-    var beacon = s.own && config.transmit && (s.own.radio || s.own.net) ? Jezyk.t('Beacon co {0} min').replace('{0}', s.own.minutes) : '';
+    var beacon = s.own && config.transmit && s.own.enabled ? Jezyk.t('Beacon co {0} min').replace('{0}', s.own.minutes) : '';
     return [s.ts ? ago(s.ts) + ', ' + howHeard(s) : '', beacon].filter(Boolean).join(' · ');
   }
 
@@ -1449,6 +1453,8 @@
     var b = beaconState, button = $('beacon');
     var left = Math.ceil((beaconWaitEnd - Date.now()) / 1000), fresh = Date.now() < beaconSentEnd;
     button.disabled = beaconSending;
+    var hint = b.call === '' ? Jezyk.t('Nie ma żadnego beacona') : Jezyk.t('Nadaj teraz') + (b.call ? ': ' + b.call : '');
+    if (button.title !== hint) { button.title = hint; button.setAttribute('aria-label', hint); }
     button.classList.toggle('liczy', left > 0);
     $('beacon-left').textContent = left > 0 ? left : '';
     if ((left > 0 || fresh) && !beaconTick) beaconTick = setInterval(drawBeacon, 1000);
@@ -1461,7 +1467,7 @@
     clearInterval(beaconTick);
     beaconTick = 0;
     var sent = b.state === 'nadano' || b.state === 'przekazano', parts = [];
-    if (error || (b.state && !sent)) { showBeacon(error || b.state); return; }
+    if (error || (b.state && !sent)) { showBeacon(Jezyk.t(error || b.state)); return; }
     if (sent && b.last) parts.push(Jezyk.t('Wysłano {0}').replace('{0}', ago(b.last)));
     if (parts.length && b.echo.length) parts.push(Jezyk.t('powtórzył {0}').replace('{0}', b.echo.join(', ')));
     if (b.next) parts.push((parts.length ? Jezyk.t('następny o {0}') : Jezyk.t('Następny o {0}')).replace('{0}', clock(b.next).slice(0, 5)));

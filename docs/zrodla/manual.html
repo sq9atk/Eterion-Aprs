@@ -102,7 +102,7 @@ KISSPORT 8001</pre>
 <li>If you want to transmit, tick <b>My station → Allow transmitting</b>.</li>
 <li>Click <b>Save</b> at the bottom of the tab.</li>
 <li>Check the <b>radio</b> and <b>net</b> lamps: green means a working connection, off means no connection or disabled.</li>
-<li>If you want to transmit your position every so often, turn on the beacon.</li>
+<li>After you save the callsign and location, a beacon with your callsign appears in the list in the <b>Beacon</b> section. If you want to transmit your position every so often, tick it.</li>
 </ol>
 <p class="uwaga wazne"><b>Important:</b> at first the program only receives, and the beacon is off.</p>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/u-stacja.jpg"><figcaption>Settings: My station.</figcaption></figure>
@@ -315,19 +315,19 @@ KISSPORT 8001</pre>
 
 <h1>Beacon and paths</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/u-beacon.jpg"><figcaption>Settings: Beacon.</figcaption></figure>
-<p>The <b>beacon</b> transmits your position, icon and description at set intervals. You set it up in <b>Settings → Beacon</b>; the <b>Beacon</b> button on the top bar opens it too. In the list in this section the first one is the <b>main beacon</b> (callsign from <b>My station</b>, it cannot be removed), with additional ones below it and ✕ to delete them; pick the position of each on the small map in its window; “›” opens the details. The <b>lightning bolt</b> button transmits immediately. After sending it turns grey for 30 seconds and counts down, because digis will not repeat a frame any more often anyway.</p>
+<p>The <b>beacon</b> transmits your position, icon and description at set intervals. You set it up in <b>Settings → Beacon</b>; the <b>Beacon</b> button on the top bar opens it too. The section holds a list of beacons: the checkbox next to each one turns on transmission at set intervals, ✕ deletes it, and “›” opens the details with a small map for picking the position. The program adds the first one, with your callsign, by itself once you save the station's callsign and location; at first it is off. When you change the callsign in <b>My station</b>, it gets the new one, and if it stands where the station does, it moves together with it. The <b>lightning bolt</b> button on the top bar immediately transmits the beacon with your callsign, or the first one in the list if there is none. After sending it turns grey for 30 seconds and counts down, because digis will not repeat a frame any more often anyway.</p>
 <table class="obok">
-<tr><th>radio</th><td>Transmission at set intervals over radio.</td></tr>
-<tr><th>net</th><td>Transmission at set intervals to APRS-IS (with a passcode).</td></tr>
+<tr><th>radio</th><td>Transmission over radio.</td></tr>
+<tr><th>net</th><td>Transmission to APRS-IS (with a passcode).</td></tr>
 <tr><th>Interval</th><td>How many minutes between; for a home station usually 30.</td></tr>
 <tr><th>Path</th><td>For the beacon only, e.g. WIDE2-1.</td></tr>
 <tr><th>Description</th><td>Up to 43 characters.</td></tr>
 <tr><th>Icon</th><td>The APRS symbol seen on other people's maps, with or without an overlay.</td></tr>
 <tr><th>Polish letters</th><td>The option replaces e.g. ż with z.</td></tr>
 </table>
-<p>You can enable both routes or just one. The <b>lightning bolt</b> transmits by the same routes, and when none is enabled, by all available ones. A beacon sent over the air may still be carried to the internet by other people's gateways.</p>
-<h2>Additional beacons</h2>
-<p>In <b>Settings → Beacon</b> the <b>Add beacon</b> button adds up to 10 beacons, e.g. for devices at home. Each has its own callsign with SSID, icon, description, path, <b>radio</b> and <b>net</b> choice, position picked on a small map, interval from 10 minutes and an on/off switch. The frame goes out with that callsign as the sender, the first about 30 seconds after enabling; transmitting must be enabled. A beacon with a callsign other than yours goes over <b>net</b> only with the passcode of that callsign; the field appears in the beacon window once you enter the callsign. In the list, the icon with lines shows the sent frames, and “›” opens the details.</p>
+<p>You can enable both routes or just one. The <b>lightning bolt</b> transmits by the same routes, and when none is ticked, by all available ones. A beacon sent over the air may still be carried to the internet by other people's gateways.</p>
+<h2>Several beacons</h2>
+<p>In <b>Settings → Beacon</b> the <b>Add beacon</b> button adds more, e.g. for devices at home; the list holds 11. Each has its own callsign with SSID (the same one cannot be in the list twice), icon, description, path, <b>radio</b> and <b>net</b> choice, position picked on a small map, interval from 10 minutes and an on/off switch. The frame goes out with that callsign as the sender, the first about 30 seconds after enabling; transmitting must be enabled. A beacon with a callsign other than yours goes over <b>net</b> only with the passcode of that callsign; the field appears in the beacon window once you enter the callsign. In the list, the icon with lines shows the sent frames, and “›” opens the details.</p>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/u-beacony.jpg"><figcaption>Beacon list.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>Beacon details.</figcaption></figure></div>
 <h2>Two separate paths</h2>

@@ -197,7 +197,7 @@ window.Depesze = function (app) {
       box.appendChild(el('span', done ? 'gotowe' : '')).innerHTML = '<svg viewBox="0 0 16 12"><path class="obrys" d="M2 6.5l4 4L14 2"/><path d="M2 6.5l4 4L14 2"/></svg>';
     });
   }
-  // --- okienko ramek: depeszy, obrazka albo dodatkowego beacona ---
+  // --- okienko ramek: depeszy, obrazka albo beacona ---
 
   var shown = null, came = false;  // adres ramek, które są w okienku
   function packetsButton(id, received) {
