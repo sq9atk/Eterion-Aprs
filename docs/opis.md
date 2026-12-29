@@ -104,6 +104,8 @@ Każdy odebrany obrazek program zapisuje też jako plik PNG w `~/.eterion/obrazk
 
 Gdy rozmówca tylko odbiera, nie poprosi o części. Przy wysłanym obrazku kliknij wtedy „⏩ Nie czekaj”: pójdzie zapowiedź i od razu wszystkie części. Zgubionych nikt nie zamówi, ale „⏩ Nadaj jeszcze raz” uzupełni u odbiorcy to, czego brakuje. Przycisk jest w programie nadawcy od wersji 0.19.0, odbiorcy wystarczy 0.9.0.
 
+Na pulpicie MATE obrazek można też kliknąć prawym w menedżerze plików i wybrać „Wyślij Eterionem”; program zapyta, do kogo. Potrzebny jest pakiet `python3-caja` (na starszych Ubuntu `python-caja`), a po instalacji Eteriona ponowne zalogowanie. To samo robi `eterion --wyslij PLIK`.
+
 Do wyboru jest własny plik, obrazek wysłany wcześniej albo sam tekst. Na obrazku średnim (64 punkty) mieści się w wierszu 16 małych, 12 zwykłych albo 6 dużych liter, także polskich; na małym (32) 8, 6 albo 3, na dużym (96) 24, 19 albo 9. Domyślnie tekst jest pod obrazkiem i zajmuje najwyżej połowę wysokości.
 
 Do własnych zdjęć są dwa rodzaje. „Zdjęcie w kropkach” oddaje odcienie szarości rozsianymi punktami (Floyd-Steinberg). „Zdjęcie w plamach” dzieli obraz na czerń i biel progiem liczonym osobno dla każdej okolicy: jest wyraźniejsze i ma zwykle mniej ramek. W obu program sam rozciąga kontrast i wyostrza, a suwak „Szczegóły zdjęcia (HDR)” wyrównuje cienie i światła. „Jasność” działa we wszystkich rodzajach.

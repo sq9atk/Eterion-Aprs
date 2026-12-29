@@ -83,6 +83,20 @@ class Web(unittest.TestCase):
             for bad in ({'bits': 'x'}, {'w': 9999}, {'ts': 'nan'}, {'ts': None}):
                 self.assertEqual(self.ask('POST', '/tryb/obrazek', json.dumps(dict(data, **bad)), Content_Type='application/json')[0], 400, bad)
 
+    def test_obrazek_z_menedzera_plikow(self):
+        path = os.path.join(self.dir, 'zdjęcie.png')
+        with open(path, 'wb') as f:
+            f.write(b'\x89PNG\r\n\x1a\nreszta')
+        send = lambda p: self.ask('POST', '/tryb/wyslij', json.dumps({'path': p}), Content_Type='application/json')[0]
+        self.assertEqual(self.ask('GET', '/tryb/do-wyslania')[0], 404)
+        self.assertEqual(send(path), 200)
+        self.assertEqual(self.ask('GET', '/tryb/do-wyslania'), (200, b'\x89PNG\r\n\x1a\nreszta'))
+        self.assertEqual(self.ask('GET', '/tryb/do-wyslania')[0], 404)  # tylko raz
+        with open(os.path.join(self.dir, 'tajne.txt'), 'w') as f:
+            f.write('nie obrazek')
+        for bad in (os.path.join(self.dir, 'tajne.txt'), 'zdjęcie.png', self.dir, os.path.join(self.dir, 'brak'), None):
+            self.assertEqual(send(bad), 400, bad)
+
     def test_otwarcie_przegladarki(self):
         opened = threading.Event()
         with mock.patch('eterion.web.webbrowser.open', side_effect=lambda url: (self.urls.append(url), opened.set())):

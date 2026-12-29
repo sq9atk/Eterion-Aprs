@@ -13,7 +13,8 @@ mkdir -p "$R/DEBIAN" "$R/usr/bin" "$R/usr/share/eterion" "$R/usr/share/applicati
 cp -r eterion "$R/usr/share/eterion/"
 echo "$N" > "$R/usr/share/eterion/eterion/kompilacja.txt"
 find "$R" -name __pycache__ -prune -exec rm -r {} +
-mkdir -p "$R/usr/share/metainfo"
+mkdir -p "$R/usr/share/metainfo" "$R/usr/share/caja-python/extensions"
+cp tools/caja-eterion.py "$R/usr/share/caja-python/extensions/eterion.py"  # „Wyślij Eterionem” w menedżerze plików MATE
 cp tools/eterion.metainfo.xml "$R/usr/share/metainfo/"
 if [ -f docs/instrukcja.pdf ]; then
   cp docs/instrukcja.svg "$R/usr/share/icons/hicolor/scalable/apps/eterion-instrukcja.svg"

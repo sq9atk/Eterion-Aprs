@@ -31,6 +31,7 @@ RUNNING = ('Eterion APRS nadal działa w tle',
 GRIP = 100    # tyle okna musi być widać w poziomie, żeby dało się je chwycić; w pionie połowa
 SETTLE = 400  # tyle milisekund spokoju po zmianie rozmiaru albo miejsca, zanim je zapiszemy
 CLOSE, MINIMIZE = 'zamknij', 'zminimalizuj'  # zamiast adresu: polecenie dla otwartego okna; nowego nie tworzy
+PICTURE = '#wyslij'  # na końcu adresu: strona ma odebrać obrazek z menedżera plików
 
 
 class NoWindow(Exception):
@@ -546,6 +547,8 @@ def run(url, port, fullscreen=False):
             if self.window is None:
                 if not self.create(wanted):
                     return 0
+            elif wanted.endswith(PICTURE):
+                self.window.view.run_javascript("window.dispatchEvent(new Event('wyslij-plik'))", None, None, None)
             elif wanted.endswith('/tryb/'):  # „Eterion APRS: tryb pracy” przy otwartym oknie
                 self.window.view.load_uri(wanted)
             self.to_front()

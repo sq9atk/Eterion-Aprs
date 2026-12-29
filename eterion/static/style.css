@@ -81,6 +81,9 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 #sizes-window { position: fixed; z-index: 1900; overflow-x: hidden; width: calc(320px * var(--m)); }
 #sizes-window .row { flex-wrap: wrap; }  /* „Zapisano” przechodzi pod przyciski, zamiast wystawać w bok */
 #image-dialog .dialog { width: calc(900px * var(--m)); }
+#send-picture { display: block; max-width: 100%; max-height: 160px; margin: 0 auto calc(10px * var(--s)); }
+#send-chats { max-height: 35vh; overflow-y: auto; margin-bottom: calc(10px * var(--s)); }
+#send-chats button { display: block; width: 100%; margin: 0 0 calc(4px * var(--s)); text-align: left; font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 #image-dialog h2, #image-dialog .dialog > .caption { margin-bottom: 0; }
 .picks { display: flex; flex-wrap: wrap; margin: calc(6px * var(--s)) 0 calc(4px * var(--s)); }
 .picks button { width: calc(46px * var(--u)); height: calc(46px * var(--u)); margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; padding: 2px; font-size: calc(12px * var(--t)); line-height: 1.1; }

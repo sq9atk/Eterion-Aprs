@@ -1,6 +1,7 @@
 import argparse
 import fcntl
 import io
+import json
 import os
 import signal
 import subprocess
@@ -34,6 +35,7 @@ def main():
     p.add_argument('--wybierz-tryb', action='store_true', help='otwórz stronę z wyborem trybu pracy')
     p.add_argument('--pobierz-mape', action='store_true', help='pobierz mapę Polski i zakończ')
     p.add_argument('--mapa', default=os.path.join(config.DATA_DIR, 'mapa.pmtiles'), help='plik z mapą offline')
+    p.add_argument('--wyslij', metavar='PLIK', help='otwórz okno z wyborem, do kogo wysłać ten obrazek')
     p.add_argument('--version', action='version', version=VERSION)
     p.add_argument('--zamknij-okno', action='store_const', const=okno.CLOSE, dest='do_okna', help=argparse.SUPPRESS)
     p.add_argument('--zminimalizuj-okno', action='store_const', const=okno.MINIMIZE, dest='do_okna', help=argparse.SUPPRESS)
@@ -52,6 +54,10 @@ def main():
             raise SystemExit('\n' + str(e))
         except KeyboardInterrupt:
             raise SystemExit('\nPrzerwano. To samo polecenie dokończy pobieranie.')
+        return
+
+    if args.wyslij:
+        _send_picture(os.path.abspath(args.wyslij), args)
         return
 
     if args.do_okna:
@@ -206,6 +212,35 @@ def _open_here(first, port, fullscreen):
     except okno.NoWindow as e:
         print('Otwieram w przeglądarce, bo {}.'.format(e))
         webbrowser.open(first)
+
+
+def _send_picture(path, args):
+    """Podaje obrazek działającemu programowi (w razie potrzeby go uruchamia) i otwiera okno z wyborem rozmowy."""
+    port = _locked_port(args.port)
+    url = 'http://127.0.0.1:{}/'.format(port)
+    if not _running(url):
+        port, url = args.port, 'http://127.0.0.1:{}/'.format(args.port)
+        subprocess.Popen([sys.executable, '-m', 'eterion', '--bez-przegladarki', '--port', str(port)],
+                         stdin=subprocess.DEVNULL, start_new_session=True)
+        for _ in range(60):
+            if _running(url):
+                break
+            time.sleep(1)
+    request = urllib.request.Request(url + 'tryb/wyslij', json.dumps({'path': path}).encode(), {'Content-Type': 'application/json'})
+    try:
+        urllib.request.urlopen(request, timeout=20).close()
+    except OSError as e:
+        try:
+            text = json.loads(e.read().decode('utf-8'))['error']
+        except (AttributeError, ValueError, KeyError):
+            text = 'Program nie odpowiada'
+        print('Nie wyślę obrazka: {}'.format(text))
+        try:
+            subprocess.call(['notify-send', '-i', okno.ICON, 'Eterion APRS', 'Nie wyślę obrazka: ' + text])
+        except OSError:
+            pass
+        raise SystemExit(1)
+    _open_here(url + okno.PICTURE, port, args.pelny_ekran)
 
 
 def _icon_command(args):

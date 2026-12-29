@@ -413,7 +413,7 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['mode', 'image', 'chat', 'query', 'packets', 'beacon'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['mode', 'image', 'send', 'chat', 'query', 'packets', 'beacon'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
   var marks = document.querySelector('.bookmarks'), marksHead = marks.querySelector('.head');
   movable(marks, null, marksHead.querySelector('b'), marksHead);
 
@@ -1305,7 +1305,7 @@
   });
   // Okienka z niedokończonym wpisem: tego przeładowanie by nie odtworzyło, więc strona wtedy zostaje, jaka jest
   function editing() {
-    return formDirty || ['image', 'chat', 'beacon'].some(function (name) { return !$(name + '-dialog').hidden; });
+    return formDirty || ['image', 'send', 'chat', 'beacon'].some(function (name) { return !$(name + '-dialog').hidden; });
   }
   function restorePlace() {
     var was = null;
@@ -1916,6 +1916,7 @@
         quiet = false;
         if (first && firstVisit && config.lat !== null) map.setView([config.lat, config.lon], 10);
         if (first) restorePlace();
+        if (first && location.hash === '#wyslij') { history.replaceState(null, '', '/'); depesze.takeFile(); }
         if (first && !config.call) openSettings('set-stacja');
         var seen = {}, waiting = early;
         frames.forEach(function (f) { seen[f.id] = 1; });

@@ -32,6 +32,7 @@ GET_HERE = {
     '/tryb/stan': '_get_mode',
     '/tryb/dzwiek': '_get_sounds',
     '/tryb/aktualizacja': '_get_update',
+    '/tryb/do-wyslania': '_get_outgoing',
     '/tryb/dostep': '_get_access',
     '/tryb/ikona': '_get_icon',
     '/tryb/podsluch': '_get_listen',
@@ -66,6 +67,7 @@ POST_HERE = {
     '/api/quit': '_post_quit',
     '/tryb/restart': '_post_restart_here',
     '/tryb/przegladarka': '_post_browser',
+    '/tryb/wyslij': '_post_outgoing',
     '/tryb/widok': '_post_view',
     '/tryb/obrazek': '_post_picture',
     '/tryb/autostart': '_post_autostart',
@@ -163,6 +165,7 @@ class Server(ThreadingMixIn, HTTPServer):
         self.map = MapFile(map_path)
         self.library = os.path.join(DATA_DIR, 'biblioteka')
         self.updater = aktualizacja.Updater(self._restart)
+        self.outgoing = None  # obrazek z menedżera plików, który odbierze pierwsza strona: (nazwa, rodzaj, bajty)
         self.pages = 0  # strony otwarte na tym komputerze: przy żadnej dźwięki gra tlo.py
         self.pages_lock = threading.Lock()
         self.console_path = os.path.join(DATA_DIR, 'direwolf.log')
@@ -403,6 +406,31 @@ class Handler(BaseHTTPRequestHandler):
     def _post_quit(self, data):  # w trybie „interfejs” zamyka tylko interfejs, serwer działa dalej
         self._send(200, {})
         self._shutdown()
+
+    def _post_outgoing(self, data):
+        """Obrazek wskazany w menedżerze plików (eterion --wyslij); strona pyta potem, do kogo go wysłać."""
+        path = data.get('path')
+        try:
+            if not isinstance(path, str) or not os.path.isabs(path) or not os.path.isfile(path):
+                raise ValueError('Nie ma takiego pliku')
+            if os.path.getsize(path) > library.MAX:
+                raise ValueError('Plik jest za duży')
+            with open(path, 'rb') as f:
+                body = f.read()
+        except (OSError, ValueError) as e:
+            return self._send(400, {'error': str(e)})
+        kind = library.kind(body)
+        if not kind:
+            return self._send(400, {'error': 'To nie jest obrazek, który umiem otworzyć'})
+        self.server.outgoing = os.path.basename(path), library.KINDS[kind], body
+        self._send(200, {})
+
+    def _get_outgoing(self):
+        """Oddaje obrazek raz, żeby odświeżona strona nie pytała o niego ponownie."""
+        if self.command != 'GET' or not self.server.outgoing:
+            return self._send(404, {'error': 'Nie ma obrazka do wysłania'})
+        (name, kind, body), self.server.outgoing = self.server.outgoing, None
+        self._send(200, body, kind, [('Cache-Control', 'no-store'), ('X-Nazwa', urllib.parse.quote(name))])
 
     def _post_browser(self, data):
         """Ta sama strona w zwykłej przeglądarce: z własnego okna adresy panelu do niej nie wychodzą."""

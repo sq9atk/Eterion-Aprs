@@ -397,6 +397,7 @@ window.Wysylka = function () {
     $('image-dialog').hidden = false;
     imageForm.file.focus();
   }
+  function openWith(peer, file) { open(peer); useFile(file); }
   function useFile(file) {
     var mine = ++wanted;
     if (!file) return;
@@ -453,5 +454,5 @@ window.Wysylka = function () {
       }, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
   };
 
-  return { open: open, dropTarget: dropTarget };
+  return { open: open, openWith: openWith, dropTarget: dropTarget };
 };

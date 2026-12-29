@@ -383,6 +383,57 @@ window.Depesze = function (app) {
     api('/api/chat', { action: 'clear', peer: chatPeer }).catch(function (e) { chatError(e.message); });
   });
 
+  // --- „Wyślij Eterionem” z menedżera plików: obrazek czeka w programie na tym komputerze, tu wybór rozmowy ---
+
+  var sending = $('send-dialog'), sendForm = sending.firstElementChild, waitingFile = null;
+  function closeSend() {
+    sending.hidden = true;
+    waitingFile = null;
+    URL.revokeObjectURL($('send-picture').src);
+    $('send-picture').removeAttribute('src');
+  }
+  function sendTo(peer) {
+    var file = waitingFile;
+    closeSend();
+    openChat(peer, true);
+    wysylka.openWith(peer, file);
+  }
+  function askWhom(file) {
+    waitingFile = file;
+    sendForm.reset();
+    $('send-picture').src = URL.createObjectURL(file);
+    var box = $('send-chats');
+    box.textContent = '';
+    Object.keys(chats).sort(function (a, b) { return (chats[b].last ? chats[b].last.ts : 0) - (chats[a].last ? chats[a].last.ts : 0); }).forEach(function (peer) {
+      var b = box.appendChild(el('button', '', peer));
+      b.type = 'button';
+      b.onclick = function () { sendTo(peer); };
+    });
+    sending.hidden = false;
+    (box.firstChild || sendForm.elements.to).focus();
+  }
+  function takeFile() {
+    if (document.documentElement.classList.contains('z-telefonu')) return;  // plik czeka na komputerze, nie w telefonie
+    fetch('/tryb/do-wyslania', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) return;
+      var name = decodeURIComponent(r.headers.get('X-Nazwa') || 'obrazek');
+      return r.blob().then(function (blob) {
+        var file = blob;
+        try { file = new File([blob], name, { type: blob.type }); } catch (e) { file.name = name; }  // stary WebKit
+        askWhom(file);
+      });
+    }).catch(function () { /* program zamknięty */ });
+  }
+  sendForm.onsubmit = function (e) {
+    e.preventDefault();
+    var peer = sendForm.elements.to.value.trim().toUpperCase();
+    if (peer) sendTo(peer); else sendForm.elements.to.focus();
+  };
+  $('send-close').onclick = closeSend;
+  Pomoc.onEscape(4, function () { return !sending.hidden; }, closeSend);
+  window.addEventListener('wyslij-plik', takeFile);  // od okna programu, gdy było już otwarte
+  window.addEventListener('focus', takeFile);  // przeglądarka: strona, na którą wracasz
+
   // --- zdarzenia z programu ---
 
   function seed(list) {
@@ -418,6 +469,6 @@ window.Depesze = function (app) {
     drawMessages();
   }
 
-  return { open: openChat, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
+  return { takeFile: takeFile, open: openChat, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
     seed: seed, changed: changed, gone: gone, cleared: cleared, removed: removed, message: message };
 };
