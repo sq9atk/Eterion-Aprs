@@ -66,6 +66,12 @@ class Chat(object):
         own = self.store.chat(peer)['path']
         return self.engine.config['path'] if own is None else own
 
+    def ways(self, peer):
+        """Którędy teraz idzie ta rozmowa: to, co program może nadać, zawężone do wyboru „eter” / „net”.
+        Pusta lista znaczy, że wybrana droga jest niedostępna."""
+        chosen = self.store.chat(peer)['ways']
+        return [way for way in self.engine.ways() if not chosen or way == chosen]
+
     def _publish(self, row):
         self.engine._publish('message', row)
         self.engine._publish('chat', self.store.chat(row['peer']))
@@ -111,7 +117,8 @@ class Chat(object):
         if source not in self.engine.ways() or now - self.acked.get((peer, number), 0) < ACK_GAP:
             return
         replies = self.images.replies  # wspólny limit z odpowiedziami o obrazkach
-        if replies.allows(peer, now) and self.engine.transmit(':{:<9}:ack{}'.format(peer, number), self.path(peer)):
+        if replies.allows(peer, now) and self.engine.transmit(
+                ':{:<9}:ack{}'.format(peer, number), self.path(peer), ways=self.ways(peer)):
             replies.add(peer, now)
             self.acked = dict((k, t) for k, t in self.acked.items() if now - t < ACK_GAP)
             self.acked[peer, number] = now
@@ -134,7 +141,7 @@ class Chat(object):
         rows = []
         for part in split(self.engine.clean(text)):
             number = str(self.store.next_number())
-            row = self.store.add_message(peer, 'out', time.time(), part, number, 'czeka', self.engine.via())
+            row = self.store.add_message(peer, 'out', time.time(), part, number, 'czeka', (self.ways(peer) or [self.engine.via()])[0])
             rows.append(row)
             self._publish(row)
         return rows
@@ -151,8 +158,11 @@ class Chat(object):
             if row['tries'] >= len(RETRY):
                 self._publish(self.store.update_message(row['id'], state='brak'))
                 continue
+            ways = self.ways(row['peer'])
+            if not ways:  # droga tej rozmowy niedostępna: nie wstrzymujemy pozostałych
+                continue
             info = ':{:<9}:{}{{{}'.format(row['peer'], row['text'], row['number'])
-            used = self.engine.transmit(info, self.path(row['peer']), row['id'])
+            used = self.engine.transmit(info, self.path(row['peer']), row['id'], ways)
             if not used:
                 self.next_send = now + 5
                 return

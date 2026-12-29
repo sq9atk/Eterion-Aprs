@@ -150,7 +150,10 @@ class Images(object):
 
     def _transmit(self, peer, path, text):
         info = ':{:<9}:{}'.format(peer, text)
-        return self.engine.transmit(info, path, ways=['radio'] if len(info) > MAX_INFO else None)
+        ways = self.engine.chat.ways(peer)
+        if len(info) > MAX_INFO:
+            ways = [way for way in ways if way == 'radio']
+        return self.engine.transmit(info, path, ways=ways)
 
     # --- nadawca ---
 

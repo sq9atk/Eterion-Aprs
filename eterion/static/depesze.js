@@ -47,8 +47,17 @@ window.Depesze = function (app) {
   }
   function drawPath() {
     var own = chats[chatPeer] ? chats[chatPeer].path : null;
-    $('chat-path').textContent = Jezyk.t('Ścieżka:') + ' ' + ((own === null ? app.config().path : own) || Jezyk.t('bez digi')) + ' ' + (own === null ? Jezyk.t('(domyślna)') : Jezyk.t('(własna)'));
+    var chosen = waysOf(chatPeer);
+    $('chat-path').textContent = Jezyk.t('Ścieżka:') + ' ' + ((own === null ? app.config().path : own) || Jezyk.t('bez digi')) + ' ' + (own === null ? Jezyk.t('(domyślna)') : Jezyk.t('(własna)')) +
+      ' · ' + (chosen === null ? Jezyk.t('eter i net') : chosen === 'radio' ? Jezyk.t('tylko eter') : Jezyk.t('tylko net'));
   }
+  // „eter” / „net” rozmowy: program pamięta jedną drogę albo null, czyli obie
+  function waysOf(peer) { return chats[peer] && chats[peer].ways || null; }
+  function showWays(form, chosen) {
+    form.radio.checked = chosen !== 'aprsis';
+    form.aprsis.checked = chosen !== 'radio';
+  }
+  function checkedWays(form) { return ['radio', 'aprsis'].filter(function (way) { return form[way].checked; }); }
   function openChat(peer, quietly) {
     chatPeer = peer;
     chatRows = [];
@@ -60,6 +69,7 @@ window.Depesze = function (app) {
     var own = chats[peer] ? chats[peer].path : null, form = $('chat-path-form').elements;
     form.own.checked = own !== null;
     form.path.value = own === null ? app.config().path : own;
+    showWays(form, waysOf(peer));
     chatPaths.close();
     app.openTab('chat');
     $('messages').appendChild(spin(Jezyk.t('Wczytuję rozmowę')));
@@ -143,18 +153,52 @@ window.Depesze = function (app) {
     if (bottom) box.scrollTop = box.scrollHeight;
   }
   function chatError(text) { $('chat-count').className = text ? 'bad' : ''; $('chat-count').textContent = text || ''; }
-  $('chat-new').onsubmit = function (e) {
+  // --- okienko nowej rozmowy ---
+
+  var dialog = $('chat-dialog'), starting = dialog.firstElementChild, fields = starting.elements, status = starting.querySelector('[role=status]');
+  var edited = {};  // pola ruszone ręką: wpisywanie znaku już ich nie zmienia
+  function typed() { return fields.to.value.trim().toUpperCase(); }
+  function ownPath(peer) { return chats[peer] ? chats[peer].path : null; }
+  // znana rozmowa podpowiada swoją ścieżkę i drogi, nowa domyślne
+  function suggest() {
+    var peer = typed(), own = ownPath(peer);
+    if (!edited.path) fields.path.value = own === null ? app.config().path : own;
+    if (!edited.ways) showWays(fields, waysOf(peer));
+  }
+  function closeDialog() { dialog.hidden = true; newPaths.close(); }
+  $('chat-new').firstElementChild.onclick = function () {
+    starting.reset();
+    edited = {};
+    status.textContent = '';
+    suggest();
+    dialog.hidden = false;
+    fields.to.focus();
+  };
+  $('chat-dialog-close').onclick = closeDialog;
+  Pomoc.onEscape(4, function () { return !dialog.hidden; }, closeDialog);
+  fields.to.oninput = suggest;
+  fields.path.oninput = function () { edited.path = true; };
+  fields.radio.onchange = fields.aprsis.onchange = function () { edited.ways = true; };
+  starting.onsubmit = function (e) {
     e.preventDefault();
-    var peer = this.elements.to.value.trim().toUpperCase();
-    if (!peer) return;
-    this.elements.to.value = '';
-    openChat(peer);
+    var peer = typed(), path = fields.path.value.trim().toUpperCase(), ways = checkedWays(fields);
+    if (!peer) { fields.to.focus(); return; }
+    var own = path === app.config().path ? null : path, chosen = ways.length === 1 ? ways[0] : null;
+    function start() { closeDialog(); openChat(peer); }
+    // nic własnego do zapisania: rozmowa powstanie z pierwszą depeszą
+    if (ways.length && own === ownPath(peer) && chosen === waysOf(peer)) return start();
+    api('/api/chat', { action: 'path', peer: peer, path: own, ways: ways }).then(function () {
+      var chat = chats[peer] || (chats[peer] = { peer: peer, unread: 0, last: null });
+      chat.path = own;
+      chat.ways = chosen;
+      start();
+    }, function (e) { status.textContent = e.message; });
   };
   $('chats').onclick = function (e) { var b = e.target.closest('button'); if (b) openChat(b.dataset.name); };
   $('chat-back').onclick = function () { chatPeer = null; app.openTab('chats'); };
   $('chat-path-form').onsubmit = function (e) {
     e.preventDefault();
-    api('/api/chat', { action: 'path', peer: chatPeer, path: this.elements.own.checked ? this.elements.path.value : null })
+    api('/api/chat', { action: 'path', peer: chatPeer, path: this.elements.own.checked ? this.elements.path.value : null, ways: checkedWays(this.elements) })
       .then(function () { $('chat-options').open = false; chatError(); }, function (e) { chatError(e.message); });
   };
   $('chat-path-form').elements.path.oninput = function () { $('chat-path-form').elements.own.checked = true; };
@@ -190,6 +234,7 @@ window.Depesze = function (app) {
   document.addEventListener('visibilitychange', markRead);
   $('chat-image').onclick = function () { wysylka.open(chatPeer); };
   wysylka.dropTarget($('messages').parentNode, function () { wysylka.open(chatPeer); });
+  var newPaths = app.pathPicker(fields.path.parentNode, fields.path, function () { return typed() || null; });
   var chatPaths = app.pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer; });
   twice($('chats-clear'), Jezyk.t('Usunąć wszystkie rozmowy?'), function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
   twice($('chat-clear'), Jezyk.t('Usunąć depesze?'), function () {

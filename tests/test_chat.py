@@ -113,6 +113,37 @@ class ChatTest(unittest.TestCase):
         self.engine.chat_action('read', 'SQ9XYZ')
         self.assertEqual(self.engine.store.chat('SQ9XYZ')['unread'], 0)
 
+    def test_droga_rozmowy_eter_albo_net(self):
+        net = self.engine.links['aprsis'] = FakeLink()
+        net.verified = True
+        self.engine.chat_action('path', 'SQ9XYZ', ways=['aprsis'])
+        self.engine.chat_send('SQ9XYZ', 'netem')
+        self.run_for(5)
+        self.assertEqual((len(self.sent()), len(net.out)), (0, 1))
+        self.hear(':SP3ABC-1 :Hej{7')  # potwierdzenie też idzie wybraną drogą
+        self.assertEqual((len(self.sent()), len(net.out)), (0, 2))
+        self.engine.chat_action('path', 'SQ9XYZ', ways=['radio'])
+        self.clock.now += 60
+        self.run_for(1)
+        self.assertEqual((len(self.sent()), len(net.out)), (1, 2))
+        self.engine.chat_action('path', 'SQ9XYZ', ways=['radio', 'aprsis'])
+        self.assertIsNone(self.engine.store.chat('SQ9XYZ')['ways'])
+        with self.assertRaisesRegex(config.ConfigError, 'eter lub net'):
+            self.engine.chat_action('path', 'SQ9XYZ', ways=[])
+
+    def test_niedostepna_droga_nie_wstrzymuje_innych(self):
+        self.engine.chat_action('path', 'SQ9NET', ways=['aprsis'])
+        with self.assertRaisesRegex(config.ConfigError, 'niedostępna'):
+            self.engine.chat_send('SQ9NET', 'raz')
+        net = self.engine.links['aprsis'] = FakeLink()
+        net.verified = True
+        self.engine.chat_send('SQ9NET', 'raz')
+        self.engine.chat_send('SQ9XYZ', 'dwa')
+        net.verified = False  # internet padł, zanim poszło
+        self.run_for(5)
+        self.assertEqual(self.sent(), [':SQ9XYZ   :dwa{2'])
+        self.assertEqual(net.out, [])
+
     def test_reply_ack(self):
         self.engine.chat_send('SQ9XYZ', 'raz')
         self.run_for(1)

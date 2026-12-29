@@ -59,6 +59,10 @@ class Store(object):
             self.db.execute('ALTER TABLE messages ADD COLUMN route TEXT')
         except sqlite3.OperationalError:
             pass
+        try:  # bazy sprzed wyboru „eter” / „net” dla rozmowy
+            self.db.execute('ALTER TABLE chats ADD COLUMN ways TEXT')
+        except sqlite3.OperationalError:
+            pass
         try:  # bazy sprzed 0.76 nie mają załącznika maila
             self.db.execute('ALTER TABLE mail ADD COLUMN file TEXT')
         except sqlite3.OperationalError:
@@ -237,15 +241,15 @@ class Store(object):
         return last[0][0] % 99999 + 1 if last else 1
 
     def chat(self, peer):
-        return (self.chats(peer) or [{'peer': peer, 'path': None, 'unread': 0, 'last': None}])[0]
+        return (self.chats(peer) or [{'peer': peer, 'path': None, 'ways': None, 'unread': 0, 'last': None}])[0]
 
     def chats(self, peer=None):
         out = []
-        for name, path, seen in self._rows(
-                'SELECT peer, path, seen FROM chats' + (' WHERE peer=?' if peer else ''), (peer,) if peer else ()):
+        for name, path, ways, seen in self._rows(
+                'SELECT peer, path, ways, seen FROM chats' + (' WHERE peer=?' if peer else ''), (peer,) if peer else ()):
             last = self._messages('WHERE peer=? ORDER BY id DESC LIMIT 1', (name,))
             unread = self._rows("SELECT COUNT(*) FROM messages WHERE peer=? AND dir='in' AND id>?", (name, seen))
-            out.append({'peer': name, 'path': path, 'unread': unread[0][0], 'last': last[0] if last else None,
+            out.append({'peer': name, 'path': path, 'ways': ways, 'unread': unread[0][0], 'last': last[0] if last else None,
                         'sending': self._sending(name)})
         return out
 
@@ -266,10 +270,10 @@ class Store(object):
                             "AND id NOT IN (SELECT message_id FROM images)")
             self.db.commit()
 
-    def set_chat(self, peer, path):
+    def set_chat(self, peer, path, ways=None):
         with self.lock:
             self.db.execute('INSERT OR IGNORE INTO chats(peer) VALUES(?)', (peer,))
-            self.db.execute('UPDATE chats SET path=? WHERE peer=?', (path, peer))
+            self.db.execute('UPDATE chats SET path=?, ways=? WHERE peer=?', (path, ways, peer))
             self.db.commit()
 
     def read_chat(self, peer):

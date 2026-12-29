@@ -486,7 +486,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {'error': 'Złe zapytanie'})
         message_id = data.get('id')
         self.server.engine.chat_action(data['action'], data.get('peer'), data.get('path'),
-                                       message_id if isinstance(message_id, int) else None)
+                                       message_id if isinstance(message_id, int) else None, data.get('ways'))
         self._send(200, {})
 
     def _post_image(self, data):

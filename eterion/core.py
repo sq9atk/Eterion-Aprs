@@ -372,7 +372,7 @@ class Engine(object):
         frame = Frame(self.config['call'], TOCALL, [p for p in path.split(',') if p], info.encode('utf-8'))
         used = []
         with self.lock:
-            for way in ways or self.ways():
+            for way in self.ways() if ways is None else ways:
                 if self._transmit_by(way, frame, message_id, bool(used)):
                     used.append(way)
         return used
@@ -490,7 +490,7 @@ class Engine(object):
             info = beacon.position(c['lat'], c['lon'], c['beacon']['symbol'], self.clean(c['beacon']['comment']))
             self.beacon_info = info.encode('utf-8')
             ways = self._beacon_ways()
-            used = self.transmit(info, c['beacon']['path'], ways=ways) if ways else []  # puste znaczyłoby wszystkie
+            used = self.transmit(info, c['beacon']['path'], ways=ways) if ways else []
             if not used:
                 if self.beacon['next']:
                     self.beacon['next'] = max(self.beacon['next'], now + 10)
@@ -592,6 +592,7 @@ class Engine(object):
         self._not_blocked(peer)
         if len(str(text)) > 500:
             raise cfg.ConfigError('Depesza jest za długa')
+        self._chat_open(peer)
         with self.lock:
             rows = self.chat.send(peer, str(text))
         if not rows:
@@ -645,7 +646,8 @@ class Engine(object):
         self._not_blocked(peer)
         width, height, bits, levels = self._picture(data)
         long = self._frame_length(data)
-        if PARTS[long] > MAX_INFO and 'radio' not in self.ways():
+        self._chat_open(peer)
+        if PARTS[long] > MAX_INFO and 'radio' not in self.chat.ways(peer):
             raise cfg.ConfigError('Ramki 512 i 1024 bajty idą tylko przez radio. Wybierz krótsze.')
         if part_count(self._encoded(data, width, height, bits, levels), long) > MAX_PARTS:
             raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
@@ -657,7 +659,7 @@ class Engine(object):
         if self.hidden(peer):
             raise cfg.ConfigError('{} jest na liście blokad'.format(peer))
 
-    def chat_action(self, action, peer=None, path=None, message_id=None):
+    def chat_action(self, action, peer=None, path=None, message_id=None, ways=None):
         with self.lock:
             if action in ('retry', 'push'):
                 row = self.store.message(message_id)
@@ -668,7 +670,7 @@ class Engine(object):
                 return
             peer = self._peer(peer)
             if action == 'path':
-                self.store.set_chat(peer, None if path is None else cfg.valid_path(path))
+                self.store.set_chat(peer, None if path is None else cfg.valid_path(path), self._chat_ways(ways))
             elif action == 'read':
                 self.store.read_chat(peer)
             elif action == 'delete':
@@ -679,6 +681,19 @@ class Engine(object):
                 self.store.clear_chat(peer)
                 self._publish('chat-cleared', peer)
             self._publish('chat', self.store.chat(peer))
+
+    def _chat_ways(self, ways):
+        """Wybór „eter” / „net” rozmowy: jedna droga albo None, czyli obie (także gdy nic nie podano)."""
+        if ways is None:
+            return None
+        chosen = [way for way in ('radio', 'aprsis') if isinstance(ways, list) and way in ways]
+        if not chosen:
+            raise cfg.ConfigError('Zaznacz eter lub net')
+        return chosen[0] if len(chosen) == 1 else None
+
+    def _chat_open(self, peer):
+        if not self.chat.ways(peer):
+            raise cfg.ConfigError('Droga wybrana dla tej rozmowy (eter lub net) jest teraz niedostępna')
 
     def _peer(self, peer):
         peer = str(peer or '').strip().upper()

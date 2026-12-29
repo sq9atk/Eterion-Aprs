@@ -110,6 +110,16 @@
     <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-close">Zamknij</button></div>
   </form>
 </div>
+<div id="chat-dialog" class="veil" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="chat-dialog-title">
+    <h2 id="chat-dialog-title">Nowa rozmowa</h2>
+    <label>Znak rozmówcy <input name="to" maxlength="9" autocomplete="off" spellcheck="false" placeholder="Znak, np. SP3ABC-7"></label>
+    <label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label>
+    <div class="ways"><label class="check"><input type="checkbox" name="radio"> eter</label><label class="check"><input type="checkbox" name="aprsis"> net</label></div>
+    <p class="caption bad" role="status"></p>
+    <div class="row"><button class="main">Rozpocznij</button><button type="button" id="chat-dialog-close">Anuluj</button></div>
+  </form>
+</div>
 <div id="query-dialog" class="veil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="query-title">
     <h2 id="query-title"></h2>
@@ -177,10 +187,10 @@
       <button type="button" class="unfilter" id="telemetry-unfilter" hidden>Wyczyść filtr</button>
     </div>
     <div class="tab" id="tab-chats" hidden>
-      <form id="chat-new"><input name="to" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC-7" aria-label="Znak rozmówcy"><button>Nowa rozmowa</button></form>
+      <div id="chat-new"><button type="button" class="main">Nowa rozmowa</button></div>
       <div class="bar" hidden><button type="button" id="chats-clear">Wyczyść</button></div>
       <ul id="chats"></ul>
-      <p class="empty" id="chats-empty">Nie ma jeszcze rozmów. Wpisz znak i napisz pierwszą depeszę.</p>
+      <p class="empty" id="chats-empty">Nie ma jeszcze rozmów. Naciśnij „Nowa rozmowa” i napisz pierwszą depeszę.</p>
     </div>
     <div class="tab" id="tab-chat" hidden>
       <div class="chat-head"><button id="chat-back" type="button">Powrót</button><strong id="chat-peer"></strong> <button type="button" id="chat-clear">Wyczyść</button></div>
@@ -188,6 +198,7 @@
         <form id="chat-path-form">
           <label class="check"><input type="checkbox" name="own"> Własna ścieżka tej rozmowy</label>
           <input name="path" autocomplete="off" aria-label="Ścieżka rozmowy">
+          <div class="ways"><label class="check"><input type="checkbox" name="radio"> eter</label><label class="check"><input type="checkbox" name="aprsis"> net</label></div>
           <div class="row"><button class="main">Zapisz</button><button type="button" id="chat-delete">Usuń rozmowę</button></div>
         </form>
       </details>
