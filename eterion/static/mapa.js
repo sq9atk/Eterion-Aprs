@@ -519,7 +519,13 @@ window.Mapa = function (app) {
 
   function tip(s) {
     var box = el('div');
-    box.appendChild(el('b', isRadio(s) ? 'radio' : 'aprsis', s.name));
+    var eterion = s.own || s.app === Pomoc.ETERION, call = el('b', isRadio(s) ? 'radio' : 'aprsis', s.name);
+    if (eterion) {  // ikonka programu przed znakiem zamiast wiersza „Program”
+      var logo = call.insertBefore(el('img', 'logo'), call.firstChild);
+      logo.src = 'icon.svg';
+      logo.alt = Pomoc.ETERION;
+    }
+    box.appendChild(call);
     var d = distance(s), lines = [heardText(s)];
     if (d) lines.push(Jezyk.t('{0} od Ciebie, azymut {1}°').replace('{0}', kmText(d.km)).replace('{1}', d.bearing));
     var motion = motionText(s);
@@ -527,7 +533,8 @@ window.Mapa = function (app) {
     if (s.weather) lines.push(weatherText(s.weather));
     if (s.comment) lines.push(s.comment);
     if (s.status) lines.push(s.status);
-    if (s.app) lines.push(Jezyk.t('Program') + ': ' + s.app);
+    if (s.app && !eterion) lines.push(Jezyk.t('Program') + ': ' + s.app);
+    if (s.ts) lines.push(Jezyk.t('Ostatnia ramka') + ': ' + new Date(s.ts * 1000).toLocaleString('pl-PL'));
     lines.forEach(function (t) { box.appendChild(el('div', '', t)); });
     if (s.path) box.appendChild(el('code', 'raw', s.path));
     if (takesMessages(s)) {

@@ -381,6 +381,11 @@ class Engine(object):
                     self.listeners.remove(q)
                     q.closed = True
 
+    def _own_frames(self):
+        """Ostatnia ramka każdego mojego znaku: moje ramki nie są stacjami, a dymek ma pokazać ich czas i ścieżkę."""
+        calls = [self.config['call']] + [b['call'] for b in self.config['beacons']]
+        return dict((c, f) for c in calls if c for f in self.store.frames(1, c))
+
     def snapshot(self):
         with self.lock:
             if self.config['blocked']:
@@ -392,6 +397,7 @@ class Engine(object):
                 'links': dict(self.states),
                 'stations': [dict(s) for s in self.stations.values() if not self._hidden_row(s)],
                 'frames': frames,
+                'own_frames': self._own_frames(),
                 'chats': self.store.chats(),
                 'beacon': dict(self.beacon),
                 'bulletins': self._bulletin_rows(self.store.bulletins()),

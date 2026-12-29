@@ -6,7 +6,7 @@
   var framesBusy = false, framesEnd = false, framesError = '', framesUnseen = 0, framesNext = null, framesAsk = 0, hiddenKinds = {}, frameText = '', frameTextTimer = 0;
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, symbol = Pomoc.symbol, kmText = Pomoc.kmText, choice = Pomoc.choice;
   var twice = Pomoc.twice, failed = Pomoc.failed;
-  var stations = Object.create(null), frames = [], config = null, mapState = {}, clockShift = 0, tracksLoaded = false;
+  var stations = Object.create(null), ownFrames = {}, frames = [], config = null, mapState = {}, clockShift = 0, tracksLoaded = false;
   var selected = null, stationFrom = 'stations', tab = 'stations', picking = false;
   var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0;
   var beaconState = {}, version = null, build = 0, boot = null, bulletins = [];
@@ -97,7 +97,14 @@
   }
   function station(name) {
     var b = beaconOf(name);
-    return b ? Object.assign({ heard: {} }, stations[name], { own: b, name: name, kind: 'stacja', symbol: b.symbol, comment: b.comment, lat: b.lat, lon: b.lon }) : stations[name];
+    if (!b) return stations[name];
+    var s = Object.assign({ heard: {} }, stations[name]), f = ownFrames[name];
+    if (f && !(s.ts > f.ts)) {  // nowsza od tego, co o mnie słychać, także nadana przeze mnie
+      var last = fromFrame(f);
+      Object.assign(s, { ts: last.ts, path: last.path, app: last.app, gate: last.gate, direct: last.direct,
+        sent: f.source === 'nadane', heard: Object.assign({}, s.heard, last.heard) });
+    }
+    return Object.assign(s, { own: b, name: name, kind: 'stacja', symbol: b.symbol, comment: b.comment, lat: b.lat, lon: b.lon });
   }
   function isRadio(s) { return !!s.own || !!s.heard.radio; }
   // „z ostatnich”: jeden wybór dla mapy, listy stacji i ramek; pusty pokazuje wszystko, co program pamięta
@@ -106,14 +113,15 @@
   function heardShown(s) { return isRadio(s) && $('show-radio').checked || !!s.heard.aprsis && $('show-aprsis').checked; }
   function shown(s) { return !!s.own || recent(s.ts) && heardShown(s); }
   function howHeard(s) {
-    if (!isRadio(s)) return Jezyk.t('z internetu');
+    if (s.sent) return Jezyk.t('nadana przez Ciebie');
+    if (!s.heard.radio) return Jezyk.t('z internetu');
     if (s.gate) return Jezyk.t('przez bramkę {0}').replace('{0}', s.gate);
     return s.direct ? Jezyk.t('z radia, bezpośrednio') : Jezyk.t('z radia, przez digi');
   }
 
   function heardText(s) {
-    if (!s.own) return ago(s.ts) + ', ' + howHeard(s);
-    return Jezyk.t('Twoja stacja') + (config.transmit && (s.own.radio || s.own.net) ? ' · ' + Jezyk.t('Beacon co {0} min').replace('{0}', s.own.minutes) : '');
+    var beacon = s.own && config.transmit && (s.own.radio || s.own.net) ? Jezyk.t('Beacon co {0} min').replace('{0}', s.own.minutes) : '';
+    return [s.ts ? ago(s.ts) + ', ' + howHeard(s) : '', beacon].filter(Boolean).join(' · ');
   }
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
@@ -1916,6 +1924,7 @@
       gone: removeStation,
       'stations-cleared': function () { Object.keys(stations).forEach(removeStation); },
       frame: function (f) {
+        if (beaconOf(f.name)) ownFrames[f.name] = f;
         // pyknięcie tylko dla ramek, które przepuszcza filtr zakładki „Ramki”; nadawanie słychać zawsze
         if (f.source === 'nadane') dzwieki.play('nadawanie');
         else if (frameShown(f)) dzwieki.play('pakiet');
@@ -1979,6 +1988,7 @@
         state.stations.forEach(function (s) { fresh[s.name] = s; });
         Object.keys(stations).forEach(function (n) { if (!fresh[n]) removeStation(n); });
         stations = fresh;
+        ownFrames = state.own_frames;
         if (!tracksLoaded) { tracksLoaded = true; loadTracks(); }  // historia śladów z bazy, żeby były od razu
         var at = frames.length ? state.frames.findIndex(function (f) { return f.id === frames[0].id; }) : -1;
         if (at < 0) {
