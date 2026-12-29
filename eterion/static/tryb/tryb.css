@@ -35,8 +35,10 @@ code { cursor: text; overflow-wrap: anywhere; }
 :root.droid { --page: #000; --bg: #000; --soft: #282c33; --line: #333; --dim: #bbb; --main: #282c33; }
 .droid body { background: #000 linear-gradient(#000 40%, #292e34) fixed; }
 .droid main { background: transparent; }
-.droid button { border-width: 1px 0 0; border-color: #3a3d40; }
-.droid h1 { padding-bottom: 8px; border-bottom: 2px solid #33b5e5; font-weight: 400; }
+.droid h1 { padding-bottom: 8px; font-weight: 400; }
+/* płaskie przyciski i kreska pod tytułem we wszystkich motywach poza wojskowym */
+.plaski button { border-width: 1px 0 0; border-color: var(--line); }
+.plaski h1 { border-bottom: 2px solid var(--accent); }
 .wojsko body { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .wojsko main { border: 1px solid var(--line); }
 .wojsko main, .wojsko button, .wojsko input { border-radius: 0 !important; }
