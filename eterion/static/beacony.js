@@ -4,6 +4,7 @@ window.Beacony = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, symbol = Pomoc.symbol, twice = Pomoc.twice;
   var dialog = $('beacon-dialog'), form = dialog.firstElementChild, fields = form.elements, status = form.querySelector('[role=status]');
   var map = null, marker = null, at = null, edited = -1;
+  var waits = {};  // znak: do kiedy po nadaniu przycisk jest szary (BEACON_GAP w core.py)
 
   function list() { return (app.config() && app.config().beacons || []).slice(); }
   function save(items) { return api('/api/beacons', { beacons: items }).then(app.saved); }
@@ -12,7 +13,7 @@ window.Beacony = function (app) {
   }
 
   function row(b, i) {
-    var li = el('li'), on = li.appendChild(el('input')), open = li.appendChild(el('button')), frames = li.appendChild(el('button', 'pakiety'));
+    var li = el('li'), on = li.appendChild(el('input')), open = li.appendChild(el('button')), send = li.appendChild(el('button', 'send main')), frames = li.appendChild(el('button', 'pakiety'));
     on.type = 'checkbox';
     on.checked = b.enabled;
     on.title = Jezyk.t('Włączony');
@@ -32,6 +33,24 @@ window.Beacony = function (app) {
     text.appendChild(el('small', '', [b.comment, Jezyk.t('minut:') + ' ' + b.minutes, ways(b)].filter(Boolean).join(' · ')));
     open.appendChild(el('span', 'go', '›'));
     open.onclick = function () { show(i); };
+    send.type = 'button';
+    send.title = Jezyk.t('Nadaj teraz');
+    send.setAttribute('aria-label', Jezyk.t('Nadaj teraz') + ': ' + b.call);
+    function paint() {
+      var left = Math.ceil(((waits[b.call] || 0) - Date.now()) / 1000);
+      send.disabled = left > 0;
+      send.innerHTML = left > 0 ? '' : '<svg class="ico" aria-hidden="true"><use xlink:href="#i-piorun"/></svg>';
+      if (left > 0) { send.textContent = left; setTimeout(function () { if (document.contains(send)) paint(); }, 1000); }
+    }
+    send.onclick = function () {
+      send.disabled = true;
+      api('/api/beacon', { call: b.call }).then(function () {
+        waits[b.call] = Date.now() + 30000;
+        $('beacons-state').textContent = Jezyk.t('Nadano {0}').replace('{0}', b.call);
+        paint();
+      }, function (e) { $('beacons-state').textContent = e.message; paint(); });
+    };
+    paint();
     frames.type = 'button';
     frames.title = Jezyk.t('Pakiety');
     frames.setAttribute('aria-label', Jezyk.t('Pakiety') + ': ' + b.call);

@@ -488,7 +488,8 @@ class Handler(BaseHTTPRequestHandler):
         self._save_settings(lambda: {'blocked': self.server.engine.block(data.get('call'), data.get('on') is not False)})
 
     def _post_beacon(self, data):
-        self._send(200, self.server.engine.send_beacon())
+        call = data.get('call')
+        self._send(200, self.server.engine.send_extra_beacon(call) if call else self.server.engine.send_beacon())
 
     def _post_message(self, data):
         self._send(200, self.server.engine.chat_send(data.get('to'), data.get('text') or ''))

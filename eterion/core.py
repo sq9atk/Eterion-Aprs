@@ -74,6 +74,7 @@ class Engine(object):
         self.queries = {}  # (kod, adresat): kiedy nadane zapytanie
         self.beacon = {'last': None, 'state': '', 'echo': [], 'next': None}
         self.extra_due, self.extra_next = {}, 0  # dodatkowe beacony: kiedy który i najbliższa wolna chwila
+        self.extra_sent = {}  # znak dodatkowego beacona: kiedy ostatnio wyszedł
         self.beacon_info = None
         self.chat = Chat(self)
         self.mail = Mail(self)
@@ -153,13 +154,39 @@ class Engine(object):
             if due[key] > now:
                 return
             item = dict(key)
-            ways = [way for way in self.ways() if item['radio' if way == 'radio' else 'net']]
-            info = beacon.position(item['lat'], item['lon'], item['symbol'], self.clean(item['comment']))
-            used = self.transmit(info, item['path'], ways=ways, src=item['call'])
+            used = self._send_extra(item, now, [way for way in self.ways() if item['radio' if way == 'radio' else 'net']])
             due[key] = now + (item['minutes'] * 60 if used else 60)
             if used:
-                self.extra_next = now + BEACON_GAP
                 return
+
+    def _send_extra(self, item, now, ways):
+        info = beacon.position(item['lat'], item['lon'], item['symbol'], self.clean(item['comment']))
+        used = self.transmit(info, item['path'], ways=ways, src=item['call'])
+        if used:
+            self.extra_sent[item['call']] = now
+            self.extra_next = now + BEACON_GAP
+        return used
+
+    def send_extra_beacon(self, call):
+        """Nadaje od ręki dodatkowy beacon; bez zaznaczonej drogi idzie wszystkimi, jak główny."""
+        now = time.time()
+        self._may_transmit()
+        with self.lock:
+            item = next((b for b in self.config['beacons'] if b['call'] == str(call).upper()), None)
+            if not item:
+                raise cfg.ConfigError('Nie ma takiego beacona')
+            wait = BEACON_GAP - (now - self.extra_sent.get(item['call'], 0))
+            if wait > 0:
+                raise cfg.ConfigError('Beacon można znów nadać za {} s'.format(int(wait) + 1))
+            ways = self.ways()
+            if item['radio'] or item['net']:
+                ways = [way for way in ways if item['radio' if way == 'radio' else 'net']]
+            if not self._send_extra(item, now, ways):
+                raise cfg.ConfigError('Brak połączenia: beacon nie wyszedł')
+            for key in self.extra_due:  # następny z rozkładu liczy się od tego nadania
+                if dict(key)['call'] == item['call']:
+                    self.extra_due[key] = now + item['minutes'] * 60
+            return {}
 
     def beacon_frames(self, call):
         """Ostatnie nadane ramki dodatkowego beacona o znaku `call`."""

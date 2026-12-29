@@ -410,6 +410,11 @@ header button { flex: none; }
 #beacons .text small { display: block; color: var(--dim); overflow-wrap: anywhere; }
 #beacons li .pakiety { flex: none; padding: calc(6px * var(--s)) calc(8px * var(--s)); border: 0; background: none; color: var(--dim); }
 #beacons .pakiety .ico { display: block; width: calc(18px * var(--u)); height: calc(18px * var(--u)); }
+/* jak piorun na górnej belce: kolory głównego przycisku z motywu, po nadaniu szary z sekundami */
+#beacons li .send { flex: none; justify-content: center; min-width: calc(40px * var(--u)); padding: calc(5px * var(--s)) calc(12px * var(--s)); border-radius: 3px; background: var(--go, #ffb454); color: var(--go-ink, #14262d); font-weight: 800; }
+.wojsko #beacons li .send { background: #bdb9a1; color: #14180a; }
+#beacons li .send:disabled { opacity: .55; -webkit-filter: grayscale(1); filter: grayscale(1); }
+#beacons .send .ico { display: block; width: calc(16px * var(--u)); height: calc(16px * var(--u)); margin: 0 auto; fill: currentColor; stroke: none; }
 #beacons .go { flex: none; font-size: calc(22px * var(--t)); color: var(--dim); }
 #beacon-add { margin-top: calc(8px * var(--s)); }
 #beacon-dialog .dialog { width: calc(780px * var(--m)); }
