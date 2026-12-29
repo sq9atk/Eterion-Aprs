@@ -858,47 +858,59 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 :root.bez-apli.wojsko.mapa-ciemna .mark .call { color: #dedbc8; }
 :root.bez-apli.wojsko.mapa-ciemna .mark.net .call { color: #f0cf85; }
 
-/* Motyw APRSdroid ze zrzutów z telefonu (klasa droid; motywu ciemnego nie zmienia) */
-:root.droid { --bg: #000; --soft: #21272d; --line: #2a2d30; --bar: #000; --ramka: #15566f; --radio: #30b030; --net: #8080b0; --bad: #ffb0b0; }
+/* Motyw APRSdroid ze zrzutów z telefonu (klasa droid; motywu ciemnego nie zmienia).
+   Kolory zmierzone na zrzutach: niebieski tylko w kreskach, przyciski płaskie grafitowe, nagłówki szare */
+:root.droid { --bg: #000; --soft: #282c33; --line: #333; --dim: #bbb; --bar: #000; --ramka: #444; --radio: #40a440; --net: #8080a4; --bad: #ffb0b0; }
+.droid input[type=checkbox], .droid input[type=radio] { accent-color: #33b5e5; }
 .droid header { background: #000; }
 .droid nav { background: #000; }
-.droid button { border-width: 1px 0 0; border-color: #3a3d40; background: #1d1f21; }
-.droid button:hover { background: #2c3034; }
+.droid button { border-width: 1px 0 0; border-color: #3a3d40; background: #282c33; }
+.droid button:hover { background: #343941; }
+.droid button:active { background: #14144c; }
+/* główne działanie jak „Rozpocznij raportowanie”: ciemnozielone */
+.droid button.main, .droid #beacon, .droid #beacon-setup { border-color: #3a3d40; background: #1c2c28; }
+.droid #beacon:hover, .droid #beacon-setup:hover { background: #263c36; }
+.droid #beacon { border-left: 1px solid #3a3d40; }
+.droid .badge { background: #444; color: #fff !important; }
+.droid .filters button[aria-pressed=true] { border-color: #33b5e5; background: #282c33; color: #fff; }
 .droid header button, .droid header .link { border-width: 0; }
 .droid header #own { font-family: "Barlow", "Noto Sans", sans-serif; font-weight: 400; }
-.droid aside { background: linear-gradient(#000 40%, #21272d); }
+.droid aside { background: linear-gradient(#000 40%, #292e34); }
 .droid nav button { border-width: 0 0 3px; border-color: transparent; background: none; font-size: calc(11px * var(--t)); }
 .droid nav button[aria-selected=true] { border-color: #33b5e5; }
 
 /* lista stacji: duży znak, odległość nad godziną, opis fioletowy w całości */
 .droid #stations button { border-width: 0; background: transparent; }
-.droid #stations button:hover { background: #0e0e44; }
-.droid #stations button.write { border-width: 1px 0 0; background: #1d1f21; }
-.droid #stations li.mine button:first-child { background: #0b440c; }
+.droid #stations button:hover, .droid #weather button:hover, .droid #telemetry button:hover, .droid #chats button:hover { background: #14144c; }
+.droid #stations button.write { border-width: 1px 0 0; background: #282c33; }
+.droid #stations li.mine button:first-child { background: #145018; }
 .droid #stations .name { font-weight: 400; }
 .droid #stations .cells small:not(.note) { white-space: pre-line; text-align: center; font-weight: 700; line-height: 1.2; }
-.droid #stations .note { color: #8080b0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
-.droid #stations .path { color: #6c6c4c; }
+.droid #stations .note { color: var(--net); white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+.droid #stations .path, .droid #frames .path { color: #808050; }
 .droid .via { padding: 0 2px; background: none; color: var(--radio); }
 .droid .via.net { color: var(--net); }
 .droid #tab-station h3 { color: #fff; font-weight: 400; }
+/* nagłówek sekcji jak w Preferencjach: szary, wersalikami, z grubą szarą kreską */
+.droid .section > summary { border-bottom: 2px solid #444; color: #bbb; font-weight: 700; text-transform: uppercase; }
 
 /* dziennik: godzina i stan nad ramką, nadane zielone, odebrane fioletowe, cienkie kreski */
 .droid #frames li { border-left-width: 0; padding-left: calc(6px * var(--s)); }
-.droid #frames button { border: 0; background: none; color: #c0c080; }
+.droid #frames button { border: 0; background: none; color: #c0c090; }
 .droid #frames small { color: #b0b0b0; }
-.droid #frames .path { color: #6c6c4c; }
-.droid #frames code, .droid .raw { color: #8080b0; line-height: 1.3; }
-.droid #frames .nadane code { color: #30b030; }
+.droid #frames code, .droid .raw { color: var(--net); line-height: 1.3; }
+.droid #frames .nadane code, .droid #messages li.potwierdzono { color: var(--radio); }
 
 .droid #chats button { border-width: 0 0 1px; background: transparent; }
-.droid #messages li { max-width: 100%; border-radius: 0; border-bottom: 1px solid var(--line); background: transparent; color: #30b030; font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-.droid #messages li.in { color: #8080b0; }
+.droid #messages li { max-width: 100%; border-radius: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--radio); font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
+.droid #messages li.in { color: var(--net); }
 .droid #messages li.out { background: transparent; }
 .droid #messages li.odrzucono { color: #f06060; }
 .droid #messages li.brak { color: #a08080; }
-.droid .dialog { background: #333; }
-.droid #pasek { --p-bg: #000; --p-line: #2e3236; --p-radio: #30b030; --p-aprsis: #8080b0; background-image: none; }
+/* okno jak w telefonie: niebieska kreska pod tytułem, nie nad oknem */
+.droid .dialog { border: 0; background: #282828; }
+.droid .dialog h2 { padding-bottom: calc(10px * var(--s)); border-bottom: 2px solid #33b5e5; font-weight: 400; }
+.droid #pasek { --p-bg: #000; --p-line: #333; --p-glow: #fff; --p-radio: #40a440; --p-aprsis: #8080a4; --p-nadane: #c0c090; border-top-color: #33b5e5; background-image: none; }
 .droid .mark .call, .droid .mark.net .call { font-weight: 400; font-size: calc(15px * var(--t)); text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .droid .mark.net .call { color: #000; }
 

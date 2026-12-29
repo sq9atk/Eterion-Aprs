@@ -32,8 +32,8 @@ code { cursor: text; overflow-wrap: anywhere; }
 .aprsdroid main { border-top: 2px solid #33b5e5; border-radius: 2px; }
 .aprsdroid button { border-color: #33b5e5; }
 /* APRSdroid: czarne tło przechodzące w grafit i płaskie szare przyciski, jak w telefonie */
-:root.droid { --page: #000; --bg: #000; --soft: #21272d; --line: #2e3236; --main: #1d1f21; }
-.droid body { background: #000 linear-gradient(#000 40%, #21272d) fixed; }
+:root.droid { --page: #000; --bg: #000; --soft: #282c33; --line: #333; --dim: #bbb; --main: #282c33; }
+.droid body { background: #000 linear-gradient(#000 40%, #292e34) fixed; }
 .droid main { background: transparent; }
 .droid button { border-width: 1px 0 0; border-color: #3a3d40; }
 .droid h1 { padding-bottom: 8px; border-bottom: 2px solid #33b5e5; font-weight: 400; }
