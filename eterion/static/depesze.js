@@ -146,6 +146,18 @@ window.Depesze = function (app) {
   $('packets-close').onclick = closePackets;
   Pomoc.onEscape(4, function () { return shown !== null; }, closePackets);
 
+  // ikonki „eter” i „net” zamiast napisu z drogą; cała droga jest w dymku
+  function ways(into, route, dir) {
+    var used = route.split(', ').map(function (r) { return dir === 'out' ? r.split('→')[0] : r.split('→').pop(); }).join('+').split('+');
+    [['eter', 'radio', 'radio'], ['net', 'aprsis', 'net']].forEach(function (way) {
+      if (used.indexOf(way[0] === 'eter' ? Jezyk.t('eter') : Jezyk.t('net')) < 0 && used.indexOf(way[0]) < 0) return;
+      var mark = into.appendChild(el('span', 'droga ' + way[2]));
+      mark.title = route;
+      mark.setAttribute('aria-label', route);
+      mark.innerHTML = '<svg aria-hidden="true"><use xlink:href="#i-' + way[1] + '"/></svg>';
+    });
+  }
+
   function drawMessages() {
     var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.textContent = '';
@@ -166,11 +178,12 @@ window.Depesze = function (app) {
       if (m.image && m.dir === 'out' && m.image.long && m.state !== 'potwierdzono' && m.image.rounds > 2) {
         li.appendChild(el('small', '', Jezyk.t('Części nie dochodzą. Skróć ramki i wyślij obrazek jeszcze raz.')));
       }
+      var small = el('small', 'stan', state + ' ');
       // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
       var route = m.route ? m.route.split(',').join(', ') : '';
       if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
       else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
-      var small = el('small', 'stan', state + (route ? ' · ' + route : '') + ' ');
+      ways(small, route, m.dir);
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action) {
