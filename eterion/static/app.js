@@ -927,10 +927,22 @@
   };
   $('frames-new').onclick = function () { $('tab-frames').scrollTop = 0; };
 
+  var picked = null;  // ramka klikniętego punktu śladu: z niej, a nie z ostatnich danych stacji, powstaje cały panel
+  function fromFrame(f) {
+    var path = f.raw.slice(0, f.raw.indexOf(':')).split(',').slice(1), out = { heard: {}, path: path.join(',') };
+    ['name', 'sender', 'symbol', 'comment', 'lat', 'lon', 'course', 'speed', 'altitude', 'weather', 'app', 'gate', 'ts'].forEach(function (k) {
+      if (f[k] !== undefined) out[k] = f[k];
+    });
+    out.kind = f.kind === 'obiekt' ? 'obiekt' : 'stacja';
+    out.heard[f.source] = f.ts;
+    out.direct = !f.gate && !path.some(function (p) { return p.slice(-1) === '*'; });
+    return out;
+  }
   // `at`: z czego na mapie przyszło kliknięcie: czas punktu śladu (z boku tylko jego ramka), 0 to sam ślad
   function select(name, pan, at) {
     var before = selected;
     selected = name;
+    picked = null;
     if (tab !== 'station') stationFrom = tab === 'weather' || tab === 'telemetry' || tab === 'spammers' ? tab : 'stations';
     [before, name].forEach(function (n) { if (n && stations[n]) dirty.map[n] = dirty.map[n] || 1; });
     openTab('station');
@@ -951,8 +963,10 @@
       }
       api('/api/frame/' + encodeURIComponent(name) + '/' + at).then(function (point) {
         if (selected !== name) return;
-        drawDetails(point.frames, true);
-        showFirstFrame();
+        picked = point.frames[0] || null;
+        drawDetails(picked ? point.frames : data.frames);
+        if (!picked) $('tab-station').insertBefore(el('p', 'empty', Jezyk.t('Ramki z tego punktu już nie ma, to ostatnie dane stacji.')), $('tab-station').children[1]);
+        else showFirstFrame();
       }, function () {});
     }, function () {});
   }
@@ -962,8 +976,8 @@
     if (first && first.getBoundingClientRect().bottom > scroller('station').getBoundingClientRect().bottom) first.scrollIntoView(false);
   }
 
-  function drawDetails(rows, point) {
-    var s = stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
+  function drawDetails(rows) {
+    var s = picked ? fromFrame(picked) : stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
     var back = el('button', '', Jezyk.t('Powrót'));
     back.onclick = function () {
@@ -1003,7 +1017,7 @@
     row(Jezyk.t('Telemetria'), s.telemetry && telemetryLines(s).join('; ') + (s.ts - (s.telemetry_ts || s.ts) >= 60 ? ' (' + ago(s.telemetry_ts) + ')' : ''));
     row(Jezyk.t('Ścieżka'), s.path);
     row(Jezyk.t('Nadaje'), s.sender !== s.name && s.sender);
-    row(Jezyk.t('Ramki'), String(s.count));
+    row(Jezyk.t('Ramki'), s.count && String(s.count));
     box.appendChild(dl);
     // na zewnątrz: aprs.fi zna też obiekty, QRZ.com tylko znaki krótkofalarskie
     var links = box.appendChild(el('div', 'links')), sign = baseCall(s.name);
@@ -1040,9 +1054,8 @@
     }
     if (rows) {
       old = el('div', 'rows');
-      old.appendChild(el('h3', '', Jezyk.t(point ? 'Ramka z tego punktu' : 'Ostatnie ramki')));
-      if (point && !rows.length) old.appendChild(el('p', 'empty', Jezyk.t('Tej ramki już nie ma.')));
-      if (rows.length && !point) {
+      old.appendChild(el('h3', '', Jezyk.t(picked ? 'Ramka z tego punktu' : 'Ostatnie ramki')));
+      if (rows.length && !picked) {
         var clear = old.appendChild(el('button', '', Jezyk.t('Wyczyść'))), of = s.name;
         clear.type = 'button';
         twice(clear, Jezyk.t('Na pewno wyczyścić?'), function (b) { api('/api/clear', { what: 'frames', name: of }).catch(failed(b)); });

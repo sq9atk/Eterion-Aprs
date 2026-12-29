@@ -81,7 +81,7 @@ window.JEZYK_EN = {
   "Dodatkowy beacon": "Additional beacon",
   "Beacon główny": "Main beacon",
   "Ramka z tego punktu": "Frame from this point",
-  "Tej ramki już nie ma.": "This frame is no longer stored.",
+  "Ramki z tego punktu już nie ma, to ostatnie dane stacji.": "The frame from this point is gone; these are the latest station data.",
   "Nowy za {0} s": "Next in {0} s",
   "główny": "main",
   "Znak i pozycja są z sekcji Moja stacja.": "The callsign and position come from My station.",
