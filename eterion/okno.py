@@ -313,7 +313,8 @@ def run(url, port, fullscreen=False):
             """Zapisuje okno od razu po zmianie, więc wylogowanie albo awaria też nic nie gubi."""
             place = dict(self.place, maximized=self.maximized, full=self.full, frameless=self.frameless)
             if not self.maximized and not self.full:
-                place['x'], place['y'] = self.get_position()
+                # bez ramki get_position odejmuje na starszym GTK jej dawną grubość i okno wędrowałoby w górę
+                place['x'], place['y'] = self.get_window().get_origin()[-2:] if self.frameless else self.get_position()
                 place['width'], place['height'] = self.get_size()
             if place != self.place and place['x'] is not None:  # nic, dopóki okno było tylko na cały ekran
                 self.place = place
@@ -347,6 +348,8 @@ def run(url, port, fullscreen=False):
             self.full = bool(event.new_window_state & Gdk.WindowState.FULLSCREEN)
             self.maximized = bool(event.new_window_state & Gdk.WindowState.MAXIMIZED)
             self.fit_edge()
+            self.keep_frameless()
+            GLib.timeout_add(100, self.keep_frameless)  # GTK 3.22 dokłada ramkę także chwilę po przywróceniu okna
             self.changed()
 
         # --- okno bez ramki systemu ---
@@ -364,6 +367,14 @@ def run(url, port, fullscreen=False):
             style = self.get_style_context()
             (style.remove_class if frame else style.add_class)('bez-ramki')
             self.fit_edge()
+
+        def keep_frameless(self):
+            """GTK 3.22 (Ubuntu 18.04) po maksymalizacji i przywróceniu samo prosi system o ramkę, choć set_decorated
+            nadal mówi „bez”, więc drugie set_decorated nic by nie dało."""
+            window = self.get_window()
+            if self.frameless and window:
+                window.set_decorations(Gdk.WMDecoration(0))
+            return False
 
         def fit_edge(self):
             """Brzeg do zmiany rozmiaru jest tylko tam, gdzie działa: nie w oknie na cały ekran."""
