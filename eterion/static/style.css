@@ -241,7 +241,8 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames code, .raw { display: block; font: calc(12.5px * var(--t))/1.4 "IBM Plex Mono", "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; word-break: break-word; color: var(--dim); }
 
 #tab-station { padding: calc(12px * var(--s)); }
-#tab-station .head { margin-top: calc(12px * var(--s)); }
+/* belka oglądanej stacji i wszystko, co moje (--mine): w APRSdroidzie zieleń z telefonu, w każdym innym motywie kolor z jego palety */
+#tab-station .head { margin-top: calc(12px * var(--s)); padding: calc(8px * var(--s)); border-top: 2px solid var(--kreska, var(--accent)); background: var(--mine); }
 #tab-station h2 { display: flex; align-items: center; margin: 0 0 2px; font-size: calc(20px * var(--t)); }
 #tab-station h2 small { margin-left: auto; font: 700 calc(12px * var(--t))/1.2 "Barlow", "DejaVu Sans", sans-serif; text-align: center; white-space: pre-line; }
 .links { display: flex; margin: calc(12px * var(--s)) 0; }
@@ -398,7 +399,7 @@ summary { cursor: pointer; }
 #messages canvas { display: block; max-width: 100%; height: auto; margin: calc(4px * var(--s)) 0; }
 #messages li:first-child { margin-top: auto; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 3px; }
-#messages .out { align-self: flex-end; border-bottom-right-radius: 3px; background: #cfe8e4; }
+#messages .out { align-self: flex-end; border-bottom-right-radius: 3px; }
 #messages small { color: var(--dim); font-size: calc(12.5px * var(--t)); }
 #messages .brak small, #messages .odrzucono small { color: var(--bad); }
 #messages small button { padding: 0; border: 0; background: none; text-decoration: underline; font-size: calc(12.5px * var(--t)); }
@@ -502,7 +503,6 @@ summary { cursor: pointer; }
 .aprsdroid #stations button.write { background: #333; }
 .aprsdroid .name, .aprsdroid #tab-station h2, .aprsdroid #chat-peer { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .name { color: #ffffe8; }
-.aprsdroid #stations li.mine button:first-child { background: #0b560b; }
 .aprsdroid #stations small { color: #d0d0b0; }
 .aprsdroid #stations .note { color: #8080e8; font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .path { color: #b0b080; }
@@ -524,7 +524,6 @@ summary { cursor: pointer; }
 .aprsdroid #chats .name, .aprsdroid #bulletins .name { color: #b0b080; }
 .aprsdroid #messages li { border-radius: 2px; background: #1c1c1c; color: #80a080; }
 .aprsdroid #messages li.in { color: #8080e8; }
-.aprsdroid #messages li.out { background: #10252d; }
 .aprsdroid #messages li.potwierdzono { color: #1fd11f; }
 .aprsdroid #messages li.odrzucono { color: #f06060; }
 .aprsdroid #messages li.brak { color: #a08080; }
@@ -548,7 +547,7 @@ summary { cursor: pointer; }
 /* Styl wojskowy (mapa taktyczna): oliwkowa czerń i szarawe khaki, proste rogi. Tylko kolory i wygląd */
 :root.wojsko {
   --bg: #111208; --soft: #222313; --line: #5e5a32; --ink: #ddd6a8; --dim: #a8a075;
-  --bar: #35341b; --ramka: #5e5a32; --radio: #c6c3ae; --net: #d8b56a; --accent: #bdb9a1; --bad: #ff6b4a;
+  --bar: #35341b; --ramka: #5e5a32; --radio: #c6c3ae; --net: #d8b56a; --accent: #bdb9a1; --bad: #ff6b4a; --mine: #2b3514;
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #pick, .wojsko .leaflet-tooltip,
@@ -564,7 +563,7 @@ summary { cursor: pointer; }
 .wojsko nav button { font-weight: 700; font-size: calc(12px * var(--t)); letter-spacing: 0; padding-left: 1px; padding-right: 1px; }
 .wojsko nav button[aria-selected=true] { color: var(--accent); }
 .wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2 { color: var(--accent); }
-.wojsko #messages .out { background: #2b3514; }
+.wojsko #messages .out { background: var(--mine); }
 .wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #c6c3ae; border-radius: 0; background: #0e1309e6; color: #dedbc8; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
 .wojsko .leaflet-control-attribution { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
@@ -855,12 +854,12 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 :root.bez-apli.wojsko.mapa-ciemna .mark.net .call { color: #f0cf85; }
 
 /* Palety wspólnego, płaskiego wyglądu (klasa plaski): te same role w każdym motywie poza wojskowym */
-:root.jasny { --kreska: #0b7a75; --btn: #e6eded; --btn-line: #b9c8c8; --btn-hover: #dae5e5; --sel: #d3ebe9; --go: #d3ead8; --go-hover: #c1e1c8; --go-ink: #14262d; --bg2: #e4ecec; --head: #5a6e74; --head-line: #c6d2d2; --mine: #d5efd8; --panel: #fff; --call: #14262d; --path: #5a6e74; }
-:root.morski { --kreska: #4fe0c0; --btn: #1a425e; --btn-line: #3a6a86; --btn-hover: #235473; --sel: #0f4f68; --go: #145248; --go-hover: #1a665a; --go-ink: #e6f4fa; --bg2: #16384f; --head: #97bccd; --head-line: #2f5872; --mine: #15523f; --panel: #12334a; --call: #ffc857; --path: #86aec2; }
-:root.kremowy { --kreska: #b86f2c; --btn: #e9dcc3; --btn-line: #c4ae8a; --btn-hover: #dfcead; --sel: #ecd6a9; --go: #d5e0cd; --go-hover: #c5d4bb; --go-ink: #3b3028; --bg2: #e8dabe; --head: #84391a; --head-line: #cdbb9c; --mine: #d9e3c8; --panel: #f4ebd9; --call: #5b483a; --path: #6d5c4a; }
-:root.eterion-ciemny { --kreska: #ffd500; --btn: #17305e; --btn-line: #335795; --btn-hover: #1f3f78; --sel: #12418c; --go: #0057d9; --go-hover: #1668e8; --go-ink: #fff; --bg2: #132a52; --head: #ffd500; --head-line: #27457a; --mine: #123c7a; --panel: #102448; --call: #f2f5fb; --path: #9fb3d6; }
-:root.eterion-jasny { --kreska: #0057d9; --btn: #e3ebf7; --btn-line: #aabfe0; --btn-hover: #d4e0f4; --sel: #d6e4fb; --go: #0057d9; --go-hover: #1668e8; --go-ink: #fff; --bg2: #e3ebf7; --head: #0057d9; --head-line: #b9c9e4; --mine: #d6e4fb; --panel: #f4f7fc; --call: #0b1c3a; --path: #4a5f85; }
-:root.ciemny { --kreska: #ffab40; --btn: #25292d; --btn-line: #41464b; --btn-hover: #30353a; --sel: #3d2d0e; --go: #6b4a0f; --go-hover: #835a12; --go-ink: #fff; --bg2: #222528; --head: #ffab40; --head-line: #41464b; --mine: #33291a; --panel: #1d2023; --call: #e8e4dc; --path: #8d887f; }
+:root.jasny { --kreska: #0b7a75; --btn: #e6eded; --btn-line: #b9c8c8; --btn-hover: #dae5e5; --sel: #d3ebe9; --go: #d3ead8; --go-hover: #c1e1c8; --go-ink: #14262d; --bg2: #e4ecec; --head: #5a6e74; --head-line: #c6d2d2; --mine: #cdebe6; --panel: #fff; --call: #14262d; --path: #5a6e74; }
+:root.morski { --kreska: #4fe0c0; --btn: #1a425e; --btn-line: #3a6a86; --btn-hover: #235473; --sel: #0f4f68; --go: #145248; --go-hover: #1a665a; --go-ink: #e6f4fa; --bg2: #16384f; --head: #97bccd; --head-line: #2f5872; --mine: #0e5c58; --panel: #12334a; --call: #ffc857; --path: #86aec2; }
+:root.kremowy { --kreska: #b86f2c; --btn: #e9dcc3; --btn-line: #c4ae8a; --btn-hover: #dfcead; --sel: #ecd6a9; --go: #d5e0cd; --go-hover: #c5d4bb; --go-ink: #3b3028; --bg2: #e8dabe; --head: #84391a; --head-line: #cdbb9c; --mine: #ecd0ae; --panel: #f4ebd9; --call: #5b483a; --path: #6d5c4a; }
+:root.eterion-ciemny { --kreska: #ffd500; --btn: #17305e; --btn-line: #335795; --btn-hover: #1f3f78; --sel: #12418c; --go: #0057d9; --go-hover: #1668e8; --go-ink: #fff; --bg2: #132a52; --head: #ffd500; --head-line: #27457a; --mine: #14448c; --panel: #102448; --call: #f2f5fb; --path: #9fb3d6; }
+:root.eterion-jasny { --kreska: #0057d9; --btn: #e3ebf7; --btn-line: #aabfe0; --btn-hover: #d4e0f4; --sel: #d6e4fb; --go: #0057d9; --go-hover: #1668e8; --go-ink: #fff; --bg2: #e3ebf7; --head: #0057d9; --head-line: #b9c9e4; --mine: #fff0ad; --panel: #f4f7fc; --call: #0b1c3a; --path: #4a5f85; }
+:root.ciemny { --kreska: #ffab40; --btn: #25292d; --btn-line: #41464b; --btn-hover: #30353a; --sel: #3d2d0e; --go: #6b4a0f; --go-hover: #835a12; --go-ink: #fff; --bg2: #222528; --head: #ffab40; --head-line: #41464b; --mine: #48340f; --panel: #1d2023; --call: #e8e4dc; --path: #8d887f; }
 
 /* Płaski wygląd ze zrzutów z APRSdroida: kolory, tła i kreski z palety motywu; czcionek, marginesów i paddingów nie zmienia */
 .plaski input[type=checkbox], .plaski input[type=radio] { accent-color: var(--kreska); }
@@ -889,15 +888,11 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski #stations button, .plaski #weather button, .plaski #telemetry button { border-width: 0; background: transparent; }
 .plaski #stations button:hover, .plaski #weather button:hover, .plaski #telemetry button:hover, .plaski #chats button:hover { background: var(--sel); }
 .plaski #stations button.write { border-width: 1px 0 0; background: var(--btn); }
-.plaski #stations li.mine button:first-child { background: var(--mine); }
 .plaski #stations .note { color: var(--net); }
 .plaski #stations .path, .plaski #frames .path { color: var(--path); }
 .plaski .via { background: none; color: var(--radio); }
 .plaski .via.net { color: var(--net); }
 .plaski #tab-station h3 { border-bottom: 2px solid var(--head-line); color: var(--head); }
-/* belka stacji: zaznaczony wiersz z APRSdroida, własna stacja na zielono, nad nią kreska jak pod tytułem */
-.plaski #tab-station .head { padding: calc(8px * var(--s)); border-top: 2px solid var(--kreska); background: var(--sel); }
-.plaski #tab-station .head.mine { background: var(--mine); }
 .plaski #tab-station .head h2, .plaski #tab-station .head small, .plaski .ssid .name { color: var(--call); }
 .plaski #tab-station .head p { margin-bottom: 0; }
 .plaski #tab-station .head .note { color: var(--net); font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
@@ -905,6 +900,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski .links a:hover { background: var(--btn-hover); }
 .plaski #tab-station button.ssid { border-width: 0 0 1px; border-color: var(--line); border-radius: 0; background: transparent; }
 .plaski #tab-station button.ssid:hover { background: var(--sel); }
+#stations li.mine button:first-child, #tab-station button.ssid.mine { background: var(--mine); }
 .plaski .raw.nadane .frame { color: var(--radio); }
 .plaski .raw .state { color: var(--call); }
 .plaski .section > summary { border-bottom: 2px solid var(--head-line); color: var(--head); }
@@ -916,7 +912,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski #chats button { border-width: 0 0 1px; background: transparent; }
 .plaski #messages li { border-radius: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--radio); }
 .plaski #messages li.in { color: var(--net); }
-.plaski #messages li.out { background: transparent; }
+.plaski #messages li.out { background: var(--mine); }
 .plaski #messages li.odrzucono { color: var(--bad); }
 .plaski #messages li.brak { color: var(--dim); }
 .plaski .symbols button[aria-pressed=true] { border-color: var(--kreska); background: var(--sel); }

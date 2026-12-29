@@ -882,7 +882,7 @@
     box.appendChild(back);
     if (!s) { box.appendChild(el('p', 'empty', Jezyk.t('Tej stacji już nie ma na liście.'))); return; }
     // belka stacji jak w APRSdroidzie: znak, po prawej odległość z kierunkiem nad godziną, pod spodem opis
-    var d = distance(s), head = box.appendChild(el('div', 'head' + (config && s.name === config.call ? ' mine' : '')));
+    var d = distance(s), head = box.appendChild(el('div', 'head'));
     var h = head.appendChild(el('h2'));
     h.appendChild(symbol(s.symbol));
     var title = h.appendChild(el('span', '', s.name));
@@ -929,7 +929,7 @@
     if (others.length) {
       box.appendChild(el('h3', '', Jezyk.t('Inne SSID tego znaku')));
       others.forEach(function (n) {
-        var o = stations[n], far = distance(o), b = box.appendChild(el('button', 'ssid'));
+        var o = stations[n], far = distance(o), b = box.appendChild(el('button', 'ssid' + (config && n === config.call ? ' mine' : '')));
         b.type = 'button';
         b.appendChild(symbol(o.symbol));
         b.appendChild(el('span', 'name', n));
