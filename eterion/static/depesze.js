@@ -163,8 +163,8 @@ window.Depesze = function (app) {
     box.textContent = '';
     chatRows.forEach(function (m) {
       var li = el('li', m.dir), state = clock(m.ts).slice(0, 5);
-      // w rogu znak nadawcy: mój albo rozmówcy
-      li.appendChild(el('b', 'kto', m.dir === 'out' ? app.config().call : chatPeer));
+      // w rogu ikonki i znak nadawcy: mój albo rozmówcy
+      var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? app.config().call : chatPeer));
       var drawn = m.image && m.image.bits;
       if (!drawn) li.appendChild(el('div', '', m.text));  // przy obrazku mówi on sam, a opis jest pod nim
       if (m.image && m.image.bits) li.appendChild(picture(m));
@@ -183,8 +183,9 @@ window.Depesze = function (app) {
       var route = m.route ? m.route.split(',').join(', ') : '';
       if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
       else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
-      ways(small, route, m.dir);
-      if (m.image && m.dir === 'out') small.appendChild(packetsButton(m.id));
+      ways(who, route, m.dir);
+      if (m.image && m.dir === 'out') who.appendChild(packetsButton(m.id));
+      who.appendChild(name);  // znak zostaje w samym rogu, ikonki przed nim
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action) {
