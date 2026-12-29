@@ -168,7 +168,7 @@ window.Depesze = function (app) {
       var li = el('li', m.dir), state = '';
       // w rogu ikonki, godzina i znak nadawcy: mój albo rozmówcy
       var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? app.config().call : chatPeer));
-      var remove = who.insertBefore(el('button', 'usun', '✕'), name);
+      var remove = el('button', 'usun', '✕');
       remove.type = 'button';
       remove.title = Jezyk.t('Usuń wiadomość');
       remove.setAttribute('aria-label', remove.title);
@@ -194,7 +194,8 @@ window.Depesze = function (app) {
       ways(who, route, m.dir);
       if (!m.image || m.dir === 'out') who.appendChild(packetsButton(m.id, m.dir === 'in'));
       who.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
-      who.appendChild(name);  // znak zostaje w samym rogu, reszta przed nim
+      who.appendChild(name);
+      who.appendChild(remove);  // ✕ w samym rogu chmurki, reszta przed nim
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action) {
