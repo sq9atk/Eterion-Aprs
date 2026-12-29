@@ -306,7 +306,7 @@
     function point(e) { return e.touches ? e.touches[0] : e; }
     function moved(e) { e.preventDefault(); move(point(e)); }
     function stopped() {
-      ['mousemove', 'touchmove'].forEach(function (k) { document.removeEventListener(k, moved, { passive: false }); });
+      ['mousemove', 'touchmove'].forEach(function (k) { document.removeEventListener(k, moved, { passive: false, capture: true }); });
       ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.removeEventListener(k, stopped); });
       if (stop) stop();
     }
@@ -314,7 +314,8 @@
       if (e.button) return;
       e.preventDefault();
       start(point(e));
-      ['mousemove', 'touchmove'].forEach(function (k) { document.addEventListener(k, moved, { passive: false }); });
+      // capture: okienko zakładek zatrzymuje u siebie dotyk, żeby nie ruszać mapy
+      ['mousemove', 'touchmove'].forEach(function (k) { document.addEventListener(k, moved, { passive: false, capture: true }); });
       ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.addEventListener(k, stopped); });
     };
   }
@@ -330,20 +331,31 @@
     if (step) { e.preventDefault(); setSplit(sideSize() + (swapped() ? -step : step)); }
   };
 
-  // --- przesuwanie okienek za nagłówek albo czterostrzałkę ---
+  // --- okienka: przesuwanie za nagłówek albo czterostrzałkę i zamykanie krzyżykiem ---
 
   // Nieruszone okienko stoi w miejscu z home() albo, bez niego, na środku. Miejsce liczone jest od prawej krawędzi,
   // żeby „+” w „Oknie ustawień” nie uciekał spod kursora, gdy okienko rośnie. Zwraca funkcję, która ustawia je od nowa.
-  function movable(box, home) {
-    var title = box.querySelector('h2'), at = null, grabbed = null;
+  // `title` i `bar`: dla okienka bez <h2>, które ma własny pasek z tytułem i krzyżykiem
+  function movable(box, home, title, bar) {
+    var at = null, grabbed = null, close = !bar && box.querySelector('button[id$="-close"]');
+    title = title || box.querySelector('h2');
     function place() {
       var to = at || home && home(), r = box.getBoundingClientRect();
       if (!to || !r.width) return;  // bez szerokości: zamknięte
       box.style.position = 'fixed';
+      box.style.bottom = box.style.left = 'auto';
       box.style.right = Math.max(0, Math.min(innerWidth - r.width, to.right)) + 'px';
       box.style.top = Math.max(0, Math.min(innerHeight - r.height, to.top)) + 'px';
     }
-    var arrows = box.appendChild(el('span', 'move'));  // czterostrzałka w rogu; nagłówek działa tak samo
+    var arrows = el('span', 'move');  // czterostrzałka w rogu; nagłówek działa tak samo
+    if (bar) bar.insertBefore(arrows, bar.lastChild); else box.appendChild(arrows);
+    if (close) {  // krzyżyk robi to samo, co przycisk zamykający okienko
+      var cross = box.appendChild(el('button', 'shut', '✕'));
+      cross.type = 'button';
+      cross.title = Jezyk.t('Zamknij');
+      cross.setAttribute('aria-label', cross.title);
+      cross.onclick = function () { close.click(); };
+    }
     arrows.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-przesun"/></svg>';
     [title, arrows].forEach(function (handle) {
       handle.classList.add('grip');
@@ -362,7 +374,9 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['mode', 'image', 'query', 'packets', 'beacon'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['mode', 'image', 'chat', 'query', 'packets', 'beacon'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  var marks = document.querySelector('.bookmarks'), marksHead = marks.querySelector('.head');
+  movable(marks, null, marksHead.querySelector('b'), marksHead);
 
   // --- „Wymiary”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
 

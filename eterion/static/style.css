@@ -54,9 +54,12 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 .dialog > * { flex: none; }
 .dialog h2 { margin: 0 0 calc(10px * var(--s)); font-size: calc(18px * var(--t)); }
 .dialog .grip { cursor: move; touch-action: none; }
-.dialog h2 { padding-right: calc(36px * var(--u)); }
-.dialog .move { position: absolute; top: calc(10px * var(--u)); right: calc(12px * var(--u)); padding: calc(4px * var(--u)); color: var(--dim); }
-.dialog .move .ico { display: block; width: calc(20px * var(--u)); height: calc(20px * var(--u)); margin: 0; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.dialog h2 { padding-right: calc(68px * var(--u)); }
+.dialog .move, .dialog .shut { position: absolute; top: calc(10px * var(--u)); right: calc(44px * var(--u)); padding: calc(4px * var(--u)); color: var(--dim); }
+.dialog .shut { right: calc(10px * var(--u)); width: calc(28px * var(--u)); height: calc(28px * var(--u)); padding: 0; border: 0; background: none; font-size: calc(18px * var(--u)); line-height: calc(28px * var(--u)); }
+.dialog .shut:hover { color: var(--ink); }
+.bookmarks .move { margin-right: calc(6px * var(--s)); line-height: 0; color: var(--dim); }
+.dialog .move .ico, .bookmarks .move .ico { display: block; width: calc(20px * var(--u)); height: calc(20px * var(--u)); margin: 0; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .dialog label { display: block; margin-bottom: calc(8px * var(--s)); color: var(--dim); }
 .dialog input:not([type=radio]) { display: block; width: 100%; margin-top: 2px; padding: calc(6px * var(--s)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
 .dialog .caption { margin: calc(4px * var(--s)) 0 0; color: var(--dim); }
