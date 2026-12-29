@@ -85,10 +85,12 @@
   }
   // Własne beacony, główny i włączone dodatkowe, są stacjami także wtedy, gdy nikt ich nie powtórzył:
   // miejsce, ikonę i opis mają z ustawień, a resztę z tego, co o nich słychać
+  var pointed = null;  // miejsce stacji wskazane na mapie, jeszcze niezapisane: ikona stoi już tam
   function beaconOf(name) {
     if (!config || !name) return null;
     if (name !== config.call) return config.beacons.filter(function (b) { return b.enabled && b.call === name; })[0] || null;
-    return config.lat === null ? null : Object.assign({}, config.beacon, { lat: config.lat, lon: config.lon });
+    var at = pointed || config;
+    return at.lat === null ? null : Object.assign({}, config.beacon, { lat: at.lat, lon: at.lon });
   }
   function ownNames() {
     return config ? [config.call].concat(config.beacons.map(function (b) { return b.call; })).filter(beaconOf) : [];
@@ -639,7 +641,7 @@
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
     var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
     var write = takesMessages(s);
-    var own = s.app === 'Eterion APRS';
+    var own = s.app === Pomoc.ETERION;
     var look = [s.symbol, air, net, write, own, s.lat !== undefined].join('|');
     if (!row || row.look !== look) {
       row = el('li');
@@ -1203,6 +1205,7 @@
   var LOOK = ['map', 'map_tone', 'theme', 'lang'];  // działają i zapisują się od razu po wyborze, więc nie czekają na „Zapisz”
   $('tab-settings').oninput = $('tab-settings').onchange = function (e) { if (LOOK.indexOf(e.target.name) < 0) formDirty = true; };
   function useConfig(c, fill, quiet) {
+    pointed = null;
     touchOwn();  // dotychczasowe: wyłączony beacon ma zniknąć z mapy
     config = c;
     if (window.Jezyk && Jezyk.set(c.lang || 'en')) { location.reload(); return; }
@@ -1479,7 +1482,8 @@
   // --- depesze ---
 
   var depesze = window.Depesze({
-    version: function () { return version; }, config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock, select: select, openCard: openCard
+    version: function () { return version; }, config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock, select: select, openCard: openCard,
+    programOf: function (name) { return (stations[name] || {}).app || ''; }  // pusty: nie wiadomo
   });
 
   // --- biuletyny ---
@@ -1731,6 +1735,9 @@
     formDirty = true;
     field('lat').value = p.lat.toFixed(5);
     field('lon').value = p.lng.toFixed(5);
+    pointed = { lat: p.lat, lon: p.lng };
+    touchOwn();
+    schedule();
     pickNote(Jezyk.t('Kliknij „Zapisz”, żeby zachować pozycję'));
   });
   $('map-update').onclick = function () { (mapState.running ? mapStop : mapStart)(); };
@@ -1898,7 +1905,14 @@
     var es = events = new EventSource('/api/events');
     var early = [];  // zdarzenia, które wyprzedziły migawkę
     var handlers = {
-      station: function (s) { stations[s.name] = s; dirty.map[s.name] = 2; dirty.list = true; scheduleSoon(); },
+      station: function (s) {
+        var before = (stations[s.name] || {}).app;
+        stations[s.name] = s;
+        if (before !== s.app) depesze.programChanged(s.name);
+        dirty.map[s.name] = 2;
+        dirty.list = true;
+        scheduleSoon();
+      },
       gone: removeStation,
       'stations-cleared': function () { Object.keys(stations).forEach(removeStation); },
       frame: function (f) {

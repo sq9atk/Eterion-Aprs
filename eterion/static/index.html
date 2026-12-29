@@ -97,6 +97,8 @@
         <div class="radios levels" role="radiogroup" aria-label="Rozmiar liter"><span>Rozmiar liter</span><label><input type="radio" name="font" value="mala"> 1</label><label><input type="radio" name="font" value="zwykla" checked> 2</label><label><input type="radio" name="font" value="duza"> 3</label><label><input type="radio" name="font" value="wielka"> 4</label></div>
         <div class="radios" role="group" aria-label="Pozycja tekstu"><span>Pozycja tekstu</span><button type="button" id="image-text-up" title="Wyżej" aria-label="Wyżej">+</button> <button type="button" id="image-text-down" title="Niżej" aria-label="Niżej">−</button><input type="hidden" name="at" value="100"></div>
         <label class="check"><input type="checkbox" name="band" checked> Apla na 100% szerokości</label>
+        <div class="radios shades"><span>Kolor apli</span><div id="image-shades" role="group" aria-label="Kolor apli"></div></div>
+        <label class="check" title="Litery są czarne na jasnym i białe na ciemnym tle, a obwódka ma kolor przeciwny. Bez niej napis na zdjęciu może ginąć."><input type="checkbox" name="outline" checked> Obwódka tekstu</label>
         <div class="radios" role="radiogroup" aria-label="Rodzaj"><span>Rodzaj</span><label><input type="radio" name="look" value="kreska"> Rysunek, schemat</label><label><input type="radio" name="look" value="zdjecie" checked> Zdjęcie w kropkach</label><label><input type="radio" name="look" value="plamy"> Zdjęcie w plamach (mniej ramek)</label></div>
         <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
         <label title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa też przy rysunku.">Szczegóły zdjęcia (HDR) <input type="range" name="hdr" min="0" max="100" value="50"></label>
@@ -106,7 +108,7 @@
         <div class="radios levels" role="radiogroup" aria-label="Stopnie szarości" title="Więcej stopni to ładniejszy obrazek, ale więcej ramek. 2 to czarno-biały."><span>Stopnie szarości</span><label><input type="radio" name="levels" value="2"> 2</label><label><input type="radio" name="levels" value="3"> 3</label><label><input type="radio" name="levels" value="4" checked> 4</label><label><input type="radio" name="levels" value="5"> 5</label><label><input type="radio" name="levels" value="6"> 6</label></div>
         <div class="radios levels" role="radiogroup" aria-label="Długość ramki (bajtów)" title="Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie."><span>Długość ramki (bajtów)</span><label><input type="radio" name="frames" value="short"> 78</label><label><input type="radio" name="frames" value="long"> 217</label><label><input type="radio" name="frames" value="256" checked> 256</label><label><input type="radio" name="frames" value="512"> 512</label><label><input type="radio" name="frames" value="1024"> 1024</label></div>
         <p class="caption">Dłuższe ramki to mniej części, ale łatwiej giną w szumie. 512 i 1024 są testowe, idą tylko radiem, wprost, bez digi. Odbiorca potrzebuje tej samej wersji.</p>
-        <div class="radios levels" role="radiogroup" aria-label="Kompresja" title="Mocniejsza daje zwykle krótszy obrazek: czarno-biały o 4–7%, w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca potrzebuje tej samej wersji i rozpoznaje ją sam."><span>Kompresja</span><label><input type="radio" name="packing" value="zwykla"> Zwykła</label><label><input type="radio" name="packing" value="mocna" checked> Mocniejsza (testowo)</label></div>
+        <div class="radios levels" role="radiogroup" aria-label="Kompresja" title="Mocniejsza daje zwykle krótszy obrazek: czarno-biały o 4–7%, w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca potrzebuje tej samej wersji i rozpoznaje ją sam."><span>Kompresja</span><label><input type="radio" name="packing" value="zwykla"> Zwykła</label><label><input type="radio" name="packing" value="mocna" checked> Mocniejsza</label></div>
       </div>
     </div>
     <label class="check"><input type="checkbox" name="digi"> Przez digi, ścieżką tej rozmowy (bez zaznaczenia idzie wprost i mniej zajmuje kanał)</label>
@@ -145,17 +147,18 @@
     <h2 id="beacon-dialog-title">Dodatkowy beacon</h2>
     <div class="cols">
     <div>
-    <p class="caption main-only">Znak i pozycja są z sekcji Moja stacja.</p>
+    <p class="caption main-only">Znak zmienisz w sekcji Moja stacja. Pozycja jest wspólna z nią.</p>
     <div class="pair extra"><label>Znak <input name="call" autocomplete="off" maxlength="9" spellcheck="false" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
     <label>Opis <input name="comment" maxlength="43" autocomplete="off"></label>
     <label>Interwał (minut) <input name="minutes" inputmode="numeric" autocomplete="off"></label>
     <label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label>
     <div class="ways"><label class="check"><input type="checkbox" name="radio"> eter</label><label class="check"><input type="checkbox" name="net"> net</label></div>
+    <label id="beacon-passcode" title="Potrzebny, gdy beacon ma inny znak niż Twoja stacja i idzie przez internet. Każdy znak ma własny passcode">Passcode APRS-IS tego znaku <input name="passcode" inputmode="numeric" autocomplete="off"></label>
     </div>
     <div>
     <input type="hidden" name="symbol">
     <details id="beacon-symbols"><summary>Ikona <span id="beacon-symbol-now"></span></summary><div id="beacon-symbol-list" class="symbols"></div></details>
-    <div class="extra">
+    <div>
     <p class="caption">Kliknij na mapce, żeby wskazać pozycję: <span id="beacon-place"></span></p>
     <div id="beacon-map"></div>
     </div>
@@ -249,7 +252,7 @@
       </details>
       <ol id="messages" aria-live="polite"></ol>
       <form id="chat-send"><span id="chat-rows" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Wysokość pola depeszy" title="Przeciągnij, żeby zmienić wysokość pola, od 2 wierszy do 70% wysokości okna. Dwa kliknięcia przywracają domyślną"></span><textarea name="text" rows="2" maxlength="5000" aria-label="Treść depeszy" placeholder="Treść depeszy"></textarea>
-        <div class="pack"><label class="check" title="Nadawaj tę rozmowę przez radio: depesze, potwierdzenia i obrazki"><input type="checkbox" name="radio"> eter</label><label class="check" title="Nadawaj tę rozmowę przez internet: depesze, potwierdzenia i obrazki"><input type="checkbox" name="aprsis"> net</label><label class="check" title="Długi tekst idzie w dużo mniejszej liczbie ramek, ale odczyta go tylko Eterion APRS od wersji 1.5.0. Sposób zapisu jest jawny."><input type="checkbox" id="chat-pack"> Kompresja tekstu</label><label title="Działa z kompresją tekstu. Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie. 512 i 1024 są testowe, idą tylko radiem, wprost, bez digi.">Długość ramki <select id="chat-long" aria-label="Długość ramki (bajtów)"><option value="0">78: eter i net</option><option value="1">217: eter i net</option><option value="2" selected>256: eter i net</option><option value="3">512: tylko eter, bez digi (test)</option><option value="4">1024: tylko eter, bez digi (test)</option></select></label></div>
+        <div class="pack"><label class="check" title="Nadawaj tę rozmowę przez radio: depesze, potwierdzenia i obrazki"><input type="checkbox" name="radio"> eter</label><label class="check" title="Nadawaj tę rozmowę przez internet: depesze, potwierdzenia i obrazki"><input type="checkbox" name="aprsis"> net</label><label class="check" title="Długi tekst idzie w dużo mniejszej liczbie ramek, ale odczyta go tylko Eterion APRS od wersji 1.5.0. Sposób zapisu jest jawny."><input type="checkbox" id="chat-pack"> Kompresja tekstu</label><label title="Działa z kompresją tekstu. Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie. 512 i 1024 są testowe, idą tylko radiem, wprost, bez digi.">Długość ramki <select id="chat-long" aria-label="Długość ramki (bajtów)"><option value="0">78: eter i net</option><option value="1">217: eter i net</option><option value="2" selected>256: eter i net</option><option value="3">512: tylko eter (test)</option><option value="4">1024: tylko eter (test)</option></select></label></div>
         <div><small id="chat-count"></small><small id="chat-left"></small><button type="button" id="chat-image" title="Obrazek" aria-label="Obrazek"><svg class="ico" aria-hidden="true"><use xlink:href="#i-obrazek"/></svg></button><button class="main" title="Wyślij" aria-label="Wyślij"><svg class="ico" aria-hidden="true"><use xlink:href="#i-wyslij"/></svg></button></div></form>
     </div>
     <div class="tab" id="tab-bulletins" hidden>

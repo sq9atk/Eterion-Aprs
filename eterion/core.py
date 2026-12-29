@@ -16,7 +16,7 @@ from .decode import decode, finite
 from .digis import Digis, used_hops, real
 from .direwolf import LOCAL
 from .images import MAX_INFO, MAX_PARTS, PARTS, gap, part_count, text_frames
-from .links import AgwLink, AprsIsLink, KissLink
+from .links import AgwLink, AprsIsLink, BeaconLink, KissLink
 from .mail import Mail
 from .odbior import Reception
 from .programs import TOCALL
@@ -65,6 +65,7 @@ class Engine(object):
         self.lock = threading.RLock()
         self.config_lock = threading.RLock()
         self.links = {}
+        self.beacon_links = {}  # znak bez SSID -> BeaconLink, dla dodatkowych beaconów z innym znakiem
         self.states = {}
         self.recent = {}
         self._next_forget = 0
@@ -95,6 +96,7 @@ class Engine(object):
     def start(self):
         for source in ('radio', 'aprsis'):
             self._start_link(source)
+        self._start_beacon_links()
         if self.direwolf:
             self.direwolf.apply(self.config)
         self._plan_beacon()
@@ -107,7 +109,7 @@ class Engine(object):
         self._stop.set()
         if self.direwolf:
             self.direwolf.close()
-        for link in list(self.links.values()):
+        for link in list(self.links.values()) + list(self.beacon_links.values()):
             link.stop()
         self.mail.stop()
         if self._thread:
@@ -137,9 +139,28 @@ class Engine(object):
         self.links[source].on_sent = self.on_sent
         self.links[source].start()
 
+    def _start_beacon_links(self):
+        c, wanted = self.config, {}
+        if c['aprsis']['enabled'] and c['transmit']:
+            for b in c['beacons']:
+                if b['enabled'] and b['net'] and b['passcode']:
+                    wanted[cfg.base(b['call'])] = (c['aprsis']['host'], c['aprsis']['port'], cfg.base(b['call']), b['passcode'])
+        for call, link in list(self.beacon_links.items()):
+            if wanted.get(call) != link.args:
+                del self.beacon_links[call]
+                link.stop()
+        for call, args in wanted.items():
+            if call not in self.beacon_links:
+                link = self.beacon_links[call] = BeaconLink(*args)
+                link.args = args
+                link.start()
+
     def set_beacon(self, item):
-        """Zapisuje ustawienia głównego beacona."""
-        return self.set_config(dict(self.config, beacon=item))
+        """Zapisuje ustawienia głównego beacona; `lat` i `lon` z mapki są pozycją stacji."""
+        raw = dict(self.config, beacon=item)
+        if isinstance(item, dict) and 'lat' in item and 'lon' in item:
+            raw.update(lat=item['lat'], lon=item['lon'])
+        return self.set_config(raw)
 
     def set_beacons(self, items):
         """Zapisuje całą listę dodatkowych beaconów."""
@@ -159,10 +180,29 @@ class Engine(object):
             if due[key] > now:
                 return
             item = dict(key)
-            used = self._send_extra(item, now, [way for way in self.ways() if item['radio' if way == 'radio' else 'net']])
+            used = self._send_extra(item, now, [way for way in self._extra_ways(item) if item['radio' if way == 'radio' else 'net']])
             due[key] = now + (item['minutes'] * 60 if used else 60)
             if used:
                 return
+
+    def _extra_ways(self, item):
+        """Drogi dodatkowego beacona. Z innym znakiem przez internet idzie tylko własnym logowaniem."""
+        call = cfg.base(item['call'])
+        if call == cfg.base(self.config['call']):
+            return self.ways()
+        ways = [way for way in self.ways() if way == 'radio']
+        return ways + ['aprsis'] if getattr(self.beacon_links.get(call), 'verified', False) else ways
+
+    def _extra_problem(self, item):
+        """Dlaczego dodatkowy beacon nie wyszedł."""
+        call = cfg.base(item['call'])
+        if item['net'] and self.config['aprsis']['enabled'] and call != cfg.base(self.config['call']):
+            if not item['passcode']:
+                return 'Do nadawania przez internet wpisz w ustawieniach tego beacona passcode jego znaku'
+            link = self.beacon_links.get(call)
+            if link and link.refused():
+                return 'Serwer APRS-IS nie przyjął passcode tego beacona'
+        return 'Brak połączenia: beacon nie wyszedł'
 
     def _send_extra(self, item, now, ways):
         info = beacon.position(item['lat'], item['lon'], item['symbol'], self.clean(item['comment']))
@@ -183,13 +223,11 @@ class Engine(object):
             wait = BEACON_GAP - (now - self.extra_sent.get(item['call'], 0))
             if wait > 0:
                 raise cfg.ConfigError('Beacon można znów nadać za {} s'.format(int(wait) + 1))
-            ways = self.ways()
+            ways = self._extra_ways(item)
             if item['radio'] or item['net']:
                 ways = [way for way in ways if item['radio' if way == 'radio' else 'net']]
             if not self._send_extra(item, now, ways):
-                if 'aprsis' in ways and item['call'].split('-')[0] != self.config['call'].split('-')[0]:
-                    raise cfg.ConfigError('Przez internet wychodzą tylko beacony z Twoim znakiem (SSID może być inny)')
-                raise cfg.ConfigError('Brak połączenia: beacon nie wyszedł')
+                raise cfg.ConfigError(self._extra_problem(item))
             for key in self.extra_due:  # następny z rozkładu liczy się od tego nadania
                 if dict(key)['call'] == item['call']:
                     self.extra_due[key] = now + item['minutes'] * 60
@@ -219,6 +257,7 @@ class Engine(object):
             place = ('call', 'lat', 'lon', 'aprsis')
             if [old[k] for k in place] != [new[k] for k in place]:
                 self._start_link('aprsis')
+            self._start_beacon_links()
             # dopiero po rozłączeniu radia, i tylko gdy zmieniło się coś, od czego Direwolf zależy
             if self.direwolf and (old['direwolf'] != new['direwolf']
                                   or old['aprsis']['enabled'] != new['aprsis']['enabled']):
@@ -475,6 +514,8 @@ class Engine(object):
 
     def _transmit_by(self, way, frame, message_id, again):
         link = self.links.get(way)
+        if way == 'aprsis' and cfg.base(frame.src) != cfg.base(self.config['call']):
+            link = self.beacon_links.get(cfg.base(frame.src))
         if not link:
             return False
         # przez internet ramka idzie bez ścieżki radiowej

@@ -66,6 +66,16 @@ class SeparatePaths(unittest.TestCase):
             with self.assertRaises(config.ConfigError):
                 engine.set_beacons([bad])
 
+    def test_main_beacon_moves_station(self):
+        engine = core.Engine(Store(':memory:'), config.validate(BASE))
+        item = dict(engine.config['beacon'], comment='nowy')
+        before = engine.config['lat'], engine.config['lon']
+        engine.set_beacon(item)
+        self.assertEqual((engine.config['lat'], engine.config['lon']), before)
+        engine.set_beacon(dict(item, lat=50.1, lon=19.9))
+        self.assertEqual((engine.config['lat'], engine.config['lon'], engine.config['beacon']['comment']), (50.1, 19.9, 'nowy'))
+        self.assertNotIn('lat', engine.config['beacon'])
+
     def test_bad_beacon_path(self):
         with self.assertRaisesRegex(config.ConfigError, 'Ścieżka beacona'):
             config.validate(dict(BASE, beacon={'path': 'WIDE7-7'}))

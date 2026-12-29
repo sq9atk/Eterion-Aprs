@@ -15,7 +15,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - Po każdej zmianie mała refaktoryzacja: poprawki wracają do swoich reguł i funkcji, bez dopisywania nadpisań na końcu plików i bez martwego kodu.
 
 ## Gdzie co jest
-- `eterion/ax25.py` ramki AX.25 · `links.py` AGWPE, KISS, APRS-IS · `decode.py` treść APRS
+- `eterion/ax25.py` ramki AX.25 · `links.py` AGWPE, KISS, APRS-IS (`BeaconLink`: osobne logowanie dodatkowych beaconów z innym znakiem) · `decode.py` treść APRS
 - `eterion/core.py` logika, stacje, zdarzenia. Nie zna przeglądarki; konsola ma użyć tej samej klasy `Engine`
 - `eterion/chat.py` rozmowy, potwierdzenia, ponawianie · `beacon.py` ramka z pozycją. Nadawanie idzie tylko przez `Engine.transmit`
 - `eterion/digis.py` digi i podpowiedzi ścieżek z odebranych ramek · `bulletin.py` biuletyny

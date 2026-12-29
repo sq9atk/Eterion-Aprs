@@ -233,7 +233,7 @@ KISSPORT 8001</pre>
 <p>A single APRS message holds at most 67 characters. The program splits a longer text, up to 500 characters, into several messages by itself, and Eterion at the other end joins them into one bubble. Other programs will show them separately.</p>
 <p><b>Compress text</b> below the field lets you send up to 5000 characters in far fewer frames, e.g. 1185 characters in 5 instead of 19. The tick is remembered separately for each conversation. <b>Frame length</b> is chosen as for images: 78, 217 and 256 go over radio and net, while 512 and 1024 are test sizes and go only over radio, without digis. When compression gains nothing, the message is sent the ordinary way.</p>
 <p>The recipient requests lost parts by itself, just as with images. Below the field you see how many frames will be sent and how many characters are left to the limit. The line above the field changes its height, from 2 lines to 70% of the window height; a double-click restores 2.</p>
-<p class="uwaga wazne"><b>Compatibility:</b> only Eterion 1.5.0 or newer can read compressed text, and both sides must have transmitting enabled. This is not encryption: the format is public.</p></div>
+<p class="uwaga wazne"><b>Compatibility:</b> only Eterion 1.5.0 or newer can read compressed text, and both sides must have transmitting enabled. When the other station uses a different program, Eterion warns you. This is not encryption: the format is public.</p></div>
 
 <h1>Images and photos</h1>
 <p>In a conversation, the button with a picture icon (mountains and sun) sends a small image to another Eterion user. You can choose an image sent earlier, your own file (e.g. a photo) or text only. A photo can also be dragged with the mouse from the desktop onto the conversation or the image window.</p>
@@ -244,7 +244,7 @@ KISSPORT 8001</pre>
 <li>Choose your own file, an image sent earlier or <b>Text only</b>.</li>
 <li>Set the size (32–256 points; above 128 the recipient needs version 1.0.13 or newer) and the grayscale levels (2–6). The default is a dithered photo, 4 shades, 256-byte frames and stronger compression; the program remembers what you choose.</li>
 <li>Choose the type: drawing or photo.</li>
-<li>Add a caption: <b>Letter size</b> from 1 to 4, <b>+</b> moves it higher and <b>−</b> lower; <b>Full-width background</b> puts a white strip under it across the whole photo. The letters grow with the image size, and with 3 or more grayscale levels they are smoothed.</li>
+<li>Add a caption: <b>Letter size</b> from 1 to 4, <b>+</b> moves it higher and <b>−</b> lower; <b>Full-width background</b> puts a strip under it across the whole photo, and <b>Background colour</b> offers as many shades as the image has; the letters turn black or white by themselves. <b>Text outline</b> gives them an edge in the opposite colour, so that they do not get lost on the photo. With a photo lower than the full frame the caption can move above or below it; without the background that area is black. The letters grow with the image size, and with 3 or more grayscale levels they are smoothed.</li>
 <li>Adjust the brightness and detail (HDR, also for drawings), zoom with the <b>−</b> and <b>+</b> buttons on the preview and crop, rotate or make a <b>Negative</b>. The window can be stretched by any corner.</li>
 <li>Check the number of frames at the bottom of the window and click <b>Send</b>.</li>
 </ol>
@@ -291,7 +291,7 @@ KISSPORT 8001</pre>
 <tr><th>512 bytes</th><td>Test size: radio only, direct, without digis.</td></tr>
 <tr><th>1024 bytes</th><td>Test size, like 512. A single reception error destroys the whole frame.</td></tr>
 </table>
-<p><b>Stronger compression</b> (test, on by default) usually shortens black and white images by 4–7% and grayscale ones by about 10%, but takes a little longer to compute. The recipient recognises it automatically, and only needs the same program version.</p>
+<p><b>Stronger compression</b> (on by default) usually shortens black and white images by 4–7% and grayscale ones by about 10%, but takes a little longer to compute. The recipient recognises it automatically, and only needs the same program version.</p>
 <h2>What happens after you click “Send”</h2>
 <figure><svg viewBox="0 0 700 205" class="schemat"><rect x="5" y="3" width="190" height="34" rx="6" fill="#14303c"/><text x="100" y="25" class="b">You (sender)</text><rect x="505" y="3" width="190" height="34" rx="6" fill="#128a87"/><text x="600" y="25" class="b">Contact (recipient)</text>
 <g stroke="#9aa9af" stroke-dasharray="4 4"><path d="M100 38v162M600 38v162"/></g>
@@ -315,7 +315,7 @@ KISSPORT 8001</pre>
 
 <h1>Beacon and paths</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/u-beacon.jpg"><figcaption>Settings: Beacon.</figcaption></figure>
-<p>The <b>beacon</b> transmits your position, icon and description at set intervals. You set it up in <b>Settings → Beacon</b>; the <b>Beacon</b> button on the top bar opens it too. In the list in this section the first one is the <b>main beacon</b> (callsign and position from <b>My station</b>, it cannot be removed), with additional ones below it; “›” opens the details. The <b>lightning bolt</b> button transmits immediately. After sending it turns grey for 30 seconds and counts down, because digis will not repeat a frame any more often anyway.</p>
+<p>The <b>beacon</b> transmits your position, icon and description at set intervals. You set it up in <b>Settings → Beacon</b>; the <b>Beacon</b> button on the top bar opens it too. In the list in this section the first one is the <b>main beacon</b> (callsign from <b>My station</b>, it cannot be removed), with additional ones below it and ✕ to delete them; pick the position of each on the small map in its window; “›” opens the details. The <b>lightning bolt</b> button transmits immediately. After sending it turns grey for 30 seconds and counts down, because digis will not repeat a frame any more often anyway.</p>
 <table class="obok">
 <tr><th>radio</th><td>Transmission at set intervals over radio.</td></tr>
 <tr><th>net</th><td>Transmission at set intervals to APRS-IS (with a passcode).</td></tr>
@@ -327,7 +327,7 @@ KISSPORT 8001</pre>
 </table>
 <p>You can enable both routes or just one. The <b>lightning bolt</b> transmits by the same routes, and when none is enabled, by all available ones. A beacon sent over the air may still be carried to the internet by other people's gateways.</p>
 <h2>Additional beacons</h2>
-<p>In <b>Settings → Beacon</b> the <b>Add beacon</b> button adds up to 10 beacons, e.g. for devices at home. Each has its own callsign with SSID, icon, description, path, <b>radio</b> and <b>net</b> choice, position picked on a small map, interval from 10 minutes and an on/off switch. The frame goes out with that callsign as the sender, the first about 30 seconds after enabling; transmitting must be enabled. In the list, the icon with lines shows the sent frames, and “›” opens the details.</p>
+<p>In <b>Settings → Beacon</b> the <b>Add beacon</b> button adds up to 10 beacons, e.g. for devices at home. Each has its own callsign with SSID, icon, description, path, <b>radio</b> and <b>net</b> choice, position picked on a small map, interval from 10 minutes and an on/off switch. The frame goes out with that callsign as the sender, the first about 30 seconds after enabling; transmitting must be enabled. A beacon with a callsign other than yours goes over <b>net</b> only with the passcode of that callsign; the field appears in the beacon window once you enter the callsign. In the list, the icon with lines shows the sent frames, and “›” opens the details.</p>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/u-beacony.jpg"><figcaption>Beacon list.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>Beacon details.</figcaption></figure></div>
 <h2>Two separate paths</h2>

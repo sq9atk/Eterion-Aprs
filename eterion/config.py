@@ -103,13 +103,18 @@ def valid_call(value, name='Znak'):
     return call
 
 
+def base(call):
+    """Znak bez SSID; passcode APRS-IS obejmuje go z każdym SSID."""
+    return call.split('-')[0]
+
+
 def _passcode(value):
     """Pusty (albo -1) znaczy tylko odbiór. Programu do liczenia kodu celowo tu nie ma."""
     text = str('' if value is None else value).strip()
     if text in ('', '-1'):
         return ''
     if not re.match(r'^[0-9]{1,5}$', text) or int(text) > 32767:
-        raise ConfigError('Passcode APRS-IS: wpisz liczbę przydzieloną do Twojego znaku albo zostaw puste')
+        raise ConfigError('Passcode APRS-IS: wpisz liczbę przydzieloną do tego znaku albo zostaw puste')
     return str(int(text))
 
 
@@ -194,6 +199,7 @@ def _beacons(items, main):
         entry = {
             'call': call, 'symbol': symbol, 'comment': comment,
             'path': valid_path(item.get('path', ''), 'Ścieżka beacona'),
+            'passcode': '' if base(call) == base(main) else _passcode(item.get('passcode')),  # swój znak ma go w „APRS-IS”
             'lat': round(_number(item['lat'], -90, 90, 'Szerokość', float), 6),
             'lon': round(_number(item['lon'], -180, 180, 'Długość', float), 6),
             'minutes': _number(item.get('minutes', 30), 10, 1440, 'Odstęp beacona'),

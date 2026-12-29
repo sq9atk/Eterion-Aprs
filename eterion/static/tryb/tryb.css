@@ -24,6 +24,7 @@ input:not([type=radio]):not([type=checkbox]) { display: block; width: 100%; marg
 .pair { display: flex; }
 .pair > * { flex: 1; min-width: 0; }
 .check { color: var(--ink); cursor: pointer; }
+input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 3px 1px 3px 0; vertical-align: middle; }
 .hint { margin: -4px 0 12px; color: var(--dim); font-size: 13.5px; }
 button { padding: 8px 16px; border: 1px solid var(--main); border-radius: 3px; background: var(--main); color: #fff; font: inherit; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }

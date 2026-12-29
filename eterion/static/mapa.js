@@ -17,6 +17,16 @@ window.Mapa = function (app) {
   var boxProto = L.Map.BoxZoom.prototype, boxDown = boxProto._onMouseDown, boxMove = boxProto._onMouseMove;
   var dragDown = L.Draggable.prototype._onDown;
   function selects(e) { return e.button === 2; }
+  // Przy powiększeniu innym niż całkowite między kafelkami prześwituje tło, więc kafelek dostaje punkt zapasu.
+  var initTile = L.GridLayer.prototype._initTile;
+  L.GridLayer.prototype._initTile = function (tile) {
+    initTile.call(this, tile);
+    var ratio = window.devicePixelRatio || 1, size = this.getTileSize();
+    if (Math.abs(ratio - Math.round(ratio)) < .02) return;
+    tile.style.width = size.x + 1 + 'px';
+    tile.style.height = size.y + 1 + 'px';
+    tile.style.mixBlendMode = 'normal';  // Leaflet sumuje jasność kafelków, więc zakładka świeciłaby na biało
+  };
   boxProto._onMouseDown = function (e) {
     if (selects(e)) return boxDown.call(this, { shiftKey: true, which: 1, button: 0, clientX: e.clientX, clientY: e.clientY });
   };

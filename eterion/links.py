@@ -206,8 +206,8 @@ class AprsIsLink(Link):
         self.call = call
         self.passcode = passcode
         self.verified = False
-        self.login = 'user {} pass {} vers eterion {} filter r/{:.3f}/{:.3f}/{}\r\n'.format(
-            call, passcode or -1, VERSION, lat, lon, radius)
+        self.login = 'user {} pass {} vers eterion {}{}\r\n'.format(
+            call, passcode or -1, VERSION, '' if lat is None else ' filter r/{:.3f}/{:.3f}/{}'.format(lat, lon, radius))
 
     def hello(self, sock):
         self.buffer = bytearray()
@@ -258,3 +258,19 @@ class AprsIsLink(Link):
             except FrameError:
                 continue
             self._deliver(self.on_frame, self.source, frame)
+
+
+class BeaconLink(AprsIsLink):
+    """Osobne logowanie do APRS-IS dla dodatkowych beaconów z innym znakiem: passcode obejmuje tylko jeden znak.
+
+    Tylko nadaje. Loguje się z końcówką -BN, bo serwer rozłącza starsze połączenie o tym samym znaku, a ta stacja
+    może pracować na innym komputerze.
+    """
+
+    def __init__(self, host, port, call, passcode):
+        login = call + '-BN' if len(call) <= 6 else call
+        super(BeaconLink, self).__init__(host, port, lambda *args: None, lambda *args: None, login, None, None, None, passcode)
+
+    def refused(self):
+        """Serwer odpowiedział, że passcode jest zły."""
+        return self.ready and not self.verified and 'passcode' in self._shown[1]

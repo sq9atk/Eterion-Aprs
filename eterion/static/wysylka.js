@@ -3,12 +3,12 @@
 window.Wysylka = function () {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, choice = Pomoc.choice, paint = Pomoc.paint;
   var imageForm = (function (f) {
-    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi, at: f.at, band: f.band,
+    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi, at: f.at, band: f.band, outline: f.outline,
       font: choice(f.font), side: choice(f.side), look: choice(f.look),
       levels: choice(f.levels), frames: choice(f.frames), packing: choice(f.packing) };
   }($('image-dialog').querySelector('form').elements));
   /* Wybory nadawcy zostają na następny raz (localStorage, a przez widok.js także po zamknięciu programu) */
-  var KEPT = ['side', 'look', 'font', 'levels', 'frames', 'packing'], KEPT_CHECKS = ['digi', 'band'];
+  var KEPT = ['side', 'look', 'font', 'levels', 'frames', 'packing'], KEPT_CHECKS = ['digi', 'band', 'outline'];
   function remember(name, value) {
     var kept = restored();
     kept[name] = value;
@@ -27,12 +27,15 @@ window.Wysylka = function () {
     KEPT.forEach(function (name) { if (kept[name]) imageForm[name].value = kept[name]; });
     imageForm.digi.checked = !!kept.digi;
     imageForm.band.checked = kept.band !== false;
+    imageForm.outline.checked = kept.outline !== false;
     imageForm.at.value = kept.at === undefined ? 100 : kept.at;
+    shade = +kept.shade || 0;
   }
   $('image-dialog').addEventListener('change', keepChoices);
-  var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
+  var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, drawTimer = 0, imageTo = null;
   var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; sam tekst i obrazki z biblioteki zostają bez niego
   var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
+  var shade = 0;  // kolor apli: 0 biała, 1 czarna, pomiędzy szarości; ułamek, żeby pasował do każdej liczby odcieni
   var view = null;  // ostatni kadr: rozmiar w punktach zdjęcia i ile ich przypada na punkt obrazka
   /* busy: coś się liczy, więc kręciołek w opisie i na podglądzie */
   function imageInfo(text, bad, busy) {
@@ -100,25 +103,28 @@ window.Wysylka = function () {
     var cap = inked.indexOf(true), base = inked.lastIndexOf(true), air = Math.max(2, Math.round(h / 4));
     return { name: name, w: w, h: h, step: step, pad: pad, cap: cap, letter: base - cap + 1, air: air, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
   }
-  function write(black, w, h, text, top, ink) {
+  /* `ink` to odcień liter, `outline` obwódki albo null; wygładzone brzegi liter mieszają się z tym, co jest pod nimi */
+  function write(black, w, h, text, top, ink, outline, smooth) {
     var dots = [], edge = Math.max(1, Math.round(text.h / 14));  // obwódka grubsza przy dużych literach
     text.lines.forEach(function (line, n) {
       var left = Math.floor((w - line.length * text.w) / 2);
       line.split('').forEach(function (c, k) {
         if (c === ' ') return;
-        glyph(text.name, c, ink > 1).forEach(function (row, y) {
+        glyph(text.name, c, smooth).forEach(function (row, y) {
           row.forEach(function (cover, x) {
-            var value = Math.round(cover * ink / 3);
-            if (value) dots.push([left + k * text.w + x, top + n * text.step + y, value]);
+            if (cover) dots.push([left + k * text.w + x, top + n * text.step + y, cover / 3]);
           });
         });
       });
     });
-    function put(x, y, value) { if (x >= 0 && y >= 0 && x < w && y < h) black[y * w + x] = value; }
-    dots.forEach(function (d) {  // biała obwódka, żeby litery było widać na ciemnym tle
-      for (var y = -edge; y <= edge; y++) for (var x = -edge; x <= edge; x++) put(d[0] + x, d[1] + y, 0);
+    function put(x, y, value, part) {
+      var at = y * w + x;
+      if (x >= 0 && y >= 0 && x < w && y < h) black[at] = Math.round(black[at] + (value - black[at]) * part);
+    }
+    if (outline !== null) dots.forEach(function (d) {  // żeby litery było widać na zdjęciu
+      for (var y = -edge; y <= edge; y++) for (var x = -edge; x <= edge; x++) put(d[0] + x, d[1] + y, outline, 1);
     });
-    dots.forEach(function (d) { put(d[0], d[1], d[2]); });
+    dots.forEach(function (d) { put(d[0], d[1], ink, d[2]); });
   }
   /* Kadr zmniejszony do pola, w odcieniach szarości. Przy powiększeniu kadr wypełnia całe pole, jeśli zdjęcia starcza */
   function grays(maxW, maxH) {
@@ -169,7 +175,45 @@ window.Wysylka = function () {
     } else black = Foto.dots(p.v, p.w, p.h, look, light, hdr, top + 1);
     return { w: p.w, h: p.h, black: black.map(function (x) { return inverted ? top - x : x; }) };
   }
+  /* Tyle kolorów apli, ile odcieni ma obrazek, od białego do czarnego */
+  function drawShades(levels, off) {
+    var box = $('image-shades'), top = levels - 1, now = Math.round(shade * top);
+    if (box.childNodes.length !== levels) {
+      box.textContent = '';
+      for (var i = 0; i < levels; i++) {
+        var b = box.appendChild(el('button')), gray = Math.round(255 * (1 - i / top));
+        b.type = 'button';
+        b.dataset.shade = i / top;
+        b.style.backgroundColor = 'rgb(' + gray + ',' + gray + ',' + gray + ')';
+        b.title = Jezyk.t(i === 0 ? 'Biała' : i === top ? 'Czarna' : 'Szara, czerni: {0}%').replace('{0}', Math.round(100 * i / top));
+        b.setAttribute('aria-label', b.title);
+      }
+    }
+    Array.prototype.forEach.call(box.childNodes, function (b, i) {
+      b.disabled = off;
+      b.setAttribute('aria-pressed', i === now);
+    });
+  }
+  /* Kładzie napis na zdjęciu. Przy zdjęciu niższym niż pełny kadr może wyjść nad nie albo pod nie: `at` to miejsce
+     między samą górą (0) a samym dołem (100), a obrazek rośnie o tyle, ile napis wystaje. */
+  function caption(p, text, side, at, band, top) {
+    var tall = (text.lines.length - 1) * text.step + text.letter + 2 * text.air, out = Math.min(tall, side - p.h);
+    var from = Math.round(-out + Math.max(0, p.h - tall + 2 * out) * at / 100), above = Math.max(0, -from);
+    var beside = from >= p.h || from + tall <= 0;  // cały napis poza zdjęciem
+    var ground = band ? Math.round(shade * top) : top;  // bez apli obok zdjęcia jest czarno
+    var h = Math.min(side, Math.max(p.h, from + tall) + above), black = [], i;
+    for (i = 0; i < p.w * h; i++) black.push(band ? ground : top);
+    for (i = 0; i < p.w * p.h; i++) black[i + p.w * above] = p.black[i];
+    if (band) for (i = p.w * (from + above); i < p.w * Math.min(h, from + above + tall); i++) black[i] = ground;
+    // litery czarne na jasnym i białe na ciemnym; na samym zdjęciu z obwódką zawsze czarne, a bez niej zależnie od tego, co pod nimi
+    var outline = imageForm.outline.checked, under = black.slice(p.w * (from + above), p.w * (from + above + tall));
+    var dark = band || beside ? ground * 2 > top : !outline && under.reduce(function (a, b) { return a + b; }, 0) * 2 > top * under.length;
+    write(black, p.w, h, text, from + above + text.air - text.cap, dark ? 0 : top, outline ? (dark ? top : 0) : null, top > 1);
+    return { w: p.w, h: h, black: black };
+  }
   function drawImage() {
+    clearTimeout(drawTimer);
+    drawTimer = 0;
     if (!photo) return;
     var side = +imageForm.side.value, levels = +imageForm.levels.value, bytes = [], i;
     var plain = photo === 'tekst', at = +imageForm.at.value, room = $('image-room');
@@ -181,27 +225,22 @@ window.Wysylka = function () {
       tall = text.lines.length * text.step;
     }
     var band = !plain && imageForm.band.checked;
-    // apla zasłania zdjęcie, więc tekst dostaje najwyżej połowę
-    if (!plain) fit(band ? p.h / 2 - 2 * text.pad : p.h - 2 * text.pad);
-    imageForm.band.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
+    // apla zasłania zdjęcie, więc tekst dostaje najwyżej jego połowę i całe wolne miejsce obok
+    if (!plain) fit((band ? p.h / 2 : p.h) + side - p.h - 2 * text.pad);
+    drawShades(levels, !band);
+    imageForm.band.disabled = imageForm.outline.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
     imageForm.hdr.disabled = plain;
     $('image-text-up').disabled = plain || at <= 0;
     $('image-text-down').disabled = plain || at >= 100;
-    var top = 0;  // górny brzeg pierwszego wiersza
     if (plain) {
       p = { w: side, h: Math.min(side, Math.max(8, tall + 2 * text.pad)), black: [] };
       for (i = 0; i < p.w * p.h; i++) p.black.push(0);
-      top = Math.min(text.pad, p.h - tall);
-    } else if (tall) {
-      var block = tall - text.step + text.letter + 2 * text.air, from = Math.max(0, Math.round((p.h - block) * at / 100));
-      if (band) for (i = p.w * from; i < p.w * Math.min(p.h, from + block); i++) p.black[i] = 0;
-      top = from + text.air - text.cap;
-    }
+      if (tall) write(p.black, p.w, p.h, text, Math.min(text.pad, p.h - tall), levels - 1, null, levels > 2);
+    } else if (tall) p = caption(p, text, side, at, band, levels - 1);
     $('image-view').className = !plain && (view.w < photo.naturalWidth - .5 || view.h < photo.naturalHeight - .5) ? 'movable' : '';
     room.className = 'caption' + (text.lost ? ' bad' : '');
     room.textContent = (text.lost ? Jezyk.t('Nie zmieściło się znaków: {0}.').replace('{0}', text.lost) + ' ' : '') + Jezyk.t('Zmieści się znaków w wierszu: {0}, wierszy: {1}.').replace('{0}', text.columns).replace('{1}', text.most);
-    if (tall) write(p.black, p.w, p.h, text, top, levels - 1);
     var w = p.w, black = p.black;
     for (i = 0; i < w * p.h; i++) {
       if (levels > 2) { bytes.push(black[i]); continue; }
@@ -245,6 +284,15 @@ window.Wysylka = function () {
     waiting = true;
     requestAnimationFrame(function () { waiting = false; drawImage(); });
   }
+  /* Po serii szybkich kliknięć albo liter jedno przeliczenie; do tego czasu nie da się wysłać poprzedniej wersji */
+  function drawLater() {
+    if (!photo) return;
+    clearTimeout(drawTimer);
+    clearTimeout(sizeTimer);
+    drawTimer = setTimeout(drawImage, 400);
+    $('image-ok').disabled = true;
+    imageInfo(Jezyk.t('Przeliczam obrazek'), false, true);
+  }
   /* Przesuwa zdjęcie pod kadrem o dx, dy punktów obrazka (tak jak na ekranie, także po obróceniu) */
   function move(dx, dy) {
     if (!photo || photo === 'tekst') return;
@@ -256,7 +304,7 @@ window.Wysylka = function () {
   function zoomBy(times) {
     if (!photo || photo === 'tekst') return;
     imageForm.zoom.value = Math.round(Math.min(800, Math.max(100, imageForm.zoom.value * times)));
-    redrawSoon();
+    drawLater();
   }
   var held = null;  // gdzie ostatnio był wciśnięty kursor albo palec
   function grab(e) { held = { x: e.clientX, y: e.clientY }; }
@@ -290,6 +338,8 @@ window.Wysylka = function () {
   }($('image-view')));
   function closeImage() {
     clearTimeout(sizeTimer);
+    clearTimeout(drawTimer);
+    drawTimer = 0;
     wanted++;
     photo = ready = original = null;
     imageForm.file.value = '';
@@ -423,12 +473,20 @@ window.Wysylka = function () {
     };
   }
   dropTarget($('image-dialog'));
-  imageForm.caption.oninput = imageForm.font.onchange = imageForm.band.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = drawImage;
-  // pozycja tekstu w procentach wolnego miejsca: 0 to sama góra, 100 sam dół
+  imageForm.caption.oninput = drawLater;
+  // suwaki przeliczają obrazek dopiero po puszczeniu
+  imageForm.font.onchange = imageForm.band.onchange = imageForm.outline.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.onchange = imageForm.hdr.onchange = drawImage;
+  $('image-shades').onclick = function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    shade = +b.dataset.shade;
+    remember('shade', shade);
+    drawImage();
+  };
   function moveText(by) {
     imageForm.at.value = Math.max(0, Math.min(100, +imageForm.at.value + by));
     remember('at', +imageForm.at.value);
-    drawImage();
+    drawLater();
   }
   $('image-text-up').onclick = function () { moveText(-5); };
   $('image-text-down').onclick = function () { moveText(5); };
@@ -440,7 +498,7 @@ window.Wysylka = function () {
   Pomoc.onEscape(4, function () { return !$('image-dialog').hidden; }, closeImage);
   $('image-dialog').querySelector('form').onsubmit = function (e) {
     e.preventDefault();
-    if (!ready) return;
+    if (!ready || drawTimer) return;
     $('image-ok').disabled = true;
     var file = original, img = photo, mine = wanted;
     imageInfo(Jezyk.t('Wysyłam obrazek'), false, true);

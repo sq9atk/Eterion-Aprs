@@ -302,6 +302,22 @@ window.Depesze = function (app) {
     });
   }
 
+  // tekst z kompresją i obrazek odczyta tylko Eterion; rozmówcę bez niego zdradza nazwa programu w jego ramkach
+  // albo to, że odpisał zwykłą depeszą, a o części nie poprosił
+  function noEterion(peer) { var used = app.programOf(peer); return !!used && used !== Pomoc.ETERION; }
+  function unreadable(m) {
+    if (m.dir !== 'out' || !(m.image || m.packed) || !/^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state) || chatPeer === app.config().call) return '';
+    var why = noEterion(chatPeer) ? Jezyk.t('Rozmówca używa: {0}. Tego nie odczyta, bo nie ma Eteriona.').replace('{0}', app.programOf(chatPeer)) :
+      !app.programOf(chatPeer) && chatRows.some(function (r) { return r.dir === 'in' && !r.image && !r.packed && r.ts > m.ts; }) ?
+        Jezyk.t('Rozmówca odpisał, ale jego program nie prosi o dalsze części. Pewnie nie ma Eteriona.') : '';
+    return why && m.packed ? why + ' ' + Jezyk.t('Wyślij to bez kompresji.') : why;
+  }
+  function programChanged(peer) {
+    if (peer !== chatPeer) return;
+    drawMessages();
+    count();
+  }
+
   function drawMessages() {
     var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.textContent = '';
@@ -330,6 +346,8 @@ window.Depesze = function (app) {
       if (m.image && m.dir === 'out' && m.image.long && m.state !== 'potwierdzono' && m.image.rounds > 2) {
         li.appendChild(el('small', '', Jezyk.t('Części nie dochodzą. Skróć ramki i wyślij obrazek jeszcze raz.')));
       }
+      var warning = unreadable(m);
+      if (warning) li.appendChild(el('small', 'uwaga', warning));
       var small = el('small', 'stan');
       small.appendChild(document.createTextNode(state + ' '));
       var going = parts && /^(wysylanie|odbieranie|niepelny)$/.test(m.state) ? parts : m.several && /^(czeka|przekazano|nadano)$/.test(m.state) ? m.several : null;
@@ -486,6 +504,10 @@ window.Depesze = function (app) {
     $('chat-count').textContent = Jezyk.t('ramek:') + ' ' + (packed && less ? size.packed : size.plain) +
       (packed && less ? size.plain === null ? '' : ', ' + Jezyk.t('bez kompresji:') + ' ' + size.plain :
         packed ? ', ' + Jezyk.t('kompresja nic nie zmniejszy') : less ? ', ' + Jezyk.t('z kompresją:') + ' ' + size.packed : '');
+    if (packed && less && noEterion(chatPeer)) {
+      $('chat-count').className = 'bad';
+      $('chat-count').textContent += '. ' + Jezyk.t('Rozmówca nie ma Eteriona i tego nie odczyta');
+    }
   }
   text.oninput = count;
   text.onkeydown = function (e) {
@@ -612,5 +634,5 @@ window.Depesze = function (app) {
   }
 
   return { sendCard: sendCard, takeFile: takeFile, open: openChat, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
-    seed: seed, changed: changed, gone: gone, cleared: cleared, removed: removed, message: message };
+    programChanged: programChanged, seed: seed, changed: changed, gone: gone, cleared: cleared, removed: removed, message: message };
 };

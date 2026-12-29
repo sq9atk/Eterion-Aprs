@@ -130,6 +130,6 @@ window.Pomoc = (function () {
     top.close();
   });
 
-  return { $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
+  return { ETERION: 'Eterion APRS', $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
     twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape };
 }());

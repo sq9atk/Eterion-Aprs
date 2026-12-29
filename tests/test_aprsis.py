@@ -133,6 +133,41 @@ class AprsIsSendTest(unittest.TestCase):
         self.assertTrue(engine.links['aprsis'].send(Frame('SP3ABC-1', 'APRS', [], b'>x')))
         self.assertEqual(self.server.line(), b'SP3ABC-1>APRS,TCPIP*:>x')
 
+    def beacon(self, engine, **kw):
+        """Dodatkowy beacon z innym znakiem i osobny serwer, na którym się loguje."""
+        self.other = Server(kw.pop('answer', b'verified'))
+        self.addCleanup(self.other.close)
+        engine.config['aprsis']['port'] = self.other.port  # połączenie główne już stoi
+        item = dict({'call': 'SR9WX', 'lat': 50, 'lon': 19, 'net': True, 'enabled': True, 'passcode': '777'}, **kw)
+        engine.config['beacons'] = config.validate({'call': 'SP3ABC-5', 'beacons': [item]})['beacons']
+        engine._start_beacon_links()
+
+    def test_beacon_with_foreign_call(self):
+        engine = self.engine()
+        self.ready(engine)
+        self.beacon(engine)
+        self.assertTrue(self.other.accept().startswith(b'user SR9WX-BN pass 777 vers eterion'))
+        wait(lambda: engine.beacon_links['SR9WX'].verified)
+        engine.send_extra_beacon('SR9WX')
+        self.assertTrue(self.other.line().startswith(b'SR9WX>APZETR,TCPIP*:'))
+        self.assertEqual(self.server.data, b'')  # głównym logowaniem cudzy znak nie wychodzi
+        engine.config['beacons'][0]['enabled'] = False
+        engine._start_beacon_links()
+        self.assertEqual(engine.beacon_links, {})
+
+    def test_beacon_with_foreign_call_refused(self):
+        engine = self.engine()
+        self.ready(engine)
+        self.beacon(engine, passcode='')
+        self.assertEqual(engine.beacon_links, {})
+        with self.assertRaisesRegex(config.ConfigError, 'wpisz'):
+            engine.send_extra_beacon('SR9WX')
+        self.beacon(engine, answer=b'unverified')
+        self.other.accept()
+        wait(lambda: engine.beacon_links['SR9WX'].refused())
+        with self.assertRaisesRegex(config.ConfigError, 'nie przyjął'):
+            engine.send_extra_beacon('SR9WX')
+
     def test_unverified_only_receives(self):
         engine = self.engine(answer=b'unverified')
         wait(lambda: 'passcode' in engine.states['aprsis']['text'])

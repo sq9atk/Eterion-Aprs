@@ -2,9 +2,9 @@
 // Lista beaconów w Ustawieniach i okienko jednego z nich. Pierwszy jest główny (znak i pozycja stacji, nie da się
 // go usunąć), pod nim dodatkowe, z mapką; z tych program zapisuje zawsze całą listę.
 window.Beacony = function (app) {
-  var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, symbol = Pomoc.symbol, twice = Pomoc.twice;
+  var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, cross = Pomoc.cross, symbol = Pomoc.symbol, twice = Pomoc.twice;
   var dialog = $('beacon-dialog'), form = dialog.firstElementChild, fields = form.elements, status = form.querySelector('[role=status]');
-  var small = null, marker = null, at = null, edited = -1;
+  var small = null, marker = null, at = null, moved = false, edited = -1;  // moved: kliknięto na mapce
   var MAIN = -2;  // numer głównego beacona; dodatkowe mają numery z listy, a -1 to nowy
   // znak: do kiedy przy nim napis „Wysłano” (sent) albo odliczanie po kliknięciu za wcześnie (wait)
   var notes = {};
@@ -12,7 +12,7 @@ window.Beacony = function (app) {
   function list() { return (app.config() && app.config().beacons || []).slice(); }
   function save(items) { return api('/api/beacons', { beacons: items }).then(app.saved); }
   function main() {
-    var config = app.config(), out = { call: config.call };
+    var config = app.config(), out = { call: config.call, lat: config.lat, lon: config.lon };
     Object.keys(config.beacon).forEach(function (k) { out[k] = config.beacon[k]; });
     return out;
   }
@@ -22,7 +22,13 @@ window.Beacony = function (app) {
 
   function row(b, i) {
     var li = el('li'), on = li.appendChild(el(i === MAIN ? 'span' : 'input', 'on')), open = li.appendChild(el('button')), send = li.appendChild(el('button', 'send main'));
-    var frames = li.appendChild(el(i === MAIN ? 'span' : 'button', 'pakiety'));  // przy głównym puste miejsce trzyma kolumny
+    // głównego nie da się wyłączyć ani usunąć, a jego ramek jest pełno w „Ramkach”: puste miejsca trzymają kolumny
+    var frames = li.appendChild(el(i === MAIN ? 'span' : 'button', 'pakiety'));
+    li.appendChild(i === MAIN ? el('span', 'del') : cross('beacon ' + b.call, Jezyk.t('Usuń beacon') + ': ' + b.call, function () {
+      var items = list();
+      items.splice(i, 1);
+      save(items).catch(function (e) { $('beacons-state').textContent = e.message; });
+    }));
     if (i !== MAIN) {
       on.type = 'checkbox';
       on.checked = b.enabled;
@@ -100,8 +106,9 @@ window.Beacony = function (app) {
   // mapka powstaje przy otwarciu okienka, gdy ma już wymiary, i znika razem z nim
   function showMap(lat, lon) {
     dropMap();
+    moved = false;
     small = app.miniMap('beacon-map', lat, lon, 12);
-    small.map.on('click', function (e) { place(e.latlng.lat, e.latlng.lng); });
+    small.map.on('click', function (e) { moved = true; place(e.latlng.lat, e.latlng.lng); });
     place(lat, lon);
   }
   function dropMap() {
@@ -118,6 +125,12 @@ window.Beacony = function (app) {
   function part(name, hidden) {
     Array.prototype.forEach.call(form.querySelectorAll(name), function (node) { node.hidden = hidden; });
   }
+  // własny znak z innym SSID korzysta z passcode z sekcji APRS-IS, więc pole jest tylko przy innym znaku
+  function foreign() {
+    var call = app.getCall(fields.call, fields.ssid).toUpperCase().split('-')[0];
+    return edited !== MAIN && !!call && call !== app.config().call.split('-')[0];
+  }
+  function showPasscode() { $('beacon-passcode').hidden = !foreign() || !fields.net.checked; }
   function show(i) {
     var config = app.config(), b = i === MAIN ? main() : list()[i] || { call: config.call.split('-')[0], symbol: '/-', comment: '', path: config.beacon.path,
       minutes: 30, radio: true, net: true, enabled: true, lat: config.lat, lon: config.lon };
@@ -126,6 +139,8 @@ window.Beacony = function (app) {
     app.setCall(fields.call, fields.ssid, b.call);
     ['comment', 'path', 'minutes', 'symbol'].forEach(function (k) { fields[k].value = b[k]; });
     ['radio', 'net', 'enabled'].forEach(function (k) { fields[k].checked = b[k]; });
+    fields.passcode.value = b.passcode || '';
+    showPasscode();
     icons.show(b.symbol);
     $('beacon-symbols').open = false;
     part('.extra', i === MAIN);
@@ -135,11 +150,8 @@ window.Beacony = function (app) {
     status.textContent = '';
     dialog.hidden = false;
     form.scrollTop = 0;
-    if (i === MAIN) fields.comment.focus();
-    else {
-      showMap(b.lat === null ? 52.1 : b.lat, b.lon === null ? 19.4 : b.lon);
-      fields.call.focus();
-    }
+    showMap(b.lat === null ? 52.1 : b.lat, b.lon === null ? 19.4 : b.lon);
+    fields[i === MAIN ? 'comment' : 'call'].focus();
   }
   function close() { dialog.hidden = true; paths.close(); dropMap(); }
   function done(saving) {
@@ -147,6 +159,8 @@ window.Beacony = function (app) {
   }
 
   app.callFields(fields.call, fields.ssid);
+  form.addEventListener('input', showPasscode);
+  form.addEventListener('change', showPasscode);
   var paths = app.pathPicker(fields.path.parentNode, fields.path, null, true);
   $('beacon-add').onclick = function () { show(-1); };
   $('beacon-close').onclick = close;
@@ -160,10 +174,13 @@ window.Beacony = function (app) {
     e.preventDefault();
     var entry = { comment: fields.comment.value, path: fields.path.value, minutes: fields.minutes.value, symbol: fields.symbol.value,
       radio: fields.radio.checked, net: fields.net.checked };
+    if (edited !== MAIN || moved) {
+      entry.lat = at.lat;
+      entry.lon = at.lon;
+    }
     if (edited === MAIN) return done(api('/api/beacons', { main: entry }).then(app.saved));
     entry.call = app.getCall(fields.call, fields.ssid).toUpperCase();
-    entry.lat = at.lat;
-    entry.lon = at.lon;
+    entry.passcode = foreign() ? fields.passcode.value.trim() : '';
     entry.enabled = fields.enabled.checked;
     var items = list();
     if (edited < 0) items.push(entry); else items[edited] = entry;

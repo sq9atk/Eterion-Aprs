@@ -233,7 +233,7 @@ KISSPORT 8001</pre>
 <p>Jedna depesza APRS ma najwyżej 67 znaków. Dłuższy tekst, do 500 znaków, program sam dzieli na kilka depesz, a Eterion u odbiorcy skleja je w jedną chmurkę. Inne programy pokażą je osobno.</p>
 <p><b>Kompresja tekstu</b> pod polem pozwala wysłać do 5000 znaków w dużo mniejszej liczbie ramek, np. 1185 znaków w 5 zamiast 19. Zaznaczenie zapamiętuje się osobno dla każdej rozmowy. <b>Długość ramki</b> wybiera się jak przy obrazkach: 78, 217 i 256 idą przez eter i net, a 512 i 1024 są testowe i idą tylko przez eter, bez digi. Gdy kompresja nic nie daje, wiadomość idzie zwyczajnie.</p>
 <p>Zgubione części odbiorca zamawia sam, tak jak przy obrazkach. Pod polem widać, ile ramek pójdzie i ile znaków zostało do limitu. Kreska nad polem zmienia jego wysokość, od 2 wierszy do 70% wysokości okna; dwa kliknięcia przywracają 2.</p>
-<p class="uwaga wazne"><b>Zgodność:</b> tekst z kompresją odczyta tylko Eterion 1.5.0 lub nowszy, a obie strony muszą mieć włączone nadawanie. To nie jest szyfrowanie: sposób zapisu jest jawny.</p></div>
+<p class="uwaga wazne"><b>Zgodność:</b> tekst z kompresją odczyta tylko Eterion 1.5.0 lub nowszy, a obie strony muszą mieć włączone nadawanie. Gdy rozmówca używa innego programu, Eterion o tym ostrzega. To nie jest szyfrowanie: sposób zapisu jest jawny.</p></div>
 
 <h1>Obrazki i zdjęcia</h1>
 <p>W rozmowie przycisk z ikonką zdjęcia (góry i słońce) wysyła mały obrazek do innego użytkownika Eteriona. Możesz wybrać obrazek wysłany wcześniej, własny plik (np. zdjęcie) albo sam tekst. Zdjęcie można też przeciągnąć myszą z pulpitu na rozmowę albo na okno obrazka.</p>
@@ -244,7 +244,7 @@ KISSPORT 8001</pre>
 <li>Wybierz własny plik, obrazek wysłany wcześniej albo <b>Sam tekst</b>.</li>
 <li>Ustaw rozmiar (32–256 punktów; powyżej 128 odbiorca potrzebuje wersji 1.0.13 lub nowszej) i stopnie szarości (2–6). Domyślnie jest zdjęcie w kropkach, 4 odcienie, ramki 256 bajtów i mocniejsza kompresja; program pamięta to, co wybierzesz.</li>
 <li>Wybierz rodzaj: rysunek albo zdjęcie.</li>
-<li>Dodaj napis: <b>Rozmiar liter</b> od 1 do 4, <b>+</b> przesuwa go wyżej, a <b>−</b> niżej; <b>Apla na 100% szerokości</b> kładzie pod nim biały pasek przez całe zdjęcie. Litery rosną razem z rozmiarem obrazka, a przy 3 i więcej stopniach szarości są wygładzone.</li>
+<li>Dodaj napis: <b>Rozmiar liter</b> od 1 do 4, <b>+</b> przesuwa go wyżej, a <b>−</b> niżej; <b>Apla na 100% szerokości</b> kładzie pod nim pasek przez całe zdjęcie, a <b>Kolor apli</b> daje do wyboru tyle odcieni, ile ma obrazek; litery same są czarne albo białe. <b>Obwódka tekstu</b> daje im brzeg w przeciwnym kolorze, żeby nie ginęły na zdjęciu. Przy zdjęciu niższym niż pełny kadr napis może wyjść nad nie albo pod nie; bez apli jest tam czarne tło. Litery rosną razem z rozmiarem obrazka, a przy 3 i więcej stopniach szarości są wygładzone.</li>
 <li>Popraw jasność i szczegóły (HDR, także przy rysunku), powiększ przyciskami <b>−</b> i <b>+</b> na podglądzie i wykadruj, obróć albo zrób <b>Negatyw</b>. Okienko można rozciągać za każdy róg.</li>
 <li>Sprawdź liczbę ramek na dole okna i kliknij <b>Wyślij</b>.</li>
 </ol>
@@ -291,7 +291,7 @@ KISSPORT 8001</pre>
 <tr><th>512 bajtów</th><td>Testowe: tylko radiem, wprost, bez digi.</td></tr>
 <tr><th>1024 bajty</th><td>Testowe, tak jak 512. Jeden błąd w odbiorze kasuje całą ramkę.</td></tr>
 </table>
-<p><b>Kompresja mocniejsza</b> (testowo, domyślnie włączona) skraca zwykle obrazki czarno-białe o 4–7%, a w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca rozpoznaje ją sam, musi mieć tylko tę samą wersję programu.</p>
+<p><b>Kompresja mocniejsza</b> (domyślnie włączona) skraca zwykle obrazki czarno-białe o 4–7%, a w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca rozpoznaje ją sam, musi mieć tylko tę samą wersję programu.</p>
 <h2>Co się dzieje po kliknięciu „Wyślij”</h2>
 <figure><svg viewBox="0 0 700 205" class="schemat"><rect x="5" y="3" width="190" height="34" rx="6" fill="#14303c"/><text x="100" y="25" class="b">Ty (nadawca)</text><rect x="505" y="3" width="190" height="34" rx="6" fill="#128a87"/><text x="600" y="25" class="b">Rozmówca (odbiorca)</text>
 <g stroke="#9aa9af" stroke-dasharray="4 4"><path d="M100 38v162M600 38v162"/></g>
@@ -315,7 +315,7 @@ KISSPORT 8001</pre>
 
 <h1>Beacon i ścieżki</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/u-beacon.jpg"><figcaption>Ustawienia: Beacon.</figcaption></figure>
-<p><b>Beacon</b> co ustalony czas nadaje Twoją pozycję, ikonkę i opis. Ustawisz go w <b>Ustawienia → Beacon</b>; otwiera je też przycisk <b>Beacon</b> na górnej belce. Na liście w tej sekcji pierwszy jest <b>beacon główny</b> (znak i pozycja z <b>Moja stacja</b>, nie da się go usunąć), pod nim dodatkowe; „›” otwiera szczegóły. Przycisk z <b>piorunem</b> nadaje od razu. Po nadaniu szarzeje na 30 sekund i odlicza, bo częściej digi i tak nie powtórzą ramki.</p>
+<p><b>Beacon</b> co ustalony czas nadaje Twoją pozycję, ikonkę i opis. Ustawisz go w <b>Ustawienia → Beacon</b>; otwiera je też przycisk <b>Beacon</b> na górnej belce. Na liście w tej sekcji pierwszy jest <b>beacon główny</b> (znak z <b>Moja stacja</b>, nie da się go usunąć), pod nim dodatkowe, z ✕ do usuwania; pozycję każdego wskażesz na mapce w jego okienku; „›” otwiera szczegóły. Przycisk z <b>piorunem</b> nadaje od razu. Po nadaniu szarzeje na 30 sekund i odlicza, bo częściej digi i tak nie powtórzą ramki.</p>
 <table class="obok">
 <tr><th>eter</th><td>Nadawanie co ustalony czas przez radio.</td></tr>
 <tr><th>net</th><td>Nadawanie co ustalony czas do APRS-IS (z passcode).</td></tr>
@@ -327,7 +327,7 @@ KISSPORT 8001</pre>
 </table>
 <p>Można włączyć obie drogi albo jedną. <b>Piorun</b> nadaje tymi samymi drogami, a gdy żadna nie jest włączona, wszystkimi dostępnymi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.</p>
 <h2>Dodatkowe beacony</h2>
-<p>W <b>Ustawienia → Beacon</b> przyciskiem <b>Dodaj beacon</b> dodasz do 10 beaconów, np. dla urządzeń w domu. Każdy ma własny znak z SSID, ikonę, opis, ścieżkę, wybór <b>eter</b> i <b>net</b>, pozycję wskazaną na mapce, odstęp od 10 minut i włącznik. Ramka wychodzi z tym znakiem jako nadawcą, pierwsza około 30 sekund po włączeniu; potrzebne jest włączone nadawanie. Na liście ikonka z kreskami pokazuje wysłane ramki, a „›” otwiera szczegóły.</p>
+<p>W <b>Ustawienia → Beacon</b> przyciskiem <b>Dodaj beacon</b> dodasz do 10 beaconów, np. dla urządzeń w domu. Każdy ma własny znak z SSID, ikonę, opis, ścieżkę, wybór <b>eter</b> i <b>net</b>, pozycję wskazaną na mapce, odstęp od 10 minut i włącznik. Ramka wychodzi z tym znakiem jako nadawcą, pierwsza około 30 sekund po włączeniu; potrzebne jest włączone nadawanie. Beacon z innym znakiem niż Twój idzie przez <b>net</b> tylko z passcode tego znaku; pole pojawia się w okienku beacona po wpisaniu znaku. Na liście ikonka z kreskami pokazuje wysłane ramki, a „›” otwiera szczegóły.</p>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/u-beacony.jpg"><figcaption>Lista beaconów.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>Szczegóły beacona.</figcaption></figure></div>
 <h2>Dwie osobne ścieżki</h2>
