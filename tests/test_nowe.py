@@ -70,16 +70,13 @@ class Wyglad(unittest.TestCase):
         saved = config.validate({'theme': 'jasny', 'map': 'online', 'map_tone': 'jasna'})
         self.assertEqual((saved['theme'], saved['map'], saved['map_tone']), ('jasny', 'online', 'jasna'))
 
-    def test_kazdy_motyw_pamieta_swoja_mape(self):
+    def test_zmiana_motywu_nie_rusza_mapy(self):
         engine = Engine(Store(':memory:'), config.validate({}))
         self.addCleanup(engine.store.close)
-        engine.set_config({'theme': 'ciemny', 'map': 'wektor', 'map_tone': 'wojskowa'})
-        out = engine.set_config({'theme': 'jasny', 'map': 'online', 'map_tone': 'jasna'})
-        self.assertEqual(out['theme_maps'], {'morski': {'map': 'wektor', 'map_tone': 'ciemna'}, 'ciemny': {'map': 'wektor', 'map_tone': 'wojskowa'},
-                                             'jasny': {'map': 'online', 'map_tone': 'jasna'}})
-        self.assertEqual(config.validate({'theme': 'jasny', 'theme_maps': {'inny': 1, 'lcd': {'map': 'online', 'map_tone': 'jasna'}, 'lab': {'map': 'x'},
-                                                                  'morski': {'map': 'online', 'map_tone': 'lcd'}}})['theme_maps'],
-                         {'jasny': {'map': 'wektor', 'map_tone': 'jasna'}, 'morski': {'map': 'online', 'map_tone': 'jasna'}})
+        engine.set_config({'theme': 'ciemny', 'map': 'online', 'map_tone': 'wojskowa'})
+        out = engine.set_config(dict(engine.config, theme='morski'))
+        self.assertEqual((out['map'], out['map_tone']), ('online', 'wojskowa'))
+        self.assertNotIn('theme_maps', config.validate({'theme_maps': {'jasny': {'map': 'online', 'map_tone': 'jasna'}}}))
 
     def test_kazda_kolorystyka_ma_palety_i_klase(self):
         static = os.path.join(os.path.dirname(config.__file__), 'static')

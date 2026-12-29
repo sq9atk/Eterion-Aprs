@@ -53,7 +53,7 @@ Okienka programu („Wyślij obrazek”, zapytania i „Ustawienia dodatkowe”)
 
 ## Wygląd i okno
 
-Jest sześć motywów (jasny, ciemny, APRSdroid, wojskowy, morski, kremowy) i pięć kolorystyk mapy (jasna, ciemna, wojskowa, morska, kremowa), wybieranych osobno. Ustawienia mapy program pamięta przy każdym motywie.
+Jest sześć motywów (jasny, ciemny, APRSdroid, wojskowy, morski, kremowy) i pięć kolorystyk mapy (jasna, ciemna, wojskowa, morska, kremowa), wybieranych osobno. Zmiana motywu nie zmienia mapy ani jej ustawień.
 
 Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i zamknięcie są na końcu górnej belki, a rozmiar zmienia się za brzeg okna. Program pamięta rozmiar i miejsce okna z ostatniego zamknięcia (w Waylandzie sam rozmiar). Ramkę przywraca odznaczenie „Ukryj ramkę okna” w Ustawieniach → Wygląd.
 

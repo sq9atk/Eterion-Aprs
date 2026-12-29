@@ -137,8 +137,8 @@ class Engine(object):
     def set_config(self, raw):
         """Zgłasza ConfigError, gdy ustawienia są złe."""
         with self.config_lock:
-            if isinstance(raw, dict):  # formularz ich nie wysyła: blokady zmienia tylko block(), mapy motywów validate()
-                raw = dict(raw, blocked=self.config['blocked'], theme_maps=self.config['theme_maps'])
+            if isinstance(raw, dict):  # formularz ich nie wysyła: blokady zmienia tylko block()
+                raw = dict(raw, blocked=self.config['blocked'])
             new = cfg.validate(raw, self.config)
             old, self.config = self.config, new
             if self.config_path:

@@ -314,45 +314,20 @@ window.Mapa = function (app) {
   var odczyt = window.Odczyt(front, locator);
   L.DomEvent.disableClickPropagation(odczyt.box);
 
-  // --- ustawienia mapy osobno dla każdego wyglądu; rodzaj mapy i kolorystykę pamięta tak samo program (theme_maps) ---
-
-  // Bieżące wartości leżą pod swoimi kluczami, a „mapa-motywy” trzyma te z pozostałych motywów i nazwę bieżącego.
-  // Motyw wybrany pierwszy raz przejmuje to, co było na mapie.
-  var THEME_KEYS = ['siatka-poziom', 'siatka-widac', 'lokatory', 'rzezba', 'temperatury', 'gestosc', 'apla', 'skala-tlo'];
-  function showSwitches() {  // rzeźbę i tło pod znakiem pokazuje setBase
-    readGrid();
-    var text = localStorage.getItem('lokatory');  // „1” z dawnego pola wyboru to nadal lokatory
-    $('lokatory').value = /^[0-3]$/.test(text) ? text : '1';
-    $('temperatury').checked = localStorage.getItem('temperatury') === '1';
-    $('dymki').checked = localStorage.getItem('dymki') !== '0';
-    $('rozsuwanie').checked = localStorage.getItem('rozsuwanie') !== '0';
-    $('znaki-najechanie').checked = localStorage.getItem('znaki-najechanie') === '1';
-    document.documentElement.classList.toggle('znaki-najechanie', $('znaki-najechanie').checked);
-    $('slady-wiek').value = localStorage.getItem('slady-wiek') || '0';
-    $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
-    var back = localStorage.getItem('skala-tlo');
-    $('skala-tlo').value = /^[0-2]$/.test(back) ? back : '0';
-    drawScale();
-  }
-  function followTheme(theme) {
-    var kept = null;
-    try { kept = JSON.parse(localStorage.getItem('mapa-motywy')); } catch (e) { /* zepsuty zapis: od nowa */ }
-    if (!kept || typeof kept !== 'object') kept = {};
-    if (kept.teraz === theme) return;
-    var saved = kept[theme];
-    if (kept.teraz) {
-      var old = kept[kept.teraz] = {};
-      THEME_KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) old[k] = v; });
-    }
-    kept.teraz = theme;
-    delete kept[theme];
-    localStorage.setItem('mapa-motywy', JSON.stringify(kept));
-    if (!saved) return;
-    THEME_KEYS.forEach(function (k) { if (typeof saved[k] === 'string') localStorage.setItem(k, saved[k]); else localStorage.removeItem(k); });
-    showSwitches();
-    app.moved();  // temperatury przy stacjach
-  }
-  showSwitches();
+  // przełączniki mapy tak, jak je ostatnio zostawiono; rzeźbę i tło pod znakiem pokazuje setBase
+  readGrid();
+  var text = localStorage.getItem('lokatory');  // „1” z dawnego pola wyboru to nadal lokatory
+  $('lokatory').value = /^[0-3]$/.test(text) ? text : '1';
+  $('temperatury').checked = localStorage.getItem('temperatury') === '1';
+  $('dymki').checked = localStorage.getItem('dymki') !== '0';
+  $('rozsuwanie').checked = localStorage.getItem('rozsuwanie') !== '0';
+  $('znaki-najechanie').checked = localStorage.getItem('znaki-najechanie') === '1';
+  document.documentElement.classList.toggle('znaki-najechanie', $('znaki-najechanie').checked);
+  $('slady-wiek').value = localStorage.getItem('slady-wiek') || '0';
+  $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
+  var back = localStorage.getItem('skala-tlo');
+  $('skala-tlo').value = /^[0-2]$/.test(back) ? back : '0';
+  drawScale();
   buttons = [ownButton, bookmarkButton, reliefButton, gridButton];
   mount();
 
@@ -383,7 +358,6 @@ window.Mapa = function (app) {
 
   function setBase() {
     var config = app.config(), mapState = app.mapState();
-    followTheme(config.theme);
     // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
     var offline = config.map === 'offline' && !!mapState.version;
     var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';

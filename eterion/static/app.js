@@ -1059,23 +1059,13 @@
     storeScales();  // od razu, bo tryb/widok.js czyta je tuż po kliknięciu
     saveConfig(readSettings(), true);
   };
-  // motyw nie narzuca mapy: wraca tylko ta, którą ostatnio miał, a nowy motyw zostaje przy bieżącej
   // zapisuje sam wygląd: reszta formularza zostaje, jak była, także niezapisane zmiany
   function saveLook() {
     var look = {};
     LOOK.forEach(function (k) { look[k] = field(k).value; });
     saveConfig(Object.assign({}, config, look), !formDirty);
   }
-  field('map').onchange = field('map_tone').onchange = saveLook;
-  field('lang').onchange = saveLook;
-  field('theme').onchange = function () {
-    var last = (config.theme_maps || {})[this.value];
-    if (last) {
-      field('map').value = last.map;
-      field('map_tone').value = last.map_tone;
-    }
-    saveLook();
-  };
+  LOOK.forEach(function (k) { field(k).onchange = saveLook; });
   field('direwolf.type').onchange = function () {
     var port = field('direwolf.port');
     if (port.value === '8000' || port.value === '8001') port.value = this.value === 'kiss' ? '8001' : '8000';

@@ -33,7 +33,6 @@ DEFAULTS = {
     'theme': 'morski',
     'lang': 'pl',  # język interfejsu strony
     'map_tone': 'ciemna',  # kolory mapy, niezależne od motywu
-    'theme_maps': {},  # motyw -> ostatnio wybrana przy nim mapa; uzupełnia validate()
     'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Flood
     'spam_minutes': 30,
     'blocked': [],  # znaki, których program nie pokazuje; zmienia je tylko zakładka Blokady
@@ -171,20 +170,6 @@ def is_blocked(blocked, name):
         re.match(re.escape(entry).replace('\\*', '.*') + r'\Z', f) for entry in blocked if '*' in entry for f in forms)
 
 
-def _theme_maps(saved, theme, current):
-    """Mapa zapamiętana przy każdym motywie; bieżący motyw ma zawsze bieżącą."""
-    out = {}
-    for name, m in (saved.items() if isinstance(saved, dict) else ()):
-        if name not in THEMES or not isinstance(m, dict):
-            continue
-        tone = str(m.get('map_tone'))
-        tone = REPLACED['map_tone'].get(tone, tone)
-        if m.get('map') in MAPS and tone in TONES:
-            out[name] = {'map': m['map'], 'map_tone': tone}
-    out[theme] = current
-    return out
-
-
 def validate(raw, old=None):
     """Zwraca pełne, sprawdzone ustawienia. Brakujące pola dostają wartości domyślne."""
     if not isinstance(raw, dict):
@@ -255,7 +240,6 @@ def validate(raw, old=None):
         'spam_count': _number(c['spam_count'], 3, 1000, 'Flood: liczba ramek'),
         'spam_minutes': _number(c['spam_minutes'], 5, 1440, 'Flood: czas w minutach'),
     }
-    out['theme_maps'] = _theme_maps(c['theme_maps'], out['theme'], {'map': out['map'], 'map_tone': out['map_tone']})
     if out['aprsis']['enabled'] and (not call or lat is None):
         raise ConfigError('APRS-IS wymaga znaku i pozycji stacji')
     if out['transmit'] and not call:
