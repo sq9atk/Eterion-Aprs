@@ -490,10 +490,12 @@ window.JEZYK_EN = {
   "Usuń starsze niż 7 dni": "Delete older than 7 days",
   "Dymki przy stacjach na mapie (szczegóły są też w bocznym panelu)": "Bubbles by stations on the map (details are also in the side panel)",
   "Rozsuwaj nakładające się stacje po kliknięciu": "Spread out overlapping stations on click",
-  "Ślady starsze niż": "Tracks older than",
-  "godzinę": "hour",
-  "2 godziny": "2 hours",
-  "24 godziny": "24 hours",
+  "Ślady z ostatnich": "Tracks from the last",
+  "1 godziny": "1 hour",
+  "2 godzin": "2 hours",
+  "6 godzin": "6 hours",
+  "12 godzin": "12 hours",
+  "1 dnia": "1 day",
   "na tej mapie zablokowane": "locked on this map",
   "Na mapach OpenStreetMap nazwy są w gotowych obrazkach, więc powiększenie powiększyłoby całą mapę i ją rozmyło. Na innych mapach zmieniają się co 5%.": "On OpenStreetMap maps the names are part of the ready-made images, so enlarging them would enlarge and blur the whole map. On other maps they change in 5% steps."
 };
