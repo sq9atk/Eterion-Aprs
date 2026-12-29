@@ -1,10 +1,10 @@
 <div align="center">
 
+### 🇵🇱 Polski &nbsp;|&nbsp; 🇬🇧 [Read in English](README.en.md)
+
 <img src="eterion/static/icon.svg" width="96" alt="Ikona programu">
 
 # Eterion APRS
-
-**Polski** · [English](README.en.md)
 
 **Klient APRS / APRS-IS dla Ubuntu, który przesyła też małe obrazki zwykłymi ramkami APRS.**
 

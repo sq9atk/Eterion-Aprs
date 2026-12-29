@@ -1,16 +1,16 @@
 <div align="center">
 
+### 🇬🇧 English &nbsp;|&nbsp; 🇵🇱 [Czytaj po polsku](README.md)
+
 <img src="eterion/static/icon.svg" width="96" alt="Program icon">
 
 # Eterion APRS
-
-[Polski](README.md) · **English**
 
 **An APRS / APRS-IS client for Ubuntu that also sends small pictures in ordinary APRS frames.**
 
 A lighter and simpler alternative to Xastir, which hangs and is overloaded with features. Radio through Direwolf, internet only, or both at once. The map works without internet.
 
-[**Download .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Installation](#installation) · [Pictures](#pictures-over-aprs) · [Features](#features) · [Gallery](#gallery) · [Manual (PDF)](docs/manual.pdf)
+[**Download .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Installation](#installation) · [Pictures](#pictures-over-aprs) · [Features](#features) · [Gallery](#gallery) · [Manual (PDF)](docs/manual.pdf) · [Full description (in Polish)](docs/opis.md) · [Article (in Polish)](https://vhf.com.pl/artykuly/eterion-aprs)
 
 ![Map with stations and the list of heard stations, Marine theme](docs/zrzuty/en/morski.jpg)
 
@@ -63,13 +63,13 @@ Callsigns and texts in the screenshots are made up.
 
 ## Installation
 
-One package works on Ubuntu from 14.04 to 26.04. **[Download the latest .deb package](https://github.com/sq9atk/Eterion-Aprs/releases/latest)** and install it:
+One package works on Ubuntu from 14.04 to 26.04. **[Download the latest .deb package](https://github.com/sq9atk/Eterion-Aprs/releases/latest)** (it is also linked in the [article on vhf.com.pl](https://vhf.com.pl/artykuly/eterion-aprs), in Polish) and install it:
 
     sudo apt install ./eterion_*_all.deb
 
 Then start “Eterion APRS” from the applications menu or type `eterion`. The program opens in its own window; the same page is also at http://127.0.0.1:8073/. On the computer that will use a radio, install Direwolf too: `sudo apt install direwolf`.
 
-On Ubuntu 14.04 use `sudo dpkg -i eterion_*.deb` instead of `apt install ./…`. Direwolf is not available in Ubuntu 14.04.
+On Ubuntu 14.04 use `sudo dpkg -i eterion_*.deb` instead of `apt install ./…`. Without internet: `sh instaluj.sh` next to the package and the `dodatki/` directory (Direwolf and the icon library for 16.04–24.04, 64-bit; the script is in `tools/`). Direwolf is not available in Ubuntu 14.04.
 
 ### Running from source
 
@@ -92,7 +92,7 @@ While the program is running, the same page is at http://127.0.0.1:8073/ in the 
 3. Without a radio: tick “Enable” in the “APRS-IS” section. Transmitting needs a passcode.
 4. At first the program only receives. “Allow transmitting” in the “My station” section turns transmitting on; you need an amateur radio licence for that.
 
-Everything else is in the [manual (PDF)](docs/manual.pdf).
+Operating modes, paths, pictures, commands and files are described, with screenshots, in the [manual (PDF)](docs/manual.pdf); the [full description](docs/opis.md) is in Polish.
 
 ## Author
 
