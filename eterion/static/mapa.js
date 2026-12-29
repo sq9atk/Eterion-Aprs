@@ -577,6 +577,11 @@ window.Mapa = function (app) {
     tipped = null;
   }
   front.on('click', closeTip);
+  front.on('click', function (e) {
+    if (document.body.classList.contains('picking')) return;  // wtedy klik wskazuje pozycję stacji
+    var name = trackAt(map.latLngToContainerPoint(e.latlng));
+    if (name) app.select(name, false, 0);  // wybór zapala ślad, z boku ostatnia ramka
+  });
   Pomoc.onEscape(1, function () { return !!tipped; }, closeTip);
 
   // Przy dużym oddaleniu i wielu stacjach zamiast ikon i śladów są kolorowe pola z liczbą stacji (gestosc.js).
@@ -821,6 +826,25 @@ window.Mapa = function (app) {
     else if (!want && t.line) { map.removeLayer(t.line); t.line = null; }  // ślad ma być i już jest: zostaje
     if (t.line) t.line.setStyle(s.name === app.selected() ? { color: '#e8590c', weight: 4 * scales.l, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5 * scales.l, opacity: .7 });
   }
+  // Ślad pod kliknięciem, z zapasem na palec; sprawdzamy sami, bo tak samo działa w obu silnikach
+  function trackAt(at) {
+    var found = null, best = 8;
+    Object.keys(tracks).forEach(function (name) {
+      if (!tracks[name].line) return;
+      var before = null;
+      trackPoints(tracks[name]).forEach(function (p) {
+        var to = map.latLngToContainerPoint({ lat: p[0], lng: p[1] });
+        if (before) {
+          var dx = to.x - before.x, dy = to.y - before.y;
+          var k = Math.max(0, Math.min(1, ((at.x - before.x) * dx + (at.y - before.y) * dy) / (dx * dx + dy * dy || 1)));
+          var far = Math.hypot(before.x + k * dx - at.x, before.y + k * dy - at.y);
+          if (far < best) { best = far; found = name; }
+        }
+        before = to;
+      });
+    });
+    return found;
+  }
   function dropTrack(name) {
     if (tracks[name] && tracks[name].line) { map.removeLayer(tracks[name].line); tracks[name].line = null; }
     if (tracks[name]) keepDots(tracks[name], {});
@@ -862,7 +886,10 @@ window.Mapa = function (app) {
     var m = G.marker([p[0], p[1]], { keyboard: false, zIndexOffset: vector ? 0 : -1000 });
     m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18 * scales.l, 18 * scales.l], html: dot }));
     clickTip(m, function () { return pointTip(name, Math.max(0, tracks[name].points.indexOf(p))); });
-    m.on('click', function () { choose(name, m); });
+    m.on('click', function () {
+      app.select(name, false, p[2]);
+      openTip(m);
+    });
     m.spot = name + ' ' + p[0] + ' ' + p[1];
     m.addTo(map);
     // wybór stacji rysuje punkty od nowa (inny kolor, pełny ślad z programu): otwarta chmurka przechodzi na nowy punkt

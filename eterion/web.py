@@ -52,6 +52,7 @@ GET = {
 GET_UNDER = (  # reszta adresu jest argumentem metody
     ('/api/frames/', '_get_frames'),
     ('/api/station/', '_get_station'),
+    ('/api/frame/', '_get_frame'),
     ('/api/paths/', '_get_paths'),
     ('/api/chat/', '_get_chat'),
     ('/api/packets/', '_get_packets'),
@@ -374,6 +375,14 @@ class Handler(BaseHTTPRequestHandler):
     def _get_station(self, name):
         data = self.server.engine.station(name)
         self._send(200 if data else 404, data or {'error': 'Nie ma takiej stacji'})
+
+    def _get_frame(self, rest):
+        name, _, ts = rest.rpartition('/')  # nazwa obiektu może mieć w sobie „/”
+        try:
+            ts = float(ts)
+        except ValueError:
+            return self._send(404, {'error': 'Nie ma takiej ramki'})
+        self._send(200, self.server.engine.point_frame(name, ts))
 
     def _get_packets(self, message_id):
         self._send(200, self.server.engine.message_packets(message_id))

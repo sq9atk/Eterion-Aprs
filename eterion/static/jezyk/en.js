@@ -80,6 +80,8 @@ window.JEZYK_EN = {
   "Usunąć?": "Delete?",
   "Dodatkowy beacon": "Additional beacon",
   "Beacon główny": "Main beacon",
+  "Ramka z tego punktu": "Frame from this point",
+  "Tej ramki już nie ma.": "This frame is no longer stored.",
   "Nowy za {0} s": "Next in {0} s",
   "główny": "main",
   "Znak i pozycja są z sekcji Moja stacja.": "The callsign and position come from My station.",

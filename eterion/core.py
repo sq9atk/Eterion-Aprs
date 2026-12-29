@@ -366,6 +366,10 @@ class Engine(object):
         return {'station': station, 'track': self.store.track(name, self._since()),
                 'frames': self.store.frames(30, name)}
 
+    def point_frame(self, name, ts):
+        """Ramka, z której pochodzi punkt śladu."""
+        return {'frames': self.store.frame_at(name, ts)}
+
     def tracks(self):
         """Ślady wszystkich stacji z ostatnich STATION_HOURS: najwyżej 500 ostatnich punktów na stację."""
         out = {}

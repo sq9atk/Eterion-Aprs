@@ -132,6 +132,12 @@ class Store(object):
         rows = self._rows(sql + ' ORDER BY id DESC LIMIT ?', args + (limit,))
         return [dict(json.loads(data), id=i) for i, data in rows]
 
+    def frame_at(self, name, ts):
+        """Ramka stacji najbliższa chwili `ts` (punkt śladu), o ile jeszcze jest."""
+        rows = self._rows('SELECT id, data FROM frames WHERE name=? AND ts BETWEEN ? AND ? ORDER BY ABS(ts-?) LIMIT 1',
+                          (name, ts - 2, ts + 2, ts))
+        return [dict(json.loads(data), id=i) for i, data in rows]
+
     def frames_between(self, since, until):
         """Od najstarszych."""
         return [json.loads(r[0]) for r in self._rows(

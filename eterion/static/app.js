@@ -927,7 +927,8 @@
   };
   $('frames-new').onclick = function () { $('tab-frames').scrollTop = 0; };
 
-  function select(name, pan) {
+  // `at`: z czego na mapie przyszło kliknięcie: czas punktu śladu (z boku tylko jego ramka), 0 to sam ślad
+  function select(name, pan, at) {
     var before = selected;
     selected = name;
     if (tab !== 'station') stationFrom = tab === 'weather' || tab === 'telemetry' || tab === 'spammers' ? tab : 'stations';
@@ -943,11 +944,25 @@
         dirty.map[name] = 1;
         schedule();
       }
-      drawDetails(data.frames);
+      if (!at) {
+        drawDetails(data.frames);
+        if (at === 0) showFirstFrame();
+        return;
+      }
+      api('/api/frame/' + encodeURIComponent(name) + '/' + at).then(function (point) {
+        if (selected !== name) return;
+        drawDetails(point.frames, true);
+        showFirstFrame();
+      }, function () {});
     }, function () {});
   }
 
-  function drawDetails(rows) {
+  function showFirstFrame() {
+    var box = $('tab-station'), first = box.querySelector('.rows .raw, .rows .empty');
+    if (first && first.getBoundingClientRect().bottom > scroller('station').getBoundingClientRect().bottom) first.scrollIntoView(false);
+  }
+
+  function drawDetails(rows, point) {
     var s = stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
     var back = el('button', '', Jezyk.t('Powrót'));
@@ -1025,8 +1040,9 @@
     }
     if (rows) {
       old = el('div', 'rows');
-      old.appendChild(el('h3', '', Jezyk.t('Ostatnie ramki')));
-      if (rows.length) {
+      old.appendChild(el('h3', '', Jezyk.t(point ? 'Ramka z tego punktu' : 'Ostatnie ramki')));
+      if (point && !rows.length) old.appendChild(el('p', 'empty', Jezyk.t('Tej ramki już nie ma.')));
+      if (rows.length && !point) {
         var clear = old.appendChild(el('button', '', Jezyk.t('Wyczyść'))), of = s.name;
         clear.type = 'button';
         twice(clear, Jezyk.t('Na pewno wyczyścić?'), function (b) { api('/api/clear', { what: 'frames', name: of }).catch(failed(b)); });
