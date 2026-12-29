@@ -33,6 +33,9 @@
   <symbol id="i-z-telemetry" viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0M8 12l3.500-4.500M2 14h12"/></symbol>
   <symbol id="i-z-spammers" viewBox="0 0 16 16"><path d="M2 14V9M6 14V5M10 14V7.500M14 14V2"/></symbol>
   <symbol id="i-z-blocked" viewBox="0 0 16 16"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M3.500 3.500l9 9"/></symbol>
+  <symbol id="i-obrazek" viewBox="0 0 16 16"><path d="M1.5 2.500h13v11h-13zM1.500 11.500l3.700-4.500 3 3.600 2.100-2.300 4.200 4.200"/><circle cx="11" cy="5.500" r="1.200"/></symbol>
+  <symbol id="i-wyslij" viewBox="0 0 16 16"><path d="M14.500 1.500L1.500 6l5.500 3 3 5.500zM14.500 1.500L7 9"/></symbol>
+  <symbol id="i-pobierz" viewBox="0 0 16 16"><path d="M8 2v8.500M4.500 7.500L8 11l3.500-3.500M2.500 14h11"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 16 16"><path d="M7 1.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11M11 11l3.500 3.500"/></symbol>
   <symbol id="i-przesun" viewBox="0 0 16 16"><path d="M8 1.500v13M1.500 8h13M6 3.500l2-2 2 2M6 12.500l2 2 2-2M3.500 6l-2 2 2 2M12.500 6l2 2-2 2"/></symbol>
   <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
@@ -92,7 +95,8 @@
         <label>Tekst na obrazku <input name="caption" maxlength="200" autocomplete="off"></label>
         <p class="caption" id="image-room"></p>
         <div class="radios levels" role="radiogroup" aria-label="Rozmiar liter"><span>Rozmiar liter</span><label><input type="radio" name="font" value="mala"> 1</label><label><input type="radio" name="font" value="zwykla" checked> 2</label><label><input type="radio" name="font" value="duza"> 3</label><label><input type="radio" name="font" value="wielka"> 4</label></div>
-        <div class="radios levels" role="radiogroup" aria-label="Miejsce tekstu"><span>Miejsce tekstu</span><label><input type="radio" name="place" value="pod" checked> Pod zdjęciem</label><label><input type="radio" name="place" value="gora"> Na górze</label><label><input type="radio" name="place" value="srodek"> Na środku</label><label><input type="radio" name="place" value="dol"> Na dole</label></div>
+        <div class="radios" role="group" aria-label="Pozycja tekstu"><span>Pozycja tekstu</span><button type="button" id="image-text-up" title="Wyżej" aria-label="Wyżej">+</button> <button type="button" id="image-text-down" title="Niżej" aria-label="Niżej">−</button><input type="hidden" name="at" value="100"></div>
+        <label class="check"><input type="checkbox" name="band" checked> Apla na 100% szerokości</label>
         <div class="radios" role="radiogroup" aria-label="Rodzaj"><span>Rodzaj</span><label><input type="radio" name="look" value="kreska"> Rysunek, schemat</label><label><input type="radio" name="look" value="zdjecie" checked> Zdjęcie w kropkach</label><label><input type="radio" name="look" value="plamy"> Zdjęcie w plamach (mniej ramek)</label></div>
         <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
         <label title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa też przy rysunku.">Szczegóły zdjęcia (HDR) <input type="range" name="hdr" min="0" max="100" value="50"></label>
@@ -237,7 +241,7 @@
       </details>
       <ol id="messages" aria-live="polite"></ol>
       <form id="chat-send"><textarea name="text" rows="2" maxlength="500" aria-label="Treść depeszy" placeholder="Treść depeszy"></textarea>
-        <div><small id="chat-count"></small><button type="button" id="chat-image">Obrazek</button><button class="main">Wyślij</button></div></form>
+        <div><small id="chat-count"></small><button type="button" id="chat-image" title="Obrazek" aria-label="Obrazek"><svg class="ico" aria-hidden="true"><use xlink:href="#i-obrazek"/></svg></button><button class="main" title="Wyślij" aria-label="Wyślij"><svg class="ico" aria-hidden="true"><use xlink:href="#i-wyslij"/></svg></button></div></form>
     </div>
     <div class="tab" id="tab-bulletins" hidden>
       <form id="bulletin-form">

@@ -1,8 +1,9 @@
-"""Odebrane obrazki jako pliki PNG, bez bibliotek spoza Pythona."""
+"""Obrazki z rozmów jako pliki PNG, bez bibliotek spoza Pythona."""
 import base64
 import os
 import re
 import struct
+import subprocess
 import time
 import zlib
 
@@ -28,6 +29,15 @@ def encode(image):
     header = struct.pack('>IIBBBBB', width * SCALE, height * SCALE, 8, 0, 0, 0, 0)
     return (b'\x89PNG\r\n\x1a\n' + _chunk(b'IHDR', header) + _chunk(b'IDAT', zlib.compress(bytes(rows))) +
             _chunk(b'IEND', b''))
+
+
+def downloads():
+    """Katalog „Pobrane” tego użytkownika, a gdy go nie ma, katalog domowy."""
+    try:
+        path = subprocess.check_output(['xdg-user-dir', 'DOWNLOAD']).decode('utf-8', 'replace').strip()
+    except (OSError, subprocess.CalledProcessError):
+        path = ''
+    return path if os.path.isdir(path) else os.path.expanduser('~')
 
 
 def save(folder, peer, when, image):

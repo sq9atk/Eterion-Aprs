@@ -75,16 +75,16 @@ window.Pomoc = (function () {
       timer = setTimeout(reset, 4000);
     };
   }
-  // Krzyżyk kasowania na liście: pierwsze kliknięcie pyta, drugie usuwa. Pytanie przetrwa przerysowanie listy.
+  // Krzyżyk kasowania albo przerywania: pierwsze kliknięcie pyta (`question`, zwykle „Usuń?”), drugie to robi. Pytanie przetrwa przerysowanie listy.
   var armed = {};
-  function cross(key, title, action) {
+  function cross(key, title, action, question) {
     var b = el('button', 'del');
     b.type = 'button';
     b.title = title;
     b.setAttribute('aria-label', title);
     function show() {
       var left = (armed[key] || 0) - Date.now();
-      b.textContent = left > 0 ? Jezyk.t('Usuń?') : '✕';
+      b.textContent = left > 0 ? question || Jezyk.t('Usuń?') : '✕';
       b.classList.toggle('armed', left > 0);
       if (left > 0) setTimeout(show, left + 20);
     }

@@ -2,7 +2,7 @@
 import re
 import time
 
-from .images import Images
+from .images import Images, add_route
 
 MAX_TEXT = 67
 # Odstępy po kolejnych nadaniach. Nie krótsze niż 30 s, bo przekaźniki odrzucają szybsze powtórki.
@@ -29,12 +29,6 @@ def parse(text):
     if n:
         return to, 'tekst', body[:n.start()].strip(), n.group(1)
     return to, 'tekst', body.strip(), None
-
-
-def add_route(old, new):
-    """Drogi jednej depeszy po przecinku, bez powtórek."""
-    routes = old.split(',') if old else []
-    return ','.join(routes + [r for r in new.split(',') if r not in routes])
 
 
 def split(text, limit=MAX_TEXT):
@@ -89,7 +83,7 @@ class Chat(object):
         if not parsed or not mine or parsed[0] != mine or sender == mine:
             return
         _, kind, body, number = parsed
-        if kind == 'tekst' and not number and self.images.receive(source, sender, body, now):
+        if kind == 'tekst' and not number and self.images.receive(source, sender, body, now, route):
             return
         if kind != 'tekst':
             self._answered(sender, number.partition('}')[0], 'potwierdzono' if kind == 'ack' else 'odrzucono')

@@ -13,8 +13,9 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import aktualizacja, autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, podsluch, remote, szukaj, tlo, tray, tunnel, widok
+from . import aktualizacja, autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, png, podsluch, remote, szukaj, tlo, tray, tunnel, widok
 from .config import DATA_DIR, ConfigError
+from .core import Engine
 from .decode import finite
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -62,7 +63,9 @@ GET_UNDER = (  # reszta adresu jest argumentem metody
 )
 POST_HERE = {
     '/api/quit': '_post_quit',
+    '/tryb/restart': '_post_restart_here',
     '/tryb/widok': '_post_view',
+    '/tryb/obrazek': '_post_picture',
     '/tryb/autostart': '_post_autostart',
     '/tryb/dzwiek': '_post_sound',
     '/tryb/aktualizacja': '_post_update',
@@ -398,6 +401,27 @@ class Handler(BaseHTTPRequestHandler):
     def _post_quit(self, data):  # w trybie „interfejs” zamyka tylko interfejs, serwer działa dalej
         self._send(200, {})
         self._shutdown()
+
+    def _post_restart_here(self, data):  # program na tym komputerze; ten z radiem restartuje /api/serwer
+        if not self.server.panel or not self.server.panel.restart:
+            return self._send(400, {'error': 'Program nie może sam się uruchomić ponownie'})
+        self._send(200, {})
+        self.server.panel.restart()
+        self._shutdown()
+
+    def _post_picture(self, data):
+        """Obrazek z rozmowy do „Pobranych” na tym komputerze: własne okno nie umie pobierać plików jak przeglądarka."""
+        try:
+            Engine.picture(data)
+            path = png.downloads()
+            name = png.save(path, str(data.get('peer'))[:20], float(data.get('ts')), data)
+        except ConfigError as e:
+            return self._send(400, {'error': str(e)})
+        except (TypeError, ValueError, OverflowError):
+            return self._send(400, {'error': 'Złe zapytanie'})
+        except OSError as e:
+            return self._send(500, {'error': 'Nie udało się zapisać: {}'.format(e)})
+        self._send(200, {'path': os.path.join(path, name)})
 
     def _post_view(self, data):
         try:

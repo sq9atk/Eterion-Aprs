@@ -881,17 +881,33 @@ window.Mapa = function (app) {
     return box;
   }
   function addDot(name, p, color) {
-    var dot = el('div');
+    var dot = el('div'), s = app.stations()[name];
     dot.appendChild(el('i')).style.borderColor = color;
+    // znak jak przy ikonie stacji (te same klasy, więc i kolory motywu); widać go po najechaniu
+    dot.appendChild(el('div', 'mark' + (s && !isRadio(s) ? ' net' : ''))).appendChild(el('span', 'call', name));
     var m = G.marker([p[0], p[1]], { keyboard: false, zIndexOffset: vector ? 0 : -1000 });
     m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18 * scales.l, 18 * scales.l], html: dot }));
     clickTip(m, function () { return pointTip(name, Math.max(0, tracks[name].points.indexOf(p))); });
+    var before = null, hovering = false;  // chmurka z najechania znika po zjechaniu, z kliknięcia zostaje
     m.on('click', function () {
+      hovering = false;
       app.select(name, false, p[2]);
       openTip(m);
     });
     m.spot = name + ' ' + p[0] + ' ' + p[1];
     m.addTo(map);
+    m.getElement().addEventListener('mouseenter', function () {
+      if (tipped === m) return;
+      before = tipped;
+      hovering = true;
+      openTip(m);
+    });
+    m.getElement().addEventListener('mouseleave', function () {
+      if (!hovering || tipped !== m) return;
+      hovering = false;
+      if (before && map.hasLayer(before)) openTip(before);
+      else closeTip();
+    });
     // wybór stacji rysuje punkty od nowa (inny kolor, pełny ślad z programu): otwarta chmurka przechodzi na nowy punkt
     if (tipped && tipped.spot === m.spot) openTip(m);
     return m;

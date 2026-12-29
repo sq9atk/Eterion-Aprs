@@ -3,17 +3,21 @@
 window.Wysylka = function () {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, choice = Pomoc.choice, paint = Pomoc.paint;
   var imageForm = (function (f) {
-    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi,
-      font: choice(f.font), place: choice(f.place), side: choice(f.side), look: choice(f.look),
+    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi, at: f.at, band: f.band,
+      font: choice(f.font), side: choice(f.side), look: choice(f.look),
       levels: choice(f.levels), frames: choice(f.frames), packing: choice(f.packing) };
   }($('image-dialog').querySelector('form').elements));
   /* Wybory nadawcy zostają na następny raz (localStorage, a przez widok.js także po zamknięciu programu) */
-  var KEPT = ['side', 'look', 'font', 'place', 'levels', 'frames', 'packing'];
-  function keepChoices(e) {
-    if (KEPT.indexOf(e.target.name) < 0 && e.target.name !== 'digi') return;
+  var KEPT = ['side', 'look', 'font', 'levels', 'frames', 'packing'], KEPT_CHECKS = ['digi', 'band'];
+  function remember(name, value) {
     var kept = restored();
-    kept[e.target.name] = e.target.name === 'digi' ? e.target.checked : e.target.value;
+    kept[name] = value;
     localStorage.setItem('obrazek', JSON.stringify(kept));
+  }
+  function keepChoices(e) {
+    var name = e.target.name;
+    if (KEPT_CHECKS.indexOf(name) >= 0) remember(name, e.target.checked);
+    else if (KEPT.indexOf(name) >= 0) remember(name, e.target.value);
   }
   function restored() {
     try { return JSON.parse(localStorage.getItem('obrazek')) || {}; } catch (error) { return {}; }
@@ -22,6 +26,8 @@ window.Wysylka = function () {
     var kept = restored();
     KEPT.forEach(function (name) { if (kept[name]) imageForm[name].value = kept[name]; });
     imageForm.digi.checked = !!kept.digi;
+    imageForm.band.checked = kept.band !== false;
+    imageForm.at.value = kept.at === undefined ? 100 : kept.at;
   }
   $('image-dialog').addEventListener('change', keepChoices);
   var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, imageTo = null;
@@ -89,7 +95,10 @@ window.Wysylka = function () {
       while (line.length > columns) { lines.push(line.slice(0, columns)); line = line.slice(columns); }
     });
     if (line) lines.push(line);
-    return { name: name, w: w, h: h, step: step, pad: pad, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
+    // apla: równy odstęp nad wielkimi literami i pod linią pisma; ogonki (g, y) i kreski (Ó) mieszczą się w nim
+    var inked = glyph(name, 'H', false).map(function (row) { return row.some(Boolean); });
+    var cap = inked.indexOf(true), base = inked.lastIndexOf(true), air = Math.max(2, Math.round(h / 4));
+    return { name: name, w: w, h: h, step: step, pad: pad, cap: cap, letter: base - cap + 1, air: air, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
   }
   function write(black, w, h, text, top, ink) {
     var dots = [], edge = Math.max(1, Math.round(text.h / 14));  // obwódka grubsza przy dużych literach
@@ -163,7 +172,7 @@ window.Wysylka = function () {
   function drawImage() {
     if (!photo) return;
     var side = +imageForm.side.value, levels = +imageForm.levels.value, bytes = [], i;
-    var plain = photo === 'tekst', place = imageForm.place.value, room = $('image-room');
+    var plain = photo === 'tekst', at = +imageForm.at.value, room = $('image-room');
     var p = plain ? null : dots(side, side), text = layout(side, plain ? side : p.w), tall = text.lines.length * text.step;
     function fit(height) {  // zostawia tyle wierszy, ile wejdzie w podaną wysokość
       text.most = Math.max(0, Math.floor(height / text.step));
@@ -171,22 +180,28 @@ window.Wysylka = function () {
       text.lines = text.lines.slice(0, text.most);
       tall = text.lines.length * text.step;
     }
-    var band = !plain && place === 'pod';
-    // pasek zasłania dół zdjęcia, więc tekst dostaje najwyżej połowę
+    var band = !plain && imageForm.band.checked;
+    // apla zasłania zdjęcie, więc tekst dostaje najwyżej połowę
     if (!plain) fit(band ? p.h / 2 - 2 * text.pad : p.h - 2 * text.pad);
-    imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
+    imageForm.band.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
     imageForm.hdr.disabled = plain;
+    $('image-text-up').disabled = plain || at <= 0;
+    $('image-text-down').disabled = plain || at >= 100;
+    var top = 0;  // górny brzeg pierwszego wiersza
     if (plain) {
       p = { w: side, h: Math.min(side, Math.max(8, tall + 2 * text.pad)), black: [] };
       for (i = 0; i < p.w * p.h; i++) p.black.push(0);
-    } else if (band && tall) {
-      for (i = p.w * (p.h - tall - 2 * text.pad); i < p.w * p.h; i++) p.black[i] = 0;
+      top = Math.min(text.pad, p.h - tall);
+    } else if (tall) {
+      var block = tall - text.step + text.letter + 2 * text.air, from = Math.max(0, Math.round((p.h - block) * at / 100));
+      if (band) for (i = p.w * from; i < p.w * Math.min(p.h, from + block); i++) p.black[i] = 0;
+      top = from + text.air - text.cap;
     }
     $('image-view').className = !plain && (view.w < photo.naturalWidth - .5 || view.h < photo.naturalHeight - .5) ? 'movable' : '';
     room.className = 'caption' + (text.lost ? ' bad' : '');
     room.textContent = (text.lost ? Jezyk.t('Nie zmieściło się znaków: {0}.').replace('{0}', text.lost) + ' ' : '') + Jezyk.t('Zmieści się znaków w wierszu: {0}, wierszy: {1}.').replace('{0}', text.columns).replace('{1}', text.most);
-    if (tall) write(p.black, p.w, p.h, text, plain || place === 'gora' ? Math.min(text.pad, p.h - tall) : place === 'srodek' ? Math.floor((p.h - tall) / 2) : p.h - tall - text.pad, levels - 1);
+    if (tall) write(p.black, p.w, p.h, text, top, levels - 1);
     var w = p.w, black = p.black;
     for (i = 0; i < w * p.h; i++) {
       if (levels > 2) { bytes.push(black[i]); continue; }
@@ -407,7 +422,15 @@ window.Wysylka = function () {
     };
   }
   dropTarget($('image-dialog'));
-  imageForm.caption.oninput = imageForm.font.onchange = imageForm.place.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = drawImage;
+  imageForm.caption.oninput = imageForm.font.onchange = imageForm.band.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.oninput = imageForm.hdr.oninput = drawImage;
+  // pozycja tekstu w procentach wolnego miejsca: 0 to sama góra, 100 sam dół
+  function moveText(by) {
+    imageForm.at.value = Math.max(0, Math.min(100, +imageForm.at.value + by));
+    remember('at', +imageForm.at.value);
+    drawImage();
+  }
+  $('image-text-up').onclick = function () { moveText(-5); };
+  $('image-text-down').onclick = function () { moveText(5); };
   $('image-zoom-in').onclick = function () { zoomBy(1.25); };
   $('image-zoom-out').onclick = function () { zoomBy(.8); };
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };

@@ -35,7 +35,8 @@ def main():
     p.add_argument('--pobierz-mape', action='store_true', help='pobierz mapę Polski i zakończ')
     p.add_argument('--mapa', default=os.path.join(config.DATA_DIR, 'mapa.pmtiles'), help='plik z mapą offline')
     p.add_argument('--version', action='version', version=VERSION)
-    p.add_argument('--zamknij-okno', action='store_true', help=argparse.SUPPRESS)
+    p.add_argument('--zamknij-okno', action='store_const', const=okno.CLOSE, dest='do_okna', help=argparse.SUPPRESS)
+    p.add_argument('--zminimalizuj-okno', action='store_const', const=okno.MINIMIZE, dest='do_okna', help=argparse.SUPPRESS)
     args = p.parse_args()
 
     url = 'http://127.0.0.1:{}/'.format(args.port)
@@ -53,9 +54,9 @@ def main():
             raise SystemExit('\nPrzerwano. To samo polecenie dokończy pobieranie.')
         return
 
-    if args.zamknij_okno:
+    if args.do_okna:
         try:
-            okno.run(okno.CLOSE, args.port)
+            okno.run(args.do_okna, args.port)
         except okno.NoWindow:
             pass
         return

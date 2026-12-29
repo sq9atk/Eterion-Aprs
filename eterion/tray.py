@@ -13,12 +13,14 @@ import time
 import urllib.request
 import webbrowser
 
-from . import config
+from . import BUILD, VERSION, config
 from .okno import ICON
 
 MIEJSCA = ('samo', 'pasek', 'siec', 'zegar', 'brak')
 PRZY_SIECI = 2  # kolejność wskaźników: nm-applet ma na stałe 1 (ordering-override.keyfile), większe stają dalej
 KROPKI = {'zegar': None, 'wiadomosc': '#e3001b', 'biuletyn': '#ff8c00'}  # obrazek ikony -> kolor kropki
+INSTRUKCJE = (os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs', 'instrukcja.pdf'),
+              '/usr/share/doc/eterion/instrukcja.pdf')  # obok źródeł, z paczki
 HINT = 'Eterion APRS działa. Kliknij, żeby otworzyć okno.'
 
 
@@ -136,11 +138,16 @@ def nieprzeczytane(port):
         return 0, 0
 
 
+def instrukcja():
+    """Plik PDF z instrukcją albo None, gdy go nie ma."""
+    return next((path for path in INSTRUKCJE if os.path.isfile(path)), None)
+
+
 def run(port, fullscreen=False):
     try:
         import gi
         gi.require_version('Gtk', '3.0')
-        from gi.repository import GLib, Gtk
+        from gi.repository import GLib, Gtk, GdkPixbuf  # po Gtk, które wybiera jego wersję
     except (ImportError, ValueError) as e:
         print('Bez ikony przy zegarze: {}'.format(e))
         return
@@ -165,25 +172,60 @@ def run(port, fullscreen=False):
     def open_browser(*args):
         webbrowser.open('http://127.0.0.1:{}/'.format(port))
 
-    def quit_program(*args):
-        # otwarte okno zamykamy razem z programem; osobny proces dokończy, gdy ikona już zniknie
-        subprocess.Popen([sys.executable, '-m', 'eterion', '--zamknij-okno', '--port', str(port)])
-        request = urllib.request.Request('http://127.0.0.1:{}/api/quit'.format(port), json.dumps({}).encode(),
+    def open_manual(*args):
+        try:
+            children.append(subprocess.Popen(['xdg-open', instrukcja() or INSTRUKCJE[-1]]))
+        except OSError as e:
+            print('Nie udało się otworzyć instrukcji: {}'.format(e))
+
+    def post(path, failed):
+        request = urllib.request.Request('http://127.0.0.1:{}{}'.format(port, path), json.dumps({}).encode(),
                                          {'Content-Type': 'application/json'})
         try:
             urllib.request.urlopen(request, timeout=5).close()
         except OSError as e:
-            print('Nie udało się zamknąć programu: {}'.format(e))
+            print('{}: {}'.format(failed, e))
+
+    def restart_program(*args):
+        post('/tryb/restart', 'Nie udało się zrestartować programu')
+
+    def to_window(flag):
+        children.append(subprocess.Popen([sys.executable, '-m', 'eterion', flag, '--port', str(port)]))
+
+    def minimize_window(*args):
+        to_window('--zminimalizuj-okno')
+
+    def quit_program(*args):
+        # otwarte okno zamykamy razem z programem; osobny proces dokończy, gdy ikona już zniknie
+        to_window('--zamknij-okno')
+        post('/api/quit', 'Nie udało się zamknąć programu')
 
     menu = Gtk.Menu()
+    # ImageMenuItem, bo tylko jego obrazek pokazuje też wskaźnik na górnym pasku; wyłączona pozycja miałaby ikonkę szarą
+    about = Gtk.ImageMenuItem(label='Eterion APRS {}, kompilacja {}'.format(VERSION, BUILD))
+    try:
+        about.set_image(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(ICON, 24, 24)))
+        about.set_always_show_image(True)
+    except GLib.Error as e:
+        print('Menu bez ikonki programu: {}'.format(e))
+    about.connect('activate', open_window)
+    menu.append(about)
     news = Gtk.MenuItem(label='')  # widać ją tylko, gdy jest coś nowego
     news.connect('activate', open_window)
     menu.append(news)
-    for label, action in (('Otwórz okno', open_window), ('Otwórz w przeglądarce', open_browser),
-                          ('Zakończ Eterion APRS', quit_program)):
-        item = Gtk.MenuItem(label=label)
-        item.connect('activate', action)
-        menu.append(item)
+    groups = [[('Otwórz okno', open_window), ('Zminimalizuj', minimize_window), ('Otwórz w przeglądarce', open_browser)],
+              [('Instrukcja PDF', open_manual)] if instrukcja() else [],
+              [('Zrestartuj', restart_program), ('Zamknij', quit_program)]]  # okno, pomoc, program
+    signs = {open_manual: 'application-pdf', restart_program: 'view-refresh', quit_program: 'window-close'}  # ikonki z motywu pulpitu
+    for group in filter(None, groups):
+        menu.append(Gtk.SeparatorMenuItem())
+        for label, action in group:
+            item = Gtk.ImageMenuItem(label=label)
+            if action in signs:
+                item.set_image(Gtk.Image.new_from_icon_name(signs[action], Gtk.IconSize.MENU))
+                item.set_always_show_image(True)
+            item.connect('activate', action)
+            menu.append(item)
     menu.show_all()
     news.hide()
 

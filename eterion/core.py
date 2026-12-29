@@ -680,16 +680,15 @@ class Engine(object):
         return {'chat': self.store.chat(peer), 'messages': self.store.messages(peer)}
 
     def message_packets(self, message_id):
-        """Ramki jednej depeszy albo wysyłanego obrazka, do podglądu."""
+        """Ramki jednej depeszy albo obrazka, do podglądu."""
         with self.lock:
             row = self.store.message(int(message_id)) if str(message_id).isdigit() else None
             if not row:
                 raise cfg.ConfigError('Nie ma takiej wiadomości')
             image = self.store.image(row['id'])
             if image:
-                if row['dir'] != 'out':
-                    raise cfg.ConfigError('Nie ma takiego wysyłanego obrazka')
-                return {'packets': self.chat.images.packets(row, image)}
+                show = self.chat.images.packets if row['dir'] == 'out' else self.chat.images.received
+                return {'packets': show(row, image)}
             # zwykła depesza: ramki, które naprawdę poszły albo przyszły, każda próba i droga osobno
             to = row['peer'] if row['dir'] == 'out' else self.config['call']
             wanted = ':{:<9}:{}'.format(to, row['text']) + ('{' + row['number'] if row['number'] else '')
@@ -712,7 +711,7 @@ class Engine(object):
         return rows
 
     @staticmethod
-    def _picture(data):
+    def picture(data):
         """(szerokość, wysokość, bajty, odcienie) z tego, co przysłała strona."""
         width, height = (cfg._number(data.get(k), bitmap.MIN_SIDE, bitmap.MAX_SIDE, 'Rozmiar obrazka') for k in 'wh')
         levels = cfg._number(data.get('levels', 2), 2, bitmap.MAX_LEVELS, 'Liczba odcieni')
@@ -735,7 +734,7 @@ class Engine(object):
 
     def image_size(self, data):
         """Ile ramek zajmie obrazek i ile sekund potrwa, bez powtórek."""
-        width, height, bits, levels = self._picture(data)
+        width, height, bits, levels = self.picture(data)
         long = self._frame_length(data)
         parts = part_count(self._encoded(data, width, height, bits, levels), long)
         way = self._image_way()
@@ -756,7 +755,7 @@ class Engine(object):
         peer = self._peer(peer)
         self._may_transmit()
         self._not_blocked(peer)
-        width, height, bits, levels = self._picture(data)
+        width, height, bits, levels = self.picture(data)
         long = self._frame_length(data)
         self._chat_open(peer)
         if PARTS[long] > MAX_INFO and 'radio' not in self.chat.ways(peer):

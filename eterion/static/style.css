@@ -452,28 +452,50 @@ summary { cursor: pointer; }
 #messages { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: calc(12px * var(--s)); display: flex; flex-direction: column; }
 #messages li + li { margin-top: calc(10px * var(--s)); }
 #messages li:first-child { margin-top: auto; }
-/* chmurka: moja po prawej w kolorze --mine, rozmówcy po lewej; znak w prawym górnym rogu, opis pod treścią */
+/* chmurka: moja po prawej w kolorze --mine, rozmówcy po lewej; u góry z lewej godzina i droga, z prawej znak, opis pod treścią */
 #messages li { max-width: 85%; min-width: 62%; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-radius: 10px; background: var(--bg2, var(--soft)); color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 2px; }
 #messages .out { align-self: flex-end; border-bottom-right-radius: 2px; background: var(--mine); }
-#messages .kto { display: block; text-align: right; margin: 0 0 calc(3px * var(--s)) calc(14px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .9; white-space: nowrap; }
-#messages canvas { display: block; max-width: 100%; height: auto; margin: 0 0 calc(6px * var(--s)); }
+#messages .kto { display: block; text-align: right; margin: 0 0 calc(3px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .9; white-space: nowrap; }
+#messages .obrazek { position: relative; display: table; max-width: 100%; margin: 0 0 calc(6px * var(--s)); cursor: default; }
+#messages canvas { display: block; max-width: 100%; height: auto; }
+#messages .pobierz { position: absolute; right: 4px; top: 4px; padding: 3px; border: 1px solid #0005; border-radius: 4px; background: #ffffffd9; color: #14262d; }
+#messages .pobierz:hover { background: #fff; }
+#messages .pobierz .ico { display: block; }
 #messages small { display: block; clear: both; margin-top: calc(3px * var(--s)); font-size: calc(12px * var(--t)); opacity: .75; }
 #messages .kto button.usun { margin: 0 0 0 calc(10px * var(--s)); }
 #messages .kto button.usun.armed { color: var(--bad); }
+#messages .lewa { float: left; }
 #messages .godzina { margin-right: calc(7px * var(--s)); font-weight: 400; }
 #messages .droga, #messages .kto button { display: inline-block; margin: 0 calc(7px * var(--s)) 0 0; vertical-align: -3px; }
 #messages .kto button { padding: 0; border: 0; background: none; color: inherit; }
-#messages .droga { cursor: help; }
+#messages .kto .pakiety { vertical-align: -2px; }
+#messages .kto .usun { vertical-align: 0; }
+#messages .droga { cursor: default; }  /* w wierszu ze znakiem kursor jest tekstowy */
 #messages .droga svg, #messages .pakiety .ico { display: block; width: calc(15px * var(--u)); height: calc(15px * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-#messages .potwierdzono .stan::before { content: "✓ "; font-weight: 700; }
-#messages .brak .stan, #messages .odrzucono .stan { color: var(--bad); opacity: 1; }
+#messages .kompresja { font-weight: 700; white-space: nowrap; }
+#messages .stan { opacity: 1; text-align: right; }  /* pełne kolory ptaszków */
+#messages .ptaszki { white-space: nowrap; }
+#messages .ptaszki span + span { margin-left: calc(-7px * var(--t)); }
+#messages .ptaszki svg { display: inline-block; width: calc(14px * var(--t)); height: calc(10.5px * var(--t)); vertical-align: -1px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#messages .ptaszki .gotowe svg { stroke: #34b7f1; }
+#messages .ptaszki .obrys { stroke: #0007; stroke-width: 3.5; }  /* biały ptaszek ma być widać też na jasnej chmurce */
+#messages .brak .stan, #messages .odrzucono .stan { color: var(--bad); }
+#messages .stan .spin { width: calc(11px * var(--t)); height: calc(11px * var(--t)); margin-right: calc(6px * var(--s)); box-sizing: border-box; }
+#messages .postep { display: inline-block; box-sizing: border-box; width: calc(80px * var(--s)); height: calc(8px * var(--s)); margin-right: calc(10px * var(--s)); border: 1px solid; border-radius: 4px; overflow: hidden; vertical-align: middle; }
+#messages .postep i { display: block; height: 100%; background: currentColor; }
 #messages small button { margin-right: calc(10px * var(--s)); padding: 0; border: 0; background: none; text-decoration: underline; font-size: calc(12.5px * var(--t)); }
+#messages small .del { text-decoration: none; font-weight: 700; }
+#messages small .del.armed { color: var(--bad); }
 #chat-send { padding: calc(10px * var(--s)) calc(12px * var(--s)); border-top: 1px solid var(--line); }
 #chat-send textarea { display: block; resize: none; }
 #chat-send div { display: flex; align-items: center; margin-top: calc(6px * var(--s)); }
 #chat-count { flex: 1; }
+#chat-send button { padding: calc(2px * var(--s)) calc(8px * var(--s)); border: 0; background: none; box-shadow: none; color: var(--ink); }  /* same ikonki */
+#chat-send button:hover { color: var(--accent); }
+#chat-send .ico { display: block; width: calc(26px * var(--u)); height: calc(26px * var(--u)); stroke-width: 1.2; }
 #chat-send div > * + * { margin-left: calc(8px * var(--s)); }
+#chat-send .main { margin-right: calc(8px * var(--s)); }
 #chat-count { color: var(--dim); }
 #chat-count.bad { color: var(--bad); }
 #beacon-symbols { margin: calc(4px * var(--s)) 0 calc(10px * var(--s)); color: var(--dim); }
@@ -833,8 +855,14 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .grid-label span { position: absolute; left: 4px; bottom: 2px; white-space: pre; font: 600 calc(11px * var(--t) * var(--lk, 1)) "Barlow", "DejaVu Sans", sans-serif; color: #2f5368; opacity: .8; text-shadow: 0 0 3px #fff, 0 0 2px #fff; }
 .grid-label span.dark { color: #a8c4d4; text-shadow: 0 0 3px #000, 0 0 2px #000; }
 .track-dot i { position: absolute; left: 50%; top: 50%; box-sizing: border-box; width: calc(8px * var(--u)); height: calc(8px * var(--u)); margin: calc(-4px * var(--u)) 0 0 calc(-4px * var(--u)); border: 2px solid; border-radius: 50%; background: #fff; }  /* środek kółka dokładnie na środku ikony, czyli na linii */
+/* znak przy węźle śladu: tylko pod kursorem, a z daleka, jak przy ikonach, tylko w trybie „po najechaniu” */
+.track-dot .mark .call { display: none; left: calc(50% + 8px * var(--lu, 1)); top: calc(50% - 8px * var(--t)); pointer-events: none; }
+.track-dot:hover .mark .call { display: block; }
+.far .track-dot:hover .mark .call { display: none; }
+.znaki-najechanie .far .track-dot:hover .mark .call { display: block; }
 .wektor .mark { z-index: 2; }
 .wektor .track-dot { z-index: 1; }
+.track-dot:hover { z-index: 999 !important; }  /* znak nad sąsiednimi ikonami; Leaflet wpisuje z-index w styl */
 
 .leaflet-bar a.map-button[aria-pressed=true] { background: var(--accent); color: var(--bg); }
 .leaflet-bar a.map-button[aria-expanded=true] { background: var(--accent); color: var(--bg); }

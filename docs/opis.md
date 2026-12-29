@@ -96,7 +96,9 @@ Depesza, która przez ponad godzinę nie mogła wyjść (wyłączony komputer, n
 
 ## Obrazki
 
-W rozmowie przycisk „Obrazek” wysyła mały obrazek (32–256 punktów z boku, 2–6 odcieni szarości) do innego użytkownika Eteriona APRS (dawniej aprs-panel) 0.9.0 lub nowszego. Obrazek wysłany z wersji 0.37.2 lub nowszej odbierze tylko wersja 0.37.2 lub nowsza, a większy niż 128 punktów tylko wersja nowsza niż 1.0.12. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez digi, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
+W rozmowie przycisk z ikonką zdjęcia (góry i słońce) wysyła mały obrazek (32–256 punktów z boku, 2–6 odcieni szarości) do innego użytkownika Eteriona APRS (dawniej aprs-panel) 0.9.0 lub nowszego. Obrazek wysłany z wersji 0.37.2 lub nowszej odbierze tylko wersja 0.37.2 lub nowsza, a większy niż 128 punktów tylko wersja nowsza niż 1.0.12. Program pokazuje przed wysłaniem, ile to ramek. Najpierw idzie sama zapowiedź; reszta dopiero, gdy program rozmówcy odpowie. Zgubione części odbiorca zamawia sam, bez powtarzania całości. Obrazek idzie wprost, bez digi, chyba że zaznaczysz inaczej. Oba programy muszą mieć włączone nadawanie.
+
+Ikonka ze strzałką w rogu obrazka, wysłanego i odebranego, pobiera go jako plik PNG: w przeglądarce jak każdy plik, a we własnym oknie do katalogu „Pobrane” na tym komputerze.
 
 Każdy odebrany obrazek program zapisuje też jako plik PNG w `~/.eterion/obrazki`, z datą, godziną i znakiem nadawcy w nazwie, np. `2026-12-26_09-38-02_SQ9ABC-7.png` (punkt obrazka to 4×4 punkty w pliku). W trybie interfejsu pliki powstają na serwerze, bo to on odbiera. Usunięcie rozmowy nie kasuje plików.
 
@@ -127,8 +129,8 @@ Tryb wybiera się w Ustawieniach → „Tryb pracy i autostart” (otwiera je te
 Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie lokalnym i serwer port panelu i liczbę zdalnych okien (otwartych interfejsów z innych komputerów), w trybie interfejs serwer i stan połączenia. Kliknięcie otwiera wybór trybu.
 
 - **Lokalnie**: program z radiem i strona na tym samym komputerze.
-- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion APRS” ją otworzy. Po przełączeniu okno zostaje otwarte; po starcie komputera się nie otwiera. Program wyłącza „Zakończ Eterion APRS” z ikony przy zegarze.
-- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073); „Szukaj w sieci” pokazuje serwery z sieci lokalnej i po kliknięciu wpisuje wszystko poza użytkownikiem. Ten komputer nie używa wtedy swojego radia: beacon, depesze i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk okna zamyka samo okno, a „Zakończ Eterion APRS” z ikony przy zegarze sam interfejs.
+- **Jako serwer**: odbiera i nadaje w tle, nie otwiera strony. Strona jest nadal pod adresem http://127.0.0.1:8073/ na tym komputerze i tylko na nim; ponowne kliknięcie ikony „Eterion APRS” ją otworzy. Po przełączeniu okno zostaje otwarte; po starcie komputera się nie otwiera. Program wyłącza „Zamknij” z ikony przy zegarze.
+- **Jako interfejs**: pokazuje panel z innego komputera przez SSH. Podaje się adres, port SSH, użytkownika i port panelu na serwerze (zwykle 8073); „Szukaj w sieci” pokazuje serwery z sieci lokalnej i po kliknięciu wpisuje wszystko poza użytkownikiem. Ten komputer nie używa wtedy swojego radia: beacon, depesze i ustawienia dotyczą serwera. Na górze strony widać, z którym komputerem jest połączenie. Krzyżyk okna zamyka samo okno, a „Zamknij” z ikony przy zegarze sam interfejs.
 
 Na serwerze musi działać Eterion APRS (tryb lokalny lub serwer) i SSH. Logowanie jest kluczem albo hasłem. Hasła program nie zapisuje, więc po ponownym uruchomieniu zapyta o nie znowu, chyba że zaznaczysz „Załóż klucz”. Taki klucz jest w `~/.eterion/klucze/`, a na serwerze w `~/.ssh/authorized_keys` jako wiersz z dopiskiem `eterion` (klucze założone przed 0.29: `aprs-panel`); pozwala tylko połączyć się z portem panelu. Żeby go odwołać, usuń ten wiersz.
 
@@ -174,7 +176,7 @@ Ustawienia → O programie pokazuje, czy na GitHubie jest nowsza wersja. „Aktu
 
 Przyciski „Wyczyść” (nad listą ramek, w szczegółach stacji, nad listą rozmów i w rozmowie) kasują po drugim kliknięciu to, co pokazuje program. Dziennik na dysku zostaje.
 
-Krzyżyk okna zamyka samo okno, a program działa dalej, w każdym trybie, i przypomina o tym powiadomieniem. Kończy go „Zakończ Eterion APRS” pod prawym przyciskiem na ikonie przy zegarze, a w przeglądarce ✕ na górnej belce (dwa kliknięcia). Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
+Krzyżyk okna zamyka samo okno, a program działa dalej, w każdym trybie, i przypomina o tym powiadomieniem. Kończy go „Zamknij” pod prawym przyciskiem na ikonie przy zegarze, a w przeglądarce ✕ na górnej belce (dwa kliknięcia). Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
 
 ## Mapa z innego komputera
 
@@ -183,7 +185,7 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 ## Polecenia
 
 - `eterion` otwiera program we własnym oknie (F11 pełny ekran, F5 odśwież, Ctrl+Q zamknij). Bez bibliotek `python3-gi`, `gir1.2-gtk-3.0` i `gir1.2-webkit2-4.0` otwiera przeglądarkę. Działa jedna kopia: drugie uruchomienie pokazuje to samo okno.
-- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Otwórz w przeglądarce” i „Zakończ Eterion APRS”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
+- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Otwórz w przeglądarce”, „Instrukcja PDF”, „Zminimalizuj” (okno), „Zrestartuj” (program na tym komputerze) i „Zamknij”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
 - „Uruchamiaj Eteriona przy starcie systemu” jest w Ustawieniach, w sekcji „Tryb pracy i autostart”.
 - `eterion --bez-przegladarki` nie otwiera okna ani przeglądarki
 - `eterion --samo-okno` otwiera tylko okno do działającego programu, `--pelny-ekran` od razu na cały ekran

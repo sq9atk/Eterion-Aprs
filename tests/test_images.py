@@ -320,6 +320,16 @@ class ImageTest(unittest.TestCase):
         with self.assertRaises(config.ConfigError):
             self.a.message_packets('0')
 
+    def test_podglad_odebranego(self):
+        self.a.image_send('SQ9XYZ', picture())
+        self.run_for(300)
+        got = self.row(self.b)
+        self.assertEqual((got['state'], got['route']), ('odebrano', 'eter→eter'))
+        packets = self.b.message_packets(got['id'])['packets']
+        self.assertEqual([p['raw'].split('::', 1)[1].split(':', 1)[1] for p in packets],
+                         [t for t in self.texts('SP3ABC-1') if t.startswith(('Obrazek', '#%'))])
+        self.assertTrue(all(p['sent'] for p in packets))
+
     def test_bez_nadawania(self):
         self.b.config = dict(self.b.config, transmit=False)
         self.assertRaises(config.ConfigError, self.b.image_send, 'SP3ABC-1', picture())

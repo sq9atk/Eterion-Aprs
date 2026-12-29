@@ -53,7 +53,8 @@ def newest():
         version = data['tag_name'].lstrip('v')
         for a in data['assets']:
             digest = a.get('digest') or ''
-            if a['name'] == 'eterion_{}_all.deb'.format(version) and a['browser_download_url'].startswith(FILES) \
+            # numer kompilacji w nazwie (eterion_1.4.2-7_all.deb) może być albo nie
+            if re.match(r'eterion_{}(-\d+)?_all\.deb$'.format(re.escape(version)), a['name']) and a['browser_download_url'].startswith(FILES) \
                     and digest.startswith('sha256:') and 0 < a['size'] <= MOST:
                 return {'version': version, 'url': a['browser_download_url'], 'size': a['size'], 'sha256': digest[7:]}
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:

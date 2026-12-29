@@ -6,7 +6,7 @@ window.Depesze = function (app) {
   var chats = Object.create(null), chatPeer = null, chatRows = [];
   var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('nadano, czeka na potwierdzenie'), potwierdzono: Jezyk.t('potwierdzono'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('nadano w całości, bez czekania na odpowiedź'),
     wyslano: Jezyk.t('nadano do siebie'), wrocilo: Jezyk.t('wróciła z eteru'), bez_nadawania: Jezyk.t('do siebie, bez nadawania'),
-    zapowiedz: Jezyk.t('czekam na odpowiedź rozmówcy'), wysylanie: Jezyk.t('wysyłam'), odbieranie: Jezyk.t('odbieram'), niepelny: Jezyk.t('niepełny') };
+    zapowiedz: Jezyk.t('czekam na odpowiedź rozmówcy'), wysylanie: Jezyk.t('wysyłam'), odbieranie: Jezyk.t('odbieram'), odebrano: Jezyk.t('odebrano'), niepelny: Jezyk.t('niepełny') };
 
   function goingText(s) {
     if (s.state === 'wysylanie') return s.left ? Jezyk.t('obrazek, zostało części: {0} z {1}').replace('{0}', s.left).replace('{1}', s.count) : Jezyk.t('obrazek, czeka na potwierdzenie');
@@ -91,27 +91,85 @@ window.Depesze = function (app) {
   var pictures = {};  // gotowe obrazki otwartej rozmowy, żeby nie malować ich przy każdej zmianie listy
   function picture(m) {
     if (!pictures[m.id]) {
-      var bytes = atob(m.image.bits), canvas = pictures[m.id] = el('canvas');
-      var levels = m.image.levels || 2;
-      paint(canvas, m.image.w, m.image.h, function (i) {
-        return levels > 2 ? bytes.charCodeAt(i) : bytes.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1;
-      }, levels);
+      var canvas = pictures[m.id] = el('canvas');
+      paintPicture(canvas, m.image);
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', m.text);
     }
-    return pictures[m.id];
+    var box = el('div', 'obrazek'), b = el('button', 'pobierz');
+    box.appendChild(pictures[m.id]);
+    b.type = 'button';
+    b.title = Jezyk.t('Pobierz obrazek');
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-pobierz"/></svg>';
+    b.onclick = function () { download(m); };
+    box.appendChild(b);
+    return box;
+  }
+  function paintPicture(canvas, image, most) {
+    var bytes = atob(image.bits), levels = image.levels || 2;
+    paint(canvas, image.w, image.h, function (i) {
+      return levels > 2 ? bytes.charCodeAt(i) : bytes.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1;
+    }, levels, most);
+  }
+  // PNG 4×4 punkty na punkt obrazka. Przeglądarka pobiera go sama, a własne okno prosi o zapis program na tym komputerze
+  function download(m) {
+    var image = m.image, who = m.dir === 'out' ? app.config().call : m.peer;
+    if (window.aprsOkno) {
+      api('/tryb/obrazek', { w: image.w, h: image.h, levels: image.levels || 2, bits: image.bits, peer: who, ts: m.ts }).then(function (r) {
+        chatError();
+        $('chat-count').textContent = Jezyk.t('Zapisano:') + ' ' + r.path;
+      }, function (e) { chatError(e.message); });
+      return;
+    }
+    var canvas = el('canvas'), at = new Date(m.ts * 1000), link = el('a');
+    function two(n) { return ('0' + n).slice(-2); }
+    paintPicture(canvas, image, 4 * Math.max(image.w, image.h));
+    link.download = [at.getFullYear(), two(at.getMonth() + 1), two(at.getDate())].join('-') + '_' + [two(at.getHours()), two(at.getMinutes()), two(at.getSeconds())].join('-') + '_' + who + '.png';
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);  // Firefox klika tylko to, co jest na stronie
+    link.click();
+    document.body.removeChild(link);
   }
   function about(image) {
-    return [image.w + '×' + image.h + ' px', Jezyk.t('odcienie:') + ' ' + image.levels,
-      image.codec === '4' ? Jezyk.t('kompresja mocniejsza') : Jezyk.t('kompresja zwykła'),
-      Jezyk.t('ramki:') + ' ' + image.count + ' × ' + [78, 217, 256, 512, 1024][image.long] + ' B'].join(' · ');
+    var line = el('small', '', image.w + '×' + image.h + ' · ' + Jezyk.t('{0} odc.').replace('{0}', image.levels) + ' · ');
+    // strzałki ściskające kreskę: po jednej kompresja zwykła, po dwie mocniejsza
+    var strong = image.codec === '4', mark = line.appendChild(el('span', 'kompresja', strong ? '»|«' : '›|‹'));
+    mark.title = strong ? Jezyk.t('kompresja mocniejsza') : Jezyk.t('kompresja zwykła');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', mark.title);
+    line.appendChild(document.createTextNode(' · '));
+    var frames = line.appendChild(el('span', '', Jezyk.t('ramki:') + ' ' + image.count));
+    frames.title = image.count + ' × ' + [78, 217, 256, 512, 1024][image.long] + ' B';
+    return line;
   }
-  function progress(m) {
-    var got = m.image.count - m.image.left;
-    if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? Jezyk.t(', zostało części: {0} z {1}').replace('{0}', m.image.left).replace('{1}', m.image.count) : Jezyk.t(', czekam na potwierdzenie')) : '';
-    return m.state === 'odebrano' ? '' : (STATE[m.state] ? ', ' + STATE[m.state] : '') + Jezyk.t(', części: {0} z {1}').replace('{0}', got).replace('{1}', m.image.count);
+  // pasek: ile części obrazka już poszło albo przyszło; liczby są w dymku
+  function bar(image) {
+    var box = el('span', 'postep'), done = image.count - image.left;
+    box.title = Jezyk.t('zostało części: {0} z {1}').replace('{0}', image.left).replace('{1}', image.count);
+    box.setAttribute('role', 'progressbar');
+    box.setAttribute('aria-label', box.title);
+    box.setAttribute('aria-valuemax', image.count);
+    box.setAttribute('aria-valuenow', done);
+    box.appendChild(el('i')).style.width = 100 * done / image.count + '%';
+    return box;
   }
-  // --- okienko ramek: depeszy, wysyłanego obrazka albo dodatkowego beacona ---
+  // Ptaszki: pierwszy to wysłanie (przy obrazku od rozmówcy odebranie), drugi potwierdzenie; biały czeka, błękitny gotowe
+  function ticks(into, m) {
+    if (/^(anulowano|bez_nadawania)$/.test(m.state)) return;
+    var going = /^(czeka|przekazano|zapowiedz|wysylanie|odbieranie|niepelny)$/.test(m.state);
+    // ponawiana depesza już raz poszła, a obrazek jest wysłany, gdy nie została żadna część
+    var sent = m.image ? m.state !== 'zapowiedz' && !m.image.left : !going || m.state === 'przekazano' && m.tries > 1;
+    if (!sent && !going) return;
+    var marks = [sent];
+    if (sent && !/^(wyslano|wrocilo|bez_odpowiedzi)$/.test(m.state)) marks.push(/^(potwierdzono|odebrano)$/.test(m.state));  // tamte na potwierdzenie nie czekają, a odebrany obrazek program potwierdza sam
+    var box = into.appendChild(el('span', 'ptaszki'));
+    box.setAttribute('aria-hidden', 'true');  // to samo mówi napis obok
+    marks.forEach(function (done) {
+      box.appendChild(el('span', done ? 'gotowe' : '')).innerHTML = '<svg viewBox="0 0 16 12"><path class="obrys" d="M2 6.5l4 4L14 2"/><path d="M2 6.5l4 4L14 2"/></svg>';
+    });
+  }
+  // --- okienko ramek: depeszy, obrazka albo dodatkowego beacona ---
 
   var shown = null, came = false;  // adres ramek, które są w okienku
   function packetsButton(id, received) {
@@ -166,7 +224,7 @@ window.Depesze = function (app) {
     box.textContent = '';
     chatRows.forEach(function (m) {
       var li = el('li', m.dir), state = '';
-      // w rogu ikonki, godzina i znak nadawcy: mój albo rozmówcy
+      // z lewej godzina i droga, z prawej pakiety i znak nadawcy: mój albo rozmówcy
       var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? app.config().call : chatPeer));
       var remove = el('button', 'usun', '✕');
       remove.type = 'button';
@@ -176,31 +234,41 @@ window.Depesze = function (app) {
       var drawn = m.image && m.image.bits;
       if (!drawn) li.appendChild(el('div', '', m.text));  // przy obrazku mówi on sam, a opis jest pod nim
       if (m.image && m.image.bits) li.appendChild(picture(m));
-      if (m.image) li.appendChild(el('small', '', about(m.image)));
-      if (m.dir === 'out') {
-        state += ', ' + STATE[m.state] + (!m.image && m.tries && !/^(potwierdzono|wyslano)$/.test(m.state) ? Jezyk.t(', próba {0} z 5').replace('{0}', m.tries) : '');
+      if (m.image) li.appendChild(about(m.image));
+      if (m.dir === 'out' || m.image) {
+        state = STATE[m.state] + (!m.image && m.tries && !/^(potwierdzono|wyslano)$/.test(m.state) ? Jezyk.t(', próba {0} z 5').replace('{0}', m.tries) : '');
+        if (m.image && m.state === 'wysylanie' && !m.image.left) state += Jezyk.t(', czekam na potwierdzenie');
         li.classList.add(m.state);
       }
-      if (m.image) state += progress(m);
       // rozmówca odbiera zapowiedź i prosi trzeci raz o części: długie ramki giną, a której digi to wina, nie słychać
       if (m.image && m.dir === 'out' && m.image.long && m.state !== 'potwierdzono' && m.image.rounds > 2) {
         li.appendChild(el('small', '', Jezyk.t('Części nie dochodzą. Skróć ramki i wyślij obrazek jeszcze raz.')));
       }
-      var small = el('small', 'stan', state.replace(/^, /, '') + ' ');
+      var small = el('small', 'stan');
+      small.appendChild(document.createTextNode(state + ' '));
+      if (m.image && m.image.left && /^(wysylanie|odbieranie|niepelny)$/.test(m.state)) {
+        if (m.state !== 'niepelny') small.appendChild(el('i', 'spin'));
+        small.appendChild(bar(m.image));
+      }
       // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
       var route = m.route ? m.route.split(',').join(', ') : '';
       if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
       else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
-      ways(who, route, m.dir);
-      if (!m.image || m.dir === 'out') who.appendChild(packetsButton(m.id, m.dir === 'in'));
-      who.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
+      var left = who.appendChild(el('span', 'lewa'));
+      left.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
+      ways(left, route, m.dir);
+      who.appendChild(packetsButton(m.id, m.dir === 'in'));
       who.appendChild(name);
       who.appendChild(remove);  // ✕ w samym rogu chmurki, reszta przed nim
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
-      if (action) {
-        // nadana depesza jeszcze się ponawia: przycisk mówi, co przerywa
-        var b = el('button', '', action === 'cancel' ? Jezyk.t(m.state === 'nadano' || m.state === 'przekazano' ? 'Przerwij ponawianie' : 'Przerwij') : m.dir === 'in' ? Jezyk.t('Poproś o resztę') : Jezyk.t('Wyślij ponownie'));
+      if (action === 'cancel') {
+        // nadana depesza jeszcze się ponawia: dymek mówi, co krzyżyk przerywa
+        small.appendChild(cross('przerwij ' + m.id, Jezyk.t(m.state === 'nadano' || m.state === 'przekazano' ? 'Przerwij ponawianie' : 'Przerwij'), function () {
+          api('/api/chat', { action: 'cancel', id: m.id });
+        }, Jezyk.t('Przerwać?')));
+      } else if (action) {
+        var b = el('button', '', m.dir === 'in' ? Jezyk.t('Poproś o resztę') : Jezyk.t('Wyślij ponownie'));
         b.onclick = function () { api('/api/chat', { action: action, id: m.id }); };
         small.appendChild(b);
       }
@@ -210,6 +278,7 @@ window.Depesze = function (app) {
         push.onclick = function () { api('/api/chat', { action: 'push', id: m.id }); };
         small.appendChild(push);
       }
+      if (state) ticks(small, m);  // przy samej prawej krawędzi
       if (state || small.children.length) li.appendChild(small);
       box.appendChild(li);
     });
@@ -339,6 +408,6 @@ window.Depesze = function (app) {
     drawMessages();
   }
 
-  return { open: openChat, packets: showPackets, draw: drawChats, peer: function () { return chatPeer; },
+  return { open: openChat, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
     seed: seed, changed: changed, gone: gone, cleared: cleared, removed: removed, message: message };
 };

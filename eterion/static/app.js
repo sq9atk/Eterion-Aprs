@@ -9,7 +9,7 @@
   var stations = Object.create(null), frames = [], config = null, mapState = {}, clockShift = 0, tracksLoaded = false;
   var selected = null, stationFrom = 'stations', tab = 'stations', picking = false;
   var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0;
-  var beaconState = {}, version = null, bulletins = [];
+  var beaconState = {}, version = null, boot = null, bulletins = [];
   var dirty = { map: Object.create(null), list: false, frames: false }, scheduled = false;
 
   // --- pomocnicze ---
@@ -1286,7 +1286,7 @@
   // pole „Tryb pracy” na pasku (tryb/pasek-tryb.js)
   window.addEventListener('pokaz-tryb', function (e) { e.preventDefault(); openSettings('set-tryb'); });
 
-  // --- po przeładowaniu strony (zmiana trybu, wersji) zostajemy tam, gdzie byliśmy ---
+  // --- po przeładowaniu strony (restart programu, zmiana trybu, wersji) zostajemy tam, gdzie byliśmy, z tymi samymi okienkami ---
 
   function scroller(name) { var t = $('tab-' + name); return t.querySelector('.scroll') || t; }
 
@@ -1294,18 +1294,36 @@
   window.addEventListener('beforeunload', function () {
     if (!placed) return;
     var open = Array.prototype.map.call(document.querySelectorAll('#tab-settings details.section[open]'), function (d) { return d.id; });
-    // stacja i rozmowa zależą od danych, więc wracamy na ich listy
+    // stacja i rozmowa zależą od danych: zapisujemy ich listę, a znak osobno
     var at = tab === 'station' ? stationFrom : tab === 'chat' ? 'chats' : tab;
-    sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop }));
+    sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop,
+      station: tab === 'station' ? selected : null, chat: tab === 'chat' ? depesze.peer() : null,
+      draft: $('chat-send').elements.text.value, search: $('search').value,
+      sizes: sizesWindow.hidden ? null : Object.keys(openers).filter(function (id) { return $(id).open; })[0] || 'sizes-interface',
+      packets: depesze.shownPackets(), query: zapytania.target() }));
   });
+  // Okienka z niedokończonym wpisem: tego przeładowanie by nie odtworzyło, więc strona wtedy zostaje, jaka jest
+  function editing() {
+    return formDirty || ['image', 'chat', 'beacon'].some(function (name) { return !$(name + '-dialog').hidden; });
+  }
   function restorePlace() {
     var was = null;
     try { was = JSON.parse(sessionStorage.getItem('miejsce')); } catch (e) { /* zły zapis */ }
     placed = true;
     if (!was || !$('tab-' + was.tab)) return;
     was.open.forEach(function (id) { if ($(id)) $(id).open = true; });
+    if (was.search) { $('search').value = was.search; $('search').oninput(); }
     openTab(was.tab);
     setTimeout(function () { scroller(was.tab).scrollTop = was.top; }, 100);
+    if (was.station && stations[was.station]) select(was.station);
+    if (was.chat) {
+      depesze.open(was.chat, true);
+      $('chat-send').elements.text.value = was.draft || '';
+      $('chat-send').elements.text.oninput();
+    }
+    if (was.sizes) openers[was.sizes].click();
+    if (was.packets) depesze.packets(was.packets[0], was.packets[1]);
+    if (typeof was.query === 'string') zapytania.open(was.query);
   }
 
   // --- o programie ---
@@ -1866,8 +1884,9 @@
         frames = at < 0 ? state.frames.filter(frameShown) : state.frames.slice(0, at).filter(frameShown).concat(frames);
         dirty.frames = true;
         Object.keys(state.links).forEach(function (k) { setLink(k, state.links[k]); });
-        if (version && version !== state.version) location.reload();
+        if (version && version !== state.version || boot && boot !== state.boot && !editing()) { location.reload(); return; }
         version = state.version;
+        boot = state.boot;
         drawRemote(state.remote);
         toldView = '';  // serwer mógł ruszyć od nowa
         tellView();

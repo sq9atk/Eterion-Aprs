@@ -42,7 +42,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `static/wyglad.js` klasy motywu na `<html>`, w `<head>`, żeby strona od razu miała ostatni wygląd. Motyw nie wpływa na mapę: mapa ma własne kolory (`map_tone`: palety w `prosta.js`, `wektor.js`, `tereny.js` i `gestosc.js`, kroki w `kolory.js`: kafelki z internetu i z pliku przelicza raz, przy narysowaniu, bo filtr CSS na mapie zajmuje bez akceleracji pół sekundy przy każdym odświeżeniu). Nowy motyw: wpis tam i w `THEMES` w `config.py`; nowe kolory mapy: `TONES` w `config.py`, `ALL` w `wyglad.js` i palety. Zmiana motywu albo mapy nie może przeładowywać strony: `mapa.js` podmienia sam silnik (`useEngine`), a reszta programu używa mapy tylko przez `front`
 - Nowy adres HTTP: wpis w tabeli na początku `web.py` i metoda `_get_…` albo `_post_…`
 - `eterion/vendor/`, `static/vendor/` cudzy kod: nie czytaj i nie zmieniaj
-- `tests/` testy · `tools/deb.sh` buduje paczkę
+- `tests/` testy · `tools/deb.sh` buduje paczkę i zwiększa numer kompilacji w `eterion/kompilacja.txt` (`BUILD`); po budowie trzeba go zacommitować. Gotową paczkę kopiuje też na pulpit. Nazwa: `eterion_WERSJA-KOMPILACJA_all.deb`. Na GitHub wysyłaj ją jako `eterion_WERSJA_all.deb`: program do 1.4.1 włącznie szuka aktualizacji tylko pod taką nazwą
 
 ## Porządek w kodzie
 - Do każdej zmiany mała refaktoryzacja: usuń to, co przez nią stało się zbędne (stare klasy, reguły CSS, warunki, pliki, komentarze), i nie zostawiaj dwóch miejsc robiących to samo.

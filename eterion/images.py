@@ -57,6 +57,12 @@ START = re.compile(r'^Obrazek (\d{1,3})x(\d{1,3})(?:/([3-6]))?(\+{1,4})? z Eteri
 OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,23})|:([!-z}])([!-z}]{1,1007}))$')
 
 
+def add_route(old, new):
+    """Drogi jednej depeszy po przecinku, bez powtórek."""
+    routes = old.split(',') if old else []
+    return ','.join(routes + [r for r in new.split(',') if r not in routes])
+
+
 def part_count(text, long=0):
     return -(-len(text) // PARTS[long])
 
@@ -204,6 +210,16 @@ class Images(object):
             image['announced'] = time.time()
         return used
 
+    def received(self, row, image):
+        """Odebrane ramki obrazka do podglądu, z dziennika: zapowiedzi i części, każda droga i powtórka osobno."""
+        mark = '#%' + image['ref']
+        head, sender = ':{:<9}:'.format(self.engine.config['call']), row['peer'] + '>'
+        frames = self.store.frames_between(row['ts'] - 60, image.get('last', row['ts']) + 60)
+        return [{'raw': f['raw'], 'sent': f['ts']} for f in frames
+                if f['source'] != 'nadane' and sender in f['raw'] and any(
+                    head + start in f['raw'] and middle in f['raw'] for start, middle in (
+                        (mark + ':', ''), ('Obrazek ', ' ' + mark + '=')))]
+
     def packets(self, row, image):
         """Ramki wysyłanego obrazka do podglądu: zapowiedź i części, z godziną ostatniego nadania."""
         path = self._path(row['peer'], image)
@@ -275,7 +291,14 @@ class Images(object):
 
     # --- odbiorca ---
 
-    def _offered(self, peer, found, now):
+    def _came(self, row, route):
+        """Zapisuje, którędy przyszła ramka odbieranego obrazka."""
+        known = add_route(row['route'], route) if route else row['route']
+        if known != row['route']:
+            row['route'] = known
+            self.store.update_message(row['id'], route=known)
+
+    def _offered(self, source, peer, found, now, route):
         width, height, levels, count = (int(found.group(n) or 2) for n in (1, 2, 3, 6))
         ref, codec, via, crc = (found.group(n) for n in (5, 7, 8, 9))
         long = len(found.group(4) or '')
@@ -298,17 +321,18 @@ class Images(object):
                 return
         if not same:
             row = self.store.add_message(
-                peer, 'in', now, _title(width, height, levels), None, 'odbieranie', 'radio')
+                peer, 'in', now, _title(width, height, levels), None, 'odbieranie', source, route)
             self.engine._publish('incoming', peer)
             image = {'ref': ref, 'w': width, 'h': height, 'levels': levels, 'long': long, 'codec': codec, 'crc': crc,
                      'parts': [None] * count,
                      'left': count, 'asked': 0, 'bits': None}
+        self._came(row, route)
         if now - image['asked'] < ANSWER_GAP:
             return
         image.update(via=via, due=now, tries=0, last=now)
         self._save(row, image, 'odbieranie')
 
-    def _part(self, peer, ref, index, text, now):
+    def _part(self, peer, ref, index, text, now, route):
         row, image = self.store.find_image(peer, 'in', ref)
         if not row or row['state'] not in ('odbieranie', 'niepelny') or index >= len(image['parts']):
             return
@@ -318,6 +342,7 @@ class Images(object):
             return
         if image['parts'][index] is not None:
             return
+        self._came(row, route)
         image['parts'][index] = text
         image.update(left=image['parts'].count(None), last=now, tries=0)
         if image['left']:
@@ -352,13 +377,13 @@ class Images(object):
 
     # --- wejścia ---
 
-    def receive(self, source, peer, text, now):
+    def receive(self, source, peer, text, now, route=None):
         """True, gdy to ramka obrazka, a nie zwykła wiadomość."""
         ours_way = source in self.engine.ways()  # odpowiadamy tylko na to, co przyszło drogą, którą nadajemy
         start = START.match(text)
         if start:
             if ours_way:
-                self._offered(peer, start, now)
+                self._offered(source, peer, start, now, route)
             return True
         found = OTHER.match(text)
         if not found:
@@ -367,7 +392,7 @@ class Images(object):
             return True
         ref, sign, mask, index, body = found.groups()
         if body:
-            self._part(peer, ref, bitmap.ALPHABET.index(index), body, now)
+            self._part(peer, ref, bitmap.ALPHABET.index(index), body, now, route)
         elif mask:
             self._asked(peer, ref, int(mask, 16), now)
         elif sign == '-':

@@ -1,6 +1,6 @@
 """Własne okno programu (GTK i WebKit). F11: pełny ekran, Esc: wyjście z niego, F5: odśwież, Ctrl+Q: zamknij.
 
-Zamknięcie okna nie kończy programu: działa dalej, a kończy go „Zakończ Eterion APRS” z ikony przy zegarze.
+Zamknięcie okna nie kończy programu: działa dalej, a kończy go „Zamknij” z ikony przy zegarze.
 
 Biblioteki GTK są z systemu i mogą ich nie być: wtedy run() zgłasza NoWindow i zostaje przeglądarka.
 """
@@ -27,10 +27,10 @@ ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'icon.
 
 # tytuł i treść powiadomienia po zamknięciu okna
 RUNNING = ('Eterion APRS nadal działa w tle',
-           'Okno otworzysz ikoną przy zegarze albo z menu programów. Program kończy „Zakończ Eterion APRS” w menu tej ikony.')
+           'Okno otworzysz ikoną przy zegarze albo z menu programów. Program kończy „Zamknij” w menu tej ikony.')
 GRIP = 100    # tyle okna musi być widać w poziomie, żeby dało się je chwycić; w pionie połowa
 SETTLE = 400  # tyle milisekund spokoju po zmianie rozmiaru albo miejsca, zanim je zapiszemy
-CLOSE = 'zamknij'  # zamiast adresu: zamknij otwarte okno i nie twórz nowego
+CLOSE, MINIMIZE = 'zamknij', 'zminimalizuj'  # zamiast adresu: polecenie dla otwartego okna; nowego nie tworzy
 
 
 class NoWindow(Exception):
@@ -502,7 +502,7 @@ def run(url, port, fullscreen=False):
             self.window.present()
 
         def closed(self, *args):
-            """Okno zamknął użytkownik (nie „Zakończ Eterion APRS”): przypomina, że program nadal działa."""
+            """Okno zamknął użytkownik (nie „Zamknij”): przypomina, że program nadal działa."""
             self.window.finish()
             try:
                 Gio.bus_get_sync(Gio.BusType.SESSION, None).call_sync(
@@ -527,6 +527,10 @@ def run(url, port, fullscreen=False):
                 if self.window is not None:
                     self.window.finish()
                     self.window.destroy()
+                return 0
+            if wanted == MINIMIZE:
+                if self.window is not None:
+                    self.window.iconify()
                 return 0
             if self.window is None:
                 if not self.create(wanted):

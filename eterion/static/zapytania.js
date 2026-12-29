@@ -124,5 +124,5 @@ window.Zapytania = function (app) {
   Pomoc.onEscape(4, function () { return !$('query-dialog').hidden; }, close);
   $('ask-air').onclick = function () { open(''); };
 
-  return { open: open, frame: frame, redraw: redraw };
+  return { open: open, frame: frame, redraw: redraw, target: function () { return $('query-dialog').hidden ? null : target; } };
 };

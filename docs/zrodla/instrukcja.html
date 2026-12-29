@@ -122,7 +122,7 @@ KISSPORT 8001</pre>
 <tr><th>Beacon | piorun</th><td><b>Beacon</b> otwiera ustawienia beacona, <b>piorun</b> od razu nadaje pozycję. Obok, gdy jest miejsce, widać kolejno: kiedy wysłano, kto powtórzył i kiedy następny.</td></tr>
 <tr><th>Znak (lupka)</th><td>Enter otwiera stację albo listę pasujących; <code>*</code> zastępuje dowolne znaki.</td></tr>
 <tr><th>Kropka na ikonie przy zegarze</th><td>Czerwona: nieprzeczytana wiadomość, pomarańczowa: nieprzeczytany biuletyn. Liczbę pokazuje dymek albo menu ikony. Znika po przeczytaniu.</td></tr>
-<tr><th>Krzyżyk okna</th><td>Zamyka samo okno, a program działa dalej w tle; przypomina o tym powiadomienie. Kończy go „Zakończ Eterion APRS” pod prawym przyciskiem na ikonie przy zegarze; Direwolf działa dalej. ✕ na belce (dwa kliknięcia) zamyka program w przeglądarce.</td></tr>
+<tr><th>Krzyżyk okna</th><td>Zamyka samo okno, a program działa dalej w tle; przypomina o tym powiadomienie. Kończy go „Zamknij” pod prawym przyciskiem na ikonie przy zegarze; Direwolf działa dalej. ✕ na belce (dwa kliknięcia) zamyka program w przeglądarce.</td></tr>
 </table>
 <h2>Zakładki panelu</h2>
 <table>
@@ -225,14 +225,14 @@ KISSPORT 8001</pre>
 <p>Depeszę można wysłać także na własny znak: idzie w eter raz, bez ponawiania, i od razu pokazuje się jako odebrana. Gdy powtórzy ją digi, stan zmienia się na „wróciła z eteru”. To dobry test zasięgu.</p>
 
 <h1>Obrazki i zdjęcia</h1>
-<p>W rozmowie przycisk <b>Obrazek</b> wysyła mały obrazek do innego użytkownika Eteriona. Możesz wybrać obrazek wysłany wcześniej, własny plik (np. zdjęcie) albo sam tekst. Zdjęcie można też przeciągnąć myszą z pulpitu na rozmowę albo na okno obrazka.</p>
+<p>W rozmowie przycisk z ikonką zdjęcia (góry i słońce) wysyła mały obrazek do innego użytkownika Eteriona. Możesz wybrać obrazek wysłany wcześniej, własny plik (np. zdjęcie) albo sam tekst. Zdjęcie można też przeciągnąć myszą z pulpitu na rozmowę albo na okno obrazka.</p>
 <h2>Jak wysłać obrazek</h2>
 <figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>Zdjęcie przygotowane do wysłania.</figcaption></figure>
 <ol>
 <li>Wybierz własny plik, obrazek wysłany wcześniej albo <b>Sam tekst</b>.</li>
 <li>Ustaw rozmiar (32–256 punktów; powyżej 128 odbiorca potrzebuje wersji 1.0.13 lub nowszej) i stopnie szarości (2–6). Domyślnie jest zdjęcie w kropkach, 4 odcienie, ramki 256 bajtów i mocniejsza kompresja; program pamięta to, co wybierzesz.</li>
 <li>Wybierz rodzaj: rysunek albo zdjęcie.</li>
-<li>Dodaj napis: <b>Rozmiar liter</b> od 1 do 4, <b>Pod zdjęciem</b> (biały pasek na dole), na górze, na środku lub na dole. Litery rosną razem z rozmiarem obrazka, a przy 3 i więcej stopniach szarości są wygładzone.</li>
+<li>Dodaj napis: <b>Rozmiar liter</b> od 1 do 4, <b>+</b> przesuwa go wyżej, a <b>−</b> niżej; <b>Apla na 100% szerokości</b> kładzie pod nim biały pasek przez całe zdjęcie. Litery rosną razem z rozmiarem obrazka, a przy 3 i więcej stopniach szarości są wygładzone.</li>
 <li>Popraw jasność i szczegóły (HDR, także przy rysunku), powiększ przyciskami <b>−</b> i <b>+</b> na podglądzie i wykadruj, obróć albo zrób <b>Negatyw</b>. Okienko można rozciągać za każdy róg.</li>
 <li>Sprawdź liczbę ramek na dole okna i kliknij <b>Wyślij</b>.</li>
 </ol>
@@ -486,7 +486,7 @@ sudo ufw allow 8073/udp</pre></li>
 <table>
 <tr><th>Hasło</th><td>Program go nie zapisuje; po restarcie zapyta ponownie, chyba że założysz klucz.</td></tr>
 <tr><th>Klucz</th><td>Zapisany w <code>~/.eterion/klucze/</code>; na serwerze wiersz w <code>~/.ssh/authorized_keys</code> z dopiskiem <code>eterion</code>. Pozwala tylko połączyć się z panelem, nie daje powłoki. Usunięcie wiersza odwołuje dostęp.</td></tr>
-<tr><th>Krzyżyk okna</th><td>Zamyka samo okno, w interfejsie i na serwerze. „Zakończ Eterion APRS” w interfejsie kończy tylko interfejs; serwer pracuje dalej.</td></tr>
+<tr><th>Krzyżyk okna</th><td>Zamyka samo okno, w interfejsie i na serwerze. „Zamknij” w interfejsie kończy tylko interfejs; serwer pracuje dalej.</td></tr>
 <tr><th>Przez internet</th><td>„Szukaj w sieci” działa tylko lokalnie. Spoza domu wpisz adres ręcznie; potrzebny jest VPN albo przekierowanie portu SSH na routerze (wtedy z mocnym hasłem lub kluczem).</td></tr>
 </table>
 <h2>Gdy nie chce się połączyć</h2>
