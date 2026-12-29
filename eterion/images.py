@@ -149,6 +149,11 @@ class Images(object):
         self.answered[peer, text] = now
         self.answers = self.answers[-20:] + [(now, peer, self._path(peer, image), text)]
 
+    def _sent(self, row, used):
+        """Zapisuje, którędy poszła ramka wysyłanego obrazka."""
+        row['route'] = self.engine.chat.route_after(row, used)
+        self.store.update_message(row['id'], route=row['route'])
+
     def _transmit(self, peer, path, text):
         info = ':{:<9}:{}'.format(peer, text)
         ways = self.engine.chat.ways(peer)
@@ -195,6 +200,7 @@ class Images(object):
     def _announce(self, row, image):
         used = self._transmit(row['peer'], self._path(row['peer'], image), self._announcement(image))
         if used:
+            self._sent(row, used)
             image['announced'] = time.time()
         return used
 
@@ -237,8 +243,10 @@ class Images(object):
         else:
             return False
         text = self._part_text(image, i)
-        if not self._transmit(row['peer'], self._path(row['peer'], image), text):
+        used = self._transmit(row['peer'], self._path(row['peer'], image), text)
+        if not used:
             return None
+        self._sent(row, used)
         image['want'].remove(i)
         image['sent'][str(i)] = image['last'] = now
         image['left'] = len(image['want'])

@@ -118,8 +118,8 @@ window.Depesze = function (app) {
     var b = el('button', 'pakiety');
     b.type = 'button';
     b.title = Jezyk.t('Pakiety obrazka');
+    b.setAttribute('aria-label', b.title);
     b.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>';
-    b.appendChild(el('span', '', Jezyk.t('Pakiety')));
     b.onclick = function () {
       shown = id;
       $('packets').textContent = '';
@@ -184,6 +184,7 @@ window.Depesze = function (app) {
       if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
       else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
       ways(small, route, m.dir);
+      if (m.image && m.dir === 'out') small.appendChild(packetsButton(m.id));
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action) {
@@ -198,7 +199,6 @@ window.Depesze = function (app) {
         small.appendChild(push);
       }
       li.appendChild(small);
-      if (m.image && m.dir === 'out') li.appendChild(packetsButton(m.id));
       box.appendChild(li);
     });
     if (bottom) box.scrollTop = box.scrollHeight;

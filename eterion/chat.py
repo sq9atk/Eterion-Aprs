@@ -72,6 +72,11 @@ class Chat(object):
         chosen = self.store.chat(peer)['ways']
         return [way for way in self.engine.ways() if not chosen or way == chosen]
 
+    @staticmethod
+    def route_after(row, used):
+        """Droga wysłanej wiadomości po nadaniu drogami `used`."""
+        return add_route(row['route'], '+'.join('eter' if way == 'radio' else 'net' for way in used))
+
     def _publish(self, row):
         self.engine._publish('message', row)
         self.engine._publish('chat', self.store.chat(row['peer']))
@@ -174,7 +179,7 @@ class Chat(object):
             else:
                 self._publish(self.store.update_message(
                     row['id'], state='przekazano' if 'radio' in used else 'nadano',
-                    route=add_route(row['route'], '+'.join('eter' if way == 'radio' else 'net' for way in used)),
+                    route=self.route_after(row, used),
                     tries=row['tries'] + 1, due=now + RETRY[row['tries']]))
             self.next_send = now + 3
             return
