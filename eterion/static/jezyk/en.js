@@ -47,7 +47,7 @@ window.JEZYK_EN = {
   "Zwykłe": "Normal",
   "Duże": "Large",
   "Miejsce tekstu": "Text position",
-  "Pod obrazkiem": "Below image",
+  "Na pasku u dołu": "On a band at the bottom",
   "Na górze": "Top",
   "Na środku": "Middle",
   "Na dole": "Bottom",

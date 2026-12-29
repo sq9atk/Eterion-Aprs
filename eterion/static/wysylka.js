@@ -72,11 +72,11 @@ window.Wysylka = function () {
     return rows;
   }
   /* Tekst literami z punktów: wiersze, które się mieszczą, i liczba znaków, które się nie zmieściły */
-  function layout(side) {
+  function layout(side, width) {
     var name = LETTERS[imageForm.font.value][side], w = CZCIONKA[name].w, h = CZCIONKA[name].h;
     var step = h + (h < 7 ? 0 : Math.max(1, Math.round(h / 10)));
     var pad = Math.max(2, Math.round(h / 7));  // odstęp napisu od krawędzi obrazka
-    var columns = Math.floor((side - 2) / w), lines = [], line = '', most = Math.floor(side / step);
+    var columns = Math.max(1, Math.floor((width - 2) / w)), lines = [], line = '', most = Math.floor(side / step);
     imageForm.caption.value.split(/\s+/).forEach(function (word) {
       if (!word) return;
       if (line && line.length + 1 + word.length > columns) { lines.push(line); line = ''; }
@@ -154,33 +154,30 @@ window.Wysylka = function () {
   }
   function drawImage() {
     if (!photo) return;
-    var side = +imageForm.side.value, levels = +imageForm.levels.value, text = layout(side), tall = text.lines.length * text.step, p, bytes = [], i;
+    var side = +imageForm.side.value, levels = +imageForm.levels.value, bytes = [], i;
     var plain = photo === 'tekst', place = imageForm.place.value, room = $('image-room');
-    var under = !plain && place === 'pod' && tall > 0;
+    var p = plain ? null : dots(side, side), text = layout(side, plain ? side : p.w), tall = text.lines.length * text.step;
     function fit(height) {  // zostawia tyle wierszy, ile wejdzie w podaną wysokość
-      text.most = Math.floor(height / text.step);
+      text.most = Math.max(0, Math.floor(height / text.step));
       text.lost += text.lines.slice(text.most).join(' ').length;
       text.lines = text.lines.slice(0, text.most);
       tall = text.lines.length * text.step;
     }
-    if (!plain && place === 'pod') fit(side / 2 - 2 * text.pad);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
+    var band = !plain && place === 'pod';
+    // pasek zasłania dół zdjęcia, więc tekst dostaje najwyżej połowę
+    if (!plain) fit(band ? p.h / 2 - 2 * text.pad : p.h - 2 * text.pad);
     imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
     imageForm.hdr.disabled = plain;
     if (plain) {
       p = { w: side, h: Math.min(side, Math.max(8, tall + 2 * text.pad)), black: [] };
       for (i = 0; i < p.w * p.h; i++) p.black.push(0);
-    } else p = dots(side, under ? side - tall - 2 * text.pad : side);
+    } else if (band && tall) {
+      for (i = p.w * (p.h - tall - 2 * text.pad); i < p.w * p.h; i++) p.black[i] = 0;
+    }
     $('image-view').className = !plain && (view.w < photo.naturalWidth - .5 || view.h < photo.naturalHeight - .5) ? 'movable' : '';
-    if (!plain && place !== 'pod') fit(p.h - 2 * text.pad);
     room.className = 'caption' + (text.lost ? ' bad' : '');
     room.textContent = (text.lost ? Jezyk.t('Nie zmieściło się znaków: {0}.').replace('{0}', text.lost) + ' ' : '') + Jezyk.t('Zmieści się znaków w wierszu: {0}, wierszy: {1}.').replace('{0}', text.columns).replace('{1}', text.most);
-    if (under) {  // obrazek na środku, tekst na białym pasku pod nim
-      var wide = { w: side, h: p.h + tall + 2 * text.pad, black: [] }, shift = Math.floor((side - p.w) / 2);
-      for (i = 0; i < wide.w * wide.h; i++) wide.black.push(0);
-      for (i = 0; i < p.w * p.h; i++) wide.black[Math.floor(i / p.w) * side + shift + i % p.w] = p.black[i];
-      p = wide;
-    }
     if (tall) write(p.black, p.w, p.h, text, plain || place === 'gora' ? Math.min(text.pad, p.h - tall) : place === 'srodek' ? Math.floor((p.h - tall) / 2) : p.h - tall - text.pad, levels - 1);
     var w = p.w, black = p.black;
     for (i = 0; i < w * p.h; i++) {
