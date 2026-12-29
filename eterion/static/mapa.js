@@ -398,6 +398,7 @@ window.Mapa = function (app) {
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
         updateWhenZooming: false, keepBuffer: 3
       }), tone);
+      wyraznaMapa(baseLayer, dark);
       scaleLabels(baseLayer.labelRules, scales.n);
     } else if (simple) {
       baseLayer = prostaLayer(tone, app.mapSize(), scales.d);
