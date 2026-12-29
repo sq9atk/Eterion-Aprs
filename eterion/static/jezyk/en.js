@@ -85,6 +85,7 @@ window.JEZYK_EN = {
   "Nadano {0}": "Sent {0}",
   "Brak połączenia: beacon nie wyszedł": "No connection: the beacon was not sent",
   "Nie ma takiego beacona": "No such beacon",
+  "Przez internet wychodzą tylko beacony z Twoim znakiem (SSID może być inny)": "Only beacons with your callsign go over the internet (the SSID may differ)",
   "Ten beacon jeszcze nic nie nadał.": "This beacon has not sent anything yet.",
   "Nie ma jeszcze dodatkowych beaconów.": "No additional beacons yet.",
   "Włączony": "Enabled",

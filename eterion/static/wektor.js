@@ -46,7 +46,8 @@ var wektorSilnik = (function () {
   // --- dane ---
 
   var index = null, info = null, cells = {};  // spis i komórki wspólne dla każdej kolejnej mapy
-  var repaint = function () {};  // odrysowanie bieżącej mapy: dane mogą dojść już po jej podmianie na nową
+  var live = [];  // odrysowania istniejących map (głównej i małej): dane są wspólne, mogą dojść po podmianie którejś
+  function repaint(part) { live.forEach(function (redraw) { redraw(part); }); }
   // prostokąt komórki ze spisu we współrzędnych mapy
   function cellBox(info, name) {
     var at = name.split('_'), w = info.w + at[0] * info.dx, s = info.s + at[1] * info.dy;
@@ -1024,9 +1025,10 @@ var wektorSilnik = (function () {
       document.removeEventListener('mouseup', mouseUp);
       map.onBusy = null;
       gone = true;
+      live.splice(live.indexOf(redraw), 1);
     };
 
-    repaint = redraw;
+    live.push(redraw);
     measure();
     return map;
   }

@@ -135,7 +135,8 @@ header #search-clear:hover { color: #fff; }
 
 main { flex: 1; display: flex; position: relative; min-height: 0; }
 .zamienione main { flex-direction: row-reverse; }
-#map { flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: var(--mapa-tlo, #d6e0df); }  /* kolor lądu bieżącej mapy, ustawia wyglad.js */
+#map { flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+#map, #beacon-map { background: var(--mapa-tlo, #d6e0df); }  /* kolor lądu bieżącej mapy, ustawia wyglad.js */
 #split { position: relative; z-index: 1001; flex: none; width: calc(7px * var(--u)); background: var(--line); cursor: col-resize; touch-action: none; }
 #split::after { content: ""; position: absolute; top: 50%; left: 50%; width: calc(3px * var(--u)); height: calc(34px * var(--u)); margin: calc(-17px * var(--u)) 0 0 -1.5px; border-radius: 2px; background: var(--dim); }
 #split:focus { outline: none; background: var(--accent); }
@@ -321,7 +322,7 @@ option { background-color: var(--bg); color: var(--ink); }
 /* prawy przycisk zaznacza obszar: sama ramka, bez tła; kursor zmienia się dopiero przy przesuwaniu */
 #map.leaflet-grab { cursor: default; }
 .leaflet-dragging #map.leaflet-grab { cursor: move; }
-#map .leaflet-zoom-box { border: 2px solid #38f; background: none; }
+#map .leaflet-zoom-box, #beacon-map .leaflet-zoom-box { border: 2px solid #38f; background: none; }
 .picking #map { cursor: crosshair; }
 
 /* ikony i podpisy na mapie mają własną skalę (kontrolka „Mapa”): wewnątrz nich --u i --t znaczą co innego */
@@ -420,7 +421,7 @@ header button { flex: none; }
 #beacon-dialog .dialog { width: calc(780px * var(--m)); }
 #beacon-dialog .cols { display: flex; flex-wrap: wrap; margin: 0 calc(-8px * var(--s)); }
 #beacon-dialog .cols > div { flex: 1 1 calc(300px * var(--t)); min-width: 0; padding: 0 calc(8px * var(--s)); }
-#beacon-map { height: 240px; min-height: 240px; margin-bottom: calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; }
+#beacon-map { position: relative; z-index: 0; height: 240px; min-height: 240px; margin-bottom: calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; }
 .beacon-mark { line-height: 0; }
 #beacon-dialog input[name=call], #beacon-dialog input[name=path] { text-transform: uppercase; }
 #chat-new { display: flex; padding: calc(10px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }
@@ -895,6 +896,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 
 /* Części okna z własną wielkością: w środku nich --t, --u i --m znaczą co innego */
 .leaflet-control-container .leaflet-bar { --u: var(--pu, 1); }
+.z-telefonu .leaflet-control-container .leaflet-control-zoom { --u: calc(var(--pu, 1) * 1.4); }  /* słupek z plusem i minusem pod palec */
 header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1) * 1.1); font-size: calc(14px * var(--t)); }
 #pasek { --u: var(--bu, 1); --t: calc(var(--bu, 1) * 1.3); --m: calc(var(--bu, 1) * 1.3); }
 #stations, #weather, #telemetry, #bulletins, #spammers, #frames, #blocked, #tab-chats, #tab-chat, #tab-console { --t: var(--lt, 1.04); font-size: calc(14px * var(--t)); }

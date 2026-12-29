@@ -86,8 +86,8 @@ window.Mapa = function (app) {
     else $('map-busy').hidden = true;
   }
   // Dwa kliknięcia prawym oddalają, tak jak dwa lewym przybliżają. Przeglądarka zgłasza „dblclick” tylko dla lewego.
-  function zoomOutOnRight(box) {
-    var down = null, last = null;
+  function zoomOutOnRight(at, own) {
+    var box = at.getContainer(), down = null, last = null;
     function near(a, b) { return Math.abs(a.x - b.x) < 5 && Math.abs(a.y - b.y) < 5; }
     function spot(e) { return { x: e.clientX, y: e.clientY, t: Date.now() }; }
     box.addEventListener('mousedown', function (e) {
@@ -100,18 +100,34 @@ window.Mapa = function (app) {
       if (!down || !selects(e) || !near(down, up)) return;  // przeciągnięcie to zaznaczanie
       if (!first || up.t - first.t > 500 || !near(first, up)) { last = up; return; }
       var r = box.getBoundingClientRect(), x = up.x - r.left, y = up.y - r.top;
-      if (vector) map.zoomBy(-1, x, y);
-      else map.setZoomAround(L.point(x, y), map.getZoom() - 1);
+      if (own) at.zoomBy(-1, x, y);
+      else at.setZoomAround(L.point(x, y), at.getZoom() - 1);
     });
   }
+  // to, co mają obie mapy, główna i mała: silnik, plus i minus, prawy przycisk
+  function create(own, id, lat, lon, zoom) {
+    var G = own ? wektorSilnik : L;
+    var made = G.map(id, { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 }).setView([lat, lon], zoom);
+    var box = G.control.zoom({ position: 'bottomright', zoomInTitle: Jezyk.t('Przybliż'), zoomOutTitle: Jezyk.t('Oddal') }).addTo(made).getContainer();
+    made.attributionControl.setPrefix(false);
+    made.getContainer().addEventListener('contextmenu', function (e) { e.preventDefault(); });  // prawy przycisk zaznacza
+    zoomOutOnRight(made, own);
+    return { G: G, map: made, zoomBox: box };
+  }
+  // czysty element w miejsce starego: bez klas, stylów i zdarzeń poprzedniego silnika
+  function blank(id) {
+    var old = $(id), box = old.cloneNode(false);
+    box.className = '';
+    box.removeAttribute('style');
+    box.removeAttribute('tabindex');
+    old.parentNode.replaceChild(box, old);
+  }
   function build(own, lat, lon, zoom) {
+    var made = create(own, 'map', lat, lon, zoom);
     vector = own;
-    G = own ? wektorSilnik : L;
-    map = G.map('map', { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 }).setView([lat, lon], zoom);
-    zoomBox = G.control.zoom({ position: 'bottomright', zoomInTitle: Jezyk.t('Przybliż'), zoomOutTitle: Jezyk.t('Oddal') }).addTo(map).getContainer();
-    map.attributionControl.setPrefix(false);
-    map.getContainer().addEventListener('contextmenu', function (e) { e.preventDefault(); });  // prawy przycisk zaznacza
-    zoomOutOnRight(map.getContainer());
+    G = made.G;
+    map = made.map;
+    zoomBox = made.zoomBox;
     routeOnHover(map.getContainer());
     var mine = map;
     map.getContainer().addEventListener('mousemove', function (e) {
@@ -144,17 +160,13 @@ window.Mapa = function (app) {
     map.getContainer().querySelector('.leaflet-control-container').appendChild(odczyt.box);
   }
   function useEngine(own) {
-    var c = map.getCenter(), zoom = map.getZoom(), old = $('map'), path = pathLine && pathLine.points;
+    var c = map.getCenter(), zoom = map.getZoom(), path = pathLine && pathLine.points;
     closeTip();
     showBusy(false);
     dropBase(baseLayer);
     dropBase(oldLayer);
     map.remove();
-    var box = old.cloneNode(false);  // czysty element: bez klas, stylów i zdarzeń poprzedniego silnika
-    box.className = '';
-    box.removeAttribute('style');
-    box.removeAttribute('tabindex');
-    old.parentNode.replaceChild(box, old);
+    blank('map');
     // wszystko, co leżało na starej mapie, zniknęło razem z nią; zostają same punkty śladów
     markers = Object.create(null);
     Object.keys(tracks).forEach(function (name) { tracks[name].line = null; tracks[name].dots = {}; });
@@ -373,29 +385,34 @@ window.Mapa = function (app) {
     }
   }
 
-  function setBase() {
+  // Co rysuje tło przy obecnych ustawieniach: to samo biorą mapa główna i mała
+  function chosen() {
     var config = app.config(), mapState = app.mapState();
     // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
     var offline = config.map === 'offline' && !!mapState.version;
     var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
     var tiles = !simple && !own;  // gotowe obrazki przelicza kolory.js; mapa prosta i wektorowa mają palety
     var tone = config.map_tone, dark = wektorSilnik.dark(tone);
-    gridDark = dark;
     var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
+    // OSM daje bitmapy 256 px. Przy DPR 2 i więcej (telefon) 256 px rozciągnięte na ekranie się rozmywają;
+    // kafelek 128 px z poziomu o jeden wyżej wychodzi na ekranie prawie 1:1.
+    var fine = kind === 'osm' && (window.devicePixelRatio || 1) >= 2;
+    return { kind: kind, own: own, simple: simple, offline: offline, tiles: tiles, tone: tone, dark: dark, fine: fine, state: mapState };
+  }
+  function setBase() {
+    var config = app.config(), look = chosen(), kind = look.kind, own = look.own, tiles = look.tiles, tone = look.tone;
+    gridDark = look.dark;
     app.useKind(kind);
     reliefButton.hidden = $('cieniowanie').disabled = tiles;  // kafelki z internetu i z pliku mają swoje tło
     $('cieniowanie-blokada').hidden = !tiles;
     showRelief();
-    var look = ['kolor-' + tone];
-    if (dark) look.push('mapa-ciemna');
-    window.Wyglad.set(config.theme, look, wektorSilnik.land(tone));
+    var classes = ['kolor-' + tone];
+    if (look.dark) classes.push('mapa-ciemna');
+    window.Wyglad.set(config.theme, classes, wektorSilnik.land(tone));
     localStorage.setItem('mapa-silnik', own ? 'wektor' : '');  // od tego silnika strona zacznie następnym razem
     if (own !== vector) useEngine(own);
-    // OSM daje bitmapy 256 px. Przy DPR 2 i więcej (telefon) 256 px rozciągnięte na ekranie się rozmywają;
-    // kafelek 128 px z poziomu o jeden wyżej wychodzi na ekranie prawie 1:1.
-    var fine = kind === 'osm' && (window.devicePixelRatio || 1) >= 2;
     // Klucz ma tylko to, od czego zależy sam obrazek: zmiana samego motywu nie rusza mapy
-    var key = [kind].concat(offline ? [mapState.version, tone, app.mapSize()] : tiles ? [fine, tone] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
+    var key = [kind].concat(look.offline ? [look.state.version, tone, app.mapSize()] : tiles ? [look.fine, tone] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
     drawPlate();
     drawGrid();
     drawCrowd();
@@ -409,22 +426,7 @@ window.Mapa = function (app) {
     baseLayer = null;
     showBusy(false);
     if (vector) return map.setStyle(tone, app.mapSize(), scales.d);
-    if (offline) {
-      baseLayer = Kolory.file(protomapsL.leafletLayer({
-        url: location.origin + '/map.pmtiles?v=' + mapState.version, flavor: dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: mapState.zoom || 14,
-        attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
-        updateWhenZooming: false, keepBuffer: 3
-      }), tone);
-      wyraznaMapa(baseLayer, dark);
-      scaleLabels(baseLayer.labelRules, scales.n);
-    } else if (simple) {
-      baseLayer = prostaLayer(tone, app.mapSize(), scales.d);
-    } else {
-      baseLayer = Kolory.tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: fine ? 128 : 256, zoomOffset: fine ? 1 : 0,
-        attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
-      }, tone);
-    }
+    baseLayer = makeLayer(look);
     baseLayer.on('loading', function () { showBusy(true); });
     baseLayer.on('load', function () {
       showBusy(false);
@@ -432,6 +434,33 @@ window.Mapa = function (app) {
     });
     baseLayer.addTo(map);
     dropLater(8000);  // gdyby nowa mapa nie doszła
+  }
+  function makeLayer(look) {
+    if (look.offline) {
+      var layer = Kolory.file(protomapsL.leafletLayer({
+        url: location.origin + '/map.pmtiles?v=' + look.state.version, flavor: look.dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: look.state.zoom || 14,
+        attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
+        updateWhenZooming: false, keepBuffer: 3
+      }), look.tone);
+      wyraznaMapa(layer, look.dark);
+      scaleLabels(layer.labelRules, scales.n);
+      return layer;
+    }
+    if (look.simple) return prostaLayer(look.tone, app.mapSize(), scales.d);
+    return Kolory.tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: look.fine ? 128 : 256, zoomOffset: look.fine ? 1 : 0,
+      attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
+    }, look.tone);
+  }
+  // Mała mapa w okienku (pozycja beacona): ten sam silnik i to samo tło co główna. Powstaje przy każdym otwarciu
+  // od nowa, bo rodzaj mapy mógł się w międzyczasie zmienić.
+  function mini(id, lat, lon, zoom) {
+    var look = chosen();
+    blank(id);
+    var made = create(look.own, id, lat, lon, zoom);
+    if (look.own) made.map.setStyle(look.tone, app.mapSize(), scales.d);
+    else makeLayer(look).addTo(made.map);
+    return made;
   }
   // zdjęta warstwa nie może już ruszać napisu „Rysuję mapę”
   function quiet(layer) { layer.off('loading').off('load'); }
@@ -1058,5 +1087,5 @@ window.Mapa = function (app) {
   }
 
   return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots, drawOwn: drawOwn,
-    radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath };
+    radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath, mini: mini };
 };

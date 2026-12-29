@@ -182,6 +182,8 @@ class Engine(object):
             if item['radio'] or item['net']:
                 ways = [way for way in ways if item['radio' if way == 'radio' else 'net']]
             if not self._send_extra(item, now, ways):
+                if 'aprsis' in ways and item['call'].split('-')[0] != self.config['call'].split('-')[0]:
+                    raise cfg.ConfigError('Przez internet wychodzą tylko beacony z Twoim znakiem (SSID może być inny)')
                 raise cfg.ConfigError('Brak połączenia: beacon nie wyszedł')
             for key in self.extra_due:  # następny z rozkładu liczy się od tego nadania
                 if dict(key)['call'] == item['call']:

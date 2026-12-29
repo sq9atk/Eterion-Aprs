@@ -2,6 +2,8 @@ Jezyk.add({
   "czeka na nadanie": "waiting to send",
   "w Direwolfie": "in Direwolf",
   "nadano": "sent",
+  "nadano, czeka na potwierdzenie": "sent, waiting for confirmation",
+  "Przerwij ponawianie": "Stop retrying",
   "potwierdzono": "confirmed",
   "odrzucono": "rejected",
   "brak odpowiedzi": "no reply",

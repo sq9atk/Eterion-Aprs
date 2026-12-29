@@ -127,6 +127,12 @@ class AprsIsSendTest(unittest.TestCase):
         self.assertFalse(engine.links['aprsis'].send(Frame('SP9XYZ', 'APRS', [], b'>x')))
         self.assertFalse(engine.links['aprsis'].send(Frame('SP3ABC-5', 'APRS', [], b'>x\r\nSP9XYZ>APRS:>y')))
 
+    def test_own_call_with_other_ssid(self):
+        engine = self.engine()  # dodatkowe beacony: ten sam znak, inne SSID, ten sam passcode
+        self.ready(engine)
+        self.assertTrue(engine.links['aprsis'].send(Frame('SP3ABC-1', 'APRS', [], b'>x')))
+        self.assertEqual(self.server.line(), b'SP3ABC-1>APRS,TCPIP*:>x')
+
     def test_unverified_only_receives(self):
         engine = self.engine(answer=b'unverified')
         wait(lambda: 'passcode' in engine.states['aprsis']['text'])

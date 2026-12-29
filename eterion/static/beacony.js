@@ -3,7 +3,7 @@
 window.Beacony = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, symbol = Pomoc.symbol, twice = Pomoc.twice;
   var dialog = $('beacon-dialog'), form = dialog.firstElementChild, fields = form.elements, status = form.querySelector('[role=status]');
-  var map = null, marker = null, at = null, edited = -1;
+  var small = null, marker = null, at = null, edited = -1;
   var waits = {};  // znak: do kiedy po nadaniu przycisk jest szary (BEACON_GAP w core.py)
 
   function list() { return (app.config() && app.config().beacons || []).slice(); }
@@ -70,21 +70,20 @@ window.Beacony = function (app) {
   function place(lat, lon) {
     at = { lat: lat, lon: lon };
     $('beacon-place').textContent = lat.toFixed(5) + ', ' + lon.toFixed(5);
-    if (marker) marker.remove(map);
-    marker = wektorSilnik.marker([lat, lon], { interactive: false }).setIcon({ className: 'beacon-mark', iconSize: [24, 24], html: symbol(fields.symbol.value) });
-    marker.addTo(map);
+    if (marker) small.map.removeLayer(marker);
+    var icon = small.G.divIcon({ className: 'beacon-mark', iconSize: [24, 24], html: symbol(fields.symbol.value) });
+    marker = small.G.marker([lat, lon], { icon: icon, keyboard: false, interactive: false }).addTo(small.map);
   }
-  // mapka powstaje przy pierwszym otwarciu, gdy ma już wymiary; to wbudowana mapa, więc działa bez internetu
+  // mapka powstaje przy otwarciu okienka, gdy ma już wymiary, i znika razem z nim
   function showMap(lat, lon) {
-    if (!map) {
-      map = wektorSilnik.map('beacon-map').setView([lat, lon], 12);
-      wektorSilnik.control.zoom({ position: 'bottomright', zoomInTitle: Jezyk.t('Przybliż'), zoomOutTitle: Jezyk.t('Oddal') }).addTo(map);
-      map.on('click', function (e) { place(e.latlng.lat, e.latlng.lng); });
-    }
-    map.setStyle(app.config().map_tone);
-    map.invalidateSize();
-    map.setView([lat, lon], 12);
+    dropMap();
+    small = app.miniMap('beacon-map', lat, lon, 12);
+    small.map.on('click', function (e) { place(e.latlng.lat, e.latlng.lng); });
     place(lat, lon);
+  }
+  function dropMap() {
+    if (small) small.map.remove();
+    small = marker = null;
   }
 
   var icons = Ikony.picker($('beacon-symbol-list'), $('beacon-symbol-now'), function (code) {
@@ -110,7 +109,7 @@ window.Beacony = function (app) {
     showMap(b.lat === null ? 52.1 : b.lat, b.lon === null ? 19.4 : b.lon);
     fields.call.focus();
   }
-  function close() { dialog.hidden = true; paths.close(); }
+  function close() { dialog.hidden = true; paths.close(); dropMap(); }
   function done(items) {
     return save(items).then(function () { close(); draw(); }, function (e) { status.textContent = e.message; });
   }

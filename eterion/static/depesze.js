@@ -4,14 +4,14 @@ window.Depesze = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, cross = Pomoc.cross, failed = Pomoc.failed, paint = Pomoc.paint;
   var ago = app.ago, clock = app.clock, wysylka = window.Wysylka();
   var chats = Object.create(null), chatPeer = null, chatRows = [];
-  var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('nadano'), potwierdzono: Jezyk.t('potwierdzono'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('nadano w całości, bez czekania na odpowiedź'),
+  var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('nadano, czeka na potwierdzenie'), potwierdzono: Jezyk.t('potwierdzono'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('nadano w całości, bez czekania na odpowiedź'),
     wyslano: Jezyk.t('nadano do siebie'), wrocilo: Jezyk.t('wróciła z eteru'), bez_nadawania: Jezyk.t('do siebie, bez nadawania'),
     zapowiedz: Jezyk.t('czekam na odpowiedź rozmówcy'), wysylanie: Jezyk.t('wysyłam'), odbieranie: Jezyk.t('odbieram'), niepelny: Jezyk.t('niepełny') };
 
   function goingText(s) {
     if (s.state === 'wysylanie') return s.left ? Jezyk.t('obrazek, zostało części: {0} z {1}').replace('{0}', s.left).replace('{1}', s.count) : Jezyk.t('obrazek, czeka na potwierdzenie');
     if (s.state === 'zapowiedz') return Jezyk.t('obrazek (części: {0}), czeka na odpowiedź').replace('{0}', s.count);
-    return Jezyk.t('depesza, czeka na potwierdzenie') + (s.tries > 1 ? Jezyk.t(', próba {0} z 5').replace('{0}', s.tries) : '');
+    return Jezyk.t('depesza, czeka na potwierdzenie') + (s.tries ? Jezyk.t(', próba {0} z 5').replace('{0}', s.tries) : '');
   }
   function drawChats() {
     var list = Object.keys(chats).map(function (k) { return chats[k]; }), unread = 0, box = document.createDocumentFragment();
@@ -178,7 +178,7 @@ window.Depesze = function (app) {
       if (m.image && m.image.bits) li.appendChild(picture(m));
       if (m.image) li.appendChild(el('small', '', about(m.image)));
       if (m.dir === 'out') {
-        state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? Jezyk.t(', próba {0} z 5').replace('{0}', m.tries) : '');
+        state += ', ' + STATE[m.state] + (!m.image && m.tries && !/^(potwierdzono|wyslano)$/.test(m.state) ? Jezyk.t(', próba {0} z 5').replace('{0}', m.tries) : '');
         li.classList.add(m.state);
       }
       if (m.image) state += progress(m);
@@ -199,7 +199,8 @@ window.Depesze = function (app) {
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action) {
-        var b = el('button', '', action === 'cancel' ? Jezyk.t('Przerwij') : m.dir === 'in' ? Jezyk.t('Poproś o resztę') : Jezyk.t('Wyślij ponownie'));
+        // nadana depesza jeszcze się ponawia: przycisk mówi, co przerywa
+        var b = el('button', '', action === 'cancel' ? Jezyk.t(m.state === 'nadano' || m.state === 'przekazano' ? 'Przerwij ponawianie' : 'Przerwij') : m.dir === 'in' ? Jezyk.t('Poproś o resztę') : Jezyk.t('Wyślij ponownie'));
         b.onclick = function () { api('/api/chat', { action: action, id: m.id }); };
         small.appendChild(b);
       }
