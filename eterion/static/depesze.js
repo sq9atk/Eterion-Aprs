@@ -165,8 +165,8 @@ window.Depesze = function (app) {
     var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.textContent = '';
     chatRows.forEach(function (m) {
-      var li = el('li', m.dir), state = clock(m.ts).slice(0, 5);
-      // w rogu ikonki i znak nadawcy: mój albo rozmówcy
+      var li = el('li', m.dir), state = '';
+      // w rogu ikonki, godzina i znak nadawcy: mój albo rozmówcy
       var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? app.config().call : chatPeer));
       var drawn = m.image && m.image.bits;
       if (!drawn) li.appendChild(el('div', '', m.text));  // przy obrazku mówi on sam, a opis jest pod nim
@@ -181,14 +181,15 @@ window.Depesze = function (app) {
       if (m.image && m.dir === 'out' && m.image.long && m.state !== 'potwierdzono' && m.image.rounds > 2) {
         li.appendChild(el('small', '', Jezyk.t('Części nie dochodzą. Skróć ramki i wyślij obrazek jeszcze raz.')));
       }
-      var small = el('small', 'stan', state + ' ');
+      var small = el('small', 'stan', state.replace(/^, /, '') + ' ');
       // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
       var route = m.route ? m.route.split(',').join(', ') : '';
       if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
       else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
       ways(who, route, m.dir);
       if (!m.image || m.dir === 'out') who.appendChild(packetsButton(m.id, m.dir === 'in'));
-      who.appendChild(name);  // znak zostaje w samym rogu, ikonki przed nim
+      who.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
+      who.appendChild(name);  // znak zostaje w samym rogu, reszta przed nim
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action) {
@@ -202,7 +203,7 @@ window.Depesze = function (app) {
         push.onclick = function () { api('/api/chat', { action: 'push', id: m.id }); };
         small.appendChild(push);
       }
-      li.appendChild(small);
+      if (state || small.children.length) li.appendChild(small);
       box.appendChild(li);
     });
     if (bottom) box.scrollTop = box.scrollHeight;

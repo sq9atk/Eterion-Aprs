@@ -59,6 +59,10 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 .dialog.sized #beacon-map { flex: 1 0 240px; }
 .dialog h2 { margin: 0 0 calc(10px * var(--s)); font-size: calc(18px * var(--t)); }
 .dialog .grip { cursor: move; touch-action: none; }
+[data-corner=nw], [data-corner=nw] * { cursor: nw-resize !important; }
+[data-corner=ne], [data-corner=ne] * { cursor: ne-resize !important; }
+[data-corner=sw], [data-corner=sw] * { cursor: sw-resize !important; }
+[data-corner=se], [data-corner=se] * { cursor: se-resize !important; }
 .dialog h2 { padding-right: calc(68px * var(--u)); }
 .dialog .move, .dialog .shut { position: absolute; top: calc(10px * var(--u)); right: calc(44px * var(--u)); padding: calc(4px * var(--u)); color: var(--dim); }
 .dialog .shut { right: calc(10px * var(--u)); width: calc(28px * var(--u)); height: calc(28px * var(--u)); padding: 0; border: 0; background: none; font-size: calc(18px * var(--u)); line-height: calc(28px * var(--u)); }
@@ -125,7 +129,7 @@ header .link:hover { background: #ffffff1c; }
 header #search { width: calc(133px * var(--m)); min-width: 0; padding: calc(4px * var(--s)) calc(26px * var(--u)) calc(4px * var(--s)) calc(8px * var(--s) + 20px * var(--u)); border: 0; border-radius: 3px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
 header #search:placeholder-shown { padding-right: calc(4px * var(--s)); }  /* puste pole nie ma krzyżyka, więc napis bierze jego miejsce */
 #search::placeholder { color: #c6d3d6; }
-#search::-webkit-search-cancel-button { -webkit-appearance: none; }  /* mamy własny krzyżyk */
+#search::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }  /* mamy własny krzyżyk; nowszy WebKit chowa swój dopiero przez display */
 header #search-clear { position: absolute; right: 0; top: 0; bottom: 0; width: calc(26px * var(--u)); padding: 0; border: 0; background: none; color: #c6d3d6; }
 header #search-clear:hover { color: #fff; }
 
@@ -441,6 +445,7 @@ summary { cursor: pointer; }
 #messages .kto { float: right; margin: 0 0 calc(4px * var(--s)) calc(14px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .9; white-space: nowrap; }
 #messages canvas { display: block; max-width: 100%; height: auto; margin: 0 0 calc(6px * var(--s)); }
 #messages small { display: block; clear: both; margin-top: calc(3px * var(--s)); font-size: calc(12px * var(--t)); opacity: .75; }
+#messages .godzina { margin-right: calc(7px * var(--s)); font-weight: 400; }
 #messages .droga, #messages .kto button { display: inline-block; margin: 0 calc(7px * var(--s)) 0 0; vertical-align: -3px; }
 #messages .kto button { padding: 0; border: 0; background: none; color: inherit; }
 #messages .droga { cursor: help; }
@@ -754,7 +759,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .ciasne header .link { min-height: calc(26px * var(--u)); }
 .ciasne #beacon-setup { font-size: 0; }
 .ciasne #beacon-setup .ico { display: inline-block; }
-.ciasne #search-box { flex: 0 1 auto; min-width: 90px; }
+.ciasne #search-box { flex: 0 1 auto; min-width: 120px; }
 .ciasne { --side: calc(290px * var(--ms, 1)); }
 .ciasne .dialog { max-width: calc(100% - 8px); max-height: calc(100% - 8px); }
 
@@ -780,7 +785,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .mini .via { font-size: 0; padding: 0 calc(3px * var(--s)); line-height: 0; vertical-align: -1px; }
 .mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
-.mini header #search { width: calc(80px * var(--m)); }
+.mini header #search { width: calc(120px * var(--m)); }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
 .radios { margin: calc(8px * var(--s)) 0; }

@@ -334,22 +334,26 @@
 
   // Nieruszone okienko stoi w miejscu z home() albo, bez niego, na środku. Miejsce liczone jest od prawej krawędzi,
   // żeby „+” w „Oknie ustawień” nie uciekał spod kursora, gdy okienko rośnie. Zwraca funkcję, która ustawia je od nowa.
+  // Który róg okienka jest pod kursorem albo palcem ('nw', 'ne', 'sw', 'se' albo '')
+  function corner(box, p) {
+    var r = box.getBoundingClientRect(), near = p.identifier !== undefined ? 28 : 14;
+    var v = p.clientY - r.top < near ? 'n' : r.bottom - p.clientY < near ? 's' : '';
+    var h = p.clientX - r.left < near ? 'w' : r.right - p.clientX < near ? 'e' : '';
+    return v && h ? v + h : '';
+  }
+
   // Rozmiar okienka za dowolny róg; `moved` ustawia je tak, żeby przeciwległy róg został na miejscu.
   function sizable(box, moved) {
     var from = null, queued = false;
-    function corner(p) {
-      var r = box.getBoundingClientRect(), near = p.touched ? 28 : 14;
-      var v = p.clientY - r.top < near ? 'n' : r.bottom - p.clientY < near ? 's' : '';
-      var h = p.clientX - r.left < near ? 'w' : r.right - p.clientX < near ? 'e' : '';
-      return v && h ? v + h : '';
-    }
+    // klasa na okienku, żeby kursor rogu wygrał z kursorem tytułu, który w ten róg zachodzi
     box.addEventListener('mousemove', function (e) {
-      var c = corner(e);
-      box.style.cursor = c ? c + '-resize' : '';
+      var c = corner(box, e);
+      if ((box.dataset.corner || '') !== c) box.dataset.corner = c;
     });
+    box.addEventListener('mouseleave', function () { box.dataset.corner = ''; });
     // na przycisku w rogu (krzyżyk) klika się przycisk
     draggable(box, function (p) {
-      var c = !(p.target.closest && p.target.closest('button, input, select, textarea, a')) && corner({ clientX: p.clientX, clientY: p.clientY, touched: p.identifier !== undefined });
+      var c = !(p.target.closest && p.target.closest('button, input, select, textarea, a')) && corner(box, p);
       if (!c) return false;
       var r = box.getBoundingClientRect();
       from = { c: c, x: p.clientX, y: p.clientY, width: r.width, height: r.height, right: innerWidth - r.right, top: r.top };
@@ -394,6 +398,7 @@
       handle.classList.add('grip');
       handle.title = Jezyk.t('Przeciągnij, żeby przesunąć okienko');
       draggable(handle, function (p) {
+        if (corner(box, p)) return false;  // róg rozciąga, nie przesuwa
         var r = box.getBoundingClientRect();
         grabbed = { x: innerWidth - r.right + p.clientX, y: r.top - p.clientY };
       }, function (p) {

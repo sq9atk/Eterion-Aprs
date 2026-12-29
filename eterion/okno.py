@@ -418,7 +418,8 @@ def run(url, port, fullscreen=False):
 
         def edge_cursor(self, _, event):
             edge = None if event.type == Gdk.EventType.LEAVE_NOTIFY else self.edge(event)
-            name = edge and edge.value_nick.replace('north', 'n').replace('south', 's').replace(
+            # lewy górny róg ma w GTK numer 0, więc pytamy o None, nie o prawdziwość
+            name = None if edge is None else edge.value_nick.replace('north', 'n').replace('south', 's').replace(
                 'west', 'w').replace('east', 'e').replace('-', '') + '-resize'
             self.get_window().set_cursor(Gdk.Cursor.new_from_name(self.get_display(), name) if name else None)
             return False
