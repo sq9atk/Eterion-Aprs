@@ -194,7 +194,7 @@ window.Depesze = function (app) {
         small.appendChild(b);
       }
       if (m.image && m.dir === 'out' && /^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state)) {
-        var push = el('button', '', m.state === 'bez_odpowiedzi' ? Jezyk.t('⏩ Nadaj jeszcze raz') : Jezyk.t('⏩ Nie czekaj'));
+        var push = el('button', '', m.state === 'bez_odpowiedzi' ? Jezyk.t('Nadaj jeszcze raz') : Jezyk.t('⏩ Nie czekaj'));
         push.title = Jezyk.t('Nadaj zapowiedź i od razu wszystkie części, bez czekania na odpowiedź. Dla rozmówcy, który tylko odbiera.');
         push.onclick = function () { api('/api/chat', { action: 'push', id: m.id }); };
         small.appendChild(push);
