@@ -168,6 +168,11 @@ window.Depesze = function (app) {
       var li = el('li', m.dir), state = '';
       // w rogu ikonki, godzina i znak nadawcy: mój albo rozmówcy
       var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? app.config().call : chatPeer));
+      var remove = who.insertBefore(el('button', 'usun', '✕'), name);
+      remove.type = 'button';
+      remove.title = Jezyk.t('Usuń wiadomość');
+      remove.setAttribute('aria-label', remove.title);
+      twice(remove, Jezyk.t('Usunąć?'), function () { api('/api/chat', { action: 'remove', id: m.id }).catch(function (e) { chatError(e.message); }); });
       var drawn = m.image && m.image.bits;
       if (!drawn) li.appendChild(el('div', '', m.text));  // przy obrazku mówi on sam, a opis jest pod nim
       if (m.image && m.image.bits) li.appendChild(picture(m));
@@ -320,6 +325,10 @@ window.Depesze = function (app) {
     pictures = {};
     drawMessages();
   }
+  function removed(id) {
+    chatRows = chatRows.filter(function (r) { return r.id !== id; });
+    drawMessages();
+  }
   function message(m) {
     if (m.peer !== chatPeer) return;
     var i = chatRows.findIndex(function (r) { return r.id === m.id; });
@@ -329,5 +338,5 @@ window.Depesze = function (app) {
   }
 
   return { open: openChat, packets: showPackets, draw: drawChats, peer: function () { return chatPeer; },
-    seed: seed, changed: changed, gone: gone, cleared: cleared, message: message };
+    seed: seed, changed: changed, gone: gone, cleared: cleared, removed: removed, message: message };
 };

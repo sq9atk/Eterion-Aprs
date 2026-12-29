@@ -287,6 +287,12 @@ class Store(object):
                             'WHERE peer=?', (peer, peer))
             self.db.commit()
 
+    def delete_message(self, message_id):
+        with self.lock:
+            self.db.execute('DELETE FROM images WHERE message_id=?', (message_id,))
+            self.db.execute('DELETE FROM messages WHERE id=?', (message_id,))
+            self.db.commit()
+
     def clear_chat(self, peer):
         """Kasuje wiadomości, a rozmowa i jej ścieżka zostają."""
         with self.lock:

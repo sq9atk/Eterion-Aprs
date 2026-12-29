@@ -155,6 +155,15 @@ class ChatTest(unittest.TestCase):
         self.assertEqual([p['raw'].split('::', 1)[1] for p in self.engine.message_packets(got['id'])['packets']],
                          ['SP3ABC-1 :Hej{07'])
 
+    def test_usuniecie_jednej_depeszy(self):
+        self.engine.chat_send('SQ9XYZ', 'raz')
+        self.engine.chat_send('SQ9XYZ', 'dwa')
+        first = self.engine.store.messages('SQ9XYZ')[0]
+        self.engine.chat_action('remove', message_id=first['id'])
+        self.run_for(10)
+        self.assertEqual(self.sent(), [':SQ9XYZ   :dwa{2'])  # usunięta już nie idzie w eter
+        self.assertEqual(self.rows(), [('out', 'dwa', 'przekazano')])
+
     def test_reply_ack(self):
         self.engine.chat_send('SQ9XYZ', 'raz')
         self.run_for(1)

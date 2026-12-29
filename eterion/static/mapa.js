@@ -127,7 +127,7 @@ window.Mapa = function (app) {
   }
   function drawScale() {
     skala.box.setAttribute('data-tlo', $('skala-tlo').value);
-    skala.draw(map, { km: $('skala-km').checked, miles: $('skala-mile').checked }, app.scales.k, 13 * app.textSize() * app.scales.k);
+    skala.draw(map, { km: $('skala-km').checked, miles: $('skala-mile').checked, pion: $('skala-pion').checked }, app.scales.k, 13 * app.textSize() * app.scales.k);
   }
   // przyciski, podziałka i okienko zakładek powstają raz i przechodzą na każdą następną mapę
   function mount() {
@@ -171,6 +171,8 @@ window.Mapa = function (app) {
     $(id).checked = localStorage.getItem(id) !== '0';
     $(id).onchange = function () { localStorage.setItem(id, this.checked ? '1' : '0'); drawScale(); };
   });
+  $('skala-pion').checked = localStorage.getItem('skala-pion') === '1';
+  $('skala-pion').onchange = function () { localStorage.setItem('skala-pion', this.checked ? '1' : '0'); drawScale(); };
   var skala = window.Skala(), gestosc = window.Gestosc();
   $('skala-tlo').onchange = function () { localStorage.setItem('skala-tlo', this.value); drawScale(); };
   // numer powiększenia między plusem a minusem; samo pokazuje, nie jest przyciskiem
@@ -337,7 +339,10 @@ window.Mapa = function (app) {
   var back = localStorage.getItem('skala-tlo');
   $('skala-tlo').value = /^[0-2]$/.test(back) ? back : '0';
   drawScale();
-  buttons = [ownButton, bookmarkButton, reliefButton, gridButton];
+  var gearButton = mapButton(Jezyk.t('Ustawienia mapy'),
+    'M8 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M6.700 1h2.600l.4 2 1.3.6 1.800-1.1 1.800 1.800-1.1 1.800.5 1.200 2 .4v2.600l-2 .4-.5 1.300 1.100 1.700-1.800 1.800-1.800-1.100-1.300.6-.4 2h-2.600l-.4-2-1.300-.6-1.700 1.100-1.800-1.800 1.100-1.700-.6-1.300-2-.4v-2.600l2-.4.6-1.200-1.100-1.800 1.800-1.800 1.700 1.100 1.300-.6z',
+    function () { app.openSettings('set-mapa-wyglad'); });
+  buttons = [ownButton, bookmarkButton, reliefButton, gridButton, gearButton];
   mount();
 
   function showOwn() {
@@ -924,7 +929,7 @@ window.Mapa = function (app) {
   function spiderfy(m) {
     if (spreadOf(m)) return false;
     collapse();
-    if (!$('rozsuwanie').checked || map.getZoom() < 10) return false;  // przy mniejszym zoomie klik działa jak dotąd, bez rozsuwania
+    if (!$('rozsuwanie').checked || crowd) return false;  // przy agregacji (kolorowe pola) nie ma czego rozsuwać
     var size = iconSize()[0], c = map.latLngToContainerPoint(m.getLatLng());
     // ikona z nazwą wystaje poza kwadrat ikony, więc za nakładające się uznajemy stacje bliżej niż 30 px
     var near = Object.keys(markers).map(function (name) { return markers[name]; }).map(function (o) {

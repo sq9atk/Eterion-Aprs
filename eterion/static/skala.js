@@ -1,6 +1,6 @@
 'use strict';
 // Podziałka mapy: kilometry u góry, mile pod spodem, obie od tego samego zera i z tą samą liczbą.
-// Każdą można wyłączyć osobno. Dłuższa (mile) zajmuje przy 100% do 65% szerokości mapy; „Skala” w „Wymiarach” zmienia
+// Pionowa („Podziałka pionowa”) stoi obok siebie, z zerem na dole. Każdą można wyłączyć osobno. Dłuższa (mile) zajmuje przy 100% do 65% szerokości mapy; „Skala” w „Wymiarach” zmienia
 // długość, liczby i kreski. Jedna dla obu silników; kolory ma w style.css wg kolorów mapy.
 window.Skala = function () {
   var MILE = 1609.344;
@@ -25,20 +25,31 @@ window.Skala = function () {
     for (var i = 0; NICE[i] * unit > most; i++);
     return NICE[i] * unit;
   }
-  function fill(r, total, metres, unit, perMetre, font) {
+  function fill(r, total, metres, unit, perMetre, font, pion) {
     var width = Math.round(total * metres / perMetre);
-    r.row.style.width = width + 'px';
-    r.ticks.forEach(function (tick, i) { tick.style.left = Math.round(width * i / 8) + 'px'; });  // pełne piksele, żeby każda kreska była tak samo gruba
+    r.row.style.width = pion ? '' : width + 'px';
+    r.row.style.height = pion ? width + 'px' : '';
+    // pełne piksele, żeby każda kreska była tak samo gruba
+    r.ticks.forEach(function (tick, i) {
+      tick.style.left = pion ? '' : Math.round(width * i / 8) + 'px';
+      tick.style.top = pion ? Math.round(width * (8 - i) / 8) + 'px' : '';
+    });
+    r.labels.forEach(function (label, i) {
+      label.style.left = pion ? '' : i * 50 + '%';
+      label.style.top = pion ? 100 - i * 50 + '%' : '';
+    });
     var longest = 0;
     r.labels.forEach(function (label, i) {
       label.textContent = String(Math.round(total * i * 500) / 1000).replace('.', ',') + ' ' + unit;
       longest = Math.max(longest, label.textContent.length);
     });
-    r.labels[1].hidden = width / 2 < longest * font * 0.6;  // duże liczby na krótkiej podziałce zachodziłyby na siebie
+    r.labels[1].hidden = width / 2 < (pion ? font * 1.3 : longest * font * 0.6);  // duże liczby na krótkiej podziałce zachodziłyby na siebie
   }
   // show: { km, miles } co widać, size: wielkość z „Wymiarów”, font: wysokość liczb w px
   function draw(map, show, size, font) {
-    var width = map.getContainer().clientWidth;
+    var width = map.getContainer()[show.pion ? 'clientHeight' : 'clientWidth'];
+    box.classList.toggle('pion', !!show.pion);
+    miles.row.classList.toggle('sama', !show.km);  // sama rysuje się jak kilometrowa: kreski w górę
     km.row.hidden = !show.km;
     miles.row.hidden = !show.miles;
     box.hidden = !show.km && !show.miles;
@@ -46,9 +57,9 @@ window.Skala = function () {
     var most = Math.max(0.3 * width, Math.min(0.65 * size * width, width - 5 * font));  // zapas na margines i skrajne liczby
     var metre = 40075016 * Math.cos(map.getCenter().lat * Math.PI / 180) / (256 * Math.pow(2, map.getZoom()));  // w 1 px
     var total = nice(most * metre / MILE);
-    fill(miles, total, MILE, 'mi', metre, font);
-    if (total < 1) fill(km, total * 1000, 1, 'm', metre, font);  // poniżej kilometra w metrach
-    else fill(km, total, 1000, 'km', metre, font);
+    fill(miles, total, MILE, 'mi', metre, font, show.pion);
+    if (total < 1) fill(km, total * 1000, 1, 'm', metre, font, show.pion);  // poniżej kilometra w metrach
+    else fill(km, total, 1000, 'km', metre, font, show.pion);
   }
   return { box: box, draw: draw };
 };

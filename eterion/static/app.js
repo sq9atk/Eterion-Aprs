@@ -1785,6 +1785,7 @@
       bulletins: drawBulletins,
       chat: depesze.changed,
       'chat-gone': depesze.gone,
+      'message-gone': depesze.removed,
       'chat-cleared': depesze.cleared,
       'frames-old-cleared': function (before) {
         frames = frames.filter(function (f) { return f.ts >= before; });

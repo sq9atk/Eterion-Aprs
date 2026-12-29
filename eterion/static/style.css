@@ -279,6 +279,9 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 #tab-settings:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
 #tab-settings .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s)); }
 .section { border-bottom: 1px solid var(--line); }
+/* przeglądarki w telefonach same powiększają tekst w niektórych blokach („font boosting”) i tytuły sekcji wychodziły
+   różne; blok z podaną największą wysokością zostawiają w spokoju */
+.section, .section > summary { max-height: 999999px; }
 .section > summary { padding: calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0; font-weight: 600; font-size: calc(15px * var(--t)); }
 /* rozwinięta sekcja odcina się tłem: półprzezroczysta szarość rozjaśnia ciemne wyglądy, a jasne lekko przyciemnia */
 .section[open] { margin: 0 calc(-8px * var(--s)); padding: 0 calc(8px * var(--s)) calc(14px * var(--s)); background: var(--lift); }
@@ -439,12 +442,13 @@ summary { cursor: pointer; }
 #messages li + li { margin-top: calc(10px * var(--s)); }
 #messages li:first-child { margin-top: auto; }
 /* chmurka: moja po prawej w kolorze --mine, rozmówcy po lewej; znak w prawym górnym rogu, opis pod treścią */
-#messages li { max-width: 85%; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-radius: 10px; background: var(--bg2, var(--soft)); color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
+#messages li { max-width: 85%; min-width: 62%; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-radius: 10px; background: var(--bg2, var(--soft)); color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 2px; }
 #messages .out { align-self: flex-end; border-bottom-right-radius: 2px; background: var(--mine); }
 #messages .kto { float: right; margin: 0 0 calc(4px * var(--s)) calc(14px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .9; white-space: nowrap; }
 #messages canvas { display: block; max-width: 100%; height: auto; margin: 0 0 calc(6px * var(--s)); }
 #messages small { display: block; clear: both; margin-top: calc(3px * var(--s)); font-size: calc(12px * var(--t)); opacity: .75; }
+#messages .kto button.usun.armed { color: var(--bad); }
 #messages .godzina { margin-right: calc(7px * var(--s)); font-weight: 400; }
 #messages .droga, #messages .kto button { display: inline-block; margin: 0 calc(7px * var(--s)) 0 0; vertical-align: -3px; }
 #messages .kto button { padding: 0; border: 0; background: none; color: inherit; }
@@ -742,29 +746,45 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .skala-km i { bottom: 0; }
 .skala-km span { top: 0; }
 .skala-km:not([hidden]) + .skala-mile { margin-top: 7px; }
-.skala-mile::before, .skala-mile i { top: 0; }
-.skala-mile span { bottom: 0; }
+.skala-mile:not(.sama)::before, .skala-mile:not(.sama) i { top: 0; }
+.skala-mile:not(.sama) span { bottom: 0; }
+.skala-mile.sama::before, .skala-mile.sama i { bottom: 0; }
+.skala-mile.sama span { top: 0; }
+/* kreski na przemian: pełne na zerze, połowie i końcu, średnie na ćwiartkach, niskie między nimi */
+.skala i:nth-of-type(4n+3) { height: calc(8px * var(--ku)); }
+.skala i:nth-of-type(even) { height: calc(5px * var(--ku)); }
+/* pionowa: kilometry i mile obok siebie, zero na dole, kreski w prawo */
+.skala.pion > div { display: inline-block; vertical-align: bottom; width: 6em; height: 0; margin: 0 1px 0 0; }
+.skala.pion > div[hidden] { display: none; }
+.skala.pion > div::before { left: 0; right: auto; top: 0; bottom: -1px; width: 1px; height: auto; }
+.skala.pion i { left: 0; bottom: auto; width: calc(11px * var(--ku)); height: 1px; }
+.skala.pion i:nth-of-type(4n+3) { width: calc(8px * var(--ku)); height: 1px; }
+.skala.pion i:nth-of-type(even) { width: calc(5px * var(--ku)); height: 1px; }
+.skala.pion span { left: calc(14px * var(--ku)); bottom: auto; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
 
 /* Ikony zakładek i przycisków: widać je dopiero w małym oknie, zamiast napisów */
 .ico { display: none; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Małe okno (klasę ustawia app.js): napisy chowają się, zostają ikony, lampki i liczby */
 .ciasne nav { flex-wrap: nowrap; }
+.ciasne nav button { min-height: calc(40px * var(--u)); }
 :root.ciasne nav button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; font-size: 0; }
 .ciasne nav .ico { display: inline-block; width: calc(20.7px * var(--u)); height: calc(20.7px * var(--u)); }
 .ciasne nav b { font-size: calc(10px * var(--t)); vertical-align: top; }
 .ciasne nav b:empty { display: none; }
-.ciasne header .link span { display: none; }
-.ciasne header .link > * + * { margin-left: 0; }
+.ciasne header .link { padding-left: calc(5px * var(--s)); padding-right: calc(5px * var(--s)); font-size: calc(13px * var(--t)); }
+.ciasne header .link > * + * { margin-left: calc(6px * var(--s)); }
+.ciasne #link-mail span { font-size: 0; }
+.ciasne #link-mail span::after { content: "@"; font-size: calc(14px * var(--t)); }
 .ciasne header .link { min-height: calc(26px * var(--u)); }
 .ciasne #beacon-setup { font-size: 0; }
 .ciasne #beacon-setup .ico { display: inline-block; }
-.ciasne #search-box { flex: 0 1 auto; min-width: 120px; }
+.ciasne #search-box { flex: 1 1 96px; min-width: 96px; max-width: calc(200px * var(--m)); }
 .ciasne { --side: calc(290px * var(--ms, 1)); }
 .ciasne .dialog { max-width: calc(100% - 8px); max-height: calc(100% - 8px); }
 
-.ciasne #pasek { height: calc(40px * var(--m)); min-height: 40px; }
-.ciasne #pasek .p-box { min-width: 0; padding: 0 calc(10px * var(--s)); }
+.ciasne #pasek { height: calc(34px * var(--m)); min-height: 34px; }
+.ciasne #pasek .p-box { min-width: 0; padding: 0 calc(8px * var(--s)); }
 .ciasne #pasek small, .ciasne .p-bar { display: none; }
 .ciasne #pasek .p-lamps { align-items: center; font-size: 0; line-height: 0; }
 .ciasne .p-lamps span { display: block; line-height: 0; }
@@ -774,9 +794,11 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .ciasne #p-call, .ciasne .p-range b, .ciasne #p-left { font-size: calc(15px * var(--t)); }
 .ciasne #p-mode b { font-size: calc(13px * var(--t)) !important; }
 .ciasne #p-left::before { content: "TX "; color: var(--p-dim); }
-.ciasne #pasek #p-last { min-width: calc(100px * var(--m)); }
+.ciasne #pasek #p-last { min-width: calc(70px * var(--m)); }
 .ciasne #p-last svg { width: calc(28px * var(--u)); height: calc(28px * var(--u)); }
-.ciasne .p-traffic canvas { width: calc(90px * var(--u)); height: calc(24px * var(--u)); }
+.ciasne #pasek .p-clock { display: none; }
+.ciasne #pasek .p-traffic { display: block; }
+.ciasne .p-traffic canvas { width: calc(70px * var(--u)); height: calc(22px * var(--u)); }
 
 /* Stopniowe chowanie (klasy ustawia app.js). Pełne dane zostają w widoku stacji */
 .zwarte #stations .path, .zwarte #stations button.write { display: none; }
@@ -785,7 +807,7 @@ input[type=checkbox], input[type=radio] { width: calc(13px * var(--u, 1)); heigh
 .mini .via { font-size: 0; padding: 0 calc(3px * var(--s)); line-height: 0; vertical-align: -1px; }
 .mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
-.mini header #search { width: calc(120px * var(--m)); }
+.mini header #search { width: 100%; }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
 .radios { margin: calc(8px * var(--s)) 0; }

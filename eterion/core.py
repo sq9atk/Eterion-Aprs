@@ -742,6 +742,13 @@ class Engine(object):
             if action in ('cancel', 'retry', 'push'):
                 getattr(self.chat, action)(message_id)
                 return
+            if action == 'remove':  # razem z tym, co jeszcze miało pójść
+                row = self.store.message(message_id)
+                if row:
+                    self.store.delete_message(message_id)
+                    self._publish('message-gone', message_id)
+                    self._publish('chat', self.store.chat(row['peer']))
+                return
             peer = self._peer(peer)
             if action == 'path':
                 self.store.set_chat(peer, None if path is None else cfg.valid_path(path), self._chat_ways(ways))
