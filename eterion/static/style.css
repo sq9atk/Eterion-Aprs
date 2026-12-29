@@ -241,7 +241,18 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames code, .raw { display: block; font: calc(12.5px * var(--t))/1.4 "IBM Plex Mono", "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; word-break: break-word; color: var(--dim); }
 
 #tab-station { padding: calc(12px * var(--s)); }
-#tab-station h2 { display: flex; align-items: center; margin: calc(12px * var(--s)) 0 2px; font-size: calc(20px * var(--t)); }
+#tab-station .head { margin-top: calc(12px * var(--s)); }
+#tab-station h2 { display: flex; align-items: center; margin: 0 0 2px; font-size: calc(20px * var(--t)); }
+#tab-station h2 small { margin-left: auto; font: 700 calc(12px * var(--t))/1.2 "Barlow", "DejaVu Sans", sans-serif; text-align: center; white-space: pre-line; }
+.links { display: flex; margin: calc(12px * var(--s)) 0; }
+.links > * { flex: 1; }
+.links > * + * { margin-left: calc(6px * var(--s)); }
+.links a { padding: calc(6px * var(--s)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; color: inherit; text-align: center; text-decoration: none; }
+#tab-station button.ssid { display: flex; align-items: center; width: 100%; text-align: left; }
+.ssid .name { margin-left: calc(8px * var(--s)); }
+.ssid small { margin-left: auto; color: var(--dim); }
+.raw .when { color: var(--dim); }
+.raw .frame { display: block; }
 #tab-station h2 > * + * { margin-left: calc(10px * var(--s)); }
 #tab-station p { margin: calc(4px * var(--s)) 0 calc(10px * var(--s)); }
 dl { display: grid; grid-template-columns: auto 1fr; grid-gap: calc(4px * var(--s)) calc(14px * var(--s)); margin: 0; }
@@ -883,7 +894,19 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski #stations .path, .plaski #frames .path { color: var(--path); }
 .plaski .via { background: none; color: var(--radio); }
 .plaski .via.net { color: var(--net); }
-.plaski #tab-station h3 { color: var(--ink); }
+.plaski #tab-station h3 { border-bottom: 2px solid var(--head-line); color: var(--head); }
+/* belka stacji: zaznaczony wiersz z APRSdroida, własna stacja na zielono, nad nią kreska jak pod tytułem */
+.plaski #tab-station .head { padding: calc(8px * var(--s)); border-top: 2px solid var(--kreska); background: var(--sel); }
+.plaski #tab-station .head.mine { background: var(--mine); }
+.plaski #tab-station .head h2, .plaski #tab-station .head small, .plaski .ssid .name { color: var(--call); }
+.plaski #tab-station .head p { margin-bottom: 0; }
+.plaski #tab-station .head .note { color: var(--net); font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
+.plaski .links a { border-width: 1px 0 0; border-color: var(--btn-line); border-radius: 2px; background: var(--btn); }
+.plaski .links a:hover { background: var(--btn-hover); }
+.plaski #tab-station button.ssid { border-width: 0 0 1px; border-color: var(--line); border-radius: 0; background: transparent; }
+.plaski #tab-station button.ssid:hover { background: var(--sel); }
+.plaski .raw.nadane .frame { color: var(--radio); }
+.plaski .raw .state { color: var(--call); }
 .plaski .section > summary { border-bottom: 2px solid var(--head-line); color: var(--head); }
 .plaski #frames li { border-left-color: transparent; }
 .plaski #frames button { border: 0; background: none; color: var(--call); }

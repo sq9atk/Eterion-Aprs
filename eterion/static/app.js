@@ -500,12 +500,16 @@
     if (s && s.lat !== undefined) map.setView([s.lat, s.lon], Math.max(map.getZoom(), zoom));
   }
 
+  function compass(bearing) { return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(bearing / 45) % 8]; }
+  // znak bez SSID i bez przedrostka bramek Echolink (EL-, ER-)
+  function baseCall(name) { return name.replace(/^E[LR]-/, '').split('-')[0]; }
+
   var stationRows = Object.create(null);
   function stationRow(s) {
     var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
     // APRSdroid: odległość z kierunkiem, pod nią godzina
     if (document.documentElement.classList.contains('droid')) {
-      when = (d ? kmText(d.km) + ' ' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d.bearing / 45) % 8] + '\n' : '') + (now() - s.ts < 86400 ? clock(s.ts).slice(0, -3) : ago(s.ts));
+      when = (d ? kmText(d.km) + ' ' + compass(d.bearing) + '\n' : '') + (now() - s.ts < 86400 ? clock(s.ts).slice(0, -3) : ago(s.ts));
     }
     var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? Jezyk.t('bez pozycji') : '');
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
@@ -877,11 +881,15 @@
     };
     box.appendChild(back);
     if (!s) { box.appendChild(el('p', 'empty', Jezyk.t('Tej stacji już nie ma na liście.'))); return; }
-    var h = el('h2');
+    // belka stacji jak w APRSdroidzie: znak, po prawej odległość z kierunkiem nad godziną, pod spodem opis
+    var d = distance(s), head = box.appendChild(el('div', 'head' + (config && s.name === config.call ? ' mine' : '')));
+    var h = head.appendChild(el('h2'));
     h.appendChild(symbol(s.symbol));
-    h.appendChild(el('span', '', s.name));
-    box.appendChild(h);
-    box.appendChild(el('p', '', ago(s.ts) + ', ' + howHeard(s)));
+    var title = h.appendChild(el('span', '', s.name));
+    if (document.documentElement.classList.contains('aprsdroid')) title.style.color = ageColor(now() - s.ts);
+    h.appendChild(el('small', '', (d ? kmText(d.km) + ' ' + compass(d.bearing) + '\n' : '') + stamp(s.ts).slice(0, -3)));
+    if (s.comment) head.appendChild(el('p', 'note', s.comment));
+    head.appendChild(el('p', '', ago(s.ts) + ', ' + howHeard(s)));
     // na górze, żeby nie trzeba było przewijać; tu także do stacji, która nie zgłosiła obsługi wiadomości
     if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
       var write = box.appendChild(el('button', 'main write-top', Jezyk.t('Wyślij depeszę')));
@@ -889,9 +897,8 @@
       var ask = box.appendChild(el('button', 'ask-top', Jezyk.t('Odpytaj')));
       ask.onclick = function () { zapytania.open(s.name); };
     }
-    var dl = el('dl'), d = distance(s);
+    var dl = el('dl');
     function row(label, value) { if (value) { dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', '', value)); } }
-    row(Jezyk.t('Opis'), s.comment);
     row(Jezyk.t('Status'), s.status);
     row(Jezyk.t('Program'), s.app);
     row(Jezyk.t('Odległość'), d && kmText(d.km) + ', ' + Jezyk.t('azymut') + ' ' + d.bearing + '°');
@@ -904,18 +911,38 @@
     row(Jezyk.t('Nadaje'), s.sender !== s.name && s.sender);
     row(Jezyk.t('Ramki'), String(s.count));
     box.appendChild(dl);
+    // na zewnątrz: aprs.fi zna też obiekty, QRZ.com tylko znaki krótkofalarskie
+    var links = box.appendChild(el('div', 'links')), sign = baseCall(s.name);
+    if (s.lat !== undefined) {
+      var show = links.appendChild(el('button', '', Jezyk.t('Pokaż na mapie')));
+      show.onclick = function () { showOnMap(s, 13); };
+    }
+    function link(text, url) {
+      var a = links.appendChild(el('a', '', text));
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    link('aprs.fi', 'https://aprs.fi/#!call=a%2F' + encodeURIComponent(s.name));
+    if (/^(?=.*\d)(?=.*[A-Z])[A-Z0-9]{3,7}$/.test(sign)) link('QRZ.com', 'https://www.qrz.com/db/' + sign);
+    var others = Object.keys(stations).filter(function (n) { return n !== s.name && baseCall(n) === sign; }).sort();
+    if (others.length) {
+      box.appendChild(el('h3', '', Jezyk.t('Inne SSID tego znaku')));
+      others.forEach(function (n) {
+        var o = stations[n], far = distance(o), b = box.appendChild(el('button', 'ssid'));
+        b.type = 'button';
+        b.appendChild(symbol(o.symbol));
+        b.appendChild(el('span', 'name', n));
+        b.appendChild(el('small', '', (far ? kmText(far.km) + ' ' + compass(far.bearing) + ', ' : '') + ago(o.ts)));
+        b.onclick = function () { select(n, true); };
+      });
+    }
     var from = s.sender || s.name;
     if (from !== config.call) {
       var hide = el('button', '', Jezyk.t('Zablokuj {0}').replace('{0}', from));
       hide.style.margin = '12px 8px 0 0';
       hide.onclick = function () { openTab('blocked'); block(from, true); };
       box.appendChild(hide);
-    }
-    if (s.lat !== undefined) {
-      var show = el('button', '', Jezyk.t('Pokaż na mapie'));
-      show.style.marginTop = '12px';
-      show.onclick = function () { showOnMap(s, 13); };
-      box.appendChild(show);
     }
     if (rows) {
       old = el('div', 'rows');
@@ -926,8 +953,11 @@
         twice(clear, Jezyk.t('Na pewno wyczyścić?'), function (b) { api('/api/clear', { what: 'frames', name: of }).catch(failed(b)); });
       }
       rows.forEach(function (f) {
-        var line = old.appendChild(el('code', 'raw', clock(f.ts) + '  ' + f.raw));
-        if (f.audio) line.insertBefore(decoders(f), line.firstChild);
+        var line = old.appendChild(el('code', 'raw' + (f.source === 'nadane' ? ' nadane' : '')));
+        if (f.audio) line.appendChild(decoders(f));
+        line.appendChild(el('span', 'when', clock(f.ts) + ' '));
+        line.appendChild(el('span', 'state', Jezyk.t(f.source === 'nadane' ? 'nadana' : f.source === 'radio' ? 'odebrana z radia' : 'odebrana z internetu')));
+        line.appendChild(el('span', 'frame', f.raw));
         if (f.app) line.appendChild(el('div', '', Jezyk.t('Program') + ': ' + f.app));
       });
     }
