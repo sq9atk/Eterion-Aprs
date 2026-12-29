@@ -1246,8 +1246,8 @@
 
   // --- beacon ---
 
-  // Za wcześnie na ręczne nadanie: sekundy z odpowiedzi programu odliczamy na żywo.
-  var beaconWaitEnd = 0, beaconTick = 0, beaconShown = '';
+  // Po każdym beaconie przez BEACON_GAP (core.py) nie można nadać następnego: przycisk szarzeje i odliczamy sekundy.
+  var BEACON_GAP = 30, beaconSending = false, beaconWaitEnd = 0, beaconTick = 0, beaconShown = '';
   // `parts`: czasy, z których widać tyle, ile się mieści (chowa je sam CSS); bez nich zwykły napis
   function showBeacon(text, parts) {
     var box = $('beacon-state'), key = parts ? parts.join('\n') : text;
@@ -1261,16 +1261,21 @@
     var wait = /można znów nadać za (\d+) s/.exec(error || '');
     if (wait) {
       beaconWaitEnd = Date.now() + wait[1] * 1000;
-      if (!beaconTick) beaconTick = setInterval(drawBeacon, 1000);
     } else if (error) beaconWaitEnd = 0;
-    var left = Math.ceil((beaconWaitEnd - Date.now()) / 1000);
+    var b = beaconState, button = $('beacon');
+    var left = Math.ceil(Math.max((beaconWaitEnd - Date.now()) / 1000, b.last ? b.last + BEACON_GAP - now() : 0));
+    button.disabled = beaconSending || left > 0;
+    button.classList.toggle('liczy', left > 0);
+    $('beacon-left').textContent = left > 0 ? left : '';
     if (left > 0) {
+      if (!beaconTick) beaconTick = setInterval(drawBeacon, 1000);
       showBeacon(Jezyk.t('Beacon można znów nadać za {0} s').replace('{0}', left));
+      $('beacon-state').classList.add('licznik');
       return;
     }
     clearInterval(beaconTick);
     beaconTick = 0;
-    var b = beaconState, sent = b.state === 'nadano' || b.state === 'przekazano', parts = [];
+    var sent = b.state === 'nadano' || b.state === 'przekazano', parts = [];
     if (error || (b.state && !sent)) { showBeacon(error || b.state); return; }
     if (sent && b.last) parts.push(Jezyk.t('Wysłano {0}').replace('{0}', ago(b.last)));
     if (parts.length && b.echo.length) parts.push(Jezyk.t('powtórzył {0}').replace('{0}', b.echo.join(', ')));
@@ -1278,10 +1283,9 @@
     showBeacon('', parts);
   }
   $('beacon').onclick = function () {
-    var button = this;
-    button.disabled = true;
-    api('/api/beacon', {}).then(function (b) { beaconState = b; drawBeacon(); }, function (e) { drawBeacon(e.message); })
-      .then(function () { setTimeout(function () { button.disabled = false; }, 1500); });
+    beaconSending = this.disabled = true;
+    api('/api/beacon', {}).then(function (b) { beaconSending = false; beaconState = b; drawBeacon(); },
+      function (e) { beaconSending = false; drawBeacon(e.message); });
   };
 
   // --- wybór ścieżki ---
