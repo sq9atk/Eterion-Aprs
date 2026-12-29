@@ -308,17 +308,17 @@ class ImageTest(unittest.TestCase):
     def test_podglad_pakietow(self):
         self.a.image_send('SQ9XYZ', picture())
         row = self.row(self.a)
-        packets = self.a.image_packets(row['id'])['packets']
+        packets = self.a.message_packets(row['id'])['packets']
         self.assertEqual(len(packets), row['image']['count'] + 1)
         self.assertEqual([p['sent'] for p in packets], [None] * len(packets))
         self.run_for(300)
-        sent = self.a.image_packets(row['id'])['packets']
+        sent = self.a.message_packets(row['id'])['packets']
         self.assertTrue(all(p['sent'] for p in sent))
         self.assertEqual([p['raw'].split(':', 3)[3] for p in sent], [p['raw'].split(':', 3)[3] for p in packets])
         self.assertEqual([p['raw'].split('::', 1)[1].split(':', 1)[1] for p in sent],
                          [t for t in self.texts('SP3ABC-1') if t.startswith(('Obrazek', '#%'))][:len(sent)])
         with self.assertRaises(config.ConfigError):
-            self.a.image_packets('0')
+            self.a.message_packets('0')
 
     def test_bez_nadawania(self):
         self.b.config = dict(self.b.config, transmit=False)

@@ -37,6 +37,15 @@ class SeparatePaths(unittest.TestCase):
         with self.assertRaisesRegex(config.ConfigError, 'APRS-IS'):
             engine.send_beacon()
 
+    def test_digi_has_level_of_its_last_radio_frame(self):
+        engine = core.Engine(Store(':memory:'), config.validate(BASE))
+        for raw, audio in (('SQ9AAA>APRS,SR9DIG*,WIDE2-1:x', '40(20/20)'), ('SR9DIG>APRS:y', '50(25/25)'),
+                           ('SQ9AAA>APRS,WIDE1*:z', '60(30/30)')):
+            engine.store.add_frame({'ts': 1, 'name': 'x', 'sender': raw.split('>')[0], 'raw': raw, 'source': 'radio', 'audio': audio})
+        digis = {'SR9DIG': {}, 'SQ9AAA': {}}
+        engine._heard_how(digis)
+        self.assertEqual(digis, {'SR9DIG': {'audio': '50(25/25)'}, 'SQ9AAA': {}})
+
     def test_bad_beacon_path(self):
         with self.assertRaisesRegex(config.ConfigError, 'Ścieżka beacona'):
             config.validate(dict(BASE, beacon={'path': 'WIDE7-7'}))

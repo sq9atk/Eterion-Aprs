@@ -13,7 +13,7 @@ from .bulletin import Bulletins
 from .chat import Chat
 from .store import FRAME_DAYS
 from .decode import decode, finite
-from .digis import Digis
+from .digis import Digis, used_hops, real
 from .direwolf import LOCAL
 from .images import MAX_INFO, MAX_PARTS, PARTS, gap, part_count
 from .links import AgwLink, AprsIsLink, KissLink
@@ -574,6 +574,7 @@ class Engine(object):
                     break
         out = self.digis.suggest(time.time(), self.config['call'], peer, back)
         out['default'] = self.config['path']
+        self._heard_how(out['digis'])
         with self.lock:
             for name, digi in out['digis'].items():
                 station = self.stations.get(name, {})
@@ -581,18 +582,46 @@ class Engine(object):
                     digi.update(lat=station['lat'], lon=station['lon'])
         return out
 
+    def _heard_how(self, digis):
+        """Dokłada każdemu digi poziom i dekodery ostatniej ramki, którą sami od niego odebraliśmy radiem."""
+        missing = set(digis)
+        for row in self.store.frames(2000):
+            if not missing:
+                return
+            if row['source'] != 'radio' or 'audio' not in row:
+                continue
+            used = used_hops(row['raw'].partition(':')[0].split(',')[1:])[0]
+            names = real(used)
+            if used and not names:
+                continue  # sam alias: nie wiadomo, kto to nadał
+            name = names[-1] if names else row['sender']
+            if name in missing:
+                missing.discard(name)
+                digis[name].update((k, row[k]) for k in ('audio', 'decoders') if k in row)
+
     # --- rozmowy ---
 
     def chat_messages(self, peer):
         return {'chat': self.store.chat(peer), 'messages': self.store.messages(peer)}
 
-    def image_packets(self, message_id):
+    def message_packets(self, message_id):
+        """Ramki jednej depeszy albo wysyłanego obrazka, do podglądu."""
         with self.lock:
             row = self.store.message(int(message_id)) if str(message_id).isdigit() else None
-            image = self.store.image(row['id']) if row and row['dir'] == 'out' else None
-            if not image:
-                raise cfg.ConfigError('Nie ma takiego wysyłanego obrazka')
-            return {'packets': self.chat.images.packets(row, image)}
+            if not row:
+                raise cfg.ConfigError('Nie ma takiej wiadomości')
+            image = self.store.image(row['id'])
+            if image:
+                if row['dir'] != 'out':
+                    raise cfg.ConfigError('Nie ma takiego wysyłanego obrazka')
+                return {'packets': self.chat.images.packets(row, image)}
+            # zwykła depesza: ramki, które naprawdę poszły albo przyszły, każda próba i droga osobno
+            to = row['peer'] if row['dir'] == 'out' else self.config['call']
+            wanted = ':{:<9}:{}'.format(to, row['text']) + ('{' + row['number'] if row['number'] else '')
+            ours = row['dir'] == 'out'
+            frames = self.store.frames_between(row['ts'] - 60, row['ts'] + 3600)
+            return {'packets': [{'raw': f['raw'], 'sent': f['ts']} for f in frames
+                                if wanted in f['raw'] and (f['source'] == 'nadane') == ours]}
 
     def chat_send(self, peer, text):
         peer = self._peer(peer)

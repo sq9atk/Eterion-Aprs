@@ -461,6 +461,9 @@ summary { cursor: pointer; }
 .paths h4 { margin: 0; padding: calc(7px * var(--s)) calc(10px * var(--s)) calc(4px * var(--s)); background: var(--soft); color: var(--dim); font-size: calc(12.5px * var(--t)); font-weight: 600; }
 .paths .list button { display: block; width: 100%; padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
 .paths .list b { margin-right: calc(6px * var(--s)); }
+.paths .list .digi-info { display: block; font-size: calc(12.5px * var(--t)); font-weight: 600; }
+.paths .list .dekodery { float: none; display: inline-block; margin: 0 0 0 calc(8px * var(--s)); vertical-align: middle; }
+.paths .list .dekodery svg { height: calc(10px * var(--u)); vertical-align: -1px; stroke: none; }
 .paths .list small { display: block; color: var(--dim); font-size: calc(12.5px * var(--t)); }
 .paths .list em { display: inline-block; margin-right: calc(5px * var(--s)); padding: 0 calc(6px * var(--s)); border-radius: 3px; background: var(--soft); color: var(--ink); font-size: calc(11.5px * var(--t)); font-style: normal; }
 .paths .list em.good { background: var(--radio); color: var(--bg); }

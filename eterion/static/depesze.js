@@ -111,17 +111,18 @@ window.Depesze = function (app) {
     if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? Jezyk.t(', zostało części: {0} z {1}').replace('{0}', m.image.left).replace('{1}', m.image.count) : Jezyk.t(', czekam na potwierdzenie')) : '';
     return m.state === 'odebrano' ? '' : (STATE[m.state] ? ', ' + STATE[m.state] : '') + Jezyk.t(', części: {0} z {1}').replace('{0}', got).replace('{1}', m.image.count);
   }
-  // --- ramki wysyłanego obrazka ---
+  // --- ramki depeszy albo wysyłanego obrazka ---
 
-  var shown = null;  // id depeszy, której pakiety są w okienku
-  function packetsButton(id) {
+  var shown = null, came = false;  // depesza, której pakiety są w okienku
+  function packetsButton(id, received) {
     var b = el('button', 'pakiety');
     b.type = 'button';
-    b.title = Jezyk.t('Pakiety obrazka');
+    b.title = Jezyk.t('Pakiety');
     b.setAttribute('aria-label', b.title);
     b.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>';
     b.onclick = function () {
       shown = id;
+      came = received;
       $('packets').textContent = '';
       $('packets').appendChild(spin(Jezyk.t('Wczytuję')));
       $('packets-dialog').hidden = false;
@@ -135,10 +136,11 @@ window.Depesze = function (app) {
     api('/api/packets/' + id).then(function (data) {
       if (id !== shown) return;
       list.textContent = '';
+      if (!data.packets.length) list.appendChild(el('li', '', Jezyk.t('Tych ramek nie ma już w dzienniku.')));
       data.packets.forEach(function (p) {
         var li = list.appendChild(el('li', p.sent ? 'nadany' : ''));
         li.appendChild(el('code', '', p.raw));
-        li.appendChild(el('small', '', p.sent ? Jezyk.t('nadano') + ' ' + clock(p.sent) : Jezyk.t('nie nadano')));
+        li.appendChild(el('small', '', p.sent ? (came ? Jezyk.t('odebrano') : Jezyk.t('nadano')) + ' ' + clock(p.sent) : Jezyk.t('nie nadano')));
       });
     }, function (e) { if (id === shown) { list.textContent = ''; list.appendChild(el('li', '', e.message)); } });
   }
@@ -184,7 +186,7 @@ window.Depesze = function (app) {
       if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
       else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
       ways(who, route, m.dir);
-      if (m.image && m.dir === 'out') who.appendChild(packetsButton(m.id));
+      if (!m.image || m.dir === 'out') who.appendChild(packetsButton(m.id, m.dir === 'in'));
       who.appendChild(name);  // znak zostaje w samym rogu, ikonki przed nim
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];

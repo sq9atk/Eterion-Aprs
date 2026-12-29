@@ -374,7 +374,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200 if data else 404, data or {'error': 'Nie ma takiej stacji'})
 
     def _get_packets(self, message_id):
-        self._send(200, self.server.engine.image_packets(message_id))
+        self._send(200, self.server.engine.message_packets(message_id))
 
     def _get_chat(self, peer):
         self._send(200, self.server.engine.chat_messages(peer))

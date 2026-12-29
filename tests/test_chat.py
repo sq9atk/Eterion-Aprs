@@ -144,6 +144,17 @@ class ChatTest(unittest.TestCase):
         self.assertEqual(self.sent(), [':SQ9XYZ   :dwa{2'])
         self.assertEqual(net.out, [])
 
+    def test_pakiety_depeszy(self):
+        self.engine.chat_send('SQ9XYZ', 'raz')
+        self.run_for(1)
+        out = self.engine.store.messages('SQ9XYZ')[-1]
+        packets = self.engine.message_packets(out['id'])['packets']
+        self.assertEqual([p['raw'].split('::', 1)[1] for p in packets], ['SQ9XYZ   :raz{1'])
+        self.hear(':SP3ABC-1 :Hej{07')
+        got = self.engine.store.messages('SQ9XYZ')[-1]
+        self.assertEqual([p['raw'].split('::', 1)[1] for p in self.engine.message_packets(got['id'])['packets']],
+                         ['SP3ABC-1 :Hej{07'])
+
     def test_reply_ack(self):
         self.engine.chat_send('SQ9XYZ', 'raz')
         self.run_for(1)

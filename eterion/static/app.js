@@ -1261,7 +1261,7 @@
 
   // --- wybór ścieżki ---
 
-  var pathPicker = window.Sciezki({ stations: function () { return stations; }, ago: ago, distance: distance, showPath: mapa.showPath });
+  var pathPicker = window.Sciezki({ stations: function () { return stations; }, ago: ago, distance: distance, decoders: decoders, showPath: mapa.showPath });
   field('path').oninput = function () { formDirty = true; };  // także po wybraniu z podpowiedzi
   pathPicker(field('path').parentNode, field('path'));
   field('beacon.path').oninput = field('path').oninput;
