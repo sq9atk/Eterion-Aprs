@@ -2,7 +2,13 @@
 // Zakładka „Depesze”: lista rozmów, otwarta rozmowa i jej ścieżka. Program przysyła zmiany zdarzeniami (changed, message…).
 window.Depesze = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, cross = Pomoc.cross, failed = Pomoc.failed, paint = Pomoc.paint;
-  var ago = app.ago, clock = app.clock, wysylka = window.Wysylka();
+  var ago = app.ago, clock = app.clock;
+  var wysylka = window.Wysylka({
+    show: function (form, peer) { showWays(form, waysOf(peer)); },
+    checked: checkedWays,
+    save: saveWays,
+    saved: function () { return waysSaved; }
+  });
   var chats = Object.create(null), chatPeer = null, chatRows = [];
   var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('wysłane, czeka na potwierdzenie'), potwierdzono: Jezyk.t('potwierdził'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('wysłane w całości, bez czekania na odpowiedź'),
     wyslano: Jezyk.t('wysłane do siebie'), wrocilo: Jezyk.t('wróciła z eteru'), bez_nadawania: Jezyk.t('do siebie, bez nadawania'),
@@ -455,11 +461,18 @@ window.Depesze = function (app) {
   var text = $('chat-send').elements.text;
   // „eter” i „net” pod polem zapisują się od razu; depesza czeka na ten zapis, żeby nie poszła starą drogą
   var waysSaved = Promise.resolve();
-  $('chat-send').elements.radio.onchange = $('chat-send').elements.aprsis.onchange = function () {
-    var peer = chatPeer;
-    waysSaved = api('/api/chat', { action: 'path', peer: peer, path: ownPath(peer), ways: checkedWays($('chat-send').elements) })
-      .then(function () { chatError(); count(); }, function (e) { if (peer === chatPeer) { drawPath(); chatError(e.message); } });
-  };
+  function saveWays(peer, form) {
+    var chosen = checkedWays(form);
+    waysSaved = api('/api/chat', { action: 'path', peer: peer, path: ownPath(peer), ways: chosen }).then(function () {
+      var chat = chats[peer] || (chats[peer] = { peer: peer, unread: 0, last: null, path: null });
+      chat.ways = chosen.length === 1 ? chosen[0] : null;
+      if (peer !== chatPeer) return;
+      showWays($('chat-send').elements, chat.ways);
+      chatError();
+      count();
+    }, function (e) { if (peer === chatPeer) { drawPath(); chatError(e.message); } });
+  }
+  $('chat-send').elements.radio.onchange = $('chat-send').elements.aprsis.onchange = function () { saveWays(chatPeer, $('chat-send').elements); };
   // Ptaszek kompresji pamiętamy osobno dla każdej rozmowy (rozmówca musi mieć nowego Eteriona), długość ramki wspólnie
   var counting = 0, asked = 0;
   var MOST = { plain: 500, packed: 5000 };  // znaków, jak MAX_PLAIN w core.py i MAX_CHARS w tekst.py

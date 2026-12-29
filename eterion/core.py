@@ -837,17 +837,17 @@ class Engine(object):
         width, height, bits, levels = self.picture(data)
         long = self._frame_length(data)
         parts = part_count(self._encoded(data, width, height, bits, levels), long)
-        way = self._image_way()
+        way = self._image_way(self._chat_ways(data['ways']) if 'ways' in data else None)
         if PARTS[long] > MAX_INFO and way == 'aprsis':
             way = 'tylko-radio'
         return {'parts': parts, 'seconds': parts * gap(long), 'max': MAX_PARTS, 'way': way}
 
-    def _image_way(self):
+    def _image_way(self, chosen=None):
         """Którędy teraz poszedłby obrazek: 'radio', 'aprsis', 'brak' połączenia albo 'wylaczone' nadawanie."""
         if not self.config['transmit']:
             return 'wylaczone'
         for way in self.ways():
-            if self.states.get(way, {}).get('state') == 'polaczono':
+            if (not chosen or way == chosen) and self.states.get(way, {}).get('state') == 'polaczono':
                 return way
         return 'brak'
 

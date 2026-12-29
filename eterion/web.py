@@ -295,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get('Content-Length', ''))
         except ValueError:
             length = -1
-        most = BIG if self.path == '/api/library' and self._allowed() else 131072  # obrazek 256×256 w szarościach to 88 kB
+        most = BIG if self.path == '/api/library' and self._allowed() else 524288  # obrazek 600×600 w szarościach to 480 kB
         if not 0 <= length <= most:
             self.close_connection = True
             return self._send(400, {'error': 'Złe zapytanie'})

@@ -53,6 +53,7 @@ window.JEZYK_EN = {
   "Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa też przy rysunku.": "Lightens shadows, dims bright areas and sharpens fine details. Also works on drawings.",
   "Szczegóły zdjęcia (HDR)": "Photo detail (HDR)",
   "Rozmiar, punktów": "Size, points",
+  "Którędy": "Via",
   "32": "32",
   "64": "64",
   "96": "96",

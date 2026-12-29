@@ -1,9 +1,9 @@
 'use strict';
 // Okienko wysyłania obrazka: wybór, zmniejszanie do czarnych i białych punktów, napisy (litery z czcionka.js), wysłanie.
-window.Wysylka = function () {
+window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, którą prowadzi depesze.js
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, choice = Pomoc.choice, paint = Pomoc.paint;
   var imageForm = (function (f) {
-    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi, at: f.at, band: f.band, outline: f.outline,
+    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi, radio: f.radio, aprsis: f.aprsis, at: f.at, band: f.band, outline: f.outline,
       font: choice(f.font), side: choice(f.side), look: choice(f.look),
       levels: choice(f.levels), frames: choice(f.frames), packing: choice(f.packing) };
   }($('image-dialog').querySelector('form').elements));
@@ -62,32 +62,37 @@ window.Wysylka = function () {
     }
   }
   /* Krój liter dla każdego boku obrazka: im większy obrazek, tym większe litery i więcej w nich punktów.
-     Liczba to wysokość kratki znaku. */
+     Liczba to wysokość kratki znaku, a „*2” to ten sam krój dwa razy większy. */
   var LETTERS = {
-    mala: { 32: '4x6', 64: '4x6', 96: '10', 128: '10', 192: '14', 256: '17' },
-    zwykla: { 32: '5x7', 64: '5x7', 96: '12', 128: '14', 192: '20', 256: '26' },
-    duza: { 32: '10', 64: '12', 96: '17', 128: '20', 192: '32', 256: '40' },
-    wielka: { 32: '14', 64: '17', 96: '20', 128: '26', 192: '40', 256: '52' }
+    mala: { 20: '4x6', 50: '4x6', 80: '5x7', 100: '10', 150: '12', 200: '14', 300: '20', 400: '26', 500: '32', 600: '40' },
+    zwykla: { 20: '4x6', 50: '5x7', 80: '10', 100: '12', 150: '17', 200: '20', 300: '32', 400: '40', 500: '52', 600: '32*2' },
+    duza: { 20: '5x7', 50: '10', 80: '14', 100: '17', 150: '26', 200: '32', 300: '52', 400: '32*2', 500: '40*2', 600: '52*2' },
+    wielka: { 20: '10', 50: '12', 80: '17', 100: '20', 150: '32', 200: '40', 300: '32*2', 400: '40*2', 500: '52*2', 600: '40*3' }
   };
+  /* Krój z LETTERS: czcionka z CZCIONKA i ile razy ją powiększyć */
+  function font(name) {
+    var part = name.split('*'), f = CZCIONKA[part[0]], times = +part[1] || 1;
+    return { data: f, times: times, w: f.w * times, h: f.h * times };
+  }
   /* Znak jako wiersze krycia od 0 do 3. `soft`: z wygładzonymi krawędziami, jeżeli krój je ma */
   function glyph(name, c, soft) {
-    var font = CZCIONKA[name], bits = soft && font.smooth ? 2 : 1, digits = Math.ceil(font.w * bits / 4);
+    var big = font(name), data0 = big.data, bits = soft && data0.smooth ? 2 : 1, digits = Math.ceil(data0.w * bits / 4);
     var at = CZCIONKA.znaki.indexOf(c), rows = [], x, y;
     if (at < 0) at = CZCIONKA.znaki.indexOf('?');
-    var data = bits > 1 ? font.smooth : font.rows;
-    for (y = 0; y < font.h; y++) {
-      var row = parseInt(data.substr((at * font.h + y) * digits, digits), 16);
-      rows.push([]);
-      for (x = 0; x < font.w; x++) {
-        var dot = Math.floor(row / Math.pow(2, (font.w - 1 - x) * bits)) % (1 << bits);
-        rows[y].push(bits > 1 ? dot : dot * 3);
+    var data = bits > 1 ? data0.smooth : data0.rows;
+    for (y = 0; y < data0.h; y++) {
+      var row = parseInt(data.substr((at * data0.h + y) * digits, digits), 16), wide = [];
+      for (x = 0; x < data0.w; x++) {
+        var dot = Math.floor(row / Math.pow(2, (data0.w - 1 - x) * bits)) % (1 << bits);
+        for (var i = 0; i < big.times; i++) wide.push(bits > 1 ? dot : dot * 3);
       }
+      for (var j = 0; j < big.times; j++) rows.push(wide);
     }
     return rows;
   }
   /* Tekst literami z punktów: wiersze, które się mieszczą, i liczba znaków, które się nie zmieściły */
   function layout(side, width) {
-    var name = LETTERS[imageForm.font.value][side], w = CZCIONKA[name].w, h = CZCIONKA[name].h;
+    var name = LETTERS[imageForm.font.value][side], w = font(name).w, h = font(name).h;
     var step = h + (h < 7 ? 0 : Math.max(1, Math.round(h / 10)));
     var pad = Math.max(2, Math.round(h / 7));  // odstęp napisu od krawędzi obrazka
     var columns = Math.max(1, Math.floor((width - 2) / w)), lines = [], line = '', most = Math.floor(side / step);
@@ -211,6 +216,11 @@ window.Wysylka = function () {
     write(black, p.w, h, text, from + above + text.air - text.cap, dark ? 0 : top, outline ? (dark ? top : 0) : null, top > 1);
     return { w: p.w, h: h, black: black };
   }
+  /* Bajty jako napis, po kawałku: duży obrazek nie mieści się w argumentach jednego wywołania */
+  function binary(bytes) {
+    for (var out = '', i = 0; i < bytes.length; i += 8192) out += String.fromCharCode.apply(null, bytes.slice(i, i + 8192));
+    return out;
+  }
   function drawImage() {
     clearTimeout(drawTimer);
     drawTimer = 0;
@@ -248,7 +258,7 @@ window.Wysylka = function () {
       if (black[i]) bytes[bytes.length - 1] |= 128 >> i % 8;
     }
     paint($('image-view'), w, p.h, function (k) { return black[k]; }, levels, 256);
-    ready = { w: w, h: p.h, levels: levels, bits: btoa(String.fromCharCode.apply(null, bytes)) };
+    ready = { w: w, h: p.h, levels: levels, bits: btoa(binary(bytes)) };
     $('image-ok').disabled = plain && !tall;
     clearTimeout(sizeTimer);
     imageInfo(Jezyk.t('Przeliczam obrazek'), false, true);
@@ -257,6 +267,7 @@ window.Wysylka = function () {
       if (!asked) return;
       asked.long = frameLength();
       asked.strong = strong();
+      asked.ways = ways.checked(imageForm);
       api('/api/image/size', asked).then(function (r) {
         if (asked !== ready) return;
         var big = r.parts > r.max;
@@ -266,7 +277,11 @@ window.Wysylka = function () {
         imageInfo(w + 'x' + p.h + ', ' + Jezyk.t('ramek z treścią:') + ' ' + r.parts + (stop ? '. ' + stop :
           r.way === 'aprsis' ? '. ' + Jezyk.t('Radio nie nadaje: pójdzie tylko przez internet, co najmniej {0}.').replace('{0}', time) : ', ' + Jezyk.t('co najmniej {0} nadawania').replace('{0}', time)) +
           (big ? '. ' + Jezyk.t('Za dużo, najwięcej {0}: zmniejsz rozmiar albo liczbę stopni.').replace('{0}', r.max) : ''), big || !!stop);
-      }, function (e) { if (asked === ready) imageInfo(e.message, true); });
+      }, function (e) {
+        if (asked !== ready) return;
+        $('image-ok').disabled = true;
+        imageInfo(e.message, true);
+      });
     }, 250);
   }
   var NO_WAY = { wylaczone: Jezyk.t('Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.'), brak: Jezyk.t('Brak połączenia z radiem i z APRS-IS.'),
@@ -440,6 +455,7 @@ window.Wysylka = function () {
     imageForm.hdr.value = 50;
     resetZoom();
     restoreChoices();
+    ways.show(imageForm, peer);
     $('image-title').textContent = Jezyk.t('Wyślij obrazek do {0}').replace('{0}', peer);
     $('image-work').hidden = true;
     $('image-ok').disabled = true;
@@ -476,6 +492,11 @@ window.Wysylka = function () {
   imageForm.caption.oninput = drawLater;
   // suwaki przeliczają obrazek dopiero po puszczeniu
   imageForm.font.onchange = imageForm.band.onchange = imageForm.outline.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.onchange = imageForm.hdr.onchange = drawImage;
+  // wybór drogi jest ten sam co pod polem depeszy i tak samo zapisuje się od razu
+  imageForm.radio.onchange = imageForm.aprsis.onchange = function () {
+    ways.save(imageTo, imageForm);
+    drawImage();
+  };
   $('image-shades').onclick = function (e) {
     var b = e.target.closest('button');
     if (!b) return;
@@ -502,7 +523,8 @@ window.Wysylka = function () {
     $('image-ok').disabled = true;
     var file = original, img = photo, mine = wanted;
     imageInfo(Jezyk.t('Wysyłam obrazek'), false, true);
-    api('/api/image', { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: frameLength(), strong: strong(), bits: ready.bits, digi: imageForm.digi.checked })
+    var sent = { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: frameLength(), strong: strong(), bits: ready.bits, digi: imageForm.digi.checked };
+    ways.saved().then(function () { return api('/api/image', sent); })
       .then(function () {
         if (!file) { if (mine === wanted) closeImage(); return; }
         imageInfo(Jezyk.t('Wysłane. Zapisuję oryginał w bibliotece'));

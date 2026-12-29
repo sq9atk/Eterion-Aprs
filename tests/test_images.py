@@ -289,7 +289,7 @@ class ImageTest(unittest.TestCase):
     def test_smieci_z_eteru(self):
         def hear(text, source='radio', src='SQ9XYZ'):
             self.a.on_frame(source, Frame(src, 'APRS', [], (':SP3ABC-1 :' + text).encode()))
-        for text in ('#%zz?f', '#%zz+', '#%zz!', '#%zz-', '#%zz:!abc', 'Obrazek 299x99 z Eterion #%zz=051b00000000',
+        for text in ('#%zz?f', '#%zz+', '#%zz!', '#%zz-', '#%zz:!abc', 'Obrazek 699x99 z Eterion #%zz=051b00000000',
                      'Obrazek 64x64 z Eterion #%zz=001b00000000', 'Obrazek 64x64 z Eterion #%zz=991b00000000'):
             hear(text)
         hear('Obrazek 64x64 z Eterion #%zz=051b00000000', 'aprsis')

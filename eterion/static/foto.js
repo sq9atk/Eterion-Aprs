@@ -43,7 +43,9 @@ window.Foto = (function () {
   }
   /* „HDR”: wyrównuje duże plamy światła i cienia, a drobne szczegóły wzmacnia. power 0-1 */
   function even(v, w, h, power) {
-    if (!power || Math.max.apply(null, v) - Math.min.apply(null, v) < .04) return v;
+    function top(a, b) { return Math.max(a, b); }  // w pętli: duży obrazek nie mieści się w argumentach jednego wywołania
+    function bottom(a, b) { return Math.min(a, b); }
+    if (!power || v.reduce(top) - v.reduce(bottom) < .04) return v;
     var base = smooth(v, w, h, Math.max(2, Math.round(Math.min(w, h) / 8))), middle = 0;
     base.forEach(function (x) { middle += x / base.length; });
     var goal = middle + (.5 - middle) * .6 * power;  // za ciemne zdjęcie rozjaśnia, za jasne przyciemnia
