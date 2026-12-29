@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Robi eterion/static/czcionka.js: dwa najmniejsze kroje z czcionek punktowych X11 „misc-fixed” (domena publiczna,
 pakiet xfonts-base), większe z DejaVu Sans Mono Bold (licencja Bitstream Vera, pakiet fonts-dejavu-core) liczonej
-bez wygładzania. Potrzebuje Pillow, tylko do tego skryptu.
+bez wygładzania i drugi raz z wygładzeniem (cztery odcienie krawędzi, dla obrazków w szarościach). Potrzebuje Pillow, tylko do tego skryptu.
 
     python3 tools/czcionka.py
 """
@@ -77,7 +77,8 @@ def read(path):
 
 
 def printed(most):
-    """Jak read(), z największego rozmiaru DejaVu, który mieści się w kratce o wysokości `most`."""
+    """Jak read(), z największego rozmiaru DejaVu, który mieści się w kratce o wysokości `most`. Do tego ten sam
+    krój wygładzony: wiersze po dwa bity na punkt."""
     for size in range(most + 4, 5, -1):
         font = ImageFont.truetype(PRINTED, size)
         boxes = [font.getbbox(char, mode='1') for char in CHARS]
@@ -85,28 +86,35 @@ def printed(most):
         if bottom - top <= most:
             break
     width, height = int(round(font.getlength('M'))), bottom - top
-    glyphs = {}
-    for char in CHARS:
-        image = Image.new('1', (width, height))
+
+    def rows(char, mode, bits, value):
+        image = Image.new(mode, (width, height))
         draw = ImageDraw.Draw(image)
-        draw.fontmode = '1'
-        draw.text((0, -top), char, font=font, fill=1)
-        glyphs[char] = [sum(1 << (width - 1 - x) for x in range(width) if image.getpixel((x, y))) for y in range(height)]
-    return glyphs, width, height
+        draw.fontmode = mode
+        draw.text((0, -top), char, font=font, fill=255)
+        return [sum(value(image.getpixel((x, y))) << bits * (width - 1 - x) for x in range(width)) for y in range(height)]
+
+    glyphs = {char: rows(char, '1', 1, lambda v: int(bool(v))) for char in CHARS}
+    smooth = {char: rows(char, 'L', 2, lambda v: (v * 3 + 127) // 255) for char in CHARS}
+    return glyphs, width, height, smooth
 
 
 def main():
     fonts = []
     read_all = [(name, read(FONTS + name + '.pcf.gz')) for name in NAMES]
     read_all += [(str(most), printed(most)) for most in HEIGHTS]
-    for name, (glyphs, width, height) in read_all:
-        digits = (width + 3) // 4
-        rows = ''.join('{:0{}x}'.format(row, digits) for char in CHARS for row in glyphs[char])
-        fonts.append("  '{}': {{ w: {}, h: {}, rows: '{}' }}".format(name, width, height, rows))
+    def packed(glyphs, digits):
+        return ''.join('{:0{}x}'.format(row, digits) for char in CHARS for row in glyphs[char])
+
+    for name, (glyphs, width, height, *smooth) in read_all:
+        entry = "w: {}, h: {}, rows: '{}'".format(width, height, packed(glyphs, (width + 3) // 4))
+        if smooth:
+            entry += ", smooth: '{}'".format(packed(smooth[0], (width + 1) // 2))
+        fonts.append("  '{}': {{ {} }}".format(name, entry))
     chars = CHARS.replace('\\', '\\\\').replace('"', '\\"')
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('// Kroje punktowe: X11 „misc-fixed” i DejaVu Sans Mono, robi je tools/czcionka.py.\n'
-                '// Każdy wiersz znaku to liczba szesnastkowa po jednej cyfrze na cztery punkty szerokości.\n'
+                '// Każdy wiersz znaku to liczba szesnastkowa: w rows bit na punkt, w smooth dwa bity (krycie 0–3).\n'
                 'window.CZCIONKA = {{\n  znaki: "{}",\n{}\n}};\n'.format(chars, ',\n'.join(fonts)))
 
 

@@ -60,14 +60,19 @@ window.Wysylka = function () {
     duza: { 32: '10', 64: '12', 96: '17', 128: '20', 192: '32', 256: '40' },
     wielka: { 32: '14', 64: '17', 96: '20', 128: '26', 192: '40', 256: '52' }
   };
-  /* Punkty znaku jako wiersze zer i jedynek */
-  function glyph(name, c) {
-    var font = CZCIONKA[name], digits = Math.ceil(font.w / 4), at = CZCIONKA.znaki.indexOf(c), rows = [], x, y;
+  /* Znak jako wiersze krycia od 0 do 3. `soft`: z wygładzonymi krawędziami, jeżeli krój je ma */
+  function glyph(name, c, soft) {
+    var font = CZCIONKA[name], bits = soft && font.smooth ? 2 : 1, digits = Math.ceil(font.w * bits / 4);
+    var at = CZCIONKA.znaki.indexOf(c), rows = [], x, y;
     if (at < 0) at = CZCIONKA.znaki.indexOf('?');
+    var data = bits > 1 ? font.smooth : font.rows;
     for (y = 0; y < font.h; y++) {
-      var bits = parseInt(font.rows.substr((at * font.h + y) * digits, digits), 16);
+      var row = parseInt(data.substr((at * font.h + y) * digits, digits), 16);
       rows.push([]);
-      for (x = 0; x < font.w; x++) rows[y].push(Math.floor(bits / Math.pow(2, font.w - 1 - x)) % 2);
+      for (x = 0; x < font.w; x++) {
+        var dot = Math.floor(row / Math.pow(2, (font.w - 1 - x) * bits)) % (1 << bits);
+        rows[y].push(bits > 1 ? dot : dot * 3);
+      }
     }
     return rows;
   }
@@ -92,8 +97,11 @@ window.Wysylka = function () {
       var left = Math.floor((w - line.length * text.w) / 2);
       line.split('').forEach(function (c, k) {
         if (c === ' ') return;
-        glyph(text.name, c).forEach(function (row, y) {
-          row.forEach(function (on, x) { if (on) dots.push([left + k * text.w + x, top + n * text.step + y]); });
+        glyph(text.name, c, ink > 1).forEach(function (row, y) {
+          row.forEach(function (cover, x) {
+            var value = Math.round(cover * ink / 3);
+            if (value) dots.push([left + k * text.w + x, top + n * text.step + y, value]);
+          });
         });
       });
     });
@@ -101,7 +109,7 @@ window.Wysylka = function () {
     dots.forEach(function (d) {  // biała obwódka, żeby litery było widać na ciemnym tle
       for (var y = -edge; y <= edge; y++) for (var x = -edge; x <= edge; x++) put(d[0] + x, d[1] + y, 0);
     });
-    dots.forEach(function (d) { put(d[0], d[1], ink); });
+    dots.forEach(function (d) { put(d[0], d[1], d[2]); });
   }
   /* Kadr zmniejszony do pola, w odcieniach szarości. Przy powiększeniu kadr wypełnia całe pole, jeśli zdjęcia starcza */
   function grays(maxW, maxH) {
