@@ -330,6 +330,31 @@
     if (step) { e.preventDefault(); setSplit(sideSize() + (swapped() ? -step : step)); }
   };
 
+  // --- wysokość pola depeszy: 2–8 wierszy, uchwyt nad polem ---
+
+  var rowsGrip = $('chat-rows'), rowsFrom = null;
+  function chatLines() { return +rootStyle.getPropertyValue('--wiersze') || 2; }
+  function setChatLines(n) {
+    var list = $('messages'), atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 5;
+    n = Math.max(2, Math.min(8, Math.round(n) || 2));
+    rootStyle.setProperty('--wiersze', n);
+    localStorage.setItem('wiersze-depeszy', n);
+    if (atEnd) list.scrollTop = list.scrollHeight;  // ostatnia chmurka nie chowa się pod wyższym polem
+  }
+  setChatLines(localStorage.getItem('wiersze-depeszy'));
+  draggable(rowsGrip, function (p) {
+    rowsFrom = { y: p.clientY, lines: chatLines(), line: parseFloat(getComputedStyle($('chat-send').elements.text).lineHeight) || 20 };
+    document.body.classList.add('rowing');
+  }, function (p) {
+    var n = rowsFrom.lines + (rowsFrom.y - p.clientY) / rowsFrom.line;
+    if (Math.round(n) !== chatLines()) setChatLines(n);
+  }, function () { document.body.classList.remove('rowing'); });
+  rowsGrip.ondblclick = function () { setChatLines(2); };
+  rowsGrip.onkeydown = function (e) {
+    var step = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if (step) { e.preventDefault(); setChatLines(chatLines() + step); }
+  };
+
   // --- okienka: przesuwanie za nagłówek albo czterostrzałkę, rozmiar za rogi i zamykanie krzyżykiem ---
 
   // Nieruszone okienko stoi w miejscu z home() albo, bez niego, na środku. Miejsce liczone jest od prawej krawędzi,
@@ -976,6 +1001,26 @@
     if (first && first.getBoundingClientRect().bottom > scroller('station').getBoundingClientRect().bottom) first.scrollIntoView(false);
   }
 
+  function writeButton(box, name, text) {
+    if (!name || config && name === config.call) return;
+    box.appendChild(el('button', 'main write-top', text || Jezyk.t('Wyślij depeszę'))).onclick = function () { depesze.open(name); };
+  }
+  // karta stacji wysłana depeszą; format czyta `cardLink` w depesze.js, więc słowa „Stacja” nie tłumaczymy
+  function cardText(s) {
+    var text = 'Stacja ' + s.name + ', ' + (s.lat === undefined ? 'bez pozycji' : s.lat.toFixed(5) + ',' + s.lon.toFixed(5));
+    var room = 67 - text.length - 2;  // całość w jednej ramce
+    return text + (s.comment && room > 5 ? ', ' + s.comment.slice(0, room).trim() : '');
+  }
+  function cardButton(box, s) {
+    box.appendChild(el('button', 'ask-top', Jezyk.t('Wyślij kartę depeszą'))).onclick = function () { depesze.sendCard(cardText(s)); };
+  }
+  var card = null;  // stacja z depeszy, której nie ma na naszej liście: tylko znak i pozycja
+  function openCard(name, lat, lon) {
+    card = stations[name] ? null : { name: name, lat: lat, lon: lon };
+    select(name);
+    var s = stations[name] || card;
+    if (s.lat !== undefined) showOnMap(s, 12);
+  }
   function drawDetails(rows) {
     var s = picked ? fromFrame(picked) : stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
@@ -987,7 +1032,15 @@
       openTab(stationFrom);
     };
     box.appendChild(back);
-    if (!s) { box.appendChild(el('p', 'empty', Jezyk.t('Tej stacji już nie ma na liście.'))); return; }
+    if (!s) {
+      box.appendChild(el('p', 'empty', Jezyk.t('Tej stacji już nie ma na liście.')));
+      if (card && card.name === selected && card.lat !== undefined) {
+        box.appendChild(el('p', '', Jezyk.t('Pozycja z depeszy:') + ' ' + card.lat.toFixed(5) + ', ' + card.lon.toFixed(5)));
+        box.appendChild(el('button', 'ask-top', Jezyk.t('Pokaż na mapie'))).onclick = function () { showOnMap(card, 13); };
+      }
+      writeButton(box, selected);
+      return;
+    }
     // belka stacji jak w APRSdroidzie: znak, po prawej odległość z kierunkiem nad godziną, pod spodem opis
     var d = distance(s), head = box.appendChild(el('div', 'head'));
     var h = head.appendChild(el('h2'));
@@ -1000,11 +1053,13 @@
     head.appendChild(el('p', '', ago(s.ts) + ', ' + howHeard(s)));
     // na górze, żeby nie trzeba było przewijać; tu także do stacji, która nie zgłosiła obsługi wiadomości
     if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
-      var write = box.appendChild(el('button', 'main write-top', Jezyk.t('Wyślij depeszę')));
-      write.onclick = function () { depesze.open(s.name); };
+      writeButton(box, s.name);
       var ask = box.appendChild(el('button', 'ask-top', Jezyk.t('Odpytaj')));
       ask.onclick = function () { zapytania.open(s.name); };
     }
+    cardButton(box, s);
+    // obiekt sam nie odbiera, ale ten, kto go nadaje, już tak
+    if (s.kind === 'obiekt' && s.sender !== s.name) writeButton(box, s.sender, Jezyk.t('Wyślij depeszę do {0}').replace('{0}', s.sender));
     var dl = el('dl');
     function row(label, value) { if (value) { dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', '', value)); } }
     row(Jezyk.t('Status'), s.status);
@@ -1403,7 +1458,7 @@
   // --- depesze ---
 
   var depesze = window.Depesze({
-    version: function () { return version; }, config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock, select: select
+    version: function () { return version; }, config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock, select: select, openCard: openCard
   });
 
   // --- biuletyny ---

@@ -90,6 +90,14 @@ Biuletyny są w zakładce „Biuletyn”. Można je nadać raz albo z powtórkam
 
 W zakładce „Telemetria” są stacje, które nadały telemetrię (ramki `T#` albo dane w komentarzu pozycji), z ostatnim odczytem każdej. Nazwy kanałów, jednostki i przeliczniki pokazują się po odebraniu od stacji ramek `PARM`, `UNIT`, `EQNS` i `BITS`; do tego czasu widać surowe liczby.
 
+Długą wiadomość program dzieli na depesze po 67 znaków (najwyżej 500 znaków), a Eterion u odbiorcy skleja je w jedną chmurkę; inny program pokaże je osobno. Pod polem widać, ile ramek pójdzie, bez potwierdzeń rozmówcy, i ile znaków zostało do limitu. Kreska nad polem zmienia jego wysokość, od 2 do 8 wierszy (dwa kliknięcia przywracają 2).
+
+„Wyślij kartę depeszą” na karcie stacji pyta, do kogo, i wpisuje do depeszy znak stacji, pozycję i początek opisu, w jednej ramce. U odbiorcy w Eterionie znak jest linkiem do karty tej stacji; gdy nie ma jej na liście, mapa pokazuje miejsce z depeszy. Inne programy pokażą zwykły tekst.
+
+„Kompresja tekstu” pod polem (osobno dla każdej rozmowy) wysyła do 5000 znaków w dużo mniejszej liczbie ramek, np. 500 znaków w 3 zamiast 8. Odczyta to tylko Eterion APRS od wersji 1.5.0. Długość ramki wybiera się jak przy obrazkach. Gdy kompresja nic by nie dała, wiadomość idzie zwyczajnie.
+
+Sposób zapisu jest jawny, każdy może go odczytać: zapowiedź `Tekst 812++ z Eterion #%k7=05Zd1a2b3c4d` podaje liczbę znaków, długość ramek (plusy jak przy obrazkach), numer, liczbę części, zapis (`Z` UTF-8, `W` cp1250), drogę i sumę CRC-32. Części idą jak przy obrazkach. Złożona treść to liczba zapisana 89 znakami (`bitmap.ALPHABET`), w niej strumień deflate ze słownikiem startowym `WORDS` z `eterion/tekst.py`.
+
 Depeszę można wysłać także na własny znak. Idzie w eter raz, bez ponawiania i potwierdzeń, i od razu pokazuje się jako odebrana; gdy powtórzy ją digi, stan zmienia się na „wróciła z eteru”. Obrazek do siebie tylko pojawia się w rozmowie, bez nadawania.
 
 Depesza, która przez ponad godzinę nie mogła wyjść (wyłączony komputer, nadawanie albo Direwolf), nie idzie już w eter sama. Czeka przy niej przycisk „Wyślij ponownie”.

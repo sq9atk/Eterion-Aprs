@@ -1,4 +1,4 @@
-"""Obrazki w wiadomościach APRS, między dwoma programami Eterion APRS.
+"""Obrazki i skompresowane długie wiadomości, między dwoma programami Eterion APRS.
 
 Wszystkie ramki to zwykłe wiadomości bez numeru, więc inne programy ich nie potwierdzają:
 
@@ -6,6 +6,9 @@ Wszystkie ramki to zwykłe wiadomości bez numeru, więc inne programy ich nie p
     #%k7?1f                                        odbiorca prosi o części (maska szesnastkowa)
     #%k7:!....                                     jedna część: jej numer i treść
     #%k7+    #%k7!    #%k7-                        mam cały / nie chcę / nadawca przerwał
+
+Długa wiadomość idzie tak samo, tylko z inną zapowiedzią: „Tekst 812++ z Eterion #%k7=05Zd1a2b3c4d” (812 znaków, zapis
+z tekst.py). W bazie to też „obrazek”, z kind='tekst'; treść trafia do wiadomości, gdy dojdzie w całości.
 
 W szarościach zapowiedź ma po rozmiarze liczbę odcieni: „Obrazek 64x64/4 z Eterion …”.
 
@@ -28,7 +31,7 @@ import os
 import re
 import time
 
-from . import bitmap, png
+from . import bitmap, png, tekst
 from .programs import TOCALL
 
 # znaków treści w jednej części, po jednym na każdą długość ramek; 61 to 67 ze specyfikacji bez #%k7:!
@@ -54,6 +57,7 @@ DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 # nazwa w zapowiedzi to część protokołu
 START = re.compile(r'^Obrazek (\d{1,3})x(\d{1,3})(?:/([3-6]))?(\+{1,4})? z Eterion #%([0-9a-z]{2})=(\d\d)([0-4])([db])([0-9a-f]{8})$')
+TEXT = re.compile(r'^Tekst (\d{1,4})(\+{1,4})? z Eterion #%([0-9a-z]{2})=(\d\d)([ZW])([db])([0-9a-f]{8})$')
 OTHER = re.compile(r'^#%([0-9a-z]{2})(?:([+!-])|\?([0-9a-f]{1,23})|:([!-z}])([!-z}]{1,1007}))$')
 
 
@@ -77,7 +81,13 @@ def _title(width, height, levels):
 
 
 def ours(text):
-    return bool(START.match(text) or OTHER.match(text))
+    return bool(START.match(text) or TEXT.match(text) or OTHER.match(text))
+
+
+def text_frames(text, long):
+    """Ile ramek zajmie skompresowany tekst razem z zapowiedzią; None, gdy się nie zmieści."""
+    parts = part_count(tekst.pack(text)[1], long)
+    return parts + 1 if parts <= MAX_PARTS and len(text) <= tekst.MAX_CHARS else None
 
 
 def _parts(text, size):
@@ -116,7 +126,7 @@ class Images(object):
         self.folder = None if path == ':memory:' else os.path.join(os.path.dirname(path), 'obrazki')
         self.store.drop_empty_images()
         for row, image in self.store.active_images(('odebrano',)):  # odebrane przez starszą wersję
-            if row['dir'] == 'in' and 'file' not in image:
+            if row['dir'] == 'in' and 'file' not in image and 'kind' not in image:
                 self._export(row, image)
                 self.store.save_image(row['id'], image)
 
@@ -127,10 +137,10 @@ class Images(object):
 
     def _save(self, row, image, state=None):
         """Zapisuje i pokazuje zmianę. Bez `state` stan rozmowy zostaje."""
-        if row['dir'] == 'in' and state == 'odebrano':
+        if row['dir'] == 'in' and state == 'odebrano' and 'kind' not in image:
             self._export(row, image)
             if image.get('file'):
-                self.engine.mail.image(row['peer'], row['text'], os.path.join(self.folder, image['file']), time.time())
+                self.engine.mail.whole(row['peer'], row['text'], time.time(), os.path.join(self.folder, image['file']))
         self.store.save_image(row['id'], image)
         self.engine.chat._publish(self.store.update_message(row['id'], state=state or row['state']))
 
@@ -175,12 +185,20 @@ class Images(object):
             via = 'b'
         codec, text = bitmap.encode(width, height, bits, levels, strong)
         title = _title(width, height, levels)
+        return self._start(peer, title, now, {
+            'w': width, 'h': height, 'codec': codec, 'levels': levels, 'via': via, 'crc': bitmap.checksum(width, height, bits, levels),
+            'parts': _parts(text, PARTS[long]), 'long': long, 'bits': base64.b64encode(bits).decode('ascii')})
+
+    def send_text(self, peer, text, long):
+        codec, body = tekst.pack(text)
+        return self._start(peer, text, time.time(), {
+            'kind': 'tekst', 'size': len(text), 'codec': codec, 'via': 'b' if PARTS[long] > MAX_INFO else 'd',
+            'crc': tekst.checksum(text), 'parts': _parts(body, PARTS[long]), 'long': long, 'bits': None})
+
+    def _start(self, peer, title, now, image):
         row = self.store.add_message(peer, 'out', now, title, None, 'zapowiedz', 'radio')
-        image = {
-            'ref': DIGITS[row['id'] // 36 % 36] + DIGITS[row['id'] % 36], 'w': width, 'h': height, 'codec': codec,
-            'levels': levels, 'via': via, 'crc': bitmap.checksum(width, height, bits, levels), 'parts': _parts(text, PARTS[long]), 'long': long, 'want': [], 'sent': {},
-            'tries': 0, 'due': 0, 'last': now, 'bits': base64.b64encode(bits).decode('ascii')}
-        image['left'] = len(image['parts'])
+        image.update(ref=DIGITS[row['id'] // 36 % 36] + DIGITS[row['id'] % 36], want=[], sent={}, tries=0, due=0, last=now,
+                     left=len(image['parts']))
         if peer == self.engine.config['call']:
             # Do siebie nie ma kto poprosić o części, więc obrazek nie idzie w eter
             image['left'] = 0
@@ -193,6 +211,9 @@ class Images(object):
 
     @staticmethod
     def _announcement(image):
+        if 'kind' in image:
+            return 'Tekst {size}{plus} z Eterion #%{ref}={n:02d}{codec}{via}{crc}'.format(
+                n=len(image['parts']), plus='+' * image['long'], **image)
         levels = image.get('levels', 2)
         text = 'Obrazek {w}x{h}{gray}{plus} z Eterion #%{ref}={n:02d}{codec}{via}{crc}'.format(
             n=len(image['parts']), gray='/{}'.format(levels) if levels > 2 else '',
@@ -218,7 +239,7 @@ class Images(object):
         return [{'raw': f['raw'], 'sent': f['ts']} for f in frames
                 if f['source'] != 'nadane' and sender in f['raw'] and any(
                     head + start in f['raw'] and middle in f['raw'] for start, middle in (
-                        (mark + ':', ''), ('Obrazek ', ' ' + mark + '=')))]
+                        (mark + ':', ''), ('Obrazek ', ' ' + mark + '='), ('Tekst ', ' ' + mark + '=')))]
 
     def packets(self, row, image):
         """Ramki wysyłanego obrazka do podglądu: zapowiedź i części, z godziną ostatniego nadania."""
@@ -299,17 +320,26 @@ class Images(object):
             self.store.update_message(row['id'], route=known)
 
     def _offered(self, source, peer, found, now, route):
-        width, height, levels, count = (int(found.group(n) or 2) for n in (1, 2, 3, 6))
-        ref, codec, via, crc = (found.group(n) for n in (5, 7, 8, 9))
-        long = len(found.group(4) or '')
-        if not (all(bitmap.MIN_SIDE <= s <= bitmap.MAX_SIDE for s in (width, height))
-                and 1 <= count <= MAX_PARTS
-                and (count - 1) * PARTS[long] < bitmap.max_text(width, height, levels)):
-            return
+        if found.re is TEXT:
+            size, plus, ref, count, codec, via, crc = found.groups()
+            size, count, long, title = int(size), int(count), len(plus or ''), 'Długa wiadomość, znaków: ' + size
+            if not (1 <= size <= tekst.MAX_CHARS and 1 <= count <= MAX_PARTS):
+                return
+            fresh = {'kind': 'tekst', 'size': size}
+        else:
+            width, height, levels, count = (int(found.group(n) or 2) for n in (1, 2, 3, 6))
+            ref, codec, via, crc = (found.group(n) for n in (5, 7, 8, 9))
+            long, title = len(found.group(4) or ''), _title(width, height, levels)
+            if not (all(bitmap.MIN_SIDE <= s <= bitmap.MAX_SIDE for s in (width, height))
+                    and 1 <= count <= MAX_PARTS
+                    and (count - 1) * PARTS[long] < bitmap.max_text(width, height, levels)):
+                return
+            fresh = {'w': width, 'h': height, 'levels': levels}
+        fresh.update(long=long, codec=codec, crc=crc)
         row, image = self.store.find_image(peer, 'in', ref)
-        same = image and (image['crc'], image['codec'], image['w'], image['h'], len(image['parts']),
-                          image.get('levels', 2), image.get('long', 0)) == (
-            crc, codec, width, height, count, levels, long)
+        # obrazki z bazy starszych wersji nie mają odcieni ani długości ramek
+        same = image and len(image['parts']) == count and all(
+            image.get(k, {'levels': 2, 'long': 0}.get(k)) == v for k, v in fresh.items())
         if same and row['state'] == 'odebrano':
             return self._answer(peer, image, '+', now)
         if same and row['state'] == 'anulowano':
@@ -321,11 +351,9 @@ class Images(object):
                 return
         if not same:
             row = self.store.add_message(
-                peer, 'in', now, _title(width, height, levels), None, 'odbieranie', source, route)
+                peer, 'in', now, title, None, 'odbieranie', source, route)
             self.engine._publish('incoming', peer)
-            image = {'ref': ref, 'w': width, 'h': height, 'levels': levels, 'long': long, 'codec': codec, 'crc': crc,
-                     'parts': [None] * count,
-                     'left': count, 'asked': 0, 'bits': None}
+            image = dict(fresh, ref=ref, parts=[None] * count, left=count, asked=0, bits=None)
         self._came(row, route)
         if now - image['asked'] < ANSWER_GAP:
             return
@@ -349,18 +377,35 @@ class Images(object):
             # po ostatniej z zamówionych części nie ma na co czekać
             image['due'] = now + (SILENCE if None in image['parts'][index:] else 3)
             return self._save(row, image, 'odbieranie')
+        if not (self._whole_text if 'kind' in image else self._whole_picture)(row, image, now):
+            image.update(parts=[None] * len(image['parts']), left=len(image['parts']), due=now + 3)
+            image['broken'] = image.get('broken', 0) + 1
+            return self._save(row, image, 'odbieranie' if image['broken'] < MAX_BROKEN else 'niepelny')
+        self._save(row, image, 'odebrano')
+        self._answer(peer, image, '+', now)
+
+    def _whole_text(self, row, image, now):
+        """Składa wiadomość z części. False, gdy suma się nie zgadza."""
+        try:
+            text = tekst.unpack(image['codec'], ''.join(image['parts']))
+        except (ValueError, OverflowError):
+            return False
+        if tekst.checksum(text) != image['crc']:
+            return False
+        self.store.update_message(row['id'], text=text)
+        self.engine.mail.whole(row['peer'], text, now)
+        return True
+
+    def _whole_picture(self, row, image, now):
         levels = image.get('levels', 2)
         try:
             bits = bitmap.decode(image['w'], image['h'], image['codec'], ''.join(image['parts']), levels)
         except (ValueError, OverflowError):
             bits = b''
         if bitmap.checksum(image['w'], image['h'], bits, levels) != image['crc']:
-            image.update(parts=[None] * len(image['parts']), left=len(image['parts']), due=now + 3)
-            image['broken'] = image.get('broken', 0) + 1
-            return self._save(row, image, 'odbieranie' if image['broken'] < MAX_BROKEN else 'niepelny')
+            return False
         image['bits'] = base64.b64encode(bits).decode('ascii')
-        self._save(row, image, 'odebrano')
-        self._answer(peer, image, '+', now)
+        return True
 
     def _tick_in(self, row, image, now):
         if image['last'] < now - EXPIRE or image['tries'] >= len(ASK) and image['due'] <= now:
@@ -380,7 +425,7 @@ class Images(object):
     def receive(self, source, peer, text, now, route=None):
         """True, gdy to ramka obrazka, a nie zwykła wiadomość."""
         ours_way = source in self.engine.ways()  # odpowiadamy tylko na to, co przyszło drogą, którą nadajemy
-        start = START.match(text)
+        start = START.match(text) or TEXT.match(text)
         if start:
             if ours_way:
                 self._offered(source, peer, start, now, route)

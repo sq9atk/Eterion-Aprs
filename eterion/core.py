@@ -7,21 +7,22 @@ import threading
 import time
 import traceback
 
-from . import beacon, bitmap, config as cfg, query
+from . import beacon, bitmap, config as cfg, query, tekst
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
-from .chat import Chat
+from .chat import Chat, split
 from .store import FRAME_DAYS
 from .decode import decode, finite
 from .digis import Digis, used_hops, real
 from .direwolf import LOCAL
-from .images import MAX_INFO, MAX_PARTS, PARTS, gap, part_count
+from .images import MAX_INFO, MAX_PARTS, PARTS, gap, part_count, text_frames
 from .links import AgwLink, AprsIsLink, KissLink
 from .mail import Mail
 from .odbior import Reception
 from .programs import TOCALL
 
 DUPLICATE_SECONDS = 30
+MAX_PLAIN = 500  # znaków w długiej wiadomości bez kompresji, czyli ok. 8 ramek
 STATION_HOURS = 24  # tyle cicha stacja zostaje na liście i mapie
 BEACON_GAP = 30  # najkrótszy odstęp między beaconami, tyle przekaźniki pamiętają powtórki
 FIRST_BEACON = 30  # po starcie dajemy chwilę na sprawdzenie ustawień
@@ -698,7 +699,13 @@ class Engine(object):
         return {'chat': self.store.chat(peer), 'messages': self.store.messages(peer)}
 
     def message_packets(self, message_id):
-        """Ramki jednej depeszy albo obrazka, do podglądu."""
+        """Ramki depeszy albo obrazka, do podglądu; kilka numerów po przecinku to długa wiadomość z osobnych depesz."""
+        found = []
+        for one in str(message_id).split(',')[:100]:
+            found += self._packets_of(one)
+        return {'packets': found}
+
+    def _packets_of(self, message_id):
         with self.lock:
             row = self.store.message(int(message_id)) if str(message_id).isdigit() else None
             if not row:
@@ -706,24 +713,38 @@ class Engine(object):
             image = self.store.image(row['id'])
             if image:
                 show = self.chat.images.packets if row['dir'] == 'out' else self.chat.images.received
-                return {'packets': show(row, image)}
+                return show(row, image)
             # zwykła depesza: ramki, które naprawdę poszły albo przyszły, każda próba i droga osobno
             to = row['peer'] if row['dir'] == 'out' else self.config['call']
             wanted = ':{:<9}:{}'.format(to, row['text']) + ('{' + row['number'] if row['number'] else '')
             ours = row['dir'] == 'out'
             frames = self.store.frames_between(row['ts'] - 60, row['ts'] + 3600)
-            return {'packets': [{'raw': f['raw'], 'sent': f['ts']} for f in frames
-                                if wanted in f['raw'] and (f['source'] == 'nadane') == ours]}
+            return [{'raw': f['raw'], 'sent': f['ts']} for f in frames if wanted in f['raw'] and (f['source'] == 'nadane') == ours]
 
-    def chat_send(self, peer, text):
+    def message_size(self, text, data):
+        """Ile ramek zajmie wiadomość: zwykłymi depeszami (`plain`) i po kompresji (`packed`); None, gdy się nie da."""
+        text = str(text)
+        whole = tekst.tidy(text)
+        return {'plain': len(split(self.clean(' '.join(text.split())))) if len(text) <= MAX_PLAIN else None,
+                'packed': text_frames(whole, self._frame_length(data)) if 0 < len(whole) <= tekst.MAX_CHARS else None}
+
+    def chat_send(self, peer, text, data=None):
+        """`data`: `packed`, czyli z kompresją, o ile daje mniej ramek (odczyta ją tylko Eterion), i `long`, długość jej ramek."""
+        data = data or {}
         peer = self._peer(peer)
         self._may_transmit()
         self._not_blocked(peer)
-        if len(str(text)) > 500:
-            raise cfg.ConfigError('Depesza jest za długa')
+        text = str(text)
+        size = self.message_size(text, data)
+        packed = data.get('packed') is True and size['packed'] and (size['plain'] is None or size['packed'] < size['plain'])
+        if not packed and size['plain'] is None:
+            raise cfg.ConfigError('Depesza jest za długa: bez kompresji najwyżej {} znaków, z kompresją {}'.format(MAX_PLAIN, tekst.MAX_CHARS))
         self._chat_open(peer)
+        long = self._frame_length(data)
+        if packed:
+            self._radio_only(peer, long)
         with self.lock:
-            rows = self.chat.send(peer, str(text))
+            rows = [self.chat.images.send_text(peer, tekst.tidy(text), long)] if packed else self.chat.send(peer, ' '.join(text.split()))
         if not rows:
             raise cfg.ConfigError('Wpisz treść depeszy')
         return rows
@@ -742,6 +763,10 @@ class Engine(object):
         if levels == 2:
             bits[-1] &= 0xff << (-width * height % 8) & 0xff  # punkty za końcem obrazka nie istnieją
         return width, height, bytes(bits), levels
+
+    def _radio_only(self, peer, long):
+        if PARTS[long] > MAX_INFO and 'radio' not in self.chat.ways(peer):
+            raise cfg.ConfigError('Ramki 512 i 1024 bajty idą tylko przez radio. Wybierz krótsze.')
 
     def _frame_length(self, data):
         return cfg._number(data.get('long', 0), 0, len(PARTS) - 1, 'Długość ramek')
@@ -776,8 +801,7 @@ class Engine(object):
         width, height, bits, levels = self.picture(data)
         long = self._frame_length(data)
         self._chat_open(peer)
-        if PARTS[long] > MAX_INFO and 'radio' not in self.chat.ways(peer):
-            raise cfg.ConfigError('Ramki 512 i 1024 bajty idą tylko przez radio. Wybierz krótsze.')
+        self._radio_only(peer, long)
         if part_count(self._encoded(data, width, height, bits, levels), long) > MAX_PARTS:
             raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
         with self.lock:

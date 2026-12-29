@@ -133,12 +133,12 @@ class Mail(object):
         if self.store.add_mail(now, sender, to, text, number, header(now), raw, now - (3600 if number else 60)):
             self.wake.set()
 
-    def image(self, sender, title, path, now):
-        """Odebrany obrazek, z plikiem PNG w załączniku."""
+    def whole(self, sender, text, now, path=None):
+        """Złożona z części długa wiadomość albo obrazek, z plikiem PNG `path` w załączniku."""
         c = self.engine.config
         if c['smtp']['enabled']:
-            # każdy obrazek to osobny mail, stąd `since` w przyszłości: dwa takie same nie są powtórką
-            self.store.add_mail(now, sender, c['call'], title, None, header(now), '', now + 1, path)
+            # każde przesłanie to osobny mail, stąd `since` w przyszłości: dwa takie same nie są powtórką
+            self.store.add_mail(now, sender, c['call'], text, None, header(now), '', now + 1, path)
             self.wake.set()
 
     def test(self):

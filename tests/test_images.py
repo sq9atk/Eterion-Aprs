@@ -115,7 +115,7 @@ class ImageTest(unittest.TestCase):
     def test_mocniejszy_zapis_jest_staly(self):
         """Inny wynik znaczy, że nowa wersja nie odczyta obrazków ze starej."""
         sent = base64.b64decode(picture(noise=.03)['bits'])
-        text = bitmap._to_text(bitmap._mixed(64, 64, sent))
+        text = bitmap.to_text(bitmap._mixed(64, 64, sent))
         self.assertEqual(text, (
             'fkX(4g:@i>X6:QA(zwckO0z8HW7s-Tj2b6>xPaa+ogoGf;]AEJt2eFn0I"VPq)*;=(86>.@vwO]T8IvCfG:Cl<Py!}Sc^%]y@&VP'
             "I&neTiH!Iq&h'[uzAWEwEBR+)Lh7/M8OJLNZn0*t\\-9r52p.ALR*=9dh/sv-Vk<#^gsza%)#rkg[^U_*i}53AdZ4'!Maz+u]@3mc"
@@ -151,7 +151,7 @@ class ImageTest(unittest.TestCase):
                 (6, '"\'(}n6>/3@Qb:z8L.buO/-(%HR/(wqtkmWs7<.crqcFq"o\'r8hNg$<qrz["I<Qaz+Nw;=8v6A%N^/Ps.zG=LYK`EwW'
                     'E/TLc^Zub0(tN@uI\\tXc=e7Rb:\\*E:iyC+&]#b=5Sibh&]"dAmvXK.]9*G(3O]`S;BEbvVeg=!tQ3')):
             sent = bytes((x * x + y * y * 2 + x * y % 7 * 90) // 700 % levels for y in range(32) for x in range(40))
-            text = bitmap._to_text(bitmap._mixed_gray(40, 32, levels, sent))
+            text = bitmap.to_text(bitmap._mixed_gray(40, 32, levels, sent))
             self.assertEqual(text, vector)
             self.assertEqual(bitmap.decode(40, 32, '4', text, levels), sent)
 

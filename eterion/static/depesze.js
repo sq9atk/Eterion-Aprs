@@ -4,11 +4,13 @@ window.Depesze = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, cross = Pomoc.cross, failed = Pomoc.failed, paint = Pomoc.paint;
   var ago = app.ago, clock = app.clock, wysylka = window.Wysylka();
   var chats = Object.create(null), chatPeer = null, chatRows = [];
-  var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('nadano, czeka na potwierdzenie'), potwierdzono: Jezyk.t('potwierdzono'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('nadano w całości, bez czekania na odpowiedź'),
-    wyslano: Jezyk.t('nadano do siebie'), wrocilo: Jezyk.t('wróciła z eteru'), bez_nadawania: Jezyk.t('do siebie, bez nadawania'),
-    zapowiedz: Jezyk.t('czekam na odpowiedź rozmówcy'), wysylanie: Jezyk.t('wysyłam'), odbieranie: Jezyk.t('odbieram'), odebrano: Jezyk.t('odebrano'), niepelny: Jezyk.t('niepełny') };
+  var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('wysłane, czeka na potwierdzenie'), potwierdzono: Jezyk.t('potwierdził'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('wysłane w całości, bez czekania na odpowiedź'),
+    wyslano: Jezyk.t('wysłane do siebie'), wrocilo: Jezyk.t('wróciła z eteru'), bez_nadawania: Jezyk.t('do siebie, bez nadawania'),
+    zapowiedz: Jezyk.t('czekam na odpowiedź rozmówcy'), wysylanie: Jezyk.t('wysyłam'), odbieranie: Jezyk.t('odbieram'), odebrano: Jezyk.t('odebrane'), niepelny: Jezyk.t('niepełny') };
 
   function goingText(s) {
+    if (s.packed && s.state !== 'wysylanie') return Jezyk.t('długa wiadomość, czeka na odpowiedź');
+    if (s.packed) return s.left ? Jezyk.t('długa wiadomość, zostało części: {0} z {1}').replace('{0}', s.left).replace('{1}', s.count) : Jezyk.t('długa wiadomość, czeka na potwierdzenie');
     if (s.state === 'wysylanie') return s.left ? Jezyk.t('obrazek, zostało części: {0} z {1}').replace('{0}', s.left).replace('{1}', s.count) : Jezyk.t('obrazek, czeka na potwierdzenie');
     if (s.state === 'zapowiedz') return Jezyk.t('obrazek (części: {0}), czeka na odpowiedź').replace('{0}', s.count);
     return Jezyk.t('depesza, czeka na potwierdzenie') + (s.tries ? Jezyk.t(', próba {0} z 5').replace('{0}', s.tries) : '');
@@ -66,6 +68,22 @@ window.Depesze = function (app) {
     a.onclick = function (e) { e.preventDefault(); app.select(peer); };
     return a;
   }
+  // „Stacja SQ9XYZ-7, 50.30000,18.90000, opis”: znak jest linkiem do karty tej stacji (pisze ją `cardText` w app.js)
+  var CARD = /Stacja ([A-Z0-9][^,]{0,8}), (?:bez pozycji|(-?\d{1,2}\.\d{5}),(-?\d{1,3}\.\d{5}))/;
+  function messageText(text) {
+    var box = el('div', 'tresc'), found = CARD.exec(text);
+    if (!found) { box.textContent = text; return box; }
+    var name = found[1], at = found.index + 'Stacja '.length, a = el('a', 'karta', name);
+    var lat = found[2] === undefined ? undefined : +found[2], lon = lat === undefined ? undefined : +found[3];
+    if (Math.abs(lat) > 90 || Math.abs(lon) > 180) lat = lon = undefined;
+    a.href = '#';
+    a.title = Jezyk.t('Szczegóły stacji {0}').replace('{0}', name);
+    a.onclick = function (e) { e.preventDefault(); app.openCard(name, lat, lon); };
+    box.appendChild(document.createTextNode(text.slice(0, at)));
+    box.appendChild(a);
+    box.appendChild(document.createTextNode(text.slice(at + name.length)));
+    return box;
+  }
   function openChat(peer, quietly) {
     chatPeer = peer;
     chatRows = [];
@@ -80,7 +98,10 @@ window.Depesze = function (app) {
     form.path.value = own === null ? app.config().path : own;
     showWays(form, waysOf(peer));
     chatPaths.close();
+    $('chat-pack').checked = packers().indexOf(peer) >= 0;
+    showLength();
     app.openTab('chat');
+    count();
     $('messages').appendChild(spin(Jezyk.t('Wczytuję rozmowę')));
     loadChat();
     if (!quietly) $('chat-send').elements.text.focus();
@@ -152,7 +173,7 @@ window.Depesze = function (app) {
     frames.title = image.count + ' × ' + [78, 217, 256, 512, 1024][image.long] + ' B';
     return line;
   }
-  // pasek: ile części obrazka już poszło albo przyszło; liczby są w dymku
+  // pasek: ile części obrazka albo długiej wiadomości już poszło lub przyszło; liczby są w dymku
   function bar(image) {
     var box = el('span', 'postep'), done = image.count - image.left;
     box.title = Jezyk.t('zostało części: {0} z {1}').replace('{0}', image.left).replace('{1}', image.count);
@@ -168,7 +189,7 @@ window.Depesze = function (app) {
     if (/^(anulowano|bez_nadawania)$/.test(m.state)) return;
     var going = /^(czeka|przekazano|zapowiedz|wysylanie|odbieranie|niepelny)$/.test(m.state);
     // ponawiana depesza już raz poszła, a obrazek jest wysłany, gdy nie została żadna część
-    var sent = m.image ? m.state !== 'zapowiedz' && !m.image.left : !going || m.state === 'przekazano' && m.tries > 1;
+    var sent = m.image || m.packed ? m.state !== 'zapowiedz' && !(m.image || m.packed).left : !going || m.state === 'przekazano' && m.tries > 1;
     if (!sent && !going) return;
     var marks = [sent];
     if (sent && !/^(wyslano|wrocilo|bez_odpowiedzi)$/.test(m.state)) marks.push(/^(potwierdzono|odebrano)$/.test(m.state));  // tamte na potwierdzenie nie czekają, a odebrany obrazek program potwierdza sam
@@ -228,11 +249,66 @@ window.Depesze = function (app) {
     });
   }
 
+  // Długa wiadomość bez kompresji idzie kilkoma depeszami po 67 znaków, z kolejnymi numerami. Sklejamy te, z których
+  // pierwsza jest pełna, czyli nie zmieściłoby się w niej już pierwsze słowo następnej. Tak dzieli `split` w chat.py.
+  var LIMIT = 67;
+  function follows(a, b) {
+    return +b.number === +a.number % 99999 + 1 && Math.abs(b.ts - a.ts) < (a.dir === 'out' ? 2 : 3600) &&
+      (a.text.length === LIMIT || a.text.length < LIMIT && a.text.length + 1 + b.text.split(' ')[0].length > LIMIT);
+  }
+  function glue(rows) {
+    return rows.reduce(function (text, m, i) {
+      var before = rows[i - 1];
+      // słowo dłuższe niż pół depeszy jest cięte w środku, bez spacji
+      return i ? text + (before.text.length === LIMIT && before.text.lastIndexOf(' ') < LIMIT >> 1 ? '' : ' ') + m.text : m.text;
+    }, '');
+  }
+  // stan całości: najpierw to, co jeszcze idzie, potem porażki, na końcu sukces
+  var ORDER = ['czeka', 'przekazano', 'nadano', 'odrzucono', 'brak', 'anulowano', 'wyslano', 'wrocilo', 'potwierdzono', 'odebrano'];
+  function whole(rows) {
+    if (rows.length === 1) return Object.assign({ rows: rows }, rows[0]);
+    var worst = rows.slice().sort(function (a, b) { return ORDER.indexOf(a.state) - ORDER.indexOf(b.state); })[0], routes = [];
+    rows.forEach(function (m) { (m.route ? m.route.split(',') : []).forEach(function (r) { if (routes.indexOf(r) < 0) routes.push(r); }); });
+    return Object.assign({}, worst, { rows: rows, id: rows[0].id, ts: Math.min.apply(Math, rows.map(function (m) { return m.ts; })), text: glue(rows), route: routes.join(','),
+      several: { count: rows.length, left: rows.filter(function (m) { return m.state !== 'potwierdzono'; }).length } });
+  }
+  function bubbles() {
+    var groups = [];
+    chatRows.forEach(function (m) {
+      var plain = !m.image && !m.packed && /^\d+$/.test(m.number || ''), at = -1, i, g;
+      for (i = groups.length - 1; plain && i >= Math.max(0, groups.length - 40) && at < 0; i--) {
+        g = groups[i];
+        if (!g.plain || g[0].dir !== m.dir) continue;
+        if (follows(g[g.length - 1], m)) { g.push(m); at = i; } else if (follows(m, g[0])) { g.unshift(m); at = i; }
+      }
+      if (at < 0) { g = [m]; g.plain = plain; groups.push(g); return; }
+      // spóźniona część mogła właśnie połączyć dwa kawałki
+      for (i = groups.length - 1; i >= Math.max(0, groups.length - 40); i--) {
+        var other = groups[i];
+        if (i === at || !other.plain || other[0].dir !== m.dir) continue;
+        g = groups[at];
+        var joined = follows(g[g.length - 1], other[0]) ? g.concat(other) : follows(other[other.length - 1], g[0]) ? other.concat(g) : null;
+        if (!joined) continue;
+        joined.plain = true;
+        groups[Math.min(at, i)] = joined;
+        groups.splice(Math.max(at, i), 1);
+        break;
+      }
+    });
+    return groups.map(whole);
+  }
+  // to samo polecenie dla każdej części, której dotyczy
+  function each(m, action, states) {
+    m.rows.forEach(function (r) {
+      if (!states || states.indexOf(r.state) >= 0) api('/api/chat', { action: action, id: r.id }).catch(function (e) { chatError(e.message); });
+    });
+  }
+
   function drawMessages() {
     var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.textContent = '';
-    chatRows.forEach(function (m) {
-      var li = el('li', m.dir), state = '';
+    bubbles().forEach(function (m) {
+      var li = el('li', m.dir), state = '', parts = m.image || m.packed;
       // z lewej godzina i droga, z prawej pakiety i znak nadawcy: mój albo rozmówcy
       var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? app.config().call : ''));
       if (m.dir !== 'out') name.appendChild(stationLink(chatPeer));
@@ -240,14 +316,16 @@ window.Depesze = function (app) {
       remove.type = 'button';
       remove.title = Jezyk.t('Usuń wiadomość');
       remove.setAttribute('aria-label', remove.title);
-      twice(remove, Jezyk.t('Usunąć?'), function () { api('/api/chat', { action: 'remove', id: m.id }).catch(function (e) { chatError(e.message); }); });
+      twice(remove, Jezyk.t('Usunąć?'), function () { each(m, 'remove'); });
       var drawn = m.image && m.image.bits;
-      if (!drawn) li.appendChild(el('div', '', m.text));  // przy obrazku mówi on sam, a opis jest pod nim
+      if (!drawn) li.appendChild(messageText(m.text));  // przy obrazku mówi on sam, a opis jest pod nim
       if (m.image && m.image.bits) li.appendChild(picture(m));
       if (m.image) li.appendChild(about(m.image));
-      if (m.dir === 'out' || m.image) {
-        state = STATE[m.state] + (!m.image && m.tries && !/^(potwierdzono|wyslano)$/.test(m.state) ? Jezyk.t(', próba {0} z 5').replace('{0}', m.tries) : '');
-        if (m.image && m.state === 'wysylanie' && !m.image.left) state += Jezyk.t(', czekam na potwierdzenie');
+      else if (m.packed || m.several) li.appendChild(el('small', '', (m.packed ? Jezyk.t('z kompresją') + ' · ' : '') + Jezyk.t('ramki:') + ' ' + (m.packed || m.several).count));
+      if (m.dir === 'out' || parts) {
+        // obrazek i długą wiadomość rozmówca potwierdza, gdy ma już wszystkie części
+        state = (parts && m.state === 'potwierdzono' ? Jezyk.t('odebrał') : STATE[m.state]) + (!parts && m.tries && !/^(potwierdzono|wyslano)$/.test(m.state) ? Jezyk.t(', próba {0} z 5').replace('{0}', m.tries) : '');
+        if (parts && m.state === 'wysylanie' && !parts.left) state += Jezyk.t(', czekam na potwierdzenie');
         li.classList.add(m.state);
       }
       // rozmówca odbiera zapowiedź i prosi trzeci raz o części: długie ramki giną, a której digi to wina, nie słychać
@@ -256,18 +334,19 @@ window.Depesze = function (app) {
       }
       var small = el('small', 'stan');
       small.appendChild(document.createTextNode(state + ' '));
-      if (m.image && m.image.left && /^(wysylanie|odbieranie|niepelny)$/.test(m.state)) {
+      var going = parts && /^(wysylanie|odbieranie|niepelny)$/.test(m.state) ? parts : m.several && /^(czeka|przekazano|nadano)$/.test(m.state) ? m.several : null;
+      if (going && going.left) {
         if (m.state !== 'niepelny') small.appendChild(el('i', 'spin'));
-        small.appendChild(bar(m.image));
+        small.appendChild(bar(going));
       }
       // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
       var route = m.route ? m.route.split(',').join(', ') : '';
       if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
-      else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
+      else if (!route && !parts && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
       var left = who.appendChild(el('span', 'lewa'));
       left.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
       ways(left, route, m.dir);
-      who.appendChild(packetsButton(m.id, m.dir === 'in'));
+      who.appendChild(packetsButton(m.rows.map(function (r) { return r.id; }).join(','), m.dir === 'in'));
       who.appendChild(name);
       who.appendChild(remove);  // ✕ w samym rogu chmurki, reszta przed nim
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
@@ -275,14 +354,14 @@ window.Depesze = function (app) {
       if (action === 'cancel') {
         // nadana depesza jeszcze się ponawia: dymek mówi, co krzyżyk przerywa
         small.appendChild(cross('przerwij ' + m.id, Jezyk.t(m.state === 'nadano' || m.state === 'przekazano' ? 'Przerwij ponawianie' : 'Przerwij'), function () {
-          api('/api/chat', { action: 'cancel', id: m.id });
+          each(m, 'cancel', ['czeka', 'przekazano', 'nadano', 'zapowiedz', 'wysylanie', 'odbieranie']);
         }, Jezyk.t('Przerwać?')));
       } else if (action) {
         var b = el('button', '', m.dir === 'in' ? Jezyk.t('Poproś o resztę') : Jezyk.t('Wyślij ponownie'));
-        b.onclick = function () { api('/api/chat', { action: action, id: m.id }); };
+        b.onclick = function () { each(m, action, ['brak', 'anulowano', 'odrzucono', 'niepelny']); };
         small.appendChild(b);
       }
-      if (m.image && m.dir === 'out' && /^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state)) {
+      if (parts && m.dir === 'out' && /^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state)) {
         var push = el('button', '', m.state === 'bez_odpowiedzi' ? Jezyk.t('Nadaj jeszcze raz') : Jezyk.t('Nie czekaj'));
         push.title = Jezyk.t('Nadaj zapowiedź i od razu wszystkie części, bez czekania na odpowiedź. Dla rozmówcy, który tylko odbiera.');
         push.onclick = function () { api('/api/chat', { action: 'push', id: m.id }); };
@@ -358,11 +437,52 @@ window.Depesze = function (app) {
     setTimeout(function () { b.textContent = Jezyk.t('Usuń rozmowę'); }, 4000);
   };
   var text = $('chat-send').elements.text;
-  text.oninput = function () {
-    var n = text.value.trim().length;
-    chatError();
-    $('chat-count').textContent = n > 67 ? Jezyk.t('znaków: {0}, depesz co najmniej: {1}').replace('{0}', n).replace('{1}', Math.ceil(n / 67)) : n ? Jezyk.t('{0} z 67').replace('{0}', n) : '';
+  // Ptaszek kompresji pamiętamy osobno dla każdej rozmowy (rozmówca musi mieć nowego Eteriona), długość ramki wspólnie
+  var counting = 0, asked = 0;
+  var MOST = { plain: 500, packed: 5000 };  // znaków, jak MAX_PLAIN w core.py i MAX_CHARS w tekst.py
+  function packers() { try { return JSON.parse(localStorage.getItem('kompresja')) || []; } catch (e) { return []; } }
+  function showLength() {  // bez kompresji depesze mają stałą długość
+    $('chat-long').disabled = !$('chat-pack').checked;
+    $('chat-long').parentNode.classList.toggle('off', $('chat-long').disabled);
+  }
+  function packing() { return { packed: $('chat-pack').checked, long: +$('chat-long').value }; }
+  $('chat-long').value = localStorage.getItem('kompresja-ramka') || '2';
+  $('chat-long').onchange = function () { localStorage.setItem('kompresja-ramka', this.value); count(); };
+  $('chat-pack').onchange = function () {
+    var list = packers().filter(function (p) { return p !== chatPeer; });
+    if (this.checked) list.push(chatPeer);
+    localStorage.setItem('kompresja', JSON.stringify(list.slice(-100)));
+    showLength();
+    count();
   };
+  // licznik pod polem: ile ramek pójdzie, bez potwierdzeń rozmówcy; liczy program, bo to on dzieli i kompresuje
+  function showLeft() {
+    var left = ($('chat-pack').checked ? MOST.packed : MOST.plain) - text.value.length;
+    $('chat-left').className = left < 0 ? 'bad' : '';
+    $('chat-left').textContent = left < 0 ? Jezyk.t('za dużo znaków:') + ' ' + -left : Jezyk.t('zostało znaków:') + ' ' + left;
+  }
+  function count() {
+    showLeft();
+    clearTimeout(counting);
+    var mine = ++asked;
+    if (!text.value.trim()) return chatError();
+    counting = setTimeout(function () {
+      var options = packing(), value = text.value;
+      fetch('/api/message/size', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ text: value }, options)) }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (size) { if (mine === asked) showCount(size, options.packed); }, function () { /* starszy serwer nie liczy */ });
+    }, 250);
+  }
+  function showCount(size, packed) {
+    var less = size.packed && (size.plain === null || size.packed < size.plain);
+    if (size.plain === null && !(packed && less)) return chatError(less ? Jezyk.t('Za długa bez kompresji, najwyżej znaków: {0}').replace('{0}', MOST.plain) : Jezyk.t('Za długa wiadomość'));
+    chatError();
+    $('chat-count').textContent = Jezyk.t('ramek:') + ' ' + (packed && less ? size.packed : size.plain) +
+      (packed && less ? size.plain === null ? '' : ', ' + Jezyk.t('bez kompresji:') + ' ' + size.plain :
+        packed ? ', ' + Jezyk.t('kompresja nic nie zmniejszy') : less ? ', ' + Jezyk.t('z kompresją:') + ' ' + size.packed : '');
+  }
+  text.oninput = count;
   text.onkeydown = function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-send').onsubmit(e); }
   };
@@ -371,7 +491,11 @@ window.Depesze = function (app) {
     var value = text.value;
     if (!value.trim()) return;
     text.value = '';
-    api('/api/message', { to: chatPeer, text: value }).then(function () { chatError(); }, function (e) { text.value = value; chatError(e.message); });
+    showLeft();
+    asked++;
+    clearTimeout(counting);
+    chatError();
+    api('/api/message', Object.assign({ to: chatPeer, text: value }, packing())).then(function () { if (!text.value) chatError(); }, function (e) { text.value = value; showLeft(); chatError(e.message); });
   };
   document.addEventListener('visibilitychange', markRead);
   $('chat-image').onclick = function () { wysylka.open(chatPeer); };
@@ -383,25 +507,37 @@ window.Depesze = function (app) {
     api('/api/chat', { action: 'clear', peer: chatPeer }).catch(function (e) { chatError(e.message); });
   });
 
-  // --- „Wyślij Eterionem” z menedżera plików: obrazek czeka w programie na tym komputerze, tu wybór rozmowy ---
+  // --- wybór rozmowy: dla obrazka z menedżera plików („Wyślij Eterionem”) i dla karty stacji ---
 
-  var sending = $('send-dialog'), sendForm = sending.firstElementChild, waitingFile = null;
+  var sending = $('send-dialog'), sendForm = sending.firstElementChild, waitingFor = null;  // co zrobić z wybranym znakiem
   function closeSend() {
     sending.hidden = true;
-    waitingFile = null;
-    URL.revokeObjectURL($('send-picture').src);
+    waitingFor = null;
+    if ($('send-picture').src) URL.revokeObjectURL($('send-picture').src);
     $('send-picture').removeAttribute('src');
   }
   function sendTo(peer) {
-    var file = waitingFile;
+    var go = waitingFor;
     closeSend();
-    openChat(peer, true);
-    wysylka.openWith(peer, file);
+    go(peer);
   }
-  function askWhom(file) {
-    waitingFile = file;
-    sendForm.reset();
+  function sendFile(file) {
+    askWhom(Jezyk.t('Do kogo wysłać obrazek?'), function (peer) { openChat(peer, true); wysylka.openWith(peer, file); });
     $('send-picture').src = URL.createObjectURL(file);
+  }
+  // karta trafia do pola depeszy, żeby można było coś dopisać; wysyła ją dopiero „Wyślij”
+  function sendCard(card) {
+    askWhom(Jezyk.t('Do kogo wysłać kartę stacji?'), function (peer) {
+      openChat(peer);
+      text.value = card;
+      count();
+    });
+  }
+  function askWhom(title, go) {
+    closeSend();
+    waitingFor = go;
+    sendForm.reset();
+    $('send-title').textContent = title;
     var box = $('send-chats');
     box.textContent = '';
     Object.keys(chats).sort(function (a, b) { return (chats[b].last ? chats[b].last.ts : 0) - (chats[a].last ? chats[a].last.ts : 0); }).forEach(function (peer) {
@@ -420,7 +556,7 @@ window.Depesze = function (app) {
       return r.blob().then(function (blob) {
         var file = blob;
         try { file = new File([blob], name, { type: blob.type }); } catch (e) { file.name = name; }  // stary WebKit
-        askWhom(file);
+        sendFile(file);
       });
     }).catch(function () { /* program zamknięty */ });
   }
@@ -465,10 +601,10 @@ window.Depesze = function (app) {
     if (m.peer !== chatPeer) return;
     var i = chatRows.findIndex(function (r) { return r.id === m.id; });
     if (i < 0) chatRows.push(m); else chatRows[i] = m;
-    if (shown === '/api/packets/' + m.id) loadPackets();
+    if (shown && shown.indexOf('/api/packets/') === 0 && shown.slice(13).split(',').indexOf(String(m.id)) >= 0) loadPackets();
     drawMessages();
   }
 
-  return { takeFile: takeFile, open: openChat, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
+  return { sendCard: sendCard, takeFile: takeFile, open: openChat, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
     seed: seed, changed: changed, gone: gone, cleared: cleared, removed: removed, message: message };
 };

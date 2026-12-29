@@ -203,6 +203,9 @@ class Store(object):
         for row, r in zip(out, rows):
             if r[-1]:  # interfejsowi wystarczy wygląd i postęp
                 image = json.loads(r[-1])
+                if 'kind' in image:  # skompresowana długa wiadomość
+                    row['packed'] = {'left': image['left'], 'count': len(image['parts']), 'long': image['long'], 'rounds': image.get('rounds', 0)}
+                    continue
                 row['image'] = {'w': image['w'], 'h': image['h'], 'bits': image['bits'], 'levels': image.get('levels', 2),
                                 'left': image['left'], 'count': len(image['parts']), 'long': image.get('long', 0), 'rounds': image.get('rounds', 0),
                                 'codec': image['codec']}
@@ -285,8 +288,8 @@ class Store(object):
         out = []
         for row in self._messages("WHERE peer=? AND dir='out' AND state IN ('czeka', 'przekazano', 'nadano', "
                                   "'zapowiedz', 'wysylanie') ORDER BY id", (peer,)):
-            image = row.get('image')
-            out.append({'state': row['state'], 'tries': row['tries'],
+            image = row.get('image') or row.get('packed')
+            out.append({'state': row['state'], 'tries': row['tries'], 'packed': 'packed' in row,
                         'left': image and image['left'], 'count': image and image['count']})
         return out
 

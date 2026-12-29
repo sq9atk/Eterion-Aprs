@@ -436,6 +436,11 @@ def obrazek(st, plik, napis, rozmiar, wyslij):
         st.klik('#image-ok', 2)
 
 
+DLUGA = ('Cześć! W sobotę spotykamy się o 10 na parkingu pod wieżą. Zabierzcie radia ręczne, zapasowe akumulatory i coś ciepłego do picia, '
+         'bo na górze zwykle wieje. Najpierw ustawimy antenę i sprawdzimy zasięg na 144.800, potem każdy nada beacon i porównamy, przez które digi '
+         'przeszedł. Jeśli pogoda się popsuje, dam znać tutaj w piątek wieczorem. Pozdrawiam serdecznie i do usłyszenia, 73!')
+
+
 def rozmowy(st):
     st.okno(1200, 750)
     zakladka(st, 'chats')
@@ -473,6 +478,15 @@ def rozmowy(st):
     st.okno(1200, 620)
     st.js('document.querySelector("#messages").scrollTop=1e6')
     st.zrzut('obrazek-u-odbiorcy', 'aside')
+    st.klik('#chat-pack', .5)
+    st.wpisz('#chat-send textarea', DLUGA)
+    st.js('document.querySelector("#chat-send").requestSubmit()')
+    time.sleep(2)
+    st.wpisz('#chat-send textarea', DLUGA[:180])
+    time.sleep(1)
+    st.okno(1200, 800)
+    st.js('document.querySelector("#messages").scrollTop=1e6')
+    st.zrzut('dluga', 'aside')
 
 
 def zdalnie(st):

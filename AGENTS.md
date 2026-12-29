@@ -20,6 +20,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `eterion/chat.py` rozmowy, potwierdzenia, ponawianie · `beacon.py` ramka z pozycją. Nadawanie idzie tylko przez `Engine.transmit`
 - `eterion/digis.py` digi i podpowiedzi ścieżek z odebranych ramek · `bulletin.py` biuletyny
 - `eterion/images.py` przesyłanie obrazków (opis ramek na początku pliku) · `bitmap.py` ich kompresja · `png.py` zapis odebranych do `~/.eterion/obrazki` · `static/czcionka.js` litery na obrazkach
+- `eterion/tekst.py` kompresja długich wiadomości (słownik jest częścią protokołu, nie zmieniać); przesyła je `images.py`, a wiadomości bez kompresji skleja w jedną chmurkę `bubbles` w `static/depesze.js`
 - `eterion/query.py` zapytania APRS (?APRS?, ?APRSP…) i odstępy między nimi · `static/zapytania.js` ich okienko. Na zapytania od innych program sam nie odpowiada
 - `eterion/mail.py` wiadomości mailem przez SMTP. W testach tylko fałszywy serwer, nigdy prawdziwy
 - Podpowiedzi po najechaniu to zwykłe dymki systemu z atrybutu `title`; bez jQuery

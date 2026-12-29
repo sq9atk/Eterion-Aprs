@@ -31,6 +31,11 @@ def parse(text):
     return to, 'tekst', body.strip(), None
 
 
+def in_parts(row):
+    """Obrazek albo skompresowany tekst: przesyła go images.py."""
+    return 'image' in row or 'packed' in row
+
+
 def split(text, limit=MAX_TEXT):
     """Dzieli tekst na wiadomości, najchętniej na spacjach."""
     out = []
@@ -130,7 +135,7 @@ class Chat(object):
     def drop(self, hidden):
         """Kończy po cichu wszystko, co jeszcze czeka na nadanie do zablokowanych."""
         for row in self.store.pending(PENDING):
-            if hidden(row['peer']) and 'image' not in row:
+            if hidden(row['peer']) and not in_parts(row):
                 self._publish(self.store.update_message(row['id'], state='anulowano'))
         self.images.drop(hidden)
 
@@ -187,19 +192,19 @@ class Chat(object):
 
     def cancel(self, message_id):
         row = self.store.message(message_id)
-        if row and 'image' in row:
+        if row and in_parts(row):
             self.images.cancel(row)
         elif row and row['state'] in PENDING:
             self._publish(self.store.update_message(message_id, state='anulowano'))
 
     def retry(self, message_id):
         row = self.store.message(message_id)
-        if row and 'image' in row:
+        if row and in_parts(row):
             self.images.retry(row)
         elif row and row['dir'] == 'out' and row['state'] in ('brak', 'anulowano', 'odrzucono'):
             self._publish(self.store.update_message(message_id, state='czeka', tries=0, due=time.time()))
 
     def push(self, message_id):
         row = self.store.message(message_id)
-        if row and 'image' in row:
+        if row and in_parts(row):
             self.images.push(row)

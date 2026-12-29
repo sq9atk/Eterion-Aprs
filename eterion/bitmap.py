@@ -362,7 +362,7 @@ def _unpack_gray(width, height, levels, data, codec):
     return bytes(out)
 
 
-def _to_text(data):
+def to_text(data):
     number, out = int.from_bytes(b'\1' + data, 'big'), []
     while number:
         number, digit = divmod(number, BASE)
@@ -370,7 +370,7 @@ def _to_text(data):
     return ''.join(reversed(out))
 
 
-def _from_text(text):
+def from_text(text):
     number = 0
     for c in text:
         number = number * BASE + ALPHABET.index(c)
@@ -399,7 +399,7 @@ def encode(width, height, bits, levels=2, strong=False):
         data = _mixed(width, height, bits) if levels == 2 else _mixed_gray(width, height, levels, bits)
         if data is not None and len(data) < len(best[1]):
             best = MIXED, data
-    found = best[0], _to_text(best[1])
+    found = best[0], to_text(best[1])
     _last.append((key, found))
     del _last[:-2]
     return found
@@ -407,7 +407,7 @@ def encode(width, height, bits, levels=2, strong=False):
 
 def decode(width, height, codec, text, levels=2):
     """Zgłasza ValueError, gdy treść jest uszkodzona."""
-    data = _from_text(text)
+    data = from_text(text)
     if codec != '0':
         if levels == 2:
             if codec == MIXED:

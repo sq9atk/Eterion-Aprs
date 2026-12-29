@@ -88,6 +88,7 @@ POST = {
     '/api/block': '_post_block',
     '/api/beacon': '_post_beacon',
     '/api/message': '_post_message',
+    '/api/message/size': '_post_message_size',
     '/api/chat': '_post_chat',
     '/api/image': '_post_image',
     '/api/image/size': '_post_image_size',
@@ -567,7 +568,10 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, self.server.engine.send_extra_beacon(call) if call else self.server.engine.send_beacon())
 
     def _post_message(self, data):
-        self._send(200, self.server.engine.chat_send(data.get('to'), data.get('text') or ''))
+        self._send(200, self.server.engine.chat_send(data.get('to'), data.get('text') or '', data))
+
+    def _post_message_size(self, data):
+        self._send(200, self.server.engine.message_size(data.get('text') or '', data))
 
     def _post_chat(self, data):
         if data.get('action') not in ('path', 'read', 'clear', 'delete', 'cancel', 'retry', 'push', 'remove'):
