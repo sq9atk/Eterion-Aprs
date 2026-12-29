@@ -27,6 +27,13 @@ class Window(unittest.TestCase):
         for other in ('', 'Na pewno?', 'APRS-BRZEG rgba(0, 0, 0, 0)', 'APRS-BRZEG red; } * { color: red'):
             self.assertIsNone(okno.EDGE_MESSAGE.match(other))
 
+    def test_theme_frame_colors_are_long_hex(self):
+        with open(os.path.join(ROOT, 'static', 'style.css'), encoding='utf-8') as f:
+            colors = re.findall(r'--ramka:\s*([^;}]+)', f.read())
+        self.assertTrue(colors)
+        for color in colors:  # okno.js czyta po dwie cyfry na składową
+            self.assertRegex(color.strip(), r'^#[0-9a-fA-F]{6}$')
+
     def test_list_grows_away_from_its_field(self):
         self.assertEqual(okno.list_place(100, 150, 174, 90, 0, 1000), (100, 174))   # w dół
         self.assertEqual(okno.list_place(700, 150, 174, 870, 0, 1000), (676, 174))  # nad polem: w górę

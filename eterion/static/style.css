@@ -926,7 +926,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .eterion-jasny.plaski header { box-shadow: inset 0 -2px #ffd500; }  /* żółć z ikony na granatowej belce */
 
 /* Motyw APRSdroid ze zrzutów z telefonu (klasa droid): kolory zmierzone, a do tego jego rozkład i czcionki */
-:root.droid { --bg: #000; --soft: #282c33; --line: #333; --dim: #bbb; --bar: #000; --ramka: #444; --radio: #40a440; --net: #8080a4; --bad: #ffb0b0;
+:root.droid { --bg: #000; --soft: #282c33; --line: #333; --dim: #bbb; --bar: #000; --ramka: #444444; --radio: #40a440; --net: #8080a4; --bad: #ffb0b0;
   --kreska: #33b5e5; --btn: #282c33; --btn-line: #3a3d40; --btn-hover: #343941; --sel: #14144c; --go: #1c2c28; --go-hover: #263c36; --go-ink: #fff; --bg2: #292e34; --head: #bbb; --head-line: #444; --mine: #145018; --panel: #282828; --call: #c0c090; --path: #808050; }
 .droid header #own { font-family: "Barlow", "Noto Sans", sans-serif; font-weight: 400; }
 .droid nav button { font-size: calc(11px * var(--t)); }
