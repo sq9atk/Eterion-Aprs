@@ -321,25 +321,34 @@
         <p class="hint">Siatkę włącza i wyłącza przycisk na mapie.</p>
         <label>Napisy na siatce <select id="lokatory"><option value="0">bez napisów</option><option value="1" selected>lokatory QTH</option><option value="2">współrzędne dziesiętne</option><option value="3">stopnie i minuty</option></select></label>
         <label>Tło pod skalą <select id="skala-tlo"><option value="0" selected>brak</option><option value="1">półprzezroczyste</option><option value="2">nieprzezroczyste</option></select></label>
-        <label class="check"><input type="checkbox" id="apla"> Tło pod znakiem stacji</label>
       </details>
       <details class="section" id="set-mapa-opcje">
         <summary>Mapa - opcje</summary>
-        <div role="group" aria-labelledby="odczyt-opis">
-          <p id="odczyt-opis">Współrzędne na górze mapy</p>
-          <label class="check"><input type="checkbox" id="odczyt-qth"> Lokator QTH</label>
-          <label class="check"><input type="checkbox" id="odczyt-dziesietne"> Współrzędne dziesiętne</label>
-          <label class="check"><input type="checkbox" id="odczyt-minuty"> Stopnie i minuty</label>
+        <div role="group" aria-labelledby="stacje-opis">
+          <p id="stacje-opis">Stacje na mapie</p>
+          <label class="check"><input type="checkbox" id="dymki" checked> Dymki przy stacjach na mapie (szczegóły są też w bocznym panelu)</label>
+          <label class="check"><input type="checkbox" id="rozsuwanie" checked> Rozsuwaj nakładające się stacje po kliknięciu</label>
+          <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach meteo</label>
+          <label class="check"><input type="checkbox" id="znaki-najechanie"> Znaki przy ikonach tylko po najechaniu myszką</label>
+          <label class="check"><input type="checkbox" id="apla"> Tło pod znakiem stacji</label>
+          <label class="check"><input type="checkbox" id="gestosc"> Agregacja punktów</label>
         </div>
-        <label class="check"><input type="checkbox" id="skala-km" checked> Skala kilometrów</label>
-        <label class="check"><input type="checkbox" id="skala-mile" checked> Skala mil</label>
-        <label class="check"><input type="checkbox" id="znaki-najechanie"> Znaki przy ikonach tylko po najechaniu myszką</label>
-        <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach meteo</label>
-        <label class="check"><input type="checkbox" id="dymki" checked> Dymki przy stacjach na mapie (szczegóły są też w bocznym panelu)</label>
-        <label class="check"><input type="checkbox" id="rozsuwanie" checked> Rozsuwaj nakładające się stacje po kliknięciu</label>
-        <label>Ślady starsze niż <select id="slady-wiek"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">godzinę</option><option value="120">2 godziny</option><option value="1440">24 godziny</option><option value="0" selected>bez limitu</option></select></label>
-        <label class="check"><input type="checkbox" id="gestosc"> Agregacja punktów</label>
-        <label class="check"><input type="checkbox" id="fale"> Kreski połączeń</label>
+        <div role="group" aria-labelledby="slady-opis">
+          <p id="slady-opis">Ślady i połączenia</p>
+          <label>Ślady starsze niż <select id="slady-wiek"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">godzinę</option><option value="120">2 godziny</option><option value="1440">24 godziny</option><option value="0" selected>bez limitu</option></select></label>
+          <label class="check"><input type="checkbox" id="fale"> Kreski połączeń</label>
+        </div>
+        <div role="group" aria-labelledby="skala-opis">
+          <p id="skala-opis">Skala i odczyty</p>
+          <label class="check"><input type="checkbox" id="skala-km" checked> Skala kilometrów</label>
+          <label class="check"><input type="checkbox" id="skala-mile" checked> Skala mil</label>
+          <div role="group" aria-labelledby="odczyt-opis">
+            <p id="odczyt-opis">Współrzędne na górze mapy</p>
+            <label class="check"><input type="checkbox" id="odczyt-qth"> Lokator QTH</label>
+            <label class="check"><input type="checkbox" id="odczyt-dziesietne"> Współrzędne dziesiętne</label>
+            <label class="check"><input type="checkbox" id="odczyt-minuty"> Stopnie i minuty</label>
+          </div>
+        </div>
         <p class="hint" id="map-info"></p>
         <button type="button" class="main" id="map-update">Pobierz mapę offline</button>
       </details>
