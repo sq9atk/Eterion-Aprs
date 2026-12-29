@@ -37,7 +37,9 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 - **Pogoda, telemetria, biuletyny** i zapytania do stacji.
 - **Porządek w eterze.** Zakładka „Flood” pokazuje, kto nadaje za często, a „Blokady” go ukrywają.
 - **Lekki.** Sam Python i zwykły JavaScript, bez pip i bez npm. Działa na starych komputerach, także 32-bitowych.
-- **Sześć motywów i pięć kolorystyk mapy**, wybieranych osobno.
+- **Dodatkowe beacony** dla urządzeń w domu, każdy z własnym znakiem, ikoną, pozycją i odstępem.
+- **Droga ramki** po najechaniu na stację i pakiety każdej depeszy w jednym okienku.
+- **Osiem motywów i siedem kolorystyk mapy**, wybieranych osobno; język polski albo angielski.
 
 ## Galeria
 
