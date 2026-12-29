@@ -117,8 +117,8 @@ window.Depesze = function (app) {
     var b = el('button', 'pakiety');
     b.type = 'button';
     b.title = Jezyk.t('Pakiety obrazka');
-    b.setAttribute('aria-label', b.title);
     b.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>';
+    b.appendChild(el('span', '', Jezyk.t('Pakiety')));
     b.onclick = function () {
       shown = id;
       $('packets').textContent = '';

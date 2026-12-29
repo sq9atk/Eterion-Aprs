@@ -72,6 +72,7 @@ window.JEZYK_EN = {
   "Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie.": "The longer the frame, the fewer parts, but the easier it is to lose one in the noise.",
   "Rozmiar liter": "Letter size",
   "Długość ramki (bajtów)": "Frame length (bytes)",
+  "Pakiety": "Packets",
   "Pakiety obrazka": "Picture packets",
   "nie nadano": "not sent",
   "Nie ma takiego wysyłanego obrazka": "No such picture being sent",

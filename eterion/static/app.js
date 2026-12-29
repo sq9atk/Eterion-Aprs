@@ -362,7 +362,7 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['mode', 'image', 'query'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['mode', 'image', 'query', 'packets'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
 
   // --- „Wymiary”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
 
