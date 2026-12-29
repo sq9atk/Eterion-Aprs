@@ -310,8 +310,8 @@ option { background-color: var(--bg); color: var(--ink); }
 .save { padding: calc(6px * var(--s)) calc(14px * var(--s)); border-top: 1px solid var(--line); }
 .save { display: flex; align-items: center; justify-content: flex-end; }
 .save output { margin-right: calc(10px * var(--s)); }
-/* główny guzik Ustawień: pełny kolor motywu, jak liczniki na zakładkach, żeby był widoczny */
-.save button.main, .plaski .save button.main, .wojsko .save button.main { padding: calc(7px * var(--s)) calc(16px * var(--s)); border: 0; border-radius: 3px; background: var(--kreska, var(--accent)); color: var(--bg); font-weight: 700; }
+/* główny guzik Ustawień: kreska w kolorze motywu u góry, jak pod tytułami okienek w APRSdroidzie */
+.save button.main, .plaski .save button.main, .wojsko .save button.main { padding: calc(7px * var(--s)) calc(16px * var(--s)); border: 0; border-top: 2px solid var(--kreska, var(--accent)); border-radius: 2px; background: var(--btn, var(--soft)); color: var(--ink); font-weight: 700; }
 #saved.bad { color: var(--bad); }
 
 .row { display: flex; }
@@ -448,7 +448,7 @@ summary { cursor: pointer; }
 #messages li { max-width: 85%; min-width: 62%; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-radius: 10px; background: var(--bg2, var(--soft)); color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 2px; }
 #messages .out { align-self: flex-end; border-bottom-right-radius: 2px; background: var(--mine); }
-#messages .kto { float: right; margin: 0 0 calc(4px * var(--s)) calc(14px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .9; white-space: nowrap; }
+#messages .kto { display: block; text-align: right; margin: 0 0 calc(3px * var(--s)) calc(14px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .9; white-space: nowrap; }
 #messages canvas { display: block; max-width: 100%; height: auto; margin: 0 0 calc(6px * var(--s)); }
 #messages small { display: block; clear: both; margin-top: calc(3px * var(--s)); font-size: calc(12px * var(--t)); opacity: .75; }
 #messages .kto button.usun.armed { color: var(--bad); }

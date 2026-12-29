@@ -399,13 +399,21 @@ def okienka(st):
     for pole, w in (('aprsis.host', 'euro.aprs2.net'), ('aprsis.port', '14580'), ('direwolf.port', '8000')):  # adresy atrap
         st.wpisz('#tab-settings [name="%s"]' % pole, w)
     st.klik('#tab-settings [value=agwpe]')
-    for s in ('stacja', 'beacon', 'direwolf', 'aprsis', 'maile', 'mapa', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
+    for s in ('stacja', 'beacon', 'direwolf', 'aprsis', 'maile', 'mapa-wyglad', 'mapa-opcje', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
         ustawienia(st, s, 'u-' + s)
         if s == 'beacon':
             st.napis('#set-beacon', 'Dostępne ścieżki', 1.5)
             st.zrzut('podpowiedzi', '#set-beacon', margines=8)
             st.napis('#set-beacon', 'Zwiń podpowiedzi')
     ustawienia(st, 'o-aprs', 'u-o-aprs', 900)  # długa: tylko początek
+    zakladka(st, 'settings')
+    st.js('document.querySelectorAll("#tab-settings details.section").forEach(d=>d.open=d.id==="set-beacony")')
+    st.klik('#beacon-add', 2.5)
+    st.wpisz('#beacon-dialog [name=ssid]', '13')
+    st.wpisz('#beacon-dialog [name=comment]', 'Stacja pogodowa na dachu')
+    st.zrzut('beacon-okno', '#beacon-dialog .dialog')
+    st.klik('#beacon-dialog .row button.main', 1.5)
+    ustawienia(st, 'beacony', 'u-beacony')
     st.klik('#interface-open')
     st.js('document.querySelector("#sizes-map").open=true')
     st.zrzut('wielkosci', '#sizes-window')
@@ -450,10 +458,15 @@ def rozmowy(st):
     st.okno(1200, 620)
     st.js('document.querySelector("#messages").scrollTop=1e6')
     st.zrzut('obrazek-czeka', 'aside')
+    st.js('[...document.querySelectorAll("#messages li.out .pakiety")].pop().click()')
+    time.sleep(1.5)
+    st.zrzut('pakiety', '#packets-dialog .dialog')
+    st.klik('#packets-close')
     zakladka(st, 'chats')
-    st.wpisz('#chat-new [name=to]', 'SP9ABC')
-    st.js('document.querySelector("#chat-new").requestSubmit()')
-    time.sleep(1)
+    st.klik('#chat-new button', 1)
+    st.wpisz('#chat-dialog [name=to]', 'SP9ABC')
+    st.zrzut('nowa-rozmowa', '#chat-dialog .dialog')
+    st.klik('#chat-dialog .row button.main', 1.5)
     st.okno(1200, 1150)
     obrazek(st, 'filizanka.jpg', 'Kawa?', 96, True)
     st.okno(1200, 620)
@@ -504,7 +517,7 @@ def zdalnie(st):
 def motywy(st):
     zakladka(st, 'stations')
     st.okno(1200, 750)
-    for m in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy', 'jasny'):
+    for m in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy', 'eterion-ciemny', 'eterion-jasny', 'jasny'):
         zakladka(st, 'settings')
         st.js('document.querySelector("#set-wyglad").open=true')
         st.wpisz('#tab-settings [name=theme]', m)
@@ -562,7 +575,9 @@ def telefon(st):
           'document.querySelector("#set-telefon").scrollIntoView()')
     time.sleep(.4)
     st.zrzut('u-telefon', '#set-telefon')
-    st.okno(375, 700)
+    st.wpisz('#tab-settings [name=theme]', 'aprsdroid')  # telefon pokazuje wygląd APRSdroida
+    time.sleep(1.5)
+    st.okno(375, 760)
     st.cdp('Page.navigate', url='http://127.0.0.1:%d/' % (PORT + 1))
     time.sleep(2)
     st.js('document.querySelector("#h").value="przyklad-73";document.forms[0].submit()')
