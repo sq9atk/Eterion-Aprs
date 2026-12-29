@@ -695,7 +695,7 @@ window.Mapa = function (app) {
   function linkWidth() { return 1.5 * scales.l; }
   function radiate(f) {
     var config = app.config();
-    if (!$('fale').checked || document.hidden || !config || waves >= 3) return;
+    if (!$('fale').checked || crowd || document.hidden || !config || waves >= 3) return;  // przy kolorowych polach bez fal i kresek
     if (f.source === 'radio' && !$('show-radio').checked || f.source === 'aprsis' && !$('show-aprsis').checked) return;
     // nadający to nadawca z nagłówka ramki (przy obiektach i bramkach inny niż stacja z treści)
     var path = f.raw.split(':')[0].split(/[>,]/), tx = path.shift(), from = placeOf(tx);
@@ -748,7 +748,7 @@ window.Mapa = function (app) {
     pts.forEach(function (p) { box[0] = Math.min(box[0], p[0]); box[1] = Math.min(box[1], p[1]); box[2] = Math.max(box[2], p[0]); box[3] = Math.max(box[3], p[1]); });
     var v = area.getSouth ? [area.getSouth(), area.getWest(), area.getNorth(), area.getEast()] : [area.s, area.w, area.n, area.e];
     var seen = box[0] <= v[2] && box[2] >= v[0] && box[1] <= v[3] && box[3] >= v[1];
-    var want = pts.length > 1 && (($('show-tracks').checked && seen) || s.name === app.selected());
+    var want = pts.length > 1 && ((!crowd && $('show-tracks').checked && seen) || s.name === app.selected());  // przy kolorowych polach ślad tylko wybranej stacji
     if (want && !t.line) t.line = G.polyline(pts, { interactive: false }).addTo(map);
     else if (want && (moved || changed)) t.line.setLatLngs(pts);
     else if (!want && t.line) { map.removeLayer(t.line); t.line = null; }  // ślad ma być i już jest: zostaje
