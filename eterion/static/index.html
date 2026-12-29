@@ -264,7 +264,7 @@
     </div>
     <div class="tab" id="tab-frames" hidden>
       <button id="frames-new" class="main" hidden></button>
-      <div class="bar"><button type="button" id="frames-clear">Wyczyść</button> <button type="button" id="frames-old">Usuń starsze niż 7 dni</button></div>
+      <div class="bar"><button type="button" id="frames-clear">Wyczyść</button> <button type="button" id="frames-old">Usuń starsze niż 7 dni</button> <button type="button" id="frames-disk" title="Usuwa wszystkie zapisane ramki z bazy i z dziennika i zmniejsza te pliki. Ustawienia, rozmowy, stacje i ślady zostają.">Usuń z dysku</button></div>
       <div id="frame-filter">
         <label class="okres">z ostatnich <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
         <input type="search" id="frame-text" aria-label="Szukaj w treści ramki" placeholder="Szukaj w treści, * zastępuje dowolne znaki" autocomplete="off" spellcheck="false">
@@ -590,7 +590,7 @@
   <button type="button" class="p-box p-range" id="p-range" title="Najdalsza stacja odebrana dziś z radia bezpośrednio, bez digi"><small>Zasięg bezpośredni</small><b id="p-km">–</b><small id="p-far"></small></button>
   <button type="button" class="p-box p-range" id="p-digi" title="Najdalsza stacja odebrana dziś z radia przez digi"><small>Zasięg przez digi</small><b id="p-digi-km">–</b><small id="p-digi-far"></small></button>
   <button type="button" class="p-box" id="p-beacon" title="Czas do następnego nadania beacona"><small>Beacon za</small><b id="p-left">–</b><span class="p-bar"><i id="p-fill"></i></span></button>
-  <button type="button" class="p-box" id="p-ver" title="O programie"><small>Wersja</small><b id="p-version">–</b></button>
+  <button type="button" class="p-box" id="p-ver" title="O programie"><small>Wersja</small><b id="p-version">–</b><small id="p-build"></small></button>
 </footer>
 <script src="compat.js"></script>
 <script src="pomoc.js"></script>

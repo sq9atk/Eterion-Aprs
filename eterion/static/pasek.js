@@ -137,6 +137,7 @@ window.Pasek = function (app) {
     var d = new Date(app.now() * 1000);
     clock(d);
     text('p-version', app.version() || '–');
+    text('p-build', app.build() ? Jezyk.t('kompilacja') + ' ' + app.build() : '');  // starszy serwer jej nie podaje
     beacon();
     last();
     chart();
@@ -158,6 +159,7 @@ window.Pasek = function (app) {
       ticks = 0;
       tick();
     },
+    cleared: function () { lastId = 0; },  // pusta baza numeruje ramki od nowa
     frame: function (f) {
       if (!add(f)) return;
       if (f.source === 'nadane') lamp('p-tx');

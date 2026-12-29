@@ -83,6 +83,14 @@ class Web(unittest.TestCase):
             for bad in ({'bits': 'x'}, {'w': 9999}, {'ts': 'nan'}, {'ts': None}):
                 self.assertEqual(self.ask('POST', '/tryb/obrazek', json.dumps(dict(data, **bad)), Content_Type='application/json')[0], 400, bad)
 
+    def test_otwarcie_przegladarki(self):
+        opened = threading.Event()
+        with mock.patch('eterion.web.webbrowser.open', side_effect=lambda url: (self.urls.append(url), opened.set())):
+            self.urls = []
+            self.assertEqual(self.ask('POST', '/tryb/przegladarka', '{}', Content_Type='application/json')[0], 200)
+            self.assertTrue(opened.wait(5))
+        self.assertEqual(self.urls, ['http://127.0.0.1:{}/'.format(self.port)])
+
     def test_strona_i_sciezki(self):
         self.assertEqual(self.ask('GET', '/')[0], 200)
         self.assertEqual(self.ask('GET', '/vendor/leaflet.js')[0], 200)

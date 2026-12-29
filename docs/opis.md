@@ -174,7 +174,7 @@ Ustawienia → O programie pokazuje, czy na GitHubie jest nowsza wersja. „Aktu
 
 ## Zamykanie i dziennik
 
-Przyciski „Wyczyść” (nad listą ramek, w szczegółach stacji, nad listą rozmów i w rozmowie) kasują po drugim kliknięciu to, co pokazuje program. Dziennik na dysku zostaje.
+Przyciski „Wyczyść” (nad listą ramek, w szczegółach stacji, nad listą rozmów i w rozmowie) kasują po drugim kliknięciu to, co pokazuje program. Dziennik na dysku zostaje. „Usuń z dysku” nad listą ramek usuwa wszystkie zapisane ramki z bazy i z dziennika i zmniejsza te pliki; ustawienia, rozmowy, stacje i ślady zostają.
 
 Krzyżyk okna zamyka samo okno, a program działa dalej, w każdym trybie, i przypomina o tym powiadomieniem. Kończy go „Zamknij” pod prawym przyciskiem na ikonie przy zegarze, a w przeglądarce ✕ na górnej belce (dwa kliknięcia). Direwolf działa dalej. Po ponownym otwarciu listy ramek i stacji są puste; rozmowy zostają. Wszystko, co odebrano i nadano, jest w plikach `~/.eterion/dziennik/ramki-DATA.log`, a pojawienie się stacji w `stacje-DATA.log`. Program ich nie usuwa.
 

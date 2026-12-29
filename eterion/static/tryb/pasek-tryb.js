@@ -8,7 +8,7 @@
   function tr(text) { return window.Jezyk ? Jezyk.t(text) : text; }
   var NAMES = { normalny: tr('Lokalny'), serwer: tr('Serwer'), interfejs: tr('Interfejs') };
   var box = document.createElement('button'), label = document.createElement('small'),
-    name = document.createElement('b'), info = document.createElement('small'), shown = '';
+    name = document.createElement('b'), info = document.createElement('small'), port = document.createElement('span'), shown = '';
   box.type = 'button';
   box.className = 'p-box';
   box.id = 'p-mode';
@@ -20,7 +20,19 @@
   box.appendChild(label);
   box.appendChild(name);
   box.appendChild(info);
-  box.onclick = function () {
+  port.style.textDecoration = 'underline';
+  port.title = tr('Otwórz tę stronę w przeglądarce');
+  // Położenie kursora zamiast zdarzenia na samym napisie: Firefox nie oddaje kliknięć elementom wewnątrz przycisku
+  function onPort(e) {
+    var r = port.getBoundingClientRect();
+    return r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  }
+  function openBrowser() {
+    if (!window.aprsOkno) { window.open('/', '_blank'); return; }  // już jesteśmy w przeglądarce: nowa karta
+    fetch('/tryb/przegladarka', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  }
+  box.onclick = function (e) {
+    if (onPort(e)) return openBrowser();
     // panel sam rozwija Ustawienia → Tryb pracy i odwołuje zdarzenie
     if (!window.dispatchEvent(new Event('pokaz-tryb', { cancelable: true }))) return;
     // starszy panel na serwerze tego nie umie: osobna strona wyboru, której trzeba przekazać wygląd
@@ -38,19 +50,20 @@
       return [link + there, tr('Strona z panelu na {0} (port SSH {1}, port panelu {2}). Nadaje tamto radio.')
         .replace('{0}', there).replace('{1}', s.ssh.port).replace('{2}', s.ssh.panel_port)];
     }
-    var parts = [tr('port') + ' ' + s.port];
-    if (s.mode === 'serwer' || s.remote) parts.push(tr('zdalne okna:') + ' ' + s.remote);
-    return [parts.join(' · '), (s.mode === 'serwer' ? tr('Po starcie program nie otwiera okna.') : tr('Program i okno na tym komputerze.')) + ' ' +
-      tr('Zdalne okna to otwarte strony interfejsów z innych komputerów.')];
+    // napis z portem jest osobno, bo kliknięcie go otwiera przeglądarkę
+    return [s.mode === 'serwer' || s.remote ? ' · ' + tr('zdalne okna:') + ' ' + s.remote : '', (s.mode === 'serwer' ? tr('Po starcie program nie otwiera okna.') : tr('Program i okno na tym komputerze.')) + ' ' +
+      tr('Zdalne okna to otwarte strony interfejsów z innych komputerów.'), tr('port') + ' ' + s.port];
   }
 
   function show(s) {
-    var d = describe(s), now = s.mode + '\n' + d[0];
+    var d = describe(s), now = s.mode + '\n' + d[0] + d[2];
     box.title = d[1] + ' ' + tr('Kliknij, żeby otworzyć ustawienia trybu pracy.');
     if (now === shown) return;
     shown = now;
     name.textContent = NAMES[s.mode] || s.mode;
-    info.textContent = d[0];
+    info.textContent = '';
+    if (d[2]) { port.textContent = d[2]; info.appendChild(port); }
+    info.appendChild(document.createTextNode(d[0]));
     box.hidden = false;
     box.style.display = '';
     window.dispatchEvent(new Event('resize'));  // pasek sprawdza od nowa, czy wszystko się mieści

@@ -409,6 +409,24 @@ class Engine(object):
             self.store.clear_frames_before(before)
             self._publish('frames-old-cleared', before)
 
+    def wipe_frames(self):
+        """Usuwa zapisane ramki z bazy i z dziennika i zwalnia miejsce na dysku. Ustawienia, rozmowy, stacje i digi zostają.
+
+        W tle, bo przy dużej bazie i wolnym dysku trwa; odbiór w tym czasie czeka."""
+        def work():
+            freed, error = 0, ''
+            with self.lock:
+                try:
+                    freed = self.journal.wipe_frames() if self.journal else 0
+                    freed += self.store.wipe_frames()
+                except (OSError, sqlite3.Error) as e:
+                    error = str(e)
+                self._publish('frames-cleared', '')
+            self._publish('frames-wiped', {'freed': freed, 'error': error})
+        thread = threading.Thread(target=work, name='usuwanie-ramek', daemon=True)
+        thread.start()
+        return thread
+
     def clear_stations(self):
         """Czyści listę stacji i ślady. Ramki, rozmowy i biuletyny zostają."""
         with self.lock:

@@ -33,6 +33,7 @@ Jezyk.add({
   "(własna)": "(custom)",
   "Wczytuję rozmowę": "Loading conversation",
   "ramki:": "frames:",
+  "Szczegóły stacji {0}": "Station details {0}",
   "Pobierz obrazek": "Download image",
   "Zapisano:": "Saved:",
   "{0} odc.": "{0} shades",

@@ -1,5 +1,6 @@
 """Dziennik w plikach tekstowych: zostaje na dysku po zamknięciu programu."""
 import os
+import re
 import time
 
 
@@ -30,6 +31,17 @@ class Journal(object):
 
     def frame(self, ts, source, raw):
         self._write('ramki', ts, (source, raw))
+
+    def wipe_frames(self):
+        """Kasuje pliki z ramkami ze wszystkich dni; stacje zostają. Zwraca, ile bajtów ubyło."""
+        freed = 0
+        for name in os.listdir(self.path) if os.path.isdir(self.path) else ():
+            if re.match(r'ramki-\d{4}-\d\d-\d\d\.log$', name):
+                path = os.path.join(self.path, name)
+                size = os.path.getsize(path)
+                os.remove(path)
+                freed += size
+        return freed
 
     def station(self, station):
         """Wołane, gdy stacja pojawia się na liście."""

@@ -84,6 +84,22 @@ class Store(object):
             self.db.execute('DELETE FROM frames WHERE ts<?', (before,))
             self.db.commit()
 
+    def _size(self):
+        return sum(os.path.getsize(p) for p in (self.path, self.path + '-wal') if os.path.exists(p))
+
+    def wipe_frames(self):
+        """Usuwa wszystkie ramki i zmniejsza plik bazy. Zwraca, ile bajtów ubyło.
+
+        VACUUM przepisuje bazę na nowo, więc potrzebuje tyle wolnego miejsca, ile zajmuje cała reszta (bez ramek)."""
+        with self.lock:
+            self.db.commit()
+            before = self._size()
+            self.db.execute('DELETE FROM frames')
+            self.db.commit()
+            self.db.execute('VACUUM')
+            self.db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchall()
+            return max(0, before - self._size())
+
     def clear_stations(self):
         with self.lock:
             for table in ('stations', 'track'):

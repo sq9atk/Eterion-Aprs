@@ -10,10 +10,11 @@ import sqlite3
 import sys
 import threading
 import urllib.parse
+import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import aktualizacja, autostart, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, png, podsluch, remote, szukaj, tlo, tray, tunnel, widok
+from . import aktualizacja, autostart, BUILD, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, png, podsluch, remote, szukaj, tlo, tray, tunnel, widok
 from .config import DATA_DIR, ConfigError
 from .core import Engine
 from .decode import finite
@@ -64,6 +65,7 @@ GET_UNDER = (  # reszta adresu jest argumentem metody
 POST_HERE = {
     '/api/quit': '_post_quit',
     '/tryb/restart': '_post_restart_here',
+    '/tryb/przegladarka': '_post_browser',
     '/tryb/widok': '_post_view',
     '/tryb/obrazek': '_post_picture',
     '/tryb/autostart': '_post_autostart',
@@ -340,7 +342,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get_state(self):
         self._send(200, dict(
-            self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION, boot=modes.BOOT,
+            self.server.engine.snapshot(), map=self.server.map.status(), version=VERSION, build=BUILD, boot=modes.BOOT,
             mode=self._mode_name(), remote=dict(self.server.remote.snapshot(), me=self._client())))
 
     def _get_unread(self):
@@ -401,6 +403,12 @@ class Handler(BaseHTTPRequestHandler):
     def _post_quit(self, data):  # w trybie „interfejs” zamyka tylko interfejs, serwer działa dalej
         self._send(200, {})
         self._shutdown()
+
+    def _post_browser(self, data):
+        """Ta sama strona w zwykłej przeglądarce: z własnego okna adresy panelu do niej nie wychodzą."""
+        url = 'http://127.0.0.1:{}/'.format(self.server.server_address[1])
+        threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()  # przeglądarka potrafi długo wstawać
+        self._send(200, {})
 
     def _post_restart_here(self, data):  # program na tym komputerze; ten z radiem restartuje /api/serwer
         if not self.server.panel or not self.server.panel.restart:
@@ -497,6 +505,8 @@ class Handler(BaseHTTPRequestHandler):
             self.server.engine.clear_frames(name if isinstance(name, str) else None)
         elif data.get('what') == 'old-frames':
             self.server.engine.clear_old_frames()
+        elif data.get('what') == 'disk-frames':
+            self.server.engine.wipe_frames()
         elif data.get('what') == 'stations':
             self.server.engine.clear_stations()
         elif data.get('what') == 'chats':

@@ -9,7 +9,7 @@
   var stations = Object.create(null), frames = [], config = null, mapState = {}, clockShift = 0, tracksLoaded = false;
   var selected = null, stationFrom = 'stations', tab = 'stations', picking = false;
   var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0;
-  var beaconState = {}, version = null, boot = null, bulletins = [];
+  var beaconState = {}, version = null, build = 0, boot = null, bulletins = [];
   var dirty = { map: Object.create(null), list: false, frames: false }, scheduled = false;
 
   // --- pomocnicze ---
@@ -497,7 +497,7 @@
     ['stations', 'station', 'weather', 'telemetry', 'spammers', 'chats', 'chat', 'bulletins', 'frames', 'console', 'blocked', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     if (name === 'settings' && from !== 'settings') scroller('settings').scrollTop = settingsTop;
     document.querySelectorAll('nav button').forEach(function (b) {
-      b.setAttribute('aria-selected', b.dataset.tab === name || (name === 'station' && b.dataset.tab === stationFrom) || (name === 'chat' && b.dataset.tab === 'chats'));
+      b.setAttribute('aria-selected', b.dataset.tab === name || ((name === 'station' ? stationFrom : name) === 'chat' ? b.dataset.tab === 'chats' : name === 'station' && b.dataset.tab === stationFrom));
     });
     dirty.list = dirty.frames = true;
     schedule();
@@ -943,7 +943,7 @@
     var before = selected;
     selected = name;
     picked = null;
-    if (tab !== 'station') stationFrom = tab === 'weather' || tab === 'telemetry' || tab === 'spammers' ? tab : 'stations';
+    if (tab !== 'station') stationFrom = tab === 'weather' || tab === 'telemetry' || tab === 'spammers' || tab === 'chat' ? tab : 'stations';
     [before, name].forEach(function (n) { if (n && stations[n]) dirty.map[n] = dirty.map[n] || 1; });
     openTab('station');
     drawDetails();
@@ -1295,7 +1295,8 @@
     if (!placed) return;
     var open = Array.prototype.map.call(document.querySelectorAll('#tab-settings details.section[open]'), function (d) { return d.id; });
     // stacja i rozmowa zależą od danych: zapisujemy ich listę, a znak osobno
-    var at = tab === 'station' ? stationFrom : tab === 'chat' ? 'chats' : tab;
+    var at = tab === 'station' ? stationFrom : tab;
+    if (at === 'chat') at = 'chats';
     sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop,
       station: tab === 'station' ? selected : null, chat: tab === 'chat' ? depesze.peer() : null,
       draft: $('chat-send').elements.text.value, search: $('search').value,
@@ -1330,7 +1331,7 @@
 
   function drawAbout() {
     if (!$('set-about').open) return;
-    $('about-version').textContent = version || '–';
+    $('about-version').textContent = (version || '–') + (build ? ', ' + Jezyk.t('kompilacja') + ' ' + build : '');
     $('about-call').textContent = (config && config.call) || '–';
     var list = Object.keys(stations).map(function (k) { return stations[k]; });
     $('about-stations').textContent = list.length + ', ' + Jezyk.t('w tym z radia') + ' ' + list.filter(isRadio).length;
@@ -1402,7 +1403,7 @@
   // --- depesze ---
 
   var depesze = window.Depesze({
-    version: function () { return version; }, config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock
+    version: function () { return version; }, config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock, select: select
   });
 
   // --- biuletyny ---
@@ -1572,6 +1573,17 @@
   twice($('stations-clear'), Jezyk.t('Na pewno?'), function (b) { api('/api/clear', { what: 'stations' }).catch(failed(b)); });
   twice($('frames-clear'), Jezyk.t('Na pewno wyczyścić?'), function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
   twice($('frames-old'), Jezyk.t('Na pewno usunąć ramki starsze niż 7 dni?'), function (b) { api('/api/clear', { what: 'old-frames' }).catch(failed(b)); });
+
+  // Usuwanie z dysku trwa; koniec ogłasza zdarzenie frames-wiped, a napis na przycisku wraca po chwili
+  function diskLabel(text, busy) { $('frames-disk').textContent = text; $('frames-disk').disabled = !!busy; }
+  twice($('frames-disk'), Jezyk.t('Usunąć wszystkie ramki z dysku?'), function (b) {
+    diskLabel(Jezyk.t('Usuwam…'), true);
+    api('/api/clear', { what: 'disk-frames' }).catch(function (e) { b.disabled = false; failed(b)(e); });
+  });
+  function framesWiped(r) {
+    diskLabel(r.error ? Jezyk.t('Nie udało się') + ': ' + r.error : Jezyk.t('Zwolniono:') + ' ' + (r.freed < 1e9 ? Math.round(r.freed / 1e6) + ' MB' : gb(r.freed)));
+    setTimeout(function () { diskLabel(Jezyk.t('Usuń z dysku')); }, 10000);
+  }
 
   // --- tryb pracy w ustawieniach (zawsze tego komputera, także w trybie „interfejs”) ---
 
@@ -1797,7 +1809,7 @@
     schedule();
   }
   var pasek = window.Pasek({
-    stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; }, version: function () { return version; },
+    stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; }, version: function () { return version; }, build: function () { return build; },
     now: now, ago: ago, distance: distance, kmText: kmText, openTab: openTab, openBeacon: function () { openSettings('set-beacon'); }, openAbout: function () { openSettings('set-about'); },
     select: function (name) { select(name, true); }
   });
@@ -1831,7 +1843,9 @@
       'frames-old-cleared': function (before) {
         frames = frames.filter(function (f) { return f.ts >= before; });
       },
+      'frames-wiped': framesWiped,
       'frames-cleared': function (name) {
+        if (!name) pasek.cleared();
         framesAsk++;
         frames = name ? frames.filter(function (f) { return f.name !== name; }) : [];
         framesBusy = false;
@@ -1886,6 +1900,7 @@
         Object.keys(state.links).forEach(function (k) { setLink(k, state.links[k]); });
         if (version && version !== state.version || boot && boot !== state.boot && !editing()) { location.reload(); return; }
         version = state.version;
+        build = state.build;
         boot = state.boot;
         drawRemote(state.remote);
         toldView = '';  // serwer mógł ruszyć od nowa

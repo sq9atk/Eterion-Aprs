@@ -39,7 +39,8 @@ def describe(path, data):
         words = CHAT.get(data.get('action'))
         return words + text('peer', 20) if words and words.endswith(' ') else words
     if path == '/api/clear':
-        return 'Czyści listę ramek' if data.get('what') == 'frames' else 'Usuwa wszystkie rozmowy'
+        return {'frames': 'Czyści listę ramek', 'old-frames': 'Usuwa ramki starsze niż 7 dni', 'disk-frames': 'Usuwa zapisane ramki z dysku',
+                'stations': 'Czyści listę stacji', 'chats': 'Usuwa wszystkie rozmowy'}.get(data.get('what'))
     if path == '/api/serwer':
         return {'direwolf': 'Uruchamia ponownie Direwolfa', 'program': 'Uruchamia ponownie program',
                 'komputer': 'Uruchamia ponownie komputer'}.get(data.get('what'))

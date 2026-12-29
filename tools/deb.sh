@@ -72,14 +72,27 @@ Suggests: direwolf
 Section: hamradio
 Priority: optional
 Description: Eterion APRS, klient APRS / APRS-IS
- Program do pracy APRS przez radio (Direwolf) i przez APRS-IS. Przesyla tez
- male obrazki zwyklymi ramkami APRS. Autor: SQ9ATK.
+ Program do pracy w sieci APRS przez radio (z modemem Direwolf) i przez
+ internet (APRS-IS). Odbiera i nadaje, a stacje pokazuje na własnej mapie,
+ także bez internetu.
+ .
+  * mapa stacji ze śladami, pogoda, telemetria i podgląd ramek
+  * depesze z potwierdzeniami i biuletyny
+  * małe obrazki i zdjęcia przesyłane zwykłymi ramkami APRS
+  * beacon, zapytania do stacji i podpowiadanie ścieżek
+  * praca lokalna, jako serwer albo jako okno do radia na innym komputerze
+  * dostęp z telefonu w sieci domowej
+ .
+ Po instalacji program jest w menu jako „Eterion APRS”, razem z instrukcją PDF.
+ Autor: SQ9ATK. Zdjęcia programu: https://github.com/sq9atk/Eterion-Aprs
 X
 cat > "$R/DEBIAN/postinst" <<'X'
 #!/bin/sh
+cd /  # python3 -m szuka najpierw w bieżącym katalogu, a instalować można z każdego
 python3 -W ignore -m compileall -q /usr/share/eterion/eterion >/dev/null 2>&1 || true
 sh /usr/share/eterion/eterion/glosniczek.sh >/dev/null 2>&1 || true
 cat /usr/share/eterion/eterion/powitanie.txt || true
+PYTHONPATH=/usr/share/eterion timeout 30 python3 -m eterion.po_instalacji 2>/dev/null || true
 X
 cat > "$R/DEBIAN/prerm" <<'X'
 #!/bin/sh

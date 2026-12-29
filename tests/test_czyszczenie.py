@@ -6,6 +6,7 @@ import unittest
 from unittest import mock
 
 from eterion import __main__ as main, config, core, okno
+from eterion.journal import Journal
 from eterion.store import Store
 
 
@@ -28,6 +29,47 @@ class Czyszczenie(unittest.TestCase):
         store.clear_chat('SP1AAA')
         self.assertEqual(store.messages('SP1AAA'), [])
         self.assertEqual((store.chat('SP1AAA')['path'], store.chat('SP1AAA')['unread']), ('WIDE2-1', 0))
+
+
+class Dysk(unittest.TestCase):
+    def test_ramki_znikaja_a_pliki_maleja(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        logs, settings = os.path.join(folder, 'dziennik'), os.path.join(folder, 'ustawienia.json')
+        conf = config.validate({'call': 'SP9XXX'})
+        config.save(settings, conf)
+        store = Store(os.path.join(folder, 'historia.db'))
+        self.addCleanup(store.close)
+        engine = core.Engine(store, conf, settings, Journal(logs))
+        store.add_message('SP1AAA', 'in', 1, 'zostaje', '1', 'odebrano', 'radio')
+        store.save_station({'name': 'SP1AAA', 'ts': time.time()})
+        for i in range(3000):
+            row = {'ts': i, 'name': 'SP1AAA', 'sender': 'SP1AAA', 'raw': 'x' * 200}
+            store.add_frame(row)
+            engine.journal.frame(i, 'aprsis', row['raw'])
+        store.commit()
+        os.makedirs(logs, exist_ok=True)
+        for name in ('stacje-2026-12-29.log', 'ramki-moje.txt'):
+            with open(os.path.join(logs, name), 'w') as f:
+                f.write('zostaje')
+        events = engine.subscribe()
+        engine.wipe_frames().join(30)
+        found = {}
+        while not events.empty():
+            kind, data = events.get()[:2]
+            found[kind] = data
+        self.assertEqual(found['frames-wiped']['error'], '')
+        self.assertGreater(found['frames-wiped']['freed'], 1000000)
+        self.assertIn('frames-cleared', found)
+        self.assertEqual(store.frames(10), [])
+        self.assertLess(os.path.getsize(store.path), 200000)
+        self.assertEqual(sorted(os.listdir(logs)), ['ramki-moje.txt', 'stacje-2026-12-29.log'])
+        self.assertEqual((store.messages('SP1AAA')[0]['text'], len(store.stations(0))), ('zostaje', 1))
+        with open(settings, encoding='utf-8') as f:
+            self.assertIn('SP9XXX', f.read())
+        store.add_frame({'ts': 1, 'name': 'A', 'sender': 'A'})  # baza działa dalej
+        store.commit()
+        self.assertEqual(len(store.frames(10)), 1)
 
 
 class Kasowanie(unittest.TestCase):

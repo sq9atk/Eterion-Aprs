@@ -13,6 +13,7 @@ Jezyk.add({
   "Po starcie program nie otwiera okna.": "On start, the program does not open a window.",
   "Program i okno na tym komputerze.": "Program and window on this computer.",
   "Zdalne okna to otwarte strony interfejsów z innych komputerów.": "Remote windows are open interface pages from other computers.",
+  "Otwórz tę stronę w przeglądarce": "Open this page in the browser",
   "Kliknij, żeby otworzyć ustawienia trybu pracy.": "Click to open operating mode settings.",
   "Jest nowa wersja {0}, masz {1}.": "New version {0} is available, you have {1}.",
   "Program działa ze źródeł, zaktualizuje go git pull.": "The program runs from source; git pull will update it.",

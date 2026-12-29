@@ -58,11 +58,20 @@ window.Depesze = function (app) {
     form.aprsis.checked = chosen !== 'radio';
   }
   function checkedWays(form) { return ['radio', 'aprsis'].filter(function (way) { return form[way].checked; }); }
+  // znak rozmówcy prowadzi do szczegółów jego stacji; „Powrót” wraca do rozmowy
+  function stationLink(peer) {
+    var a = el('a', 'do-stacji', peer);
+    a.href = '#';
+    a.title = Jezyk.t('Szczegóły stacji {0}').replace('{0}', peer);
+    a.onclick = function (e) { e.preventDefault(); app.select(peer); };
+    return a;
+  }
   function openChat(peer, quietly) {
     chatPeer = peer;
     chatRows = [];
     pictures = {};
-    $('chat-peer').textContent = peer;
+    $('chat-peer').textContent = '';
+    $('chat-peer').appendChild(stationLink(peer));
     $('chat-options').open = false;
     drawMessages();
     drawPath();
@@ -225,7 +234,8 @@ window.Depesze = function (app) {
     chatRows.forEach(function (m) {
       var li = el('li', m.dir), state = '';
       // z lewej godzina i droga, z prawej pakiety i znak nadawcy: mój albo rozmówcy
-      var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? app.config().call : chatPeer));
+      var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? app.config().call : ''));
+      if (m.dir !== 'out') name.appendChild(stationLink(chatPeer));
       var remove = el('button', 'usun', '✕');
       remove.type = 'button';
       remove.title = Jezyk.t('Usuń wiadomość');
