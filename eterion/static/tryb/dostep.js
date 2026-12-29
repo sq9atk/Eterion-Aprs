@@ -14,7 +14,6 @@
   }
   function show(s) {
     $('telefon-wlacz').checked = s.enabled;
-    $('telefon-haslo').placeholder = s.password ? tr('ustawione; wpisz, żeby zmienić') : '';
     if (s.error) return say(s.error, true);
     say(!s.enabled ? tr('Wyłączony.') : s.addresses.length ? tr('Na telefonie otwórz:') + ' ' + s.addresses.join(' ' + tr('albo') + ' ') : tr('Włączony, ale ten komputer nie ma adresu w sieci lokalnej.'));
   }

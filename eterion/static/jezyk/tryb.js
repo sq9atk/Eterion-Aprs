@@ -19,7 +19,6 @@ Jezyk.add({
   "Masz najnowszą wersję, {0}.": "You have the latest version, {0}.",
   "Sprawdzam…": "Checking…",
   "Program nie odpowiada.": "The program is not responding.",
-  "ustawione; wpisz, żeby zmienić": "set; type to change",
   "Wyłączony.": "Off.",
   "Na telefonie otwórz:": "On your phone, open:",
   "albo": "or",
