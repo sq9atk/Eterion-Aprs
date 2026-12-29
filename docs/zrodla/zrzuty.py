@@ -517,7 +517,7 @@ def zdalnie(st):
 def motywy(st):
     zakladka(st, 'stations')
     st.okno(1200, 750)
-    for m in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy', 'eterion-ciemny', 'eterion-jasny', 'jasny'):
+    for m in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy', 'eterion-ciemny', 'jasny', 'eterion-jasny'):
         zakladka(st, 'settings')
         st.js('document.querySelector("#set-wyglad").open=true')
         st.wpisz('#tab-settings [name=theme]', m)
@@ -535,11 +535,11 @@ def motywy(st):
         st.js('(()=>{const e=document.querySelector("#temperatury");if(e.checked!==%s)e.click()})()' % ('true' if temp else 'false'))
         time.sleep(3.5)
         st.zrzut(nazwa, '#map')
-    mapa('prosta', 'jasna', '0', False, 'mapa-prosta')
+    mapa('prosta', 'eterion-jasna', '0', False, 'mapa-prosta')
     mapa('wektor', 'ciemna', '0', False, 'mapa-ciemna')
     mapa('wektor', 'wojskowa', '0', False, 'mapa-wojskowa')
-    mapa('wektor', 'jasna', '2', True, 'mapa-teren')
-    mapa('wektor', 'jasna', '0', False, 'mapa-wektor')
+    mapa('wektor', 'eterion-jasna', '2', True, 'mapa-teren')
+    mapa('wektor', 'eterion-jasna', '0', False, 'mapa-wektor')
     detale(st, 3)
     st.zrzut('mapa-tereny', '#map')
     st.klik('#scale-d')  # wraca do zwykłych
@@ -645,7 +645,7 @@ def artykul(st):
 try:
     kp, ip = serwer('kiss'), serwer('is')
     kopia('radio', PORT, {
-        'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'transmit': True, 'map': 'wektor', 'theme': 'jasny', 'map_tone': 'jasna',
+        'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'transmit': True, 'map': 'wektor', 'theme': 'eterion-jasny', 'map_tone': 'eterion-jasna',
         'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': kp},
         'aprsis': {'enabled': True, 'host': '127.0.0.1', 'port': ip, 'radius': 100, 'passcode': ''},
         'beacon': {'radio': True, 'net': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}})
@@ -656,7 +656,7 @@ try:
             f.write(t)
         os.chmod(f.name, 0o755)
     kopia('laptop', PORT2, {'call': '', 'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': 9},
-                            'theme': 'jasny'}, atrapy)
+                            'theme': 'eterion-jasny', 'map_tone': 'eterion-jasna'}, atrapy)
     procesy.append(subprocess.Popen(['google-chrome', '--headless=new', '--no-first-run', '--disable-extensions', '--lang=pl', '--mute-audio',
                                      '--remote-debugging-port=%d' % CDP, '--user-data-dir=' + os.path.join(TMP, 'chrome'), 'about:blank'],
                                     env=dict(os.environ, LANGUAGE='pl'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
