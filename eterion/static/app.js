@@ -311,9 +311,8 @@
       if (stop) stop();
     }
     handle.onmousedown = handle.ontouchstart = function (e) {
-      if (e.button) return;
+      if (e.button || start(point(e)) === false) return;  // false: to nie jest miejsce do chwytania
       e.preventDefault();
-      start(point(e));
       // capture: okienko zakładek zatrzymuje u siebie dotyk, żeby nie ruszać mapy
       ['mousemove', 'touchmove'].forEach(function (k) { document.addEventListener(k, moved, { passive: false, capture: true }); });
       ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.addEventListener(k, stopped); });
@@ -331,10 +330,44 @@
     if (step) { e.preventDefault(); setSplit(sideSize() + (swapped() ? -step : step)); }
   };
 
-  // --- okienka: przesuwanie za nagłówek albo czterostrzałkę i zamykanie krzyżykiem ---
+  // --- okienka: przesuwanie za nagłówek albo czterostrzałkę, rozmiar za rogi i zamykanie krzyżykiem ---
 
   // Nieruszone okienko stoi w miejscu z home() albo, bez niego, na środku. Miejsce liczone jest od prawej krawędzi,
   // żeby „+” w „Oknie ustawień” nie uciekał spod kursora, gdy okienko rośnie. Zwraca funkcję, która ustawia je od nowa.
+  // Rozmiar okienka za dowolny róg; `moved` ustawia je tak, żeby przeciwległy róg został na miejscu.
+  function sizable(box, moved) {
+    var from = null, queued = false;
+    function corner(p) {
+      var r = box.getBoundingClientRect(), near = p.touched ? 28 : 14;
+      var v = p.clientY - r.top < near ? 'n' : r.bottom - p.clientY < near ? 's' : '';
+      var h = p.clientX - r.left < near ? 'w' : r.right - p.clientX < near ? 'e' : '';
+      return v && h ? v + h : '';
+    }
+    box.addEventListener('mousemove', function (e) {
+      var c = corner(e);
+      box.style.cursor = c ? c + '-resize' : '';
+    });
+    // na przycisku w rogu (krzyżyk) klika się przycisk
+    draggable(box, function (p) {
+      var c = !(p.target.closest && p.target.closest('button, input, select, textarea, a')) && corner({ clientX: p.clientX, clientY: p.clientY, touched: p.identifier !== undefined });
+      if (!c) return false;
+      var r = box.getBoundingClientRect();
+      from = { c: c, x: p.clientX, y: p.clientY, width: r.width, height: r.height, right: innerWidth - r.right, top: r.top };
+    }, function (p) {
+      var dx = p.clientX - from.x, dy = p.clientY - from.y, west = from.c.charAt(1) === 'w', north = from.c.charAt(0) === 'n';
+      var width = Math.max(Math.min(260, from.width), Math.min(innerWidth, from.width + (west ? -dx : dx)));
+      var height = Math.max(Math.min(130, from.height), Math.min(innerHeight, from.height + (north ? -dy : dy)));
+      box.style.maxWidth = box.style.maxHeight = 'none';
+      box.style.width = width + 'px';
+      box.style.height = height + 'px';
+      box.classList.add('sized');
+      moved(west ? from.right : from.right - (width - from.width), north ? from.top - (height - from.height) : from.top);
+      if (queued) return;
+      queued = true;  // mapki w okienkach przerysowują się na „resize” okna
+      requestAnimationFrame(function () { queued = false; window.dispatchEvent(new Event('resize')); });
+    });
+  }
+
   // `title` i `bar`: dla okienka bez <h2>, które ma własny pasek z tytułem i krzyżykiem
   function movable(box, home, title, bar) {
     var at = null, grabbed = null, close = !bar && box.querySelector('button[id$="-close"]');
@@ -368,6 +401,7 @@
         place();
       });
     });
+    sizable(box, function (right, top) { at = { right: right, top: top }; place(); });
     window.addEventListener('resize', place);
     // otwarcie i każda zmiana treści: okienko, które urosło, nie może wyjść za ekran
     new MutationObserver(place).observe(box.closest('.veil') || box,

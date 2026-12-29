@@ -52,6 +52,11 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 .veil { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: #0007; }
 .dialog { position: relative; overflow-y: auto; display: flex; flex-direction: column; width: calc(440px * var(--m)); max-width: calc(100% - 24px); max-height: calc(100% - 24px); padding: calc(16px * var(--s)) calc(20px * var(--s)) calc(20px * var(--s)); border-radius: 3px; border: 1px solid var(--dim); background: var(--bg); box-shadow: 0 8px 40px #0007; }
 .dialog > * { flex: none; }
+/* okienko rozciągnięte za róg: listy i mapka biorą dodatkowe miejsce */
+.dialog.sized #packets, .dialog.sized #query-answers { flex: 1 1 auto; max-height: none; }
+.dialog.sized .cols { flex: 1 0 auto; }
+.dialog.sized .cols > div:last-child { display: flex; flex-direction: column; }
+.dialog.sized #beacon-map { flex: 1 0 240px; }
 .dialog h2 { margin: 0 0 calc(10px * var(--s)); font-size: calc(18px * var(--t)); }
 .dialog .grip { cursor: move; touch-action: none; }
 .dialog h2 { padding-right: calc(68px * var(--u)); }
@@ -71,7 +76,7 @@ header #quit:hover, header #quit.armed { border-color: #c0392b; background: #c03
 /* „Wymiary” nie zasłania reszty: bez tła, nad mapą i pod okienkami, które czekają na odpowiedź */
 #sizes-window { position: fixed; z-index: 1900; overflow-x: hidden; width: calc(320px * var(--m)); }
 #sizes-window .row { flex-wrap: wrap; }  /* „Zapisano” przechodzi pod przyciski, zamiast wystawać w bok */
-#image-dialog .dialog { width: calc(900px * var(--m)); resize: vertical; }  /* wysokość ciągnie się za prawy dolny róg */
+#image-dialog .dialog { width: calc(900px * var(--m)); }
 #image-dialog h2, #image-dialog .dialog > .caption { margin-bottom: 0; }
 .picks { display: flex; flex-wrap: wrap; margin: calc(6px * var(--s)) 0 calc(4px * var(--s)); }
 .picks button { width: calc(46px * var(--u)); height: calc(46px * var(--u)); margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; padding: 2px; font-size: calc(12px * var(--t)); line-height: 1.1; }
