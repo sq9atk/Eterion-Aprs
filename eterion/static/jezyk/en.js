@@ -91,6 +91,8 @@ window.JEZYK_EN = {
   "Wymiary": "Dimensions",
   "Interfejs": "Interface",
   "Mapa": "Map",
+  "Mapa - wygląd": "Map - appearance",
+  "Mapa - opcje": "Map - options",
   "Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”, tutaj albo w zakładce „Ustawienia”. Dotyczą tego komputera.": "Changes show up immediately, but they are saved permanently only when you press \"Save\", here or in the \"Settings\" tab. They apply to this computer.",
   "Zapisz": "Save",
   "Program zamknięty": "Program closed",

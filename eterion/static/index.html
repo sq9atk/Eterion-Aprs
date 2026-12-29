@@ -310,8 +310,8 @@
         <label>Tytuł maila <input name="smtp.subject" maxlength="200" autocomplete="off" placeholder="APRS: depesza od ZNAK"></label>
         <div class="row"><button type="button" class="main" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
       </details>
-      <details class="section" id="set-mapa">
-        <summary>Mapa</summary>
+      <details class="section" id="set-mapa-wyglad">
+        <summary>Mapa - wygląd</summary>
         <label>Mapa <select name="map"><option value="wektor" selected>Wektorowa, wbudowana: drogi z numerami i nazwami</option><option value="prosta">Prosta, wbudowana (najszybsza na słabym komputerze)</option><option value="offline">Dokładna, z pliku (pobierany raz z internetu)</option><option value="online">OpenStreetMap z internetu</option></select></label>
         <label>Kolorystyka <select name="map_tone"><option value="jasna">jasna</option><option value="ciemna" selected>ciemna</option><option value="wojskowa">wojskowa</option><option value="morska">morska</option><option value="kremowa">kremowa</option><option value="eterion-ciemna">Eterion ciemna</option><option value="eterion-jasna">Eterion jasna</option></select></label>
         <button type="button" class="main" id="map-open" aria-expanded="false" aria-controls="sizes-window">Wymiary</button>
@@ -329,13 +329,16 @@
         <label class="check"><input type="checkbox" id="skala-km" checked> Skala kilometrów</label>
         <label class="check"><input type="checkbox" id="skala-mile" checked> Skala mil</label>
         <label>Tło pod skalą <select id="skala-tlo"><option value="0" selected>brak</option><option value="1">półprzezroczyste</option><option value="2">nieprzezroczyste</option></select></label>
+        <label class="check"><input type="checkbox" id="apla"> Tło pod znakiem stacji</label>
+        <label class="check"><input type="checkbox" id="znaki-najechanie"> Znaki przy ikonach tylko po najechaniu myszką</label>
+      </details>
+      <details class="section" id="set-mapa-opcje">
+        <summary>Mapa - opcje</summary>
         <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach meteo</label>
         <label class="check"><input type="checkbox" id="dymki" checked> Dymki przy stacjach na mapie (szczegóły są też w bocznym panelu)</label>
         <label class="check"><input type="checkbox" id="rozsuwanie" checked> Rozsuwaj nakładające się stacje po kliknięciu</label>
         <label>Ślady starsze niż <select id="slady-wiek"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">godzinę</option><option value="120">2 godziny</option><option value="1440">24 godziny</option><option value="0" selected>bez limitu</option></select></label>
         <label class="check"><input type="checkbox" id="gestosc"> Agregacja punktów</label>
-        <label class="check"><input type="checkbox" id="apla"> Tło pod znakiem stacji</label>
-        <label class="check"><input type="checkbox" id="znaki-najechanie"> Znaki przy ikonach tylko po najechaniu myszką</label>
         <label class="check"><input type="checkbox" id="fale"> Kreski połączeń</label>
         <p class="hint" id="map-info"></p>
         <button type="button" class="main" id="map-update">Pobierz mapę offline</button>
