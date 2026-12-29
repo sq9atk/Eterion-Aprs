@@ -24,7 +24,11 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
   }
   function restoreChoices() {
     var kept = restored();
-    KEPT.forEach(function (name) { if (kept[name]) imageForm[name].value = kept[name]; });
+    KEPT.forEach(function (name) {
+      var field = imageForm[name], now = field.value;
+      if (kept[name]) field.value = kept[name];
+      if (!field.value) field.value = now;  // zapamiętany wybór, którego już nie ma, np. dawny rozmiar
+    });
     imageForm.digi.checked = !!kept.digi;
     imageForm.band.checked = kept.band !== false;
     imageForm.outline.checked = kept.outline !== false;
