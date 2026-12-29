@@ -31,7 +31,7 @@
     return (d.toDateString() === new Date(now() * 1000).toDateString() ? '' : ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ') + clock(ts);
   }
   function distance(s) {
-    if (!config || config.lat === null || s.lat === undefined) return null;
+    if (!config || config.lat === null || s.lat === undefined || s.own && s.name === config.call) return null;
     var r = Math.PI / 180, a = config.lat * r, b = s.lat * r, d = (s.lon - config.lon) * r;
     var h = Math.pow(Math.sin((b - a) / 2), 2) + Math.cos(a) * Math.cos(b) * Math.pow(Math.sin(d / 2), 2);
     var bearing = Math.atan2(Math.sin(d) * Math.cos(b), Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(d)) / r;
@@ -83,16 +83,35 @@
     if (!s.speed) return '';
     return s.speed + ' km/h' + (s.course ? ', ' + Jezyk.t('kurs') + ' ' + s.course + '°' : '');
   }
-  function isRadio(s) { return !!s.heard.radio; }
+  // Własne beacony, główny i włączone dodatkowe, są stacjami także wtedy, gdy nikt ich nie powtórzył:
+  // miejsce, ikonę i opis mają z ustawień, a resztę z tego, co o nich słychać
+  function beaconOf(name) {
+    if (!config || !name) return null;
+    if (name !== config.call) return config.beacons.filter(function (b) { return b.enabled && b.call === name; })[0] || null;
+    return config.lat === null ? null : Object.assign({}, config.beacon, { lat: config.lat, lon: config.lon });
+  }
+  function ownNames() {
+    return config ? [config.call].concat(config.beacons.map(function (b) { return b.call; })).filter(beaconOf) : [];
+  }
+  function station(name) {
+    var b = beaconOf(name);
+    return b ? Object.assign({ heard: {} }, stations[name], { own: b, name: name, kind: 'stacja', symbol: b.symbol, comment: b.comment, lat: b.lat, lon: b.lon }) : stations[name];
+  }
+  function isRadio(s) { return !!s.own || !!s.heard.radio; }
   // „z ostatnich”: jeden wybór dla mapy, listy stacji i ramek; pusty pokazuje wszystko, co program pamięta
   var period = +localStorage.getItem('okres') || 0;
   function recent(ts) { return !period || now() - ts <= period * 60; }
   function heardShown(s) { return isRadio(s) && $('show-radio').checked || !!s.heard.aprsis && $('show-aprsis').checked; }
-  function shown(s) { return recent(s.ts) && heardShown(s); }
+  function shown(s) { return !!s.own || recent(s.ts) && heardShown(s); }
   function howHeard(s) {
     if (!isRadio(s)) return Jezyk.t('z internetu');
     if (s.gate) return Jezyk.t('przez bramkę {0}').replace('{0}', s.gate);
     return s.direct ? Jezyk.t('z radia, bezpośrednio') : Jezyk.t('z radia, przez digi');
+  }
+
+  function heardText(s) {
+    if (!s.own) return ago(s.ts) + ', ' + howHeard(s);
+    return Jezyk.t('Twoja stacja') + (config.transmit && (s.own.radio || s.own.net) ? ' · ' + Jezyk.t('Beacon co {0} min').replace('{0}', s.own.minutes) : '');
   }
 
   // --- powiększenie: osobno tekst i osobno reszta interfejsu, pamiętane na tym komputerze ---
@@ -205,7 +224,7 @@
     showScales();
     fitBar();
     mapa.rescale();
-    if (config) { mapa.setBase(); mapa.drawOwn(); }
+    if (config) mapa.setBase();
     redrawAll();
     placeWindow();
   }
@@ -250,9 +269,9 @@
   // --- mapa ---
 
   var mapa = window.Mapa({
-    stations: function () { return stations; }, config: function () { return config; }, selected: function () { return selected; }, mapState: function () { return mapState; },
+    stations: function () { return stations; }, station: station, config: function () { return config; }, selected: function () { return selected; }, mapState: function () { return mapState; },
     scales: real, mapSize: mapSize, textSize: textSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown, heardShown: heardShown,
-    howHeard: howHeard, motionText: motionText, weatherText: weatherText, takesMessages: takesMessages, asks: asks,
+    heardText: heardText, motionText: motionText, weatherText: weatherText, takesMessages: takesMessages, asks: asks,
     select: select, openSettings: openSettings,
     openChat: function (name) { depesze.open(name); }, ask: function (name) { zapytania.open(name); },
     useKind: function (kind) {
@@ -330,20 +349,23 @@
     if (step) { e.preventDefault(); setSplit(sideSize() + (swapped() ? -step : step)); }
   };
 
-  // --- wysokość pola depeszy: 2–8 wierszy, uchwyt nad polem ---
+  // --- wysokość pola depeszy: od 2 wierszy do 70% okna, uchwyt nad polem ---
 
   var rowsGrip = $('chat-rows'), rowsFrom = null;
   function chatLines() { return +rootStyle.getPropertyValue('--wiersze') || 2; }
+  function chatLine() { return parseFloat(getComputedStyle($('chat-send').elements.text).lineHeight) || 20; }
   function setChatLines(n) {
-    var list = $('messages'), atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 5;
-    n = Math.max(2, Math.min(8, Math.round(n) || 2));
+    var list = $('messages'), field = $('chat-send').elements.text, atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 5;
+    // najwyżej tyle, żeby pod spodem zostały przyciski; przy schowanej rozmowie pilnuje tego sam styl
+    var room = Math.min(innerHeight * .7, field.offsetHeight ? field.offsetHeight + list.clientHeight : Infinity);
+    n = Math.max(2, Math.min(Math.floor(room / chatLine() - 1), Math.round(n) || 2));
     rootStyle.setProperty('--wiersze', n);
     localStorage.setItem('wiersze-depeszy', n);
     if (atEnd) list.scrollTop = list.scrollHeight;  // ostatnia chmurka nie chowa się pod wyższym polem
   }
   setChatLines(localStorage.getItem('wiersze-depeszy'));
   draggable(rowsGrip, function (p) {
-    rowsFrom = { y: p.clientY, lines: chatLines(), line: parseFloat(getComputedStyle($('chat-send').elements.text).lineHeight) || 20 };
+    rowsFrom = { y: p.clientY, lines: chatLines(), line: chatLine() };
     document.body.classList.add('rowing');
   }, function (p) {
     var n = rowsFrom.lines + (rowsFrom.y - p.clientY) / rowsFrom.line;
@@ -647,7 +669,7 @@
     // jak w APRSdroidzie: znak i odległość blakną przez 30 minut, moja stacja ma zielone tło
     var color = document.documentElement.classList.contains('aprsdroid') ? ageColor(now() - s.ts) : '';
     if (row.color !== color) row.firstChild.querySelector('.name').style.color = row.when.style.color = row.color = color;
-    row.classList.toggle('mine', !!config && s.name === config.call);
+    row.classList.toggle('mine', !!beaconOf(s.name));
     var key = (far ? kmText(far.km) + ' ' + far.bearing : '') + when;
     if (row.whenText !== key) { farText(row.when, far, when); row.whenText = key; }
     if (row.noteText !== note) row.note.textContent = row.noteText = note;
@@ -969,11 +991,10 @@
     selected = name;
     picked = null;
     if (tab !== 'station') stationFrom = tab === 'weather' || tab === 'telemetry' || tab === 'spammers' || tab === 'chat' ? tab : 'stations';
-    [before, name].forEach(function (n) { if (n && stations[n]) dirty.map[n] = dirty.map[n] || 1; });
+    [before, name].forEach(function (n) { if (n) dirty.map[n] = dirty.map[n] || 1; });
     openTab('station');
     drawDetails();
-    var s = stations[name];
-    if (pan) showOnMap(s, 12);
+    if (pan) showOnMap(station(name), 12);
     api('/api/station/' + encodeURIComponent(name)).then(function (data) {
       if (selected !== name) return;
       if (data.track.length) {
@@ -1016,13 +1037,13 @@
   }
   var card = null;  // stacja z depeszy, której nie ma na naszej liście: tylko znak i pozycja
   function openCard(name, lat, lon) {
-    card = stations[name] ? null : { name: name, lat: lat, lon: lon };
+    card = station(name) ? null : { name: name, lat: lat, lon: lon };
     select(name);
-    var s = stations[name] || card;
+    var s = station(name) || card;
     if (s.lat !== undefined) showOnMap(s, 12);
   }
   function drawDetails(rows) {
-    var s = picked ? fromFrame(picked) : stations[selected], box = $('tab-station'), old = box.querySelector('.rows');
+    var s = picked ? fromFrame(picked) : station(selected), box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
     var back = el('button', '', Jezyk.t('Powrót'));
     back.onclick = function () {
@@ -1046,11 +1067,11 @@
     var h = head.appendChild(el('h2'));
     h.appendChild(symbol(s.symbol));
     var title = h.appendChild(el('span', '', s.name));
-    if (document.documentElement.classList.contains('aprsdroid')) title.style.color = ageColor(now() - s.ts);
-    farText(h.appendChild(el('small')), d, (d ? '\n' : '') + stamp(s.ts).slice(0, -3));
+    if (s.ts && document.documentElement.classList.contains('aprsdroid')) title.style.color = ageColor(now() - s.ts);
+    farText(h.appendChild(el('small')), d, s.ts ? (d ? '\n' : '') + stamp(s.ts).slice(0, -3) : '');
     if (s.lat !== undefined) h.appendChild(flag(s)).onclick = function () { showOnMap(s, 13); };
     if (s.comment) head.appendChild(el('p', 'note', s.comment));
-    head.appendChild(el('p', '', ago(s.ts) + ', ' + howHeard(s)));
+    head.appendChild(el('p', '', heardText(s)));
     // na górze, żeby nie trzeba było przewijać; tu także do stacji, która nie zgłosiła obsługi wiadomości
     if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
       writeButton(box, s.name);
@@ -1092,7 +1113,7 @@
     if (others.length) {
       box.appendChild(el('h3', '', Jezyk.t('Inne SSID tego znaku')));
       others.forEach(function (n) {
-        var o = stations[n], far = distance(o), b = box.appendChild(el('button', 'ssid' + (config && n === config.call ? ' mine' : '')));
+        var o = stations[n], far = distance(o), b = box.appendChild(el('button', 'ssid' + (beaconOf(n) ? ' mine' : '')));
         b.type = 'button';
         b.appendChild(symbol(o.symbol));
         b.appendChild(el('span', 'name', n));
@@ -1101,7 +1122,7 @@
       });
     }
     var from = s.sender || s.name;
-    if (from !== config.call) {
+    if (!s.own && from !== config.call) {
       var hide = el('button', '', Jezyk.t('Zablokuj {0}').replace('{0}', from));
       hide.style.margin = '12px 8px 0 0';
       hide.onclick = function () { openTab('blocked'); block(from, true); };
@@ -1182,6 +1203,7 @@
   var LOOK = ['map', 'map_tone', 'theme', 'lang'];  // działają i zapisują się od razu po wyborze, więc nie czekają na „Zapisz”
   $('tab-settings').oninput = $('tab-settings').onchange = function (e) { if (LOOK.indexOf(e.target.name) < 0) formDirty = true; };
   function useConfig(c, fill, quiet) {
+    touchOwn();  // dotychczasowe: wyłączony beacon ma zniknąć z mapy
     config = c;
     if (window.Jezyk && Jezyk.set(c.lang || 'en')) { location.reload(); return; }
     drawBlocked();
@@ -1197,7 +1219,6 @@
       $('saved').textContent = Jezyk.t('Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.');
     }
     mapa.setBase();
-    mapa.drawOwn();
     refresh();
   }
   function confirmSaved(note) {
@@ -1824,8 +1845,10 @@
     if (dirty.frames) drawFrames();
     dirty.list = dirty.frames = false;
   }
+  function touchOwn() { ownNames().forEach(function (n) { dirty.map[n] = dirty.map[n] || 1; }); }
   function redrawAll() {
     Object.keys(stations).forEach(function (n) { dirty.map[n] = dirty.map[n] || 1; });
+    touchOwn();
     schedule();
   }
   function forgetOld() {

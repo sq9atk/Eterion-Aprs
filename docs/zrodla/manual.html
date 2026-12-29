@@ -217,7 +217,7 @@ KISSPORT 8001</pre>
 <p>The <b>Messages</b> tab holds conversations with other stations. The number next to the name shows unread ones, and the list shows the latest text of each conversation. A red lightning bolt on the tab means that something is still being sent; hover over it to see what and how much is left.</p>
 <ol><li>Click <b>New conversation</b> (or select a station and <b>Send message</b>).</li><li>Enter the callsign, change the path if needed, tick <b>radio</b> and <b>net</b> and click <b>Start</b>.</li><li>Write the text and click <b>Send</b>.</li></ol>
 <figure class="sredni"><img src="{{ZRZUTY}}/nowa-rozmowa.jpg"><figcaption>The new conversation window.</figcaption></figure>
-<p>The path and <b>radio</b> and <b>net</b> can be changed during a conversation: expand the “Path” row. The choice of routes applies to messages, acknowledgements and images.</p>
+<p>Below the message field you tick which way this conversation goes: <b>radio</b>, <b>net</b> or both; the choice works at once and is remembered. To change the path, expand the “Path” row. The choice of routes applies to messages, acknowledgements and images.</p>
 <h2>Message bubble and status</h2>
 <p>Your messages are on the right, the other station's on the left. In the top corner of the bubble are: the sender's callsign, the time, the radio and net icons (the route is in the tooltip on hover), the <b>Packets</b> icon with the frames of this message, and <b>✕</b>, which on the second click deletes this one message. Clicking the other station's callsign opens its station details.</p>
 <p>Below the text you see the status: “sent, waiting for confirmation”, and then “confirmed” (for an image or a long message “received by them”). The first tick means sent, the second confirmed. The program acknowledges incoming messages by itself and retries its own, and retrying can be stopped.</p>
@@ -232,7 +232,7 @@ KISSPORT 8001</pre>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/dluga.jpg"><figcaption>A long message with compression and the message field.</figcaption></figure>
 <p>A single APRS message holds at most 67 characters. The program splits a longer text, up to 500 characters, into several messages by itself, and Eterion at the other end joins them into one bubble. Other programs will show them separately.</p>
 <p><b>Compress text</b> below the field lets you send up to 5000 characters in far fewer frames, e.g. 1185 characters in 5 instead of 19. The tick is remembered separately for each conversation. <b>Frame length</b> is chosen as for images: 78, 217 and 256 go over radio and net, while 512 and 1024 are test sizes and go only over radio, without digis. When compression gains nothing, the message is sent the ordinary way.</p>
-<p>The recipient requests lost parts by itself, just as with images. Below the field you see how many frames will be sent and how many characters are left to the limit. The line above the field changes its height, from 2 to 8 lines; a double-click restores 2.</p>
+<p>The recipient requests lost parts by itself, just as with images. Below the field you see how many frames will be sent and how many characters are left to the limit. The line above the field changes its height, from 2 lines to 70% of the window height; a double-click restores 2.</p>
 <p class="uwaga wazne"><b>Compatibility:</b> only Eterion 1.5.0 or newer can read compressed text, and both sides must have transmitting enabled. This is not encryption: the format is public.</p></div>
 
 <h1>Images and photos</h1>

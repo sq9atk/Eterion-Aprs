@@ -49,9 +49,8 @@ window.Depesze = function (app) {
   }
   function drawPath() {
     var own = chats[chatPeer] ? chats[chatPeer].path : null;
-    var chosen = waysOf(chatPeer);
-    $('chat-path').textContent = Jezyk.t('Ścieżka:') + ' ' + ((own === null ? app.config().path : own) || Jezyk.t('bez digi')) + ' ' + (own === null ? Jezyk.t('(domyślna)') : Jezyk.t('(własna)')) +
-      ' · ' + (chosen === null ? Jezyk.t('eter i net') : chosen === 'radio' ? Jezyk.t('tylko eter') : Jezyk.t('tylko net'));
+    $('chat-path').textContent = Jezyk.t('Ścieżka:') + ' ' + ((own === null ? app.config().path : own) || Jezyk.t('bez digi')) + ' ' + (own === null ? Jezyk.t('(domyślna)') : Jezyk.t('(własna)'));
+    showWays($('chat-send').elements, waysOf(chatPeer));
   }
   // „eter” / „net” rozmowy: program pamięta jedną drogę albo null, czyli obie
   function waysOf(peer) { return chats[peer] && chats[peer].ways || null; }
@@ -96,7 +95,6 @@ window.Depesze = function (app) {
     var own = chats[peer] ? chats[peer].path : null, form = $('chat-path-form').elements;
     form.own.checked = own !== null;
     form.path.value = own === null ? app.config().path : own;
-    showWays(form, waysOf(peer));
     chatPaths.close();
     $('chat-pack').checked = packers().indexOf(peer) >= 0;
     showLength();
@@ -419,7 +417,7 @@ window.Depesze = function (app) {
   $('chat-back').onclick = function () { chatPeer = null; app.openTab('chats'); };
   $('chat-path-form').onsubmit = function (e) {
     e.preventDefault();
-    api('/api/chat', { action: 'path', peer: chatPeer, path: this.elements.own.checked ? this.elements.path.value : null, ways: checkedWays(this.elements) })
+    api('/api/chat', { action: 'path', peer: chatPeer, path: this.elements.own.checked ? this.elements.path.value : null, ways: checkedWays($('chat-send').elements) })
       .then(function () { $('chat-options').open = false; chatError(); }, function (e) { chatError(e.message); });
   };
   $('chat-path-form').elements.path.oninput = function () { $('chat-path-form').elements.own.checked = true; };
@@ -437,6 +435,13 @@ window.Depesze = function (app) {
     setTimeout(function () { b.textContent = Jezyk.t('Usuń rozmowę'); }, 4000);
   };
   var text = $('chat-send').elements.text;
+  // „eter” i „net” pod polem zapisują się od razu; depesza czeka na ten zapis, żeby nie poszła starą drogą
+  var waysSaved = Promise.resolve();
+  $('chat-send').elements.radio.onchange = $('chat-send').elements.aprsis.onchange = function () {
+    var peer = chatPeer;
+    waysSaved = api('/api/chat', { action: 'path', peer: peer, path: ownPath(peer), ways: checkedWays($('chat-send').elements) })
+      .then(function () { chatError(); count(); }, function (e) { if (peer === chatPeer) { drawPath(); chatError(e.message); } });
+  };
   // Ptaszek kompresji pamiętamy osobno dla każdej rozmowy (rozmówca musi mieć nowego Eteriona), długość ramki wspólnie
   var counting = 0, asked = 0;
   var MOST = { plain: 500, packed: 5000 };  // znaków, jak MAX_PLAIN w core.py i MAX_CHARS w tekst.py
@@ -495,7 +500,8 @@ window.Depesze = function (app) {
     asked++;
     clearTimeout(counting);
     chatError();
-    api('/api/message', Object.assign({ to: chatPeer, text: value }, packing())).then(function () { if (!text.value) chatError(); }, function (e) { text.value = value; showLeft(); chatError(e.message); });
+    var message = Object.assign({ to: chatPeer, text: value }, packing());
+    waysSaved.then(function () { return api('/api/message', message); }).then(function () { if (!text.value) chatError(); }, function (e) { text.value = value; showLeft(); chatError(e.message); });
   };
   document.addEventListener('visibilitychange', markRead);
   $('chat-image').onclick = function () { wysylka.open(chatPeer); };

@@ -362,7 +362,9 @@ class Engine(object):
     def station(self, name):
         with self.lock:
             station = self.stations.get(name)
-        if station is None or self._hidden_row(station):
+        # własnych beaconów nie ma na liście stacji, dopóki ktoś ich nie powtórzy, a ich ramki są w bazie
+        own = name in [self.config['call']] + [b['call'] for b in self.config['beacons']]
+        if not own and (station is None or self._hidden_row(station)):
             return None
         return {'station': station, 'track': self.store.track(name, self._since()),
                 'frames': self.store.frames(30, name)}

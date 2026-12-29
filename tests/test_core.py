@@ -99,6 +99,12 @@ class BlockTest(unittest.TestCase):
     def names(self, key):
         return sorted(r['name'] for r in self.engine.snapshot()[key])
 
+    def test_wlasny_beacon_bez_echa(self):
+        """Ikonę własnej stacji można kliknąć, zanim ktoś ją powtórzy: są dla niej ramki, choć nie ma jej na liście."""
+        self.engine.config['call'] = 'SQ9ATK'
+        self.assertEqual(self.engine.station('SQ9ATK'), {'station': None, 'track': [], 'frames': []})
+        self.assertIsNone(self.engine.station('SP0BRAK'))
+
     def test_blokada_i_odblokowanie(self):
         self.frame('SP3ABC-7', '!5224.50N/01655.40E>')
         self.frame('SP3XYZ', '!5224.50N/01655.40E>')

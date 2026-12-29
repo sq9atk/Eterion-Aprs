@@ -5,8 +5,8 @@ window.Mapa = function (app) {
   var OLD = 3600;
   var $ = Pomoc.$, el = Pomoc.el, symbol = Pomoc.symbol, kmText = Pomoc.kmText;
   var now = app.now, ago = app.ago, stamp = app.stamp, distance = app.distance, isRadio = app.isRadio, shown = app.shown, heardShown = app.heardShown, scales = app.scales;
-  var howHeard = app.howHeard, motionText = app.motionText, weatherText = app.weatherText, takesMessages = app.takesMessages, asks = app.asks;
-  var markers = Object.create(null), tracks = Object.create(null), baseLayer = null, baseKey = '', oldLayer = null, ownMarker = null, area = null;
+  var heardText = app.heardText, motionText = app.motionText, weatherText = app.weatherText, takesMessages = app.takesMessages, asks = app.asks;
+  var markers = Object.create(null), tracks = Object.create(null), baseLayer = null, baseKey = '', oldLayer = null, area = null;
   function iconSize() { return [24 * scales.a, 24 * scales.a]; }
   function tipOptions() { return { direction: 'top', offset: [0, -18 * scales.a] }; }
 
@@ -173,13 +173,12 @@ window.Mapa = function (app) {
     gridLayers = [];
     hover = [];
     hovered = null;
-    ownMarker = crowdLayer = baseLayer = oldLayer = pathLine = area = null;
+    crowdLayer = baseLayer = oldLayer = pathLine = area = null;
     baseKey = '';
     build(own, c.lat, c.lng, zoom);
     mount();
     listeners.forEach(function (l) { map.on(l[0], l[1]); });
     if (path) drawPath(path);
-    drawOwn();
     app.moved();  // stacje i ślady rysują się od nowa z listy
   }
   ['skala-km', 'skala-mile'].forEach(function (id) {
@@ -511,7 +510,7 @@ window.Mapa = function (app) {
   function tip(s) {
     var box = el('div');
     box.appendChild(el('b', isRadio(s) ? 'radio' : 'aprsis', s.name));
-    var d = distance(s), lines = [ago(s.ts) + ', ' + howHeard(s)];
+    var d = distance(s), lines = [heardText(s)];
     if (d) lines.push(Jezyk.t('{0} od Ciebie, azymut {1}°').replace('{0}', kmText(d.km)).replace('{1}', d.bearing));
     var motion = motionText(s);
     if (motion || s.altitude) lines.push([motion, s.altitude ? Jezyk.t('{0} m n.p.m.').replace('{0}', s.altitude) : ''].filter(Boolean).join(', '));
@@ -623,17 +622,16 @@ window.Mapa = function (app) {
   };
 
   function drawStation(name, fresh) {
-    var config = app.config();
-    var s = app.stations()[name], m = markers[name];
+    var s = app.station(name), m = markers[name];
     if (!s || s.lat === undefined || !shown(s)) {
       if (m) { map.removeLayer(m); delete markers[name]; }
       dropTrack(name);
       return;
     }
     if (!area) area = map.getBounds().pad(0.3);
-    growTrack(s);
-    // własną ikonę rysuje drawOwn, a przy kolorowych polach z pozostałych zostaje tylko wybrana
-    if (config && config.lat !== null && name === config.call || crowd && name !== app.selected()) {
+    if (s.own) dropTrack(name);  // beacon stoi tam, gdzie go ustawiono
+    else growTrack(s);
+    if (crowd && !s.own && name !== app.selected()) {  // przy kolorowych polach zostają tylko własne i wybrana
       if (m) { map.removeLayer(m); delete markers[name]; }
       return;
     }
@@ -644,8 +642,10 @@ window.Mapa = function (app) {
     var temp = temperature(s);
     var look = s.symbol + (isRadio(s) ? 'r' : 'n') + (temp === null ? '' : temp);
     if (!m) {
-      m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false });
-      clickTip(m, function () { return tip(app.stations()[name]); });
+      var level = !s.own ? 0 : vector ? 1 : 1000;  // własne ikony nad pozostałymi
+      m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false, zIndexOffset: level });
+      m.level = level;
+      clickTip(m, function () { return tip(app.station(name)); });
       m.on('click', function () { if (!spiderfy(m)) choose(name, m); });
     } else if (!spreadOf(m) && (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon)) {
       m.setLatLng([s.lat, s.lon]);
@@ -661,7 +661,7 @@ window.Mapa = function (app) {
     if (!map.hasLayer(m)) m.addTo(map);
     if (tipped === m) showTipped();  // świeże dane w otwartej chmurce
     var node = m.getElement();
-    node.classList.toggle('old', now() - s.ts > OLD);
+    node.classList.toggle('old', !s.own && now() - s.ts > OLD);
     if (fresh && mayPing(isRadio(s))) {
       m.odd = !m.odd;
       node.classList.toggle('new', m.odd);
@@ -714,9 +714,7 @@ window.Mapa = function (app) {
   $('fale').checked = localStorage.getItem('fale') !== '0';
   $('fale').onchange = function () { localStorage.setItem('fale', this.checked ? '1' : '0'); };
   function placeOf(call) {
-    var config = app.config();
-    if (config.lat !== null && call === config.call) return [config.lat, config.lon];
-    var s = app.stations()[call];
+    var s = app.station(call);
     return s && s.lat !== undefined ? [s.lat, s.lon] : null;
   }
   // kreski połączeń: droga ramki, depesza i podpowiadana ścieżka; cieńsze od śladów stacji
@@ -943,35 +941,6 @@ window.Mapa = function (app) {
     });
   }
 
-  // własne ramki nie trafiają na listę stacji, więc chmurka bierze dane z ustawień
-  function ownTip() {
-    var config = app.config();
-    var box = el('div'), b = config.beacon;
-    box.appendChild(el('b', 'radio', config.call || Jezyk.t('Moja stacja')));
-    [Jezyk.t('Twoja stacja'), b.comment, config.lat.toFixed(5) + ', ' + config.lon.toFixed(5),
-      config.transmit && (b.radio || b.net) && Jezyk.t('Beacon co {0} min').replace('{0}', b.minutes)].forEach(function (line) {
-      if (line) box.appendChild(el('div', '', line));
-    });
-    return box;
-  }
-
-  function drawOwn() {
-    var config = app.config();
-    if (ownMarker) map.removeLayer(ownMarker);
-    ownMarker = null;
-    if (config.lat === null) return;
-    // własna stacja ma być widać zawsze, także zanim ktoś powtórzy nasz beacon
-    var call = config.call, html = el('div');
-    html.appendChild(symbol(config.beacon.symbol));
-    html.appendChild(el('span', 'call', call));
-    ownMarker = G.marker([config.lat, config.lon], {
-      icon: G.divIcon({ className: 'mark', iconSize: iconSize(), html: html }), keyboard: false, zIndexOffset: 1000
-    }).addTo(map);
-    var own = ownMarker;
-    clickTip(own, ownTip);
-    own.on('click', function () { if (app.stations()[call]) app.select(call); openTip(own); });
-  }
-
   // --- stacje leżące na sobie: klik rozkłada je w okrąg, z liniami do punktu wyjścia ---
 
   var spread = null;  // {zoom, center, offsets, items: [{m, at}], lines}: offsety w pikselach od środka, `at` to pozycja sprzed rozłożenia
@@ -982,8 +951,8 @@ window.Mapa = function (app) {
   function raise(m, on) {
     var node = m.getElement();
     if (!node) return;  // stacja już zniknęła z mapy
-    if (m.setZIndexOffset) m.setZIndexOffset(on ? 5000 : 0);
-    else node.style.zIndex = on ? 3 : '';  // wektor: wyżej niż zwykłe ikony, niżej niż chmurka
+    if (m.setZIndexOffset) m.setZIndexOffset(on ? 5000 : m.level);
+    else node.style.zIndex = on ? 3 : m.level || '';  // wektor: wyżej niż zwykłe ikony, niżej niż chmurka
     node.classList.toggle('rozsuniety', on);  // cień, który przyciemnia to, co pod spodem
     // napis rozsuniętej stacji bez przezroczystości motywu (apla daje półprzezroczyste tło)
     var call = node.querySelector('.call');
@@ -1129,6 +1098,6 @@ window.Mapa = function (app) {
     delete tracks[name];
   }
 
-  return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots, drawOwn: drawOwn,
+  return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots,
     radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath, mini: mini };
 };

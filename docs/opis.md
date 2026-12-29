@@ -90,7 +90,7 @@ Biuletyny są w zakładce „Biuletyn”. Można je nadać raz albo z powtórkam
 
 W zakładce „Telemetria” są stacje, które nadały telemetrię (ramki `T#` albo dane w komentarzu pozycji), z ostatnim odczytem każdej. Nazwy kanałów, jednostki i przeliczniki pokazują się po odebraniu od stacji ramek `PARM`, `UNIT`, `EQNS` i `BITS`; do tego czasu widać surowe liczby.
 
-Długą wiadomość program dzieli na depesze po 67 znaków (najwyżej 500 znaków), a Eterion u odbiorcy skleja je w jedną chmurkę; inny program pokaże je osobno. Pod polem widać, ile ramek pójdzie, bez potwierdzeń rozmówcy, i ile znaków zostało do limitu. Kreska nad polem zmienia jego wysokość, od 2 do 8 wierszy (dwa kliknięcia przywracają 2).
+Długą wiadomość program dzieli na depesze po 67 znaków (najwyżej 500 znaków), a Eterion u odbiorcy skleja je w jedną chmurkę; inny program pokaże je osobno. Pod polem widać, ile ramek pójdzie, bez potwierdzeń rozmówcy, i ile znaków zostało do limitu. Kreska nad polem zmienia jego wysokość, od 2 wierszy do 70% wysokości okna (dwa kliknięcia przywracają 2).
 
 „Wyślij kartę depeszą” na karcie stacji pyta, do kogo, i wpisuje do depeszy znak stacji, pozycję i początek opisu, w jednej ramce. U odbiorcy w Eterionie znak jest linkiem do karty tej stacji; gdy nie ma jej na liście, mapa pokazuje miejsce z depeszy. Inne programy pokażą zwykły tekst.
 
