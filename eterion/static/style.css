@@ -370,7 +370,7 @@ header button { flex: none; }
 #sending svg { width: calc(12px * var(--u)); height: calc(14px * var(--u)); margin-right: 2px; vertical-align: -2px; fill: #e5332a; }
 .badge { display: inline-block; min-width: calc(19px * var(--t)); padding: 0 calc(5px * var(--s)); border-radius: 3px; background: var(--accent); color: var(--bg) !important; font: 600 calc(12px * var(--t))/calc(19px * var(--t)) inherit; font-size: calc(12px * var(--t)); font-weight: 600; text-align: center; }
 .nadane { color: var(--accent); }
-#messages .pakiety { display: block; margin: calc(4px * var(--s)) 0; padding: calc(5px * var(--s)) calc(12px * var(--s)); border: 1px solid var(--ink); border-radius: 3px; background: var(--btn, var(--soft)); color: var(--ink); font: 600 calc(14px * var(--t)) "Barlow", "DejaVu Sans", sans-serif; }
+#messages .pakiety { display: block; margin: calc(6px * var(--s)) 0 calc(2px * var(--s)); padding: calc(5px * var(--s)) calc(12px * var(--s)); border: 1px solid var(--ink); border-radius: 3px; background: var(--btn, var(--soft)); color: var(--ink); font: 600 calc(14px * var(--t)) "Barlow", "DejaVu Sans", sans-serif; }
 #messages .pakiety .ico { display: inline-block; margin-right: calc(7px * var(--s)); }
 #packets-dialog .dialog { width: calc(560px * var(--m)); max-height: 60%; }
 #packets { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0 0 calc(10px * var(--s)); padding-left: calc(28px * var(--s)); }
@@ -402,17 +402,17 @@ header button { flex: none; }
 summary { cursor: pointer; }
 #chat-path-form { display: grid; grid-gap: calc(8px * var(--s)); padding-top: calc(8px * var(--s)); }
 #messages { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: calc(12px * var(--s)); display: flex; flex-direction: column; }
-#messages li + li { margin-top: calc(8px * var(--s)); }
-#messages li { max-width: 85%; padding: calc(6px * var(--s)) calc(11px * var(--s)); border-radius: 3px; background: var(--soft); overflow-wrap: anywhere; word-break: break-word; }
-#messages .kto { display: block; font-size: calc(12.5px * var(--t)); color: var(--dim); }
-#messages .out .kto { text-align: right; }
-#messages .kto, #messages small { opacity: .8; }
-#messages canvas { display: block; max-width: 100%; height: auto; margin: calc(4px * var(--s)) 0; }
+#messages li + li { margin-top: calc(10px * var(--s)); }
 #messages li:first-child { margin-top: auto; }
-#messages .in { align-self: flex-start; border-bottom-left-radius: 3px; }
-#messages .out { align-self: flex-end; border-bottom-right-radius: 3px; }
-#messages small { display: block; color: var(--dim); font-size: calc(12.5px * var(--t)); }
-#messages .brak small, #messages .odrzucono small { color: var(--bad); }
+/* chmurka: moja po prawej w kolorze --mine, rozmówcy po lewej; znak w prawym górnym rogu, opis pod treścią */
+#messages li { max-width: 85%; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-radius: 10px; background: var(--bg2, var(--soft)); color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
+#messages .in { align-self: flex-start; border-bottom-left-radius: 2px; }
+#messages .out { align-self: flex-end; border-bottom-right-radius: 2px; background: var(--mine); }
+#messages .kto { float: right; margin: 0 0 calc(4px * var(--s)) calc(14px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .85; }
+#messages canvas { display: block; max-width: 100%; height: auto; margin: 0 0 calc(6px * var(--s)); }
+#messages small { display: block; clear: both; margin-top: calc(3px * var(--s)); font-size: calc(12px * var(--t)); opacity: .75; }
+#messages .potwierdzono .stan::before { content: "✓ "; font-weight: 700; }
+#messages .brak .stan, #messages .odrzucono .stan { color: var(--bad); opacity: 1; }
 #messages small button { margin-right: calc(10px * var(--s)); padding: 0; border: 0; background: none; text-decoration: underline; font-size: calc(12.5px * var(--t)); }
 #chat-send { padding: calc(10px * var(--s)) calc(12px * var(--s)); border-top: 1px solid var(--line); }
 #chat-send textarea { display: block; resize: none; }
@@ -533,11 +533,6 @@ summary { cursor: pointer; }
 .aprsdroid #chats button { background: transparent; }
 .aprsdroid #chats button:hover { background: #12404f; }
 .aprsdroid #chats .name, .aprsdroid #bulletins .name { color: #b0b080; }
-.aprsdroid #messages li { border-radius: 2px; background: #1c1c1c; color: #80a080; }
-.aprsdroid #messages li.in { color: #8080e8; }
-.aprsdroid #messages li.potwierdzono { color: #1fd11f; }
-.aprsdroid #messages li.odrzucono { color: #f06060; }
-.aprsdroid #messages li.brak { color: #a08080; }
 .aprsdroid .symbols button[aria-pressed=true] { border-color: #33b5e5; background: #12404f; }
 .aprsdroid .dialog { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
 
@@ -574,7 +569,6 @@ summary { cursor: pointer; }
 .wojsko nav button { font-weight: 700; font-size: calc(12px * var(--t)); letter-spacing: 0; padding-left: 1px; padding-right: 1px; }
 .wojsko nav button[aria-selected=true] { color: var(--accent); }
 .wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2 { color: var(--accent); }
-.wojsko #messages .out { background: var(--mine); }
 .wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #c6c3ae; border-radius: 0; background: #0e1309e6; color: #dedbc8; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
 .wojsko .leaflet-control-attribution { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
@@ -919,13 +913,8 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski #frames button { border: 0; background: none; color: var(--call); }
 .plaski #frames small { color: var(--dim); }
 .plaski #frames code, .plaski .raw { color: var(--net); }
-.plaski #frames .nadane code, .plaski #messages li.potwierdzono { color: var(--radio); }
+.plaski #frames .nadane code { color: var(--radio); }
 .plaski #chats button { border-width: 0 0 1px; background: transparent; }
-.plaski #messages li { border-radius: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--radio); }
-.plaski #messages li.in { color: var(--net); }
-.plaski #messages li.out { background: var(--mine); }
-.plaski #messages li.odrzucono { color: var(--bad); }
-.plaski #messages li.brak { color: var(--dim); }
 .plaski .symbols button[aria-pressed=true] { border-color: var(--kreska); background: var(--sel); }
 .plaski .dialog { border: 0; background: var(--panel); }
 .plaski .dialog h2 { border-bottom: 2px solid var(--kreska); }
@@ -949,9 +938,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 /* dziennik: godzina i stan nad ramką, cienkie kreski */
 .droid #frames li { border-left-width: 0; padding-left: calc(6px * var(--s)); }
 .droid #frames code, .droid .raw { line-height: 1.3; }
-.droid #messages li { max-width: 100%; font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-.droid #messages li.odrzucono { color: #f06060; }
-.droid #messages li.brak { color: #a08080; }
+.droid #messages li { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .droid .dialog h2 { padding-bottom: calc(10px * var(--s)); font-weight: 400; }
 .droid #pasek { --p-bg: #000; --p-line: #333; --p-glow: #fff; --p-radio: #40a440; --p-aprsis: #8080a4; --p-nadane: #c0c090; }
 .droid .mark .call, .droid .mark.net .call { font-weight: 400; font-size: calc(15px * var(--t)); text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
@@ -967,8 +954,6 @@ nav button[aria-selected=true], .aprsdroid nav button[aria-selected=true], .droi
 .ciemny #stations .note, .ciemny #weather .note, .ciemny #telemetry .note { color: var(--ink); font-family: "Barlow", "DejaVu Sans", sans-serif; }
 .ciemny #frames code, .ciemny .raw { color: #b9b2a4; }
 .ciemny #frames .nadane code { color: #ffab40; }
-.ciemny #messages li { background: var(--soft); color: var(--ink); }
-.ciemny #messages li.potwierdzono { color: var(--radio); }
 
 /* wielkości w Ustawieniach (sekcje Interfejs i Mapa): wiersz −, wartość, + */
 .sizes .line { display: flex; align-items: center; margin: 4px 0; }

@@ -73,6 +73,7 @@ window.JEZYK_EN = {
   "Rozmiar liter": "Letter size",
   "Długość ramki (bajtów)": "Frame length (bytes)",
   "Pakiety": "Packets",
+  "odcienie:": "shades:",
   "Pakiety obrazka": "Picture packets",
   "nie nadano": "not sent",
   "Nie ma takiego wysyłanego obrazka": "No such picture being sent",

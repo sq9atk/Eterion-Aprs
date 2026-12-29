@@ -102,8 +102,9 @@ window.Depesze = function (app) {
     return pictures[m.id];
   }
   function about(image) {
-    return [image.w + '×' + image.h + 'px', Jezyk.t('ramki:') + ' ' + [78, 217, 256, 512, 1024][image.long] + '×' + image.count,
-      image.codec === '4' ? Jezyk.t('kompresja mocniejsza') : Jezyk.t('kompresja zwykła')].join(' · ');
+    return [image.w + '×' + image.h + ' px', Jezyk.t('odcienie:') + ' ' + image.levels,
+      image.codec === '4' ? Jezyk.t('kompresja mocniejsza') : Jezyk.t('kompresja zwykła'),
+      Jezyk.t('ramki:') + ' ' + image.count + ' × ' + [78, 217, 256, 512, 1024][image.long] + ' B'].join(' · ');
   }
   function progress(m) {
     var got = m.image.count - m.image.left;
@@ -150,15 +151,11 @@ window.Depesze = function (app) {
     box.textContent = '';
     chatRows.forEach(function (m) {
       var li = el('li', m.dir), state = clock(m.ts).slice(0, 5);
-      // czyja to depesza: strzałka i znak nadawcy, moje w prawo, rozmówcy w lewo
-      // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
-      var route = m.route ? m.route.split(',').join(', ') : '';
-      if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
-      else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
-      li.appendChild(el('b', 'kto', (m.dir === 'out' ? app.config().call + ' →' : '← ' + chatPeer) + (route ? ' · ' + route : '')));
-      li.appendChild(el('div', '', m.text));
+      // w rogu znak nadawcy: mój albo rozmówcy
+      li.appendChild(el('b', 'kto', m.dir === 'out' ? app.config().call : chatPeer));
+      var drawn = m.image && m.image.bits;
+      if (!drawn) li.appendChild(el('div', '', m.text));  // przy obrazku mówi on sam, a opis jest pod nim
       if (m.image && m.image.bits) li.appendChild(picture(m));
-      if (m.image && m.dir === 'out') li.appendChild(packetsButton(m.id));
       if (m.image) li.appendChild(el('small', '', about(m.image)));
       if (m.dir === 'out') {
         state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? Jezyk.t(', próba {0} z 5').replace('{0}', m.tries) : '');
@@ -169,7 +166,11 @@ window.Depesze = function (app) {
       if (m.image && m.dir === 'out' && m.image.long && m.state !== 'potwierdzono' && m.image.rounds > 2) {
         li.appendChild(el('small', '', Jezyk.t('Części nie dochodzą. Skróć ramki i wyślij obrazek jeszcze raz.')));
       }
-      var small = el('small', '', state + ' ');
+      // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
+      var route = m.route ? m.route.split(',').join(', ') : '';
+      if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
+      else if (!route && !m.image && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
+      var small = el('small', 'stan', state + (route ? ' · ' + route : '') + ' ');
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action) {
@@ -184,6 +185,7 @@ window.Depesze = function (app) {
         small.appendChild(push);
       }
       li.appendChild(small);
+      if (m.image && m.dir === 'out') li.appendChild(packetsButton(m.id));
       box.appendChild(li);
     });
     if (bottom) box.scrollTop = box.scrollHeight;
