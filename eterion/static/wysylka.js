@@ -52,45 +52,31 @@ window.Wysylka = function () {
       source = c; sw = nw; sh = nh; first = false;
     }
   }
-  /* Krój i powiększenie liter dla każdego boku obrazka: im większy obrazek, tym większe litery i więcej w nich
-     punktów. Powiększone dwa razy mają wygładzone skosy. */
+  /* Krój liter dla każdego boku obrazka: im większy obrazek, tym większe litery i więcej w nich punktów.
+     Liczba to wysokość kratki znaku. */
   var LETTERS = {
-    mala: { 32: ['4x6'], 64: ['4x6'], 96: ['6x10'], 128: ['6x10'], 192: ['9x15B'], 256: ['10x20'] },
-    zwykla: { 32: ['5x7'], 64: ['5x7'], 96: ['6x10'], 128: ['7x14B'], 192: ['10x20'], 256: ['7x14B', 2] },
-    duza: { 32: ['7x14B'], 64: ['7x14B'], 96: ['10x20'], 128: ['7x14B', 2], 192: ['7x14B', 2], 256: ['10x20', 2] }
+    mala: { 32: '4x6', 64: '4x6', 96: '10', 128: '10', 192: '14', 256: '17' },
+    zwykla: { 32: '5x7', 64: '5x7', 96: '12', 128: '14', 192: '20', 256: '26' },
+    duza: { 32: '10', 64: '12', 96: '17', 128: '20', 192: '32', 256: '40' },
+    wielka: { 32: '14', 64: '17', 96: '20', 128: '26', 192: '40', 256: '52' }
   };
-  var glyphs = {};  // policzone znaki, klucz: krój, powiększenie, znak
-  /* Punkty znaku jako wiersze zer i jedynek. Powiększenie ×2 metodą Scale2x: skosy wychodzą gładkie, nie schodkowe */
-  function glyph(name, zoom, c) {
-    var key = name + ' ' + zoom + c;
-    if (glyphs[key]) return glyphs[key];
+  /* Punkty znaku jako wiersze zer i jedynek */
+  function glyph(name, c) {
     var font = CZCIONKA[name], digits = Math.ceil(font.w / 4), at = CZCIONKA.znaki.indexOf(c), rows = [], x, y;
     if (at < 0) at = CZCIONKA.znaki.indexOf('?');
     for (y = 0; y < font.h; y++) {
       var bits = parseInt(font.rows.substr((at * font.h + y) * digits, digits), 16);
       rows.push([]);
-      for (x = 0; x < font.w; x++) rows[y].push(bits >> (font.w - 1 - x) & 1);
+      for (x = 0; x < font.w; x++) rows[y].push(Math.floor(bits / Math.pow(2, font.w - 1 - x)) % 2);
     }
-    if (zoom === 2) {
-      var dot = function (x, y) { return rows[y] && rows[y][x] || 0; }, wide = [];
-      for (y = 0; y < font.h; y++) {
-        wide.push([], []);
-        for (x = 0; x < font.w; x++) {
-          var e = dot(x, y), b = dot(x, y - 1), d = dot(x - 1, y), f = dot(x + 1, y), h = dot(x, y + 1);
-          var smooth = b !== h && d !== f;
-          wide[2 * y].push(smooth && d === b ? d : e, smooth && b === f ? f : e);
-          wide[2 * y + 1].push(smooth && d === h ? d : e, smooth && h === f ? f : e);
-        }
-      }
-      rows = wide;
-    }
-    return (glyphs[key] = rows);
+    return rows;
   }
   /* Tekst literami z punktów: wiersze, które się mieszczą, i liczba znaków, które się nie zmieściły */
   function layout(side) {
-    var chosen = LETTERS[imageForm.font.value][side], font = CZCIONKA[chosen[0]], zoom = chosen[1] || 1;
-    var w = font.w * zoom, h = font.h * zoom, step = h + (h === 7 ? 1 : 0);  // większe kroje mają odstęp w sobie
-    var columns = Math.floor(side / w), lines = [], line = '', most = Math.floor(side / step);
+    var name = LETTERS[imageForm.font.value][side], w = CZCIONKA[name].w, h = CZCIONKA[name].h;
+    var step = h + (h < 7 ? 0 : Math.max(1, Math.round(h / 10)));
+    var pad = Math.max(2, Math.round(h / 7));  // odstęp napisu od krawędzi obrazka
+    var columns = Math.floor((side - 2) / w), lines = [], line = '', most = Math.floor(side / step);
     imageForm.caption.value.split(/\s+/).forEach(function (word) {
       if (!word) return;
       if (line && line.length + 1 + word.length > columns) { lines.push(line); line = ''; }
@@ -98,15 +84,15 @@ window.Wysylka = function () {
       while (line.length > columns) { lines.push(line.slice(0, columns)); line = line.slice(columns); }
     });
     if (line) lines.push(line);
-    return { name: chosen[0], zoom: zoom, w: w, h: h, step: step, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
+    return { name: name, w: w, h: h, step: step, pad: pad, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
   }
   function write(black, w, h, text, top, ink) {
     var dots = [], edge = Math.max(1, Math.round(text.h / 14));  // obwódka grubsza przy dużych literach
     text.lines.forEach(function (line, n) {
-      var left = Math.floor((w - line.length * text.w + text.zoom) / 2);
+      var left = Math.floor((w - line.length * text.w) / 2);
       line.split('').forEach(function (c, k) {
         if (c === ' ') return;
-        glyph(text.name, text.zoom, c).forEach(function (row, y) {
+        glyph(text.name, c).forEach(function (row, y) {
           row.forEach(function (on, x) { if (on) dots.push([left + k * text.w + x, top + n * text.step + y]); });
         });
       });
@@ -177,25 +163,25 @@ window.Wysylka = function () {
       text.lines = text.lines.slice(0, text.most);
       tall = text.lines.length * text.step;
     }
-    if (!plain && place === 'pod') fit(side / 2);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
+    if (!plain && place === 'pod') fit(side / 2 - 2 * text.pad);  // obrazek ma zostać widoczny, więc tekst dostaje najwyżej połowę
     imageForm.place.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
     imageForm.hdr.disabled = plain;
     if (plain) {
-      p = { w: side, h: Math.min(side, Math.max(8, tall + 1)), black: [] };
+      p = { w: side, h: Math.min(side, Math.max(8, tall + 2 * text.pad)), black: [] };
       for (i = 0; i < p.w * p.h; i++) p.black.push(0);
-    } else p = dots(side, under ? side - tall : side);
+    } else p = dots(side, under ? side - tall - 2 * text.pad : side);
     $('image-view').className = !plain && (view.w < photo.naturalWidth - .5 || view.h < photo.naturalHeight - .5) ? 'movable' : '';
-    if (!plain && place !== 'pod') fit(p.h);
+    if (!plain && place !== 'pod') fit(p.h - 2 * text.pad);
     room.className = 'caption' + (text.lost ? ' bad' : '');
     room.textContent = (text.lost ? Jezyk.t('Nie zmieściło się znaków: {0}.').replace('{0}', text.lost) + ' ' : '') + Jezyk.t('Zmieści się znaków w wierszu: {0}, wierszy: {1}.').replace('{0}', text.columns).replace('{1}', text.most);
     if (under) {  // obrazek na środku, tekst na białym pasku pod nim
-      var wide = { w: side, h: p.h + tall, black: [] }, shift = Math.floor((side - p.w) / 2);
+      var wide = { w: side, h: p.h + tall + 2 * text.pad, black: [] }, shift = Math.floor((side - p.w) / 2);
       for (i = 0; i < wide.w * wide.h; i++) wide.black.push(0);
       for (i = 0; i < p.w * p.h; i++) wide.black[Math.floor(i / p.w) * side + shift + i % p.w] = p.black[i];
       p = wide;
     }
-    if (tall) write(p.black, p.w, p.h, text, plain || place === 'gora' ? Math.min(1, p.h - tall) : place === 'srodek' ? Math.floor((p.h - tall) / 2) : p.h - tall + (text.step > text.h ? 1 : 0), levels - 1);
+    if (tall) write(p.black, p.w, p.h, text, plain || place === 'gora' ? Math.min(text.pad, p.h - tall) : place === 'srodek' ? Math.floor((p.h - tall) / 2) : p.h - tall - text.pad, levels - 1);
     var w = p.w, black = p.black;
     for (i = 0; i < w * p.h; i++) {
       if (levels > 2) { bytes.push(black[i]); continue; }
