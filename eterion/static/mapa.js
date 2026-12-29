@@ -400,9 +400,11 @@ window.Mapa = function (app) {
     window.Wyglad.set(config.theme, look, wektorSilnik.land(tone));
     localStorage.setItem('mapa-silnik', own ? 'wektor' : '');  // od tego silnika strona zacznie następnym razem
     if (own !== vector) useEngine(own);
-    var big = kind === 'osm' && scales.n > 1;  // napisy są w obrazku, więc „Nazwy” podwajają cały kafelek
+    // OSM daje bitmapy 256 px. Przy DPR 2 i więcej (telefon) 256 px rozciągnięte na ekranie się rozmywają;
+    // kafelek 128 px z poziomu o jeden wyżej wychodzi na ekranie prawie 1:1.
+    var fine = kind === 'osm' && (window.devicePixelRatio || 1) >= 2;
     // Klucz ma tylko to, od czego zależy sam obrazek: zmiana samego motywu nie rusza mapy
-    var key = [kind].concat(offline ? [mapState.version, tone, app.mapSize()] : tiles ? [big, tone] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
+    var key = [kind].concat(offline ? [mapState.version, tone, app.mapSize()] : tiles ? [fine, tone] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
     drawPlate();
     drawGrid();
     drawCrowd();
@@ -427,7 +429,7 @@ window.Mapa = function (app) {
       baseLayer = prostaLayer(tone, app.mapSize(), scales.d);
     } else {
       baseLayer = Kolory.tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: big ? 512 : 256, zoomOffset: big ? -1 : 0,
+        maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: fine ? 128 : 256, zoomOffset: fine ? 1 : 0,
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
       }, tone);
     }

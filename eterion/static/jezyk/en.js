@@ -88,7 +88,7 @@ window.JEZYK_EN = {
   "Wyślij": "Send",
   "Przez digi (więcej stacji usłyszy i odpowie)": "Via digipeaters (more stations will hear and reply)",
   "Znak do pytania „Czy słyszysz…?”": "Question \"Do you copy…?\"",
-  "Wymiary": "Dimensions",
+  "Ustawienia dodatkowe": "Additional settings",
   "Interfejs": "Interface",
   "Mapa": "Map",
   "Mapa - wygląd": "Map - appearance",
@@ -466,5 +466,7 @@ window.JEZYK_EN = {
   "Ślady starsze niż": "Tracks older than",
   "godzinę": "hour",
   "2 godziny": "2 hours",
-  "24 godziny": "24 hours"
+  "24 godziny": "24 hours",
+  "na tej mapie zablokowane": "locked on this map",
+  "Na mapach OpenStreetMap nazwy są w gotowych obrazkach, więc powiększenie powiększyłoby całą mapę i ją rozmyło. Na innych mapach zmieniają się co 5%.": "On OpenStreetMap maps the names are part of the ready-made images, so enlarging them would enlarge and blur the whole map. On other maps they change in 5% steps."
 };

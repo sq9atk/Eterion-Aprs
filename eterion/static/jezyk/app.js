@@ -58,8 +58,6 @@ Jezyk.add({
   "kilometry i mile": "kilometers and miles",
   "Detale": "Details",
   "więcej lub mniej dróg i nazw, na końcu tereny i wody": "more or fewer roads and names, terrain and water last",
-  "tu tylko zwykłe albo podwójne": "here only normal or double",
-  "Na tej mapie nazwy są częścią gotowych obrazków, więc można je tylko podwoić razem z całą mapą. Co 5% zmieniają się na pozostałych mapach.": "On this map the names are part of the ready-made images, so they can only be doubled together with the whole map. Every 5% they change on the other maps.",
   "tylko mapa prosta i wektorowa": "only the simple and vector map",
   "Ta mapa to gotowe obrazki. „Detale” działają na mapie prostej i wektorowej.": "This map is made of ready-made images. “Details” work on the simple and vector map.",
   "mniej": "less",

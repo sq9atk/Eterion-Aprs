@@ -41,7 +41,7 @@ Mapę przesuwa się lewym albo środkowym przyciskiem albo strzałkami. Przecią
 
 Na górze mapy widać lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości. Co ma być na pasku, wybierasz w Ustawienia → Mapa → „Współrzędne na górze mapy”; bez żadnego zaznaczenia paska nie ma.
 
-Podziałkę na dole mapy włącza się osobno dla kilometrów i dla mil: Ustawienia → Mapa → „Skala kilometrów” i „Skala mil”. Jej wielkość (od 50 do 250%) zmienia „Skala” w okienku „Wymiary”.
+Podziałkę na dole mapy włącza się osobno dla kilometrów i dla mil: Ustawienia → Mapa → „Skala kilometrów” i „Skala mil”. Jej wielkość (od 50 do 250%) zmienia „Skala” w okienku „Ustawienia dodatkowe”.
 
 „z ostatnich” (nad listą stacji i w zakładce „Ramki”) ogranicza stacje na mapie i liście oraz ramki do ostatnich 10, 30, 60 albo 120 minut lub 24 godzin. To jeden wspólny wybór.
 
@@ -49,7 +49,7 @@ Czerwona chorągiewka przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Floo
 
 Enter w polu „Znak” (z lupką, na górnej belce) otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
 
-Okienka programu („Wyślij obrazek”, zapytania i „Wymiary”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
+Okienka programu („Wyślij obrazek”, zapytania i „Ustawienia dodatkowe”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
 
 ## Wygląd i okno
 
@@ -59,7 +59,7 @@ Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i 
 
 ## Powiększanie
 
-Wielkości zmienia się w Ustawieniach i widać je od razu. Otwiera je w osobnym okienku przycisk „Wymiary” w sekcji „Wygląd” albo „Mapa”. Część „Interfejs”: tekst, listy (litery na listach w zakładkach, razem z depeszami i monitorem), elementy, odstępy, górna belka i pasek statusu. Część „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora). Okienko zostaje otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz”: ten w okienku tylko je, a ten w Ustawieniach razem z resztą; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
+Wielkości zmienia się w Ustawieniach i widać je od razu. Otwiera je w osobnym okienku przycisk „Ustawienia dodatkowe” w sekcji „Wygląd” albo „Mapa”. Część „Interfejs”: tekst, listy (litery na listach w zakładkach, razem z depeszami i monitorem), elementy, odstępy, górna belka i pasek statusu. Część „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora). Okienko zostaje otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz”: ten w okienku tylko je, a ten w Ustawieniach razem z resztą; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
 
 „100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia wielkości zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 

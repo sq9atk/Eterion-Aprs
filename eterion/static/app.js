@@ -125,16 +125,16 @@
   });
   var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
   // Rodzaj mapy (z mapa.js, setBase): „wektor” i „prosta” rysujemy sami, „plik” i „osm” to gotowe kafelki.
-  // Te z internetu mają nazwy w obrazku, więc „Nazwy” mogą je tylko podwoić, a „Detale” działają na rysowanych przez nas.
+  // Te z internetu mają nazwy w obrazku, więc „Nazwy” na nich są zablokowane (100%), a „Detale” działają na rysowanych przez nas.
   var mapKind = 'prosta';
   function choices(k) {
-    if (k === 'n' && mapKind === 'osm') return [1, 2];
+    if (k === 'n' && mapKind === 'osm') return [];
     if (k !== 'd' || mapKind === 'wektor') return SCALES[k];
     return mapKind === 'prosta' ? SCALES.d.slice(0, -1) : [];  // tereny i wody z +3 rysuje tylko wektorowa
   }
   function scaleOf(k) {  // wybór z innej mapy, przełożony na to, co da się na tej
     if (k === 'd' && mapKind === 'prosta') return Math.min(2, scales.d);
-    return k === 'n' && mapKind === 'osm' ? (scales.n > 1.05 ? 2 : 1) : scales[k];
+    return k === 'n' && mapKind === 'osm' ? 1 : scales[k];
   }
   function measure() { Object.keys(scales).forEach(function (k) { real[k] = k === 'd' ? scaleOf(k) : scaleOf(k) * BASE[k]; }); }
   function textSize() { return real.t * TEXT; }
@@ -189,8 +189,8 @@
       $('scale-' + k + '-less').disabled = at <= 0;
       $('scale-' + k + '-more').disabled = at === able.length - 1;
     });
-    scaleNote('n', mapKind === 'osm' && Jezyk.t('tu tylko zwykłe albo podwójne'),
-      Jezyk.t('Na tej mapie nazwy są częścią gotowych obrazków, więc można je tylko podwoić razem z całą mapą. Co 5% zmieniają się na pozostałych mapach.'));
+    scaleNote('n', mapKind === 'osm' && Jezyk.t('na tej mapie zablokowane'),
+      Jezyk.t('Na mapach OpenStreetMap nazwy są w gotowych obrazkach, więc powiększenie powiększyłoby całą mapę i ją rozmyło. Na innych mapach zmieniają się co 5%.'));
     scaleNote('d', !choices('d').length && Jezyk.t('tylko mapa prosta i wektorowa'),
       Jezyk.t('Ta mapa to gotowe obrazki. „Detale” działają na mapie prostej i wektorowej.'));
   }
