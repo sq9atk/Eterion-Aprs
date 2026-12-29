@@ -705,7 +705,8 @@ summary { cursor: pointer; }
 /* Ustawienia → O programie */
 #set-about p { margin: 0 0 calc(8px * var(--s)); }
 #set-about a { color: var(--dim); text-decoration: underline; }
-#set-about .about-name { font-size: calc(18px * var(--t)); }
+#set-about .about-glob { display: block; width: calc(96px * var(--u)); height: calc(96px * var(--u)); margin: 0 auto calc(8px * var(--s)); }
+.about-name { text-align: center; font-size: calc(18px * var(--t)); }
 #set-about dl { margin-bottom: calc(10px * var(--s)); }
 #p-ver { cursor: pointer; }
 
