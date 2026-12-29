@@ -888,6 +888,7 @@
     var title = h.appendChild(el('span', '', s.name));
     if (document.documentElement.classList.contains('aprsdroid')) title.style.color = ageColor(now() - s.ts);
     h.appendChild(el('small', '', (d ? kmText(d.km) + ' ' + compass(d.bearing) + '\n' : '') + stamp(s.ts).slice(0, -3)));
+    if (s.lat !== undefined) h.appendChild(flag(s)).onclick = function () { showOnMap(s, 13); };
     if (s.comment) head.appendChild(el('p', 'note', s.comment));
     head.appendChild(el('p', '', ago(s.ts) + ', ' + howHeard(s)));
     // na górze, żeby nie trzeba było przewijać; tu także do stacji, która nie zgłosiła obsługi wiadomości
