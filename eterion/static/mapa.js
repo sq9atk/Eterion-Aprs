@@ -326,6 +326,8 @@ window.Mapa = function (app) {
     $('temperatury').checked = localStorage.getItem('temperatury') === '1';
     $('dymki').checked = localStorage.getItem('dymki') !== '0';
     $('rozsuwanie').checked = localStorage.getItem('rozsuwanie') !== '0';
+    $('znaki-najechanie').checked = localStorage.getItem('znaki-najechanie') === '1';
+    document.documentElement.classList.toggle('znaki-najechanie', $('znaki-najechanie').checked);
     $('slady-wiek').value = localStorage.getItem('slady-wiek') || '0';
     $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
     var back = localStorage.getItem('skala-tlo');
@@ -652,6 +654,10 @@ window.Mapa = function (app) {
     localStorage.setItem('rozsuwanie', this.checked ? '1' : '0');
     if (!this.checked) collapse();
   };
+  $('znaki-najechanie').onchange = function () {
+    localStorage.setItem('znaki-najechanie', this.checked ? '1' : '0');
+    document.documentElement.classList.toggle('znaki-najechanie', this.checked);
+  };
   $('dymki').onchange = function () {
     localStorage.setItem('dymki', this.checked ? '1' : '0');
     if (!this.checked) closeTip();
@@ -904,7 +910,7 @@ window.Mapa = function (app) {
     var base = Math.max(step, n * step / (2 * Math.PI));
     var widths = group.map(function (o) {
       var call = o.getElement().querySelector('.call');
-      return call ? call.offsetWidth : 40 * s;
+      return call && call.offsetWidth ? call.offsetWidth : 40 * s;  // ukryty napis (tryb po najechaniu) ma szerokość 0
     });
     function hit(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
     var best = null, bestScore = Infinity;

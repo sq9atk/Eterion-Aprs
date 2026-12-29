@@ -262,6 +262,7 @@ window.JEZYK_EN = {
   "Pokazuj temperaturę przy stacjach meteo": "Show temperature at weather stations",
   "Agregacja punktów": "Point clustering",
   "Tło pod znakiem stacji": "Background behind station callsign",
+  "Znaki przy ikonach tylko po najechaniu myszką": "Callsigns next to icons only on mouse hover",
   "Kreski połączeń": "Connection lines",
   "Pobierz mapę offline": "Download offline map",
   "Wygląd": "Appearance",

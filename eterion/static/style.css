@@ -310,6 +310,9 @@ option { background-color: var(--bg); color: var(--ink); }
 .mark.old { opacity: 1; }
 .mark.rozsuniety, .kreska-rozsuniecia { filter: drop-shadow(0 0 6px #000000e0); -webkit-filter: drop-shadow(0 0 6px #000000e0); }  /* cień zamiast tła: przyciemnia to, co pod spodem */
 .far .mark .call { display: none; }
+/* „Znaki tylko po najechaniu”: znak widać pod kursorem i przy rozsuniętych stacjach, które wymagają czytelnych napisów */
+.znaki-najechanie .mark .call { display: none; }
+.znaki-najechanie .mark:hover .call, .znaki-najechanie .mark.rozsuniety .call { display: block; }
 .mark.new .sym::after, .mark.again .sym::after { content: ""; position: absolute; top: calc(-24px * var(--u)); left: calc(-24px * var(--u)); width: calc(72px * var(--u)); height: calc(72px * var(--u)); box-sizing: border-box; border: 3px solid #ff9d2e; border-radius: 50%; opacity: 0; animation: ping 1.2s steps(12); }  /* „*” nie obejmuje ::after */
 .mark.again .sym::after { animation-name: ping2; }
 @keyframes ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(1); opacity: 0; } }
