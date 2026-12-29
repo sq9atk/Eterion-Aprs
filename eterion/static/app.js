@@ -500,17 +500,41 @@
     if (s && s.lat !== undefined) map.setView([s.lat, s.lon], Math.max(map.getZoom(), zoom));
   }
 
-  function compass(bearing) { return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(bearing / 45) % 8]; }
+  // kompasik jak na dolnej belce (pasek.js): północ u góry, strzałka wskazuje stację
+  function compass(bearing) {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    function part(tag, attrs) {
+      var node = svg.appendChild(document.createElementNS(ns, tag));
+      Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    }
+    svg.setAttribute('viewBox', '0 0 32 32');
+    svg.setAttribute('class', 'compass');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', Jezyk.t('azymut') + ' ' + bearing + '°');
+    part('circle', { cx: 16, cy: 16, r: 14.5 });
+    part('path', { d: 'M16 1.5v4' });
+    part('path', { 'class': 'arrow', d: 'M16 5l6 18-6-4-6 4z', transform: 'rotate(' + bearing + ' 16 16)' });
+    return svg;
+  }
+  // odległość z kompasikiem, po nich `rest` (godzina albo wiek)
+  function farText(node, d, rest) {
+    node.textContent = '';
+    if (d) {
+      node.appendChild(document.createTextNode(kmText(d.km) + ' '));
+      node.appendChild(compass(d.bearing));
+    }
+    node.appendChild(document.createTextNode(rest));
+    return node;
+  }
   // znak bez SSID i bez przedrostka bramek Echolink (EL-, ER-)
   function baseCall(name) { return name.replace(/^E[LR]-/, '').split('-')[0]; }
 
   var stationRows = Object.create(null);
   function stationRow(s) {
     var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
-    // APRSdroid: odległość z kierunkiem, pod nią godzina
-    if (document.documentElement.classList.contains('droid')) {
-      when = (d ? kmText(d.km) + ' ' + compass(d.bearing) + '\n' : '') + (now() - s.ts < 86400 ? clock(s.ts).slice(0, -3) : ago(s.ts));
-    }
+    // APRSdroid: odległość z kompasikiem, pod nią godzina
+    var droid = document.documentElement.classList.contains('droid'), far = droid ? d : null;
+    if (droid) when = (d ? '\n' : '') + (now() - s.ts < 86400 ? clock(s.ts).slice(0, -3) : ago(s.ts));
     var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? Jezyk.t('bez pozycji') : '');
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
     var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
@@ -546,7 +570,8 @@
     var color = document.documentElement.classList.contains('aprsdroid') ? ageColor(now() - s.ts) : '';
     if (row.color !== color) row.firstChild.querySelector('.name').style.color = row.when.style.color = row.color = color;
     row.classList.toggle('mine', !!config && s.name === config.call);
-    if (row.whenText !== when) row.when.textContent = row.whenText = when;
+    var key = (far ? kmText(far.km) + ' ' + far.bearing : '') + when;
+    if (row.whenText !== key) { farText(row.when, far, when); row.whenText = key; }
     if (row.noteText !== note) row.note.textContent = row.noteText = note;
     var path = s.path + '|' + (s.gate || '') + '|' + s.direct;
     if (row.pathText !== path) {
@@ -887,7 +912,7 @@
     h.appendChild(symbol(s.symbol));
     var title = h.appendChild(el('span', '', s.name));
     if (document.documentElement.classList.contains('aprsdroid')) title.style.color = ageColor(now() - s.ts);
-    h.appendChild(el('small', '', (d ? kmText(d.km) + ' ' + compass(d.bearing) + '\n' : '') + stamp(s.ts).slice(0, -3)));
+    farText(h.appendChild(el('small')), d, (d ? '\n' : '') + stamp(s.ts).slice(0, -3));
     if (s.lat !== undefined) h.appendChild(flag(s)).onclick = function () { showOnMap(s, 13); };
     if (s.comment) head.appendChild(el('p', 'note', s.comment));
     head.appendChild(el('p', '', ago(s.ts) + ', ' + howHeard(s)));
@@ -934,7 +959,7 @@
         b.type = 'button';
         b.appendChild(symbol(o.symbol));
         b.appendChild(el('span', 'name', n));
-        b.appendChild(el('small', '', (far ? kmText(far.km) + ' ' + compass(far.bearing) + ', ' : '') + ago(o.ts)));
+        farText(b.appendChild(el('small')), far, (far ? ', ' : '') + ago(o.ts));
         b.onclick = function () { select(n, true); };
       });
     }
@@ -1598,8 +1623,17 @@
     if (!soon) soon = setTimeout(function () { soon = 0; schedule(); }, 500);
   }
   var listDrawn = 0, listTimer = 0;
+  // Przy wciśniętym przycisku myszy na liście nic nie przestawiamy: wiersz uciekłby spod kursora i klik by zginął
+  var held = false;
+  document.addEventListener('mousedown', function (e) { held = e.button === 0 && !!e.target.closest('#stations, #weather, #telemetry, #frames, #tab-station'); });
+  window.addEventListener('mouseup', function () {
+    if (!held) return;
+    held = false;
+    schedule();  // rysuje dopiero po zdarzeniu „click”
+  });
   function flush() {
     scheduled = false;
+    if (held) return;
     var changed = dirty.map;
     dirty.map = Object.create(null);
     Object.keys(changed).forEach(function (n) { mapa.drawStation(n, changed[n] === 2); });

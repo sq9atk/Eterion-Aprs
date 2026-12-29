@@ -177,6 +177,8 @@ nav b { font-weight: normal; color: var(--dim); }
 #stations button:first-child, #weather button:first-child, #telemetry button:first-child { padding-right: calc(30px * var(--u)); }
 #stations button.flag, #weather button.flag, #telemetry button.flag { position: absolute; top: 0; right: 0; width: calc(28px * var(--u)); height: calc(36px * var(--u)); padding: 0; border: 0; background: none; text-align: center; }
 .flag svg, #frames .flag svg { margin: 0; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: #e5281e; stroke: #e5281e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }  /* czerwona w każdym wyglądzie */
+.compass { width: 1.15em; height: 1.15em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 2.5; }
+.compass .arrow { fill: currentColor; stroke: none; }
 .flag:hover svg, #frames .flag:hover svg { fill: #ff5a4d; stroke: #ff5a4d; }
 #weather li, #telemetry li { border-bottom: 1px solid var(--line); }
 #weather button, #telemetry button { display: block; width: 100%; padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-radius: 0; text-align: left; }

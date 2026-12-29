@@ -58,7 +58,16 @@ window.Mapa = function (app) {
   var listeners = [], buttons = [];
   var front = {
     on: function (type, f) { listeners.push([type, f]); map.on(type, f); return front; },
-    setView: function (at, zoom) { map.setView(at, zoom); return front; },
+    // Leaflet po cichu gubi setView w trakcie animacji przybliżenia, więc ostatnie żądane miejsce czeka na jej koniec
+    setView: function (at, zoom) {
+      var m = map;
+      if (!m._animatingZoom) m.setView(at, zoom);
+      else {
+        if (!m.waiting) m.once('zoomend', function () { var w = m.waiting; m.waiting = null; front.setView(w[0], w[1]); });
+        m.waiting = [at, zoom];
+      }
+      return front;
+    },
     getCenter: function () { return map.getCenter(); },
     getZoom: function () { return map.getZoom(); },
     invalidateSize: function (options) { wholePixels(); map.invalidateSize(options); }
