@@ -310,12 +310,13 @@ option { background-color: var(--bg); color: var(--ink); }
 .save { padding: calc(6px * var(--s)) calc(14px * var(--s)); border-top: 1px solid var(--line); }
 .save { display: flex; align-items: center; justify-content: flex-end; }
 .save output { margin-right: calc(10px * var(--s)); }
-/* główny guzik Ustawień: kreska w kolorze motywu u góry, jak pod tytułami okienek w APRSdroidzie */
-.save button.main, .plaski .save button.main, .wojsko .save button.main { padding: calc(7px * var(--s)) calc(16px * var(--s)); border: 0; border-top: 2px solid var(--kreska, var(--accent)); border-radius: 2px; background: var(--btn, var(--soft)); color: var(--ink); font-weight: 700; }
+/* „Zapisz ustawienia” i „Wskaż na mapie”: kreska w kolorze motywu u góry, jak pod tytułami okienek w APRSdroidzie */
+.save button.main, .plaski .save button.main, .wojsko .save button.main, #pick-start, .plaski #pick-start, .wojsko #pick-start { padding: calc(7px * var(--s)) calc(16px * var(--s)); border: 0; border-top: 2px solid var(--kreska, var(--accent)); border-radius: 2px; background: var(--btn, var(--soft)); color: var(--ink); font-weight: 700; }
 #saved.bad { color: var(--bad); }
 
 .row { display: flex; }
 .row > * + * { margin-left: calc(8px * var(--s)); }
+#pick-start { margin-top: calc(4px * var(--s)); }
 #pick { display: flex; align-items: center; justify-content: space-between; margin-top: calc(8px * var(--s)); padding: calc(8px * var(--s)) calc(8px * var(--s)) calc(8px * var(--s)) calc(12px * var(--s)); border: 2px solid var(--accent); border-radius: 3px; background: var(--soft); font-weight: 600; }
 #pick button { flex: none; margin-left: calc(8px * var(--s)); }
 /* prawy przycisk zaznacza obszar: sama ramka, bez tła; kursor zmienia się dopiero przy przesuwaniu */
