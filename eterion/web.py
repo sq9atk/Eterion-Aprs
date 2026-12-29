@@ -55,6 +55,7 @@ GET_UNDER = (  # reszta adresu jest argumentem metody
     ('/api/paths/', '_get_paths'),
     ('/api/chat/', '_get_chat'),
     ('/api/packets/', '_get_packets'),
+    ('/api/beacon-frames/', '_get_beacon_frames'),
     ('/api/library/', '_get_library_file'),
     ('/api/thumb/', '_get_library_thumb'),
 )
@@ -376,6 +377,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get_packets(self, message_id):
         self._send(200, self.server.engine.message_packets(message_id))
+
+    def _get_beacon_frames(self, call):
+        self._send(200, self.server.engine.beacon_frames(call))
 
     def _get_chat(self, peer):
         self._send(200, self.server.engine.chat_messages(peer))

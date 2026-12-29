@@ -1301,7 +1301,8 @@
 
   var beacony = window.Beacony({
     config: function () { return config; }, saved: function (c) { useConfig(c, !formDirty, true); },
-    callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker
+    callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker,
+    packets: function (url) { depesze.packets(url); }
   });
 
   // --- depesze ---

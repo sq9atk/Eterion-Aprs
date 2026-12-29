@@ -74,6 +74,8 @@ window.JEZYK_EN = {
   "Dodatkowe beacony": "Additional beacons",
   "Dodatkowy beacon": "Additional beacon",
   "Dodaj beacon": "Add beacon",
+  "Nie ma takiego beacona": "No such beacon",
+  "Ten beacon jeszcze nic nie nadał.": "This beacon has not sent anything yet.",
   "Nie ma jeszcze dodatkowych beaconów.": "No additional beacons yet.",
   "Włączony": "Enabled",
   "minut:": "minutes:",

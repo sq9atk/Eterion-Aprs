@@ -58,6 +58,8 @@ class SeparatePaths(unittest.TestCase):
         engine._extra_beacons(1000 + core.FIRST_BEACON)
         engine._extra_beacons(1000 + core.FIRST_BEACON + 60)
         self.assertEqual(sent, [('SP3ABC-7', 'WIDE1-1', ['radio'])])
+        engine.store.add_frame({'ts': 1, 'name': 'SP3ABC-7', 'sender': 'SP3ABC-7', 'raw': 'SP3ABC-7>APZETR:!x', 'source': 'nadane'})
+        self.assertEqual(engine.beacon_frames('sp3abc-7'), {'packets': [{'raw': 'SP3ABC-7>APZETR:!x', 'sent': 1}]})
         engine.set_config(BASE)  # formularz ustawień nie gubi listy
         self.assertEqual(len(engine.config['beacons']), 1)
         for bad in (dict(entry, call='SP3ABC'), dict(entry, radio=False), dict(entry, lat=None)):

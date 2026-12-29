@@ -12,7 +12,7 @@ window.Beacony = function (app) {
   }
 
   function row(b, i) {
-    var li = el('li'), on = li.appendChild(el('input')), open = li.appendChild(el('button'));
+    var li = el('li'), on = li.appendChild(el('input')), open = li.appendChild(el('button')), frames = li.appendChild(el('button', 'pakiety'));
     on.type = 'checkbox';
     on.checked = b.enabled;
     on.title = Jezyk.t('Włączony');
@@ -32,6 +32,11 @@ window.Beacony = function (app) {
     text.appendChild(el('small', '', [b.comment, Jezyk.t('minut:') + ' ' + b.minutes, ways(b)].filter(Boolean).join(' · ')));
     open.appendChild(el('span', 'go', '›'));
     open.onclick = function () { show(i); };
+    frames.type = 'button';
+    frames.title = Jezyk.t('Pakiety');
+    frames.setAttribute('aria-label', Jezyk.t('Pakiety') + ': ' + b.call);
+    frames.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>';
+    frames.onclick = function () { app.packets('/api/beacon-frames/' + encodeURIComponent(b.call)); };
     return li;
   }
   function draw() {

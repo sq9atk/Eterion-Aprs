@@ -111,38 +111,39 @@ window.Depesze = function (app) {
     if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? Jezyk.t(', zostało części: {0} z {1}').replace('{0}', m.image.left).replace('{1}', m.image.count) : Jezyk.t(', czekam na potwierdzenie')) : '';
     return m.state === 'odebrano' ? '' : (STATE[m.state] ? ', ' + STATE[m.state] : '') + Jezyk.t(', części: {0} z {1}').replace('{0}', got).replace('{1}', m.image.count);
   }
-  // --- ramki depeszy albo wysyłanego obrazka ---
+  // --- okienko ramek: depeszy, wysyłanego obrazka albo dodatkowego beacona ---
 
-  var shown = null, came = false;  // depesza, której pakiety są w okienku
+  var shown = null, came = false;  // adres ramek, które są w okienku
   function packetsButton(id, received) {
     var b = el('button', 'pakiety');
     b.type = 'button';
     b.title = Jezyk.t('Pakiety');
     b.setAttribute('aria-label', b.title);
     b.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>';
-    b.onclick = function () {
-      shown = id;
-      came = received;
-      $('packets').textContent = '';
-      $('packets').appendChild(spin(Jezyk.t('Wczytuję')));
-      $('packets-dialog').hidden = false;
-      $('packets-close').focus();
-      loadPackets();
-    };
+    b.onclick = function () { showPackets('/api/packets/' + id, received); };
     return b;
   }
+  function showPackets(url, received) {
+    shown = url;
+    came = received;
+    $('packets').textContent = '';
+    $('packets').appendChild(spin(Jezyk.t('Wczytuję')));
+    $('packets-dialog').hidden = false;
+    $('packets-close').focus();
+    loadPackets();
+  }
   function loadPackets() {
-    var id = shown, list = $('packets');
-    api('/api/packets/' + id).then(function (data) {
-      if (id !== shown) return;
+    var url = shown, list = $('packets');
+    api(url).then(function (data) {
+      if (url !== shown) return;
       list.textContent = '';
-      if (!data.packets.length) list.appendChild(el('li', '', Jezyk.t('Tych ramek nie ma już w dzienniku.')));
+      if (!data.packets.length) list.appendChild(el('li', '', url.indexOf('/api/beacon-frames/') === 0 ? Jezyk.t('Ten beacon jeszcze nic nie nadał.') : Jezyk.t('Tych ramek nie ma już w dzienniku.')));
       data.packets.forEach(function (p) {
         var li = list.appendChild(el('li', p.sent ? 'nadany' : ''));
         li.appendChild(el('code', '', p.raw));
         li.appendChild(el('small', '', p.sent ? (came ? Jezyk.t('odebrano') : Jezyk.t('nadano')) + ' ' + clock(p.sent) : Jezyk.t('nie nadano')));
       });
-    }, function (e) { if (id === shown) { list.textContent = ''; list.appendChild(el('li', '', e.message)); } });
+    }, function (e) { if (url === shown) { list.textContent = ''; list.appendChild(el('li', '', e.message)); } });
   }
   function closePackets() { shown = null; $('packets-dialog').hidden = true; }
   $('packets-close').onclick = closePackets;
@@ -322,10 +323,10 @@ window.Depesze = function (app) {
     if (m.peer !== chatPeer) return;
     var i = chatRows.findIndex(function (r) { return r.id === m.id; });
     if (i < 0) chatRows.push(m); else chatRows[i] = m;
-    if (m.id === shown) loadPackets();
+    if (shown === '/api/packets/' + m.id) loadPackets();
     drawMessages();
   }
 
-  return { open: openChat, draw: drawChats, peer: function () { return chatPeer; },
+  return { open: openChat, packets: showPackets, draw: drawChats, peer: function () { return chatPeer; },
     seed: seed, changed: changed, gone: gone, cleared: cleared, message: message };
 };

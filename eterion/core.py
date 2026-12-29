@@ -161,6 +161,14 @@ class Engine(object):
                 self.extra_next = now + BEACON_GAP
                 return
 
+    def beacon_frames(self, call):
+        """Ostatnie nadane ramki dodatkowego beacona o znaku `call`."""
+        call = str(call or '').upper()
+        if call not in [b['call'] for b in self.config['beacons']]:
+            raise cfg.ConfigError('Nie ma takiego beacona')
+        sent = [f for f in self.store.frames(200, call) if f['source'] == 'nadane'][:50]
+        return {'packets': [{'raw': f['raw'], 'sent': f['ts']} for f in reversed(sent)]}
+
     def set_config(self, raw):
         """Zgłasza ConfigError, gdy ustawienia są złe."""
         with self.config_lock:
