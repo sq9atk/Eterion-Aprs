@@ -75,6 +75,7 @@ POST = {
     '/api/serwer': '_post_restart',
     '/api/clear': '_post_clear',
     '/api/config': '_post_config',
+    '/api/beacons': '_post_beacons',
     '/api/block': '_post_block',
     '/api/beacon': '_post_beacon',
     '/api/message': '_post_message',
@@ -475,6 +476,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post_config(self, data):
         self._save_settings(lambda: self.server.engine.set_config(self.posted))
+
+    def _post_beacons(self, data):
+        self._save_settings(lambda: self.server.engine.set_beacons(data.get('beacons')))
 
     def _post_block(self, data):
         self._save_settings(lambda: {'blocked': self.server.engine.block(data.get('call'), data.get('on') is not False)})

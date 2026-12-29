@@ -46,6 +46,24 @@ class SeparatePaths(unittest.TestCase):
         engine._heard_how(digis)
         self.assertEqual(digis, {'SR9DIG': {'audio': '50(25/25)'}, 'SQ9AAA': {}})
 
+    def test_extra_beacon_goes_with_own_call(self):
+        engine = core.Engine(Store(':memory:'), config.validate(BASE))
+        entry = {'call': 'SP3ABC-7', 'lat': 52.5, 'lon': 17.0, 'radio': True, 'enabled': True, 'path': 'WIDE1-1'}
+        engine.set_beacons([entry])
+        sent = []
+        engine.ways = lambda: ['radio']
+        engine.transmit = lambda info, path, message_id=None, ways=None, src=None: sent.append((src, path, ways)) or ways
+        engine._extra_beacons(1000)
+        self.assertEqual(sent, [])  # najpierw chwila po zapisaniu
+        engine._extra_beacons(1000 + core.FIRST_BEACON)
+        engine._extra_beacons(1000 + core.FIRST_BEACON + 60)
+        self.assertEqual(sent, [('SP3ABC-7', 'WIDE1-1', ['radio'])])
+        engine.set_config(BASE)  # formularz ustawień nie gubi listy
+        self.assertEqual(len(engine.config['beacons']), 1)
+        for bad in (dict(entry, call='SP3ABC'), dict(entry, radio=False), dict(entry, lat=None)):
+            with self.assertRaises(config.ConfigError):
+                engine.set_beacons([bad])
+
     def test_bad_beacon_path(self):
         with self.assertRaisesRegex(config.ConfigError, 'Ścieżka beacona'):
             config.validate(dict(BASE, beacon={'path': 'WIDE7-7'}))

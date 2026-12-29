@@ -27,6 +27,7 @@ DEFAULTS = {
     'transmit': False,
     'remember': True,  # stacje i ramki zostają na listach po zamknięciu programu
     'beacon': {'radio': False, 'net': False, 'minutes': 30, 'symbol': '/-', 'comment': ''},  # radio, net: automatycznie w eter i do APRS-IS
+    'beacons': [],  # dodatkowe beacony, każdy z własnym znakiem i pozycją
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
              'from': '', 'to': '', 'subject': ''},
     'map': 'wektor',  # wbudowana: świeża instalacja ma mapę bez internetu
@@ -53,6 +54,7 @@ HOST = re.compile(r'^[A-Za-z0-9.:_-]{1,253}$')
 # nazwy obiektów i znaki z APRS-IS mają różne kształty, więc wystarczy 1-9 drukowalnych znaków
 BLOCKED = re.compile(r'^[!-~]([ -~]{0,7}[!-~])?$')
 MAX_BLOCKED = 200
+MAX_BEACONS = 10
 
 
 class ConfigError(ValueError):
@@ -170,6 +172,38 @@ def is_blocked(blocked, name):
         re.match(re.escape(entry).replace('\\*', '.*') + r'\Z', f) for entry in blocked if '*' in entry for f in forms)
 
 
+def _beacons(items, main):
+    """Dodatkowe beacony; `main` to znak stacji, którego żaden z nich nie może zająć."""
+    if not isinstance(items, list) or len(items) > MAX_BEACONS:
+        raise ConfigError('Beacony: najwyżej {}'.format(MAX_BEACONS))
+    out, calls = [], {main}
+    for item in items:
+        if not isinstance(item, dict):
+            raise ConfigError('Złe ustawienia')
+        call = valid_call(item.get('call'))
+        if call in calls:
+            raise ConfigError('Beacon {}: ten znak jest już zajęty, wybierz inny SSID'.format(call))
+        calls.add(call)
+        symbol, comment = str(item.get('symbol') or '/-'), str(item.get('comment') or '').strip()
+        if not re.match(r'^[/\\0-9A-Z][!-}]$', symbol):
+            raise ConfigError('Ikona: nieznany symbol')
+        if len(comment) > 43:
+            raise ConfigError('Opis beacona: najwyżej 43 znaki')
+        if item.get('lat') is None or item.get('lon') is None:
+            raise ConfigError('Beacon {}: wskaż pozycję na mapce'.format(call))
+        entry = {
+            'call': call, 'symbol': symbol, 'comment': comment,
+            'path': valid_path(item.get('path', ''), 'Ścieżka beacona'),
+            'lat': round(_number(item['lat'], -90, 90, 'Szerokość', float), 6),
+            'lon': round(_number(item['lon'], -180, 180, 'Długość', float), 6),
+            'minutes': _number(item.get('minutes', 30), 10, 1440, 'Odstęp beacona'),
+            'radio': bool(item.get('radio')), 'net': bool(item.get('net')), 'enabled': bool(item.get('enabled'))}
+        if entry['enabled'] and not (entry['radio'] or entry['net']):
+            raise ConfigError('Beacon {}: zaznacz eter lub net'.format(call))
+        out.append(entry)
+    return out
+
+
 def validate(raw, old=None):
     """Zwraca pełne, sprawdzone ustawienia. Brakujące pola dostają wartości domyślne."""
     if not isinstance(raw, dict):
@@ -231,6 +265,7 @@ def validate(raw, old=None):
             # do 0.68 była jedna wspólna ścieżka, więc beacon bez własnej dostaje tamtą
             'path': valid_path(b.get('path', c['path']), 'Ścieżka beacona'),
         },
+        'beacons': _beacons(c['beacons'], call),
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),
         'map': _choice(c['map'], MAPS, 'Mapa'),

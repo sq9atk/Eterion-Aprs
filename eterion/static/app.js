@@ -362,7 +362,7 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['mode', 'image', 'query', 'packets'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['mode', 'image', 'query', 'packets', 'beacon'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
 
   // --- „Wymiary”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
 
@@ -1049,6 +1049,7 @@
     config = c;
     if (window.Jezyk && Jezyk.set(c.lang || 'pl')) { location.reload(); return; }
     drawBlocked();
+    beacony.draw();
     $('own').textContent = c.call || 'Eterion APRS';
     if (fill) {
       fillSettings();
@@ -1295,6 +1296,13 @@
   pathPicker(field('path').parentNode, field('path'));
   field('beacon.path').oninput = field('path').oninput;
   pathPicker(field('beacon.path').closest('.pair'), field('beacon.path'), null, true);
+
+  // --- dodatkowe beacony ---
+
+  var beacony = window.Beacony({
+    config: function () { return config; }, saved: function (c) { useConfig(c, !formDirty, true); },
+    callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker
+  });
 
   // --- depesze ---
 

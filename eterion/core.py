@@ -73,6 +73,7 @@ class Engine(object):
         self.sending = []  # (bajty treści, id wiadomości albo None), czekają na potwierdzenie nadania
         self.queries = {}  # (kod, adresat): kiedy nadane zapytanie
         self.beacon = {'last': None, 'state': '', 'echo': [], 'next': None}
+        self.extra_due, self.extra_next = {}, 0  # dodatkowe beacony: kiedy który i najbliższa wolna chwila
         self.beacon_info = None
         self.chat = Chat(self)
         self.mail = Mail(self)
@@ -134,11 +135,38 @@ class Engine(object):
         self.links[source].on_sent = self.on_sent
         self.links[source].start()
 
+    def set_beacons(self, items):
+        """Zapisuje całą listę dodatkowych beaconów."""
+        return self.set_config(dict(self.config, beacons=items))
+
+    def _extra_beacons(self, now):
+        """Nadaje najwyżej jeden zaległy dodatkowy beacon, z odstępem od poprzedniego."""
+        c, due = self.config, {}
+        for item in c['beacons']:
+            if item['enabled']:
+                key = tuple(sorted(item.items()))  # po zmianie beacon planuje się od nowa
+                due[key] = self.extra_due.get(key, now + FIRST_BEACON)
+        self.extra_due = due
+        if not c['transmit'] or now < self.extra_next:
+            return
+        for key in sorted(due, key=due.get):
+            if due[key] > now:
+                return
+            item = dict(key)
+            ways = [way for way in self.ways() if item['radio' if way == 'radio' else 'net']]
+            info = beacon.position(item['lat'], item['lon'], item['symbol'], self.clean(item['comment']))
+            used = self.transmit(info, item['path'], ways=ways, src=item['call'])
+            due[key] = now + (item['minutes'] * 60 if used else 60)
+            if used:
+                self.extra_next = now + BEACON_GAP
+                return
+
     def set_config(self, raw):
         """Zgłasza ConfigError, gdy ustawienia są złe."""
         with self.config_lock:
-            if isinstance(raw, dict):  # formularz ich nie wysyła: blokady zmienia tylko block()
+            if isinstance(raw, dict):  # formularz ich nie wysyła: zmieniają je tylko block() i set_beacons()
                 raw = dict(raw, blocked=self.config['blocked'])
+                raw.setdefault('beacons', self.config['beacons'])
             new = cfg.validate(raw, self.config)
             old, self.config = self.config, new
             if self.config_path:
@@ -222,6 +250,7 @@ class Engine(object):
             with self.lock:
                 self.chat.tick(now)
                 self.bulletins.tick(now)
+                self._extra_beacons(now)
                 due = self.beacon['next']
             if due and now >= due:
                 self.send_beacon()
@@ -364,12 +393,12 @@ class Engine(object):
             return ['aprsis']
         return ['radio', 'aprsis'] if getattr(self.links.get('aprsis'), 'verified', False) else ['radio']
 
-    def transmit(self, info, path, message_id=None, ways=None):
+    def transmit(self, info, path, message_id=None, ways=None, src=None):
         """Oddaje własną ramkę Direwolfowi, który sam czeka na wolny kanał i kluczuje radio, i serwerowi
         APRS-IS. Zwraca drogi, którymi poszła; pusta lista znaczy, że żadną."""
         if not self.config['call'] or not self.config['transmit']:
             return []
-        frame = Frame(self.config['call'], TOCALL, [p for p in path.split(',') if p], info.encode('utf-8'))
+        frame = Frame(src or self.config['call'], TOCALL, [p for p in path.split(',') if p], info.encode('utf-8'))
         used = []
         with self.lock:
             for way in self.ways() if ways is None else ways:

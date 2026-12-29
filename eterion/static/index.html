@@ -127,6 +127,29 @@
     <div class="row"><button type="button" id="packets-close">Zamknij</button></div>
   </div>
 </div>
+<div id="beacon-dialog" class="veil" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-dialog-title">
+    <h2 id="beacon-dialog-title">Dodatkowy beacon</h2>
+    <div class="cols">
+    <div>
+    <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" spellcheck="false" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
+    <label>Opis <input name="comment" maxlength="43" autocomplete="off"></label>
+    <label>Interwał (minut) <input name="minutes" inputmode="numeric" autocomplete="off"></label>
+    <label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label>
+    <div class="ways"><label class="check"><input type="checkbox" name="radio"> eter</label><label class="check"><input type="checkbox" name="net"> net</label></div>
+    </div>
+    <div>
+    <input type="hidden" name="symbol">
+    <details id="beacon-symbols"><summary>Ikona <span id="beacon-symbol-now"></span></summary><div id="beacon-symbol-list" class="symbols"></div></details>
+    <p class="caption">Kliknij na mapce, żeby wskazać pozycję: <span id="beacon-place"></span></p>
+    <div id="beacon-map"></div>
+    </div>
+    </div>
+    <label class="check"><input type="checkbox" name="enabled"> Włączony</label>
+    <p class="caption bad" role="status"></p>
+    <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-close">Anuluj</button><button type="button" id="beacon-delete">Usuń</button></div>
+  </form>
+</div>
 <div id="query-dialog" class="veil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="query-title">
     <h2 id="query-title"></h2>
@@ -291,6 +314,12 @@
         <input type="hidden" name="beacon.symbol">
         <details id="symbols"><summary>Ikona <span id="symbol-now"></span></summary><div id="symbol-list" class="symbols"></div></details>
         <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
+      </details>
+      <details class="section" id="set-beacony">
+        <summary>Dodatkowe beacony</summary>
+        <ul id="beacons"></ul>
+        <p class="caption" id="beacons-state" role="status"></p>
+        <button type="button" class="main" id="beacon-add">Dodaj beacon</button>
       </details>
       <details class="section" id="set-direwolf">
         <summary>Radio (Direwolf)</summary>
@@ -586,6 +615,7 @@
 <script src="/tryb/ikona.js"></script>
 <script src="/tryb/wybor.js"></script>
 <script src="zapytania.js"></script>
+<script src="beacony.js"></script>
 <script src="ikony.js"></script>
 <script src="sciezki.js"></script>
 <script src="foto.js"></script>
