@@ -26,8 +26,11 @@ ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'icon.
 
 
 # tytuł i treść powiadomienia po zamknięciu okna
-RUNNING = ('Eterion APRS nadal działa w tle',
-           'Okno otworzysz ikoną przy zegarze albo z menu programów. Program kończy „Zamknij” w menu tej ikony.')
+RUNNING = {
+    'pl': ('Eterion APRS nadal działa w tle',
+           'Okno otworzysz ikoną przy zegarze albo z menu programów. Program kończy „Zamknij” w menu tej ikony.'),
+    'en': ('Eterion APRS is still running in the background',
+           'Open the window with the icon near the clock or from the applications menu. “Quit” in the menu of that icon ends the program.')}
 GRIP = 100    # tyle okna musi być widać w poziomie, żeby dało się je chwycić; w pionie połowa
 SETTLE = 400  # tyle milisekund spokoju po zmianie rozmiaru albo miejsca, zanim je zapiszemy
 CLOSE, MINIMIZE = 'zamknij', 'zminimalizuj'  # zamiast adresu: polecenie dla otwartego okna; nowego nie tworzy
@@ -519,12 +522,12 @@ def run(url, port, fullscreen=False):
             try:
                 Gio.bus_get_sync(Gio.BusType.SESSION, None).call_sync(
                     'org.freedesktop.Notifications', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications',
-                    'Notify', GLib.Variant('(susssasa{sv}i)', ('Eterion APRS', 0, ICON) + RUNNING + ([], {}, 8000)),
+                    'Notify', GLib.Variant('(susssasa{sv}i)', ('Eterion APRS', 0, ICON) + RUNNING[config.lang()] + ([], {}, 8000)),
                     None, Gio.DBusCallFlags.NONE, 2000, None)
             except GLib.Error as e:  # pulpit bez powiadomień: zwykłe okienko
                 print('Bez powiadomienia: {}'.format(e), flush=True)
-                box = Gtk.MessageDialog(message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK, text=RUNNING[0])
-                box.format_secondary_text(RUNNING[1])
+                box = Gtk.MessageDialog(message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK, text=RUNNING[config.lang()][0])
+                box.format_secondary_text(RUNNING[config.lang()][1])
                 box.run()
                 box.destroy()
             return False

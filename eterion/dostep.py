@@ -27,7 +27,7 @@ SHORTEST = 8
 COOKIE = 'eterion'
 # z plików i adresów /tryb/ telefon potrzebuje tylko tych
 OPEN = ('/tryb/stan', '/tryb/pasek-tryb.js', '/tryb/wybor.js', '/tryb/wybor.css', '/tryb/aktualizacja.js', '/tryb/dostep.js',
-        '/tryb/wyglad.js')
+        '/tryb/wyglad.js', '/tryb/instrukcja.pdf', '/tryb/manual.pdf')
 ICONS = ('/icon.svg', '/apple-touch-icon.png')  # bez hasła, żeby zakładka miała ikonę już przy logowaniu
 PAGE = '''<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

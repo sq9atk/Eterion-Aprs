@@ -18,7 +18,7 @@ window.Gestosc = function () {
   };
   var canvas = el('canvas', 'gestosc'), box = el('div', 'gestosc-opis leaflet-control'), drawn = '';
   box.hidden = true;
-  box.appendChild(el('b', '', 'Stacje w polu'));
+  box.appendChild(el('b', '', Jezyk.t('Stacje w polu')));
   var steps = COLORS.jasna.map(function () {
     var step = box.appendChild(el('span'));
     step.appendChild(el('i'));

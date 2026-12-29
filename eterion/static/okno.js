@@ -33,6 +33,13 @@
   $('window-close').onclick = function () { tell('oknoZamknij'); };
 
   $('ramka-row').hidden = false;
+  // okno nie pokazuje PDF-ów: instrukcję otwiera program do PDF
+  Array.prototype.forEach.call(document.querySelectorAll('[data-instrukcja]'), function (a) {
+    a.onclick = function (e) {
+      e.preventDefault();
+      fetch('/tryb/instrukcja', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: a.getAttribute('data-instrukcja') }) });
+    };
+  });
   $('ramka').checked = hidden();
   $('ramka').onchange = function () {
     localStorage.setItem('ramka', this.checked ? '0' : '1');

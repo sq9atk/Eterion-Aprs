@@ -1,6 +1,6 @@
 # Eterion APRS: pełny opis
 
-Skrót i zrzuty ekranu: [README](../README.md). Z obrazkami: [instrukcja PDF](instrukcja.pdf).
+Skrót i zrzuty ekranu: [README](../README.md). Z obrazkami: [instrukcja PDF](instrukcja.pdf), [po angielsku](manual.pdf).
 
 ## Pierwsze uruchomienie
 
@@ -195,7 +195,7 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 ## Polecenia
 
 - `eterion` otwiera program we własnym oknie (F11 pełny ekran, F5 odśwież, Ctrl+Q zamknij). Bez bibliotek `python3-gi`, `gir1.2-gtk-3.0` i `gir1.2-webkit2-4.0` otwiera przeglądarkę. Działa jedna kopia: drugie uruchomienie pokazuje to samo okno.
-- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Otwórz w przeglądarce”, „Instrukcja PDF”, „Zminimalizuj” (okno), „Zrestartuj” (program na tym komputerze) i „Zamknij”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
+- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Otwórz w przeglądarce”, „Instrukcja PDF” (także po angielsku), „Zminimalizuj” (okno), „Zrestartuj” (program na tym komputerze) i „Zamknij”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
 - „Uruchamiaj Eteriona przy starcie systemu” jest w Ustawieniach, w sekcji „Tryb pracy i autostart”.
 - `eterion --bez-przegladarki` nie otwiera okna ani przeglądarki
 - `eterion --samo-okno` otwiera tylko okno do działającego programu, `--pelny-ekran` od razu na cały ekran

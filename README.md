@@ -4,11 +4,13 @@
 
 # Eterion APRS
 
+**Polski** · [English](README.en.md)
+
 **Klient APRS / APRS-IS dla Ubuntu, który przesyła też małe obrazki zwykłymi ramkami APRS.**
 
 Lżejsza i prostsza alternatywa dla Xastira, który zacina się i jest przeładowany funkcjami. Radio przez Direwolfa, sam internet albo jedno i drugie naraz. Mapa działa bez internetu.
 
-[**Pobierz .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Instalacja](#instalacja) · [Obrazki](#obrazki-przez-aprs) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Pełny opis](docs/opis.md) · [Artykuł](https://vhf.com.pl/artykuly/eterion-aprs)
+[**Pobierz .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Instalacja](#instalacja) · [Obrazki](#obrazki-przez-aprs) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Manual in English (PDF)](docs/manual.pdf) · [Pełny opis](docs/opis.md) · [Artykuł](https://vhf.com.pl/artykuly/eterion-aprs)
 
 ![Mapa ze stacjami i lista odebranych stacji, motyw Morski](docs/zrzuty/morski.jpg)
 
@@ -32,6 +34,7 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 - **Mapa w paczce.** Wektorowa mapa Polski i okolic z drogami, nazwami, lasami, wodami i rzeźbą terenu działa bez internetu. Do tego siatka lokatorów do pięciu poziomów, zakładki i ślady stacji.
 - **Eter i internet naraz.** Stacje z radia i z APRS-IS widać razem, z osobnymi oznaczeniami. Własne ramki idą obiema drogami. Program nie jest bramką iGate.
 - **Depesze.** Rozmowy z potwierdzeniami, ponawianiem i ścieżką dobieraną do digi, które naprawdę Cię słyszą. Mogą też przychodzić na e-mail.
+- **Długie teksty.** Do 5000 znaków z kompresją, w dużo mniejszej liczbie ramek. Obie strony potrzebują Eteriona 1.5.0 lub nowszego. Sposób zapisu jest jawny, to nie szyfrowanie.
 - **Radio tam, laptop tu.** Komputer przy radiu pracuje jako serwer, a drugi jest jego oknem przez SSH, z podsłuchem radia.
 - **Dostęp z telefonu.** Mapa, depesze i nadawanie w przeglądarce telefonu po wifi, po haśle. Domyślnie wyłączony.
 - **Pogoda, telemetria, biuletyny** i zapytania do stacji.
@@ -39,7 +42,7 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 - **Lekki.** Sam Python i zwykły JavaScript, bez pip i bez npm. Działa na starych komputerach, także 32-bitowych.
 - **Dodatkowe beacony** dla urządzeń w domu, każdy z własnym znakiem, ikoną, pozycją i odstępem.
 - **Droga ramki** po najechaniu na stację i pakiety każdej depeszy w jednym okienku.
-- **Osiem motywów i siedem kolorystyk mapy**, wybieranych osobno; język polski albo angielski.
+- **Osiem motywów i siedem kolorystyk mapy**, wybieranych osobno; język angielski (domyślny) albo polski.
 
 ## Galeria
 

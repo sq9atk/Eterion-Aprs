@@ -1183,7 +1183,7 @@
   $('tab-settings').oninput = $('tab-settings').onchange = function (e) { if (LOOK.indexOf(e.target.name) < 0) formDirty = true; };
   function useConfig(c, fill, quiet) {
     config = c;
-    if (window.Jezyk && Jezyk.set(c.lang || 'pl')) { location.reload(); return; }
+    if (window.Jezyk && Jezyk.set(c.lang || 'en')) { location.reload(); return; }
     drawBlocked();
     beacony.draw();
     $('own').textContent = c.call || 'Eterion APRS';

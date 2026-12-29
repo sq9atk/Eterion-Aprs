@@ -4,8 +4,8 @@
 // trzeba przeładować, żeby także teksty składane przez program powstały od razu w nowym.
 window.Jezyk = (function () {
   var ATTRS = ['title', 'placeholder', 'aria-label'];
-  var loaded = 'pl';  // z tym językiem strona się wczytała
-  try { loaded = localStorage.getItem('jezyk') || 'pl'; } catch (e) { /* bez pamięci przeglądarki zostaje polski */ }
+  var loaded = 'en';  // domyślny; z tym językiem strona się wczytała
+  try { loaded = localStorage.getItem('jezyk') || 'en'; } catch (e) { /* bez pamięci przeglądarki zostaje angielski */ }
   var current = loaded;
 
   function add(dict) {

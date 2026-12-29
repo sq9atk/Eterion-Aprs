@@ -13,15 +13,25 @@ import time
 import urllib.request
 import webbrowser
 
-from . import BUILD, VERSION, config
+from . import BUILD, VERSION, config, pomoc
 from .okno import ICON
 
 MIEJSCA = ('samo', 'pasek', 'siec', 'zegar', 'brak')
 PRZY_SIECI = 2  # kolejność wskaźników: nm-applet ma na stałe 1 (ordering-override.keyfile), większe stają dalej
 KROPKI = {'zegar': None, 'wiadomosc': '#e3001b', 'biuletyn': '#ff8c00'}  # obrazek ikony -> kolor kropki
-INSTRUKCJE = (os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs', 'instrukcja.pdf'),
-              '/usr/share/doc/eterion/instrukcja.pdf')  # obok źródeł, z paczki
-HINT = 'Eterion APRS działa. Kliknij, żeby otworzyć okno.'
+EN = {  # napisy ikony i menu; polskie są w kodzie
+    'Eterion APRS działa. Kliknij, żeby otworzyć okno.': 'Eterion APRS is running. Click to open the window.',
+    '. Kliknij, żeby otworzyć okno.': '. Click to open the window.',
+    'nowe wiadomości: {}': 'new messages: {}', 'nowe biuletyny: {}': 'new bulletins: {}',
+    'Eterion APRS {}, kompilacja {}': 'Eterion APRS {}, build {}',
+    'Otwórz okno': 'Open window', 'Zminimalizuj': 'Minimize', 'Otwórz w przeglądarce': 'Open in browser',
+    'Zrestartuj': 'Restart', 'Zamknij': 'Quit'}
+INSTRUKCJE = {'pl': (('Instrukcja PDF', 'pl'), ('Instrukcja PDF po angielsku', 'en')),
+              'en': (('Manual (PDF)', 'en'), ('Manual (PDF, in Polish)', 'pl'))}  # język programu -> pozycje menu
+
+
+def tr(text, lang):
+    return EN[text] if lang == 'en' else text
 
 
 def _plik():
@@ -114,13 +124,13 @@ def obrazki():
     return out
 
 
-def sygnal(wiadomosci, biuletyny):
+def sygnal(wiadomosci, biuletyny, lang='pl'):
     """Który obrazek pokazać i co napisać; '' gdy wszystko przeczytane. Wiadomość jest ważniejsza od biuletynu."""
     parts = []
     if wiadomosci:
-        parts.append('nowe wiadomości: {}'.format(wiadomosci))
+        parts.append(tr('nowe wiadomości: {}', lang).format(wiadomosci))
     if biuletyny:
-        parts.append('nowe biuletyny: {}'.format(biuletyny))
+        parts.append(tr('nowe biuletyny: {}', lang).format(biuletyny))
     text = ', '.join(parts)
     return 'wiadomosc' if wiadomosci else 'biuletyn' if biuletyny else 'zegar', text[:1].upper() + text[1:]
 
@@ -138,11 +148,6 @@ def nieprzeczytane(port):
         return 0, 0
 
 
-def instrukcja():
-    """Plik PDF z instrukcją albo None, gdy go nie ma."""
-    return next((path for path in INSTRUKCJE if os.path.isfile(path)), None)
-
-
 def run(port, fullscreen=False):
     try:
         import gi
@@ -156,7 +161,7 @@ def run(port, fullscreen=False):
     sposob = wybierz(miejsce_ikony(), os.environ.get('XDG_CURRENT_DESKTOP', '').upper())
     if sposob == 'brak':
         return
-    parent = os.getppid()
+    parent, lang = os.getppid(), config.lang()
     children = []
 
     def open_window(*args):
@@ -172,11 +177,13 @@ def run(port, fullscreen=False):
     def open_browser(*args):
         webbrowser.open('http://127.0.0.1:{}/'.format(port))
 
-    def open_manual(*args):
-        try:
-            children.append(subprocess.Popen(['xdg-open', instrukcja() or INSTRUKCJE[-1]]))
-        except OSError as e:
-            print('Nie udało się otworzyć instrukcji: {}'.format(e))
+    def manual(which):
+        def open_manual(*args):
+            try:
+                children.append(pomoc.show(which))
+            except (OSError, TypeError) as e:  # TypeError: plik zniknął
+                print('Nie udało się otworzyć instrukcji: {}'.format(e))
+        return open_manual
 
     def post(path, failed):
         request = urllib.request.Request('http://127.0.0.1:{}{}'.format(port, path), json.dumps({}).encode(),
@@ -202,7 +209,7 @@ def run(port, fullscreen=False):
 
     menu = Gtk.Menu()
     # ImageMenuItem, bo tylko jego obrazek pokazuje też wskaźnik na górnym pasku; wyłączona pozycja miałaby ikonkę szarą
-    about = Gtk.ImageMenuItem(label='Eterion APRS {}, kompilacja {}'.format(VERSION, BUILD))
+    about = Gtk.ImageMenuItem(label=tr('Eterion APRS {}, kompilacja {}', lang).format(VERSION, BUILD))
     try:
         about.set_image(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(ICON, 24, 24)))
         about.set_always_show_image(True)
@@ -213,10 +220,13 @@ def run(port, fullscreen=False):
     news = Gtk.MenuItem(label='')  # widać ją tylko, gdy jest coś nowego
     news.connect('activate', open_window)
     menu.append(news)
-    groups = [[('Otwórz okno', open_window), ('Zminimalizuj', minimize_window), ('Otwórz w przeglądarce', open_browser)],
-              [('Instrukcja PDF', open_manual)] if instrukcja() else [],
-              [('Zrestartuj', restart_program), ('Zamknij', quit_program)]]  # okno, pomoc, program
-    signs = {open_manual: 'application-pdf', restart_program: 'view-refresh', quit_program: 'window-close'}  # ikonki z motywu pulpitu
+    manuals = [(label, manual(which)) for label, which in INSTRUKCJE[lang] if pomoc.path(which)]
+    groups = [[(tr('Otwórz okno', lang), open_window), (tr('Zminimalizuj', lang), minimize_window),
+               (tr('Otwórz w przeglądarce', lang), open_browser)],
+              manuals,
+              [(tr('Zrestartuj', lang), restart_program), (tr('Zamknij', lang), quit_program)]]  # okno, pomoc, program
+    signs = {restart_program: 'view-refresh', quit_program: 'window-close'}  # ikonki z motywu pulpitu
+    signs.update((action, 'application-pdf') for _, action in manuals)
     for group in filter(None, groups):
         menu.append(Gtk.SeparatorMenuItem())
         for label, action in group:
@@ -233,9 +243,11 @@ def run(port, fullscreen=False):
         children[:] = [c for c in children if c.poll() is None]
         if os.getppid() != parent:  # program zabity: ikona nie może po nim zostać
             Gtk.main_quit()
+        elif config.lang() != lang:  # po zmianie języka ten sam proces zaczyna od nowa, z nowymi napisami
+            os.execv(sys.executable, [sys.executable, '-m', 'eterion'] + sys.argv[1:])
         return True
 
-    pictures = obrazki()
+    pictures, hint = obrazki(), tr('Eterion APRS działa. Kliknij, żeby otworzyć okno.', lang)
     indicator = _indicator(menu, GLib, pictures['zegar'], sposob == 'siec') if sposob in ('pasek', 'siec') else None
     icon = None
     if indicator is None:
@@ -243,18 +255,18 @@ def run(port, fullscreen=False):
             print('Brak wskaźnika na górnym pasku, ikona przy zegarze')
         icon = Gtk.StatusIcon.new_from_file(pictures['zegar'])
         icon.set_title('Eterion APRS')
-        icon.set_tooltip_text(HINT)
+        icon.set_tooltip_text(hint)
         icon.connect('activate', open_window)
         icon.connect('popup-menu', lambda i, button, time: menu.popup(None, None, Gtk.StatusIcon.position_menu,
                                                                       i, button, time))
 
     def show(counts):
-        name, text = sygnal(*counts)
+        name, text = sygnal(counts[0], counts[1], lang)
         news.set_label(text)
         news.set_visible(bool(text))
         if icon:
             icon.set_from_file(pictures[name])
-            icon.set_tooltip_text(text + '. Kliknij, żeby otworzyć okno.' if text else HINT)
+            icon.set_tooltip_text(text + tr('. Kliknij, żeby otworzyć okno.', lang) if text else hint)
         else:
             indicator.set_icon_full(pictures[name], text or 'Eterion APRS')
         return False

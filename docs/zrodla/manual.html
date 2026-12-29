@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eterion APRS {{WERSJA}} - user manual</title>
+<meta name="author" content="SQ9ATK">
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+<section class="okladka">
+  <div class="logo"><img src="{{ZRODLA}}/eterion/static/icon.svg" alt=""><div><h1>Eterion APRS</h1><p>User manual</p></div></div>
+  <hr>
+  <p class="zajawka">Station map, messages, bulletins and images, sent over APRS</p>
+  <img class="okno" src="{{ZRZUTY}}/telefon.jpg" alt="The mobile version of the program">
+  <div class="stopka"><span>Version {{WERSJA}} · {{DATA}}</span><span>Program author: SQ9ATK<br><a href="https://vhf.com.pl">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></span></div>
+</section>
+
+<section class="spis"><h1>Contents</h1>{{SPIS}}<p class="uwaga"><b>About the pictures:</b> the callsigns, positions, messages and addresses in the screenshots are examples, and the stations are made up.</p></section>
+
+<h1>Meet Eterion</h1>
+<p class="wstep"><b>Eterion APRS is an APRS / APRS-IS client</b>, that is, a program for working on the APRS network. It receives and transmits over radio and over the internet, shows stations on its own map, holds conversations by messages, <b>sends small images in ordinary APRS frames</b>, transmits a beacon and collects weather and telemetry. It is a lighter and simpler alternative to Xastir, which tends to freeze and is overloaded with features.</p>
+<h2>What is APRS</h2>
+<p>APRS (Automatic Packet Reporting System) is an amateur radio system for sending short frames: positions, messages, bulletins, weather and telemetry. In Europe it works on <b>144.800 MHz</b>. Frames are repeated by digis (digipeaters), and gateways (iGates) pass them on to the internet network of <b>APRS-IS</b> servers.</p>
+<figure>
+<svg viewBox="0 0 700 190" class="schemat"><defs><marker id="g" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l8 4-8 4z" fill="#e08a1a"/></marker></defs>
+<rect x="5" y="5" width="150" height="58" rx="6" fill="#128a87"/><text x="80" y="31" class="b">Radio</text><text x="80" y="49">144.800 MHz</text>
+<rect x="5" y="125" width="150" height="58" rx="6" fill="#128a87"/><text x="80" y="151" class="b">Direwolf</text><text x="80" y="169">software modem</text>
+<rect x="275" y="65" width="165" height="62" rx="6" fill="#14303c"/><text x="357" y="92" class="b">Eterion APRS</text><text x="357" y="111">on your computer</text>
+<rect x="545" y="65" width="150" height="62" rx="6" fill="#6445a8"/><text x="620" y="92" class="b">APRS-IS</text><text x="620" y="111">internet servers</text>
+<g stroke="#e08a1a" stroke-width="2" marker-start="url(#g)" marker-end="url(#g)"><path d="M80 66v56"/><path d="M158 150L272 108"/><path d="M443 96h99"/></g>
+<text x="228" y="156" class="o">AGWPE / KISS</text><text x="492" y="88" class="o">internet</text></svg>
+<figcaption>Eterion's two routes: over radio and over the internet. You can use one or both.</figcaption></figure>
+<h2>What it can do</h2>
+<div class="karty">
+<div><b>Images over APRS</b>Small drawings and photos in ordinary frames, up to 256 points and 6 shades of grey.</div>
+<div><b>Radio and internet</b>Radio only without internet, APRS-IS only without a radio, or everything at once.</div>
+<div><b>Map without internet</b>The simple and vector maps are built into the program, with terrain relief and a locator grid.</div>
+<div><b>Messages and bulletins</b>Conversations with acknowledgements, long texts with compression, messages to everyone.</div>
+<div><b>Server and interface</b>The radio in one place, operated from a second computer over SSH.</div>
+<div><b>Stations, weather, order</b>Tracks, sensor readings, paths, a list of too frequent senders, blocking.</div>
+</div>
+<h2>What you need</h2>
+<table>
+<tr><th>System</th><td>Ubuntu from 14.04 to 26.04, including 32-bit. Python 3.4 or newer is part of the system.</td></tr>
+<tr><th>Callsign</th><td>An amateur radio callsign; you need a radio licence to transmit.</td></tr>
+<tr><th>Working with a radio</th><td>A radio, a sound interface with PTT keying, and Direwolf.</td></tr>
+<tr><th>Working over the internet</th><td>Internet access; to transmit, the APRS-IS passcode for your callsign.</td></tr>
+<tr><th>Licence</th><td>GPL version 2 or later. Author: SQ9ATK.</td></tr>
+</table>
+
+<h1>Three ways of working</h1>
+<p>Eterion does not require a radio or a permanent internet connection. You choose which way the frames go with two switches in Settings: <b>Radio (Direwolf) → Use radio</b> and <b>APRS-IS → Enable</b>. The <b>radio</b> and <b>net</b> lamps on the top bar show what is working.</p>
+<h2>1. Radio only, no internet</h2>
+<img class="lampki" src="{{ZRZUTY}}/lampki-radio.jpg" alt="Green radio lamp">
+<p>The <b>radio</b> lamp is green and <b>net</b> is off. Stations, messages and bulletins go only over the air. The map, images and everything else work from what is built into the program. This is the setup for a holiday cabin, the mountains and network outages.</p>
+<table><tr><th>Turn on</th><td>Radio (Direwolf) → Use radio</td></tr><tr><th>Turn off</th><td>APRS-IS → Enable</td></tr><tr><th>Will not work</th><td>OpenStreetMap from the internet, downloading the detailed map, e-mail through a server on the internet</td></tr></table>
+<h2>2. APRS-IS only, no radio</h2>
+<img class="lampki" src="{{ZRZUTY}}/lampki-net.jpg" alt="Green net lamp">
+<p>The <b>net</b> lamp is green and <b>radio</b> is off, because the radio is disabled. Eterion works like APRSdroid on a phone: you see stations within the chosen radius, and with a passcode you can transmit and write messages through the servers. Direwolf and a radio are not needed.</p>
+<table><tr><th>Turn on</th><td>APRS-IS → Enable, enter the passcode; My station → Allow transmitting</td></tr><tr><th>Turn off</th><td>Radio (Direwolf) → Use radio (the program stops Direwolf on this computer by itself)</td></tr><tr><th>Good to know</th><td>Frames go with the TCPIP* path. “sent” means that the frame has gone to the server.</td></tr></table>
+<h2>3. Everything at once</h2>
+<img class="lampki" src="{{ZRZUTY}}/lampki-oba.jpg" alt="Both lamps green">
+<p>Both lamps are green. You hear stations from the radio and from the internet, told apart by the <b>radio</b> and <b>net</b> labels. When a passcode is entered, your frames (beacon, messages, acknowledgements, bulletins, images) go both over the air and to APRS-IS. When Direwolf does not respond, they go over the internet only. A query to everyone goes only over the air.</p>
+<p class="uwaga"><b>Important:</b> Eterion is not a gateway (iGate): it does not relay other stations' frames, either from radio to the internet or from the internet to the air.</p>
+
+<h1>Installation and first start</h1>
+<h2>Installing from the package</h2>
+<p>Copy the package to <code>/tmp</code> (then <code>apt</code> will not warn about permissions) and install it:</p>
+<pre>cp eterion_*_all.deb /tmp/
+sudo apt install /tmp/eterion_*_all.deb</pre>
+<p>At the end of the installation you will see a colourful welcome screen. It is a sign that everything went well.</p>
+<figure><pre class="terminal">{{POWITANIE}}</pre><figcaption>Installation in the terminal with the welcome graphic.</figcaption></figure>
+<p>On the computer with the radio, also install the modem: <code>sudo apt install direwolf</code>. A newer version of Eterion is installed in the same way; settings and data in <code>~/.eterion</code> are kept. You can check the version with <code>eterion --version</code>. This manual is installed together with the program and has its own menu entry, “Eterion APRS - manual”.</p>
+<h2>Updating</h2>
+<p><b>Settings → About the program</b> shows whether there is a newer version on GitHub. <b>Update</b> downloads the package, checks it, installs it (the system asks for a password) and restarts the program. Nothing installs itself, and checking can be turned off. In interface mode only this computer is updated, not the server.</p>
+<p>When you install a package by hand while the program is running, it restarts by itself after the installation. On the computer with the radio it will then send a beacon, if the beacon is enabled.</p>
+<h2>Older systems and installation without internet</h2>
+<p>On Ubuntu 14.04 use <code>sudo dpkg -i</code> instead of <code>apt install</code>; Ubuntu has no Direwolf for 14.04, and the program opens there in Firefox. When the <code>instaluj.sh</code> script and the <code>dodatki/</code> directory (Direwolf and the tray icon library for 16.04–24.04, 64-bit) are next to the package, <code>sh instaluj.sh</code> is all you need.</p>
+<h2>Running from source</h2>
+<p>The code is at <b>github.com/sq9atk/Eterion-Aprs</b>. No installing and no building, Python 3 is enough:</p>
+<pre>git clone --depth 1 https://github.com/sq9atk/Eterion-Aprs.git
+cd Eterion-Aprs
+python3 -m eterion</pre>
+<p>Its own window and the tray icon require the packages <code>python3-gi</code>, <code>gir1.2-gtk-3.0</code>, <code>gir1.2-webkit2-4.1</code> and <code>gir1.2-ayatanaappindicator3-0.1</code> (on older Ubuntu <code>gir1.2-webkit2-4.0</code> and <code>gir1.2-appindicator3-0.1</code>); without them the program opens in the browser. Quit an installed Eterion first, because both copies use the same data and port.</p>
+<h2>In a browser instead of a window</h2>
+<p>While the program is running, the same things as in the window are available at <code>http://127.0.0.1:8073/</code> in a browser on this computer. It can also be opened with <b>Open in browser</b> in the tray icon menu, and <code>eterion --bez-przegladarki</code> starts the program without a window.</p>
+<h2>Configuring Direwolf</h2>
+<p>Eterion uses the <code>~/direwolf.conf</code> file. The simplest example (adjust the sound device and the PTT port to your equipment):</p>
+<pre>MYCALL SP9ABC
+ADEVICE default
+CHANNEL 0
+MODEM 1200
+PTT /dev/ttyUSB0 RTS
+AGWPORT 8000
+KISSPORT 8001</pre>
+<h2>First start step by step</h2>
+<ol>
+<li>Start <b>Eterion APRS</b> from the applications menu or with the <code>eterion</code> command.</li>
+<li>Open the <b>Settings</b> tab, section <b>My station</b>. Enter your callsign, e.g. <code>SP9ABC</code>, and choose the <b>SSID</b> from the list next to it. Each one says what it usually means, e.g. “-9, car”; without a suffix it stays “none, home station”.</li>
+<li>Set the station location with the <b>Pick on map</b> button or enter the latitude and longitude.</li>
+<li>Choose the route: radio, internet or both (see the previous chapter).</li>
+<li>If you want to transmit, tick <b>My station → Allow transmitting</b>.</li>
+<li>Click <b>Save</b> at the bottom of the tab.</li>
+<li>Check the <b>radio</b> and <b>net</b> lamps: green means a working connection, off means no connection or disabled.</li>
+<li>If you want to transmit your position every so often, turn on the beacon.</li>
+</ol>
+<p class="uwaga wazne"><b>Important:</b> at first the program only receives, and the beacon is off.</p>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/u-stacja.jpg"><figcaption>Settings: My station.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/u-direwolf.jpg"><figcaption>Settings: Radio (Direwolf).</figcaption></figure></div>
+<p><b>Allow transmitting</b> in the <b>My station</b> section is the master transmit switch, for both radio and net; without it the program only listens. In the <b>Radio (Direwolf)</b> section you enable the radio, enter the path for messages, bulletins and queries, and choose an AGWPE (port 8000) or KISS over TCP (port 8001) connection. An address other than this computer lets you use a Direwolf on the local network; Eterion does not start it then.</p>
+<h2>Callsign and icon</h2>
+<p>Clicking your callsign in the top left corner opens <b>Settings → My station</b>, where you can change the callsign, SSID and location. The icon is in the <b>Beacon</b> section.</p>
+<p>You choose the icon from all the APRS symbols; hovering over one shows its name. They are in two groups: <b>Basic</b> and <b>Extra</b>. On the extra ones you can place an <b>overlay</b>: a single digit 0–9 or letter A–Z.</p>
+<p>The program's pop-up windows can be moved by grabbing the header or the four-arrow symbol in the corner. The <b>Close</b> button at the bottom closes them.</p>
+
+<h1>The program window</h1>
+<figure><img src="{{ZRZUTY}}/okno.jpg"><figcaption>Main window: the bar at the top, the map, the panel with tabs and the status bar.</figcaption></figure>
+<h2>Top bar</h2>
+<figure><img src="{{ZRZUTY}}/belka.jpg"></figure>
+<table>
+<tr><th>Callsign</th><td>Your station; clicking it opens Settings → My station.</td></tr>
+<tr><th>radio, net, e-mail</th><td>State of the connection with Direwolf, APRS-IS and e-mail. Green LED: working. Off: no connection, connecting or disabled. Clicking opens the matching Settings section.</td></tr>
+<tr><th>Beacon | lightning bolt</th><td><b>Beacon</b> opens the beacon settings, the <b>lightning bolt</b> sends your position immediately. Next to them, when there is room, you see in turn: when it was sent, who repeated it and when the next one is due.</td></tr>
+<tr><th>Callsign (magnifier)</th><td>Enter opens the station or a list of matches; <code>*</code> stands for any characters.</td></tr>
+<tr><th>Dot on the tray icon</th><td>Red: an unread message, orange: an unread bulletin. The number is shown in the tooltip or the icon menu. It disappears once read.</td></tr>
+<tr><th>Tray icon menu</th><td>Right button: open and minimize the window, the page in a browser, Manual (PDF), Restart and Quit.</td></tr>
+<tr><th>Window close button</th><td>Closes only the window, and the program keeps running in the background; a notification reminds you of this. “Quit” under the right button on the tray icon ends it; Direwolf keeps running. ✕ on the bar (two clicks) closes the program in a browser.</td></tr>
+</table>
+<h2>Panel tabs</h2>
+<table>
+<tr><th>Stations</th><td>Heard stations and objects.</td></tr>
+<tr><th>Messages</th><td>Conversations and images.</td></tr>
+<tr><th>Bulletin</th><td>Messages to everyone.</td></tr>
+<tr><th>Weather, Telemetry</th><td>Weather and sensors.</td></tr>
+<tr><th>Frames</th><td>Raw and described frames.</td></tr>
+<tr><th>Monitor</th><td>Live Direwolf log.</td></tr>
+<tr><th>Flood, Blocked</th><td>Too frequent transmissions and hiding callsigns.</td></tr>
+<tr><th>Settings</th><td>All options, and in the <b>About APRS</b> section, APRS in practice and a description of WIDE paths.</td></tr>
+</table>
+<h2>How Settings work</h2>
+<figure class="prawo"><img src="{{ZRZUTY}}/ustawienia.jpg"><figcaption>The Settings tab.</figcaption></figure>
+<p>The options are in collapsible sections. Only one is open at a time: expanding the next one collapses the previous one.</p>
+<p>Most changes take effect after you click <b>Save settings</b>. The button is always visible at the bottom of the tab as <b>Save settings</b>.</p>
+<p>These take effect as soon as you choose them: theme, map type, its colour scheme and terrain relief.</p>
+<h2>Status bar</h2>
+<figure><img src="{{ZRZUTY}}/pasek.jpg"></figure>
+<table>
+<tr><th>Operating mode</th><td>The current mode and port. Clicking opens Settings → Operating mode and autostart, and clicking the port itself opens the page in a browser.</td></tr>
+<tr><th>RX, NET, TX</th><td>Lamps: frame from radio, from the internet, transmitted.</td></tr>
+<tr><th>Clock</th><td>Local time (LOC) and UTC; clicking swaps them.</td></tr>
+<tr><th>Graph</th><td>Traffic from the last 30 minutes (one bar per minute); clicking opens Frames.</td></tr>
+<tr><th>Last station</th><td>Who was heard last, with direction and distance.</td></tr>
+<tr><th>Direct range, Range via digipeaters</th><td>The farthest station received over radio today: separately direct and via digis. Clicking opens that station.</td></tr>
+<tr><th>Beacon in</th><td>Countdown to the next transmission or “off”; clicking opens the beacon settings.</td></tr>
+<tr><th>Version</th><td>Version and build number; clicking opens “About the program”.</td></tr>
+</table>
+
+<h1>Map and stations</h1>
+<p>The map shows stations and objects with their APRS icons, and for moving stations also a track. A greenish label means a station heard over radio, a purple one from the internet.</p>
+<h2>Moving around the map</h2>
+<table>
+<tr><th>Drag with the left button</th><td>Moves the map. The middle button and arrow keys do the same.</td></tr>
+<tr><th>Drag with the right button</th><td>Zooms in on the selected area.</td></tr>
+<tr><th>Wheel, double-click</th><td>The wheel zooms in and out, a left double-click zooms in and a right double-click zooms out.</td></tr>
+<tr><th>Bar at the top of the map</th><td>Locator and coordinates of the point under the mouse: decimal, and degrees and minutes. A click on the map freezes the reading, the next click or Esc releases it. Clicking a pair of characters copies the locator from the start up to that pair, and clicking the coordinates copies them in full. You choose what appears on the bar in <b>Settings → Map - options → Coordinates at the top of the map</b>; with nothing ticked there is no bar.</td></tr>
+<tr><th>Top right corner</th><td>Full screen.</td></tr>
+<tr><th>Column in the bottom right corner</th><td>+, −, My location, map bookmarks, terrain relief, locator grid and the cog wheel, which opens the map settings.</td></tr>
+<tr><th>Scale bar</th><td>At the bottom of the map, in kilometres and miles. Each is enabled separately: <b>Settings → Map - options → Kilometer scale</b> and <b>Mile scale</b>, while <b>Vertical scale</b> stands it upright, and its size is changed by <b>Scale</b> in the <b>Additional settings</b> window. Its colour adapts to the map colour scheme.</td></tr>
+<tr><th>Hovering over an icon</th><td>A dashed line shows the route of the station's last frame: through digis and the gateway, and for radio reception up to you. Only stations with a known position are shown.</td></tr>
+<tr><th>Icons on top of each other</th><td>The first click spreads them out, the second selects a station. It always works when the map is not showing coloured fields.</td></tr>
+<tr><th>Clicking an icon</th><td>A bubble with the station's details and the <b>Send message</b> and <b>Query</b> buttons.</td></tr>
+<tr><th>Point on a track</th><td>Hovering shows the data from that point, and clicking opens the station panel at the side with the frame from that place. Clicking the line highlights the whole track.</td></tr>
+<tr><th>Vertical bar beside the panel</th><td>Changes the window split; a double-click restores the default.</td></tr>
+</table>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/siatka.jpg"><figcaption>Locator grid: the button on the map turns it on and off. The number of levels (1–5, from JO to JO90mg55ab) is chosen in the map settings, together with the labels: locators, decimal coordinates or degrees and minutes (the coordinates refer to where the lines cross). Finer levels appear after zooming in.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/zakladki.jpg"><figcaption>The bookmarks window next to the map buttons.</figcaption></figure></div>
+<h2>Map bookmarks</h2>
+<p>A bookmark remembers a place and zoom level of the map, so that you can return there with one click. Set up the map, click the bookmarks button in the column, enter a name and click <b>Save</b>. Without a name the bookmark gets the locator of the map centre.</p>
+<p>Clicking a name moves the map. The pencil renames it, and ✕ removes the bookmark immediately. The most used ones are at the top. There are at most 10 bookmarks: when you add an eleventh, the one unused the longest disappears. They are saved on the computer on which the window is open.</p>
+<h2>Station list and details</h2>
+<figure class="prawo"><img src="{{ZRZUTY}}/stacja.jpg"><figcaption>Station details.</figcaption></figure>
+<p>The <b>Stations</b> tab shows who is being heard: distance with a direction arrow, time, description and the path the frame came by. The <b>radio</b>, <b>net</b> and <b>tracks</b> switches filter the view, and <b>TIME</b> and <b>DISTANCE</b> change the order. <b>Clear</b> removes the list and tracks. A globe next to a callsign means a station transmitting from Eterion. The lists are kept after you close the program; this is turned off in Settings → My station (<b>Remember received frames after closing the program</b>).</p>
+<p>Clicking a station opens its details: description, status, distance and bearing, position, speed and course, altitude, path, number of frames and the latest of them. From here you can:</p>
+<p>At the top of the details is a bar with the callsign and a red flag, and below it <b>Other SSIDs of this callsign</b> and the <b>aprs.fi</b> and <b>QRZ.com</b> buttons.</p>
+<ul><li><b>send a message</b>,</li><li><b>send someone this station's card</b> with the <b>Share card by message</b> button,</li><li><b>query the station</b> with the <b>Query</b> button (position, status, who it hears…),</li><li><b>block</b> it or <b>show it on the map</b>.</li></ul>
+<p><b>from the last</b> (above the station list and in the Frames tab) shows on the map and in the lists only what arrived in the last 10, 30, 60 or 120 minutes or 24 hours.</p>
+<p>The red <b>flag</b> next to a list row (Stations, Weather, Telemetry, Frames, Flood) moves the map to that station, and the list stays open.</p>
+<p>An asterisk in the path, e.g. <code>SR9DEM*</code>, marks a digi that repeated the frame. <b>Back</b> returns to the list.</p>
+<h2>Search</h2>
+<figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Searching by part of a callsign.</figcaption></figure>
+<p>Enter a callsign or part of it in the <b>Callsign</b> field with the magnifier. Enter opens the station if only one matches or the whole callsign is typed; with several it shows a list. An asterisk stands for any characters, e.g. <code>SP3*-7</code>.</p>
+<h2>Map types (Settings → Map - appearance)</h2>
+<div class="blok"><figure class="prawo niski"><img src="{{ZRZUTY}}/u-mapa-wyglad.jpg"><figcaption>Settings: Map - appearance.</figcaption></figure>
+<table class="obok">
+<tr><th>Simple, built-in</th><td>Local, the lightest for a slow computer. Roads, rivers, lakes, towns. No internet.</td></tr>
+<tr><th>Vector</th><td>Roads with numbers and street names, on request also forests, buildings and water. No internet.</td></tr>
+<tr><th>Detailed, from file</th><td>About 1.5 GB, downloaded once (<b>Download offline map</b> or <code>eterion --pobierz-mape</code>).</td></tr>
+<tr><th>OpenStreetMap from the internet</th><td>Requires a permanent connection.</td></tr>
+</table>
+<p>The map <b>color scheme</b> is chosen separately: light, dark, military, maritime or cream. Changing the theme does not change the map or its settings.</p>
+<p><b>Background behind station callsign</b> makes the labels easier to read. <b>Connection lines</b> turns on lines on the map when frames arrive. The <b>Additional settings</b> button opens a window with the size of icons, callsigns, names and buttons (chapter “Appearance, zooming, sounds”).</p></div>
+<div class="rzad trzy"><figure><img src="{{ZRZUTY}}/mapa-prosta.jpg"><figcaption>Simple, light.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/mapa-ciemna.jpg"><figcaption>Vector, dark.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/mapa-wojskowa.jpg"><figcaption>Vector, military.</figcaption></figure></div>
+<h2>Temperatures and terrain relief</h2>
+<figure class="prawo szeroki"><img src="{{ZRZUTY}}/mapa-teren.jpg"><figcaption>Temperatures from weather stations and strong terrain relief.</figcaption></figure>
+<p><b>Show temperature at weather stations</b> adds readings from the last hour to the map.</p>
+<p><b>Terrain relief</b> (hill shading) can be off (the default, the map then draws fastest), normal or strong. It works on the simple and vector maps. The button with mountains in the map column switches the same thing.</p>
+<h2>Forests, buildings and water</h2>
+<figure class="prawo szeroki"><img src="{{ZRZUTY}}/mapa-tereny.jpg"><figcaption>Vector map with “Details” at +3.</figcaption></figure>
+<p>Choose the vector map, click <b>Additional settings</b> and in the Map part set <b>Details</b> to <b>+3</b>. The map will then show forests, meadows, buildings, rivers and lakes, also without internet. Fields stay in the background colour. There are as many roads and names as at +2. If the map moves too slowly on a slow computer, go down to +2.</p>
+<h2>Many stations at once: point clustering</h2>
+<p>When more than 100 stations are visible over a large area, the map shows coloured fields instead of icons and tracks. The colour tells how many stations are in a field, and the key to the colours is above the scale bar. Your own station and the selected one stay visible, and the normal icons return after zooming in. Switch: <b>Settings → Map - options → Point clustering</b>.</p>
+
+<h1>Messages</h1>
+<figure class="prawo"><img src="{{ZRZUTY}}/rozmowy.jpg"><figcaption>Conversation list.</figcaption></figure>
+<p>The <b>Messages</b> tab holds conversations with other stations. The number next to the name shows unread ones, and the list shows the latest text of each conversation. A red lightning bolt on the tab means that something is still being sent; hover over it to see what and how much is left.</p>
+<ol><li>Click <b>New conversation</b> (or select a station and <b>Send message</b>).</li><li>Enter the callsign, change the path if needed, tick <b>radio</b> and <b>net</b> and click <b>Start</b>.</li><li>Write the text and click <b>Send</b>.</li></ol>
+<figure class="sredni"><img src="{{ZRZUTY}}/nowa-rozmowa.jpg"><figcaption>The new conversation window.</figcaption></figure>
+<p>The path and <b>radio</b> and <b>net</b> can be changed during a conversation: expand the “Path” row. The choice of routes applies to messages, acknowledgements and images.</p>
+<h2>Message bubble and status</h2>
+<p>Your messages are on the right, the other station's on the left. In the top corner of the bubble are: the sender's callsign, the time, the radio and net icons (the route is in the tooltip on hover), the <b>Packets</b> icon with the frames of this message, and <b>✕</b>, which on the second click deletes this one message. Clicking the other station's callsign opens its station details.</p>
+<p>Below the text you see the status: “sent, waiting for confirmation”, and then “confirmed” (for an image or a long message “received by them”). The first tick means sent, the second confirmed. The program acknowledges incoming messages by itself and retries its own, and retrying can be stopped.</p>
+<p>A message that could not go out for more than an hour (computer, transmitting or Direwolf off) is no longer sent automatically. It waits with a <b>Send again</b> button. <b>Clear</b> and ✕ on the conversation list delete the whole conversation; the log on disk is kept.</p>
+<p class="uwaga"><b>Tip:</b> the “sent” status requires Direwolf 1.6 or newer via AGWPE. Otherwise you will see “in Direwolf”.</p>
+<h2>A message to yourself</h2>
+<figure class="prawo"><img src="{{ZRZUTY}}/rozmowa.jpg"><figcaption>A conversation with acknowledgement.</figcaption></figure>
+<p>You can also send a message to your own callsign: it goes over the air once, without retries, and shows up as received right away. When a digi repeats it, the status changes to “returned from radio”. It is a good range test.</p>
+<h2>Station card in a message</h2>
+<p><b>Share card by message</b> in the station details asks who to send it to, and writes into the message that station's callsign, position and the start of its description, all in one frame. At the recipient's end, in Eterion the callsign is a link to the station card, and when the station is not on their list, the map shows the place from the message. Other programs will show plain text.</p>
+<h2>Long messages and compression</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/dluga.jpg"><figcaption>A long message with compression and the message field.</figcaption></figure>
+<p>A single APRS message holds at most 67 characters. The program splits a longer text, up to 500 characters, into several messages by itself, and Eterion at the other end joins them into one bubble. Other programs will show them separately.</p>
+<p><b>Compress text</b> below the field lets you send up to 5000 characters in far fewer frames, e.g. 1185 characters in 5 instead of 19. The tick is remembered separately for each conversation. <b>Frame length</b> is chosen as for images: 78, 217 and 256 go over radio and net, while 512 and 1024 are test sizes and go only over radio, without digis. When compression gains nothing, the message is sent the ordinary way.</p>
+<p>The recipient requests lost parts by itself, just as with images. Below the field you see how many frames will be sent and how many characters are left to the limit. The line above the field changes its height, from 2 to 8 lines; a double-click restores 2.</p>
+<p class="uwaga wazne"><b>Compatibility:</b> only Eterion 1.5.0 or newer can read compressed text, and both sides must have transmitting enabled. This is not encryption: the format is public.</p></div>
+
+<h1>Images and photos</h1>
+<p>In a conversation, the button with a picture icon (mountains and sun) sends a small image to another Eterion user. You can choose an image sent earlier, your own file (e.g. a photo) or text only. A photo can also be dragged with the mouse from the desktop onto the conversation or the image window.</p>
+<p>On the MATE desktop you can simply right-click an image in the file manager and choose <b>Send with Eterion</b>; the program will ask who to send it to. You need the <code>python3-caja</code> package (on older Ubuntu <code>python-caja</code>), and to log in again after installing Eterion.</p>
+<h2>How to send an image</h2>
+<figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>A photo prepared for sending.</figcaption></figure>
+<ol>
+<li>Choose your own file, an image sent earlier or <b>Text only</b>.</li>
+<li>Set the size (32–256 points; above 128 the recipient needs version 1.0.13 or newer) and the grayscale levels (2–6). The default is a dithered photo, 4 shades, 256-byte frames and stronger compression; the program remembers what you choose.</li>
+<li>Choose the type: drawing or photo.</li>
+<li>Add a caption: <b>Letter size</b> from 1 to 4, <b>+</b> moves it higher and <b>−</b> lower; <b>Full-width background</b> puts a white strip under it across the whole photo. The letters grow with the image size, and with 3 or more grayscale levels they are smoothed.</li>
+<li>Adjust the brightness and detail (HDR, also for drawings), zoom with the <b>−</b> and <b>+</b> buttons on the preview and crop, rotate or make a <b>Negative</b>. The window can be stretched by any corner.</li>
+<li>Check the number of frames at the bottom of the window and click <b>Send</b>.</li>
+</ol>
+<p class="uwaga wazne"><b>Compatibility:</b> both sides should have Eterion 1.0.13 or newer and transmitting enabled. The image goes direct, without digis, unless you tick <b>Via digipeaters</b>.</p>
+<h2>Library of sent images</h2>
+<p>The original of every file of your own that you send goes into the library (the same file only once, at most 25 MB). In the image window it is under the heading <b>Or one sent earlier</b>, most recently added first. You can send it again with a different crop and caption, and ✕ (two clicks) removes it from the library. In interface mode the library is on the server.</p>
+<h2>From photo to image: three types</h2>
+<p>Examples made in the program: 96 points, black and white (2 shades), short frames. Below each one is the number of frames.</p>
+<div class="rzad cztery"><figure><img src="przyklady/kot.jpg"><figcaption>Original: cat</figcaption></figure><figure><img src="przyklady/kot-kreska.png"><figcaption>Drawing, diagram · 7 frames</figcaption></figure><figure><img src="przyklady/kot-kropki.png"><figcaption>Dithered · 14 frames</figcaption></figure><figure><img src="przyklady/kot-plamy.png"><figcaption>Blobs · 8 frames</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/filizanka.jpg"><figcaption>Original: cup</figcaption></figure><figure><img src="przyklady/filizanka-kreska.png"><figcaption>Drawing, diagram · 5 frames</figcaption></figure><figure><img src="przyklady/filizanka-kropki.png"><figcaption>Dithered · 13 frames</figcaption></figure><figure><img src="przyklady/filizanka-plamy.png"><figcaption>Blobs · 8 frames</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/fotograf.jpg"><figcaption>Original: photographer</figcaption></figure><figure><img src="przyklady/fotograf-kreska.png"><figcaption>Drawing, diagram · 3 frames</figcaption></figure><figure><img src="przyklady/fotograf-kropki.png"><figcaption>Dithered · 16 frames</figcaption></figure><figure><img src="przyklady/fotograf-plamy.png"><figcaption>Blobs · 7 frames</figcaption></figure></div>
+<table>
+<tr><th>Drawing, diagram</th><td>A plain black and white threshold. For graphics, logos and lettering; on photos it loses the halftones.</td></tr>
+<tr><th>Dithered photo</th><td>Grey rendered with scattered dots (Floyd-Steinberg). The most detail, the most frames.</td></tr>
+<tr><th>Blob photo</th><td>The threshold is calculated separately for each area. Clear shapes and usually far fewer frames.</td></tr>
+</table>
+<h2>Halftones: how many shades of grey</h2>
+<p>Dithered photo, 96 points. Black and white has 2 shades; 3 to 6 are halftones, smoother but slower to send.</p>
+<div class="rzad cztery"><figure><img src="przyklady/kot-kropki.png"><figcaption>2 shades · 14 frames</figcaption></figure><figure><img src="przyklady/kot-3.png"><figcaption>3 shades · 16 frames</figcaption></figure><figure><img src="przyklady/kot-4.png"><figcaption>4 shades · 19 frames</figcaption></figure><figure><img src="przyklady/kot-6.png"><figcaption>6 shades · 25 frames</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/fotograf-kropki.png"><figcaption>2 shades · 16 frames</figcaption></figure><figure><img src="przyklady/fotograf-3.png"><figcaption>3 shades · 23 frames</figcaption></figure><figure><img src="przyklady/fotograf-4.png"><figcaption>4 shades · 25 frames</figcaption></figure><figure><img src="przyklady/fotograf-6.png"><figcaption>6 shades · 33 frames</figcaption></figure></div>
+<div class="blok"><h2>Size</h2>
+<p>The same cat in 4 shades: from the smallest to the largest.</p>
+<div class="rzad cztery dol"><figure><img src="przyklady/kot-r32.png" style="width:25%"><figcaption>Small, 32</figcaption></figure><figure><img src="przyklady/kot-r64.png" style="width:50%"><figcaption>Medium, 64</figcaption></figure><figure><img src="przyklady/kot-4.png" style="width:75%"><figcaption>Large, 96</figcaption></figure><figure><img src="przyklady/kot-r128.png"><figcaption>Largest, 128</figcaption></figure></div></div>
+<h2>How many frames: few or many</h2>
+<p>A dithered photo of a cat with a caption. Each cell shows the number of content frames and the shortest transmission time (the program leaves a 5-second gap between parts). The announcement and any repeats come on top.</p>
+<table class="siatka">
+<thead><tr><th rowspan="2">Size</th><th colspan="2">2 shades (black and white)</th><th colspan="2">4 shades</th><th colspan="2">6 shades</th></tr><tr><th>78 B</th><th>217 B</th><th>78 B</th><th>217 B</th><th>78 B</th><th>217 B</th></tr></thead>
+<tr><th>small (32)</th><td><b>2</b> 10 s</td><td><b>1</b> 5 s</td><td><b>4</b> 20 s</td><td><b>1</b> 5 s</td><td><b>5</b> 25 s</td><td><b>2</b> 10 s</td></tr>
+<tr><th>medium (64)</th><td><b>8</b> 40 s</td><td><b>3</b> 15 s</td><td><b>12</b> 1 min</td><td><b>4</b> 20 s</td><td><b>16</b> 1 min 20 s</td><td><b>5</b> 25 s</td></tr>
+<tr><th>large (96)</th><td><b>15</b> 1 min 15 s</td><td><b>5</b> 25 s</td><td><b>21</b> 1 min 45 s</td><td><b>7</b> 35 s</td><td><b>28</b> 2 min 20 s</td><td><b>9</b> 45 s</td></tr>
+<tr><th>largest (128)</th><td><b>25</b> 2 min 5 s</td><td><b>8</b> 40 s</td><td><b>36</b> 3 min</td><td><b>11</b> 55 s</td><td><b>47</b> 3 min 55 s</td><td><b>15</b> 1 min 15 s</td></tr>
+</table>
+<table>
+<tr><th>Few frames (up to about 10)</th><td>Small or medium size, black and white, drawing or blobs. Goes in under a minute.</td></tr>
+<tr><th>Medium (10–25)</th><td>A black and white photo or 3–4 shades in medium and large size. From one to a few minutes; good when the channel is quiet.</td></tr>
+<tr><th>Many (over 25)</th><td>The largest size and 4–6 shades. Occupies the channel for several minutes; send over the internet or to a nearby station.</td></tr>
+</table>
+<p class="uwaga"><b>Tip:</b> the numbers depend on the image content: a smooth background packs better than fine detail. The program shows the exact number before sending. One image can have at most 90 parts.</p>
+<h2>Frame length</h2>
+<table>
+<tr><th>78 bytes</th><td>An ordinary APRS frame (61 characters of image). Gets through most easily with a weak signal and through other people's digis.</td></tr>
+<tr><th>217 bytes</th><td>200 characters of image, so there are about three times fewer frames. Each one is lost in the noise more easily, and other programs or digis may truncate it.</td></tr>
+<tr><th>256 bytes (default)</th><td>239 characters of image. Slightly fewer frames than with 217.</td></tr>
+<tr><th>512 bytes</th><td>Test size: radio only, direct, without digis.</td></tr>
+<tr><th>1024 bytes</th><td>Test size, like 512. A single reception error destroys the whole frame.</td></tr>
+</table>
+<p><b>Stronger compression</b> (test, on by default) usually shortens black and white images by 4–7% and grayscale ones by about 10%, but takes a little longer to compute. The recipient recognises it automatically, and only needs the same program version.</p>
+<h2>What happens after you click “Send”</h2>
+<figure><svg viewBox="0 0 700 205" class="schemat"><rect x="5" y="3" width="190" height="34" rx="6" fill="#14303c"/><text x="100" y="25" class="b">You (sender)</text><rect x="505" y="3" width="190" height="34" rx="6" fill="#128a87"/><text x="600" y="25" class="b">Contact (recipient)</text>
+<g stroke="#9aa9af" stroke-dasharray="4 4"><path d="M100 38v162M600 38v162"/></g>
+<g stroke="#e08a1a" stroke-width="2"><path d="M103 66h493" marker-end="url(#g)"/><path d="M597 98H104" marker-end="url(#g)"/><path d="M103 130h493" marker-end="url(#g)"/><path d="M597 162H104" marker-end="url(#g)"/><path d="M103 194h493" marker-end="url(#g)"/></g>
+<g class="o"><text x="350" y="60">1. announcement: “image, this many parts”</text><text x="350" y="92">2. reply: “accepting”</text><text x="350" y="124">3. parts, one every 5 seconds</text><text x="350" y="156">4. “parts 3 and 7 are missing”</text><text x="350" y="188">5. only the missing parts</text></g></svg><figcaption>How an image is sent.</figcaption></figure>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/obrazek-czeka.jpg"><figcaption>An image waiting for a reply.</figcaption></figure>
+<p>First only the announcement goes out; the rest follows once the other station's program replies. The recipient requests lost parts by itself, without repeating the whole thing. Sending can be stopped.</p>
+<p>When the other station only receives, it will not ask for the parts. In that case click <b>Don't wait</b> next to the image: the announcement goes out, followed immediately by all the parts. <b>Send again</b> fills in what the recipient is missing.</p>
+<p>The <b>Packets</b> icon in the corner of the bubble shows the image frames and when they were sent.</p>
+</div>
+<figure class="sredni"><img src="{{ZRZUTY}}/pakiety.jpg"><figcaption>Frames of an image being sent.</figcaption></figure>
+<h2>Received images</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/obrazek-u-odbiorcy.jpg"><figcaption>This is how the recipient sees the image.</figcaption></figure>
+<p>An image sent to your own callsign just appears in the conversation, without being transmitted. This is the easiest way to see what the other station will get.</p>
+<p>Every received image is saved as a PNG in <code>~/.eterion/obrazki</code>, with the date, time and sender's callsign in the name. Deleting a conversation does not delete the files. The arrow icon in the corner of an image saves it to the “Downloads” folder.</p>
+<p class="uwaga"><b>Images by e-mail:</b> when e-mailing of messages is enabled, every received image also arrives in a separate e-mail “APRS: obrazek od CALLSIGN” with the PNG file attached. So does an image sent to your own callsign, so you can check this without a radio. In interface mode the files and e-mails are created on the server.</p>
+</div>
+<p class="drobne">Example photos: the scikit-image collection (CC0 licence).</p>
+
+<h1>Beacon and paths</h1>
+<figure class="prawo"><img src="{{ZRZUTY}}/u-beacon.jpg"><figcaption>Settings: Beacon.</figcaption></figure>
+<p>The <b>beacon</b> transmits your position, icon and description at set intervals. You set it up in <b>Settings → Beacon</b>; the <b>Beacon</b> button on the top bar opens it too. In the list in this section the first one is the <b>main beacon</b> (callsign and position from <b>My station</b>, it cannot be removed), with additional ones below it; “›” opens the details. The <b>lightning bolt</b> button transmits immediately. After sending it turns grey for 30 seconds and counts down, because digis will not repeat a frame any more often anyway.</p>
+<table class="obok">
+<tr><th>radio</th><td>Transmission at set intervals over radio.</td></tr>
+<tr><th>net</th><td>Transmission at set intervals to APRS-IS (with a passcode).</td></tr>
+<tr><th>Interval</th><td>How many minutes between; for a home station usually 30.</td></tr>
+<tr><th>Path</th><td>For the beacon only, e.g. WIDE2-1.</td></tr>
+<tr><th>Description</th><td>Up to 43 characters.</td></tr>
+<tr><th>Icon</th><td>The APRS symbol seen on other people's maps, with or without an overlay.</td></tr>
+<tr><th>Polish letters</th><td>The option replaces e.g. ż with z.</td></tr>
+</table>
+<p>You can enable both routes or just one. The <b>lightning bolt</b> transmits by the same routes, and when none is enabled, by all available ones. A beacon sent over the air may still be carried to the internet by other people's gateways.</p>
+<h2>Additional beacons</h2>
+<p>In <b>Settings → Beacon</b> the <b>Add beacon</b> button adds up to 10 beacons, e.g. for devices at home. Each has its own callsign with SSID, icon, description, path, <b>radio</b> and <b>net</b> choice, position picked on a small map, interval from 10 minutes and an on/off switch. The frame goes out with that callsign as the sender, the first about 30 seconds after enabling; transmitting must be enabled. In the list, the icon with lines shows the sent frames, and “›” opens the details.</p>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/u-beacony.jpg"><figcaption>Beacon list.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>Beacon details.</figcaption></figure></div>
+<h2>Two separate paths</h2>
+<p>The beacon path applies only to the beacon. The second path (<b>Settings → Radio (Direwolf)</b>) is used for messages, bulletins and queries. A conversation can also have its own.</p>
+<h2>What is a path</h2>
+<p>The path says which digis should repeat your frame and how many times.</p>
+<table>
+<tr><th>Local digipeater</th><td>Has a small range and often sits at someone's home. It fills in places from which a weak station is hard to hear farther away. It repeats only <code>WIDE1-1</code>.</td></tr>
+<tr><th>Regional digipeater</th><td>Sits high up and has a large range. It repeats <code>WIDE2-1</code> and <code>WIDE2-2</code>, and usually also <code>WIDE1-1</code>.</td></tr>
+</table>
+<p>The second digit is the number of hops still left: <code>WIDE2-2</code> becomes <code>WIDE2-1</code> after one repeat, and after the second it is used up. Digis use the parts of a path in order, from the left.</p>
+<h2>How the frame will travel</h2>
+<table class="siatka sciezki">
+<thead><tr><th>Path</th><th>Hops</th><th>Route</th><th>For whom</th></tr></thead>
+<tr><th>empty field</th><td>0</td><td>only stations in range</td><td>No digi will repeat the frame.</td></tr>
+<tr><th>WIDE1-1</th><td>1</td><td>local or regional</td><td>It will be repeated by digis that hear you directly. It will not go further.</td></tr>
+<tr><th>WIDE2-1</th><td>1</td><td>regional</td><td>A fixed station that a regional digi can hear.</td></tr>
+<tr><th>WIDE1-1,WIDE2-1</th><td>2</td><td>local or regional → regional</td><td>A mobile and weak station: a local digi helps it reach a regional one.</td></tr>
+<tr><th>WIDE2-2</th><td>2</td><td>regional → regional</td><td>A fixed station, when one hop is not enough.</td></tr>
+<tr><th>WIDE1-1,WIDE2-2</th><td>3</td><td>local or regional → regional → regional</td><td>Only where digis are few. It occupies the channel heavily.</td></tr>
+<tr><th>WIDE3-3</th><td>3</td><td>regional three times</td><td>Usually unnecessary, and some digis deliberately limit it.</td></tr>
+<tr><th>CALLSIGN,WIDE2-1</th><td>2</td><td>the digi with that callsign → regional</td><td>When you want to point to a specific digi.</td></tr>
+</table>
+<p class="uwaga"><b>Good practice:</b> every hop is made by all matching digis in range, so a long path clogs the channel. Choose the shortest one that is enough. The program will not accept paths with more than three repeats.</p>
+<p>A digi's operator decides what it responds to, so an individual digi may behave differently.</p>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/podpowiedzi.jpg"><figcaption>“Available paths” in the beacon settings.</figcaption></figure>
+<figure><img src="{{ZRZUTY}}/u-o-aprs.jpg"><figcaption>Settings: About APRS. APRS in practice first, and below it the same description of paths.</figcaption></figure></div>
+<h2>Available paths</h2>
+<p>The <b>Available paths</b> button is next to every path field. With a path you see the first digi, the distance to it and the decoder blocks of its last frame received by radio, just as in the frame list.</p>
+<p>The <b>Available paths</b> button is next to every path field. It suggests basic paths and the digis that within the last 7 days were the first to repeat your frames. Hovering over a suggestion draws it on the map, and clicking it puts it into the field. When the digi list is empty, it will fill in by itself, for example after a beacon is sent.</p>
+
+<h1>Bulletins and queries</h1>
+<figure class="prawo"><img src="{{ZRZUTY}}/biuletyn.jpg"><figcaption>The Bulletin tab.</figcaption></figure>
+<p>A <b>bulletin</b> is a short message (up to 67 characters) to everyone in range, without acknowledgements. New text with the same number replaces the previous one.</p>
+<ol><li>Open the <b>Bulletin</b> tab and type the text.</li><li>Choose the number and repetition: once, 4 times every 30 minutes or 12 times every hour.</li><li>Set the path and click <b>Send bulletin</b>. Repeats can be stopped.</li></ol>
+<p>Below the form are bulletins received from others. The cross removes an entry, and a new one is announced by a sound and a number next to the tab name.</p>
+<h2>Ask radio</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/zapytaj-eter.jpg"><figcaption>Queries to everyone.</figcaption></figure>
+<p>The <b>Ask radio</b> button above the station list puts a question to everyone. Each one requires a second click and can be repeated after 5 minutes. Ticking <b>Via digipeaters</b> widens the circle of those who reply.</p>
+<table class="obok"><tr><th>Who is here?</th><td>Stations in range reply with their position.</td></tr><tr><th>Where are the internet gateways?</th><td>iGate gateways report how much they relay.</td></tr><tr><th>What's the weather?</th><td>Weather stations send a report.</td></tr></table>
+</div>
+<h2>Query a station</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/zapytaj-stacje.jpg"><figcaption>Queries to a single station.</figcaption></figure>
+<p>With the <b>Query</b> button in the station details or in the bubble on the map you can ask for:</p>
+<table class="obok">
+<tr><th>Where are you?</th><td>Position.</td></tr><tr><th>What's your status?</th><td>Status text.</td></tr><tr><th>Who do you hear?</th><td>Stations received directly.</td></tr><tr><th>Do you hear…?</th><td>Whether and when it heard the given callsign.</td></tr><tr><th>Do you have messages for me?</th><td>Retransmission of unacknowledged ones.</td></tr><tr><th>What objects do you have?</th><td>Objects sent by this station.</td></tr><tr><th>Which route do you hear me by?</th><td>The route of a frame from you to it.</td></tr></table>
+</div>
+
+<h1>Weather, Telemetry, Frames, Monitor</h1>
+<h2>Weather and Telemetry</h2>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/meteo.jpg"><figcaption>Weather: latest reports from weather stations.</figcaption></figure><figure><img src="{{ZRZUTY}}/telemetria.jpg"><figcaption>Telemetry: latest readings.</figcaption></figure></div>
+<p><b>Weather</b> shows temperature, humidity, pressure, wind with gusts and rainfall. <b>Telemetry</b> is readings from <code>T#</code> frames and from position comments. Channel names, units and conversion factors appear once <code>PARM</code>, <code>UNIT</code>, <code>EQNS</code> and <code>BITS</code> frames have been received from the station; until then you see raw numbers.</p>
+<h2>Frames</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/ramki.jpg"><figcaption>The Frames tab.</figcaption></figure>
+<p>All received and transmitted frames: who, when, by which path, with which program and in raw form.</p>
+<p>The field at the top searches the whole content of the frames; an asterisk stands for any characters, e.g. <code>WIDE2*:!</code>.</p>
+<p>The filters below it hide a source (radio, net, transmitted) or a type: positions, objects, weather, messages, bulletins, statuses, telemetry, other. The same filter decides the sound for a received frame.</p>
+<p><b>Clear</b> clears only the list. <b>Delete from disk</b> erases all saved frames from the database and the log and frees up space; settings, conversations, stations and tracks are kept.</p>
+<p>The blocks next to a frame from the radio are Direwolf's decoders, from the left for an increasingly weak 2200 Hz tone. Green received the frame without errors, yellow after a minor fix, orange after a larger one, grey nothing. Many green ones mean reception with a margin, a single one means marginal reception. The audio level is in the tooltip. The blocks appear only when Direwolf runs on the same computer as the program and writes to <code>~/.eterion/direwolf.log</code>.</p>
+<p>An asterisk in the path stands at the last used part: <code>SR9ABC*,WIDE2-1</code> means that SR9ABC repeated the frame and one hop is left.</p>
+</div>
+<h2>Monitor</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/monitor.jpg"><figcaption>The Monitor tab.</figcaption></figure>
+<p>Live Direwolf log: audio levels and decoded frames, in the terminal colours. In interface mode it shows the log from the server.</p>
+<p>It is useful for setting up the audio input; a level (“audio level”) of around 50 is usually a good starting point.</p>
+</div>
+
+<h1>Flood and Blocked</h1>
+<h2>Flood</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/obciazenie.jpg"><figcaption>A station transmitting too often.</figcaption></figure>
+<p>The <b>Flood</b> tab points out stations that have themselves sent too many frames over radio: by default at least 15 in 30 minutes. Repeats by digis and frames from the internet do not count.</p>
+<p>Next to a station you see the number of frames, the average interval and a <b>Block</b> button. <b>Change threshold</b> takes you to the settings. The counter starts from zero when the program starts and after the frame list is cleared.</p>
+</div>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-zamulacze.jpg"><figcaption>Settings: Flood.</figcaption></figure>
+<p>In Settings you can change the threshold: the number of frames and the period in minutes.</p></div>
+<h2>Blocked</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/blokady.jpg"><figcaption>The Blocked tab.</figcaption></figure>
+<p>Enter a callsign and click <b>Block</b>. <code>SP3ABC</code> covers all SSIDs, <code>SP3ABC-7</code> only that one. <b>Unblock</b> restores it.</p>
+<p>An asterisk stands for any string: <code>SP3*</code> blocks all callsigns starting with SP3, but never your own.</p>
+<p>Eterion then does not show the station, its frames or bulletins, does not accept messages from it, does not reply and does not beep. Only the sender of the frame counts. The frames still go into the log, so they come back after unblocking. Blocking does not affect what is heard on the air.</p>
+</div>
+
+<h1>APRS-IS and e-mail</h1>
+<h2>APRS-IS settings</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/u-aprsis.jpg"><figcaption>Settings: APRS-IS.</figcaption></figure>
+<p><b>Settings → APRS-IS</b>: tick <b>Enable</b>, set the radius around your station, enter your callsign's passcode and click <b>Save</b>.</p>
+<table class="obok"><tr><th>Server and port</th><td>By default euro.aprs2.net, 14580.</td></tr><tr><th>Radius</th><td>From what distance stations arrive, up to 20,000 km; requires a callsign and position. Messages to you always arrive.</td></tr><tr><th>Passcode</th><td>Without it the program only receives from the internet. Eterion does not calculate it.</td></tr></table>
+<p class="uwaga"><b>Tip:</b> choose a different SSID (e.g. -5) from the one on your phone and other computers, so that the servers do not confuse them.</p>
+</div>
+<h2>Messages by e-mail</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/u-maile.jpg"><figcaption>Settings: E-mail notifications.</figcaption></figure>
+<p>In the <b>E-mail notifications</b> section tick <b>Enable</b> and enter the SMTP server, port, encryption (STARTTLS, SSL/TLS or none), login, password and recipient address. You can enter your own <b>Email subject</b>; without it the subject is “APRS: depesza od CALLSIGN”. Click <b>Save</b>, then check the settings with the <b>Send test</b> button.</p>
+<p>Every message to your callsign (also with a different SSID) goes to e-mail. A received image arrives in a separate e-mail with a PNG file attached. The program does not forward acknowledgements, and skips repeats.</p>
+<p>Each e-mail is sent <b>once</b>: after an error the program does not try again, and the error description is shown next to the <b>Send test</b> button.</p>
+<p>The password stays in the settings file, readable only by its owner, and is not sent back to the browser.</p>
+</div>
+
+<h1>Server and interface</h1>
+<p class="wstep">The radio and antenna are often somewhere other than a comfortable desk: in the attic, the cellar, the garage. Eterion lets you leave a small computer with the radio there and do all the operating from another one, e.g. from a laptop in your room.</p>
+<figure><svg viewBox="0 0 700 215" class="schemat"><rect x="5" y="5" width="205" height="100" rx="6" fill="#14303c"/><text x="107" y="30" class="b">SERVER</text><text x="107" y="50">computer by the radio</text><text x="107" y="68">radio + Direwolf + Eterion</text><text x="107" y="86">settings, log, map</text>
+<rect x="490" y="5" width="205" height="100" rx="6" fill="#128a87"/><text x="592" y="30" class="b">INTERFACE</text><text x="592" y="50">laptop or second computer</text><text x="592" y="68">just the program window</text><text x="592" y="86">no radio or Direwolf</text>
+<rect x="25" y="155" width="165" height="54" rx="6" fill="#45606b"/><text x="107" y="179" class="b">Radio</text><text x="107" y="197">at home / at the cabin</text><rect x="510" y="155" width="165" height="54" rx="6" fill="#45606b"/><text x="592" y="179" class="b">You</text><text x="592" y="197">read, write, click</text>
+<g stroke="#e08a1a" stroke-width="2" marker-start="url(#g)" marker-end="url(#g)"><path d="M214 55h272"/><path d="M107 109v42"/><path d="M592 109v42"/></g><g class="o"><text x="350" y="45">SSH tunnel (encrypted)</text><text x="350" y="76">screen and commands,</text><text x="350" y="92">optionally radio audio</text></g></svg><figcaption>The server does all the work at the radio, the interface is its remote window.</figcaption></figure>
+<h2>What it is all about</h2>
+<p>The <b>server</b> is the computer connected to the radio. Direwolf and Eterion run on it: it receives, transmits, sends the beacon, acknowledges messages and writes the log, even when nobody is looking at it. The <b>interface</b> is Eterion on a second computer, which does not touch a radio itself: it shows what the server has and passes your clicks to it. A message written on the laptop therefore goes out from the server's radio, under its callsign and settings.</p>
+<p>The connection goes over <b>SSH</b>, the standard encrypted access to a Linux computer. Eterion sets up a so-called tunnel by itself: there is no need to type anything in a terminal or open the panel to the whole network, because the server's panel listens only locally.</p>
+<table>
+<tr><th>Locally</th><td>Program with the radio and window on the same computer. Interfaces from other computers are rejected: only Server mode accepts them, at most 5 at once.</td></tr>
+<tr><th>As server</th><td>Receives and transmits in the background, and does not open a window when the computer starts. You can open it with the icon.</td></tr>
+<tr><th>As interface</th><td>A window of the panel from another computer. This computer's own radio is not used then.</td></tr>
+</table>
+<h2>Access from phone</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/telefon.jpg" style="width:62%"><figcaption>Eterion on a phone.</figcaption></figure>
+<p>Eterion can be operated from the browser of a phone, tablet or another computer on the same network (Wi-Fi), without installing anything.</p>
+<ol><li><b>Settings → Access from phone</b>: tick <b>Enable access from the local network</b>, enter a password (at least 8 characters) and click <b>Save access</b>.</li>
+<li>An address appears below the button, e.g. <code>http://192.168.1.20:8074/</code>. Open it on the phone and enter the password. The phone remembers it for 30 days.</li></ol>
+<p>In the narrow layout the tabs are icons, and at the bottom there is a graph of received frames instead of the clock. From the phone you can see the map, stations and frames, write messages and transmit. Sounds are played by the phone itself while the page is on the screen; you choose them in <b>Settings → Sounds</b>. After opening the page tap it once, because the browser does not allow sound before that. You cannot change the operating mode, update the program or restart the computer from there.</p>
+<p class="uwaga wazne"><b>Warning:</b> anyone who knows the password can transmit with your callsign, and the connection is not encrypted. Do not expose this port on your router; from outside your home connect over SSH.</p>
+<figure><img src="{{ZRZUTY}}/u-telefon.jpg" style="width:60%"><figcaption>Settings: Access from phone.</figcaption></figure></div>
+<h2>Changing the operating mode</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/u-tryb.jpg"><figcaption>Settings: Operating mode and autostart.</figcaption></figure>
+<p>The <b>Operating mode and autostart</b> section shows the current mode. <b>Change operating mode</b> opens a window with three modes. A click changes the mode immediately. The first time, “As interface” shows fields for the server details in the same window; later it connects by itself. To change the server, expand the fields with the arrow on that mode's bar.</p>
+<p>This section is also opened by the mode field on the status bar, and the mode can also be chosen with the right button on the program icon.</p>
+</div>
+<figure class="sredni"><img src="{{ZRZUTY}}/tryb.jpg"><figcaption>The “Operating mode” window.</figcaption></figure>
+<h2>Preparing the server (once)</h2>
+<ol>
+<li>Install Eterion and Direwolf, set up the callsign, position and radio, check reception.</li>
+<li>Install the SSH server and check the computer's address:<pre>sudo apt install openssh-server
+hostname -I</pre></li>
+<li>Choose the <b>As server</b> mode (local mode will also do, but “Search network” will not find it).</li>
+<li>Tick <b>Start Eterion when the system starts</b>, so that the program comes back up by itself after a power cut. Direwolf will start with it.</li>
+<li>If you have a firewall, let SSH and server discovery through:<pre>sudo ufw allow ssh
+sudo ufw allow 8073/udp</pre></li>
+</ol>
+<h2>Connecting step by step (on the second computer)</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/ssh-szukaj.jpg"><figcaption>Searching for a server.</figcaption></figure>
+<p><b>Step 1.</b> Choose the <b>As interface</b> mode and click <b>Search network</b>. Servers on the local network appear in a list; clicking one fills in the address and ports. Only computers in “As server” mode respond.</p></div>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/ssh-dane.jpg"><figcaption>Server details.</figcaption></figure>
+<p><b>Step 2.</b> Enter the user name and password from the <b>server</b> (not from the laptop).</p>
+<table class="obok"><tr><th>Server address</th><td>E.g. 192.168.1.10.</td></tr><tr><th>SSH port</th><td>Usually 22.</td></tr><tr><th>User</th><td>The account on the server under which Eterion runs.</td></tr><tr><th>Panel port</th><td>Usually 8073.</td></tr><tr><th>Set up a key</th><td>Later connections without a password.</td></tr></table>
+<p>Click <b>Connect</b>.</p></div>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/ssh-klucz.jpg"><figcaption>First connection.</figcaption></figure>
+<p><b>Step 3.</b> On the first connection the program shows the server's <b>key fingerprint</b>. You can compare it on the server with the command:</p>
+<pre class="obok">ssh-keygen -lf \
+  /etc/ssh/ssh_host_ed25519_key.pub</pre>
+<p>When it matches, click <b>Trust and connect</b>. If the key changes on a later connection, the program will warn you and will not connect.</p></div>
+<h2>What you see after connecting</h2>
+<p>The interface's top bar shows the server name, and the status bar shows the <b>Interface</b> mode and the <b>Listen</b> button.</p>
+<figure><img src="{{ZRZUTY}}/interfejs.jpg"><figcaption>Interface: the same map, stations and messages as on the server.</figcaption></figure>
+<h2>The view on the server</h2>
+<p>When someone is connected, the server window shows a strip below the top bar: who, what they have open and what they did last. <b>History</b> is the last 50 actions, and <b>Follow</b> makes the server window open the same tab, station and place on the map by itself.</p>
+<figure><img src="{{ZRZUTY}}/serwer-pasek.jpg"></figure>
+<figure class="sredni"><img src="{{ZRZUTY}}/serwer.jpg"><figcaption>The server follows the interface (here: the Weather tab).</figcaption></figure>
+<h2>Listening to the radio and restarting</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-serwer-zdalny.jpg"><figcaption>The computer with the radio, seen from the interface.</figcaption></figure>
+<p><b>Listen</b> plays on the laptop what the server's radio receives. The audio goes through the same tunnel (about 16 KB/s), for at most 3 people; nothing is played or transmitted on the server. <code>pulseaudio-utils</code> or <code>alsa-utils</code> are required.</p>
+<p>In the <b>Computer with radio</b> section (in interface mode: <b>Remote computer with radio</b>) you can restart Direwolf, Eterion or the whole computer. In interface mode the buttons apply to the server. Restarting the computer works only if Eterion was started from the desktop of a logged-in user. There is deliberately no shutdown.</p></div>
+<h2>Security and connecting from outside your home</h2>
+<table>
+<tr><th>Password</th><td>The program does not save it; after a restart it asks again, unless you set up a key.</td></tr>
+<tr><th>Key</th><td>Saved in <code>~/.eterion/klucze/</code>; on the server it is a line in <code>~/.ssh/authorized_keys</code> marked <code>eterion</code>. It only allows connecting to the panel and gives no shell. Removing the line revokes access.</td></tr>
+<tr><th>Window close button</th><td>Closes only the window, both on the interface and on the server. “Quit” on the interface ends only the interface; the server keeps running.</td></tr>
+<tr><th>Over the internet</th><td>“Search network” works only locally. From outside your home enter the address by hand; you need a VPN or SSH port forwarding on the router (then with a strong password or a key).</td></tr>
+</table>
+<h2>When it will not connect</h2>
+<table class="siatka lewo"><thead><tr><th>Symptom</th><th>What to do</th></tr></thead>
+<tr><th>Nothing found</th><td>Server in “As server” mode, same network, UDP port 8073 not blocked.</td></tr>
+<tr><th>The server rejected the password</th><td>It is the password of the account on the server; check the user name.</td></tr>
+<tr><th>The ssh program is missing</th><td><code>sudo apt install openssh-client</code> on the laptop.</td></tr>
+<tr><th>The panel does not respond</th><td>Check that Eterion is running on the server and that the panel port matches.</td></tr></table>
+
+<h1>Appearance, zooming, sounds</h1>
+<h2>Eight themes (Settings → Appearance)</h2>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-jasny.jpg"><figcaption>Light</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-ciemny.jpg"><figcaption>Dark</figcaption></figure></div>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-aprsdroid.jpg"><figcaption>APRSdroid</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-wojskowy.jpg"><figcaption>Military</figcaption></figure></div>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-morski.jpg"><figcaption>Maritime</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-kremowy.jpg"><figcaption>Cream</figcaption></figure></div>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-eterion-ciemny.jpg"><figcaption>Eterion dark</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-eterion-jasny.jpg"><figcaption>Eterion light</figcaption></figure></div>
+<figure class="prawo"><img src="{{ZRZUTY}}/u-wyglad.jpg"><figcaption>Settings: Appearance.</figcaption></figure>
+<p>A theme changes the look of the window as soon as you choose it. <b>APRSdroid</b> looks like the phone app: in the station list there is a direction arrow next to the distance, and the reception time below it. The theme does not change the map. <b>Language</b> is English or Polish; until you choose one, the program is in English.</p>
+<p>The program window has no system frame. Its buttons are at the end of the top bar: the four arrows for moving (an empty spot on the bar works too), minimize, maximize and close. The size is changed by the edge or corner of the window. Windows inside the program are moved with the four arrows or by the title, closed with the cross and stretched by any corner. The program remembers the window size and position from the last close (on Wayland only the size). Unticking <b>Hide window frame</b> brings the frame back.</p>
+<p><b>Swap panels</b> puts the panel with tabs on the left (at the top in a tall window) and the map on the other side. The line between them can be pushed right to the edge to hide one of the parts; a double-click on it restores the default split.</p>
+<h2>Additional settings</h2>
+<div class="blok"><figure class="prawo waski"><img src="{{ZRZUTY}}/wielkosci.jpg"><figcaption>Additional settings.</figcaption></figure>
+<p>They are opened by the <b>Additional settings</b> button in the Appearance or Map section. The window can be moved, one of its parts is expanded at a time, and it stays open when you switch tabs.</p>
+<table class="obok"><tr><th>Interface</th><td>Text, lists (stations, messages, frames, monitor), elements, spacing, top bar, status bar.</td></tr><tr><th>Map</th><td>Station icons, labels, bubbles, tracks, names, buttons, scale and “Details” (more or fewer roads and names; on the vector map the last step, +3, adds forests, meadows, buildings, rivers and lakes).</td></tr></table>
+<p>Sizes change in steps of 5%. Clicking the value returns it to 100%, and <b>Reset</b> restores the whole part.</p>
+<p>Changes are visible immediately, but they are saved permanently only by <b>Save</b>, in the window or in Settings. They apply to this computer.</p>
+<p>On the map from the internet, “Names” are locked at 100%, because the lettering is part of the image, and “Details” do not work.</p></div>
+<h2>Small screen</h2>
+<p>In a smaller window the layout narrows gradually: the paths disappear from the list, then icons appear instead of tab names, and in the smallest one only the most important information remains.</p>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/maly.jpg"><figcaption>820 × 540 window.</figcaption></figure><figure><img src="{{ZRZUTY}}/najmniejszy.jpg" style="width:72%"><figcaption>520 × 460 window.</figcaption></figure></div>
+<h2>Sounds (Settings → Sounds)</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-dzwieki.jpg"><figcaption>Settings: Sounds.</figcaption></figure>
+<p>Separately: incoming message, incoming bulletin, frame received (a click) and frame transmitted. Each can be previewed. The <b>Window open</b> column says what you hear with the window open, and <b>In background</b> what you hear after closing it, while the program keeps running. At first the background is silent.</p>
+<p><b>Audio output</b> is the sound card or the PC speaker. The list appears only on a computer that has a speaker.</p>
+<p>Put your own files <code>wiadomosc.wav</code>, <code>biuletyn.wav</code>, <code>pakiet.wav</code> and <code>nadawanie.wav</code> into <code>~/.eterion/dzwieki/</code>.</p>
+<p class="uwaga wazne"><b>Warning:</b> sounds play from the sound card until you choose the speaker. On a computer transmitting over radio, sound from the card may go out on the air: choose the PC speaker there or turn the sounds off.</p></div>
+
+<h1>Files, commands, help</h1>
+<h2>Where the data is</h2>
+<table class="kod">
+<tr><th>~/.eterion/ustawienia.json</th><td>Settings (including e-mail).</td></tr>
+<tr><th>~/.eterion/widok.json</th><td>Window state: sizes, filters, sounds, map bookmarks.</td></tr>
+<tr><th>~/.eterion/dziennik/</th><td>Frames and stations, a separate file for each day. The program does not delete them by itself; frames are removed by the “Delete from disk” button in the Frames tab.</td></tr>
+<tr><th>~/.eterion/historia.db</th><td>Conversations and history.</td></tr>
+<tr><th>~/.eterion/obrazki/</th><td>Received images.</td></tr>
+<tr><th>~/.eterion/biblioteka</th><td>Originals of sent images.</td></tr>
+<tr><th>~/.eterion/klucze/</th><td>SSH keys of the interface.</td></tr>
+<tr><th>~/.eterion/mapa.pmtiles</th><td>Detailed map (can be copied from another computer).</td></tr>
+</table>
+<p>A backup is simply a copy of the whole <code>~/.eterion</code> directory with the program closed.</p>
+<h2>Commands and keys</h2>
+<table class="kod">
+<tr><th>eterion</th><td>The program in its own window.</td></tr>
+<tr><th>eterion --pelny-ekran</th><td>Full screen straight away.</td></tr>
+<tr><th>eterion --tryb serwer</th><td>Once in server mode (also <code>normalny</code>, i.e. local, <code>interfejs</code>).</td></tr>
+<tr><th>eterion --wybierz-tryb</th><td>Choosing the mode before connecting to the radio.</td></tr>
+<tr><th>eterion --port 8074</th><td>A different page port (default 8073).</td></tr>
+<tr><th>eterion --bez-przegladarki</th><td>Without opening a window.</td></tr>
+<tr><th>eterion --wyslij PLIK</th><td>Opens the window to choose who to send this image to.</td></tr>
+<tr><th>eterion --pobierz-mape</th><td>Downloads the detailed map in the terminal.</td></tr>
+<tr><th>F11, F5, Ctrl+Q</th><td>In the window: full screen, refresh, close (like the window close button).</td></tr>
+<tr><th>Ctrl+plus, Ctrl+minus, Ctrl+0</th><td>Zoom in, zoom out and normal size of the whole interface.</td></tr>
+</table>
+<h2>When something does not work</h2>
+<table class="siatka lewo"><thead><tr><th>Symptom</th><th>What to do</th></tr></thead>
+<tr><th>The radio lamp is not green</th><td>Check that Direwolf is running and that the address and port match its configuration (AGWPE 8000, KISS 8001). Look at the Monitor tab.</td></tr>
+<tr><th>Cannot transmit</th><td>Enter your callsign and position, tick “Allow transmitting” in the “My station” section, click Save.</td></tr>
+<tr><th>A change in Settings disappeared</th><td>Click Save at the bottom of the tab before closing the program.</td></tr>
+<tr><th>The radio does not key</th><td>Check the <code>PTT</code> line in <code>direwolf.conf</code> and the port permissions (the <code>dialout</code> group).</td></tr>
+<tr><th>No stations from the internet</th><td>Check “Enable” in the “APRS-IS” section, the radius and the station position.</td></tr>
+<tr><th>A message with no acknowledgement</th><td>The other station may only be receiving or does not hear you; try another path.</td></tr>
+<tr><th>The e-mail did not arrive</th><td>Click “Send test” and read the error description next to it. The program does not resend e-mails.</td></tr>
+<tr><th>“Port 8073 jest zajęty” (port in use)</th><td>Run <code>eterion --port 8074</code>.</td></tr>
+<tr><th>No window of its own</th><td>Install <code>python3-gi</code>, <code>gir1.2-gtk-3.0</code>, <code>gir1.2-webkit2-4.0</code>.</td></tr></table>
+<h2>Glossary</h2>
+<table>
+<tr><th>AGWPE, KISS</th><td>Two ways for a program to talk to a modem.</td></tr>
+<tr><th>APRS-IS</th><td>The internet network of APRS servers.</td></tr>
+<tr><th>Beacon</th><td>A frame with your position, sent at set intervals.</td></tr>
+<tr><th>Digi (digipeater)</th><td>A station that repeats frames.</td></tr>
+<tr><th>iGate</th><td>A gateway between radio and APRS-IS.</td></tr>
+<tr><th>Passcode</th><td>A number that lets you transmit to APRS-IS under your callsign.</td></tr>
+<tr><th>Frame</th><td>One portion of data sent over the air or to APRS-IS, also called a packet.</td></tr>
+<tr><th>SSID</th><td>The callsign suffix after the hyphen, e.g. -9 for a car.</td></tr>
+</table>
+<h2>About the program and removal</h2>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-about.jpg"><figcaption>About the program.</figcaption></figure>
+<p>You will find the version number, licences and links to the manual in English and in Polish in <b>Settings → About the program</b>. Both manuals are also in the applications menu and in the menu of the icon near the clock.</p>
+<p>This command removes the program:</p><pre class="obok">sudo apt remove eterion</pre><p>The data in <code>~/.eterion</code> is kept.</p>
+<p class="koniec"><b>73 and good DX!</b><br>Eterion APRS · SQ9ATK<br><a href="https://vhf.com.pl">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></p></div>
+</body>
+</html>

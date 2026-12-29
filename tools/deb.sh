@@ -16,20 +16,32 @@ find "$R" -name __pycache__ -prune -exec rm -r {} +
 mkdir -p "$R/usr/share/metainfo" "$R/usr/share/caja-python/extensions"
 cp tools/caja-eterion.py "$R/usr/share/caja-python/extensions/eterion.py"  # „Wyślij Eterionem” w menedżerze plików MATE
 cp tools/eterion.metainfo.xml "$R/usr/share/metainfo/"
-if [ -f docs/instrukcja.pdf ]; then
-  cp docs/instrukcja.svg "$R/usr/share/icons/hicolor/scalable/apps/eterion-instrukcja.svg"
-  cp docs/instrukcja.pdf "$R/usr/share/doc/eterion/instrukcja.pdf"
-  cat > "$R/usr/share/applications/eterion-instrukcja.desktop" <<'X'
+cp docs/instrukcja.svg "$R/usr/share/icons/hicolor/scalable/apps/eterion-instrukcja.svg"
+cp docs/instrukcja.pdf docs/manual.pdf "$R/usr/share/doc/eterion/"
+cat > "$R/usr/share/applications/eterion-manual.desktop" <<'X'
 [Desktop Entry]
 Type=Application
-Name=Eterion APRS - instrukcja
-Comment=Instrukcja obsługi (PDF)
+Name=Eterion APRS - manual
+Name[pl]=Eterion APRS - instrukcja po angielsku
+Comment=User manual in English (PDF)
+Comment[pl]=Instrukcja obsługi po angielsku (PDF)
+Exec=xdg-open /usr/share/doc/eterion/manual.pdf
+Icon=eterion-instrukcja
+Terminal=false
+Categories=Network;HamRadio;
+X
+cat > "$R/usr/share/applications/eterion-instrukcja.desktop" <<'X'
+[Desktop Entry]
+Type=Application
+Name=Eterion APRS - manual in Polish
+Name[pl]=Eterion APRS - instrukcja
+Comment=User manual in Polish (PDF)
+Comment[pl]=Instrukcja obsługi (PDF)
 Exec=xdg-open /usr/share/doc/eterion/instrukcja.pdf
 Icon=eterion-instrukcja
 Terminal=false
 Categories=Network;HamRadio;
 X
-fi
 cp eterion/static/icon.svg "$R/usr/share/icons/hicolor/scalable/apps/eterion.svg"
 cp README.md docs/opis.md "$R/usr/share/doc/eterion/"
 cp LICENSE "$R/usr/share/doc/eterion/copyright"
@@ -45,8 +57,10 @@ cat > "$R/usr/share/applications/eterion.desktop" <<X
 [Desktop Entry]
 Type=Application
 Name=Eterion APRS $V
-GenericName=Klient APRS / APRS-IS
-Comment=Klient APRS / APRS-IS, kompilacja $N
+GenericName=APRS / APRS-IS client
+GenericName[pl]=Klient APRS / APRS-IS
+Comment=APRS / APRS-IS client, build $N
+Comment[pl]=Klient APRS / APRS-IS, kompilacja $N
 Exec=eterion
 Icon=eterion
 Terminal=false
@@ -55,7 +69,8 @@ Categories=Network;HamRadio;
 Actions=tryb;
 
 [Desktop Action tryb]
-Name=Tryb pracy
+Name=Operating mode
+Name[pl]=Tryb pracy
 Exec=eterion --wybierz-tryb
 X
 cat > "$R/DEBIAN/control" <<X

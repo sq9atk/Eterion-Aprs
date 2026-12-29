@@ -112,6 +112,7 @@ class Kropka(unittest.TestCase):
     def test_co_pokazac(self):
         self.assertEqual(tray.sygnal(0, 0), ('zegar', ''))
         self.assertEqual(tray.sygnal(0, 1), ('biuletyn', 'Nowe biuletyny: 1'))
+        self.assertEqual(tray.sygnal(2, 1, 'en'), ('wiadomosc', 'New messages: 2, new bulletins: 1'))
         self.assertEqual(tray.sygnal(2, 1), ('wiadomosc', 'Nowe wiadomości: 2, nowe biuletyny: 1'))
 
     def test_obrazki(self):

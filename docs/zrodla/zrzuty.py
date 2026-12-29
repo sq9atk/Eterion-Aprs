@@ -11,6 +11,7 @@ import base64, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, 
 SRC, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 TU = os.path.dirname(os.path.abspath(__file__))
 TMP = tempfile.mkdtemp(prefix='eterion-zrzuty-')
+EN = os.environ.get('JEZYK') == 'en'  # JEZYK=en: zrzuty do angielskiej instrukcji
 KROKI = sys.argv[3:] or ['glowne', 'okienka', 'rozmowy', 'zdalnie', 'motywy', 'telefon']
 
 
@@ -76,6 +77,22 @@ NET = [
     'SP9BOAT>APRS,TCPIP*:' + poz(50.245, 19.150, '/', 's', 'Zalew, kurs na przystan'),
     'SP9HEL>APRS,TCPIP*:' + poz(50.310, 19.040, '/', 'X', '120/090/A=001200'),
 ]
+if EN:
+    PO_ANGIELSKU = (
+        ('PHG5360 Digi przykladowe', 'PHG5360 Example digi'), ('UAZ w terenie', 'UAZ off-road'), ('MAZ w trasie', 'Truck on the road'),
+        ('QTH przykladowe', 'Example QTH'), ('Spacer z APRSdroid', 'Walking with APRSdroid'), ('Rowerem', 'Cycling'),
+        ('Baza terenowa', 'Field base'), ('Napiecie,Temperatura,Prad', 'Voltage,Temperature,Current'), ('V,st.C,A', 'V,deg.C,A'),
+        ('Gielda krotkofalarska w sobote od 9:00', 'Ham radio flea market, Saturday from 9:00'),
+        ('Spotkanie klubowe w srode o 18:00, zapraszamy!', 'Club meeting on Wednesday at 18:00, welcome!'),
+        ('Uwaga: wieczorem silny wiatr, sprawdz anteny', 'Strong wind this evening, check your antennas'), ('w drodze', 'on the road'),
+        ('Stacja z internetu', 'Station from the internet'), ('Zalew, kurs na przystan', 'Lake, heading for the marina'))
+
+    def po_angielsku(tekst):
+        for pl, en in PO_ANGIELSKU:
+            tekst = tekst.replace(pl, en)
+        return tekst
+    RADIO = [(a, po_angielsku(b), c) for a, b, c in RADIO]
+    NET = [po_angielsku(x) for x in NET]
 klienci = {'kiss': [], 'is': []}
 
 
@@ -200,7 +217,7 @@ def kopia(nazwa, port, ustawienia, bin_=None):
     dom = os.path.join(TMP, nazwa)
     os.makedirs(os.path.join(dom, '.eterion'))
     with open(os.path.join(dom, '.eterion', 'ustawienia.json'), 'w') as f:
-        json.dump(ustawienia, f)
+        json.dump(dict(ustawienia, lang='en' if EN else 'pl'), f)
     with open(os.path.join(dom, '.eterion', 'direwolf.log'), 'w') as f:
         f.write(DZIENNIK)
         logi.append(f.name)
@@ -350,9 +367,9 @@ def glowne(st):
     st.zrzut('siatka', '#map')
     siatka(st, 0)
     st.js('localStorage.setItem("zakladki",JSON.stringify(["Dom","Śląsk","Beskidy","Cała Polska"].map((n,i)=>({id:"z"+i,n:n,lat:50,lon:19,z:9,c:9-i,t:1}))))')
-    st.klik('[title="Zakładki mapy"]')
+    st.klik('[title="%s"]' % ('Map bookmarks' if EN else 'Zakładki mapy'))
     st.zrzut('zakladki', '#map')
-    st.klik('[title="Zakładki mapy"]')
+    st.klik('[title="%s"]' % ('Map bookmarks' if EN else 'Zakładki mapy'))
     # stacje
     zakladka(st, 'stations')
     st.wpisz('#search', 'SP9M')
@@ -365,7 +382,7 @@ def glowne(st):
     st.klik('#query-close')
     st.klik('#stations button[data-name="SP9UAZ-9"]', 1.5)
     st.zrzut('stacja', 'aside', do='#tab-station dl ~ button')
-    st.napis('#tab-station', 'Odpytaj')
+    st.napis('#tab-station', 'Query' if EN else 'Odpytaj')
     st.zrzut('zapytaj-stacje', '#query-dialog .dialog')
     st.klik('#query-close')
     for tab, nazwa, do in (('bulletins', 'biuletyn', '#bulletins li'), ('weather', 'meteo', '#weather li'), ('telemetry', 'telemetria', '#telemetry li'),
@@ -380,7 +397,7 @@ def glowne(st):
     st.js('document.querySelector("#block-form").requestSubmit()')
     time.sleep(1)
     st.zrzut('blokady', 'aside', do='#blocked li')
-    st.napis('#blocked', 'Odblokuj')
+    st.napis('#blocked', 'Unblock' if EN else 'Odblokuj')
     for i in range(16):  # za częste nadawanie
         radio('SP9GAD-9', poz(50.285 + i / 5000, 19.07 + i / 4000, '/', '>', '060/037'))
         time.sleep(1)
@@ -403,7 +420,7 @@ def okienka(st):
         ustawienia(st, s, 'u-' + s)
         if s == 'beacon':
             st.js('document.querySelector("#beacons li button").click()')
-            st.napis('#beacon-dialog', 'Dostępne ścieżki', 1.5)
+            st.napis('#beacon-dialog', 'Available paths' if EN else 'Dostępne ścieżki', 1.5)
             st.zrzut('podpowiedzi', '#beacon-dialog .dialog', margines=8)
             st.klik('#beacon-close')
     ustawienia(st, 'o-aprs', 'u-o-aprs', 900)  # długa: tylko początek
@@ -441,12 +458,19 @@ DLUGA = ('Cześć! W sobotę spotykamy się o 10 na parkingu pod wieżą. Zabier
          'przeszedł. Jeśli pogoda się popsuje, dam znać tutaj w piątek wieczorem. Pozdrawiam serdecznie i do usłyszenia, 73!')
 
 
+if EN:
+    DLUGA = ('Hello! We meet on Saturday at 10 in the car park below the tower. Please bring handheld radios, spare batteries and something warm '
+             'to drink, because it is usually windy up there. First we will put up the antenna and check the range on 144.800, then everyone sends '
+             'a beacon and we compare which digi it went through. If the weather turns bad, I will write here on Friday evening. Best regards, 73!')
+
+
 def rozmowy(st):
     st.okno(1200, 750)
     zakladka(st, 'chats')
     st.zrzut('rozmowy', 'aside', do='#chats li')
     st.napis('#chats', 'SQ9TST-9')
-    for moje, jego in (('Slysze Cie bardzo dobrze. Gdzie jedziesz?', 'Na spotkanie klubu. Super, 73!'),):
+    for moje, jego in (('Copy you very well. Where are you going?', 'To the club meeting. Great, 73!') if EN else
+                       ('Slysze Cie bardzo dobrze. Gdzie jedziesz?', 'Na spotkanie klubu. Super, 73!'),):
         st.wpisz('#chat-send textarea', moje)
         st.js('document.querySelector("#chat-send").requestSubmit()')
         time.sleep(3)
@@ -456,9 +480,9 @@ def rozmowy(st):
     st.js('document.querySelector("#messages").scrollTop=1e6')
     st.zrzut('rozmowa', 'aside')
     st.okno(1200, 1150)
-    obrazek(st, 'kot.jpg', 'Pozdrawiam!', 96, False)
+    obrazek(st, 'kot.jpg', 'Greetings!' if EN else 'Pozdrawiam!', 96, False)
     st.zrzut('obrazek', '#image-dialog .dialog')
-    st.wpisz('#image-dialog [name=caption]', 'Kot')
+    st.wpisz('#image-dialog [name=caption]', 'Cat' if EN else 'Kot')
     st.klik('#image-dialog [name=side][value="64"]', 1)
     st.klik('#image-ok', 2)
     st.okno(1200, 620)
@@ -474,7 +498,7 @@ def rozmowy(st):
     st.zrzut('nowa-rozmowa', '#chat-dialog .dialog')
     st.klik('#chat-dialog .row button.main', 1.5)
     st.okno(1200, 1150)
-    obrazek(st, 'filizanka.jpg', 'Kawa?', 96, True)
+    obrazek(st, 'filizanka.jpg', 'Coffee?' if EN else 'Kawa?', 96, True)
     st.okno(1200, 620)
     st.js('document.querySelector("#messages").scrollTop=1e6')
     st.zrzut('obrazek-u-odbiorcy', 'aside')
@@ -586,7 +610,7 @@ def telefon(st):
     st.js('document.querySelector("#set-telefon").open=true;document.querySelector("#telefon-wlacz").click();'
           'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-zapisz").click()')
     time.sleep(2)
-    st.js('document.querySelector("#telefon-stan").textContent="Na telefonie otwórz: http://192.168.1.20:8074/";'
+    st.js('document.querySelector("#telefon-stan").textContent="%s http://192.168.1.20:8074/";' % ('On your phone, open:' if EN else 'Na telefonie otwórz:') +
           'document.querySelector("#set-telefon").scrollIntoView()')
     time.sleep(.4)
     st.zrzut('u-telefon', '#set-telefon')
@@ -611,7 +635,7 @@ def github(st):
     radio('SQ9TST-9', ':SP9ABC   :Na spotkanie klubu. Super, 73!{8', DEM)
     time.sleep(1)
     st.okno(1280, 1150)
-    obrazek(st, 'kot.jpg', 'Pozdrawiam!', 96, True)
+    obrazek(st, 'kot.jpg', 'Greetings!' if EN else 'Pozdrawiam!', 96, True)
     st.okno(1280, 760)
     for nazwa, motyw, ton, cien, temp, poziom, zoom, tab in (
             ('morski', 'morski', 'morska', '0', False, 0, 11, 'stations'),
@@ -663,7 +687,7 @@ try:
         'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'transmit': True, 'map': 'wektor', 'theme': 'eterion-jasny', 'map_tone': 'eterion-jasna',
         'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': kp},
         'aprsis': {'enabled': True, 'host': '127.0.0.1', 'port': ip, 'radius': 100, 'passcode': ''},
-        'beacon': {'radio': True, 'net': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}})
+        'beacon': {'radio': True, 'net': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - home station' if EN else 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}})
     atrapy = os.path.join(TMP, 'bin')
     os.makedirs(atrapy)
     for n, t in (('ssh', SSH), ('ssh-keyscan', KEYSCAN)):
@@ -672,9 +696,9 @@ try:
         os.chmod(f.name, 0o755)
     kopia('laptop', PORT2, {'call': '', 'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': 9},
                             'theme': 'eterion-jasny', 'map_tone': 'eterion-jasna'}, atrapy)
-    procesy.append(subprocess.Popen(['google-chrome', '--headless=new', '--no-first-run', '--disable-extensions', '--lang=pl', '--mute-audio',
+    procesy.append(subprocess.Popen(['google-chrome', '--headless=new', '--no-first-run', '--disable-extensions', '--lang=' + ('en' if EN else 'pl'), '--mute-audio',
                                      '--remote-debugging-port=%d' % CDP, '--user-data-dir=' + os.path.join(TMP, 'chrome'), 'about:blank'],
-                                    env=dict(os.environ, LANGUAGE='pl'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                                    env=dict(os.environ, LANGUAGE='en' if EN else 'pl'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     for _ in range(100):
         time.sleep(.3)
         try:
@@ -688,8 +712,8 @@ try:
     print('atrapy podłączone:', len(klienci['kiss']), len(klienci['is']))
     st = Strona(PORT)
     ruch()
-    radio('SP9XYZ-7', ':SP9ABC   :Witam! Bedziesz w srode w klubie?{11', DEM)
-    radio('SQ9TST-9', ':SP9ABC   :Czesc! Slyszysz mnie z drogi?{3', DEM)
+    radio('SP9XYZ-7', ':SP9ABC   :' + ('Hi! Will you be at the club on Wednesday?' if EN else 'Witam! Bedziesz w srode w klubie?') + '{11', DEM)
+    radio('SQ9TST-9', ':SP9ABC   :' + ('Hello! Do you copy me from the road?' if EN else 'Czesc! Slyszysz mnie z drogi?') + '{3', DEM)
     st.klik('#beacon', 2)
     st.js('localStorage.setItem("widok",JSON.stringify({lat:50.262,lon:19.01,zoom:11}))')
     st.idz(PORT)

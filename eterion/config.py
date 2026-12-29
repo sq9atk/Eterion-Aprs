@@ -32,7 +32,7 @@ DEFAULTS = {
              'from': '', 'to': '', 'subject': ''},
     'map': 'wektor',  # wbudowana: świeża instalacja ma mapę bez internetu
     'theme': 'morski',
-    'lang': 'pl',  # język interfejsu strony
+    'lang': 'en',  # język interfejsu strony, dopóki użytkownik nie wybierze swojego
     'map_tone': 'ciemna',  # kolory mapy, niezależne od motywu
     'spam_count': 15,  # od tylu ramek w spam_minutes minut stacja trafia do zakładki Flood
     'spam_minutes': 30,
@@ -282,6 +282,16 @@ def validate(raw, old=None):
     if (out['beacon']['radio'] or out['beacon']['net']) and (not call or lat is None):
         raise ConfigError('Beacon wymaga znaku i pozycji stacji')
     return out
+
+
+def lang():
+    """Język wybrany na tym komputerze, dla ikony przy zegarze i powiadomień (stronę tłumaczy static/jezyk.js)."""
+    try:
+        with open(os.path.join(CONFIG_DIR, 'ustawienia.json'), encoding='utf-8') as f:
+            found = json.load(f)['lang']
+    except (OSError, ValueError, KeyError, TypeError):
+        found = None
+    return found if found in LANGS else DEFAULTS['lang']
 
 
 def load(path):

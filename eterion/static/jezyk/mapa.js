@@ -163,7 +163,7 @@ Jezyk.add({
   "wyłączone": "off",
   "zwykłe": "normal",
   "mocne": "strong",
-  "Zakładki mapy": "Map tabs",
+  "Zakładki mapy": "Map bookmarks",
   "Pełny ekran": "Full screen",
   "włączona": "on",
   "wyłączona": "off",

@@ -14,7 +14,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-from . import aktualizacja, autostart, BUILD, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, png, podsluch, remote, szukaj, tlo, tray, tunnel, widok
+from . import aktualizacja, autostart, BUILD, SERVER_NAMES, VERSION, console, dzwiek, komputer, library, mapget, modes, png, podsluch, pomoc, remote, szukaj, tlo, tray, tunnel, widok
 from .config import DATA_DIR, ConfigError
 from .core import Engine
 from .decode import finite
@@ -37,6 +37,8 @@ GET_HERE = {
     '/tryb/ikona': '_get_icon',
     '/tryb/podsluch': '_get_listen',
     '/tryb/widok.js': '_get_view',
+    '/tryb/instrukcja.pdf': '_get_manual_pl',
+    '/tryb/manual.pdf': '_get_manual_en',
 }
 GET = {
     '/api/state': '_get_state',
@@ -67,6 +69,7 @@ POST_HERE = {
     '/api/quit': '_post_quit',
     '/tryb/restart': '_post_restart_here',
     '/tryb/przegladarka': '_post_browser',
+    '/tryb/instrukcja': '_post_manual',
     '/tryb/wyslij': '_post_outgoing',
     '/tryb/widok': '_post_view',
     '/tryb/obrazek': '_post_picture',
@@ -437,6 +440,31 @@ class Handler(BaseHTTPRequestHandler):
         """Ta sama strona w zwykłej przeglądarce: z własnego okna adresy panelu do niej nie wychodzą."""
         url = 'http://127.0.0.1:{}/'.format(self.server.server_address[1])
         threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()  # przeglądarka potrafi długo wstawać
+        self._send(200, {})
+
+    def _get_manual_pl(self):
+        self._get_manual('pl')
+
+    def _get_manual_en(self):
+        self._get_manual('en')
+
+    def _get_manual(self, lang):
+        found = pomoc.path(lang)
+        if not found:
+            return self._send(404, {'error': 'Nie ma tej instrukcji'})
+        with open(found, 'rb') as f:
+            self._send(200, f.read(), 'application/pdf')
+
+    def _post_manual(self, data):
+        """Z własnego okna, które PDF-ów nie pokazuje: otwiera ją program do PDF na tym komputerze."""
+        lang = data.get('lang')
+        if lang not in ('pl', 'en') or not pomoc.path(lang):
+            return self._send(404, {'error': 'Nie ma tej instrukcji'})
+        try:
+            process = pomoc.show(lang)
+        except OSError as e:
+            return self._send(500, {'error': 'Nie udało się otworzyć instrukcji: {}'.format(e)})
+        threading.Thread(target=process.wait, daemon=True).start()
         self._send(200, {})
 
     def _post_restart_here(self, data):  # program na tym komputerze; ten z radiem restartuje /api/serwer

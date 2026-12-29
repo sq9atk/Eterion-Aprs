@@ -105,6 +105,19 @@ class Web(unittest.TestCase):
             self.assertTrue(opened.wait(5))
         self.assertEqual(self.urls, ['http://127.0.0.1:{}/'.format(self.port)])
 
+    def test_instrukcje(self):
+        for name in ('instrukcja', 'manual'):
+            code, body = self.ask('GET', '/tryb/{}.pdf'.format(name))[:2]
+            self.assertEqual(code, 200, name)
+        with mock.patch('eterion.pomoc.subprocess.Popen') as popen:
+            for lang, code in (('en', 200), ('pl', 200), ('../x', 404), (None, 404)):
+                self.assertEqual(self.ask('POST', '/tryb/instrukcja', json.dumps({'lang': lang}), Content_Type='application/json')[0], code)
+            self.assertEqual([os.path.basename(c[0][0][1]) for c in popen.call_args_list], ['manual.pdf', 'instrukcja.pdf'])
+
+    def test_domyslny_jezyk(self):
+        self.assertEqual(config.validate({})['lang'], 'en')
+        self.assertEqual(config.validate({'lang': 'pl'})['lang'], 'pl')
+
     def test_strona_i_sciezki(self):
         self.assertEqual(self.ask('GET', '/')[0], 200)
         self.assertEqual(self.ask('GET', '/vendor/leaflet.js')[0], 200)
