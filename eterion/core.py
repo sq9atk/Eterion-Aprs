@@ -586,6 +586,14 @@ class Engine(object):
     def chat_messages(self, peer):
         return {'chat': self.store.chat(peer), 'messages': self.store.messages(peer)}
 
+    def image_packets(self, message_id):
+        with self.lock:
+            row = self.store.message(int(message_id)) if str(message_id).isdigit() else None
+            image = self.store.image(row['id']) if row and row['dir'] == 'out' else None
+            if not image:
+                raise cfg.ConfigError('Nie ma takiego wysyłanego obrazka')
+            return {'packets': self.chat.images.packets(row, image)}
+
     def chat_send(self, peer, text):
         peer = self._peer(peer)
         self._may_transmit()

@@ -29,6 +29,7 @@ import re
 import time
 
 from . import bitmap, png
+from .programs import TOCALL
 
 # znaków treści w jednej części, po jednym na każdą długość ramek; 61 to 67 ze specyfikacji bez #%k7:!
 PARTS = (61, 200, 239, 495, 1007)
@@ -179,12 +180,33 @@ class Images(object):
             self._save(row, image)
         return self.store.message(row['id'])
 
-    def _announce(self, row, image):
+    @staticmethod
+    def _announcement(image):
         levels = image.get('levels', 2)
         text = 'Obrazek {w}x{h}{gray}{plus} z Eterion #%{ref}={n:02d}{codec}{via}{crc}'.format(
             n=len(image['parts']), gray='/{}'.format(levels) if levels > 2 else '',
             plus='+' * image.get('long', 0), **image)
-        return self._transmit(row['peer'], self._path(row['peer'], image), text)
+        return text
+
+    @staticmethod
+    def _part_text(image, index):
+        return '#%{}:{}{}'.format(image['ref'], bitmap.ALPHABET[index], image['parts'][index])
+
+    def _announce(self, row, image):
+        used = self._transmit(row['peer'], self._path(row['peer'], image), self._announcement(image))
+        if used:
+            image['announced'] = time.time()
+        return used
+
+    def packets(self, row, image):
+        """Ramki wysyłanego obrazka do podglądu: zapowiedź i części, z godziną ostatniego nadania."""
+        path = self._path(row['peer'], image)
+        if self.engine.chat.ways(row['peer']) == ['aprsis']:
+            path = 'TCPIP*'
+        head = '{}>{}{}::{:<9}:'.format(self.engine.config['call'], TOCALL, ',' + path if path else '', row['peer'])
+        texts = [(self._announcement(image), image.get('announced'))]
+        texts += [(self._part_text(image, i), image['sent'].get(str(i))) for i in range(len(image['parts']))]
+        return [{'raw': head + text, 'sent': sent} for text, sent in texts]
 
     def _offer(self, row, image, now):
         if image['tries'] >= len(OFFER):
@@ -214,7 +236,7 @@ class Images(object):
                 break
         else:
             return False
-        text = '#%{}:{}{}'.format(image['ref'], bitmap.ALPHABET[i], image['parts'][i])
+        text = self._part_text(image, i)
         if not self._transmit(row['peer'], self._path(row['peer'], image), text):
             return None
         image['want'].remove(i)

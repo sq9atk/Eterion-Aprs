@@ -102,7 +102,7 @@ window.Depesze = function (app) {
     return pictures[m.id];
   }
   function about(image) {
-    return [image.w + '×' + image.h + 'px', Jezyk.t('ramki:') + ' ' + [61, 200, 256, 512, 1024][image.long] + '×' + image.count,
+    return [image.w + '×' + image.h + 'px', Jezyk.t('ramki:') + ' ' + [78, 217, 256, 512, 1024][image.long] + '×' + image.count,
       image.codec === '4' ? Jezyk.t('kompresja mocniejsza') : Jezyk.t('kompresja zwykła')].join(' · ');
   }
   function progress(m) {
@@ -110,6 +110,41 @@ window.Depesze = function (app) {
     if (m.dir === 'out') return m.state === 'wysylanie' ? (m.image.left ? Jezyk.t(', zostało części: {0} z {1}').replace('{0}', m.image.left).replace('{1}', m.image.count) : Jezyk.t(', czekam na potwierdzenie')) : '';
     return m.state === 'odebrano' ? '' : (STATE[m.state] ? ', ' + STATE[m.state] : '') + Jezyk.t(', części: {0} z {1}').replace('{0}', got).replace('{1}', m.image.count);
   }
+  // --- ramki wysyłanego obrazka ---
+
+  var shown = null;  // id depeszy, której pakiety są w okienku
+  function packetsButton(id) {
+    var b = el('button', 'pakiety');
+    b.type = 'button';
+    b.title = Jezyk.t('Pakiety obrazka');
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>';
+    b.onclick = function () {
+      shown = id;
+      $('packets').textContent = '';
+      $('packets').appendChild(spin(Jezyk.t('Wczytuję')));
+      $('packets-dialog').hidden = false;
+      $('packets-close').focus();
+      loadPackets();
+    };
+    return b;
+  }
+  function loadPackets() {
+    var id = shown, list = $('packets');
+    api('/api/packets/' + id).then(function (data) {
+      if (id !== shown) return;
+      list.textContent = '';
+      data.packets.forEach(function (p) {
+        var li = list.appendChild(el('li', p.sent ? 'nadany' : ''));
+        li.appendChild(el('code', '', p.raw));
+        li.appendChild(el('small', '', p.sent ? Jezyk.t('nadano') + ' ' + clock(p.sent) : Jezyk.t('nie nadano')));
+      });
+    }, function (e) { if (id === shown) { list.textContent = ''; list.appendChild(el('li', '', e.message)); } });
+  }
+  function closePackets() { shown = null; $('packets-dialog').hidden = true; }
+  $('packets-close').onclick = closePackets;
+  Pomoc.onEscape(4, function () { return shown !== null; }, closePackets);
+
   function drawMessages() {
     var box = $('messages'), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.textContent = '';
@@ -123,6 +158,7 @@ window.Depesze = function (app) {
       li.appendChild(el('b', 'kto', (m.dir === 'out' ? app.config().call + ' →' : '← ' + chatPeer) + (route ? ' · ' + route : '')));
       li.appendChild(el('div', '', m.text));
       if (m.image && m.image.bits) li.appendChild(picture(m));
+      if (m.image && m.dir === 'out') li.appendChild(packetsButton(m.id));
       if (m.image) li.appendChild(el('small', '', about(m.image)));
       if (m.dir === 'out') {
         state += ', ' + STATE[m.state] + (m.tries > 1 && m.state !== 'potwierdzono' ? Jezyk.t(', próba {0} z 5').replace('{0}', m.tries) : '');
@@ -268,6 +304,7 @@ window.Depesze = function (app) {
     if (m.peer !== chatPeer) return;
     var i = chatRows.findIndex(function (r) { return r.id === m.id; });
     if (i < 0) chatRows.push(m); else chatRows[i] = m;
+    if (m.id === shown) loadPackets();
     drawMessages();
   }
 
