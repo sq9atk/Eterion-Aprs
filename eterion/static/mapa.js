@@ -112,6 +112,7 @@ window.Mapa = function (app) {
     map.attributionControl.setPrefix(false);
     map.getContainer().addEventListener('contextmenu', function (e) { e.preventDefault(); });  // prawy przycisk zaznacza
     zoomOutOnRight(map.getContainer());
+    routeOnHover(map.getContainer());
     var mine = map;
     map.getContainer().addEventListener('mousemove', function (e) {
       if (!e.target.closest('.leaflet-control')) odczyt.move(e, function (e) { return mine === map ? map.mouseEventToLatLng(e) : null; });
@@ -158,6 +159,8 @@ window.Mapa = function (app) {
     markers = Object.create(null);
     Object.keys(tracks).forEach(function (name) { tracks[name].line = null; tracks[name].dots = {}; });
     gridLayers = [];
+    hover = [];
+    hovered = null;
     ownMarker = crowdLayer = baseLayer = oldLayer = pathLine = area = null;
     baseKey = '';
     build(own, c.lat, c.lng, zoom);
@@ -684,6 +687,59 @@ window.Mapa = function (app) {
   }
   // kreski połączeń: droga ramki, depesza i podpowiadana ścieżka; cieńsze od śladów stacji
   function linkWidth() { return 1.5 * scales.l; }
+  // Droga ramki od nadającego: digi, przez które przeszła, bramka, która oddała ją do internetu, a dla ramki
+  // z radia na końcu my. Stacje o nieznanej pozycji są pomijane.
+  function frameRoute(tx, path, radio) {
+    var config = app.config(), route = [], last = -1, q = -1;
+    path.forEach(function (hop, i) {
+      if (hop.slice(-1) === '*') last = i;
+      if (/^qA/.test(hop)) q = i;
+    });
+    [tx].concat(path.slice(0, last + 1), q < 0 ? [] : path.slice(q + 1, q + 2)).forEach(function (hop) {
+      var at = placeOf(hop.replace('*', ''));
+      if (at) route.push(at);
+    });
+    if (radio && tx !== config.call && config.lat !== null) route.push([config.lat, config.lon]);
+    return route;
+  }
+
+  // --- po najechaniu na ikonę: droga ostatniej ramki stacji, z kółkami na przystankach ---
+
+  var hover = [], hovered = null;
+  function hideRoute() {
+    hover.forEach(function (layer) { map.removeLayer(layer); });
+    hover = [];
+    hovered = null;
+  }
+  function showRoute(name) {
+    if (name === hovered) return;
+    hideRoute();
+    var s = app.stations()[name];
+    if (!s || !app.config() || s.path === undefined) return;
+    hovered = name;
+    var heard = s.heard || {}, radio = (heard.radio || 0) >= (heard.aprsis || 0) && !!heard.radio;
+    var route = frameRoute(s.gate || s.sender || s.name, s.path ? s.path.split(',') : [], radio);
+    if (route.length < 2) return;
+    hover.push(G.polyline(route, { color: '#e8590c', weight: 2 * linkWidth(), dashArray: '8 7', interactive: false }).addTo(map));
+    route.slice(1).forEach(function (at) {
+      var dot = el('div');
+      hover.push(G.marker(at, { icon: G.divIcon({ className: 'przystanek', iconSize: [10, 10], html: dot }), keyboard: false, interactive: false }).addTo(map));
+    });
+  }
+  function routeOnHover(container) {
+    function iconOf(e) { return e.target.closest ? e.target.closest('.leaflet-marker-icon.mark') : null; }
+    container.addEventListener('mouseover', function (e) {
+      var icon = iconOf(e);
+      if (!icon) return;
+      var name = Object.keys(markers).filter(function (n) { return markers[n].getElement() === icon; })[0];
+      if (name) showRoute(name);
+    });
+    container.addEventListener('mouseout', function (e) {
+      var icon = iconOf(e);
+      if (icon && !icon.contains(e.relatedTarget)) hideRoute();
+    });
+  }
+
   function radiate(f) {
     var config = app.config();
     if (!$('fale').checked || crowd || document.hidden || !config || waves >= 3) return;  // przy kolorowych polach bez fal i kresek
@@ -692,16 +748,7 @@ window.Mapa = function (app) {
     var path = f.raw.split(':')[0].split(/[>,]/), tx = path.shift(), from = placeOf(tx);
     path.shift();  // adres docelowy to nazwa programu, nie stacja
     if (!from) return;
-    var route = [from], last = -1, q = -1;
-    path.forEach(function (hop, i) {
-      if (hop.slice(-1) === '*') last = i;
-      if (/^qA/.test(hop)) q = i;
-    });
-    path.slice(0, last + 1).concat(q < 0 ? [] : path.slice(q + 1, q + 2)).forEach(function (hop) {
-      var at = placeOf(hop.replace('*', ''));
-      if (at) route.push(at);
-    });
-    if (f.source === 'radio' && tx !== config.call && config.lat !== null) route.push([config.lat, config.lon]);
+    var route = frameRoute(tx, path, f.source === 'radio');
     var to = f.kind === 'wiadomosc' && f.to && placeOf(f.to), view = map.getBounds();
     if (!route.concat(to ? [to] : []).some(function (p) { return view.contains(p); })) return;  // poza ekranem
     if (f.source === 'aprsis' && !netTurn('wave')) return;

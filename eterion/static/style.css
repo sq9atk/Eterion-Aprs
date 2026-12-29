@@ -308,7 +308,10 @@ option { background-color: var(--bg); color: var(--ink); }
 .hint { margin: calc(4px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
 /* belka z „Zapisz” pod listą stoi w miejscu; przewija się tylko lista */
 .save { padding: calc(6px * var(--s)) calc(14px * var(--s)); border-top: 1px solid var(--line); }
-.save output { margin-left: 8px; }
+.save { display: flex; align-items: center; justify-content: flex-end; }
+.save output { margin-right: calc(10px * var(--s)); }
+/* główny guzik Ustawień: pełny kolor motywu, jak liczniki na zakładkach, żeby był widoczny */
+.save button.main, .plaski .save button.main, .wojsko .save button.main { padding: calc(7px * var(--s)) calc(16px * var(--s)); border: 0; border-radius: 3px; background: var(--kreska, var(--accent)); color: var(--bg); font-weight: 700; }
 #saved.bad { color: var(--bad); }
 
 .row { display: flex; }
@@ -521,6 +524,7 @@ summary { cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after, .wave i { animation: none; } }
 .wave { pointer-events: none; }
+.przystanek div { width: 6px; height: 6px; border: 2px solid #e8590c; border-radius: 50%; background: #fff; }
 .wave i { position: absolute; left: calc(-70px * var(--u)); top: calc(-70px * var(--u)); width: calc(140px * var(--u)); height: calc(140px * var(--u)); border: 3px solid #f2780c; border-radius: 50%; opacity: 0; animation: ping 1s steps(12) 2; }
 .wave i + i { -webkit-animation-delay: .35s; animation-delay: .35s; }
 

@@ -71,6 +71,7 @@ window.JEZYK_EN = {
   "Ramki": "Frames",
   "Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie.": "The longer the frame, the fewer parts, but the easier it is to lose one in the noise.",
   "Rozmiar liter": "Letter size",
+  "Zapisz ustawienia": "Save settings",
   "Treść depeszy": "Message text",
   "Ustawienia mapy": "Map settings",
   "Podziałka pionowa": "Vertical scale",
