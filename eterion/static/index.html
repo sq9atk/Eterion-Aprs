@@ -320,6 +320,11 @@
         <label>Siatka lokatorów <select id="siatka"><option value="1">1 poziom: JO</option><option value="2">2 poziomy: do JO90</option><option value="3">3 poziomy: do JO90mg</option><option value="4">4 poziomy: do JO90mg55</option><option value="5" selected>5 poziomów: do JO90mg55ab</option></select></label>
         <p class="hint">Siatkę włącza i wyłącza przycisk na mapie.</p>
         <label>Napisy na siatce <select id="lokatory"><option value="0">bez napisów</option><option value="1" selected>lokatory QTH</option><option value="2">współrzędne dziesiętne</option><option value="3">stopnie i minuty</option></select></label>
+        <label>Tło pod skalą <select id="skala-tlo"><option value="0" selected>brak</option><option value="1">półprzezroczyste</option><option value="2">nieprzezroczyste</option></select></label>
+        <label class="check"><input type="checkbox" id="apla"> Tło pod znakiem stacji</label>
+      </details>
+      <details class="section" id="set-mapa-opcje">
+        <summary>Mapa - opcje</summary>
         <div role="group" aria-labelledby="odczyt-opis">
           <p id="odczyt-opis">Współrzędne na górze mapy</p>
           <label class="check"><input type="checkbox" id="odczyt-qth"> Lokator QTH</label>
@@ -328,12 +333,7 @@
         </div>
         <label class="check"><input type="checkbox" id="skala-km" checked> Skala kilometrów</label>
         <label class="check"><input type="checkbox" id="skala-mile" checked> Skala mil</label>
-        <label>Tło pod skalą <select id="skala-tlo"><option value="0" selected>brak</option><option value="1">półprzezroczyste</option><option value="2">nieprzezroczyste</option></select></label>
-        <label class="check"><input type="checkbox" id="apla"> Tło pod znakiem stacji</label>
         <label class="check"><input type="checkbox" id="znaki-najechanie"> Znaki przy ikonach tylko po najechaniu myszką</label>
-      </details>
-      <details class="section" id="set-mapa-opcje">
-        <summary>Mapa - opcje</summary>
         <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach meteo</label>
         <label class="check"><input type="checkbox" id="dymki" checked> Dymki przy stacjach na mapie (szczegóły są też w bocznym panelu)</label>
         <label class="check"><input type="checkbox" id="rozsuwanie" checked> Rozsuwaj nakładające się stacje po kliknięciu</label>
