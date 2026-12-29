@@ -136,6 +136,10 @@ class Engine(object):
         self.links[source].on_sent = self.on_sent
         self.links[source].start()
 
+    def set_beacon(self, item):
+        """Zapisuje ustawienia głównego beacona."""
+        return self.set_config(dict(self.config, beacon=item))
+
     def set_beacons(self, items):
         """Zapisuje całą listę dodatkowych beaconów."""
         return self.set_config(dict(self.config, beacons=items))
@@ -201,9 +205,10 @@ class Engine(object):
     def set_config(self, raw):
         """Zgłasza ConfigError, gdy ustawienia są złe."""
         with self.config_lock:
-            if isinstance(raw, dict):  # formularz ich nie wysyła: zmieniają je tylko block() i set_beacons()
+            if isinstance(raw, dict):  # formularz ich nie wysyła: zmieniają je block(), set_beacons() i set_beacon()
                 raw = dict(raw, blocked=self.config['blocked'])
                 raw.setdefault('beacons', self.config['beacons'])
+                raw.setdefault('beacon', self.config['beacon'])
             new = cfg.validate(raw, self.config)
             old, self.config = self.config, new
             if self.config_path:

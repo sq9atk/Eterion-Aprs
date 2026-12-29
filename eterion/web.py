@@ -482,7 +482,11 @@ class Handler(BaseHTTPRequestHandler):
         self._save_settings(lambda: self.server.engine.set_config(self.posted))
 
     def _post_beacons(self, data):
-        self._save_settings(lambda: self.server.engine.set_beacons(data.get('beacons')))
+        engine = self.server.engine
+        if 'main' in data:
+            self._save_settings(lambda: engine.set_beacon(data['main']))
+        else:
+            self._save_settings(lambda: engine.set_beacons(data.get('beacons')))
 
     def _post_block(self, data):
         self._save_settings(lambda: {'blocked': self.server.engine.block(data.get('call'), data.get('on') is not False)})

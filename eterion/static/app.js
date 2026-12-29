@@ -1076,7 +1076,7 @@
     field('ascii').checked = config.ascii;
     field('transmit').checked = config.transmit;
     field('remember').checked = config.remember;
-    ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
+    ['direwolf', 'aprsis', 'smtp'].forEach(function (g) {
       Object.keys(config[g]).forEach(function (k) {
         var f = field(g + '.' + k);
         if (!f) return;
@@ -1084,12 +1084,11 @@
       });
     });
     field('smtp.password').placeholder = config.smtp.password_set ? Jezyk.t('zapisane, puste = bez zmian') : '';
-    symbols.show(config.beacon.symbol);
   }
   function readSettings() {
     function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
     var out = { call: getCall(field('call'), field('ssid')), lat: coord('lat'), lon: coord('lon'), map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value, lang: field('lang').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, ascii: field('ascii').checked, transmit: field('transmit').checked, remember: field('remember').checked };
-    ['direwolf', 'aprsis', 'beacon', 'smtp'].forEach(function (g) {
+    ['direwolf', 'aprsis', 'smtp'].forEach(function (g) {
       out[g] = {};
       Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); if (f) out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
     });
@@ -1154,12 +1153,6 @@
     var port = field('smtp.port');
     if (port.value === '587' || port.value === '465') port.value = this.value === 'ssl' ? '465' : '587';
   };
-  var symbols = Ikony.picker($('symbol-list'), $('symbol-now'), function (code) {
-    field('beacon.symbol').value = code;
-    formDirty = true;
-  });
-  $('symbols').ontoggle = symbols.build;
-
   $('mail-test').onclick = function () {
     api('/api/mail/test', {}).catch(function (e) { $('mail-state').textContent = e.message; });
   };
@@ -1300,8 +1293,9 @@
 
   // --- beacon ---
 
-  // Po każdym beaconie przez BEACON_GAP (core.py) nie można nadać następnego: przycisk szarzeje i odliczamy sekundy.
-  var BEACON_GAP = 30, beaconSending = false, beaconWaitEnd = 0, beaconTick = 0, beaconShown = '';
+  // Po wysłaniu przez chwilę samo „Wysłano”. Za ile można nadać następny, mówimy dopiero, gdy ktoś kliknie
+  // za wcześnie i program odmówi: wtedy odliczamy sekundy.
+  var SENT_SHOWN = 5000, beaconSending = false, beaconWaitEnd = 0, beaconSentEnd = 0, beaconTick = 0, beaconShown = '';
   // `parts`: czasy, z których widać tyle, ile się mieści (chowa je sam CSS); bez nich zwykły napis
   function showBeacon(text, parts) {
     var box = $('beacon-state'), key = parts ? parts.join('\n') : text;
@@ -1315,18 +1309,20 @@
     var wait = /można znów nadać za (\d+) s/.exec(error || '');
     if (wait) {
       beaconWaitEnd = Date.now() + wait[1] * 1000;
-    } else if (error) beaconWaitEnd = 0;
+      beaconSentEnd = 0;
+    } else if (error) beaconWaitEnd = beaconSentEnd = 0;
     var b = beaconState, button = $('beacon');
-    var left = Math.ceil(Math.max((beaconWaitEnd - Date.now()) / 1000, b.last ? b.last + BEACON_GAP - now() : 0));
-    button.disabled = beaconSending || left > 0;
+    var left = Math.ceil((beaconWaitEnd - Date.now()) / 1000), fresh = Date.now() < beaconSentEnd;
+    button.disabled = beaconSending;
     button.classList.toggle('liczy', left > 0);
     $('beacon-left').textContent = left > 0 ? left : '';
+    if ((left > 0 || fresh) && !beaconTick) beaconTick = setInterval(drawBeacon, 1000);
     if (left > 0) {
-      if (!beaconTick) beaconTick = setInterval(drawBeacon, 1000);
       showBeacon(Jezyk.t('Beacon można znów nadać za {0} s').replace('{0}', left));
       $('beacon-state').classList.add('licznik');
       return;
     }
+    if (fresh) return showBeacon(Jezyk.t('Wysłano'));
     clearInterval(beaconTick);
     beaconTick = 0;
     var sent = b.state === 'nadano' || b.state === 'przekazano', parts = [];
@@ -1338,7 +1334,7 @@
   }
   $('beacon').onclick = function () {
     beaconSending = this.disabled = true;
-    api('/api/beacon', {}).then(function (b) { beaconSending = false; beaconState = b; drawBeacon(); },
+    api('/api/beacon', {}).then(function (b) { beaconSending = false; beaconState = b; beaconWaitEnd = 0; beaconSentEnd = Date.now() + SENT_SHOWN; drawBeacon(); },
       function (e) { beaconSending = false; drawBeacon(e.message); });
   };
 
@@ -1347,10 +1343,8 @@
   var pathPicker = window.Sciezki({ stations: function () { return stations; }, ago: ago, distance: distance, decoders: decoders, showPath: mapa.showPath });
   field('path').oninput = function () { formDirty = true; };  // także po wybraniu z podpowiedzi
   pathPicker(field('path').parentNode, field('path'));
-  field('beacon.path').oninput = field('path').oninput;
-  pathPicker(field('beacon.path').closest('.pair'), field('beacon.path'), null, true);
 
-  // --- dodatkowe beacony ---
+  // --- lista beaconów ---
 
   var beacony = window.Beacony({
     config: function () { return config; }, saved: function (c) { useConfig(c, !formDirty, true); },

@@ -132,7 +132,8 @@
     <h2 id="beacon-dialog-title">Dodatkowy beacon</h2>
     <div class="cols">
     <div>
-    <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" spellcheck="false" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
+    <p class="caption main-only">Znak i pozycja są z sekcji Moja stacja.</p>
+    <div class="pair extra"><label>Znak <input name="call" autocomplete="off" maxlength="9" spellcheck="false" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
     <label>Opis <input name="comment" maxlength="43" autocomplete="off"></label>
     <label>Interwał (minut) <input name="minutes" inputmode="numeric" autocomplete="off"></label>
     <label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label>
@@ -141,13 +142,15 @@
     <div>
     <input type="hidden" name="symbol">
     <details id="beacon-symbols"><summary>Ikona <span id="beacon-symbol-now"></span></summary><div id="beacon-symbol-list" class="symbols"></div></details>
+    <div class="extra">
     <p class="caption">Kliknij na mapce, żeby wskazać pozycję: <span id="beacon-place"></span></p>
     <div id="beacon-map"></div>
     </div>
     </div>
-    <label class="check"><input type="checkbox" name="enabled"> Włączony</label>
+    </div>
+    <label class="check extra"><input type="checkbox" name="enabled"> Włączony</label>
     <p class="caption bad" role="status"></p>
-    <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-close">Anuluj</button><button type="button" id="beacon-delete">Usuń</button></div>
+    <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-close">Anuluj</button><button type="button" id="beacon-delete" class="extra">Usuń</button></div>
   </form>
 </div>
 <div id="query-dialog" class="veil" hidden>
@@ -304,22 +307,10 @@
       </details>
       <details class="section" id="set-beacon">
         <summary>Beacon</summary>
-        <label class="check"><input type="checkbox" name="beacon.radio"> Włącz w eter</label>
-        <label class="check"><input type="checkbox" name="beacon.net"> Włącz w net</label>
-        <div class="pair">
-          <label>Interwał <input name="beacon.minutes" inputmode="numeric"></label>
-          <label>Ścieżka <input name="beacon.path" autocomplete="off"></label>
-        </div>
-        <label>Opis <input name="beacon.comment" maxlength="43"></label>
-        <input type="hidden" name="beacon.symbol">
-        <details id="symbols"><summary>Ikona <span id="symbol-now"></span></summary><div id="symbol-list" class="symbols"></div></details>
-        <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
-      </details>
-      <details class="section" id="set-beacony">
-        <summary>Dodatkowe beacony</summary>
         <ul id="beacons"></ul>
         <p class="caption" id="beacons-state" role="status"></p>
         <button type="button" class="main" id="beacon-add">Dodaj beacon</button>
+        <label class="check"><input type="checkbox" name="ascii"> Zamieniaj polskie litery (ż na z)</label>
       </details>
       <details class="section" id="set-direwolf">
         <summary>Radio (Direwolf)</summary>

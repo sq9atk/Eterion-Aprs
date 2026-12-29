@@ -1,68 +1,91 @@
 'use strict';
-// Dodatkowe beacony: lista w Ustawieniach i okienko jednego z nich z mapką. Program zapisuje zawsze całą listę.
+// Lista beaconów w Ustawieniach i okienko jednego z nich. Pierwszy jest główny (znak i pozycja stacji, nie da się
+// go usunąć), pod nim dodatkowe, z mapką; z tych program zapisuje zawsze całą listę.
 window.Beacony = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, symbol = Pomoc.symbol, twice = Pomoc.twice;
   var dialog = $('beacon-dialog'), form = dialog.firstElementChild, fields = form.elements, status = form.querySelector('[role=status]');
   var small = null, marker = null, at = null, edited = -1;
-  var waits = {};  // znak: do kiedy po nadaniu przycisk jest szary (BEACON_GAP w core.py)
+  var MAIN = -2;  // numer głównego beacona; dodatkowe mają numery z listy, a -1 to nowy
+  // znak: do kiedy przy nim napis „Wysłano” (sent) albo odliczanie po kliknięciu za wcześnie (wait)
+  var notes = {};
 
   function list() { return (app.config() && app.config().beacons || []).slice(); }
   function save(items) { return api('/api/beacons', { beacons: items }).then(app.saved); }
+  function main() {
+    var config = app.config(), out = { call: config.call };
+    Object.keys(config.beacon).forEach(function (k) { out[k] = config.beacon[k]; });
+    return out;
+  }
   function ways(b) {
     return [b.radio ? Jezyk.t('eter') : '', b.net ? Jezyk.t('net') : ''].filter(Boolean).join(', ');
   }
 
   function row(b, i) {
-    var li = el('li'), on = li.appendChild(el('input')), open = li.appendChild(el('button')), send = li.appendChild(el('button', 'send main')), frames = li.appendChild(el('button', 'pakiety'));
-    on.type = 'checkbox';
-    on.checked = b.enabled;
-    on.title = Jezyk.t('Włączony');
-    on.setAttribute('aria-label', Jezyk.t('Włączony') + ': ' + b.call);
-    on.oninput = function (e) { e.stopPropagation(); };  // to nie jest pole formularza Ustawień
-    on.onchange = function (e) {
-      e.stopPropagation();
-      var items = list();
-      items[i] = JSON.parse(JSON.stringify(b));
-      items[i].enabled = on.checked;
-      save(items).catch(function (e) { on.checked = !on.checked; $('beacons-state').textContent = e.message; });
-    };
+    var li = el('li'), on = li.appendChild(el(i === MAIN ? 'span' : 'input', 'on')), open = li.appendChild(el('button')), send = li.appendChild(el('button', 'send main'));
+    var frames = li.appendChild(el(i === MAIN ? 'span' : 'button', 'pakiety'));  // przy głównym puste miejsce trzyma kolumny
+    if (i !== MAIN) {
+      on.type = 'checkbox';
+      on.checked = b.enabled;
+      on.title = Jezyk.t('Włączony');
+      on.setAttribute('aria-label', Jezyk.t('Włączony') + ': ' + b.call);
+      on.oninput = function (e) { e.stopPropagation(); };  // to nie jest pole formularza Ustawień
+      on.onchange = function (e) {
+        e.stopPropagation();
+        var items = list();
+        items[i] = JSON.parse(JSON.stringify(b));
+        items[i].enabled = on.checked;
+        save(items).catch(function (e) { on.checked = !on.checked; $('beacons-state').textContent = e.message; });
+      };
+      frames.type = 'button';
+      frames.title = Jezyk.t('Pakiety');
+      frames.setAttribute('aria-label', Jezyk.t('Pakiety') + ': ' + b.call);
+      frames.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>';
+      frames.onclick = function () { app.packets('/api/beacon-frames/' + encodeURIComponent(b.call)); };
+    }
     open.type = 'button';
     open.appendChild(symbol(b.symbol));
     var text = open.appendChild(el('span', 'text'));
-    text.appendChild(el('b', '', b.call));
-    text.appendChild(el('small', '', [b.comment, Jezyk.t('minut:') + ' ' + b.minutes, ways(b)].filter(Boolean).join(' · ')));
+    var name = text.appendChild(el('b', '', b.call || Jezyk.t('Beacon główny')));
+    var note = name.appendChild(el('em')), timer = 0;
+    var about = [b.comment, Jezyk.t('minut:') + ' ' + b.minutes, ways(b) || Jezyk.t('wyłączony')];
+    if (i === MAIN) about.unshift(Jezyk.t('główny'));
+    text.appendChild(el('small', '', about.filter(Boolean).join(' · ')));
     open.appendChild(el('span', 'go', '›'));
     open.onclick = function () { show(i); };
     send.type = 'button';
     send.title = Jezyk.t('Nadaj teraz');
     send.setAttribute('aria-label', Jezyk.t('Nadaj teraz') + ': ' + b.call);
+    send.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-piorun"/></svg>';
     function paint() {
-      var left = Math.ceil(((waits[b.call] || 0) - Date.now()) / 1000);
-      send.disabled = left > 0;
-      send.innerHTML = left > 0 ? '' : '<svg class="ico" aria-hidden="true"><use xlink:href="#i-piorun"/></svg>';
-      if (left > 0) { send.textContent = left; setTimeout(function () { if (document.contains(send)) paint(); }, 1000); }
+      var n = notes[b.call] || {}, left = Math.ceil(((n.wait || 0) - Date.now()) / 1000);
+      note.textContent = left > 0 ? Jezyk.t('Nowy za {0} s').replace('{0}', left) : n.sent > Date.now() ? Jezyk.t('Wysłano') : '';
+      clearTimeout(timer);
+      if (note.textContent) timer = setTimeout(function () { if (document.contains(note)) paint(); }, 1000);
     }
     send.onclick = function () {
       send.disabled = true;
-      api('/api/beacon', { call: b.call }).then(function () {
-        waits[b.call] = Date.now() + 30000;
-        $('beacons-state').textContent = Jezyk.t('Nadano {0}').replace('{0}', b.call);
+      $('beacons-state').textContent = '';
+      api('/api/beacon', i === MAIN ? {} : { call: b.call }).then(function () {
+        send.disabled = false;
+        notes[b.call] = { sent: Date.now() + 5000 };
         paint();
-      }, function (e) { $('beacons-state').textContent = e.message; paint(); });
+      }, function (e) {
+        var wait = /można znów nadać za (\d+) s/.exec(e.message);
+        send.disabled = false;
+        if (wait) notes[b.call] = { wait: Date.now() + wait[1] * 1000 };
+        else $('beacons-state').textContent = e.message;
+        paint();
+      });
     };
     paint();
-    frames.type = 'button';
-    frames.title = Jezyk.t('Pakiety');
-    frames.setAttribute('aria-label', Jezyk.t('Pakiety') + ': ' + b.call);
-    frames.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>';
-    frames.onclick = function () { app.packets('/api/beacon-frames/' + encodeURIComponent(b.call)); };
     return li;
   }
   function draw() {
     var box = $('beacons'), items = list();
     box.textContent = '';
+    box.appendChild(row(main(), MAIN));
     items.forEach(function (b, i) { box.appendChild(row(b, i)); });
-    $('beacons-state').textContent = items.length ? '' : Jezyk.t('Nie ma jeszcze dodatkowych beaconów.');
+    $('beacons-state').textContent = '';
   }
 
   // --- okienko ---
@@ -88,12 +111,15 @@ window.Beacony = function (app) {
 
   var icons = Ikony.picker($('beacon-symbol-list'), $('beacon-symbol-now'), function (code) {
     fields.symbol.value = code;
-    if (at) place(at.lat, at.lon);
+    if (small) place(at.lat, at.lon);
   });
   $('beacon-symbols').ontoggle = icons.build;
 
+  function part(name, hidden) {
+    Array.prototype.forEach.call(form.querySelectorAll(name), function (node) { node.hidden = hidden; });
+  }
   function show(i) {
-    var config = app.config(), b = list()[i] || { call: config.call.split('-')[0], symbol: '/-', comment: '', path: config.beacon.path,
+    var config = app.config(), b = i === MAIN ? main() : list()[i] || { call: config.call.split('-')[0], symbol: '/-', comment: '', path: config.beacon.path,
       minutes: 30, radio: true, net: true, enabled: true, lat: config.lat, lon: config.lon };
     edited = i;
     form.reset();
@@ -102,16 +128,22 @@ window.Beacony = function (app) {
     ['radio', 'net', 'enabled'].forEach(function (k) { fields[k].checked = b[k]; });
     icons.show(b.symbol);
     $('beacon-symbols').open = false;
+    part('.extra', i === MAIN);
+    part('.main-only', i !== MAIN);
     $('beacon-delete').hidden = i < 0;
+    $('beacon-dialog-title').textContent = Jezyk.t(i === MAIN ? 'Beacon główny' : 'Dodatkowy beacon');
     status.textContent = '';
     dialog.hidden = false;
     form.scrollTop = 0;
-    showMap(b.lat === null ? 52.1 : b.lat, b.lon === null ? 19.4 : b.lon);
-    fields.call.focus();
+    if (i === MAIN) fields.comment.focus();
+    else {
+      showMap(b.lat === null ? 52.1 : b.lat, b.lon === null ? 19.4 : b.lon);
+      fields.call.focus();
+    }
   }
   function close() { dialog.hidden = true; paths.close(); dropMap(); }
-  function done(items) {
-    return save(items).then(function () { close(); draw(); }, function (e) { status.textContent = e.message; });
+  function done(saving) {
+    return saving.then(function () { close(); draw(); }, function (e) { status.textContent = e.message; });
   }
 
   app.callFields(fields.call, fields.ssid);
@@ -121,16 +153,21 @@ window.Beacony = function (app) {
   twice($('beacon-delete'), Jezyk.t('Na pewno?'), function () {
     var items = list();
     items.splice(edited, 1);
-    done(items);
+    done(save(items));
   });
   Pomoc.onEscape(4, function () { return !dialog.hidden; }, close);
   form.onsubmit = function (e) {
     e.preventDefault();
-    var items = list(), entry = { call: app.getCall(fields.call, fields.ssid).toUpperCase(), lat: at.lat, lon: at.lon,
-      comment: fields.comment.value, path: fields.path.value, minutes: fields.minutes.value, symbol: fields.symbol.value,
-      radio: fields.radio.checked, net: fields.net.checked, enabled: fields.enabled.checked };
+    var entry = { comment: fields.comment.value, path: fields.path.value, minutes: fields.minutes.value, symbol: fields.symbol.value,
+      radio: fields.radio.checked, net: fields.net.checked };
+    if (edited === MAIN) return done(api('/api/beacons', { main: entry }).then(app.saved));
+    entry.call = app.getCall(fields.call, fields.ssid).toUpperCase();
+    entry.lat = at.lat;
+    entry.lon = at.lon;
+    entry.enabled = fields.enabled.checked;
+    var items = list();
     if (edited < 0) items.push(entry); else items[edited] = entry;
-    done(items);
+    done(save(items));
   };
 
   return { draw: draw };
