@@ -6,15 +6,15 @@ var prostaLayer = (function () {
   var LIGHT = { land: '#f3f1ec', water: '#a9cfe6', country: '#8a6d9e', region: '#c3b1d0', text: '#26343a', halo: '#f3f1ec',
     road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] };
   var DARK = { dark: true, land: '#232a2e', water: '#16405a', country: '#9b7fb0', region: '#594a68', text: '#dbe5e7', halo: '#232a2e',
-    road: ['#c9713f', '#b98a3c', '#a89446', '#6d7478', '#535a5f'] };
+    road: ['#975c3a', '#8c6d38', '#80743f', '#6d7478', '#535a5f'] };
   var ARMY = { dark: true, land: '#10160b', water: '#0c2320', country: '#6e6b5a', region: '#3d3b2d', text: '#a8a07a', halo: '#10160b',
-    road: ['#605d4c', '#535041', '#585234', '#3d3b25', '#2d2d1c'] };
+    road: ['#484838', '#3f3f31', '#424028', '#3d3b25', '#2d2d1c'] };
   var SEA = { dark: true, land: '#0e2a3d', water: '#124a61', country: '#2f8a79', region: '#22505c', text: '#a9bfca', halo: '#0a2030',
-    road: ['#7d6636', '#6a5a3a', '#51604f', '#33526a', '#254259'] };
+    road: ['#5c5438', '#4e4c3b', '#3d504a', '#33526a', '#254259'] };
   var CREAM = { land: '#f0e6d2', water: '#a9c9c4', country: '#8a5a44', region: '#c9ae94', text: '#3b3028', halo: '#f5eddd',
     road: ['#c4572e', '#d58436', '#d9a94a', '#b5a180', '#cbbb9d'] };
   var ETERION_DARK = { dark: true, land: '#132a52', water: '#17478a', country: '#8f7c1e', region: '#24427a', text: '#a8b6d4', halo: '#132a52',
-    road: ['#857420', '#73662a', '#5d5c3c', '#37507d', '#2a4470'] };
+    road: ['#635e2f', '#565436', '#474d43', '#37507d', '#2a4470'] };
   var ETERION_LIGHT = { land: '#eef4fc', water: '#7fb4e4', country: '#2f6fc4', region: '#7f9fd0', text: '#1a2d52', halo: '#eef4fc',
     road: ['#d9b200', '#c9a400', '#2f63b8', '#8fa6cf', '#b9c9e4'] };
 
