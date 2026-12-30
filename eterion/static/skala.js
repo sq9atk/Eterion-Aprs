@@ -1,6 +1,6 @@
 'use strict';
 // Podziałka mapy: kilometry u góry, mile pod spodem, obie od tego samego zera i z tą samą liczbą.
-// Pionowa („Podziałka pionowa”) stoi obok siebie, z zerem na dole. Każdą można wyłączyć osobno. Dłuższa (mile) zajmuje przy 100% do 65% szerokości mapy; „Skala” w „Wymiarach” zmienia
+// W pionowej („Podziałka pionowa”) mile stoją z lewej, kilometry z prawej, osiami do siebie, z zerem na dole. Każdą można wyłączyć osobno. Dłuższa (mile) zajmuje przy 100% do 65% szerokości mapy; „Skala” w „Wymiarach” zmienia
 // długość, liczby i kreski. Jedna dla obu silników; kolory ma w style.css wg kolorów mapy.
 window.Skala = function () {
   var MILE = 1609.344;
@@ -17,7 +17,7 @@ window.Skala = function () {
     var row = el('div', 'skala-' + kind, box), ticks = [], labels = [];
     for (var i = 0; i <= 8; i++) ticks[i] = el('i', '', row);
     for (i = 0; i <= 2; i++) (labels[i] = el('span', '', row)).style.left = i * 50 + '%';
-    return { row: row, ticks: ticks, labels: labels };
+    return { row: row, ticks: ticks, labels: labels, unit: el('b', '', row) };
   }
   // największa „okrągła” liczba nie większa niż most
   function nice(most) {
@@ -37,9 +37,12 @@ window.Skala = function () {
       label.style.left = pion ? '' : i * 50 + '%';
       label.style.top = pion ? 100 - i * 50 + '%' : '';
     });
-    var longest = 0;
+    // pionowa ma przy kreskach same liczby, a jednostkę raz pod spodem, żeby nie była szeroka
+    r.unit.textContent = unit;
+    r.unit.hidden = !pion;
+    var longest = pion ? unit.length : 0;
     r.labels.forEach(function (label, i) {
-      label.textContent = String(Math.round(total * i * 500) / 1000).replace('.', ',') + ' ' + unit;
+      label.textContent = String(Math.round(total * i * 500) / 1000).replace('.', ',') + (pion ? '' : ' ' + unit);
       longest = Math.max(longest, label.textContent.length);
     });
     // pionowa jest tak szeroka jak jej liczby, żeby tło pod nią nie wystawało

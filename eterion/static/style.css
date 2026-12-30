@@ -843,14 +843,20 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 /* kreski na przemian: pełne na zerze, połowie i końcu, średnie na ćwiartkach, niskie między nimi */
 .skala i:nth-of-type(4n+3) { height: calc(8px * var(--ku)); }
 .skala i:nth-of-type(even) { height: calc(5px * var(--ku)); }
-/* pionowa: kilometry i mile obok siebie, zero na dole, kreski w prawo */
-.skala.pion > div { display: inline-block; vertical-align: bottom; height: 0; margin: 0 4px 0 0; }
+/* pionowa: mile z lewej, kilometry z prawej, zero na dole, osie obok siebie, a kreski i liczby na zewnątrz */
+.skala.pion { display: -webkit-flex; display: flex; -webkit-align-items: flex-end; align-items: flex-end; padding-bottom: 1.9em; }  /* miejsce na jednostki */
+.skala.pion > div { height: 0; margin: 0; }
 .skala.pion > div[hidden] { display: none; }
 .skala.pion > div::before { left: 0; right: auto; top: 0; bottom: -1px; width: 1px; height: auto; }
 .skala.pion i { left: 0; bottom: auto; width: calc(11px * var(--ku)); height: 1px; }
 .skala.pion i:nth-of-type(4n+3) { width: calc(8px * var(--ku)); height: 1px; }
 .skala.pion i:nth-of-type(even) { width: calc(5px * var(--ku)); height: 1px; }
 .skala.pion span { left: calc(14px * var(--ku)); bottom: auto; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+.skala.pion > .skala-mile:not(.sama) { -webkit-order: -1; order: -1; margin-right: 3px; }  /* sama rysuje się jak kilometrowa */
+.skala.pion > .skala-mile:not(.sama)::before, .skala.pion > .skala-mile:not(.sama) i { left: auto; right: 0; }
+.skala.pion > .skala-mile:not(.sama) span { left: auto; right: calc(14px * var(--ku)); }
+.skala.pion b { position: absolute; top: 100%; left: 4px; margin-top: .7em; font-weight: normal; }  /* jednostka pod zerem, tuż przy osi */
+.skala.pion > .skala-mile:not(.sama) b { left: auto; right: 4px; }
 
 /* Ikony zakładek i przycisków: widać je dopiero w małym oknie, zamiast napisów */
 .ico { display: none; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
