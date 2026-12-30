@@ -76,7 +76,13 @@ header #fullscreen { flex: none; }
 .dialog .caption span { display: inline-block; vertical-align: middle; }
 .dialog select { display: block; width: 100%; margin-top: 2px; }
 .dialog input[type=range] { padding: 0; border: 0; }
-.dialog textarea[name=caption] { resize: none; font: inherit; line-height: 1.3em; }
+/* rozciąga się w pionie za róg, od 2 wierszy do potrójnej wysokości */
+.dialog textarea[name=caption] { resize: vertical; font: inherit; line-height: 1.3em; min-height: calc(2.6em + 12px * var(--s) + 2px); max-height: calc((2.6em + 12px * var(--s) + 2px) * 3); }
+.dialog .clearable { position: relative; display: block; }
+.dialog .clearable textarea { padding-right: calc(28px * var(--u, 1)); }
+.dialog .clearable button { position: absolute; top: 3px; right: 1px; width: calc(26px * var(--u, 1)); padding: 2px 0; border: 0; background: none; color: var(--dim); }
+.dialog .clearable button:hover { color: var(--ink); }
+.dialog .clearable :placeholder-shown + button { display: none; }  /* krzyżyk tylko wtedy, gdy jest co czyścić */
 .dialog .row { margin-bottom: calc(8px * var(--s)); }
 /* „Wymiary” nie zasłania reszty: bez tła, nad mapą i pod okienkami, które czekają na odpowiedź */
 #sizes-window { position: fixed; z-index: 1900; overflow-x: hidden; width: calc(320px * var(--m)); }
@@ -99,7 +105,12 @@ header #fullscreen { flex: none; }
 #image-work .look { flex: none; width: 256px; margin-right: calc(16px * var(--s)); }
 #image-work .picture { position: relative; display: flex; align-items: center; justify-content: center; height: 256px; margin: 0 0 calc(8px * var(--s)); border-radius: 3px; background: var(--soft); }
 #image-work .zoom { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; justify-content: flex-end; pointer-events: none; }
+#image-work .tune { position: absolute; left: 4px; right: 4px; top: 4px; display: flex; justify-content: space-between; pointer-events: none; }
+#image-work .picture .ico { display: inline-block; }
+#image-work .tune > span { display: flex; pointer-events: auto; }
 #image-work .zoom button { pointer-events: auto; }
+#image-work .picture b { min-width: 2em; margin-left: calc(4px * var(--s)); font-weight: 600; text-align: right; }
+#image-work .picture .name { display: flex; align-items: center; padding: 0 calc(5px * var(--s)); border-radius: 3px; background: var(--bg); font-size: calc(13px * var(--t)); }  /* tło tylko pod ikonką i liczbą, jak przy zoomie */
 #image-work .obok { display: flex; flex-wrap: wrap; align-items: center; }
 #image-work .obok > span { display: block; margin: 0 auto 0 0; padding-right: calc(10px * var(--s)); }
 #image-shades { display: inline-block; }
@@ -108,7 +119,7 @@ header #fullscreen { flex: none; }
 #image-shades button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
 #image-size { align-self: center; margin-right: auto; padding: 0 calc(5px * var(--s)); border-radius: 3px; background: var(--bg); font-size: calc(13px * var(--t)); white-space: nowrap; }
 #image-size:empty { display: none; }
-#image-work .zoom button { width: calc(26px * var(--m)); margin: 0 0 0 4px; padding: 0; line-height: calc(24px * var(--m)); opacity: .85; background: var(--bg); }
+#image-work .picture button { width: calc(26px * var(--m)); margin: 0 0 0 4px; padding: 0; line-height: calc(24px * var(--m)); opacity: .85; background: var(--bg); }
 #image-view { max-width: 100%; max-height: 100%; }  /* obrazki do 600 punktów w polu 256 */
 #image-view.movable { cursor: move; touch-action: none; }
 #image-work .picture.liczy::after { content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -16px 0 0 -16px; border: 4px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin 1s steps(10) infinite; }
@@ -891,8 +902,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
 .radios { margin: calc(8px * var(--s)) 0; }
 .radios > span { display: block; }
-.section .radios label, .dialog .radios label { display: block; margin: 0; cursor: pointer; }
-.dialog .radios.levels label { display: inline-block; margin-right: calc(12px * var(--s)); }
+.section .radios label { display: block; margin: 0; cursor: pointer; }
 .grid-label { pointer-events: none; }
 .grid-label { --t: 1.235; }  /* napisy siatki: stały rozmiar, zmienia go tylko „Lokatory” (--lk) */
 .grid-label span { position: absolute; left: 4px; bottom: 2px; white-space: pre; font: 600 calc(11px * var(--t) * var(--lk, 1)) "Barlow", "DejaVu Sans", sans-serif; color: #2f5368; opacity: .8; text-shadow: 0 0 3px #fff, 0 0 2px #fff; }

@@ -36,6 +36,8 @@
   <symbol id="i-obrazek" viewBox="0 0 16 16"><path d="M1.5 2.500h13v11h-13zM1.500 11.500l3.700-4.500 3 3.600 2.100-2.300 4.200 4.200"/><circle cx="11" cy="5.500" r="1.200"/></symbol>
   <symbol id="i-wyslij" viewBox="0 0 16 16"><path d="M14.500 1.500L1.500 6l5.500 3 3 5.500zM14.500 1.500L7 9"/></symbol>
   <symbol id="i-pobierz" viewBox="0 0 16 16"><path d="M8 2v8.500M4.500 7.500L8 11l3.500-3.500M2.500 14h11"/></symbol>
+  <symbol id="i-jasnosc" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.400 1.400M11.600 11.600L13 13M13 3l-1.400 1.400M4.400 11.600L3 13"/></symbol>
+  <symbol id="i-hdr" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path fill="currentColor" d="M8 2a6 6 0 0 1 0 12z"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 16 16"><path d="M7 1.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11M11 11l3.500 3.500"/></symbol>
   <symbol id="i-przesun" viewBox="0 0 16 16"><path d="M8 1.500v13M1.500 8h13M6 3.500l2-2 2 2M6 12.500l2 2 2-2M3.500 6l-2 2 2 2M12.500 6l2 2-2 2"/></symbol>
   <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
@@ -83,34 +85,32 @@
     <div id="image-library-part" hidden>
       <div id="image-library" class="picks"></div>
     </div>
-    <label>Własny plik (można przeciągnąć zdjęcie na to okno) <input type="file" name="file" accept="image/*"></label>
+    <div class="row"><button type="button" id="image-pick" title="Można też przeciągnąć zdjęcie na to okno">Wybierz obrazek</button><input type="file" name="file" accept="image/*" hidden></div>
     <div id="image-work" hidden>
       <div class="look">
-        <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas><div class="zoom" title="Powiększanie kadru. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki."><span id="image-size"></span><button type="button" id="image-zoom-out" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" aria-label="Powiększ">+</button></div></div>
-        <input type="hidden" name="zoom" value="100">
+        <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas><div class="tune"><span title="Jasność obrazka"><span class="name"><svg class="ico" aria-hidden="true"><use xlink:href="#i-jasnosc"/></svg><b id="image-light-level">0</b></span><button type="button" id="image-light-down" title="Ciemniej" aria-label="Ciemniej">−</button><button type="button" id="image-light-up" title="Jaśniej" aria-label="Jaśniej">+</button></span><span title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa też przy rysunku."><span class="name"><svg class="ico" aria-hidden="true"><use xlink:href="#i-hdr"/></svg><b id="image-hdr-level">0</b></span><button type="button" id="image-hdr-down" title="Słabszy HDR" aria-label="Słabszy HDR">−</button><button type="button" id="image-hdr-up" title="Mocniejszy HDR" aria-label="Mocniejszy HDR">+</button></span></div><div class="zoom" title="Powiększanie kadru. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki."><span id="image-size"></span><span class="name" title="Powiększenie"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg><b id="image-zoom-level">100%</b></span><button type="button" id="image-zoom-out" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" aria-label="Powiększ">+</button></div></div>
+        <input type="hidden" name="zoom" value="100"><input type="hidden" name="light" value="0"><input type="hidden" name="hdr" value="50">
         <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Negatyw</button></div>
       </div>
       <div class="controls">
-        <label>Tekst na obrazku <textarea name="caption" rows="2" maxlength="200" autocomplete="off"></textarea></label>
+        <label>Tekst na obrazku <span class="clearable"><textarea name="caption" rows="2" maxlength="200" autocomplete="off" placeholder=" "></textarea><button type="button" id="caption-clear" title="Wyczyść" aria-label="Wyczyść">✕</button></span></label>
         <div class="radios obok" role="group" aria-label="Rozmiar liter"><span>Rozmiar liter</span><button type="button" id="image-font-down" title="Mniejsze" aria-label="Mniejsze">−</button> <button type="button" id="image-font-up" title="Większe" aria-label="Większe">+</button><input type="hidden" name="font" value="zwykla"></div>
         <div class="radios obok" role="group" aria-label="Pozycja"><span>Pozycja</span><button type="button" id="image-text-down" title="Niżej" aria-label="Niżej">−</button> <button type="button" id="image-text-up" title="Wyżej" aria-label="Wyżej">+</button><input type="hidden" name="at" value="100"></div>
-        <label class="check"><input type="checkbox" name="band" checked> Apla na 100% szerokości</label>
+        <label class="check"><input type="checkbox" name="band" checked> Tło tekstu</label>
         <div class="radios obok"><span>Tło</span><div id="image-shades" role="group" aria-label="Tło"></div></div>
         <label class="check" title="Litery są czarne na jasnym i białe na ciemnym tle, a obwódka ma kolor przeciwny. Bez niej napis na zdjęciu może ginąć."><input type="checkbox" name="outline" checked> Obwódka tekstu</label>
-        <div class="radios" role="radiogroup" aria-label="Kwantyzacja"><span>Kwantyzacja</span><label><input type="radio" name="look" value="kreska"> Rysunek</label><label><input type="radio" name="look" value="zdjecie" checked> Floyd-Steinberg</label><label><input type="radio" name="look" value="bayer"> Bayer</label><label><input type="radio" name="look" value="plamy"> Plamy</label></div>
-        <label>Jasność <input type="range" name="light" min="-100" max="100" value="0"></label>
-        <label title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa też przy rysunku.">Szczegóły zdjęcia (HDR) <input type="range" name="hdr" min="0" max="100" value="50"></label>
+        <label>Kwantyzacja <select name="look"><option value="plamy">Plamy</option><option value="kreska">Rysunek</option><option value="bayer">Bayer</option><option value="zdjecie" selected>Floyd-Steinberg</option></select></label>
       </div>
       <div class="controls">
         <label>Rozmiar <select name="side"><option value="32">32</option><option value="64">64</option><option value="128" selected>128</option><option value="256">256</option></select></label>
         <label title="Więcej stopni to ładniejszy obrazek, ale więcej ramek. 2 to czarno-biały.">Stopnie szarości <select name="levels"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label>
         <label title="Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie.">Długość ramki (bajtów) <select name="frames"><option value="short">78</option><option value="long">217</option><option value="256" selected>256</option></select></label>
         <p class="caption">Dłuższe ramki łatwiej giną przy słabym sygnale.</p>
-        <div class="radios levels" role="radiogroup" aria-label="Kompresja" title="Mocna daje zwykle krótszy obrazek: czarno-biały o 4–7%, w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca potrzebuje tej samej wersji i rozpoznaje ją sam."><span>Kompresja</span><label><input type="radio" name="packing" value="zwykla"> Słaba</label><label><input type="radio" name="packing" value="mocna" checked> Mocna</label></div>
+        <label title="Mocna daje zwykle krótszy obrazek: czarno-biały o 4–7%, w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca potrzebuje tej samej wersji i rozpoznaje ją sam.">Kompresja <select name="packing"><option value="zwykla">Słaba</option><option value="mocna" selected>Mocna</option></select></label>
       </div>
     </div>
     <p id="image-info" role="status"></p>
-    <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-check" title="Skompresuj i pokaż, ile ramek pójdzie i jak długo, bez wysyłania" disabled>Przelicz</button><button type="button" id="image-close">Zamknij</button></div>
+    <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-close">Zamknij</button></div>
   </form>
 </div>
 <div id="send-dialog" class="veil" hidden>
