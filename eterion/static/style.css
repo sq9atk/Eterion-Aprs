@@ -155,7 +155,8 @@ header .link:hover { background: #ffffff1c; }
 #remote-follow[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 #remote-log { flex: 1 0 100%; max-height: 24vh; overflow-y: auto; list-style: none; margin: calc(5px * var(--s)) 0 0; padding: calc(5px * var(--s)) 0 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; cursor: text; }
 #search-box { position: relative; display: flex; align-items: center; margin: 0 0 0 auto; }
-header #search { width: calc(113px * var(--m)); min-width: 0; padding: calc(4px * var(--s)) calc(26px * var(--u)) calc(4px * var(--s)) calc(8px * var(--s)); border: 0; border-radius: 3px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
+#search-box .ico { position: absolute; left: calc(8px * var(--s)); display: block; width: calc(14px * var(--u)); height: calc(14px * var(--u)); color: #c6d3d6; pointer-events: none; }  /* kliknięcie lupki trafia w pole */
+header #search { width: calc(133px * var(--m)); min-width: 0; padding: calc(4px * var(--s)) calc(26px * var(--u)) calc(4px * var(--s)) calc(8px * var(--s) + 20px * var(--u)); border: 0; border-radius: 3px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
 header #search:placeholder-shown { padding-right: calc(4px * var(--s)); }  /* puste pole nie ma krzyżyka, więc napis bierze jego miejsce */
 #search::placeholder { color: #c6d3d6; }
 #search::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }  /* mamy własny krzyżyk; nowszy WebKit chowa swój dopiero przez display */
@@ -915,9 +916,10 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 :root.mini .dialog .move, :root.mini .dialog .shut { top: calc(2px * var(--u)); }
 :root.mini .dialog h2 { margin-top: -3px; padding-bottom: calc(10px * var(--s) + 3px); }
 /* w telefonie szukajka ma własny, drugi wiersz */
-.mini #search-box { order: 1; flex: 1 1 60%; max-width: none; margin: calc(6px * var(--s)) 0 0; }
-.mini header #fullscreen { order: 2; margin-top: calc(6px * var(--s)); }
-.mini header::after { content: ""; order: 0; flex: 0 0 100%; }  /* tu łamie się belka */
+.mini header #fullscreen { margin-left: auto; }
+.mini header::after { content: ""; order: 1; flex: 0 0 100%; }  /* tu łamie się belka */
+.mini #search-box { order: 2; flex: 1 1 96px; max-width: none; margin: calc(6px * var(--s)) 0 0; }
+.mini header #beacon-state, .mini header #lost { order: 3; flex: 0 1 auto; max-width: 60%; margin-top: calc(6px * var(--s)); }  /* komunikaty obok szukajki */
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
 .radios { margin: calc(8px * var(--s)) 0; }
@@ -974,7 +976,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .jasny .link i { box-shadow: inset 0 0 0 1px #00000070; }
 .jasny .link.polaczono i, .jasny #link-mail.laczenie i { background: #1f9d55; box-shadow: 0 0 6px 1px #1f9d5580; }
 .jasny header #search { color: var(--ink); }
-.jasny #search::placeholder, .jasny header #search-clear, .jasny #beacon-state { color: var(--dim); }
+.jasny #search::placeholder, .jasny #search-box .ico, .jasny header #search-clear, .jasny #beacon-state { color: var(--dim); }
 .jasny header #search-clear:hover { color: var(--ink); }
 .jasny #lost { color: var(--bad); }
 .jasny #pasek { --p-bg: #eef3f3; --p-ink: #14262d; --p-dim: #5a6e74; --p-glow: #0b7a75; --p-line: #c9d6d6; --p-radio: #178344; --p-aprsis: #6a4fb3; --p-nadane: #b35300; --p-tx: #d61f14; --p-off: #00000021; }
