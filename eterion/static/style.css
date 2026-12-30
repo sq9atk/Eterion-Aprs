@@ -905,7 +905,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
 .mini header #search { width: 100%; }
-.mini #tab-stations .filters:first-child { padding-top: calc(10px * var(--s) + 16px * (var(--u, 1) - 1)); padding-bottom: calc(10px * var(--s) + 16px * (var(--u, 1) - 1)); }
+.mini .tab > .filters:first-child { padding-top: calc(14px * var(--s) + 16px * (var(--u, 1) - 1)); padding-bottom: calc(14px * var(--s) + 16px * (var(--u, 1) - 1)); }
 .mini #search-box { flex: 0 1 64px; min-width: 60px; }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
