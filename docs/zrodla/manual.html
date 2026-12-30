@@ -32,7 +32,7 @@
 <figcaption>Eterion's two routes: over radio and over the internet. You can use one or both.</figcaption></figure>
 <h2>What it can do</h2>
 <div class="karty">
-<div><b>Images over APRS</b>Small drawings and photos in ordinary frames, up to 600 points and 6 shades of grey.</div>
+<div><b>Images over APRS</b>Small drawings and photos in ordinary frames, up to 256 points and 6 shades of grey.</div>
 <div><b>Radio and internet</b>Radio only without internet, APRS-IS only without a radio, or everything at once.</div>
 <div><b>Map without internet</b>The simple and vector maps are built into the program, with terrain relief and a locator grid.</div>
 <div><b>Messages and bulletins</b>Conversations with acknowledgements, long texts with compression, messages to everyone.</div>
@@ -231,8 +231,8 @@ KISSPORT 8001</pre>
 <h2>Long messages and compression</h2>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/dluga.jpg"><figcaption>A long message with compression and the message field.</figcaption></figure>
 <p>A single APRS message holds at most 67 characters. The program splits a longer text, up to 500 characters, into several messages by itself, and Eterion at the other end joins them into one bubble. Other programs will show them separately.</p>
-<p><b>Compress text</b> below the field lets you send up to 5000 characters in far fewer frames, e.g. 1185 characters in 5 instead of 19. The tick is remembered separately for each conversation. <b>Frame length</b> is chosen as for images: 78, 217 and 256 go over radio and net, while 512 and 1024 are test sizes and go only over radio, without digis. When compression gains nothing, the message is sent the ordinary way.</p>
-<p>The recipient requests lost parts by itself, just as with images. Below the field you see how many frames will be sent and how many characters are left to the limit. The line above the field changes its height, from 2 lines to 70% of the window height; a double-click restores 2.</p>
+<p><b>Compression</b> below the field lets you send up to 5000 characters in far fewer frames, e.g. 1185 characters in 5 instead of 19. The tick is remembered separately for each conversation. <b>Frame length</b> is chosen as for images: 78, 217 and 256 go over radio and net, while 512 and 1024 are test sizes and go only over radio, without digis. When compression gains nothing, the message is sent the ordinary way.</p>
+<p>The recipient requests lost parts by itself, just as with images. Below the field you see how many characters are left to the limit; the number of frames appears after you click <b>Send</b>, once the text is compressed. The line above the field changes its height, from 2 lines to 70% of the window height; a double-click restores 2.</p>
 <p class="uwaga wazne"><b>Compatibility:</b> only Eterion 1.5.0 or newer can read compressed text, and both sides must have transmitting enabled. When the other station uses a different program, Eterion warns you. This is not encryption: the format is public.</p></div>
 
 <h1>Images and photos</h1>
@@ -242,24 +242,25 @@ KISSPORT 8001</pre>
 <figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>A photo prepared for sending.</figcaption></figure>
 <ol>
 <li>Choose your own file, an image sent earlier or <b>Text only</b>.</li>
-<li>Choose “air” and “net” and set the size (20–600 points; above 256 the recipient needs version 1.5.1, build 23 or newer) and the grayscale levels (2–6). The default is a dithered photo, 4 shades, 256-byte frames and stronger compression; the program remembers what you choose.</li>
+<li>Set the size (32, 64, 128 or 256 points) and the grayscale levels (2–6). The default is a dithered photo, 4 shades, 256-byte frames and stronger compression; the program remembers what you choose.</li>
 <li>Choose the type: drawing or photo.</li>
-<li>Add a caption: <b>Letter size</b> from 1 to 4, <b>+</b> moves it higher and <b>−</b> lower; <b>Full-width background</b> puts a strip under it across the whole photo, and <b>Background colour</b> offers as many shades as the image has; the letters turn black or white by themselves. <b>Text outline</b> gives them an edge in the opposite colour, so that they do not get lost on the photo. With a photo lower than the full frame the caption can move above or below it; without the background that area is black. The letters grow with the image size, and with 3 or more grayscale levels they are smoothed.</li>
+<li>Add a caption: <b>Letter size</b> from 1 to 4, <b>+</b> moves it higher and <b>−</b> lower; <b>Full-width background</b> puts a strip under it across the whole photo, and <b>Background</b> offers as many shades as the image has; the letters turn black or white by themselves. <b>Text outline</b> gives them an edge in the opposite colour, so that they do not get lost on the photo. With a photo lower than the full frame the caption can move above or below it; without the background that area is black. The letters grow with the image size, and with 3 or more grayscale levels they are smoothed.</li>
 <li>Adjust the brightness and detail (HDR, also for drawings), zoom with the <b>−</b> and <b>+</b> buttons on the preview and crop, rotate or make a <b>Negative</b>. The window can be stretched by any corner.</li>
-<li>Check the number of frames at the bottom of the window and click <b>Send</b>.</li>
+<li>The <b>Calculate</b> button shows the number of frames and the time without sending. Click <b>Send</b>: the program compresses the image, shows the number of frames and the transmission time, then sends it.</li>
 </ol>
-<p class="uwaga wazne"><b>Compatibility:</b> both sides should have Eterion 1.0.13 or newer and transmitting enabled. The image goes direct, without digis, unless you tick <b>Via digipeaters</b>.</p>
+<p class="uwaga wazne"><b>Compatibility:</b> both sides should have Eterion 1.0.13 or newer and transmitting enabled. The image goes direct, without digis.</p>
 <h2>Library of sent images</h2>
 <p>The original of every file of your own that you send goes into the library (the same file only once, at most 25 MB). In the image window it is under the heading <b>Or one sent earlier</b>, most recently added first. You can send it again with a different crop and caption, and ✕ (two clicks) removes it from the library. In interface mode the library is on the server.</p>
 <h2>From photo to image: three types</h2>
 <p>Examples made in the program: 96 points, black and white (2 shades), short frames. Below each one is the number of frames.</p>
-<div class="rzad cztery"><figure><img src="przyklady/kot.jpg"><figcaption>Original: cat</figcaption></figure><figure><img src="przyklady/kot-kreska.png"><figcaption>Drawing, diagram · 7 frames</figcaption></figure><figure><img src="przyklady/kot-kropki.png"><figcaption>Dithered · 14 frames</figcaption></figure><figure><img src="przyklady/kot-plamy.png"><figcaption>Blobs · 8 frames</figcaption></figure></div>
-<div class="rzad cztery"><figure><img src="przyklady/filizanka.jpg"><figcaption>Original: cup</figcaption></figure><figure><img src="przyklady/filizanka-kreska.png"><figcaption>Drawing, diagram · 5 frames</figcaption></figure><figure><img src="przyklady/filizanka-kropki.png"><figcaption>Dithered · 13 frames</figcaption></figure><figure><img src="przyklady/filizanka-plamy.png"><figcaption>Blobs · 8 frames</figcaption></figure></div>
-<div class="rzad cztery"><figure><img src="przyklady/fotograf.jpg"><figcaption>Original: photographer</figcaption></figure><figure><img src="przyklady/fotograf-kreska.png"><figcaption>Drawing, diagram · 3 frames</figcaption></figure><figure><img src="przyklady/fotograf-kropki.png"><figcaption>Dithered · 16 frames</figcaption></figure><figure><img src="przyklady/fotograf-plamy.png"><figcaption>Blobs · 7 frames</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/kot.jpg"><figcaption>Original: cat</figcaption></figure><figure><img src="przyklady/kot-kreska.png"><figcaption>Drawing · 7 frames</figcaption></figure><figure><img src="przyklady/kot-kropki.png"><figcaption>Dithered · 14 frames</figcaption></figure><figure><img src="przyklady/kot-plamy.png"><figcaption>Blobs · 8 frames</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/filizanka.jpg"><figcaption>Original: cup</figcaption></figure><figure><img src="przyklady/filizanka-kreska.png"><figcaption>Drawing · 5 frames</figcaption></figure><figure><img src="przyklady/filizanka-kropki.png"><figcaption>Dithered · 13 frames</figcaption></figure><figure><img src="przyklady/filizanka-plamy.png"><figcaption>Blobs · 8 frames</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/fotograf.jpg"><figcaption>Original: photographer</figcaption></figure><figure><img src="przyklady/fotograf-kreska.png"><figcaption>Drawing · 3 frames</figcaption></figure><figure><img src="przyklady/fotograf-kropki.png"><figcaption>Dithered · 16 frames</figcaption></figure><figure><img src="przyklady/fotograf-plamy.png"><figcaption>Blobs · 7 frames</figcaption></figure></div>
 <table>
-<tr><th>Drawing, diagram</th><td>A plain black and white threshold. For graphics, logos and lettering; on photos it loses the halftones.</td></tr>
-<tr><th>Dithered photo</th><td>Grey rendered with scattered dots (Floyd-Steinberg). The most detail, the most frames.</td></tr>
-<tr><th>Blob photo</th><td>The threshold is calculated separately for each area. Clear shapes and usually far fewer frames.</td></tr>
+<tr><th>Drawing</th><td>A plain black and white threshold. For graphics, logos and lettering; on photos it loses the halftones.</td></tr>
+<tr><th>Floyd-Steinberg</th><td>Grey rendered with scattered dots (Floyd-Steinberg). The most detail, the most frames.</td></tr>
+<tr><th>Bayer</th><td>Grey rendered with a regular grid pattern.</td></tr>
+<tr><th>Blobs</th><td>The threshold is calculated separately for each area. Clear shapes and usually far fewer frames.</td></tr>
 </table>
 <h2>Halftones: how many shades of grey</h2>
 <p>Dithered photo, 96 points. Black and white has 2 shades; 3 to 6 are halftones, smoother but slower to send.</p>

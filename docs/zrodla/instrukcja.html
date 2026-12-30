@@ -32,7 +32,7 @@
 <figcaption>Dwie drogi Eteriona: przez radio i przez internet. Można używać jednej albo obu.</figcaption></figure>
 <h2>Co potrafi</h2>
 <div class="karty">
-<div><b>Obrazki przez APRS</b>Małe rysunki i zdjęcia zwykłymi ramkami, do 600 punktów i 6 odcieni szarości.</div>
+<div><b>Obrazki przez APRS</b>Małe rysunki i zdjęcia zwykłymi ramkami, do 256 punktów i 6 odcieni szarości.</div>
 <div><b>Radio i internet</b>Tylko radio bez internetu, tylko APRS-IS bez radia albo wszystko naraz.</div>
 <div><b>Mapa bez internetu</b>Mapa prosta i wektorowa są w programie, z rzeźbą terenu i siatką lokatorów.</div>
 <div><b>Depesze i biuletyny</b>Rozmowy z potwierdzeniami, długie teksty z kompresją, wiadomości do wszystkich.</div>
@@ -231,8 +231,8 @@ KISSPORT 8001</pre>
 <h2>Długie wiadomości i kompresja</h2>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/dluga.jpg"><figcaption>Długa wiadomość z kompresją i pole depeszy.</figcaption></figure>
 <p>Jedna depesza APRS ma najwyżej 67 znaków. Dłuższy tekst, do 500 znaków, program sam dzieli na kilka depesz, a Eterion u odbiorcy skleja je w jedną chmurkę. Inne programy pokażą je osobno.</p>
-<p><b>Kompresja tekstu</b> pod polem pozwala wysłać do 5000 znaków w dużo mniejszej liczbie ramek, np. 1185 znaków w 5 zamiast 19. Zaznaczenie zapamiętuje się osobno dla każdej rozmowy. <b>Długość ramki</b> wybiera się jak przy obrazkach: 78, 217 i 256 idą przez eter i net, a 512 i 1024 są testowe i idą tylko przez eter, bez digi. Gdy kompresja nic nie daje, wiadomość idzie zwyczajnie.</p>
-<p>Zgubione części odbiorca zamawia sam, tak jak przy obrazkach. Pod polem widać, ile ramek pójdzie i ile znaków zostało do limitu. Kreska nad polem zmienia jego wysokość, od 2 wierszy do 70% wysokości okna; dwa kliknięcia przywracają 2.</p>
+<p><b>Kompresja</b> pod polem pozwala wysłać do 5000 znaków w dużo mniejszej liczbie ramek, np. 1185 znaków w 5 zamiast 19. Zaznaczenie zapamiętuje się osobno dla każdej rozmowy. <b>Długość ramki</b> wybiera się jak przy obrazkach: 78, 217 i 256 idą przez eter i net, a 512 i 1024 są testowe i idą tylko przez eter, bez digi. Gdy kompresja nic nie daje, wiadomość idzie zwyczajnie.</p>
+<p>Zgubione części odbiorca zamawia sam, tak jak przy obrazkach. Pod polem widać, ile znaków zostało do limitu, a liczbę ramek program pokazuje po kliknięciu <b>Wyślij</b>, gdy skompresuje tekst. Kreska nad polem zmienia jego wysokość, od 2 wierszy do 70% wysokości okna; dwa kliknięcia przywracają 2.</p>
 <p class="uwaga wazne"><b>Zgodność:</b> tekst z kompresją odczyta tylko Eterion 1.5.0 lub nowszy, a obie strony muszą mieć włączone nadawanie. Gdy rozmówca używa innego programu, Eterion o tym ostrzega. To nie jest szyfrowanie: sposób zapisu jest jawny.</p></div>
 
 <h1>Obrazki i zdjęcia</h1>
@@ -242,24 +242,25 @@ KISSPORT 8001</pre>
 <figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>Zdjęcie przygotowane do wysłania.</figcaption></figure>
 <ol>
 <li>Wybierz własny plik, obrazek wysłany wcześniej albo <b>Sam tekst</b>.</li>
-<li>Ustaw „eter” i „net” oraz rozmiar (20–600 punktów; powyżej 256 odbiorca potrzebuje wersji 1.5.1, kompilacji 23 lub nowszej) i stopnie szarości (2–6). Domyślnie jest zdjęcie w kropkach, 4 odcienie, ramki 256 bajtów i mocniejsza kompresja; program pamięta to, co wybierzesz.</li>
+<li>Ustaw rozmiar (32, 64, 128 albo 256 punktów) i stopnie szarości (2–6). Domyślnie jest zdjęcie w kropkach, 4 odcienie, ramki 256 bajtów i mocniejsza kompresja; program pamięta to, co wybierzesz.</li>
 <li>Wybierz rodzaj: rysunek albo zdjęcie.</li>
-<li>Dodaj napis: <b>Rozmiar liter</b> od 1 do 4, <b>+</b> przesuwa go wyżej, a <b>−</b> niżej; <b>Apla na 100% szerokości</b> kładzie pod nim pasek przez całe zdjęcie, a <b>Kolor apli</b> daje do wyboru tyle odcieni, ile ma obrazek; litery same są czarne albo białe. <b>Obwódka tekstu</b> daje im brzeg w przeciwnym kolorze, żeby nie ginęły na zdjęciu. Przy zdjęciu niższym niż pełny kadr napis może wyjść nad nie albo pod nie; bez apli jest tam czarne tło. Litery rosną razem z rozmiarem obrazka, a przy 3 i więcej stopniach szarości są wygładzone.</li>
+<li>Dodaj napis: <b>Rozmiar liter</b> od 1 do 4, <b>+</b> przesuwa go wyżej, a <b>−</b> niżej; <b>Apla na 100% szerokości</b> kładzie pod nim pasek przez całe zdjęcie, a <b>Tło</b> daje do wyboru tyle odcieni, ile ma obrazek; litery same są czarne albo białe. <b>Obwódka tekstu</b> daje im brzeg w przeciwnym kolorze, żeby nie ginęły na zdjęciu. Przy zdjęciu niższym niż pełny kadr napis może wyjść nad nie albo pod nie; bez apli jest tam czarne tło. Litery rosną razem z rozmiarem obrazka, a przy 3 i więcej stopniach szarości są wygładzone.</li>
 <li>Popraw jasność i szczegóły (HDR, także przy rysunku), powiększ przyciskami <b>−</b> i <b>+</b> na podglądzie i wykadruj, obróć albo zrób <b>Negatyw</b>. Okienko można rozciągać za każdy róg.</li>
-<li>Sprawdź liczbę ramek na dole okna i kliknij <b>Wyślij</b>.</li>
+<li>Przycisk <b>Przelicz</b> pokazuje liczbę ramek i czas bez wysyłania. Kliknij <b>Wyślij</b>: program skompresuje obrazek, pokaże liczbę ramek i czas nadawania, po czym go wyśle.</li>
 </ol>
-<p class="uwaga wazne"><b>Zgodność:</b> obie strony powinny mieć Eteriona 1.0.13 lub nowszego i włączone nadawanie. Obrazek idzie wprost, bez digi, chyba że zaznaczysz <b>Przez digi</b>.</p>
+<p class="uwaga wazne"><b>Zgodność:</b> obie strony powinny mieć Eteriona 1.0.13 lub nowszego i włączone nadawanie. Obrazek idzie wprost, bez digi.</p>
 <h2>Biblioteka wysłanych</h2>
 <p>Oryginał każdego wysłanego własnego pliku trafia do biblioteki (ten sam plik tylko raz, najwyżej 25 MB). W oknie obrazka leży pod nagłówkiem <b>Albo wysłany wcześniej</b>, od ostatnio dodanego. Można wysłać go ponownie z innym kadrem i napisem, a ✕ (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.</p>
 <h2>Od zdjęcia do obrazka: trzy rodzaje</h2>
 <p>Przykłady zrobione w programie: 96 punktów, czarno-biały (2 odcienie), ramki krótkie. Pod każdym liczba ramek.</p>
-<div class="rzad cztery"><figure><img src="przyklady/kot.jpg"><figcaption>Oryginał: kot</figcaption></figure><figure><img src="przyklady/kot-kreska.png"><figcaption>Rysunek, schemat · 7 ramek</figcaption></figure><figure><img src="przyklady/kot-kropki.png"><figcaption>W kropkach · 14 ramek</figcaption></figure><figure><img src="przyklady/kot-plamy.png"><figcaption>W plamach · 8 ramek</figcaption></figure></div>
-<div class="rzad cztery"><figure><img src="przyklady/filizanka.jpg"><figcaption>Oryginał: filiżanka</figcaption></figure><figure><img src="przyklady/filizanka-kreska.png"><figcaption>Rysunek, schemat · 5 ramek</figcaption></figure><figure><img src="przyklady/filizanka-kropki.png"><figcaption>W kropkach · 13 ramek</figcaption></figure><figure><img src="przyklady/filizanka-plamy.png"><figcaption>W plamach · 8 ramek</figcaption></figure></div>
-<div class="rzad cztery"><figure><img src="przyklady/fotograf.jpg"><figcaption>Oryginał: fotograf</figcaption></figure><figure><img src="przyklady/fotograf-kreska.png"><figcaption>Rysunek, schemat · 3 ramki</figcaption></figure><figure><img src="przyklady/fotograf-kropki.png"><figcaption>W kropkach · 16 ramek</figcaption></figure><figure><img src="przyklady/fotograf-plamy.png"><figcaption>W plamach · 7 ramek</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/kot.jpg"><figcaption>Oryginał: kot</figcaption></figure><figure><img src="przyklady/kot-kreska.png"><figcaption>Rysunek · 7 ramek</figcaption></figure><figure><img src="przyklady/kot-kropki.png"><figcaption>W kropkach · 14 ramek</figcaption></figure><figure><img src="przyklady/kot-plamy.png"><figcaption>W plamach · 8 ramek</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/filizanka.jpg"><figcaption>Oryginał: filiżanka</figcaption></figure><figure><img src="przyklady/filizanka-kreska.png"><figcaption>Rysunek · 5 ramek</figcaption></figure><figure><img src="przyklady/filizanka-kropki.png"><figcaption>W kropkach · 13 ramek</figcaption></figure><figure><img src="przyklady/filizanka-plamy.png"><figcaption>W plamach · 8 ramek</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/fotograf.jpg"><figcaption>Oryginał: fotograf</figcaption></figure><figure><img src="przyklady/fotograf-kreska.png"><figcaption>Rysunek · 3 ramki</figcaption></figure><figure><img src="przyklady/fotograf-kropki.png"><figcaption>W kropkach · 16 ramek</figcaption></figure><figure><img src="przyklady/fotograf-plamy.png"><figcaption>W plamach · 7 ramek</figcaption></figure></div>
 <table>
-<tr><th>Rysunek, schemat</th><td>Zwykły próg czerni i bieli. Do grafik, logo i napisów; na zdjęciach gubi półtony.</td></tr>
-<tr><th>Zdjęcie w kropkach</th><td>Szarość oddana rozsianymi punktami (Floyd-Steinberg). Najwięcej szczegółów, najwięcej ramek.</td></tr>
-<tr><th>Zdjęcie w plamach</th><td>Próg liczony osobno dla każdej okolicy. Wyraźne kształty i zwykle znacznie mniej ramek.</td></tr>
+<tr><th>Rysunek</th><td>Zwykły próg czerni i bieli. Do grafik, logo i napisów; na zdjęciach gubi półtony.</td></tr>
+<tr><th>Floyd-Steinberg</th><td>Szarość oddana rozsianymi punktami (Floyd-Steinberg). Najwięcej szczegółów, najwięcej ramek.</td></tr>
+<tr><th>Bayer</th><td>Szarość oddana regularną kratką.</td></tr>
+<tr><th>Plamy</th><td>Próg liczony osobno dla każdej okolicy. Wyraźne kształty i zwykle znacznie mniej ramek.</td></tr>
 </table>
 <h2>Półtony: ile odcieni szarości</h2>
 <p>Zdjęcie w kropkach, 96 punktów. Czarno-biały ma 2 odcienie; od 3 do 6 to półtony, gładsze, ale dłużej się wysyłają.</p>

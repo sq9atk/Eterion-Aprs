@@ -94,7 +94,7 @@ Długą wiadomość program dzieli na depesze po 67 znaków (najwyżej 500 znak�
 
 „Wyślij kartę depeszą” na karcie stacji pyta, do kogo, i wpisuje do depeszy znak stacji, pozycję i początek opisu, w jednej ramce. U odbiorcy w Eterionie znak jest linkiem do karty tej stacji; gdy nie ma jej na liście, mapa pokazuje miejsce z depeszy. Inne programy pokażą zwykły tekst.
 
-„Kompresja tekstu” pod polem (osobno dla każdej rozmowy) wysyła do 5000 znaków w dużo mniejszej liczbie ramek, np. 500 znaków w 3 zamiast 8. Odczyta to tylko Eterion APRS od wersji 1.5.0. Długość ramki wybiera się jak przy obrazkach. Gdy kompresja nic by nie dała, wiadomość idzie zwyczajnie.
+„Kompresja” pod polem (osobno dla każdej rozmowy) wysyła do 5000 znaków w dużo mniejszej liczbie ramek, np. 500 znaków w 3 zamiast 8. Odczyta to tylko Eterion APRS od wersji 1.5.0. Długość ramki wybiera się jak przy obrazkach. Gdy kompresja nic by nie dała, wiadomość idzie zwyczajnie.
 
 Sposób zapisu jest jawny, każdy może go odczytać: zapowiedź `Tekst 812++ z Eterion #%k7=05Zd1a2b3c4d` podaje liczbę znaków, długość ramek (plusy jak przy obrazkach), numer, liczbę części, zapis (`Z` UTF-8, `W` cp1250), drogę i sumę CRC-32. Części idą jak przy obrazkach. Złożona treść to liczba zapisana 89 znakami (`bitmap.ALPHABET`), w niej strumień deflate ze słownikiem startowym `WORDS` z `eterion/tekst.py`.
 
@@ -116,7 +116,7 @@ Na pulpicie MATE obrazek można też kliknąć prawym w menedżerze plików i wy
 
 Do wyboru jest własny plik, obrazek wysłany wcześniej albo sam tekst. Na obrazku średnim (64 punkty) mieści się w wierszu 16 małych, 12 zwykłych albo 6 dużych liter, także polskich; na małym (32) 8, 6 albo 3, na dużym (96) 24, 19 albo 9. Domyślnie tekst jest pod obrazkiem i zajmuje najwyżej połowę wysokości.
 
-Do własnych zdjęć są dwa rodzaje. „Zdjęcie w kropkach” oddaje odcienie szarości rozsianymi punktami (Floyd-Steinberg). „Zdjęcie w plamach” dzieli obraz na czerń i biel progiem liczonym osobno dla każdej okolicy: jest wyraźniejsze i ma zwykle mniej ramek. W obu program sam rozciąga kontrast i wyostrza, a suwak „Szczegóły zdjęcia (HDR)” wyrównuje cienie i światła. „Jasność” działa we wszystkich rodzajach.
+Do własnych zdjęć są trzy rodzaje. „Bayer” oddaje szarości regularną kratką. „Floyd-Steinberg” oddaje odcienie szarości rozsianymi punktami. „Plamy” dzieli obraz na czerń i biel progiem liczonym osobno dla każdej okolicy: jest wyraźniejsze i ma zwykle mniej ramek. W obu program sam rozciąga kontrast i wyostrza, a suwak „Szczegóły zdjęcia (HDR)” wyrównuje cienie i światła. „Jasność” działa we wszystkich rodzajach.
 
 Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion/biblioteka` (ten sam plik tylko raz, najwyżej 25 MB). W okienku obrazka jest pod nagłówkiem „Albo wysłany wcześniej”, od ostatnio dodanego; można go wysłać ponownie z innym kadrem i napisem, a krzyżyk (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.
 

@@ -480,7 +480,7 @@ def rozmowy(st):
     st.js('document.querySelector("#messages").scrollTop=1e6')
     st.zrzut('rozmowa', 'aside')
     st.okno(1200, 1150)
-    obrazek(st, 'kot.jpg', 'Greetings!' if EN else 'Pozdrawiam!', 96, False)
+    obrazek(st, 'kot.jpg', 'Greetings!' if EN else 'Pozdrawiam!', 128, False)
     st.zrzut('obrazek', '#image-dialog .dialog')
     st.wpisz('#image-dialog [name=caption]', 'Cat' if EN else 'Kot')
     st.klik('#image-dialog [name=side][value="64"]', 1)
@@ -498,7 +498,7 @@ def rozmowy(st):
     st.zrzut('nowa-rozmowa', '#chat-dialog .dialog')
     st.klik('#chat-dialog .row button.main', 1.5)
     st.okno(1200, 1150)
-    obrazek(st, 'filizanka.jpg', 'Coffee?' if EN else 'Kawa?', 96, True)
+    obrazek(st, 'filizanka.jpg', 'Coffee?' if EN else 'Kawa?', 128, True)
     st.okno(1200, 620)
     st.js('document.querySelector("#messages").scrollTop=1e6')
     st.zrzut('obrazek-u-odbiorcy', 'aside')
@@ -635,7 +635,7 @@ def github(st):
     radio('SQ9TST-9', ':SP9ABC   :' + ('To the club meeting. Great, 73!' if EN else 'Na spotkanie klubu. Super, 73!') + '{8', DEM)
     time.sleep(1)
     st.okno(1280, 1150)
-    obrazek(st, 'kot.jpg', 'Greetings!' if EN else 'Pozdrawiam!', 96, True)
+    obrazek(st, 'kot.jpg', 'Greetings!' if EN else 'Pozdrawiam!', 128, True)
     st.okno(1280, 760)
     for nazwa, motyw, ton, cien, temp, poziom, zoom, tab in (
             ('morski', 'morski', 'morska', '0', False, 0, 11, 'stations'),
