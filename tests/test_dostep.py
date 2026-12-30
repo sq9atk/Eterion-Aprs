@@ -2,6 +2,7 @@
 import http.client
 import json
 import os
+import socket
 import stat
 import tempfile
 import threading
@@ -74,6 +75,32 @@ class Dostep(unittest.TestCase):
         for path in list(web.POST_HERE) + ['/api/serwer', '/api/serwer?x', '/tryb/dostep?x']:
             self.assertEqual(self.ask('POST', path, '{}', dict(JSON, **me))[0], 403, path)
         self.assertEqual(self.ask('POST', '/api/clear', '{"what": "frames"}', dict(JSON, **me))[0], 200)
+
+    def test_z_internetu_dopiero_po_wlaczeniu(self):
+        verify = lambda: self.access.server.verify_request(None, ('8.8.8.8', 1))
+        name = {'Host': 'dom.example.com'}
+        self.assertFalse(verify())
+        self.access.change({'enabled': True, 'internet': True})
+        self.assertTrue(verify())
+        self.assertEqual(self.ask('GET', '/', headers=name)[0], 200)
+        self.assertTrue(dostep.Access(self.main, self.path).data['internet'])
+        self.access.change({'enabled': True, 'internet': False})
+        self.assertFalse(verify())
+        self.assertEqual(self.ask('GET', '/', headers=name)[0], 403)
+
+    def test_wlasny_port(self):
+        default = self.access.port()
+        for bad in (80, 70000, '9000', self.main.server_address[1]):
+            with self.assertRaises(dostep.ConfigError):
+                self.access.change({'enabled': True, 'port': bad})
+        with socket.socket() as s:
+            s.bind(('127.0.0.1', 0))
+            free = s.getsockname()[1]
+        self.access.change({'enabled': True, 'port': free})
+        self.assertEqual(self.ask('GET', '/', raw=True, port=free).status, 200)
+        self.assertEqual(dostep.Access(self.main, self.path).port(), free)
+        self.access.change({'enabled': True, 'port': default})
+        self.assertEqual((self.access.port(), self.access.data['port']), (default, 0))
 
     def test_obca_strona_nie_wejdzie(self):
         me = {'Cookie': self.login()[1]}

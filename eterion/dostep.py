@@ -1,8 +1,8 @@
-"""Dostęp zdalny (z telefonu albo innego komputera) w sieci lokalnej: ta sama strona na osobnym porcie, po haśle.
+"""Dostęp zdalny (z telefonu albo innego komputera): ta sama strona na osobnym porcie (domyślnie o jeden wyższym), po haśle.
 
-Domyślnie wyłączony. Główny serwer dalej słucha tylko na 127.0.0.1. Ten wpuszcza wyłącznie adresy prywatne i nie
-pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja, restart, ten dostęp).
-Połączenie nie jest szyfrowane, więc nadaje się do domowej sieci, a nie do wystawiania w internecie.
+Domyślnie wyłączony. Główny serwer dalej słucha tylko na 127.0.0.1. Ten wpuszcza adresy prywatne, a publiczne tylko
+po włączeniu „z internetu”, i nie pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja,
+restart, ten dostęp). Połączenie nie jest szyfrowane: z internetu hasło i ciasteczko idą otwartym tekstem.
 """
 import hashlib
 import hmac
@@ -82,7 +82,7 @@ class Access(object):
         self.server = None
         self.error = ''
         self.wrong = []  # (czas, adres) błędnych haseł z ostatniej minuty
-        self.data = {'enabled': False, 'salt': '', 'hash': '', 'devices': {}}
+        self.data = {'enabled': False, 'internet': False, 'port': 0, 'salt': '', 'hash': '', 'devices': {}}
         try:
             with open(self.path, encoding='utf-8') as f:
                 saved = json.load(f)
@@ -98,15 +98,22 @@ class Access(object):
         os.replace(temporary, self.path)
 
     def port(self):
+        return self.data['port'] or self.default_port()
+
+    def default_port(self):
         return self.main.server_address[1] + 1
 
     def status(self):
-        return {'enabled': self.data['enabled'], 'password': bool(self.data['hash']), 'error': self.error,
+        return {'enabled': self.data['enabled'], 'internet': self.data['internet'], 'port': self.port(), 'default': self.default_port(), 'password': bool(self.data['hash']), 'error': self.error,
                 'devices': len(self.data['devices']),
                 'addresses': ['http://{}:{}/'.format(a, self.port()) for a in addresses()] if self.server else []}
 
     def change(self, data):
         password = data.get('password')
+        port = data.get('port', self.data['port']) or 0  # 0: domyślny, idzie za portem strony
+        if type(port) is not int or port and not 1024 <= port <= 65535 or port == self.main.server_address[1]:
+            raise ConfigError('Port musi być liczbą od 1024 do 65535, inną niż {}'.format(self.main.server_address[1]))
+        port = 0 if port == self.default_port() else port
         with self.lock:
             if password:
                 if not isinstance(password, str) or not SHORTEST <= len(password) <= 200:
@@ -116,9 +123,12 @@ class Access(object):
             if data.get('enabled') is True and not self.data['hash']:
                 raise ConfigError('Najpierw wpisz hasło')
             self.data['enabled'] = data.get('enabled') is True
+            closed = self.data['internet'] and data.get('internet') is False
+            self.data['internet'] = data.get('internet', self.data['internet']) is True
+            moved, self.data['port'] = port != self.data['port'], port
             self._save()
-        if password:
-            self.stop()  # nowe hasło wylogowuje wszystkich, także już połączonych
+        if password or closed or moved:
+            self.stop()  # nowe hasło, port i odcięcie internetu rozłączają także już połączonych
         self.apply()
 
     def apply(self):
@@ -146,7 +156,8 @@ class Access(object):
         with self.lock:  # po kolei, żeby zgadywanie nie zajęło całego procesora
             now = time.time()
             self.wrong = [w for w in self.wrong if now - w[0] < 60]
-            if len(self.wrong) >= TRIES_ALL or sum(w[1] == address for w in self.wrong) >= TRIES:
+            # razem osobno dla sieci lokalnej i internetu, żeby zgadujący z zewnątrz nie zablokował domowników
+            if sum(private(w[1]) == private(address) for w in self.wrong) >= TRIES_ALL or sum(w[1] == address for w in self.wrong) >= TRIES:
                 raise ConfigError('Za dużo błędnych prób. Spróbuj za minutę')
             if not self.data['hash'] or len(password) > 200 \
                     or not hmac.compare_digest(_hash(password, self.data['salt']), self.data['hash']):
@@ -184,7 +195,7 @@ class LanServer(web.ThreadingMixIn, web.HTTPServer):
     def verify_request(self, request, client_address):
         address = client_address[0]
         others = list(self.open.values())
-        return private(address) and len(others) < CONNECTIONS and others.count(address) < PER_ADDRESS
+        return (private(address) or self.access.data['internet']) and len(others) < CONNECTIONS and others.count(address) < PER_ADDRESS
 
     def process_request(self, request, client_address):
         self.open[request] = client_address[0]
@@ -212,10 +223,12 @@ class LanHandler(web.Handler):
         return None
 
     def _allowed(self):
-        """Tylko adres liczbowy: nazwa mogłaby należeć do obcej strony (DNS rebinding)."""
+        """W samej sieci lokalnej tylko adres liczbowy: nazwa mogłaby należeć do obcej strony (DNS rebinding).
+
+        Z internetu dozwolona jest każda (np. DynDNS), bo i tak można wejść wprost, a ciasteczko nie przejdzie na obcą."""
         host = self.headers.get('Host', '')
         origin = self.headers.get('Origin')
-        return private(urllib.parse.urlsplit('//' + host).hostname or '') \
+        return (self.server.access.data['internet'] or private(urllib.parse.urlsplit('//' + host).hostname or '')) \
             and (origin is None or urllib.parse.urlsplit(origin).netloc == host)
 
     def _logged(self):

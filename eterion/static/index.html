@@ -408,12 +408,17 @@
       </details>
       <details class="section" id="set-telefon">
         <summary>Dostęp zdalny</summary>
-        <p>Eterion w przeglądarce telefonu albo innego komputera w tej samej sieci (wifi). Kto zna hasło, może nadawać Twoim znakiem.</p>
+        <p>Eterion w przeglądarce telefonu albo innego komputera. Kto zna hasło, może nadawać Twoim znakiem.</p>
         <label class="check"><input type="checkbox" id="telefon-wlacz"> Włącz dostęp z sieci lokalnej</label>
-        <label>Hasło (co najmniej 8 znaków) <input type="password" id="telefon-haslo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="check"><input type="checkbox" id="telefon-internet"> Włącz dostęp ze świata</label>
+        <div class="pair dostep">
+          <label class="haslo">Hasło (min. 8 znaków) <input type="password" id="telefon-haslo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label class="port">Port <input type="number" id="telefon-port" min="1024" max="65535"></label>
+          <button type="button" id="telefon-port-domyslny">Przywróć domyślny</button>
+        </div>
         <button type="button" class="main" id="telefon-zapisz">Zapisz dostęp</button>
         <p id="telefon-stan" role="status"></p>
-        <p class="hint">Połączenie nie jest szyfrowane: nie wystawiaj tego portu na routerze. Zmiana hasła wylogowuje wszystkie urządzenia.</p>
+        <p class="hint">Połączenie nie jest szyfrowane: z internetu hasło można podsłuchać po drodze, więc użyj długiego i nigdzie indziej nieużywanego. Zmiana hasła wylogowuje wszystkie urządzenia.</p>
       </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>

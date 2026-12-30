@@ -22,6 +22,7 @@ Jezyk.add({
   "Program nie odpowiada.": "The program is not responding.",
   "Wyłączony.": "Off.",
   "Na telefonie otwórz:": "On your phone, open:",
+  "Z internetu: przekieruj na routerze port na ten komputer:": "From the internet: forward this port on your router to this computer:",
   "albo": "or",
   "Włączony, ale ten komputer nie ma adresu w sieci lokalnej.": "On, but this computer has no address on the local network.",
   "To panel z innego komputera: nadaje jego radio. Kliknij, żeby zmienić tryb pracy.": "This is a panel from another computer: its radio transmits. Click to change operating mode.",
