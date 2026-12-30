@@ -911,6 +911,9 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
 .mini header #search { width: 100%; }
 .mini header .link span { display: none; }  /* w telefonie same diody */
+/* okienka w telefonie: tytuł i przyciski nad kolorową linią */
+:root.mini .dialog .move, :root.mini .dialog .shut { top: calc(2px * var(--u)); }
+:root.mini .dialog h2 { margin-top: -3px; padding-bottom: calc(10px * var(--s) + 3px); }
 .mini #search-box { flex: 0 1 64px; min-width: 60px; }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
