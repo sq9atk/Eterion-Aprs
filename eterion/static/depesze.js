@@ -328,12 +328,12 @@ window.Depesze = function (app) {
     box.textContent = '';
     bubbles().forEach(function (m) {
       var li = el('li', m.dir), state = '', parts = m.image || m.packed;
-      // z lewej kto i do kogo napisał, z prawej droga, pakiety i ✕, a godzina w samym rogu
+      // z lewej kto napisał (u odebranych także na który mój znak), z prawej droga, pakiety i ✕, a godzina w samym rogu
       var who = li.appendChild(el('div', 'kto')), from = who.appendChild(el('span', 'od'));
       var mine = m.mine || app.config().call, name = from.appendChild(el('b', '', m.dir === 'out' ? mine : ''));
       if (m.dir !== 'out') name.appendChild(stationLink(chatPeer));
       from.appendChild(document.createTextNode(' ' + Jezyk.t('napisał') + ' '));
-      from.appendChild(el('span', 'adresat', Jezyk.t('do') + ' ' + (m.dir === 'out' ? chatPeer : mine)));
+      if (m.dir !== 'out') from.appendChild(el('span', 'adresat', Jezyk.t('do') + ' ' + mine));
       var remove = el('button', 'usun', '✕');
       remove.type = 'button';
       remove.title = Jezyk.t('Usuń wiadomość');
