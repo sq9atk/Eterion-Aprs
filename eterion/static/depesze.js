@@ -476,13 +476,14 @@ window.Depesze = function (app) {
   var MOST = { plain: 500, packed: 5000 };  // znaków, jak MAX_PLAIN w core.py i MAX_CHARS w tekst.py
   function packers() { try { return JSON.parse(localStorage.getItem('kompresja')) || []; } catch (e) { return []; } }
   function showLength() {  // bez kompresji depesze mają stałą długość
-    $('chat-long').disabled = !$('chat-pack').checked;
-    $('chat-long').parentNode.classList.toggle('off', $('chat-long').disabled);
+    frames.disabled = !$('chat-pack').checked;
+    frames.parentNode.classList.toggle('off', frames.disabled);
   }
-  function packing() { return { packed: $('chat-pack').checked, long: +$('chat-long').value }; }
-  $('chat-long').value = localStorage.getItem('kompresja-ramka') || '2';
-  if (!$('chat-long').value) $('chat-long').value = '2';  // zapamiętana długość, której już nie ma
-  $('chat-long').onchange = function () { localStorage.setItem('kompresja-ramka', this.value); count(); };
+  function packing() { return { packed: $('chat-pack').checked, long: +frames.value }; }
+  var frames = $('chat-long');
+  frames.value = localStorage.getItem('kompresja-ramka') || '2';
+  if (!frames.value) frames.value = '2';  // zapamiętana długość, której już nie ma
+  frames.onchange = function () { localStorage.setItem('kompresja-ramka', this.value); count(); };
   $('chat-pack').onchange = function () {
     var list = packers().filter(function (p) { return p !== chatPeer; });
     if (this.checked) list.push(chatPeer);

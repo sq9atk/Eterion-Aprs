@@ -27,7 +27,6 @@ window.Skala = function () {
   }
   function fill(r, total, metres, unit, perMetre, font, pion) {
     var width = Math.round(total * metres / perMetre);
-    r.row.style.width = pion ? '' : width + 'px';
     r.row.style.height = pion ? width + 'px' : '';
     // pełne piksele, żeby każda kreska była tak samo gruba
     r.ticks.forEach(function (tick, i) {
@@ -43,6 +42,8 @@ window.Skala = function () {
       label.textContent = String(Math.round(total * i * 500) / 1000).replace('.', ',') + ' ' + unit;
       longest = Math.max(longest, label.textContent.length);
     });
+    // pionowa jest tak szeroka jak jej liczby, żeby tło pod nią nie wystawało
+    r.row.style.width = (pion ? Math.round(font * (1.1 + longest * 0.6)) : width) + 'px';
     r.labels[1].hidden = width / 2 < (pion ? font * 1.3 : longest * font * 0.6);  // duże liczby na krótkiej podziałce zachodziłyby na siebie
   }
   // show: { km, miles } co widać, size: wielkość z „Wymiarów”, font: wysokość liczb w px

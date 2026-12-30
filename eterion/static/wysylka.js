@@ -36,7 +36,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   }
   $('image-dialog').addEventListener('change', keepChoices);
   var photo = null, turned = 0, inverted = false, ready = null, drawTimer = 0, imageTo = null;
-  var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; sam tekst i obrazki z biblioteki zostają bez niego
+  var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; sam napis i obrazki z biblioteki zostają bez niego
   var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
   var shade = 0;  // kolor apli: 0 biała, 1 czarna, pomiędzy szarości; ułamek, żeby pasował do każdej liczby odcieni
   var view = null;  // ostatni kadr: rozmiar w punktach zdjęcia i ile ich przypada na punkt obrazka
@@ -241,7 +241,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     var band = !plain && imageForm.band.checked;
     // apla zasłania zdjęcie, więc tekst dostaje najwyżej jego połowę i całe wolne miejsce obok
     if (!plain) fit((band ? p.h / 2 : p.h) + side - p.h - 2 * text.pad);
-    drawShades(levels, !band);
+    drawShades(levels, !band && !plain);
     imageForm.band.disabled = imageForm.outline.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
     imageForm.hdr.disabled = plain;
@@ -250,9 +250,11 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     $('image-text-up').disabled = plain || at <= 0;
     $('image-text-down').disabled = plain || at >= 100;
     if (plain) {
-      p = { w: side, h: Math.min(side, Math.max(8, tall + 2 * text.pad)), black: [] };
-      for (i = 0; i < p.w * p.h; i++) p.black.push(0);
-      if (tall) write(p.black, p.w, p.h, text, Math.min(text.pad, p.h - tall), levels - 1, null, levels > 2);
+      var ground = Math.round(shade * (levels - 1));
+      // bez napisu widać cały kwadrat w kolorze tła, z napisem obrazek ma tylko tyle wysokości, ile trzeba
+      p = { w: side, h: tall ? Math.min(side, Math.max(8, tall + 2 * text.pad)) : side, black: [] };
+      for (i = 0; i < p.w * p.h; i++) p.black.push(ground);
+      if (tall) write(p.black, p.w, p.h, text, Math.min(text.pad, p.h - tall), ground * 2 > levels - 1 ? 0 : levels - 1, null, levels > 2);
     } else if (tall) p = caption(p, text, side, at, band, levels - 1);
     $('image-view').className = !plain && (view.w < photo.naturalWidth - .5 || view.h < photo.naturalHeight - .5) ? 'movable' : '';
     var w = p.w, black = p.black;
@@ -275,9 +277,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   /* Co pójdzie w eter: wynik /api/image/size */
   function summary(r) {
     var time = r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min';
-    return Jezyk.t('ramek z treścią:') + ' ' + r.parts + (r.way === 'aprsis' ?
-      '. ' + Jezyk.t('Radio nie nadaje: pójdzie tylko przez internet, co najmniej {0}.').replace('{0}', time) :
-      ', ' + Jezyk.t('co najmniej {0} nadawania').replace('{0}', time));
+    return Jezyk.t('ramek z treścią:') + ' ' + r.parts + ', ' + Jezyk.t('co najmniej {0} nadawania').replace('{0}', time);
   }
   var NO_WAY = { wylaczone: Jezyk.t('Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.'), brak: Jezyk.t('Brak połączenia z radiem i z APRS-IS.') };
   /* Numer długości ramek, jak PARTS w images.py */
@@ -425,14 +425,6 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     var thumb = thumbnail(img);
     return base64Of(file).then(function (data) { return api('/api/library', { title: file.name, data: data, thumb: thumb }); });
   }
-  $('image-text').onclick = function () {
-    wanted++;
-    markPick(null);
-    imageForm.file.value = '';
-    original = ready = null;
-    usePhoto('tekst');
-    imageForm.caption.focus();
-  };
   function open(peer) {
     markPick(null);
     imageForm.caption.value = '';
@@ -448,8 +440,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     resetZoom();
     restoreChoices();
     $('image-title').textContent = Jezyk.t('Wyślij obrazek do {0}').replace('{0}', peer);
-    $('image-work').hidden = true;
-    disable(true);
+    usePhoto('tekst');  // bez zdjęcia sam napis na tle
     imageInfo(Jezyk.t('Rozmówca też musi używać aktualnego Eterion APRS.'));
     $('image-dialog').hidden = false;
     imageForm.file.focus();

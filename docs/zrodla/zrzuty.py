@@ -282,6 +282,11 @@ class Strona:
             print('BRAK', sel)
         time.sleep(czekaj)
 
+    def wybierz(self, sel, wartosc, czekaj=.3):
+        self.js('(()=>{const e=document.querySelector(%s);e.value=%s;e.dispatchEvent(new Event("change",{bubbles:true}))})()'
+                % (json.dumps(sel), json.dumps(str(wartosc))))
+        time.sleep(czekaj)
+
     def napis(self, gdzie, tekst, czekaj=1.2):
         """Klika najmniejszy element z tym napisem."""
         if not self.js('(()=>{const e=[...document.querySelectorAll(%s+" *")].reverse().find(e=>e.textContent.trim().startsWith(%s)&&e.getClientRects().length);'
@@ -445,8 +450,9 @@ def obrazek(st, plik, napis, rozmiar, wyslij):
     st.js('''(()=>{const b=Uint8Array.from(atob(%s),c=>c.charCodeAt(0)),t=new DataTransfer();t.items.add(new File([b],%s,{type:"image/jpeg"}));
       const f=document.querySelector("#image-dialog [name=file]");f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}))})()''' % (json.dumps(dane), json.dumps(plik)))
     time.sleep(1.5)
-    for sel in ('[name=side][value="%d"]' % rozmiar, '[name=look][value=zdjecie]', '[name=levels][value="4"]'):
-        st.klik('#image-dialog ' + sel, .3)
+    st.klik('#image-dialog [name=look][value=zdjecie]', .3)
+    for nazwa, ile in (('side', rozmiar), ('levels', 4)):
+        st.wybierz('#image-dialog [name=%s]' % nazwa, ile)
     st.wpisz('#image-dialog [name=caption]', napis)
     time.sleep(1.2)
     if wyslij:
@@ -483,7 +489,7 @@ def rozmowy(st):
     obrazek(st, 'kot.jpg', 'Greetings!' if EN else 'Pozdrawiam!', 128, False)
     st.zrzut('obrazek', '#image-dialog .dialog')
     st.wpisz('#image-dialog [name=caption]', 'Cat' if EN else 'Kot')
-    st.klik('#image-dialog [name=side][value="64"]', 1)
+    st.wybierz('#image-dialog [name=side]', 64, 1)
     st.klik('#image-ok', 2)
     st.okno(1200, 620)
     st.js('document.querySelector("#messages").scrollTop=1e6')

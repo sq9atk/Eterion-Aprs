@@ -165,7 +165,6 @@ window.Mapa = function (app) {
     zoomBox.insertBefore(zoomLevel, zoomBox.children[1]);
     showZoom();
     buttons.forEach(function (b) { zoomBox.appendChild(b); });
-    map.getContainer().querySelector('.leaflet-top.leaflet-right').appendChild(fullBox);
     map.getContainer().querySelector('.leaflet-control-container').appendChild(bookmarks.panel);
     map.getContainer().querySelector('.leaflet-control-container').appendChild(odczyt.box);
   }
@@ -241,9 +240,6 @@ window.Mapa = function (app) {
   showRelief();
   var bookmarkButton = mapButton(Jezyk.t('Zakładki mapy'), 'M4 1.5h8v13l-4-3.500-4 3.500z', function () { bookmarks.toggle(); });
   var bookmarks = window.Zakladki(front, bookmarkButton, locator);
-  var fullBox = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
-  L.DomEvent.disableClickPropagation(fullBox);
-  fullBox.appendChild(mapButton(Jezyk.t('Pełny ekran'), 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', toggleFullscreen));
   front.on('move', drawScale);
   front.on('moveend', function () {
     var c = map.getCenter();
@@ -376,6 +372,7 @@ window.Mapa = function (app) {
     map.setView([config.lat, config.lon], Math.max(map.getZoom(), 13));
   }
 
+  $('fullscreen').onclick = toggleFullscreen;
   function toggleFullscreen() {
     // okno programu (aprs-okno) samo przełącza pełny ekran po zmianie tytułu
     if (window.aprsOkno) {
