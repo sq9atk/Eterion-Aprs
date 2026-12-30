@@ -166,7 +166,7 @@ KISSPORT 8001</pre>
 <tr><th>Górna belka, po prawej</th><td>Pełny ekran.</td></tr>
 <tr><th>Słupek w prawym dolnym rogu</th><td>+, −, Moja lokalizacja, zakładki mapy, rzeźba terenu, siatka lokatorów i zębatka, która otwiera ustawienia mapy.</td></tr>
 <tr><th>Podziałka</th><td>Na dole mapy, w kilometrach i milach. Każdą z nich włącza się osobno: <b>Ustawienia → Mapa - opcje → Skala kilometrów</b> i <b>Skala mil</b>, a <b>Podziałka pionowa</b> stawia ją pionowo (mile z lewej, kilometry z prawej), a wielkość zmienia <b>Skala</b> w okienku <b>Ustawienia dodatkowe</b>. Jej kolor dobiera się do kolorystyki mapy.</td></tr>
-<tr><th>Najechanie na ikonę</th><td>Przerywana linia pokazuje drogę ostatniej ramki stacji: przez digi i bramkę, a przy odbiorze z radia do Ciebie. Widać tylko stacje o znanej pozycji.</td></tr>
+<tr><th>Najechanie na ikonę</th><td>Przerywana linia pokazuje drogę ostatniej ramki stacji: przez digi i bramkę, a przy odbiorze z radia do Ciebie. Widać tylko stacje o znanej pozycji. Co jeszcze się wtedy pokazuje, wybiera <b>Ustawienia → Mapa - opcje → Po najechaniu na stację</b>: chmurka z danymi, sam znak (gdy odznaczone są <b>Znaki przy ikonach na stałe</b>) albo nic.</td></tr>
 <tr><th>Ikony jedna na drugiej</th><td>Pierwsze kliknięcie je rozsuwa, drugie wybiera stację. Działa zawsze, gdy mapa nie pokazuje kolorowych pól.</td></tr>
 <tr><th>Kliknięcie w ikonę</th><td>Chmurka z danymi stacji i przyciskami <b>Wyślij depeszę</b> oraz <b>Odpytaj</b>.</td></tr>
 <tr><th>Punkt na śladzie</th><td>Najechanie pokazuje dane z tego punktu, a kliknięcie otwiera z boku panel stacji z ramką z tego miejsca. Kliknięcie w linię podświetla cały ślad.</td></tr>
@@ -241,7 +241,7 @@ KISSPORT 8001</pre>
 <h2>Jak wysłać obrazek</h2>
 <figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>Zdjęcie przygotowane do wysłania.</figcaption></figure>
 <ol>
-<li>Kliknij <b>Wybierz obrazek</b> (albo przeciągnij zdjęcie na okienko) lub wskaż obrazek wysłany wcześniej. Bez zdjęcia pójdzie sam napis na tle w kolorze <b>Tło</b>.</li>
+<li>Kliknij kwadrat <b>+</b> (albo przeciągnij zdjęcie na okienko) lub wskaż obrazek wysłany wcześniej. Na początku w okienku jest plansza testowa „Eterion APRS” (trzecia w rzędzie, nie da się jej skasować): widać na niej, co robią ustawienia z odcieniami, szczegółami i drobnym napisem. Po wybraniu białego kwadratu (<b>Bez zdjęcia</b>) pójdzie sam napis na tle w kolorze <b>Tło</b>.</li>
 <li>Ustaw rozmiar (32, 64, 128 albo 256 punktów) i stopnie szarości (2–6). Domyślnie jest zdjęcie w kropkach, 4 odcienie, ramki 256 bajtów i mocniejsza kompresja; program pamięta to, co wybierzesz.</li>
 <li>Wybierz rodzaj: rysunek albo zdjęcie.</li>
 <li>Dodaj napis: <b>Rozmiar liter</b> od 1 do 4, <b>+</b> przesuwa go wyżej, a <b>−</b> niżej; <b>Tło tekstu</b> kładzie pod nim pasek przez całe zdjęcie, a <b>Tło</b> daje do wyboru tyle odcieni, ile ma obrazek; litery same są czarne albo białe. <b>Obwódka tekstu</b> daje im brzeg w przeciwnym kolorze, żeby nie ginęły na zdjęciu. Przy zdjęciu niższym niż pełny kadr napis może wyjść nad nie albo pod nie; bez tła tekstu jest tam czarno. Litery rosną razem z rozmiarem obrazka, a przy 3 i więcej stopniach szarości są wygładzone.</li>
@@ -444,9 +444,9 @@ KISSPORT 8001</pre>
 <p><b>Serwer</b> to komputer połączony z radiem. Działa na nim Direwolf i Eterion: odbiera, nadaje, wysyła beacon, potwierdza depesze i zapisuje dziennik, także wtedy, gdy nikt na niego nie patrzy. <b>Interfejs</b> to Eterion na drugim komputerze, który sam nie dotyka radia: pokazuje to, co ma serwer, i przekazuje mu Twoje kliknięcia. Depesza napisana na laptopie wychodzi więc z radia serwera, pod jego znakiem i ustawieniami.</p>
 <p>Łączność idzie przez <b>SSH</b>, standardowy szyfrowany dostęp do komputera z Linuksem. Eterion sam zestawia tak zwany tunel: nie trzeba nic pisać w terminalu ani otwierać panelu dla całej sieci, bo panel serwera słucha tylko lokalnie.</p>
 <table>
-<tr><th>Lokalnie</th><td>Program z radiem i okno na tym samym komputerze. Interfejsy z innych komputerów są odrzucane: przyjmuje je tylko tryb Serwer, najwyżej 5 naraz.</td></tr>
-<tr><th>Jako serwer</th><td>Odbiera i nadaje w tle, a po starcie komputera nie otwiera okna. Można je otworzyć ikoną.</td></tr>
-<tr><th>Jako interfejs</th><td>Okno panelu z innego komputera. Własne radio tego komputera nie jest wtedy używane.</td></tr>
+<tr><th>Lokalnie</th><td>Radiostacja na tym komputerze, tu też jest okno. Interfejsy z innych komputerów są odrzucane: przyjmuje je tylko tryb Serwer, najwyżej 5 naraz.</td></tr>
+<tr><th>Jako serwer</th><td>Podpięta radiostacja, sterowany z innego Eteriona w sieci lokalnej. Odbiera i nadaje w tle, a po starcie komputera nie otwiera okna. Można je otworzyć ikoną.</td></tr>
+<tr><th>Jako interfejs</th><td>Podpięcie do innego Eteriona w sieci lokalnej, który ma radiostację. Własne radio tego komputera nie jest wtedy używane.</td></tr>
 </table>
 <h2>Dostęp z telefonu</h2>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/telefon.jpg" style="width:62%"><figcaption>Eterion w telefonie.</figcaption></figure>

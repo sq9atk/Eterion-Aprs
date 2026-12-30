@@ -166,7 +166,7 @@ KISSPORT 8001</pre>
 <tr><th>Top bar, on the right</th><td>Full screen.</td></tr>
 <tr><th>Column in the bottom right corner</th><td>+, −, My location, map bookmarks, terrain relief, locator grid and the cog wheel, which opens the map settings.</td></tr>
 <tr><th>Scale bar</th><td>At the bottom of the map, in kilometres and miles. Each is enabled separately: <b>Settings → Map - options → Kilometer scale</b> and <b>Mile scale</b>, while <b>Vertical scale</b> stands it upright (miles on the left, kilometres on the right), and its size is changed by <b>Scale</b> in the <b>Additional settings</b> window. Its colour adapts to the map colour scheme.</td></tr>
-<tr><th>Hovering over an icon</th><td>A dashed line shows the route of the station's last frame: through digis and the gateway, and for radio reception up to you. Only stations with a known position are shown.</td></tr>
+<tr><th>Hovering over an icon</th><td>A dashed line shows the route of the station's last frame: through digis and the gateway, and for radio reception up to you. Only stations with a known position are shown. What else appears then is chosen in <b>Settings → Map - options → On hovering over a station</b>: a bubble with data, the callsign only (when <b>Callsigns next to icons always shown</b> is unticked) or nothing.</td></tr>
 <tr><th>Icons on top of each other</th><td>The first click spreads them out, the second selects a station. It always works when the map is not showing coloured fields.</td></tr>
 <tr><th>Clicking an icon</th><td>A bubble with the station's details and the <b>Send message</b> and <b>Query</b> buttons.</td></tr>
 <tr><th>Point on a track</th><td>Hovering shows the data from that point, and clicking opens the station panel at the side with the frame from that place. Clicking the line highlights the whole track.</td></tr>
@@ -241,7 +241,7 @@ KISSPORT 8001</pre>
 <h2>How to send an image</h2>
 <figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>A photo prepared for sending.</figcaption></figure>
 <ol>
-<li>Click <b>Choose picture</b> (or drag a photo onto the window) or pick an image sent earlier. Without a photo, just the text goes out on a background in the <b>Background</b> colour.</li>
+<li>Click the <b>+</b> square (or drag a photo onto the window) or pick an image sent earlier. The window starts with the “Eterion APRS” test card (the third square in the row, which cannot be deleted): it shows what the settings do to tones, details and small lettering. After choosing the white square (<b>No photo</b>), just the text goes out on a background in the <b>Background</b> colour.</li>
 <li>Set the size (32, 64, 128 or 256 points) and the grayscale levels (2–6). The default is a dithered photo, 4 shades, 256-byte frames and stronger compression; the program remembers what you choose.</li>
 <li>Choose the type: drawing or photo.</li>
 <li>Add a caption: <b>Letter size</b> from 1 to 4, <b>+</b> moves it higher and <b>−</b> lower; <b>Text background</b> puts a strip under it across the whole photo, and <b>Background</b> offers as many shades as the image has; the letters turn black or white by themselves. <b>Text outline</b> gives them an edge in the opposite colour, so that they do not get lost on the photo. With a photo lower than the full frame the caption can move above or below it; without the text background that area is black. The letters grow with the image size, and with 3 or more grayscale levels they are smoothed.</li>
@@ -444,9 +444,9 @@ KISSPORT 8001</pre>
 <p>The <b>server</b> is the computer connected to the radio. Direwolf and Eterion run on it: it receives, transmits, sends the beacon, acknowledges messages and writes the log, even when nobody is looking at it. The <b>interface</b> is Eterion on a second computer, which does not touch a radio itself: it shows what the server has and passes your clicks to it. A message written on the laptop therefore goes out from the server's radio, under its callsign and settings.</p>
 <p>The connection goes over <b>SSH</b>, the standard encrypted access to a Linux computer. Eterion sets up a so-called tunnel by itself: there is no need to type anything in a terminal or open the panel to the whole network, because the server's panel listens only locally.</p>
 <table>
-<tr><th>Locally</th><td>Program with the radio and window on the same computer. Interfaces from other computers are rejected: only Server mode accepts them, at most 5 at once.</td></tr>
-<tr><th>As server</th><td>Receives and transmits in the background, and does not open a window when the computer starts. You can open it with the icon.</td></tr>
-<tr><th>As interface</th><td>A window of the panel from another computer. This computer's own radio is not used then.</td></tr>
+<tr><th>Locally</th><td>The radio is on this computer, and so is the window. Interfaces from other computers are rejected: only Server mode accepts them, at most 5 at once.</td></tr>
+<tr><th>As server</th><td>With the radio connected, controlled from another Eterion on the local network. Receives and transmits in the background, and does not open a window when the computer starts. You can open it with the icon.</td></tr>
+<tr><th>As interface</th><td>A connection to another Eterion on the local network that has the radio. This computer's own radio is not used then.</td></tr>
 </table>
 <h2>Access from phone</h2>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/telefon.jpg" style="width:62%"><figcaption>Eterion on a phone.</figcaption></figure>
