@@ -82,7 +82,7 @@ class Przesylanie(ImageTest):
     def test_licznik_zgadza_sie_z_ramkami(self):
         text = LONG * 3
         for long in range(3):
-            size = self.a.message_size(text, {'long': long})
+            size = self.a.message_size(text, {'long': long, 'packed': True})
             before = len(self.log)
             self.say(text, long=long)
             self.run_for(900)

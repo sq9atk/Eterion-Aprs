@@ -80,12 +80,30 @@ window.Foto = (function () {
     }
     return black;
   }
-  /* Odcienie punktów, od 0 (biały) do levels - 1 (czarny). way: „zdjecie” kropki, „plamy” próg liczony osobno dla każdej okolicy; light od -100 do 100, hdr od 0 do 100 */
+  /* Rozpraszanie uporządkowane (Bayer): każdy punkt porównany z progiem ze stałej siatki 8×8, stąd równa kratka */
+  var BAYER = [0];
+  [1, 2, 3].forEach(function () {  // 1×1 → 2×2 → 4×4 → 8×8
+    var side = Math.sqrt(BAYER.length), next = [];
+    BAYER.forEach(function (v, i) {
+      var x = i % side, y = Math.floor(i / side);
+      [[0, 0, 0], [1, 1, 1], [1, 0, 2], [0, 1, 3]].forEach(function (q) {
+        next[(y + q[1] * side) * side * 2 + x + q[0] * side] = v * 4 + q[2];
+      });
+    });
+    BAYER = next;
+  });
+  function ordered(v, w, h, top) {
+    return v.map(function (x, i) {
+      var tone = (1 - clamp(x)) * top, whole = Math.floor(tone);
+      return whole + +(tone - whole > (BAYER[Math.floor(i / w) % 8 * 8 + i % w % 8] + .5) / 64);
+    });
+  }
+  /* Odcienie punktów, od 0 (biały) do levels - 1 (czarny). way: „zdjecie” kropki, „bayer” kratka, „plamy” próg liczony osobno dla każdej okolicy; light od -100 do 100, hdr od 0 do 100 */
   function dots(gray, w, h, way, light, hdr, levels) {
     var top = (levels || 2) - 1;
     var v = stretch(even(stretch(gray.map(function (x) { return x / 255; })), w, h, hdr / 100));
     light /= 100;
-    if (way !== 'plamy') return scatter(lighten(sharpen(v, w, h, .6), light), w, h, top);
+    if (way !== 'plamy') return (way === 'bayer' ? ordered : scatter)(lighten(sharpen(v, w, h, .6), light), w, h, top);
     if (top > 1) return lighten(sharpen(smooth(v, w, h, 1), w, h, .3), light).map(function (x) { return level(x, top); });
     var near = mean(v, w, h, Math.max(3, Math.round(Math.min(w, h) / 6)));  // przed zmianą jasności, inaczej próg by ją zniósł
     return lighten(sharpen(v, w, h, .3), light).map(function (x, i) { return +(x < .5 + (near[i] - .5) * (.4 + .4 * hdr / 100)); });

@@ -1,14 +1,14 @@
 'use strict';
 // Okienko wysyłania obrazka: wybór, zmniejszanie do czarnych i białych punktów, napisy (litery z czcionka.js), wysłanie.
-window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, którą prowadzi depesze.js
+window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą prowadzi depesze.js
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, choice = Pomoc.choice, paint = Pomoc.paint;
   var imageForm = (function (f) {
-    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, digi: f.digi, radio: f.radio, aprsis: f.aprsis, at: f.at, band: f.band, outline: f.outline,
-      font: choice(f.font), side: choice(f.side), look: choice(f.look),
+    return { caption: f.caption, file: f.file, light: f.light, hdr: f.hdr, zoom: f.zoom, at: f.at, band: f.band, outline: f.outline,
+      font: f.font, side: choice(f.side), look: choice(f.look),
       levels: choice(f.levels), frames: choice(f.frames), packing: choice(f.packing) };
   }($('image-dialog').querySelector('form').elements));
   /* Wybory nadawcy zostają na następny raz (localStorage, a przez widok.js także po zamknięciu programu) */
-  var KEPT = ['side', 'look', 'font', 'levels', 'frames', 'packing'], KEPT_CHECKS = ['digi', 'band', 'outline'];
+  var KEPT = ['side', 'look', 'font', 'levels', 'frames', 'packing'], KEPT_CHECKS = ['band', 'outline'];
   function remember(name, value) {
     var kept = restored();
     kept[name] = value;
@@ -29,14 +29,13 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
       if (kept[name]) field.value = kept[name];
       if (!field.value) field.value = now;  // zapamiętany wybór, którego już nie ma, np. dawny rozmiar
     });
-    imageForm.digi.checked = !!kept.digi;
     imageForm.band.checked = kept.band !== false;
     imageForm.outline.checked = kept.outline !== false;
     imageForm.at.value = kept.at === undefined ? 100 : kept.at;
     shade = +kept.shade || 0;
   }
   $('image-dialog').addEventListener('change', keepChoices);
-  var photo = null, turned = 0, inverted = false, ready = null, sizeTimer = 0, drawTimer = 0, imageTo = null;
+  var photo = null, turned = 0, inverted = false, ready = null, drawTimer = 0, imageTo = null;
   var original = null;  // własny plik do zapisania w bibliotece po wysłaniu; sam tekst i obrazki z biblioteki zostają bez niego
   var centerX = .5, centerY = .5;  // środek kadru jako część szerokości i wysokości zdjęcia
   var shade = 0;  // kolor apli: 0 biała, 1 czarna, pomiędzy szarości; ułamek, żeby pasował do każdej liczby odcieni
@@ -68,10 +67,10 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
   /* Krój liter dla każdego boku obrazka: im większy obrazek, tym większe litery i więcej w nich punktów.
      Liczba to wysokość kratki znaku, a „*2” to ten sam krój dwa razy większy. */
   var LETTERS = {
-    mala: { 20: '4x6', 50: '4x6', 80: '5x7', 100: '10', 150: '12', 200: '14', 300: '20', 400: '26', 500: '32', 600: '40' },
-    zwykla: { 20: '4x6', 50: '5x7', 80: '10', 100: '12', 150: '17', 200: '20', 300: '32', 400: '40', 500: '52', 600: '32*2' },
-    duza: { 20: '5x7', 50: '10', 80: '14', 100: '17', 150: '26', 200: '32', 300: '52', 400: '32*2', 500: '40*2', 600: '52*2' },
-    wielka: { 20: '10', 50: '12', 80: '17', 100: '20', 150: '32', 200: '40', 300: '32*2', 400: '40*2', 500: '52*2', 600: '40*3' }
+    mala: { 32: '4x6', 64: '5x7', 128: '12', 256: '17' },
+    zwykla: { 32: '4x6', 64: '5x7', 128: '14', 256: '26' },
+    duza: { 32: '5x7', 64: '12', 128: '20', 256: '40' },
+    wielka: { 32: '10', 64: '14', 128: '26', 256: '52' }
   };
   /* Krój z LETTERS: czcionka z CZCIONKA i ile razy ją powiększyć */
   function font(name) {
@@ -100,17 +99,20 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
     var step = h + (h < 7 ? 0 : Math.max(1, Math.round(h / 10)));
     var pad = Math.max(2, Math.round(h / 7));  // odstęp napisu od krawędzi obrazka
     var columns = Math.max(1, Math.floor((width - 2) / w)), lines = [], line = '', most = Math.floor(side / step);
-    imageForm.caption.value.split(/\s+/).forEach(function (word) {
-      if (!word) return;
-      if (line && line.length + 1 + word.length > columns) { lines.push(line); line = ''; }
-      line += (line ? ' ' : '') + word;
-      while (line.length > columns) { lines.push(line.slice(0, columns)); line = line.slice(columns); }
+    imageForm.caption.value.split('\n').forEach(function (row) {  // wiersze z pola zostają wierszami na obrazku
+      row.split(/\s+/).forEach(function (word) {
+        if (!word) return;
+        if (line && line.length + 1 + word.length > columns) { lines.push(line); line = ''; }
+        line += (line ? ' ' : '') + word;
+        while (line.length > columns) { lines.push(line.slice(0, columns)); line = line.slice(columns); }
+      });
+      if (line) lines.push(line);
+      line = '';
     });
-    if (line) lines.push(line);
     // apla: równy odstęp nad wielkimi literami i pod linią pisma; ogonki (g, y) i kreski (Ó) mieszczą się w nim
     var inked = glyph(name, 'H', false).map(function (row) { return row.some(Boolean); });
     var cap = inked.indexOf(true), base = inked.lastIndexOf(true), air = Math.max(2, Math.round(h / 4));
-    return { name: name, w: w, h: h, step: step, pad: pad, cap: cap, letter: base - cap + 1, air: air, columns: columns, most: most, lines: lines.slice(0, most), lost: lines.slice(most).join(' ').length };
+    return { name: name, w: w, h: h, step: step, pad: pad, cap: cap, letter: base - cap + 1, air: air, lines: lines.slice(0, most) };
   }
   /* `ink` to odcień liter, `outline` obwódki albo null; wygładzone brzegi liter mieszają się z tym, co jest pod nimi */
   function write(black, w, h, text, top, ink, outline, smooth) {
@@ -230,12 +232,10 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
     drawTimer = 0;
     if (!photo) return;
     var side = +imageForm.side.value, levels = +imageForm.levels.value, bytes = [], i;
-    var plain = photo === 'tekst', at = +imageForm.at.value, room = $('image-room');
+    var plain = photo === 'tekst', at = +imageForm.at.value;
     var p = plain ? null : dots(side, side), text = layout(side, plain ? side : p.w), tall = text.lines.length * text.step;
     function fit(height) {  // zostawia tyle wierszy, ile wejdzie w podaną wysokość
-      text.most = Math.max(0, Math.floor(height / text.step));
-      text.lost += text.lines.slice(text.most).join(' ').length;
-      text.lines = text.lines.slice(0, text.most);
+      text.lines = text.lines.slice(0, Math.max(0, Math.floor(height / text.step)));
       tall = text.lines.length * text.step;
     }
     var band = !plain && imageForm.band.checked;
@@ -245,6 +245,8 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
     imageForm.band.disabled = imageForm.outline.disabled = imageForm.look.disabled = imageForm.light.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
     imageForm.hdr.disabled = plain;
+    $('image-font-up').disabled = imageForm.font.value === 'wielka';
+    $('image-font-down').disabled = imageForm.font.value === 'mala';
     $('image-text-up').disabled = plain || at <= 0;
     $('image-text-down').disabled = plain || at >= 100;
     if (plain) {
@@ -253,8 +255,6 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
       if (tall) write(p.black, p.w, p.h, text, Math.min(text.pad, p.h - tall), levels - 1, null, levels > 2);
     } else if (tall) p = caption(p, text, side, at, band, levels - 1);
     $('image-view').className = !plain && (view.w < photo.naturalWidth - .5 || view.h < photo.naturalHeight - .5) ? 'movable' : '';
-    room.className = 'caption' + (text.lost ? ' bad' : '');
-    room.textContent = (text.lost ? Jezyk.t('Nie zmieściło się znaków: {0}.').replace('{0}', text.lost) + ' ' : '') + Jezyk.t('Zmieści się znaków w wierszu: {0}, wierszy: {1}.').replace('{0}', text.columns).replace('{1}', text.most);
     var w = p.w, black = p.black;
     for (i = 0; i < w * p.h; i++) {
       if (levels > 2) { bytes.push(black[i]); continue; }
@@ -263,35 +263,25 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
     }
     paint($('image-view'), w, p.h, function (k) { return black[k]; }, levels, 256);
     ready = { w: w, h: p.h, levels: levels, bits: btoa(binary(bytes)) };
-    $('image-ok').disabled = plain && !tall;
-    clearTimeout(sizeTimer);
-    imageInfo(Jezyk.t('Przeliczam obrazek'), false, true);
-    sizeTimer = setTimeout(function () {
-      var asked = ready;
-      if (!asked) return;
-      asked.long = frameLength();
-      asked.strong = strong();
-      asked.ways = ways.checked(imageForm);
-      api('/api/image/size', asked).then(function (r) {
-        if (asked !== ready) return;
-        var big = r.parts > r.max;
-        var stop = NO_WAY[r.way];  // wtedy czas nadawania nic by nie mówił
-        $('image-ok').disabled = big || !!stop || plain && !tall;
-        var time = (r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min');
-        imageInfo(w + 'x' + p.h + ', ' + Jezyk.t('ramek z treścią:') + ' ' + r.parts + (stop ? '. ' + stop :
-          r.way === 'aprsis' ? '. ' + Jezyk.t('Radio nie nadaje: pójdzie tylko przez internet, co najmniej {0}.').replace('{0}', time) : ', ' + Jezyk.t('co najmniej {0} nadawania').replace('{0}', time)) +
-          (big ? '. ' + Jezyk.t('Za dużo, najwięcej {0}: zmniejsz rozmiar albo liczbę stopni.').replace('{0}', r.max) : ''), big || !!stop);
-      }, function (e) {
-        if (asked !== ready) return;
-        $('image-ok').disabled = true;
-        imageInfo(e.message, true);
-      });
-    }, 250);
+    disable(plain && !tall);
+    $('image-size').textContent = w + 'x' + p.h;
+    imageInfo('');
   }
-  var NO_WAY = { wylaczone: Jezyk.t('Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.'), brak: Jezyk.t('Brak połączenia z radiem i z APRS-IS.'),
-    'tylko-radio': Jezyk.t('Ramki 512 i 1024 idą tylko przez radio, a radio nie nadaje. Wybierz krótsze.') };
+  function disable(off) { $('image-ok').disabled = $('image-check').disabled = off; }
+  function steps(now, more) {
+    Pomoc.steps($('image-info'), now, more);
+    $('image-view').parentNode.classList.toggle('liczy', now < 2);
+  }
+  /* Co pójdzie w eter: wynik /api/image/size */
+  function summary(r) {
+    var time = r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min';
+    return Jezyk.t('ramek z treścią:') + ' ' + r.parts + (r.way === 'aprsis' ?
+      '. ' + Jezyk.t('Radio nie nadaje: pójdzie tylko przez internet, co najmniej {0}.').replace('{0}', time) :
+      ', ' + Jezyk.t('co najmniej {0} nadawania').replace('{0}', time));
+  }
+  var NO_WAY = { wylaczone: Jezyk.t('Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.'), brak: Jezyk.t('Brak połączenia z radiem i z APRS-IS.') };
   /* Numer długości ramek, jak PARTS w images.py */
-  function frameLength() { return ['short', 'long', '256', '512', '1024'].indexOf(imageForm.frames.value); }
+  function frameLength() { return ['short', 'long', '256'].indexOf(imageForm.frames.value); }
   function strong() { return imageForm.packing.value === 'mocna'; }
   function resetZoom() {
     imageForm.zoom.value = 100;
@@ -303,14 +293,12 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
     waiting = true;
     requestAnimationFrame(function () { waiting = false; drawImage(); });
   }
-  /* Po serii szybkich kliknięć albo liter jedno przeliczenie; do tego czasu nie da się wysłać poprzedniej wersji */
+  /* Po serii szybkich kliknięć albo liter jedno przerysowanie; do tego czasu nie da się wysłać poprzedniej wersji */
   function drawLater() {
     if (!photo) return;
     clearTimeout(drawTimer);
-    clearTimeout(sizeTimer);
     drawTimer = setTimeout(drawImage, 400);
-    $('image-ok').disabled = true;
-    imageInfo(Jezyk.t('Przeliczam obrazek'), false, true);
+    disable(true);
   }
   /* Przesuwa zdjęcie pod kadrem o dx, dy punktów obrazka (tak jak na ekranie, także po obróceniu) */
   function move(dx, dy) {
@@ -356,7 +344,6 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
     };
   }($('image-view')));
   function closeImage() {
-    clearTimeout(sizeTimer);
     clearTimeout(drawTimer);
     drawTimer = 0;
     wanted++;
@@ -377,7 +364,8 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
   function loadPhoto(url, current, done) {
     var img = new Image();
     photo = ready = null;
-    $('image-ok').disabled = true;
+    disable(true);
+    $('image-size').textContent = '';
     imageInfo(Jezyk.t('Przeliczam obrazek'), false, true);
     img.onload = function () { done(); if (current()) usePhoto(img); };
     img.onerror = function () {
@@ -459,10 +447,9 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
     imageForm.hdr.value = 50;
     resetZoom();
     restoreChoices();
-    ways.show(imageForm, peer);
     $('image-title').textContent = Jezyk.t('Wyślij obrazek do {0}').replace('{0}', peer);
     $('image-work').hidden = true;
-    $('image-ok').disabled = true;
+    disable(true);
     imageInfo(Jezyk.t('Rozmówca też musi używać aktualnego Eterion APRS.'));
     $('image-dialog').hidden = false;
     imageForm.file.focus();
@@ -495,12 +482,7 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
   dropTarget($('image-dialog'));
   imageForm.caption.oninput = drawLater;
   // suwaki przeliczają obrazek dopiero po puszczeniu
-  imageForm.font.onchange = imageForm.band.onchange = imageForm.outline.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.onchange = imageForm.hdr.onchange = drawImage;
-  // wybór drogi jest ten sam co pod polem depeszy i tak samo zapisuje się od razu
-  imageForm.radio.onchange = imageForm.aprsis.onchange = function () {
-    ways.save(imageTo, imageForm);
-    drawImage();
-  };
+  imageForm.band.onchange = imageForm.outline.onchange = imageForm.side.onchange = imageForm.levels.onchange = imageForm.frames.onchange = imageForm.packing.onchange = imageForm.look.onchange = imageForm.light.onchange = imageForm.hdr.onchange = drawImage;
   $('image-shades').onclick = function (e) {
     var b = e.target.closest('button');
     if (!b) return;
@@ -508,6 +490,16 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
     remember('shade', shade);
     drawImage();
   };
+  var SIZES = ['mala', 'zwykla', 'duza', 'wielka'];  // kroje z LETTERS od najmniejszego
+  function sizeText(by) {
+    var next = SIZES[SIZES.indexOf(imageForm.font.value) + by];
+    if (!next) return;
+    imageForm.font.value = next;
+    remember('font', next);
+    drawImage();
+  }
+  $('image-font-up').onclick = function () { sizeText(1); };
+  $('image-font-down').onclick = function () { sizeText(-1); };
   function moveText(by) {
     imageForm.at.value = Math.max(0, Math.min(100, +imageForm.at.value + by));
     remember('at', +imageForm.at.value);
@@ -521,21 +513,43 @@ window.Wysylka = function (ways) {  // `ways`: „eter” / „net” rozmowy, k
   $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
   $('image-close').onclick = closeImage;
   Pomoc.onEscape(4, function () { return !$('image-dialog').hidden; }, closeImage);
+  /* Kompresja: ile ramek i jak długo zajmie to, co widać. `done` dostaje opis, o ile da się to wysłać. */
+  function measure(done) {
+    var mine = wanted, asked = ready;
+    var sent = { w: asked.w, h: asked.h, levels: asked.levels, long: frameLength(), strong: strong(), bits: asked.bits };
+    function stale() { return mine !== wanted || asked !== ready || drawTimer; }  // zamknięte albo już inny obrazek
+    function fail(message) { if (!stale()) { imageInfo(message, true); disable(false); } }
+    disable(true);
+    ways.saved().then(function () { return api('/api/image/size', Object.assign({ ways: ways.checked() }, sent)); }).then(function (r) {
+      if (stale()) return;
+      if (r.parts > r.max) return fail(Jezyk.t('Za dużo, najwięcej {0}: zmniejsz rozmiar albo liczbę stopni.').replace('{0}', r.max) + ' ' + summary(r));
+      if (NO_WAY[r.way]) return fail(NO_WAY[r.way]);
+      done(summary(r), sent, fail);
+    }, function (e) { fail(e.message); });
+  }
+  $('image-check').onclick = function () {
+    if (!ready || drawTimer) return;
+    imageInfo(Jezyk.t('Przeliczam obrazek'), false, true);
+    measure(function (size) { imageInfo(size); disable(false); });
+  };
   $('image-dialog').querySelector('form').onsubmit = function (e) {
     e.preventDefault();
     if (!ready || drawTimer) return;
-    $('image-ok').disabled = true;
     var file = original, img = photo, mine = wanted;
-    imageInfo(Jezyk.t('Wysyłam obrazek'), false, true);
-    var sent = { to: imageTo, w: ready.w, h: ready.h, levels: ready.levels, long: frameLength(), strong: strong(), bits: ready.bits, digi: imageForm.digi.checked };
-    ways.saved().then(function () { return api('/api/image', sent); })
-      .then(function () {
-        if (!file) { if (mine === wanted) closeImage(); return; }
-        imageInfo(Jezyk.t('Wysłane. Zapisuję oryginał w bibliotece'));
-        keep(file, img).then(function () { if (mine === wanted) closeImage(); }, function (e) {
+    function done() { setTimeout(function () { if (mine === wanted) closeImage(); }, 1500); }  // żeby było widać ptaszki
+    steps(0);
+    measure(function (size, sent, fail) {
+      steps(1, size);
+      sent.to = imageTo;
+      api('/api/image', sent).then(function () {
+        if (mine !== wanted) return;
+        steps(2, size);
+        if (!file) return done();
+        keep(file, img).then(done, function (e) {
           if (mine === wanted) imageInfo(Jezyk.t('Obrazek poszedł, ale oryginał nie zapisał się w bibliotece:') + ' ' + e.message, true);
         });
-      }, function (e) { imageInfo(e.message, true); $('image-ok').disabled = false; });
+      }, function (e) { fail(e.message); });
+    });
   };
 
   return { open: open, openWith: openWith, dropTarget: dropTarget };

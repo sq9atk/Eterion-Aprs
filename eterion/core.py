@@ -780,11 +780,13 @@ class Engine(object):
             return [{'raw': f['raw'], 'sent': f['ts']} for f in frames if wanted in f['raw'] and (f['source'] == 'nadane') == ours]
 
     def message_size(self, text, data):
-        """Ile ramek zajmie wiadomość: zwykłymi depeszami (`plain`) i po kompresji (`packed`); None, gdy się nie da."""
+        """Ile ramek zajmie wiadomość: zwykłymi depeszami (`plain`) i po kompresji (`packed`, liczone tylko na
+        życzenie z `data`); None, gdy się nie da."""
         text = str(text)
         whole = tekst.tidy(text)
         return {'plain': len(split(self.clean(' '.join(text.split())))) if len(text) <= MAX_PLAIN else None,
-                'packed': text_frames(whole, self._frame_length(data)) if 0 < len(whole) <= tekst.MAX_CHARS else None}
+                'packed': text_frames(whole, self._frame_length(data))
+                if data.get('packed') is True and 0 < len(whole) <= tekst.MAX_CHARS else None}
 
     def chat_send(self, peer, text, data=None):
         """`data`: `packed`, czyli z kompresją, o ile daje mniej ramek (odczyta ją tylko Eterion), i `long`, długość jej ramek."""

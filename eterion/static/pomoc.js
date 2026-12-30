@@ -130,6 +130,19 @@ window.Pomoc = (function () {
     top.close();
   });
 
+  /* Etapy wysyłania z kompresją w `box`: `now` to ten w toku, wcześniejsze dostają ptaszka; 2 to wszystko zrobione */
+  function steps(box, now, more) {
+    box.className = '';
+    box.textContent = '';
+    [Jezyk.t('Kompresowanie'), Jezyk.t('Wysyłanie')].forEach(function (name, i) {
+      if (i) box.appendChild(document.createTextNode(' → '));
+      var step = box.appendChild(el('span', 'krok' + (i < now ? ' jest' : i === now ? ' teraz' : '')));
+      if (i === now) step.appendChild(el('i', 'spin'));
+      step.appendChild(document.createTextNode((i < now ? '✓ ' : i === now ? ' ' : '') + name));
+    });
+    if (more) box.appendChild(el('div', '', more));
+  }
+
   return { ETERION: 'Eterion APRS', $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
-    twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape };
+    twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape, steps: steps };
 }());

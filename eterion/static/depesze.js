@@ -4,9 +4,7 @@ window.Depesze = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, cross = Pomoc.cross, failed = Pomoc.failed, paint = Pomoc.paint;
   var ago = app.ago, clock = app.clock;
   var wysylka = window.Wysylka({
-    show: function (form, peer) { showWays(form, waysOf(peer)); },
-    checked: checkedWays,
-    save: saveWays,
+    checked: function () { return checkedWays($('chat-send').elements); },  // „eter” i „net” spod pola depeszy
     saved: function () { return waysSaved; }
   });
   var chats = Object.create(null), chatPeer = null, chatRows = [];
@@ -483,6 +481,7 @@ window.Depesze = function (app) {
   }
   function packing() { return { packed: $('chat-pack').checked, long: +$('chat-long').value }; }
   $('chat-long').value = localStorage.getItem('kompresja-ramka') || '2';
+  if (!$('chat-long').value) $('chat-long').value = '2';  // zapamiętana długość, której już nie ma
   $('chat-long').onchange = function () { localStorage.setItem('kompresja-ramka', this.value); count(); };
   $('chat-pack').onchange = function () {
     var list = packers().filter(function (p) { return p !== chatPeer; });
@@ -497,30 +496,28 @@ window.Depesze = function (app) {
     $('chat-left').className = left < 0 ? 'bad' : '';
     $('chat-left').textContent = left < 0 ? Jezyk.t('za dużo znaków:') + ' ' + -left : Jezyk.t('zostało znaków:') + ' ' + left;
   }
+  function sizeOf(value, options) { return api('/api/message/size', Object.assign({ text: value }, options)); }
+  // z kompresją liczba ramek wychodzi dopiero przy wysyłaniu, żeby nie kompresować przy każdej literze
   function count() {
     showLeft();
     clearTimeout(counting);
     var mine = ++asked;
     if (!text.value.trim()) return chatError();
+    if (packing().packed) return chatError(noEterion(chatPeer) ? Jezyk.t('Rozmówca nie ma Eteriona i tego nie odczyta') : '');
     counting = setTimeout(function () {
-      var options = packing(), value = text.value;
-      fetch('/api/message/size', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ text: value }, options)) }).then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      }).then(function (size) { if (mine === asked) showCount(size, options.packed); }, function () { /* starszy serwer nie liczy */ });
+      sizeOf(text.value, packing()).then(function (size) {
+        if (mine !== asked) return;
+        if (size.plain === null) return chatError(Jezyk.t('Za długa bez kompresji, najwyżej znaków: {0}').replace('{0}', MOST.plain));
+        chatError();
+        $('chat-count').textContent = Jezyk.t('ramek:') + ' ' + size.plain;
+      }, function () { /* starszy serwer nie liczy */ });
     }, 250);
   }
-  function showCount(size, packed) {
+  /* Co pójdzie po kompresji: wynik /api/message/size */
+  function packedSummary(size) {
     var less = size.packed && (size.plain === null || size.packed < size.plain);
-    if (size.plain === null && !(packed && less)) return chatError(less ? Jezyk.t('Za długa bez kompresji, najwyżej znaków: {0}').replace('{0}', MOST.plain) : Jezyk.t('Za długa wiadomość'));
-    chatError();
-    $('chat-count').textContent = Jezyk.t('ramek:') + ' ' + (packed && less ? size.packed : size.plain) +
-      (packed && less ? size.plain === null ? '' : ', ' + Jezyk.t('bez kompresji:') + ' ' + size.plain :
-        packed ? ', ' + Jezyk.t('kompresja nic nie zmniejszy') : less ? ', ' + Jezyk.t('z kompresją:') + ' ' + size.packed : '');
-    if (packed && less && noEterion(chatPeer)) {
-      $('chat-count').className = 'bad';
-      $('chat-count').textContent += '. ' + Jezyk.t('Rozmówca nie ma Eteriona i tego nie odczyta');
-    }
+    return Jezyk.t('ramek:') + ' ' + (less ? size.packed : size.plain) +
+      (less ? size.plain === null ? '' : ', ' + Jezyk.t('bez kompresji:') + ' ' + size.plain : ', ' + Jezyk.t('kompresja nic nie zmniejszy'));
   }
   text.oninput = count;
   text.onkeydown = function (e) {
@@ -535,8 +532,24 @@ window.Depesze = function (app) {
     asked++;
     clearTimeout(counting);
     chatError();
-    var message = Object.assign({ to: chatPeer, text: value }, packing());
-    waysSaved.then(function () { return api('/api/message', message); }).then(function () { if (!text.value) chatError(); }, function (e) { text.value = value; showLeft(); chatError(e.message); });
+    var options = packing(), message = Object.assign({ to: chatPeer, text: value }, options), mine = asked, summary;
+    function fresh() { return mine === asked; }  // nikt już nie pisze i licznik jest nasz
+    function failed(e) { text.value = value; showLeft(); chatError(e.message); }
+    function send() { return waysSaved.then(function () { return api('/api/message', message); }); }
+    if (!options.packed) {
+      send().then(function () { if (!text.value) chatError(); }, failed);
+      return;
+    }
+    Pomoc.steps($('chat-count'), 0);
+    sizeOf(value, options).then(function (size) {
+      summary = packedSummary(size);
+      if (fresh()) Pomoc.steps($('chat-count'), 1, summary);
+      return send();
+    }).then(function () {
+      if (!fresh()) return;
+      Pomoc.steps($('chat-count'), 2, summary);
+      setTimeout(function () { if (fresh()) chatError(); }, 2500);
+    }, failed);
   };
   document.addEventListener('visibilitychange', markRead);
   $('chat-image').onclick = function () { wysylka.open(chatPeer); };

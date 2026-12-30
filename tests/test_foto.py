@@ -29,7 +29,7 @@ class FotoTest(unittest.TestCase):
         ramp = [x * 255 // (W - 1) for _ in range(H) for x in range(W)]
         pure = [255 * (x // 8 % 2) for _ in range(H) for x in range(W)]  # sama czerń i biel
         for photo in (ramp, pure):
-            for way in ('zdjecie', 'plamy'):
+            for way in ('zdjecie', 'bayer', 'plamy'):
                 count = [sum(b) for b in self.dots([[photo, way, light, 50] for light in (-100, -40, 0, 40, 100)])]
                 self.assertEqual(count, sorted(count, reverse=True))
                 self.assertGreater(count[0], count[2])
@@ -37,7 +37,7 @@ class FotoTest(unittest.TestCase):
 
     def test_stopnie_szarosci(self):
         ramp = [x * 255 // (W - 1) for _ in range(H) for x in range(W)]
-        for way in ('zdjecie', 'plamy'):
+        for way in ('zdjecie', 'bayer', 'plamy'):
             for levels in (3, 6):
                 got = self.dots([[ramp, way, 0, 0, levels]])[0]
                 self.assertEqual(sorted(set(got)), list(range(levels)))
@@ -53,6 +53,6 @@ class FotoTest(unittest.TestCase):
 
     def test_jednolite_zdjecie(self):
         for level in (0, 255):
-            for way in ('zdjecie', 'plamy'):
+            for way in ('zdjecie', 'bayer', 'plamy'):
                 black = self.dots([[[level] * (W * H), way, 0, 50]])[0]
                 self.assertEqual(set(black), {int(level == 0)})
