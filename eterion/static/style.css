@@ -179,7 +179,7 @@ nav b { font-weight: normal; color: var(--dim); }
 .tab { flex: 1; overflow-y: auto; min-height: 0; }
 .tab ul { list-style: none; margin: 0; padding: 0; }
 .filters { display: flex; padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }
-.przypinane > .filters:first-child { padding-top: calc(12px + 16px * (var(--u, 1) - 1)); padding-bottom: calc(12px + 16px * (var(--u, 1) - 1)); }
+.przypinane > .filters:first-child { padding-top: calc(10px + 16px * (var(--u, 1) - 1)); padding-bottom: calc(12px + 16px * (var(--u, 1) - 1)); }
 .filters > * + * { margin-left: calc(14px * var(--s)); }
 .filters button { flex: 1; padding-top: calc(3px * var(--s) + 16px * (var(--u, 1) - 1)); padding-bottom: calc(3px * var(--s) + 16px * (var(--u, 1) - 1)); }
 .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
