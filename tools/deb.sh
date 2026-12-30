@@ -21,8 +21,7 @@ cp docs/instrukcja.pdf docs/manual.pdf "$R/usr/share/doc/eterion/"
 cat > "$R/usr/share/applications/eterion-manual.desktop" <<'X'
 [Desktop Entry]
 Type=Application
-Name=Eterion APRS - manual
-Name[pl]=Eterion APRS - instrukcja po angielsku
+Name=Manual EN
 Comment=User manual in English (PDF)
 Comment[pl]=Instrukcja obsługi po angielsku (PDF)
 Exec=xdg-open /usr/share/doc/eterion/manual.pdf
@@ -33,8 +32,7 @@ X
 cat > "$R/usr/share/applications/eterion-instrukcja.desktop" <<'X'
 [Desktop Entry]
 Type=Application
-Name=Eterion APRS - manual in Polish
-Name[pl]=Eterion APRS - instrukcja
+Name=Instrukcja PL
 Comment=User manual in Polish (PDF)
 Comment[pl]=Instrukcja obsługi (PDF)
 Exec=xdg-open /usr/share/doc/eterion/instrukcja.pdf
