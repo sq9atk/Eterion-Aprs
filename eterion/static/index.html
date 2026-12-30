@@ -111,6 +111,7 @@
         <label title="Mocna daje zwykle krótszy obrazek: czarno-biały o 4–7%, w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca potrzebuje tej samej wersji i rozpoznaje ją sam.">Kompresja <select name="packing"><option value="zwykla">Słaba</option><option value="mocna" selected>Mocna</option></select></label>
       </div>
     </div>
+    <div class="radios levels" role="group" aria-label="Którędy"><span>Którędy</span><label title="Nadawaj tę rozmowę przez radio: depesze, potwierdzenia i obrazki"><input type="checkbox" name="radio"> eter</label><label title="Nadawaj tę rozmowę przez internet: depesze, potwierdzenia i obrazki"><input type="checkbox" name="aprsis"> net</label></div>
     <p id="image-info" role="status"></p>
     <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-close">Zamknij</button></div>
   </form>
@@ -127,6 +128,7 @@
 <div id="chat-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="chat-dialog-title">
     <h2 id="chat-dialog-title">Nowa rozmowa</h2>
+    <label title="Znak, którym piszesz w tej rozmowie: stacji albo beacona">Od <select name="from"></select></label>
     <label>Znak rozmówcy <input name="to" maxlength="9" autocomplete="off" spellcheck="false" placeholder="Znak, np. SP3ABC-7"></label>
     <label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label>
     <div class="ways"><label class="check"><input type="checkbox" name="radio"> eter</label><label class="check"><input type="checkbox" name="aprsis"> net</label></div>

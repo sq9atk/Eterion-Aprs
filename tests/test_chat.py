@@ -293,3 +293,29 @@ class BeaconMessageTest(unittest.TestCase):
             self.hear(':SP3ABC-5 :cześć{7')
             self.assertEqual(self.engine.store.messages('SQ9XYZ'), [])
             self.assertEqual(self.link.out, [])
+
+    def test_between_own_calls(self):
+        self.beacons()
+        self.engine.chat_send('SP3ABC-5', 'do beacona')
+        self.run_for(5)
+        got = self.engine.store.messages('SP3ABC-1')[-1]
+        self.assertEqual((got['dir'], got['text'], got['mine']), ('in', 'do beacona', 'SP3ABC-5'))
+        self.engine.chat_send('SP3ABC-1', 'z powrotem')
+        self.run_for(5)
+        back = self.engine.store.messages('SP3ABC-5')[-1]
+        self.assertEqual((back['dir'], back['text'], back['mine']), ('in', 'z powrotem', None))
+        self.assertEqual([f.src for f in self.link.out], ['SP3ABC-1', 'SP3ABC-5'])
+        self.assertEqual((got['route'], len(self.engine.message_packets(got['id'])['packets'])), ('eter→eter', 1))
+        self.run_for(600)
+        self.assertEqual(len(self.link.out), 2)
+
+    def test_chosen_sender(self):
+        self.beacons()
+        self.engine.chat_action('sender', 'SQ9XYZ', sender='SP3ABC-5')
+        self.engine.chat_send('SQ9XYZ', 'hej')
+        self.run_for(5)
+        self.assertEqual(self.link.out[0].src, 'SP3ABC-5')
+        self.hear(':SP3ABC-1 :a{1')  # rozmówca pisze na stację: odpowiadamy znakiem stacji
+        self.assertEqual(self.engine.chat.own('SQ9XYZ'), 'SP3ABC-1')
+        with self.assertRaises(config.ConfigError):
+            self.engine.chat_action('sender', 'SQ9XYZ', sender='SP3ABC-9')

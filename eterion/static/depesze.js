@@ -4,7 +4,9 @@ window.Depesze = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, twice = Pomoc.twice, cross = Pomoc.cross, failed = Pomoc.failed, paint = Pomoc.paint;
   var ago = app.ago, clock = app.clock;
   var wysylka = window.Wysylka({
-    checked: function () { return checkedWays($('chat-send').elements); },  // „eter” i „net” spod pola depeszy
+    show: function (form, peer) { showWays(form, waysOf(peer)); },  // te same „eter” i „net” co pod polem depeszy
+    checked: checkedWays,
+    save: saveWays,
     saved: function () { return waysSaved; }
   });
   var chats = Object.create(null), chatPeer = null, chatRows = [];
@@ -55,6 +57,15 @@ window.Depesze = function (app) {
     var own = chats[chatPeer] ? chats[chatPeer].path : null;
     $('chat-path').textContent = Jezyk.t('Ścieżka:') + ' ' + ((own === null ? app.config().path : own) || Jezyk.t('bez digi')) + ' ' + (own === null ? Jezyk.t('(domyślna)') : Jezyk.t('(własna)'));
     showWays($('chat-send').elements, waysOf(chatPeer));
+  }
+  function senderOf(peer) { return chats[peer] && chats[peer].sender || app.config().call; }
+  // „Od”: znak stacji i beacony, które odbierają depesze
+  function fillSender(from, peer) {
+    var config = app.config(), calls = [config.call];
+    config.beacons.forEach(function (b) { if (b.enabled && b.messages && b.call !== peer && calls.indexOf(b.call) < 0) calls.push(b.call); });
+    from.textContent = '';
+    calls.forEach(function (call) { from.appendChild(el('option', '', call)).value = call; });
+    from.value = calls.indexOf(senderOf(peer)) < 0 ? config.call : senderOf(peer);
   }
   // „eter” / „net” rozmowy: program pamięta jedną drogę albo null, czyli obie
   function waysOf(peer) { return chats[peer] && chats[peer].ways || null; }
@@ -403,11 +414,12 @@ window.Depesze = function (app) {
   var edited = {};  // pola ruszone ręką: wpisywanie znaku już ich nie zmienia
   function typed() { return fields.to.value.trim().toUpperCase(); }
   function ownPath(peer) { return chats[peer] ? chats[peer].path : null; }
-  // znana rozmowa podpowiada swoją ścieżkę i drogi, nowa domyślne
+  // znana rozmowa podpowiada swojego nadawcę, ścieżkę i drogi, nowa domyślne
   function suggest() {
     var peer = typed(), own = ownPath(peer);
     if (!edited.path) fields.path.value = own === null ? app.config().path : own;
     if (!edited.ways) showWays(fields, waysOf(peer));
+    if (!edited.from) fillSender(fields.from, peer);
   }
   function closeDialog() { dialog.hidden = true; newPaths.close(); }
   $('chat-new').firstElementChild.onclick = function () {
@@ -422,21 +434,27 @@ window.Depesze = function (app) {
   Pomoc.onEscape(4, function () { return !dialog.hidden; }, closeDialog);
   fields.to.oninput = suggest;
   fields.path.oninput = function () { edited.path = true; };
+  fields.from.onchange = function () { edited.from = true; };
   fields.radio.onchange = fields.aprsis.onchange = function () { edited.ways = true; };
   starting.onsubmit = function (e) {
     e.preventDefault();
     var peer = typed(), path = fields.path.value.trim().toUpperCase(), ways = checkedWays(fields);
     if (!peer) { fields.to.focus(); return; }
-    var own = path === app.config().path ? null : path, chosen = ways.length === 1 ? ways[0] : null;
-    function start() { closeDialog(); openChat(peer); }
-    // nic własnego do zapisania: rozmowa powstanie z pierwszą depeszą
-    if (ways.length && own === ownPath(peer) && chosen === waysOf(peer)) return start();
-    api('/api/chat', { action: 'path', peer: peer, path: own, ways: ways }).then(function () {
-      var chat = chats[peer] || (chats[peer] = { peer: peer, unread: 0, last: null });
-      chat.path = own;
-      chat.ways = chosen;
-      start();
-    }, function (e) { status.textContent = e.message; });
+    var own = path === app.config().path ? null : path, chosen = ways.length === 1 ? ways[0] : null, sender = fields.from.value;
+    function save() {  // nic własnego do zapisania: rozmowa powstanie z pierwszą depeszą
+      if (ways.length && own === ownPath(peer) && chosen === waysOf(peer)) return Promise.resolve();
+      return api('/api/chat', { action: 'path', peer: peer, path: own, ways: ways }).then(function () {
+        var chat = chats[peer] || (chats[peer] = { peer: peer, unread: 0, last: null });
+        chat.path = own;
+        chat.ways = chosen;
+      });
+    }
+    save().then(function () {
+      if (sender === senderOf(peer)) return;
+      return api('/api/chat', { action: 'sender', peer: peer, sender: sender }).then(function () {
+        (chats[peer] || (chats[peer] = { peer: peer, unread: 0, last: null, path: null })).sender = sender;
+      });
+    }).then(function () { closeDialog(); openChat(peer); }, function (e) { status.textContent = e.message; });
   };
   $('chats').onclick = function (e) { var b = e.target.closest('button'); if (b) openChat(b.dataset.name); };
   $('chat-back').onclick = function () { chatPeer = null; app.openTab('chats'); };

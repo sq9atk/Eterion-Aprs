@@ -233,7 +233,7 @@ class PageTest(unittest.TestCase):
         actions = set(re.findall(r"'/api/chat', \{ action: '(\w+)'", self.scripts['depesze']))
         self.assertIn('clear', actions)
         for action in actions:
-            self.assertEqual(self.post('/api/chat', {'action': action, 'peer': 'SQ9XYZ', 'id': 1})[0], 200, action)
+            self.assertEqual(self.post('/api/chat', {'action': action, 'peer': 'SQ9XYZ', 'id': 1, 'sender': self.engine.config['call']})[0], 200, action)
 
     def test_blad_bazy_ma_opis(self):
         with mock.patch.object(self.engine.store, 'clear_chat', full):

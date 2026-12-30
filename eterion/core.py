@@ -788,7 +788,7 @@ class Engine(object):
             # zwykła depesza: ramki, które naprawdę poszły albo przyszły, każda próba i droga osobno
             to = row['peer'] if row['dir'] == 'out' else row['mine'] or self.config['call']
             wanted = ':{:<9}:{}'.format(to, row['text']) + ('{' + row['number'] if row['number'] else '')
-            ours = row['dir'] == 'out'
+            ours = row['dir'] == 'out' or row['source'] == 'wlasne'  # na własny znak: są tylko nadane ramki
             frames = self.store.frames_between(row['ts'] - 60, row['ts'] + 3600)
             return [{'raw': f['raw'], 'sent': f['ts']} for f in frames if wanted in f['raw'] and (f['source'] == 'nadane') == ours]
 
@@ -895,7 +895,7 @@ class Engine(object):
         if self.hidden(peer):
             raise cfg.ConfigError('{} jest na liście blokad'.format(peer))
 
-    def chat_action(self, action, peer=None, path=None, message_id=None, ways=None):
+    def chat_action(self, action, peer=None, path=None, message_id=None, ways=None, sender=None):
         with self.lock:
             if action in ('retry', 'push'):
                 row = self.store.message(message_id)
@@ -903,6 +903,14 @@ class Engine(object):
                     self._not_blocked(row['peer'])
             if action in ('cancel', 'retry', 'push'):
                 getattr(self.chat, action)(message_id)
+                return
+            if action == 'sender':
+                sender = str(sender or '').upper()
+                if sender not in self.message_calls():
+                    raise cfg.ConfigError('Tym znakiem nie można pisać: włącz beacon i „Odbieraj depesze”')
+                peer = self._peer(peer)
+                self.store.set_sender(peer, None if sender == self.config['call'] else sender)
+                self._publish('chat', self.store.chat(peer))
                 return
             if action == 'remove':  # razem z tym, co jeszcze miało pójść
                 row = self.store.message(message_id)

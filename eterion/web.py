@@ -597,11 +597,11 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, self.server.engine.message_size(data.get('text') or '', data))
 
     def _post_chat(self, data):
-        if data.get('action') not in ('path', 'read', 'clear', 'delete', 'cancel', 'retry', 'push', 'remove'):
+        if data.get('action') not in ('path', 'read', 'clear', 'delete', 'cancel', 'retry', 'push', 'remove', 'sender'):
             return self._send(400, {'error': 'Złe zapytanie'})
         message_id = data.get('id')
         self.server.engine.chat_action(data['action'], data.get('peer'), data.get('path'),
-                                       message_id if isinstance(message_id, int) else None, data.get('ways'))
+                                       message_id if isinstance(message_id, int) else None, data.get('ways'), data.get('sender'))
         self._send(200, {})
 
     def _post_image(self, data):

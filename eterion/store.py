@@ -63,6 +63,12 @@ class Store(object):
             self.db.execute('ALTER TABLE messages ADD COLUMN mine TEXT')
         except sqlite3.OperationalError:
             pass
+        try:  # bazy sprzed wyboru nadawcy; NULL to znak stacji
+            self.db.execute('ALTER TABLE chats ADD COLUMN sender TEXT')
+            self.db.execute('UPDATE chats SET sender=(SELECT mine FROM messages WHERE peer=chats.peer ORDER BY id DESC LIMIT 1)')
+            self.db.commit()
+        except sqlite3.OperationalError:
+            pass
         try:  # bazy sprzed wyboru „eter” / „net” dla rozmowy
             self.db.execute('ALTER TABLE chats ADD COLUMN ways TEXT')
         except sqlite3.OperationalError:
@@ -263,11 +269,6 @@ class Store(object):
             ','.join('?' * len(states))), tuple(states))
         return [(row, self.image(row['id'])) for row in rows]
 
-    def last_mine(self, peer):
-        """Który mój znak był w ostatniej depeszy tej rozmowy; None to znak stacji."""
-        rows = self._rows('SELECT mine FROM messages WHERE peer=? ORDER BY id DESC LIMIT 1', (peer,))
-        return rows[0][0] if rows else None
-
     def seen_message(self, peer, text, number, since):
         """Id ostatniej takiej samej odebranej depeszy albo None."""
         rows = self._rows("SELECT MAX(id) FROM messages WHERE peer=? AND dir='in' AND text=? AND number IS ? AND ts>=?",
@@ -280,15 +281,15 @@ class Store(object):
         return last[0][0] % 99999 + 1 if last else 1
 
     def chat(self, peer):
-        return (self.chats(peer) or [{'peer': peer, 'path': None, 'ways': None, 'unread': 0, 'last': None}])[0]
+        return (self.chats(peer) or [{'peer': peer, 'path': None, 'ways': None, 'sender': None, 'unread': 0, 'last': None}])[0]
 
     def chats(self, peer=None):
         out = []
-        for name, path, ways, seen in self._rows(
-                'SELECT peer, path, ways, seen FROM chats' + (' WHERE peer=?' if peer else ''), (peer,) if peer else ()):
+        for name, path, ways, sender, seen in self._rows(
+                'SELECT peer, path, ways, sender, seen FROM chats' + (' WHERE peer=?' if peer else ''), (peer,) if peer else ()):
             last = self._messages('WHERE peer=? ORDER BY id DESC LIMIT 1', (name,))
             unread = self._rows("SELECT COUNT(*) FROM messages WHERE peer=? AND dir='in' AND id>?", (name, seen))
-            out.append({'peer': name, 'path': path, 'ways': ways, 'unread': unread[0][0], 'last': last[0] if last else None,
+            out.append({'peer': name, 'path': path, 'ways': ways, 'sender': sender, 'unread': unread[0][0], 'last': last[0] if last else None,
                         'sending': self._sending(name)})
         return out
 
@@ -307,6 +308,13 @@ class Store(object):
         with self.lock:
             self.db.execute("DELETE FROM messages WHERE dir='out' AND state IN ('zapowiedz', 'wysylanie') "
                             "AND id NOT IN (SELECT message_id FROM images)")
+            self.db.commit()
+
+    def set_sender(self, peer, sender):
+        """Którym moim znakiem piszemy w tej rozmowie; None to znak stacji."""
+        with self.lock:
+            self.db.execute('INSERT OR IGNORE INTO chats(peer) VALUES(?)', (peer,))
+            self.db.execute('UPDATE chats SET sender=? WHERE peer=?', (sender, peer))
             self.db.commit()
 
     def set_chat(self, peer, path, ways=None):

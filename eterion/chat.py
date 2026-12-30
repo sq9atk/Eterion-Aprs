@@ -70,8 +70,8 @@ class Chat(object):
         return mine if mine in self.engine.message_calls() else self.engine.config['call']
 
     def own(self, peer):
-        """Znak tej rozmowy: ten, na który rozmówca ostatnio pisał."""
-        return self.source(self.store.last_mine(peer))
+        """Znak tej rozmowy: wybrany w niej albo ten, na który rozmówca ostatnio pisał."""
+        return self.source(self.store.chat(peer)['sender'])
 
     def ways(self, peer, src=None):
         """Którędy teraz idzie ta rozmowa: to, co program może nadać, zawężone do wyboru „eter” / „net”.
@@ -118,13 +118,14 @@ class Chat(object):
             if route and add_route(row['route'], route) != row['route']:
                 self._publish(self.store.update_message(seen, route=add_route(row['route'], route)))
             return
+        self.store.set_sender(sender, beacon)  # odpowiadamy znakiem, na który ta depesza przyszła
         self._publish(self.store.add_message(sender, 'in', now, body, number, 'odebrano', source, route, beacon))
         self.engine._publish('incoming', sender)  # tylko dla dźwięku: nowa, nie powtórka
 
     def heard_own(self, text):
-        """Wiadomość do siebie wróciła przez przekaźnik albo z internetu."""
+        """Wiadomość na własny znak wróciła przez digi albo z internetu."""
         parsed = parse(text)
-        if parsed and parsed[0] == self.engine.config['call'] and parsed[3]:
+        if parsed and parsed[0] in self.engine.message_calls() and parsed[3]:
             for row in self.store.pending(('wyslano',)):
                 if row['peer'] == parsed[0] and row['number'] == parsed[3]:
                     self._publish(self.store.update_message(row['id'], state='wrocilo'))
@@ -185,11 +186,17 @@ class Chat(object):
             if not used:
                 self.next_send = now + 5
                 return
-            if row['peer'] == self.engine.config['call']:
-                # Do siebie: nikt nie potwierdzi, więc nadajemy raz i od razu pokazujemy jako odebraną
-                self._publish(self.store.update_message(row['id'], state='wyslano', tries=1))
+            if row['peer'] in self.engine.message_calls():
+                # Na własny znak (stacji albo beacona): nikt nie potwierdzi, więc nadajemy raz i od razu pokazujemy
+                # jako odebraną, w rozmowie ze znakiem, z którego poszła
+                self._publish(self.store.update_message(row['id'], state='wyslano', tries=1,
+                                                        route=self.route_after(row, used)))
+                route = ','.join('eter→eter' if way == 'radio' else 'net→net' for way in used)
+                mine = None if row['peer'] == self.engine.config['call'] else row['peer']
+                self.store.set_sender(src, mine)
                 self._publish(self.store.add_message(
-                    row['peer'], 'in', now, row['text'], row['number'], 'odebrano', 'wlasne'))
+                    src, 'in', now, row['text'], row['number'], 'odebrano', 'wlasne', route, mine))
+                self.engine._publish('incoming', src)
             else:
                 self._publish(self.store.update_message(
                     row['id'], state='przekazano' if 'radio' in used else 'nadano',

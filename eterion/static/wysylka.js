@@ -443,6 +443,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     imageForm.hdr.value = 50;
     resetZoom();
     restoreChoices();
+    ways.show(imageForm, peer);
     $('image-title').textContent = Jezyk.t('Wyślij obrazek do {0}').replace('{0}', peer);
     $('image-ok').title = Jezyk.t('Rozmówca też musi używać aktualnego Eterion APRS.');
     useDefault();
@@ -551,6 +552,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
   $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
   $('image-close').onclick = closeImage;
+  imageForm.radio.onchange = imageForm.aprsis.onchange = function () { ways.save(imageTo, imageForm); };
   Pomoc.onEscape(4, function () { return !$('image-dialog').hidden; }, closeImage);
   /* Kompresja: ile ramek i jak długo zajmie to, co widać. `done` dostaje opis, o ile da się to wysłać. */
   function measure(done, quiet) {
@@ -560,7 +562,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     function stale() { return now !== run || mine !== wanted || asked !== ready || drawTimer; }  // zamknięte albo już inny obrazek
     function fail(message) { if (!stale()) { imageInfo(message, true); disable(false); } }
     if (!quiet) disable(true);
-    ways.saved().then(function () { return api('/api/image/size', Object.assign({ ways: ways.checked() }, sent)); }).then(function (r) {
+    ways.saved().then(function () { return api('/api/image/size', Object.assign({ ways: ways.checked(imageForm) }, sent)); }).then(function (r) {
       if (stale()) return;
       if (r.parts > r.max) return fail(Jezyk.t('Za dużo, najwięcej {0}: zmniejsz rozmiar albo liczbę stopni.').replace('{0}', r.max) + ' ' + summary(r));
       if (NO_WAY[r.way]) return fail(NO_WAY[r.way]);
