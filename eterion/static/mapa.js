@@ -848,12 +848,14 @@ window.Mapa = function (app) {
       made.forEach(function (layer) { on.removeLayer(layer); });
     }, 2200);
   }
-  // punkty śladu z wybranego okresu: sprzed czasu wybranego obok „ślady” nie są już rysowane
+  // punkty śladu z wybranego okresu i jeden przed nim: tam stacja stała, gdy okres się zaczął. Bez niego stacja,
+  // która w tym czasie ruszyła się raz, nie miałaby kreski wcale. Bez ruchu w tym okresie nie ma śladu.
   function trackPoints(t) {
     var age = +$('slady-wiek').value;
     if (!age) return t.points;
-    var from = now() - age * 60;
-    return t.points.filter(function (p) { return p[2] >= from; });
+    var from = now() - age * 60, i = t.points.length;
+    while (i && t.points[i - 1][2] >= from) i--;
+    return i < t.points.length ? t.points.slice(Math.max(0, i - 1)) : [];
   }
   function growTrack(s) {
     var t = tracks[s.name], last = t && t.points[t.points.length - 1];
@@ -964,11 +966,12 @@ window.Mapa = function (app) {
       return tracks[name].line || Object.keys(tracks[name].dots || {}).length;
     }).sort(function (a, b) { return (b === app.selected()) - (a === app.selected()); }).forEach(function (name) {
       var t = tracks[name], wanted = {}, n = 0;
-      if (t.line) {
+      var pts = t.line ? trackPoints(t) : [];  // te same punkty co linia: kółko bez kreski wyglądałoby na zgubiony ślad
+      if (pts.length > 1) {  // zero, gdy od narysowania linii wszystkie zdążyły się zestarzeć
         var color = t.line.style ? t.line.style.color : t.line.options.color;
-        var near = xy(t.points[t.points.length - 1]);  // najnowszy punkt zasłania ikona stacji
-        for (var i = t.points.length - 2; i >= 0 && n < DOTS_PER_TRACK && left > 0; i--) {
-          var p = t.points[i], at = xy(p);
+        var near = xy(pts[pts.length - 1]);  // najnowszy punkt zasłania ikona stacji
+        for (var i = pts.length - 2; i >= 0 && n < DOTS_PER_TRACK && left > 0; i--) {
+          var p = pts[i], at = xy(p);
           if (Math.abs(at[0] - near[0]) < DOT_GAP && Math.abs(at[1] - near[1]) < DOT_GAP) continue;
           near = at;
           if (!view.contains([p[0], p[1]])) continue;
