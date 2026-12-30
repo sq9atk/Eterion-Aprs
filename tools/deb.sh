@@ -97,7 +97,7 @@ Description: Eterion APRS, klient APRS / APRS-IS
   * małe obrazki i zdjęcia przesyłane zwykłymi ramkami APRS
   * beacon, zapytania do stacji i podpowiadanie ścieżek
   * praca lokalna, jako serwer albo jako okno do radia na innym komputerze
-  * dostęp z telefonu w sieci domowej
+  * dostęp zdalny w sieci domowej
  .
  Po instalacji program jest w menu jako „Eterion APRS”, razem z instrukcją PDF.
  Autor: SQ9ATK. Zdjęcia programu: https://github.com/sq9atk/Eterion-Aprs

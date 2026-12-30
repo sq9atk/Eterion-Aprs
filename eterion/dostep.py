@@ -1,4 +1,4 @@
-"""Dostęp z telefonu albo innego komputera w sieci lokalnej: ta sama strona na osobnym porcie, po haśle.
+"""Dostęp zdalny (z telefonu albo innego komputera) w sieci lokalnej: ta sama strona na osobnym porcie, po haśle.
 
 Domyślnie wyłączony. Główny serwer dalej słucha tylko na 127.0.0.1. Ten wpuszcza wyłącznie adresy prywatne i nie
 pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja, restart, ten dostęp).

@@ -1,5 +1,5 @@
 'use strict';
-// Ustawienia → „Dostęp z telefonu”. Dotyczy tego komputera, także gdy strona idzie z serwera.
+// Ustawienia → „Dostęp zdalny”. Dotyczy tego komputera, także gdy strona idzie z serwera.
 (function () {
   function tr(text) { return window.Jezyk ? Jezyk.t(text) : text; }
   var $ = function (id) { return document.getElementById(id); };

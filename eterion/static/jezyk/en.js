@@ -344,7 +344,7 @@ window.JEZYK_EN = {
   "nowy, tuż przy ikonie sieci": "new, right next to the network icon",
   "stary obszar powiadomień": "old tray area",
   "bez ikony": "no icon",
-  "Dostęp z telefonu": "Access from phone",
+  "Dostęp zdalny": "Remote access",
   "Eterion w przeglądarce telefonu albo innego komputera w tej samej sieci (wifi). Kto zna hasło, może nadawać Twoim znakiem.": "Eterion in the browser of a phone or another computer on the same network (Wi-Fi). Anyone who knows the password can transmit with your callsign.",
   "Włącz dostęp z sieci lokalnej": "Enable access from the local network",
   "Hasło (co najmniej 8 znaków)": "Password (at least 8 characters)",

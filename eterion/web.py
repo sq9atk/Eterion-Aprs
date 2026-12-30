@@ -165,7 +165,7 @@ class Server(ThreadingMixIn, HTTPServer):
         self.remote = remote.Remote(self._publish)  # podłączone interfejsy z innych komputerów
         self.panel = None  # modes.Panel, gdy można zmieniać tryb pracy
         self.icon = None  # tray.Ikona: ikona przy zegarze
-        self.access = None  # dostep.Access: dostęp z telefonu w sieci lokalnej
+        self.access = None  # dostep.Access: dostęp zdalny w sieci lokalnej
         self.map = MapFile(map_path)
         self.library = os.path.join(DATA_DIR, 'biblioteka')
         self.updater = aktualizacja.Updater(self._restart)

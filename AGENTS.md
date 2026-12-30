@@ -34,7 +34,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `eterion/aktualizacja.py` nowa wersja z wydań na GitHubie, instalowana po kliknięciu „Aktualizuj” · `static/tryb/aktualizacja.js` jej pole w „O programie”
 - `tools/caja-eterion.py` „Wyślij Eterionem” pod prawym klawiszem na obrazku w Caja (Python 2 i 3): woła `eterion --wyslij PLIK`, a plik odbiera strona (`/tryb/do-wyslania`, `takeFile` w `depesze.js`)
 - `eterion/po_instalacji.py` restart działającego programu po instalacji paczki (woła go postinst)
-- `eterion/dostep.py` „Dostęp z telefonu”: ta sama strona po haśle na porcie o jeden wyższym, tylko z sieci lokalnej, bez tego, co dotyczy samego komputera · `static/tryb/dostep.js` ustawienia
+- `eterion/dostep.py` „Dostęp zdalny”: ta sama strona po haśle na porcie o jeden wyższym, tylko z sieci lokalnej, bez tego, co dotyczy samego komputera · `static/tryb/dostep.js` ustawienia
 - `eterion/szukaj.py` szukanie serwerów w sieci lokalnej (UDP 8073): pytanie interfejsu i odpowiedź serwera; poza 127.0.0.1 słucha tylko ono i włączony `dostep.py`
 - `eterion/remote.py` podgląd zdalnego sterowania na serwerze (kto podłączony, co otwiera i robi)
 - `eterion/podsluch.py` podsłuch radia: serwer nagrywa (parec), program przy interfejsie gra (pacat) · `komputer.py` restart komputera przez logind · `static/serwer.js` ich przyciski

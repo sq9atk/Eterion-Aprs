@@ -36,7 +36,7 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 - **Depesze.** Rozmowy z potwierdzeniami, ponawianiem i ścieżką dobieraną do digi, które naprawdę Cię słyszą. Mogą też przychodzić na e-mail.
 - **Długie teksty.** Do 5000 znaków z kompresją, w dużo mniejszej liczbie ramek. Obie strony potrzebują Eteriona 1.5.0 lub nowszego. Sposób zapisu jest jawny, to nie szyfrowanie.
 - **Radio tam, laptop tu.** Komputer przy radiu pracuje jako serwer, a drugi jest jego oknem przez SSH, z podsłuchem radia.
-- **Dostęp z telefonu.** Mapa, depesze i nadawanie w przeglądarce telefonu po wifi, po haśle. Domyślnie wyłączony.
+- **Dostęp zdalny.** Mapa, depesze i nadawanie w przeglądarce telefonu po wifi, po haśle. Domyślnie wyłączony.
 - **Pogoda, telemetria, biuletyny** i zapytania do stacji.
 - **Porządek w eterze.** Zakładka „Flood” pokazuje, kto nadaje za często, a „Blokady” go ukrywają.
 - **Lekki.** Sam Python i zwykły JavaScript, bez pip i bez npm. Działa na starych komputerach, także 32-bitowych.

@@ -1,4 +1,4 @@
-"""Dostęp z telefonu: bez hasła nic, z hasłem strona, ale nie to, co dotyczy samego komputera."""
+"""Dostęp zdalny: bez hasła nic, z hasłem strona, ale nie to, co dotyczy samego komputera."""
 import http.client
 import json
 import os

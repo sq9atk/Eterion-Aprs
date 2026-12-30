@@ -36,7 +36,7 @@ Eterion sends and receives small pictures and photos in ordinary APRS frames, ov
 - **Messages.** Conversations with acknowledgements, retries and a path matched to the digipeaters that really hear you. They can also be forwarded to e-mail.
 - **Long texts.** Up to 5000 characters with text compression, in far fewer frames. Both sides need Eterion 1.5.0 or newer. The format is public; it is not encryption.
 - **Radio there, laptop here.** The computer next to the radio works as a server, and another one is its window over SSH, with live listening to the radio.
-- **Access from a phone.** Map, messages and transmitting in the phone's browser over wifi, with a password. Off by default.
+- **Remote access.** Map, messages and transmitting in the phone's browser over wifi, with a password. Off by default.
 - **Weather, telemetry, bulletins** and station queries.
 - **Order on the air.** The “Flood” tab shows who transmits too often, and “Blocked” hides them.
 - **Light.** Only Python and plain JavaScript, no pip and no npm. Works on old computers, including 32-bit ones.
