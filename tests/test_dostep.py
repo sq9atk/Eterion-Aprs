@@ -102,6 +102,14 @@ class Dostep(unittest.TestCase):
         self.access.change({'enabled': True, 'port': default})
         self.assertEqual((self.access.port(), self.access.data['port']), (default, 0))
 
+    def test_wlasny_komputer_idzie_na_strone_lokalna(self):
+        self.assertTrue(dostep.own('192.168.1.5', '192.168.1.5'))
+        self.assertFalse(dostep.own('192.168.1.6', '192.168.1.5'))
+        self.assertFalse(dostep.own('127.0.0.1', '127.0.0.1'))
+        with mock.patch.object(dostep, 'own', return_value=True):
+            r = self.ask('GET', '/', raw=True)
+        self.assertEqual(r.getheader('Location'), 'http://127.0.0.1:{}/'.format(self.main.server_address[1]))
+
     def test_obca_strona_nie_wejdzie(self):
         me = {'Cookie': self.login()[1]}
         self.assertEqual(self.ask('GET', '/api/state', headers=dict(me, Host='zla.example.com'))[0], 403)

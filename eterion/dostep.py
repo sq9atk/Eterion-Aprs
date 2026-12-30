@@ -50,6 +50,11 @@ def private(address):
     return ip.version == 4 and (ip.is_private or ip.is_link_local)
 
 
+def own(client, server):
+    """Ten sam komputer wszedł przez swój adres w sieci: źródło i cel połączenia są te same."""
+    return client == server and not client.startswith('127.')
+
+
 def addresses():
     try:
         out = subprocess.check_output(['hostname', '-I'], stderr=subprocess.DEVNULL, timeout=5).decode()
@@ -245,6 +250,9 @@ class LanHandler(web.Handler):
         if not self._allowed():
             return self._send(403, {'error': 'Niedozwolony adres'})
         path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+        # na tym komputerze pełna strona lokalna, a nie okrojona i po haśle
+        if path in ('/', '/index.html', '/logowanie') and own(self.client_address[0], self.connection.getsockname()[0]):
+            return self.redirect('http://127.0.0.1:{}/'.format(self.server.access.main.server_address[1]))
         if not self._logged() and path not in ICONS:
             return self._login_page() if path in ('/', '/index.html', '/logowanie') else self._send(401, {'error': 'Zaloguj się'})
         if path in ('/logowanie', '/tryb', '/tryb/'):
