@@ -9,6 +9,7 @@ window.JEZYK_EN = {
   "e-mail": "e-mail",
   "Ustawienia beacona": "Beacon settings",
   "Beacon": "Beacon",
+  "Beacony": "Beacons",
   "Wczytuję": "Loading",
   "Brak łączności z programem": "No connection to the program",
   "Znak": "Callsign",
