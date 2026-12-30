@@ -194,5 +194,5 @@ Jezyk.add({
   "Wczytuję konsolę": "Loading console",
   "Direwolf, ostatni wpis": "Direwolf, last entry",
   "log bez kolorów": "log without colors",
-  "Brak pliku {0}. Pojawi się, gdy Direwolfa uruchomi skrypt aprs-start.": "No file {0}. It will appear when the aprs-start script starts Direwolf."
+  "Nie ma Direwolfa.": "No Direwolf."
 });

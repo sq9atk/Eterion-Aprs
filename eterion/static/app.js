@@ -1823,7 +1823,7 @@
       box.appendChild(part);
       while (box.childNodes.length > CONSOLE_LINES) box.removeChild(box.firstChild);
       $('console-info').textContent = data.exists ? Jezyk.t('Direwolf, ostatni wpis') + ': ' + stamp(data.time) + (consoleColor || !box.firstChild ? '' : ' · ' + Jezyk.t('log bez kolorów'))
-        : Jezyk.t('Brak pliku {0}. Pojawi się, gdy Direwolfa uruchomi skrypt aprs-start.').replace('{0}', data.path);
+        : Jezyk.t('Nie ma Direwolfa.');
       if (follow) view.scrollTop = view.scrollHeight;
       consoleTimer = setTimeout(readConsole, 2000);
     }, function () {
