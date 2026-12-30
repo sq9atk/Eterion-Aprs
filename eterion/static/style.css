@@ -253,6 +253,7 @@ nav b { font-weight: normal; color: var(--dim); }
 .aprsdroid #console .c35, .wojsko #console .c35, .morski #console .c35, .eterion-ciemny #console .c35 { color: #d3a0d0; }
 .aprsdroid #console .c36, .wojsko #console .c36, .morski #console .c36, .eterion-ciemny #console .c36 { color: #34e2e2; }
 #console-top { position: -webkit-sticky; position: sticky; top: 0; z-index: 1; background: var(--bg); color: var(--ink); }
+.przypiete .przypinane { position: -webkit-sticky; position: sticky; top: 0; z-index: 1; background: var(--bg); }  /* „Przypnij filtry na listach” */
 #frames li { padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(9px * var(--s)); border-bottom: 1px solid var(--line); border-left: 3px solid; }
 #frames button { color: inherit; }
 #frames .path { color: var(--ink); font-size: calc(12.5px * var(--t)); overflow-wrap: anywhere; word-break: break-word; }
@@ -342,7 +343,6 @@ option { background-color: var(--bg); color: var(--ink); }
 .save { display: flex; align-items: center; justify-content: flex-end; }
 .save output { margin-right: calc(10px * var(--s)); }
 /* „Zapisz ustawienia”: kreska w kolorze motywu u góry, jak pod tytułami okienek w APRSdroidzie */
-.save button.main, .plaski .save button.main, .wojsko .save button.main { padding: calc(7px * var(--s)) calc(16px * var(--s)); border: 0; border-top: 2px solid var(--kreska, var(--accent)); border-radius: 2px; background: var(--btn, var(--soft)); color: var(--ink); font-weight: 700; }
 #saved.bad { color: var(--bad); }
 
 .row { display: flex; }
@@ -587,7 +587,7 @@ summary { cursor: pointer; }
 #bulletins small button { padding: 0; border: 0; background: none; text-decoration: underline; font-size: calc(12.5px * var(--t)); }
 
 .paths { margin: calc(6px * var(--s)) 0 calc(10px * var(--s)); }
-.paths > button, #pick-start { padding: calc(4px * var(--s)) calc(10px * var(--s)); font-size: calc(13px * var(--t)); }
+.paths > button, #pick-start, #settings-save { padding: calc(4px * var(--s)) calc(10px * var(--s)); font-size: calc(13px * var(--t)); }
 .paths .list { margin-top: calc(6px * var(--s)); border: 1px solid var(--line); border-radius: 3px; max-height: 35vh; overflow-y: auto; background: var(--bg); }
 .paths h4 { margin: 0; padding: calc(7px * var(--s)) calc(10px * var(--s)) calc(4px * var(--s)); background: var(--soft); color: var(--dim); font-size: calc(12.5px * var(--t)); font-weight: 600; }
 .paths .list button { display: block; width: 100%; padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
@@ -905,7 +905,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
 .mini header #search { width: 100%; }
-.mini .tab > .filters:first-child { padding-top: calc(12px + 16px * (var(--u, 1) - 1)); padding-bottom: calc(12px + 16px * (var(--u, 1) - 1)); }
+.mini .przypinane > .filters:first-child { padding-top: calc(12px + 16px * (var(--u, 1) - 1)); padding-bottom: calc(12px + 16px * (var(--u, 1) - 1)); }
 .mini #search-box { flex: 0 1 64px; min-width: 60px; }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */

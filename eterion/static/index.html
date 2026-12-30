@@ -206,17 +206,19 @@
       <button role="tab" data-tab="settings" title="Ustawienia programu"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Ustawienia</button>
     </nav>
     <div class="tab" id="tab-stations">
-      <div class="filters">
-        <label><input type="checkbox" id="show-radio" checked> eter</label>
-        <label><input type="checkbox" id="show-aprsis" checked> net</label>
-        <label><input type="checkbox" id="show-tracks" checked> ślady</label>
-        <label class="okres">z ostatnich <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
-      </div>
-      <div class="filters" id="sort-stations" role="group" aria-label="Kolejność stacji">
-        <button type="button" id="sort-time" aria-pressed="true" title="Od najnowszej">CZAS</button>
-        <button type="button" id="sort-near" aria-pressed="false" title="Od najbliższej">ODLEGŁOŚĆ</button>
-        <button type="button" id="ask-air" title="Zapytania do wszystkich stacji w zasięgu">Zapytaj eter</button>
-        <button type="button" id="stations-clear" title="Czyści listę stacji i ślady na mapie" hidden>Wyczyść</button>
+      <div class="przypinane">
+        <div class="filters">
+          <label><input type="checkbox" id="show-radio" checked> eter</label>
+          <label><input type="checkbox" id="show-aprsis" checked> net</label>
+          <label><input type="checkbox" id="show-tracks" checked> ślady</label>
+          <label class="okres">z ostatnich <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
+        </div>
+        <div class="filters" id="sort-stations" role="group" aria-label="Kolejność stacji">
+          <button type="button" id="sort-time" aria-pressed="true" title="Od najnowszej">CZAS</button>
+          <button type="button" id="sort-near" aria-pressed="false" title="Od najbliższej">ODLEGŁOŚĆ</button>
+          <button type="button" id="ask-air" title="Zapytania do wszystkich stacji w zasięgu">Zapytaj eter</button>
+          <button type="button" id="stations-clear" title="Czyści listę stacji i ślady na mapie" hidden>Wyczyść</button>
+        </div>
       </div>
       <ul id="stations"></ul>
       <p class="empty" id="stations-empty">Czekam na pierwszą stację.</p>
@@ -268,17 +270,19 @@
     </div>
     <div class="tab" id="tab-frames" hidden>
       <button id="frames-new" class="main" hidden></button>
-      <div class="bar"><button type="button" id="frames-clear">Wyczyść</button> <button type="button" id="frames-old">Usuń starsze niż 7 dni</button> <button type="button" id="frames-disk" title="Usuwa wszystkie zapisane ramki z bazy i z dziennika i zmniejsza te pliki. Ustawienia, rozmowy, stacje i ślady zostają.">Usuń z dysku</button></div>
-      <div id="frame-filter">
-        <label class="okres">z ostatnich <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
-        <input type="search" id="frame-text" aria-label="Szukaj w treści ramki" placeholder="Szukaj w treści, * zastępuje dowolne znaki" autocomplete="off" spellcheck="false">
-        <div role="group" aria-label="Źródło ramek">
-          <button type="button" class="radio" data-hide="radio"><svg><use xlink:href="#i-radio"/></svg> eter</button><button type="button" class="aprsis" data-hide="aprsis"><svg><use xlink:href="#i-aprsis"/></svg> net</button><button type="button" class="nadane" data-hide="nadane"><svg><use xlink:href="#i-nadane"/></svg> nadane</button>
+      <div class="przypinane">
+        <div class="bar"><button type="button" id="frames-clear">Wyczyść</button> <button type="button" id="frames-old">Usuń starsze niż 7 dni</button> <button type="button" id="frames-disk" title="Usuwa wszystkie zapisane ramki z bazy i z dziennika i zmniejsza te pliki. Ustawienia, rozmowy, stacje i ślady zostają.">Usuń z dysku</button></div>
+        <div id="frame-filter">
+          <label class="okres">z ostatnich <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
+          <input type="search" id="frame-text" aria-label="Szukaj w treści ramki" placeholder="Szukaj w treści, * zastępuje dowolne znaki" autocomplete="off" spellcheck="false">
+          <div role="group" aria-label="Źródło ramek">
+            <button type="button" class="radio" data-hide="radio"><svg><use xlink:href="#i-radio"/></svg> eter</button><button type="button" class="aprsis" data-hide="aprsis"><svg><use xlink:href="#i-aprsis"/></svg> net</button><button type="button" class="nadane" data-hide="nadane"><svg><use xlink:href="#i-nadane"/></svg> nadane</button>
+          </div>
+          <div role="group" aria-label="Rodzaj ramek">
+            <button type="button" data-hide="pozycja">pozycje</button><button type="button" data-hide="obiekt">obiekty</button><button type="button" data-hide="pogoda">pogoda</button><button type="button" data-hide="wiadomosc">depesze</button><button type="button" data-hide="biuletyn">biuletyny</button><button type="button" data-hide="status">statusy</button><button type="button" data-hide="telemetria">telemetria</button><button type="button" data-hide="inne">inne</button>
+          </div>
+          <small id="filter-info">Kliknij, żeby ukryć lub pokazać. <button type="button" id="filter-all" hidden>Pokaż wszystkie</button></small>
         </div>
-        <div role="group" aria-label="Rodzaj ramek">
-          <button type="button" data-hide="pozycja">pozycje</button><button type="button" data-hide="obiekt">obiekty</button><button type="button" data-hide="pogoda">pogoda</button><button type="button" data-hide="wiadomosc">depesze</button><button type="button" data-hide="biuletyn">biuletyny</button><button type="button" data-hide="status">statusy</button><button type="button" data-hide="telemetria">telemetria</button><button type="button" data-hide="inne">inne</button>
-        </div>
-        <small id="filter-info">Kliknij, żeby ukryć lub pokazać. <button type="button" id="filter-all" hidden>Pokaż wszystkie</button></small>
       </div>
       <ul id="frames"></ul>
       <p id="frames-more" role="status"></p>
@@ -395,6 +399,7 @@
         <summary>Wygląd</summary>
         <label>Motyw <select name="theme"><option value="jasny">Jasny</option><option value="ciemny">Ciemny</option><option value="aprsdroid">APRSdroid</option><option value="wojskowy">Wojskowy</option><option value="morski" selected>Morski</option><option value="kremowy">Kremowy</option><option value="eterion-ciemny">Eterion ciemny</option><option value="eterion-jasny">Eterion jasny</option></select></label>
         <label>Język <select name="lang"><option value="pl">Polski</option><option value="en">English</option></select></label>
+        <label class="check"><input type="checkbox" id="przypnij"> Przypnij filtry na listach</label>
         <label class="check"><input type="checkbox" id="zamiana"> Zamień panele miejscami</label>
         <label class="check" id="ramka-row" hidden><input type="checkbox" id="ramka"> Ukryj ramkę okna</label>
         <label id="ikona-row" hidden>Ikona w obszarze powiadomień <select id="ikona"><option value="samo" selected>sama wybierze obszar powiadomień</option><option value="pasek">nowy obszar powiadomień</option><option value="siec">nowy, tuż przy ikonie sieci</option><option value="zegar">stary obszar powiadomień</option><option value="brak">bez ikony</option></select></label>
@@ -579,7 +584,7 @@
         <p class="hint">Korzysta z: aprslib (GPL 2), Leaflet (BSD-2), protomaps-leaflet (BSD-3), ikon hessu/aprs-symbols i spisu urządzeń aprs-deviceid (CC BY-SA 2.0). Mapy: © OpenStreetMap (ODbL), prosta mapa z Overture Maps.</p>
       </details>
       </div>
-      <div class="save"><output id="saved"></output> <button class="main">Zapisz ustawienia</button></div>
+      <div class="save"><output id="saved"></output> <button class="main" id="settings-save">Zapisz ustawienia</button></div>
     </form>
   </aside>
 </main>

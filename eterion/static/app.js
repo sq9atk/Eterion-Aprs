@@ -328,6 +328,16 @@
     document.documentElement.classList.toggle('zamienione', $('zamiana').checked);
     map.invalidateSize({ pan: false });
   }
+  // filtry nad listami mogą stać w miejscu przy przewijaniu
+  function showPinned() {
+    $('przypnij').checked = localStorage.getItem('przypnij') === '1';
+    document.documentElement.classList.toggle('przypiete', $('przypnij').checked);
+  }
+  $('przypnij').onchange = function () {
+    localStorage.setItem('przypnij', this.checked ? '1' : '0');
+    showPinned();
+  };
+  showPinned();
   $('zamiana').onchange = function () {
     localStorage.setItem('zamiana', this.checked ? '1' : '0');
     showSwap();
@@ -1219,7 +1229,7 @@
   }
   var formDirty = false, saving = 0;  // ile zapisów czeka na odpowiedź
   var LOOK = ['map', 'map_tone', 'theme', 'lang'];  // działają i zapisują się od razu po wyborze, więc nie czekają na „Zapisz”
-  $('tab-settings').oninput = $('tab-settings').onchange = function (e) { if (LOOK.indexOf(e.target.name) < 0 && e.target.id !== 'block-call') formDirty = true; };
+  $('tab-settings').oninput = $('tab-settings').onchange = function (e) { if (LOOK.indexOf(e.target.name) < 0 && ['block-call', 'przypnij'].indexOf(e.target.id) < 0) formDirty = true; };
   function useConfig(c, fill, quiet) {
     pointed = null;
     touchOwn();  // dotychczasowe: wyłączony beacon ma zniknąć z mapy
