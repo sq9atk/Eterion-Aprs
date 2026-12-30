@@ -186,7 +186,7 @@ nav b { font-weight: normal; color: var(--dim); }
 /* na komputerze jak w telefonie: niskie pole czasu i kolejność tuż pod filtrami */
 .przypinane .okres select { font-size: calc(13px * var(--t)); padding-top: 1px; padding-bottom: 1px; }
 #tab-stations .filters .okres { font-size: 0; }  /* dwa pola czasu mieszczą się bez „z ostatnich” */
-#tab-stations #sort-stations { padding-top: .5px; padding-bottom: .5px; }
+#tab-stations #sort-stations { padding-top: 8px; padding-bottom: 8px; }  /* stałe: widoczne w każdym rozmiarze */
 .filters > * + * { margin-left: calc(14px * var(--s)); }
 .filters button { flex: 1; padding-top: calc(3px * var(--s) + 16px * (var(--u, 1) - 1)); padding-bottom: calc(3px * var(--s) + 16px * (var(--u, 1) - 1)); }
 .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
