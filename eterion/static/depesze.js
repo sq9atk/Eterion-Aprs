@@ -44,7 +44,7 @@ window.Depesze = function (app) {
     $('chats').textContent = '';
     $('chats').appendChild(box);
     $('chats-empty').hidden = list.length > 0;
-    $('chats-clear').parentNode.hidden = !list.length;
+    $('chats-clear').hidden = !list.length;
     $('sending').hidden = !going.length;
     var tab = $('sending').parentNode;
     tab.title = going.length ? Jezyk.t('Wysyłam:') + '\n' + going.join('\n') : Jezyk.t('Rozmowy z innymi stacjami');

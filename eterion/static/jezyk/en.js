@@ -187,6 +187,7 @@ window.JEZYK_EN = {
   "Wyczyść": "Clear",
   "Czekam na pierwszą stację.": "Waiting for the first station.",
   "Wyczyść filtr": "Clear filter",
+  "Usuń wszystko": "Delete all",
   "Nie odebrano jeszcze żadnego raportu pogodowego.": "No weather report received yet.",
   "Nie odebrano jeszcze żadnej telemetrii.": "No telemetry received yet.",
   "Znak, np. SP3ABC-7": "Callsign, e.g. SP3ABC-7",

@@ -461,7 +461,8 @@ header button { flex: none; }
 .beacon-mark { line-height: 0; }
 #beacon-dialog input[name=call], #beacon-dialog input[name=path] { text-transform: uppercase; }
 #chat-new { display: flex; padding: calc(10px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }
-#chat-new button { flex: 1; }
+#chat-new .main { flex: 1; white-space: nowrap; }
+#chats-clear { margin-left: calc(8px * var(--s)); }
 #chat-dialog input:not([type=checkbox]) { text-transform: uppercase; }
 #chat-dialog input::placeholder { text-transform: none; }
 #chat-dialog [role=status]:empty { display: none; }
