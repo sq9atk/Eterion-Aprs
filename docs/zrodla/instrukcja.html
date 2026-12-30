@@ -134,7 +134,6 @@ KISSPORT 8001</pre>
 <tr><th>Meteo, Telemetria</th><td>Pogoda i czujniki.</td></tr>
 <tr><th>Ramki</th><td>Surowe i opisane ramki.</td></tr>
 <tr><th>Monitor</th><td>Dziennik Direwolfa na żywo.</td></tr>
-<tr><th>Flood, Blokady</th><td>Zbyt częste nadawanie i ukrywanie znaków.</td></tr>
 <tr><th>Ustawienia</th><td>Wszystkie opcje, a w sekcji <b>O APRS</b> APRS w praktyce i opis ścieżek WIDE.</td></tr>
 </table>
 <h2>Jak działają Ustawienia</h2>
@@ -184,7 +183,7 @@ KISSPORT 8001</pre>
 <p>Na górze szczegółów jest belka ze znakiem i czerwoną chorągiewką, a niżej <b>Inne SSID tego znaku</b> oraz przyciski <b>aprs.fi</b> i <b>QRZ.com</b>.</p>
 <ul><li><b>wysłać depeszę</b>,</li><li><b>wysłać komuś kartę tej stacji</b> przyciskiem <b>Wyślij kartę depeszą</b>,</li><li><b>odpytać stację</b> przyciskiem <b>Odpytaj</b> (pozycja, status, kogo słyszy…),</li><li><b>zablokować</b> ją albo <b>pokazać na mapie</b>.</li></ul>
 <p><b>z ostatnich</b> (nad listą stacji i w zakładce Ramki) pokazuje na mapie i na listach tylko to, co przyszło w ostatnich 10, 30, 60 albo 120 minutach lub 24 godzinach.</p>
-<p>Czerwona <b>chorągiewka</b> przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Flood) przenosi mapę na tę stację, a lista zostaje otwarta.</p>
+<p>Czerwona <b>chorągiewka</b> przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Ustawienia → Flood) przenosi mapę na tę stację, a lista zostaje otwarta.</p>
 <p>Gwiazdka w ścieżce, np. <code>SR9DEM*</code>, oznacza digi, które ramkę powtórzyło. <b>Powrót</b> wraca do listy.</p>
 <h2>Szukanie</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Wyszukiwanie po fragmencie znaku.</figcaption></figure>
@@ -405,14 +404,14 @@ KISSPORT 8001</pre>
 <h2>Flood</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/obciazenie.jpg"><figcaption>Stacja nadająca za często.</figcaption></figure>
-<p>Zakładka <b>Flood</b> wskazuje stacje, które same nadały przez radio za dużo ramek: domyślnie co najmniej 15 w 30 minut. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
-<p>Przy stacji widać liczbę ramek, średni odstęp i przycisk <b>Zablokuj</b>. <b>Zmień próg</b> prowadzi do ustawień. Licznik zaczyna od zera po uruchomieniu programu i po wyczyszczeniu listy ramek.</p>
+<p><b>Ustawienia → Flood</b> wskazuje stacje, które same nadały przez radio za dużo ramek: domyślnie co najmniej 15 w 30 minut. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
+<p>Przy stacji widać liczbę ramek, średni odstęp i przycisk <b>Zablokuj</b>. Próg zmienia się w tym samym miejscu. Licznik zaczyna od zera po uruchomieniu programu i po wyczyszczeniu listy ramek.</p>
 </div>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/u-zamulacze.jpg"><figcaption>Ustawienia: Flood.</figcaption></figure>
 <p>W Ustawieniach zmienisz próg: liczbę ramek i przedział w minutach.</p></div>
 <h2>Blokady</h2>
 <div class="blok">
-<figure class="prawo"><img src="{{ZRZUTY}}/blokady.jpg"><figcaption>Zakładka Blokady.</figcaption></figure>
+<figure class="prawo"><img src="{{ZRZUTY}}/blokady.jpg"><figcaption>Ustawienia: Blokady.</figcaption></figure>
 <p>Wpisz znak i kliknij <b>Zablokuj</b>. <code>SP3ABC</code> obejmuje wszystkie końcówki, <code>SP3ABC-7</code> tylko tę jedną. <b>Odblokuj</b> przywraca.</p>
 <p>Gwiazdka zastępuje dowolny ciąg: <code>SP3*</code> blokuje wszystkie znaki od SP3, ale nigdy Twój własny.</p>
 <p>Eterion nie pokazuje wtedy stacji, jej ramek i biuletynów, nie przyjmuje od niej depesz, nie odpowiada i nie pika. Liczy się tylko nadawca ramki. Ramki nadal trafiają do dziennika, więc po odblokowaniu wracają. Blokada nie wpływa na to, co słychać w eterze.</p>

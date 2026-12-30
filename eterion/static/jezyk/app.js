@@ -143,7 +143,6 @@ Jezyk.add({
   "zapisane, puste = bez zmian": "saved, empty = unchanged",
   "Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.": "Settings were changed elsewhere. Saving will replace them.",
   "Zapisano": "Saved",
-  "Próg przez radio: ramek: {0}, minut: {1}.": "Radio threshold: frames: {0}, minutes: {1}.",
   "Zablokuj": "Block",
   "ramek": "frames",
   "średnio co {0}": "average every {0}",

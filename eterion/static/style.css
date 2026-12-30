@@ -717,14 +717,12 @@ summary { cursor: pointer; }
 #tab-station h2 .flag { flex: none; width: calc(28px * var(--u)); height: calc(32px * var(--u)); margin-right: calc(-6px * var(--s)); padding: 0; border: 0; background: none; }
 #spammers .flag { flex: none; width: calc(28px * var(--u)); height: calc(36px * var(--u)); margin-right: calc(-12px * var(--s)); padding: 0; border: 0; background: none; }
 #spammers small { display: block; color: var(--dim); font-size: calc(12.5px * var(--t)); }
-#tab-blocked > * { margin-left: calc(14px * var(--s)); margin-right: calc(14px * var(--s)); }
-#block-form { display: flex; margin-top: calc(14px * var(--s)); }
+#block-form { display: flex; margin-top: calc(6px * var(--s)); }
 #block-form input { flex: 1; min-width: 0; margin-right: calc(8px * var(--s)); padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); text-transform: uppercase; }
 #block-error { color: var(--bad); }
 #block-error:empty { margin: 0; }
-#tab-blocked ul { margin: 0; }
 #blocked li { display: flex; align-items: center; justify-content: space-between; padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(14px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(14px * var(--s)); border-top: 1px solid var(--line); }
-#tab-blocked .empty { margin: 0; }
+#set-zamulacze .empty, #set-blokady .empty { margin: 0; padding: calc(8px * var(--s)) 0; }
 #set-o-aprs { line-height: 1.45; }
 #set-o-aprs h3 { margin: calc(16px * var(--s)) 0 calc(6px * var(--s)); font-size: calc(15px * var(--t)); }
 #set-o-aprs h4 { margin: 0; font-size: calc(14px * var(--t)); }
@@ -908,6 +906,11 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
 .mini header #search { width: 100%; }
+.mini #tab-stations .filters:first-child { padding-top: calc(10px * var(--s) + 16px * (var(--u, 1) - 1)); padding-bottom: calc(10px * var(--s) + 16px * (var(--u, 1) - 1)); }
+/* lupka należy do napisu „Znak”: po wpisaniu znika razem z nim, a pole jest o nią węższe */
+.mini #search-box { flex: 0 1 84px; min-width: 76px; }
+.mini #search:not(:placeholder-shown) ~ .ico { display: none; }
+.mini header #search:not(:placeholder-shown) { padding-left: calc(8px * var(--s)); }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
 .radios { margin: calc(8px * var(--s)) 0; }

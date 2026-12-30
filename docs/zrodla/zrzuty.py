@@ -397,16 +397,17 @@ def glowne(st):
         st.zrzut(nazwa, 'aside', do=do)
     zakladka(st, 'frames')
     st.zrzut('ramki', 'aside', 560)
-    zakladka(st, 'blocked')
-    st.wpisz('#block-form [name=call]', 'SP9GAD')
-    st.js('document.querySelector("#block-form").requestSubmit()')
+    zakladka(st, 'settings')
+    st.klik('#set-blokady > summary', .8)
+    st.wpisz('#block-call', 'SP9GAD')
+    st.klik('#block-add')
     time.sleep(1)
     st.zrzut('blokady', 'aside', do='#blocked li')
     st.napis('#blocked', 'Unblock' if EN else 'Odblokuj')
     for i in range(16):  # za częste nadawanie
         radio('SP9GAD-9', poz(50.285 + i / 5000, 19.07 + i / 4000, '/', '>', '060/037'))
         time.sleep(1)
-    zakladka(st, 'spammers')
+    st.klik('#set-zamulacze > summary', .8)
     st.zrzut('obciazenie', 'aside', do='#spammers li')
 
 

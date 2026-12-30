@@ -31,8 +31,6 @@
   <symbol id="i-z-console" viewBox="0 0 16 16"><path d="M1.5 2.5h13v11h-13zM4 6l2.5 2L4 10M8 10.5h4"/></symbol>
   <symbol id="i-z-weather" viewBox="0 0 16 16"><path d="M3 8.200a2.600 2.600 0 1 1 4.700-2.100M5 .800v1.300M.800 5h1.300M2 2l.9.900M8.200 2l-.9.900M6 14.800a2.700 2.700 0 0 1-.2-5.400a3.600 3.600 0 0 1 6.900.400a2.500 2.500 0 0 1-.3 5z"/></symbol>
   <symbol id="i-z-telemetry" viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0M8 12l3.500-4.500M2 14h12"/></symbol>
-  <symbol id="i-z-spammers" viewBox="0 0 16 16"><path d="M2 14V9M6 14V5M10 14V7.500M14 14V2"/></symbol>
-  <symbol id="i-z-blocked" viewBox="0 0 16 16"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M3.500 3.500l9 9"/></symbol>
   <symbol id="i-obrazek" viewBox="0 0 16 16"><path d="M1.5 2.500h13v11h-13zM1.500 11.500l3.700-4.500 3 3.600 2.100-2.300 4.200 4.200"/><circle cx="11" cy="5.500" r="1.200"/></symbol>
   <symbol id="i-wyslij" viewBox="0 0 16 16"><path d="M14.500 1.500L1.500 6l5.500 3 3 5.500zM14.500 1.500L7 9"/></symbol>
   <symbol id="i-pobierz" viewBox="0 0 16 16"><path d="M8 2v8.500M4.500 7.500L8 11l3.500-3.500M2.500 14h11"/></symbol>
@@ -51,7 +49,7 @@
   <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
   <small id="beacon-state" role="status"></small>
   <span id="lost" hidden>Brak łączności z programem</span>
-  <form id="search-box" role="search"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg><input id="search" type="search" placeholder="Znak" aria-label="Szukaj stacji"><button type="button" id="search-clear" title="Wyczyść szukanie" aria-label="Wyczyść szukanie" hidden>✕</button></form>
+  <form id="search-box" role="search"><input id="search" type="search" placeholder="Znak" aria-label="Szukaj stacji"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg><button type="button" id="search-clear" title="Wyczyść szukanie" aria-label="Wyczyść szukanie" hidden>✕</button></form>
   <button id="fullscreen" type="button" title="Pełny ekran" aria-label="Pełny ekran"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>
   <button id="quit" type="button" title="Zamknij program" aria-label="Zamknij program">✕</button>
   <span id="window-buttons" hidden>
@@ -204,8 +202,7 @@
       <button role="tab" data-tab="telemetry" title="Telemetria: odczyty z czujników stacji"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-telemetry"/></svg>Telemetria</button>
       <button role="tab" data-tab="frames" title="Odebrane i nadane ramki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-frames"/></svg>Ramki</button>
       <button role="tab" data-tab="console" title="Dziennik Direwolfa na żywo"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-console"/></svg>Monitor</button>
-      <button role="tab" data-tab="spammers" title="Stacje nadające za często"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-spammers"/></svg>Flood</button>
-      <button role="tab" data-tab="blocked" title="Zablokowane znaki"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-blocked"/></svg>Blokady</button>
+
       <button role="tab" data-tab="settings" title="Ustawienia programu"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Ustawienia</button>
     </nav>
     <div class="tab" id="tab-stations">
@@ -269,11 +266,6 @@
       <ul id="bulletins"></ul>
       <p class="empty" id="bulletins-empty">Nie odebrano jeszcze żadnego biuletynu.</p>
     </div>
-    <div class="tab" id="tab-spammers" hidden>
-      <div class="bar"><small id="spammers-rule"></small> <button type="button" id="spammers-set">Zmień próg</button></div>
-      <ul id="spammers"></ul>
-      <p class="empty" id="spammers-empty">Nikt nie nadaje za często.</p>
-    </div>
     <div class="tab" id="tab-frames" hidden>
       <button id="frames-new" class="main" hidden></button>
       <div class="bar"><button type="button" id="frames-clear">Wyczyść</button> <button type="button" id="frames-old">Usuń starsze niż 7 dni</button> <button type="button" id="frames-disk" title="Usuwa wszystkie zapisane ramki z bazy i z dziennika i zmniejsza te pliki. Ustawienia, rozmowy, stacje i ślady zostają.">Usuń z dysku</button></div>
@@ -297,15 +289,6 @@
         <p id="console-info" role="status"></p>
       </div>
       <div id="console"></div>
-    </div>
-    <div class="tab" id="tab-blocked" hidden>
-      <form id="block-form">
-        <input name="call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC albo SP3*" aria-label="Znak do zablokowania"><button>Zablokuj</button>
-      </form>
-      <p id="block-error" role="status"></p>
-      <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Gwiazdka zastępuje dowolny ciąg: SP3* blokuje wszystkie znaki od SP3, Twojego własnego nie obejmie. Liczy się tylko nadawca ramki: blokada digi nie ukrywa cudzych ramek, które przez nie przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu, a jego ramki nie pikają. To nie wycisza go w eterze: inne digi powtarzają go dalej.</p>
-      <ul id="blocked"></ul>
-      <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
     </div>
     <form class="tab" id="tab-settings" hidden novalidate>
       <div class="scroll">
@@ -448,6 +431,18 @@
           <label>W ciągu ilu minut <input name="spam_minutes" inputmode="numeric"></label>
         </div>
         <p class="hint">Liczą się nadania odebrane przez radio. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
+        <ul id="spammers"></ul>
+        <p class="empty" id="spammers-empty">Nikt nie nadaje za często.</p>
+      </details>
+      <details class="section" id="set-blokady">
+        <summary>Blokady</summary>
+        <div id="block-form">
+          <input id="block-call" maxlength="9" autocomplete="off" placeholder="Znak, np. SP3ABC albo SP3*" aria-label="Znak do zablokowania"><button type="button" id="block-add">Zablokuj</button>
+        </div>
+        <p id="block-error" role="status"></p>
+        <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Gwiazdka zastępuje dowolny ciąg: SP3* blokuje wszystkie znaki od SP3, Twojego własnego nie obejmie. Liczy się tylko nadawca ramki: blokada digi nie ukrywa cudzych ramek, które przez nie przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu, a jego ramki nie pikają. To nie wycisza go w eterze: inne digi powtarzają go dalej.</p>
+        <ul id="blocked"></ul>
+        <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
       </details>
       <details class="section" id="set-tryb">
         <summary>Tryb pracy i autostart</summary>

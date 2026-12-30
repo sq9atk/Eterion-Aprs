@@ -215,7 +215,6 @@ window.JEZYK_EN = {
   "Ścieżka": "Path",
   "Wyślij biuletyn": "Send bulletin",
   "Nie odebrano jeszcze żadnego biuletynu.": "No bulletin received yet.",
-  "Zmień próg": "Change threshold",
   "Nikt nie nadaje za często.": "No one is transmitting too often.",
   "Szukaj w treści ramki": "Search frame content",
   "Szukaj w treści, * zastępuje dowolne znaki": "Search content, * stands for any characters",
