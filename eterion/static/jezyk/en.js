@@ -281,7 +281,7 @@ window.JEZYK_EN = {
   "Tytuł maila": "Email subject",
   "APRS: depesza od ZNAK": "APRS: message from CALLSIGN",
   "Wyślij próbną": "Send test",
-  "Wektorowa, wbudowana: drogi z numerami i nazwami": "Vector, built-in: roads with numbers and names",
+  "Wektorowa, wbudowana": "Vector, built-in",
   "Prosta, wbudowana": "Simple, built-in",
   "Dokładna, z pliku": "Detailed, from file",
   "OpenStreetMap (z internetu)": "OpenStreetMap (from the internet)",

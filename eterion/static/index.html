@@ -369,14 +369,16 @@
         <summary>Mapa - wygląd</summary>
         <div class="pair">
           <label>Motyw <select name="map_tone"><option value="jasna">jasna</option><option value="stalowa">stalowa</option><option value="ciemna" selected>ciemna</option><option value="morska">morska</option><option value="wojskowa">wojskowa</option><option value="eterion-jasna">Eterion</option></select></label>
-          <label>Mapa <select name="map"><option value="wektor" selected>Wektorowa, wbudowana: drogi z numerami i nazwami</option><option value="prosta">Prosta, wbudowana</option><option value="offline">Dokładna, z pliku</option><option value="online">OpenStreetMap (z internetu)</option></select></label>
+          <label>Mapa <select name="map"><option value="wektor" selected>Wektorowa, wbudowana</option><option value="prosta">Prosta, wbudowana</option><option value="offline">Dokładna, z pliku</option><option value="online">OpenStreetMap (z internetu)</option></select></label>
         </div>
         <button type="button" class="main" id="map-open" aria-expanded="false" aria-controls="sizes-window">Ustawienia dodatkowe</button>
         <label>Rzeźba terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>
         <p class="hint" id="cieniowanie-blokada" hidden>Rzeźba terenu działa na mapie prostej i wektorowej: wybierz jedną z nich wyżej.</p>
-        <label>Siatka lokatorów <select id="siatka"><option value="1">1 poziom: JO</option><option value="2">2 poziomy: do JO90</option><option value="3">3 poziomy: do JO90mg</option><option value="4">4 poziomy: do JO90mg55</option><option value="5" selected>5 poziomów: do JO90mg55ab</option></select></label>
+        <div class="pair">
+          <label>Siatka lokatorów <select id="siatka"><option value="1">1 poziom: JO</option><option value="2">2 poziomy: do JO90</option><option value="3">3 poziomy: do JO90mg</option><option value="4">4 poziomy: do JO90mg55</option><option value="5" selected>5 poziomów: do JO90mg55ab</option></select></label>
+          <label>Napisy na siatce <select id="lokatory"><option value="0">bez napisów</option><option value="1" selected>lokatory QTH</option><option value="2">współrzędne dziesiętne</option><option value="3">stopnie i minuty</option></select></label>
+        </div>
         <p class="hint">Siatkę włącza i wyłącza przycisk na mapie.</p>
-        <label>Napisy na siatce <select id="lokatory"><option value="0">bez napisów</option><option value="1" selected>lokatory QTH</option><option value="2">współrzędne dziesiętne</option><option value="3">stopnie i minuty</option></select></label>
       </details>
       <details class="section" id="set-mapa-opcje">
         <summary>Mapa - opcje</summary>
