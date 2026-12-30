@@ -6,9 +6,9 @@ function tr(text) { return window.Jezyk ? Jezyk.t(text) : text; }
 window.WyborTrybu = function (box, done) {
   'use strict';
   var MODES = [
-    ['normalny', tr('Lokalnie'), tr('Radio i okno na tym komputerze.')],
-    ['serwer', tr('Jako serwer'), tr('Pracuje w tle, steruje nim inny komputer.')],
-    ['interfejs', tr('Jako interfejs'), tr('Okno do Eteriona na innym komputerze. Tutejsze radio nie działa.')]
+    ['normalny', tr('Lokalnie'), tr('Radiostacja na tym komputerze')],
+    ['serwer', tr('Jako serwer'), tr('Podpięta radiostacja, sterowany z innego Eteriona w sieci lokalnej')],
+    ['interfejs', tr('Jako interfejs'), tr('Podpięcie do innego Eteriona w sieci lokalnej, który ma radiostację')]
   ];
   // wanted: true i false to pola rozwinięte i zwinięte ręcznie, null zostawia to programowi
   var now = null, going = false, busy = false, opened = false, wanted = null, timer = 0, problem = '', picks = {}, f = {};
