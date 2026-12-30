@@ -486,11 +486,11 @@ summary { cursor: pointer; }
 #messages { flex: 1 1 0; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: calc(12px * var(--s)); display: flex; flex-direction: column; }
 #messages li + li { margin-top: calc(10px * var(--s)); }
 #messages li:first-child { margin-top: auto; }
-/* chmurka: moja po prawej w kolorze --mine, rozmówcy po lewej; u góry z lewej godzina i droga, z prawej znak, opis pod treścią */
+/* chmurka: moja po prawej w kolorze --mine, rozmówcy po lewej; u góry z lewej kto do kogo, z prawej droga i godzina, opis pod treścią */
 #messages li { max-width: 85%; min-width: 62%; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-radius: 10px; background: var(--bg2, var(--soft)); color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 2px; }
 #messages .out { align-self: flex-end; border-bottom-right-radius: 2px; background: var(--mine); }
-#messages .kto { display: block; text-align: right; margin: 0 0 calc(3px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .9; white-space: nowrap; }
+#messages .kto { display: flex; align-items: center; margin: 0 0 calc(3px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .9; white-space: nowrap; }
 #messages .obrazek { position: relative; display: table; max-width: 100%; margin: 0 0 calc(6px * var(--s)); cursor: default; }
 #messages canvas { display: block; max-width: 100%; height: auto; }
 #messages .pobierz { position: absolute; right: 4px; top: 4px; padding: 3px; border: 1px solid #0005; border-radius: 4px; background: #ffffffd9; color: #14262d; }
@@ -502,10 +502,10 @@ summary { cursor: pointer; }
 #messages .uwaga { opacity: 1; font-weight: 600; }
 #messages .karta { color: inherit; font-weight: 700; text-decoration: underline; }
 #send-picture:not([src]) { display: none; }
-#messages .kto button.usun { margin: 0 0 0 calc(10px * var(--s)); }
 #messages .kto button.usun.armed { color: var(--bad); }
-#messages .lewa { float: left; }
-#messages .godzina { margin-right: calc(7px * var(--s)); font-weight: 400; }
+#messages .godzina { font-weight: 400; }
+#messages .od { margin-right: auto; padding-right: calc(14px * var(--s)); }
+#messages .adresat { color: #f44336; }
 #messages .droga, #messages .kto button { display: inline-block; margin: 0 calc(7px * var(--s)) 0 0; vertical-align: -3px; }
 #messages .kto button { padding: 0; border: 0; background: none; color: inherit; }
 #messages .kto .pakiety { vertical-align: -2px; }

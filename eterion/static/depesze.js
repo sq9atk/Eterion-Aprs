@@ -328,9 +328,12 @@ window.Depesze = function (app) {
     box.textContent = '';
     bubbles().forEach(function (m) {
       var li = el('li', m.dir), state = '', parts = m.image || m.packed;
-      // z lewej godzina i droga, z prawej pakiety i znak nadawcy: mój albo rozmówcy
-      var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? m.mine || app.config().call : ''));
+      // z lewej kto i do kogo napisał, z prawej droga, pakiety i ✕, a godzina w samym rogu
+      var who = li.appendChild(el('div', 'kto')), from = who.appendChild(el('span', 'od'));
+      var mine = m.mine || app.config().call, name = from.appendChild(el('b', '', m.dir === 'out' ? mine : ''));
       if (m.dir !== 'out') name.appendChild(stationLink(chatPeer));
+      from.appendChild(document.createTextNode(' ' + Jezyk.t('napisał') + ' '));
+      from.appendChild(el('span', 'adresat', Jezyk.t('do') + ' ' + (m.dir === 'out' ? chatPeer : mine)));
       var remove = el('button', 'usun', '✕');
       remove.type = 'button';
       remove.title = Jezyk.t('Usuń wiadomość');
@@ -364,14 +367,11 @@ window.Depesze = function (app) {
       var route = m.route ? m.route.split(',').join(', ') : '';
       if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
       else if (!route && !parts && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
-      var left = who.appendChild(el('span', 'lewa'));
-      left.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
-      ways(left, route, m.dir);
-      // depesza na znak beacona: na który przyszła
-      if (m.dir !== 'out' && m.mine) left.appendChild(el('span', 'godzina', Jezyk.t('na') + ' ' + m.mine));
+      ways(who, route, m.dir);
       who.appendChild(packetsButton(m.rows.map(function (r) { return r.id; }).join(','), m.dir === 'in'));
-      who.appendChild(name);
-      who.appendChild(remove);  // ✕ w samym rogu chmurki, reszta przed nim
+      who.appendChild(remove);
+      var hour = who.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
+      hour.title = new Date(m.ts * 1000).toLocaleDateString('pl-PL') + ' ' + clock(m.ts);
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action === 'cancel') {
