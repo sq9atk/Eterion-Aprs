@@ -1145,4 +1145,4 @@ nav button[aria-selected=true], .aprsdroid nav button[aria-selected=true], .droi
 .sizes button.now { min-width: calc(46px * var(--m)); margin: 0 2px; border-color: transparent; background: none; }
 .sizes button:disabled { opacity: .35; }
 .sizes button.all { padding: 0 12px; }
-.ciasne #sizes-window .row button { min-height: calc(28px * var(--m)); padding: 0 12px; }  /* jak „Zresetuj” */
+#sizes-window .row button, #sizes-window .sizes button.all { padding: 8px 14px; }  /* stałe: telefon nie zmniejsza tych guzików */
