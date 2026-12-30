@@ -1093,8 +1093,12 @@
       ask.onclick = function () { zapytania.open(s.name); };
     }
     cardButton(box, s);
-    // obiekt sam nie odbiera, ale ten, kto go nadaje, już tak
-    if (s.kind === 'obiekt' && s.sender !== s.name) writeButton(box, s.sender, Jezyk.t('Wyślij depeszę do {0}').replace('{0}', s.sender));
+    // obiekt sam nie odbiera, ale ten, kto go nadaje, już tak; bez wyjaśnienia wygląda to na pomyłkę
+    var object = s.kind === 'obiekt' && s.sender !== s.name;
+    if (object) {
+      box.appendChild(el('p', 'object-note', Jezyk.t('{0} to obiekt nadawany przez {1}.').replace('{0}', s.name).replace('{1}', s.sender)));
+      writeButton(box, s.sender, Jezyk.t('Wyślij depeszę do {0}').replace('{0}', s.sender));
+    }
     var dl = el('dl');
     function row(label, value) { if (value) { dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', '', value)); } }
     row(Jezyk.t('Status'), s.status);
@@ -1106,7 +1110,7 @@
     row(Jezyk.t('Pogoda'), s.weather && weatherText(s.weather) + (s.ts - (s.weather_ts || s.ts) >= 60 ? ' (' + ago(s.weather_ts) + ')' : ''));
     row(Jezyk.t('Telemetria'), s.telemetry && telemetryLines(s).join('; ') + (s.ts - (s.telemetry_ts || s.ts) >= 60 ? ' (' + ago(s.telemetry_ts) + ')' : ''));
     row(Jezyk.t('Ścieżka'), s.path);
-    row(Jezyk.t('Nadaje'), s.sender !== s.name && s.sender);
+    row(Jezyk.t('Nadaje'), !object && s.sender !== s.name && s.sender);
     row(Jezyk.t('Ramki'), s.count && String(s.count));
     box.appendChild(dl);
     // na zewnątrz: aprs.fi zna też obiekty, QRZ.com tylko znaki krótkofalarskie

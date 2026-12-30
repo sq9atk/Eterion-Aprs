@@ -166,6 +166,7 @@ Jezyk.add({
   "Wyślij kartę depeszą": "Share card by message",
   "Pozycja z depeszy:": "Position from the message:",
   "Wyślij depeszę do {0}": "Send message to {0}",
+  "{0} to obiekt nadawany przez {1}.": "{0} is an object sent by {1}.",
   "Usuń biuletyn i przestań go nadawać": "Delete bulletin and stop sending it",
   "Usuń biuletyn": "Delete bulletin",
   "{0} z 67": "{0} of 67",

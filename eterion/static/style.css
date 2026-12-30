@@ -280,6 +280,7 @@ nav b { font-weight: normal; color: var(--dim); }
 dl { display: grid; grid-template-columns: auto 1fr; grid-gap: calc(4px * var(--s)) calc(14px * var(--s)); margin: 0; }
 dt { color: var(--dim); }
 dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
+#tab-station .object-note { padding: calc(6px * var(--s)); background: var(--bad); color: var(--bg); font-size: calc(18px * var(--t)); font-weight: 700; text-align: center; }
 #tab-station h3 { margin: calc(18px * var(--s)) 0 calc(4px * var(--s)); font-size: calc(14px * var(--t)); }
 .raw { padding: calc(5px * var(--s)) 0; border-top: 1px solid var(--line); }
 
