@@ -9,6 +9,8 @@
   --lift: rgba(128, 128, 128, .23);  /* tło tego, co wybrane: zakładka i rozwinięta sekcja */
   /* powiększenie: --t tekst, --u interfejs, --m większe z nich (dla ramek, w których siedzi napis) */
   --t: 1; --u: 1; --s: 1; --m: 1;
+  /* odstęp w guziku z napisem, góra-dół i boki: jeden dla wszystkich, mniejsze okna zmieniają go niżej */
+  --by: calc(6px * var(--s) + 16px * (var(--u) - 1)); --bx: calc(12px * var(--s) + 10px * (var(--u) - 1));
   --side: calc(375px * var(--ms, 1)); --side-h: 45%;
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
   --bar: #12303b; --ramka: #e2e2e2; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e;
@@ -25,17 +27,22 @@ select:disabled { opacity: .45; }
 html, body { height: 100%; margin: 0; }
 /* wielkość tekstu ustawiają „Wymiary”; telefon nie powiększa wybranych napisów po swojemu */
 html { -webkit-text-size-adjust: none; -moz-text-size-adjust: none; text-size-adjust: none; }  /* 100% nie wyłącza powiększania tekstu w Chrome na telefonie */
+/* Część przeglądarek w telefonach i tak powiększa dłuższe teksty („font boosting”): na listach i w sekcjach ustawień
+   wychodziły różne czcionki. Blok z podaną największą wysokością zostawiają w spokoju; „*” jest najsłabsze, więc własne
+   max-height wygrywają */
+* { max-height: 999999px; }
 body { display: flex; flex-direction: column; color: var(--ink); background: var(--bg);
   font: calc(14px * var(--t))/1.45 "Barlow", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
 /* Znaki stacji o stałej szerokości, żeby O i 0, I i 1 się nie myliły */
 .name, #tab-station h2, #chat-peer, header #own { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 button, input, select { font: inherit; color: inherit; }
-button { padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
-button:hover { background: var(--soft); }
+/* zwykły guzik z napisem: wysokość i czcionkę bierze stąd, więc nie dostaje własnych odstępów */
+button, .links a { padding: var(--by) var(--bx); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
+button:hover, .links a:hover { background: var(--soft); }
 button.main { background: var(--bar); border-color: var(--bar); color: #fff; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-header { display: flex; flex-wrap: wrap; align-items: center; padding: calc(6px * var(--s)) calc(12px * var(--s)); background: var(--bar); color: #fff; }
+header { display: flex; flex-wrap: wrap; align-items: center; padding: calc(6px * var(--s)) calc(12px * var(--s)) calc(6px * var(--s) + 3px); background: var(--bar); color: #fff; }
 header > * + * { margin-left: calc(8px * var(--s)); }
 header #own { padding: 1px calc(4px * var(--s)); border: 1px solid transparent; background: none; color: #fff; font-weight: 700; font-size: calc(17px * var(--t)); letter-spacing: .03em; }
 header #own:hover { border-color: #ffffff40; background: #ffffff1c; }
@@ -151,12 +158,12 @@ header .link:hover { background: #ffffff1c; }
 #remote { flex: none; display: flex; flex-wrap: wrap; align-items: center; padding: calc(4px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); background: var(--soft); }
 #remote p { margin: 0 calc(14px * var(--s)) 0 0; }
 #remote #remote-last { flex: 1; min-width: calc(160px * var(--m)); overflow: hidden; color: var(--dim); white-space: nowrap; text-overflow: ellipsis; }
-#remote button { margin-left: calc(6px * var(--s)); padding: calc(3px * var(--s)) calc(10px * var(--s)); }
+#remote button { margin-left: calc(6px * var(--s)); }
 #remote-follow[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 #remote-log { flex: 1 0 100%; max-height: 24vh; overflow-y: auto; list-style: none; margin: calc(5px * var(--s)) 0 0; padding: calc(5px * var(--s)) 0 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; cursor: text; }
 #search-box { position: relative; display: flex; align-items: center; margin: 0 0 0 auto; }
 #search-box .ico { position: absolute; left: calc(8px * var(--s)); display: block; width: calc(14px * var(--u)); height: calc(14px * var(--u)); color: #c6d3d6; pointer-events: none; }  /* kliknięcie lupki trafia w pole */
-header #search { width: calc(133px * var(--m)); min-width: 0; padding: calc(4px * var(--s)) calc(26px * var(--u)) calc(4px * var(--s)) calc(8px * var(--s) + 20px * var(--u)); border: 0; border-radius: 3px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
+header #search { width: calc(10ch + 54px * var(--u)); min-width: 0; padding: calc(4px * var(--s)) calc(26px * var(--u)) calc(4px * var(--s)) calc(8px * var(--s) + 20px * var(--u)); border: 0; border-radius: 3px; background: #ffffff24; color: #fff; -webkit-appearance: none; }
 header #search:placeholder-shown { padding-right: calc(4px * var(--s)); }  /* puste pole nie ma krzyżyka, więc napis bierze jego miejsce */
 #search::placeholder { color: #c6d3d6; }
 #search::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }  /* mamy własny krzyżyk; nowszy WebKit chowa swój dopiero przez display */
@@ -182,13 +189,17 @@ nav b { font-weight: normal; color: var(--dim); }
 .tab { flex: 1; overflow-y: auto; min-height: 0; }
 .tab ul { list-style: none; margin: 0; padding: 0; }
 .filters { display: flex; padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }
-.przypinane > .filters:first-child { padding-top: 10px; padding-bottom: 12px; }  /* stałe: taki sam odstęp w każdym rozmiarze */
+.przypinane > .filters:first-child { padding-top: 8px; padding-bottom: 9px; }  /* stałe: taki sam odstęp w każdym rozmiarze */
 /* na komputerze jak w telefonie: niskie pole czasu i kolejność tuż pod filtrami */
 .przypinane .okres select { font-size: calc(13px * var(--t)); padding-top: 1px; padding-bottom: 1px; }
-#tab-stations .filters .okres { font-size: 0; }  /* dwa pola czasu mieszczą się bez „z ostatnich” */
-#tab-stations #sort-stations { padding-top: 8px; padding-bottom: 8px; }  /* stałe: widoczne w każdym rozmiarze */
+#tab-stations .filters .okres { font-size: inherit; }  /* „stacje” opisuje pierwsze pole czasu, checkbox „ślady” drugie */
+#tab-stations .filters:first-child { flex-wrap: wrap; }
+#tab-stations .filters:first-child::after { content: ""; order: 1; flex: 0 0 100%; }  /* czasy stacji i śladów w drugim wierszu */
+#tab-stations .filters:first-child > :nth-child(n+3) { order: 2; margin-top: calc(6px * var(--s)); }
+#tab-stations .filters:first-child > :nth-child(3) { margin-left: 0; }
+#tab-stations #sort-stations { padding-top: 6px; padding-bottom: 6px; }  /* stałe: widoczne w każdym rozmiarze */
 .filters > * + * { margin-left: calc(14px * var(--s)); }
-.filters button { flex: 1; padding-top: calc(3px * var(--s) + 16px * (var(--u, 1) - 1)); padding-bottom: calc(3px * var(--s) + 16px * (var(--u, 1) - 1)); }
+.filters button { flex: 1; }
 .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .empty { padding: calc(20px * var(--s)) calc(14px * var(--s)); color: var(--dim); }
 .unfilter { margin: 0 calc(14px * var(--s)); }
@@ -210,8 +221,8 @@ nav b { font-weight: normal; color: var(--dim); }
 }
 
 #stations li { border-bottom: 1px solid var(--line); }
-#stations button { display: block; width: 100%; padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-radius: 0; text-align: left; }
-#stations button.write { display: inline-block; width: auto; margin: 0 0 calc(8px * var(--s)) calc(24px * var(--u) + 22px * var(--s)); padding: calc(2px + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)) calc(2px + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; font-size: calc(12.5px * var(--t)); }
+#stations button { display: block; width: 100%; padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1) + 2px) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-radius: 0; text-align: left; }
+#stations button.write { display: inline-block; width: auto; margin: 0 0 calc(8px * var(--s)) calc(24px * var(--u) + 22px * var(--s)); padding: var(--by) var(--bx); border: 1px solid var(--line); border-radius: 3px; }
 .via { display: inline-block; margin-left: calc(6px * var(--s)); padding: 0 calc(7px * var(--s)) 0 calc(5px * var(--s)); border-radius: 3px; color: var(--bg); font-size: calc(11.5px * var(--t)); font-weight: 600; line-height: calc(17px * var(--t)); vertical-align: 1px; }
 .name img.eterion { width: calc(15px * var(--u)); height: calc(15px * var(--u)); margin-left: calc(5px * var(--s)); vertical-align: -2px; }
 .via.eter { background: var(--radio); }
@@ -226,6 +237,11 @@ nav b { font-weight: normal; color: var(--dim); }
 #stations li, #weather li, #telemetry li { position: relative; }
 #stations button:first-child, #weather button:first-child, #telemetry button:first-child { padding-right: calc(30px * var(--u)); }
 #stations button.flag, #weather button.flag, #telemetry button.flag { position: absolute; top: 0; right: 0; width: calc(28px * var(--u)); height: calc(36px * var(--u)); padding: 0; border: 0; background: none; text-align: center; }
+#stations button.flag { top: -4px; right: 4px; }  /* chorągiewka ciut wyżej i dalej od brzegu */
+#stations button:first-child { padding-right: calc(38px * var(--u)); }  /* odstęp między tekstem a chorągiewką */
+.mini #weather button.flag, .mini #telemetry button.flag { top: -1px; right: 4px; }  /* meteo i telemetria w telefonie: chorągiewka z odstępem */
+.mini #weather button:first-child, .mini #telemetry button:first-child { padding-right: calc(38px * var(--u)); }
+.mini #frames button.flag { margin-top: 3px; margin-right: calc(4px - 12px * var(--s)); }  /* telefon: odstęp jak na innych listach */
 .flag svg, #frames .flag svg { margin: 0; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: #e5281e; stroke: #e5281e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }  /* czerwona w każdym wyglądzie */
 .compass { width: 1.15em; height: 1.15em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 2.5; }
 .compass .arrow { fill: currentColor; stroke: none; }
@@ -284,7 +300,7 @@ nav b { font-weight: normal; color: var(--dim); }
 .ciasne .okres select { font-size: calc(13px * var(--t)); }
 #frame-filter .okres { display: block; margin-bottom: calc(6px * var(--s)); }
 #frame-text { width: 100%; margin-bottom: calc(6px * var(--s)); padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
-#frame-filter div button { margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; padding: calc(2px + 16px * (var(--u, 1) - 1)) calc(9px * var(--s) + 10px * (var(--u, 1) - 1)) calc(2px + 16px * (var(--u, 1) - 1)) calc(9px * var(--s) + 10px * (var(--u, 1) - 1)); border-radius: 3px; font-size: calc(12.5px * var(--t)); }
+#frame-filter div button { margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; }
 #frame-filter button[aria-pressed=false] { background: none; border-style: dashed; color: var(--dim); text-decoration: line-through; opacity: .65; }
 #filter-all { padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; font-size: inherit; }
 #frames-new { position: sticky; top: calc(8px * var(--u)); z-index: 1; display: block; height: calc(34px * var(--m)); margin: 0 auto calc(-34px * var(--m)); box-shadow: 0 2px 10px #0004; }
@@ -299,9 +315,9 @@ nav b { font-weight: normal; color: var(--dim); }
 #tab-station h2 { display: flex; align-items: center; margin: 0 0 2px; font-size: calc(20px * var(--t)); }
 #tab-station h2 small { margin-left: auto; font: 700 calc(12px * var(--t))/1.2 "Barlow", "DejaVu Sans", sans-serif; text-align: center; white-space: pre-line; }
 .links { display: flex; margin: calc(12px * var(--s)) 0; }
-.links > * { flex: 1; }
+.links > * { flex: 1 1 auto; }  /* szerokość z napisu, żeby się nie łamał */
 .links > * + * { margin-left: calc(6px * var(--s)); }
-.links a { padding: calc(6px * var(--s)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; color: inherit; text-align: center; text-decoration: none; }
+.links a { color: inherit; text-align: center; text-decoration: none; }
 #tab-station button.ssid { display: flex; align-items: center; width: 100%; text-align: left; }
 .ssid .name { margin-left: calc(8px * var(--s)); }
 .ssid small { margin-left: auto; color: var(--dim); }
@@ -319,9 +335,8 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 #tab-settings:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
 #tab-settings .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s)); }
 .section { border-bottom: 1px solid var(--line); }
-/* przeglądarki w telefonach same powiększają tekst w niektórych blokach („font boosting”) i tytuły sekcji wychodziły
-   różne; blok z podaną największą wysokością zostawiają w spokoju */
-.section, .section > summary { max-height: 999999px; }
+/* tekstu bez łamania telefon nie powiększa; tytuły są krótkie */
+.section > summary { white-space: nowrap; overflow: hidden; }
 .section > summary { padding: calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0; font-weight: 600; font-size: calc(15px * var(--t)); }
 /* rozwinięta sekcja odcina się tłem: półprzezroczysta szarość rozjaśnia ciemne wyglądy, a jasne lekko przyciemnia */
 .section[open] { margin: 0 calc(-8px * var(--s)); padding: 0 calc(8px * var(--s)) calc(14px * var(--s)); background: var(--lift); }
@@ -484,8 +499,11 @@ header button { flex: none; }
 #chats .note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #chats li { display: flex; border-bottom: 1px solid var(--line); }
 #chats li > button:first-child { flex: 1; min-width: 0; border-bottom: 0; }
-#chats button.del, #bulletins button.del { flex: none; width: auto; border: 0; border-radius: 0; color: var(--dim); }
-#chats button.del.armed, #bulletins button.del.armed { background: #c0392b; color: #fff; }
+#chats button.del, #bulletins button.del { flex: none; width: auto; border: 0; background: none; border-radius: 0; color: var(--dim); }
+.mini #chats button.del { padding-left: 14px; padding-right: 14px; }  /* w telefonie łatwiej trafić w krzyżyk */
+/* pytanie o skasowanie jest czerwone w każdym motywie, także pod myszą */
+#chats button.del.armed, #chats button.del.armed:hover, #bulletins button.del.armed, #bulletins button.del.armed:hover,
+#chat-new #chats-clear.armed, #chat-path-form #chat-delete.armed { border-color: #c0392b; background: #c0392b; color: #fff; }
 #tab-chat { display: flex; flex-direction: column; overflow: hidden; }
 .chat-head { display: flex; align-items: center; padding: calc(10px * var(--s)) calc(12px * var(--s)); }
 .chat-head > * + * { margin-left: calc(12px * var(--s)); }
@@ -497,7 +515,7 @@ summary { cursor: pointer; }
 #messages li + li { margin-top: calc(10px * var(--s)); }
 #messages li:first-child { margin-top: auto; }
 /* chmurka: moja po prawej w kolorze --mine, rozmówcy po lewej; u góry z lewej kto do kogo, z prawej droga i godzina, opis pod treścią */
-#messages li { max-width: 85%; min-width: 62%; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-radius: 10px; background: var(--bg2, var(--soft)); color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
+#messages li { max-width: 92%; min-width: 62%; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-radius: 10px; background: var(--bg2, var(--soft)); color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
 #messages .in { align-self: flex-start; border-bottom-left-radius: 2px; }
 #messages .out { align-self: flex-end; border-bottom-right-radius: 2px; background: var(--mine); }
 #messages .kto { display: flex; align-items: center; margin: 0 0 calc(3px * var(--s)); font: 700 calc(12.5px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace; opacity: .9; white-space: nowrap; }
@@ -519,7 +537,7 @@ summary { cursor: pointer; }
 #messages .droga, #messages .kto button { display: inline-block; margin: 0 calc(7px * var(--s)) 0 0; vertical-align: -3px; }
 #messages .kto button { padding: 0; border: 0; background: none; color: inherit; }
 #messages .kto .pakiety { vertical-align: -2px; }
-#messages .kto .usun { vertical-align: 0; }
+#messages .kto .usun { margin: -5px calc(-12px * var(--s)) -5px 0; padding: 5px 10px 5px 8px; }  /* w samym rogu chmurki; pole do trafienia sięga jej brzegu, a wiersz nie rośnie */
 #messages .droga { cursor: default; }  /* w wierszu ze znakiem kursor jest tekstowy */
 #messages .droga.net { color: var(--net); }  /* globus w kolorze netu, jak w „Ramkach” */
 #messages .droga svg, #messages .pakiety .ico { display: block; width: calc(15px * var(--u)); height: calc(15px * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -592,11 +610,11 @@ summary { cursor: pointer; }
 #bulletins li { position: relative; padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }
 #bulletins .name { display: inline-block; padding-right: calc(52px * var(--t)); }
 #bulletins button.del { position: absolute; top: 2px; right: 2px; }
+.mini #bulletins button.del { padding: 8px 14px; }  /* w telefonie łatwiej trafić w krzyżyk */
 #bulletins small { color: var(--dim); font-size: calc(12.5px * var(--t)); }
 #bulletins small button { padding: 0; border: 0; background: none; text-decoration: underline; font-size: calc(12.5px * var(--t)); }
 
 .paths { margin: calc(6px * var(--s)) 0 calc(10px * var(--s)); }
-.paths > button, #pick-start, #settings-save { padding: calc(4px * var(--s)) calc(10px * var(--s)); font-size: calc(13px * var(--t)); }
 .paths .list { margin-top: calc(6px * var(--s)); border: 1px solid var(--line); border-radius: 3px; max-height: 35vh; overflow-y: auto; background: var(--bg); }
 .paths h4 { margin: 0; padding: calc(7px * var(--s)) calc(10px * var(--s)) calc(4px * var(--s)); background: var(--soft); color: var(--dim); font-size: calc(12.5px * var(--t)); font-weight: 600; }
 .paths .list button { display: block; width: 100%; padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
@@ -702,7 +720,7 @@ summary { cursor: pointer; }
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #pick, .wojsko .leaflet-tooltip,
-.wojsko .paths .list, .wojsko #messages li, .wojsko .badge, .wojsko .via { border-radius: 0; }
+.wojsko .paths .list, .wojsko #messages li, .wojsko .badge, .wojsko .via, .wojsko .links a { border-radius: 0; }
 .wojsko input:not([type=checkbox]):not([type=radio]), .wojsko textarea, .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
 .wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #bdb9a1; border-color: #bdb9a1; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #d0cdb8; }
@@ -885,8 +903,9 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .ciasne header .link { min-height: calc(26px * var(--u)); }
 .ciasne #beacon-setup { font-size: 0; }
 .ciasne #beacon-setup .ico { display: inline-block; }
-.ciasne #search-box { flex: 1 1 96px; min-width: 96px; max-width: calc(200px * var(--m)); }
+.ciasne #search-box { flex: none; }
 .ciasne { --side: calc(290px * var(--ms, 1)); }
+.ciasne { --by: calc(12px * var(--s) + 16px * (var(--u) - 1)); --bx: calc(24px * var(--s) + 10px * (var(--u) - 1)); }  /* tu --s jest o połowę mniejsze, a guziki zostają takie same */
 .ciasne .dialog { max-width: calc(100% - 8px); max-height: calc(100% - 8px); }
 
 .ciasne #pasek { height: calc(34px * var(--m)); min-height: 34px; }
@@ -910,17 +929,18 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .zwarte #stations .path, .zwarte #stations button.write { display: none; }
 .ciasne #frames .path { display: none; }
 .mini #stations .note, .mini #weather .note, .mini #telemetry .note, .mini #pasek #p-mode { display: none; }
+.mini { --by: 6px; --bx: 6px; }  /* telefon: guziki wyższe, w które łatwiej trafić, i węższe, żeby mieściły się w jednym wierszu */
+.mini #chats button { padding-top: 6px; padding-bottom: 6px; }
 .mini .via { font-size: 0; padding: 0 calc(3px * var(--s)); line-height: 0; vertical-align: -1px; }
 .mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
-.mini header #search { width: 100%; }
 /* okienka w telefonie: tytuł i przyciski nad kolorową linią */
 :root.mini .dialog .move, :root.mini .dialog .shut { top: calc(2px * var(--u)); }
 :root.mini .dialog h2 { margin-top: -3px; padding-bottom: calc(10px * var(--s) + 3px); }
 /* w telefonie szukajka ma własny, drugi wiersz */
 .mini header #fullscreen { order: 4; margin-left: auto; margin-top: calc(6px * var(--s)); }
 .mini header::after { content: ""; order: 1; flex: 0 0 100%; }  /* tu łamie się belka */
-.mini #search-box { order: 2; flex: 1 1 96px; max-width: none; margin: calc(6px * var(--s)) 0 0; }
+.mini #search-box { order: 2; margin: calc(6px * var(--s)) 0 0; }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
 .radios { margin: calc(8px * var(--s)) 0; }
@@ -942,7 +962,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .leaflet-bar a.map-button[aria-expanded=true] { background: var(--accent); color: var(--bg); }
 
 /* Odczyt pod myszką: przerwy między parami lokatora to marginesy, więc zaznaczony tekst kopiuje się bez spacji */
-.odczyt { position: absolute; z-index: 1000; top: 8px; left: 8px; display: flex; flex-wrap: wrap; max-width: calc(100% - 30px * var(--pu, 1) - 40px); padding: 2px calc(6px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: 600 calc(13px * var(--t))/1.5 "IBM Plex Mono", "DejaVu Sans Mono", monospace; -webkit-user-select: text; user-select: text; }
+.odczyt { position: absolute; z-index: 1000; top: 8px; left: 8px; display: flex; flex-wrap: wrap; max-width: calc(100% - 30px * var(--pu, 1) * var(--pk, 1) - 40px); padding: 2px calc(6px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: 600 calc(13px * var(--t))/1.5 "IBM Plex Mono", "DejaVu Sans Mono", monospace; -webkit-user-select: text; user-select: text; }
 .odczyt[hidden] { display: none; }
 .odczyt.stoi { border-color: var(--accent); }
 .odczyt > :not([hidden]) ~ * { margin-left: calc(14px * var(--s)); }
@@ -952,13 +972,13 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .schowek { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
 
 /* Zakładki mapy: okienko obok słupka przycisków */
-.bookmarks { position: absolute; z-index: 1150; right: calc(10px * var(--s) + 30px * var(--pu, 1) + 8px); bottom: calc(26px * var(--t)); display: flex; flex-direction: column; box-sizing: border-box; width: calc(260px * var(--m)); max-width: calc(100% - 30px * var(--pu, 1) - 30px); max-height: calc(100% - 36px * var(--t)); padding: calc(8px * var(--s)) calc(10px * var(--s)) calc(10px * var(--s)); border-radius: 3px; border: 1px solid var(--dim); background: var(--bg); color: var(--ink); box-shadow: 0 6px 28px #0005; cursor: default; pointer-events: auto; }
+.bookmarks { position: absolute; z-index: 1150; right: calc(10px * var(--s) + 30px * var(--pu, 1) * var(--pk, 1) + 8px); bottom: calc(26px * var(--t)); display: flex; flex-direction: column; box-sizing: border-box; width: calc(260px * var(--m)); max-width: calc(100% - 30px * var(--pu, 1) * var(--pk, 1) - 30px); max-height: calc(100% - 36px * var(--t)); padding: calc(8px * var(--s)) calc(10px * var(--s)) calc(10px * var(--s)); border-radius: 3px; border: 1px solid var(--dim); background: var(--bg); color: var(--ink); box-shadow: 0 6px 28px #0005; cursor: default; pointer-events: auto; }
 .bookmarks[hidden] { display: none; }
 .bookmarks .head, .bookmarks li, .bookmarks form { display: flex; align-items: center; }
 .bookmarks .head b { flex: 1; }
 .bookmarks ul { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: calc(6px * var(--s)) 0; padding: 0; list-style: none; }
 .bookmarks li form { flex: 1; min-width: 0; }
-.bookmarks button { flex: none; min-height: 0; margin-left: calc(4px * var(--s)); padding: calc(3px * var(--s)) calc(8px * var(--s)); }
+.bookmarks button { flex: none; min-height: 0; margin-left: calc(4px * var(--s)); }
 /* na liście same napisy bez ramek i odstępów, żeby mieściło się więcej; tło dopiero pod kursorem */
 .bookmarks li button { margin-left: 0; padding: calc(2px * var(--s)) calc(6px * var(--s)); border: 0; line-height: 1.25; }
 .bookmarks li button:not(.armed):not(:hover) { background: none; }
@@ -999,8 +1019,9 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .leaflet-tooltip .write-tip { display: block; margin-top: calc(7px * var(--s)); pointer-events: auto; cursor: pointer; }
 
 /* Części okna z własną wielkością: w środku nich --t, --u i --m znaczą co innego */
-.leaflet-control-container .leaflet-bar { --u: var(--pu, 1); }
-.z-telefonu .leaflet-control-container .leaflet-control-zoom { --u: calc(var(--pu, 1) * 1.4); }  /* słupek z plusem i minusem pod palec */
+.mini { --pk: .7; }  /* telefon: guziki mapy mniejsze; w „Ustawieniach dodatkowych” to nadal 100% */
+.leaflet-control-container .leaflet-bar { --u: calc(var(--pu, 1) * var(--pk, 1)); }
+.z-telefonu .leaflet-control-container .leaflet-control-zoom { --u: calc(var(--pu, 1) * var(--pk, 1) * 1.4); }  /* słupek z plusem i minusem pod palec */
 header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1) * 1.1); font-size: calc(14px * var(--t)); }
 #pasek { --u: var(--bu, 1); --t: calc(var(--bu, 1) * 1.3); --m: calc(var(--bu, 1) * 1.3); }
 #stations, #weather, #telemetry, #bulletins, #spammers, #frames, #blocked, #tab-chats, #tab-chat, #tab-console { --t: var(--lt, 1.04); font-size: calc(14px * var(--t)); }
@@ -1009,6 +1030,9 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 
 /* zapytania APRS */
 .ask-top { display: block; width: 100%; margin-top: calc(6px * var(--s)); }
+/* telefon: guziki na górze karty stacji w jednym wierszu; bez miejsca schodzą niżej (bez „gap” dla starego WebKitu) */
+.mini .akcje { display: flex; flex-wrap: wrap; margin-right: -4px; }
+.mini .akcje > button { flex: 1 0 auto; width: auto; margin: 6px 4px 0 0; }
 #query-buttons button { display: block; width: 100%; margin-bottom: calc(5px * var(--s)); text-align: left; }
 #query-buttons small { display: block; color: var(--dim); }
 #query-buttons button.armed b { color: var(--accent); }
@@ -1051,9 +1075,9 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski input[type=checkbox], .plaski input[type=radio] { accent-color: var(--kreska); }
 .plaski input:not([type=checkbox]):not([type=radio]), .plaski textarea, .plaski select { border-width: 0 0 1px; border-style: solid; border-color: var(--btn-line); border-radius: 0; background-color: var(--bg); color: var(--ink); }
 .plaski input:focus, .plaski textarea:focus, .plaski select:focus { border-color: var(--kreska); }
-.plaski button { border-width: 1px 0 0; border-color: var(--btn-line); border-radius: 2px; background: var(--btn); }
-.plaski button:hover { background: var(--btn-hover); }
-.plaski button:active { background: var(--sel); }
+.plaski button, .plaski .links a { border-width: 1px 0 0; border-color: var(--btn-line); border-radius: 2px; background: var(--btn); }
+.plaski button:hover, .plaski .links a:hover { background: var(--btn-hover); }
+.plaski button:active, .plaski .links a:active { background: var(--sel); }
 /* główne działanie jak „Rozpocznij raportowanie” */
 .plaski button.main, .plaski #beacon, .plaski #beacon-setup { border-color: var(--btn-line); background: var(--go); color: var(--go-ink); }
 .plaski #beacon:hover, .plaski #beacon-setup:hover { background: var(--go-hover); }
@@ -1082,8 +1106,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski #tab-station .head h2, .plaski #tab-station .head small, .plaski .ssid .name { color: var(--call); }
 .plaski #tab-station .head p { margin-bottom: 0; }
 .plaski #tab-station .head .note { color: var(--net); font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
-.plaski .links a { border-width: 1px 0 0; border-color: var(--btn-line); border-radius: 2px; background: var(--btn); }
-.plaski .links a:hover { background: var(--btn-hover); }
 .plaski #tab-station button.ssid { border-width: 0 0 1px; border-color: var(--line); border-radius: 0; background: transparent; }
 .plaski #tab-station button.ssid:hover { background: var(--sel); }
 #stations li.mine button:first-child, #tab-station button.ssid.mine { background: var(--mine); }
@@ -1141,8 +1163,6 @@ nav button[aria-selected=true], .aprsdroid nav button[aria-selected=true], .droi
 .sizes .line { display: flex; align-items: center; margin: 4px 0; }
 .sizes .what { flex: 1; min-width: 0; margin-right: 6px; }
 .sizes small { display: block; color: var(--dim); font-size: calc(11px * var(--t)); }
-.sizes button { flex: none; min-width: calc(34px * var(--m)); min-height: calc(28px * var(--m)); padding: 0; }
-.sizes button.now { min-width: calc(46px * var(--m)); margin: 0 2px; border-color: transparent; background: none; }
+.sizes .step, .sizes .now { flex: none; min-width: calc(34px * var(--m)); min-height: calc(28px * var(--m)); padding: 0; }
+.sizes .now { min-width: calc(46px * var(--m)); margin: 0 2px; border-color: transparent; background: none; }
 .sizes button:disabled { opacity: .35; }
-.sizes button.all { padding: 0 12px; }
-#sizes-window .row button, #sizes-window .sizes button.all { padding: 8px 14px; }  /* stałe: telefon nie zmniejsza tych guzików */

@@ -1097,12 +1097,13 @@
     if (s.comment) head.appendChild(el('p', 'note', s.comment));
     head.appendChild(el('p', '', heardText(s)));
     // na górze, żeby nie trzeba było przewijać; tu także do stacji, która nie zgłosiła obsługi wiadomości
+    var top = box.appendChild(el('div', 'akcje'));
     if (s.kind !== 'obiekt' && !(config && s.name === config.call)) {
-      writeButton(box, s.name);
-      var ask = box.appendChild(el('button', 'ask-top', Jezyk.t('Odpytaj')));
+      writeButton(top, s.name);
+      var ask = top.appendChild(el('button', 'ask-top', Jezyk.t('Odpytaj')));
       ask.onclick = function () { zapytania.open(s.name); };
     }
-    cardButton(box, s);
+    cardButton(top, s);
     // obiekt sam nie odbiera, ale ten, kto go nadaje, już tak; bez wyjaśnienia wygląda to na pomyłkę
     var object = s.kind === 'obiekt' && s.sender !== s.name;
     if (object) {

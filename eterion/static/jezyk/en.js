@@ -170,6 +170,7 @@ window.JEZYK_EN = {
   "Ustawienia": "Settings",
   "ślady": "tracks",
   "z ostatnich": "from the last",
+  "stacje": "stations",
   "Pokazuj z ostatnich": "Show from the last",
   "10 minut": "10 minutes",
   "30 minut": "30 minutes",

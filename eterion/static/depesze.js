@@ -339,7 +339,7 @@ window.Depesze = function (app) {
     box.textContent = '';
     bubbles().forEach(function (m) {
       var li = el('li', m.dir), state = '', parts = m.image || m.packed;
-      // z lewej kto napisał (u odebranych także na który mój znak), z prawej droga, pakiety i ✕, a godzina w samym rogu
+      // z lewej kto napisał (u odebranych także na który mój znak), z prawej droga, pakiety i godzina, a ✕ w samym rogu
       var who = li.appendChild(el('div', 'kto')), from = who.appendChild(el('span', 'od'));
       var mine = m.mine || app.config().call, name = from.appendChild(el('b', '', m.dir === 'out' ? mine : ''));
       if (m.dir !== 'out') name.appendChild(stationLink(chatPeer));
@@ -380,9 +380,9 @@ window.Depesze = function (app) {
       else if (!route && !parts && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
       ways(who, route, m.dir);
       who.appendChild(packetsButton(m.rows.map(function (r) { return r.id; }).join(','), m.dir === 'in'));
-      who.appendChild(remove);
       var hour = who.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
       hour.title = new Date(m.ts * 1000).toLocaleDateString('pl-PL') + ' ' + clock(m.ts);
+      who.appendChild(remove);
       var action = { czeka: 'cancel', przekazano: 'cancel', nadano: 'cancel', brak: 'retry', anulowano: 'retry', odrzucono: 'retry' }[m.dir === 'out' ? m.state : ''] ||
         { zapowiedz: 'cancel', wysylanie: 'cancel', odbieranie: 'cancel', niepelny: 'retry' }[m.state];
       if (action === 'cancel') {
