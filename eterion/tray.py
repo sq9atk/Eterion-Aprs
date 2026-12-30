@@ -18,7 +18,7 @@ from .okno import ICON
 
 MIEJSCA = ('samo', 'pasek', 'siec', 'zegar', 'brak')
 PRZY_SIECI = 2  # kolejność wskaźników: nm-applet ma na stałe 1 (ordering-override.keyfile), większe stają dalej
-KROPKI = {'zegar': None, 'wiadomosc': '#e3001b', 'biuletyn': '#ff8c00'}  # obrazek ikony -> kolor kropki
+KROPKI = {'zegar': None, 'wiadomosc': '#e3001b', 'biuletyn': '#ff8c00'}  # obrazek ikony -> kolor koperty
 EN = {  # napisy ikony i menu; polskie są w kodzie
     'Eterion APRS działa. Kliknij, żeby otworzyć okno.': 'Eterion APRS is running. Click to open the window.',
     '. Kliknij, żeby otworzyć okno.': '. Click to open the window.',
@@ -108,13 +108,13 @@ def wybierz(miejsce, desktop):
 
 
 def obrazki():
-    """Pliki ikony: zwykła i z kropką. Margines, bo bez niego glob jest przy zegarze większy od sąsiednich ikon."""
+    """Pliki ikony: zwykła i z kopertą. Margines, bo bez niego glob jest przy zegarze większy od sąsiednich ikon."""
     out = {}
     try:
         with open(ICON, encoding='utf-8') as f:
             svg = f.read().replace('viewBox="0 0 64 64"', 'viewBox="-12 -12 88 88"', 1)
         for name, color in KROPKI.items():
-            dot = '<circle cx="56" cy="8" r="17" fill="{}" stroke="#fff" stroke-width="5"/>'.format(color) if color else ''
+            dot = '<path d="M34 34h40v28H34z M74 34l-20 19-20-19" fill="{}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>'.format(color) if color else ''
             path = os.path.join(config.CONFIG_DIR, 'ikona-{}.svg'.format(name))
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(svg.replace('</svg>', dot + '</svg>'))

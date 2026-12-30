@@ -1,4 +1,4 @@
-"""Ikona przy zegarze: wybór miejsca i kropka przy nieprzeczytanych wiadomościach i biuletynach."""
+"""Ikona przy zegarze: wybór miejsca i koperta przy nieprzeczytanych wiadomościach i biuletynach."""
 import json
 import os
 import shutil
