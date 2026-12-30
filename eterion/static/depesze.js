@@ -9,7 +9,16 @@ window.Depesze = function (app) {
     save: saveWays,
     saved: function () { return waysSaved; }
   });
-  var chats = Object.create(null), chatPeer = null, chatRows = [];
+  var chats = Object.create(null), chatPeer = null, chatRows = [];  // chatPeer to klucz rozmowy, nie sam znak
+  // klucz rozmowy, jak w programie: znak rozmówcy, a w rozmowie ze znaku beacona „ROZMÓWCA>BEACON”
+  function keyOf(peer, mine) { return mine && mine !== app.config().call ? peer + '>' + mine : peer; }
+  function peerOf(chat) { return chat.split('>')[0]; }
+  function mineOf(chat) { return chat.split('>')[1] || ''; }
+  // czerwony znak beacona: widać, kto z kim gada
+  function mark(box, chat) {
+    if (mineOf(chat)) box.appendChild(el('span', 'adresat', ' ↔ ' + mineOf(chat)));
+    return box;
+  }
   var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('wysłane, czeka na potwierdzenie'), potwierdzono: Jezyk.t('potwierdził'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('wysłane w całości, bez czekania na odpowiedź'),
     wyslano: Jezyk.t('wysłane do siebie'), wrocilo: Jezyk.t('wróciła z eteru'), bez_nadawania: Jezyk.t('do siebie, bez nadawania'),
     zapowiedz: Jezyk.t('czekam na odpowiedź rozmówcy'), wysylanie: Jezyk.t('wysyłam'), odbieranie: Jezyk.t('odbieram'), odebrano: Jezyk.t('odebrane'), niepelny: Jezyk.t('niepełny') };
@@ -21,23 +30,32 @@ window.Depesze = function (app) {
     if (s.state === 'zapowiedz') return Jezyk.t('obrazek (części: {0}), czeka na odpowiedź').replace('{0}', s.count);
     return Jezyk.t('depesza, czeka na potwierdzenie') + (s.tries ? Jezyk.t(', próba {0} z 5').replace('{0}', s.tries) : '');
   }
+  // „od ZNAK do ZNAK” według ostatniej depeszy; mój znak beacona na czerwono
+  function title(box, c) {
+    var mine = c.mine || app.config().call, out = !c.last || c.last.dir === 'out';
+    function call(own) { box.appendChild(own && c.mine ? el('span', 'adresat', mine) : document.createTextNode(own ? mine : c.peer)); }
+    box.appendChild(el('small', '', Jezyk.t('od') + ' '));
+    call(out);
+    box.appendChild(el('small', '', ' ' + Jezyk.t('do') + ' '));
+    call(!out);
+  }
   function drawChats() {
     var list = Object.keys(chats).map(function (k) { return chats[k]; }), unread = 0, box = document.createDocumentFragment();
     var going = [];
     list.sort(function (a, b) { return (b.last ? b.last.ts : 0) - (a.last ? a.last.ts : 0); });
     list.forEach(function (c) {
       unread += c.unread;
-      (c.sending || []).forEach(function (s) { going.push(c.peer + ': ' + goingText(s)); });
+      (c.sending || []).forEach(function (s) { going.push(c.id.replace('>', ' ↔ ') + ': ' + goingText(s)); });
       var li = el('li'), b = el('button');
-      b.dataset.name = c.peer;
+      b.dataset.name = c.id;
       var cells = b.appendChild(el('span', 'cells'));
-      cells.appendChild(el('span', 'name', c.peer));
+      title(cells.appendChild(el('span', 'name')), c);
       cells.appendChild(el('small', '', c.last ? ago(c.last.ts) : ''));
       cells.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? Jezyk.t('Ty:') + ' ' : '') + c.last.text : Jezyk.t('pusta rozmowa')));
       if (c.unread) cells.appendChild(el('b', 'badge', c.unread));
       li.appendChild(b);
-      li.appendChild(cross('rozmowa ' + c.peer, Jezyk.t('Usuń rozmowę z {0}').replace('{0}', c.peer), function (x) {
-        api('/api/chat', { action: 'delete', peer: c.peer }).catch(failed(x));
+      li.appendChild(cross('rozmowa ' + c.id, Jezyk.t('Usuń rozmowę z {0}').replace('{0}', c.id.replace('>', ' ↔ ')), function (x) {
+        api('/api/chat', { action: 'delete', peer: c.id }).catch(failed(x));
       }));
       box.appendChild(li);
     });
@@ -58,14 +76,20 @@ window.Depesze = function (app) {
     $('chat-path').textContent = Jezyk.t('Ścieżka:') + ' ' + ((own === null ? app.config().path : own) || Jezyk.t('bez digi')) + ' ' + (own === null ? Jezyk.t('(domyślna)') : Jezyk.t('(własna)'));
     showWays($('chat-send').elements, waysOf(chatPeer));
   }
-  function senderOf(peer) { return chats[peer] && chats[peer].sender || app.config().call; }
+  // znak z ptaszkiem „Domyślny” na liście beaconów; bez niego (albo gdy nie odbiera depesz) znak stacji
+  function defaultCall() {
+    var config = app.config(), b = config.beacons.filter(function (b) { return b['default'] && b.enabled && b.messages; })[0];
+    return b ? b.call : config.call;
+  }
+  // „Napisz” do stacji: rozmowa z domyślnego znaku (do samego siebie ze znaku stacji)
+  function write(peer) { openChat(peer === defaultCall() ? peer : keyOf(peer, defaultCall())); }
   // „Od”: znak stacji i beacony, które odbierają depesze
   function fillSender(from, peer) {
-    var config = app.config(), calls = [config.call];
+    var config = app.config(), calls = [config.call], chosen = from.value || defaultCall();
     config.beacons.forEach(function (b) { if (b.enabled && b.messages && b.call !== peer && calls.indexOf(b.call) < 0) calls.push(b.call); });
     from.textContent = '';
     calls.forEach(function (call) { from.appendChild(el('option', '', call)).value = call; });
-    from.value = calls.indexOf(senderOf(peer)) < 0 ? config.call : senderOf(peer);
+    from.value = calls.indexOf(chosen) < 0 ? config.call : chosen;
   }
   // „eter” / „net” rozmowy: program pamięta jedną drogę albo null, czyli obie
   function waysOf(peer) { return chats[peer] && chats[peer].ways || null; }
@@ -103,7 +127,7 @@ window.Depesze = function (app) {
     chatRows = [];
     pictures = {};
     $('chat-peer').textContent = '';
-    $('chat-peer').appendChild(stationLink(peer));
+    mark($('chat-peer'), peer).insertBefore(stationLink(peerOf(peer)), $('chat-peer').firstChild);
     $('chat-options').open = false;
     drawMessages();
     drawPath();
@@ -322,14 +346,14 @@ window.Depesze = function (app) {
   // albo to, że odpisał zwykłą depeszą, a o części nie poprosił
   function noEterion(peer) { var used = app.programOf(peer); return !!used && used !== Pomoc.ETERION; }
   function unreadable(m) {
-    if (m.dir !== 'out' || !(m.image || m.packed) || !/^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state) || chatPeer === app.config().call) return '';
-    var why = noEterion(chatPeer) ? Jezyk.t('Rozmówca używa: {0}. Tego nie odczyta, bo nie ma Eteriona.').replace('{0}', app.programOf(chatPeer)) :
-      !app.programOf(chatPeer) && chatRows.some(function (r) { return r.dir === 'in' && !r.image && !r.packed && r.ts > m.ts; }) ?
+    if (m.dir !== 'out' || !(m.image || m.packed) || !/^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state) || peerOf(chatPeer) === app.config().call) return '';
+    var why = noEterion(peerOf(chatPeer)) ? Jezyk.t('Rozmówca używa: {0}. Tego nie odczyta, bo nie ma Eteriona.').replace('{0}', app.programOf(peerOf(chatPeer))) :
+      !app.programOf(peerOf(chatPeer)) && chatRows.some(function (r) { return r.dir === 'in' && !r.image && !r.packed && r.ts > m.ts; }) ?
         Jezyk.t('Rozmówca odpisał, ale jego program nie prosi o dalsze części. Pewnie nie ma Eteriona.') : '';
     return why && m.packed ? why + ' ' + Jezyk.t('Wyślij to bez kompresji.') : why;
   }
   function programChanged(peer) {
-    if (peer !== chatPeer) return;
+    if (!chatPeer || peer !== peerOf(chatPeer)) return;
     drawMessages();
     count();
   }
@@ -342,7 +366,7 @@ window.Depesze = function (app) {
       // z lewej kto napisał (u odebranych także na który mój znak), z prawej droga, pakiety i godzina, a ✕ w samym rogu
       var who = li.appendChild(el('div', 'kto')), from = who.appendChild(el('span', 'od'));
       var mine = m.mine || app.config().call, name = from.appendChild(el('b', '', m.dir === 'out' ? mine : ''));
-      if (m.dir !== 'out') name.appendChild(stationLink(chatPeer));
+      if (m.dir !== 'out') name.appendChild(stationLink(peerOf(chatPeer)));
       from.appendChild(document.createTextNode(' ' + Jezyk.t('napisał') + ' '));
       if (m.dir !== 'out') from.appendChild(el('span', 'adresat', Jezyk.t('do') + ' ' + mine));
       var remove = el('button', 'usun', '✕');
@@ -415,15 +439,17 @@ window.Depesze = function (app) {
   function typed() { return fields.to.value.trim().toUpperCase(); }
   function ownPath(peer) { return chats[peer] ? chats[peer].path : null; }
   // znana rozmowa podpowiada swojego nadawcę, ścieżkę i drogi, nowa domyślne
+  function picked() { return keyOf(typed(), fields.from.value); }
   function suggest() {
-    var peer = typed(), own = ownPath(peer);
+    fillSender(fields.from, typed());
+    var peer = picked(), own = ownPath(peer);
     if (!edited.path) fields.path.value = own === null ? app.config().path : own;
     if (!edited.ways) showWays(fields, waysOf(peer));
-    if (!edited.from) fillSender(fields.from, peer);
   }
   function closeDialog() { dialog.hidden = true; newPaths.close(); }
   $('chat-new').firstElementChild.onclick = function () {
     starting.reset();
+    fields.from.textContent = '';  // zawsze od znaku stacji
     edited = {};
     status.textContent = '';
     suggest();
@@ -434,27 +460,22 @@ window.Depesze = function (app) {
   Pomoc.onEscape(4, function () { return !dialog.hidden; }, closeDialog);
   fields.to.oninput = suggest;
   fields.path.oninput = function () { edited.path = true; };
-  fields.from.onchange = function () { edited.from = true; };
+  fields.from.onchange = suggest;
   fields.radio.onchange = fields.aprsis.onchange = function () { edited.ways = true; };
   starting.onsubmit = function (e) {
     e.preventDefault();
-    var peer = typed(), path = fields.path.value.trim().toUpperCase(), ways = checkedWays(fields);
-    if (!peer) { fields.to.focus(); return; }
-    var own = path === app.config().path ? null : path, chosen = ways.length === 1 ? ways[0] : null, sender = fields.from.value;
-    function save() {  // nic własnego do zapisania: rozmowa powstanie z pierwszą depeszą
-      if (ways.length && own === ownPath(peer) && chosen === waysOf(peer)) return Promise.resolve();
-      return api('/api/chat', { action: 'path', peer: peer, path: own, ways: ways }).then(function () {
-        var chat = chats[peer] || (chats[peer] = { peer: peer, unread: 0, last: null });
-        chat.path = own;
-        chat.ways = chosen;
-      });
-    }
-    save().then(function () {
-      if (sender === senderOf(peer)) return;
-      return api('/api/chat', { action: 'sender', peer: peer, sender: sender }).then(function () {
-        (chats[peer] || (chats[peer] = { peer: peer, unread: 0, last: null, path: null })).sender = sender;
-      });
-    }).then(function () { closeDialog(); openChat(peer); }, function (e) { status.textContent = e.message; });
+    var peer = picked(), path = fields.path.value.trim().toUpperCase(), ways = checkedWays(fields);
+    if (!typed()) { fields.to.focus(); return; }
+    var own = path === app.config().path ? null : path, chosen = ways.length === 1 ? ways[0] : null;
+    function start() { closeDialog(); openChat(peer); }
+    // nic własnego do zapisania: rozmowa powstanie z pierwszą depeszą
+    if (ways.length && own === ownPath(peer) && chosen === waysOf(peer)) return start();
+    api('/api/chat', { action: 'path', peer: peer, path: own, ways: ways }).then(function () {
+      var chat = chats[peer] || (chats[peer] = { id: peer, peer: peerOf(peer), unread: 0, last: null });
+      chat.path = own;
+      chat.ways = chosen;
+      start();
+    }, function (e) { status.textContent = e.message; });
   };
   $('chats').onclick = function (e) { var b = e.target.closest('button'); if (b) openChat(b.dataset.name); };
   $('chat-back').onclick = function () { chatPeer = null; app.openTab('chats'); };
@@ -464,26 +485,16 @@ window.Depesze = function (app) {
       .then(function () { $('chat-options').open = false; chatError(); }, function (e) { chatError(e.message); });
   };
   $('chat-path-form').elements.path.oninput = function () { $('chat-path-form').elements.own.checked = true; };
-  var deleteArmed = 0;
-  $('chat-delete').onclick = function () {
-    var b = this;
-    if (Date.now() - deleteArmed < 4000) {
-      deleteArmed = 0;
-      b.textContent = Jezyk.t('Usuń rozmowę');
-      api('/api/chat', { action: 'delete', peer: chatPeer }).then(function () { chatPeer = null; app.openTab('chats'); });
-      return;
-    }
-    deleteArmed = Date.now();
-    b.textContent = Jezyk.t('Kliknij jeszcze raz, żeby usunąć');
-    setTimeout(function () { b.textContent = Jezyk.t('Usuń rozmowę'); }, 4000);
-  };
+  twice($('chat-delete'), Jezyk.t('Kliknij jeszcze raz, żeby usunąć'), function () {
+    api('/api/chat', { action: 'delete', peer: chatPeer }).then(function () { chatPeer = null; app.openTab('chats'); });
+  });
   var text = $('chat-send').elements.text;
   // „eter” i „net” pod polem zapisują się od razu; depesza czeka na ten zapis, żeby nie poszła starą drogą
   var waysSaved = Promise.resolve();
   function saveWays(peer, form) {
     var chosen = checkedWays(form);
     waysSaved = api('/api/chat', { action: 'path', peer: peer, path: ownPath(peer), ways: chosen }).then(function () {
-      var chat = chats[peer] || (chats[peer] = { peer: peer, unread: 0, last: null, path: null });
+      var chat = chats[peer] || (chats[peer] = { id: peer, peer: peerOf(peer), unread: 0, last: null, path: null });
       chat.ways = chosen.length === 1 ? chosen[0] : null;
       if (peer !== chatPeer) return;
       showWays($('chat-send').elements, chat.ways);
@@ -525,7 +536,7 @@ window.Depesze = function (app) {
     clearTimeout(counting);
     var mine = ++asked;
     if (!text.value.trim()) return chatError();
-    if (packing().packed) return chatError(noEterion(chatPeer) ? Jezyk.t('Rozmówca nie ma Eteriona i tego nie odczyta') : '');
+    if (packing().packed) return chatError(noEterion(peerOf(chatPeer)) ? Jezyk.t('Rozmówca nie ma Eteriona i tego nie odczyta') : '');
     counting = setTimeout(function () {
       sizeOf(text.value, packing()).then(function (size) {
         if (mine !== asked) return;
@@ -577,7 +588,7 @@ window.Depesze = function (app) {
   $('chat-image').onclick = function () { wysylka.open(chatPeer); };
   wysylka.dropTarget($('messages').parentNode, function () { wysylka.open(chatPeer); });
   var newPaths = app.pathPicker(fields.path.parentNode, fields.path, function () { return typed() || null; });
-  var chatPaths = app.pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer; });
+  var chatPaths = app.pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer && peerOf(chatPeer); });
   twice($('chats-clear'), Jezyk.t('Usunąć wszystkie rozmowy?'), function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
   twice($('chat-clear'), Jezyk.t('Usunąć depesze?'), function () {
     api('/api/chat', { action: 'clear', peer: chatPeer }).catch(function (e) { chatError(e.message); });
@@ -617,7 +628,7 @@ window.Depesze = function (app) {
     var box = $('send-chats');
     box.textContent = '';
     Object.keys(chats).sort(function (a, b) { return (chats[b].last ? chats[b].last.ts : 0) - (chats[a].last ? chats[a].last.ts : 0); }).forEach(function (peer) {
-      var b = box.appendChild(el('button', '', peer));
+      var b = mark(box.appendChild(el('button', '', peerOf(peer))), peer);
       b.type = 'button';
       b.onclick = function () { sendTo(peer); };
     });
@@ -639,7 +650,7 @@ window.Depesze = function (app) {
   sendForm.onsubmit = function (e) {
     e.preventDefault();
     var peer = sendForm.elements.to.value.trim().toUpperCase();
-    if (peer) sendTo(peer); else sendForm.elements.to.focus();
+    if (peer) sendTo(peer === defaultCall() ? peer : keyOf(peer, defaultCall())); else sendForm.elements.to.focus();
   };
   $('send-close').onclick = closeSend;
   Pomoc.onEscape(4, function () { return !sending.hidden; }, closeSend);
@@ -650,13 +661,13 @@ window.Depesze = function (app) {
 
   function seed(list) {
     chats = Object.create(null);
-    list.forEach(function (c) { chats[c.peer] = c; });
+    list.forEach(function (c) { chats[c.id] = c; });
     if (chatPeer) loadChat();
   }
   function changed(c) {
-    chats[c.peer] = c;
+    chats[c.id] = c;
     drawChats();
-    if (c.peer === chatPeer) markRead();
+    if (c.id === chatPeer) markRead();
   }
   function gone(peer) {
     delete chats[peer];
@@ -674,13 +685,13 @@ window.Depesze = function (app) {
     drawMessages();
   }
   function message(m) {
-    if (m.peer !== chatPeer) return;
+    if (keyOf(m.peer, m.mine) !== chatPeer) return;
     var i = chatRows.findIndex(function (r) { return r.id === m.id; });
     if (i < 0) chatRows.push(m); else chatRows[i] = m;
     if (shown && shown.indexOf('/api/packets/') === 0 && shown.slice(13).split(',').indexOf(String(m.id)) >= 0) loadPackets();
     drawMessages();
   }
 
-  return { sendCard: sendCard, takeFile: takeFile, open: openChat, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
+  return { sendCard: sendCard, takeFile: takeFile, open: openChat, write: write, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
     programChanged: programChanged, seed: seed, changed: changed, gone: gone, cleared: cleared, removed: removed, message: message };
 };

@@ -23,6 +23,17 @@ def matches(text, pattern):
     return True
 
 
+def chat_key(peer, mine=None):
+    """Klucz rozmowy (w bazie kolumna chats.peer): sam znak rozmówcy, a w rozmowie ze znaku beacona „ROZMÓWCA>BEACON”."""
+    return peer + '>' + mine if mine else peer
+
+
+def split_chat(chat):
+    """(znak rozmówcy, mój znak beacona albo None dla znaku stacji)."""
+    peer, _, mine = chat.partition('>')
+    return peer, mine or None
+
+
 class Store(object):
     def __init__(self, path):
         self.path = path
@@ -63,16 +74,11 @@ class Store(object):
             self.db.execute('ALTER TABLE messages ADD COLUMN mine TEXT')
         except sqlite3.OperationalError:
             pass
-        try:  # bazy sprzed wyboru nadawcy; NULL to znak stacji
-            self.db.execute('ALTER TABLE chats ADD COLUMN sender TEXT')
-            self.db.execute('UPDATE chats SET sender=(SELECT mine FROM messages WHERE peer=chats.peer ORDER BY id DESC LIMIT 1)')
-            self.db.commit()
-        except sqlite3.OperationalError:
-            pass
         try:  # bazy sprzed wyboru „eter” / „net” dla rozmowy
             self.db.execute('ALTER TABLE chats ADD COLUMN ways TEXT')
         except sqlite3.OperationalError:
             pass
+        self._split_chats()
         try:  # bazy sprzed 0.76 nie mają załącznika maila
             self.db.execute('ALTER TABLE mail ADD COLUMN file TEXT')
         except sqlite3.OperationalError:
@@ -81,6 +87,16 @@ class Store(object):
             self.db.execute('ALTER TABLE bulletins ADD COLUMN unread INTEGER DEFAULT 0')
         except sqlite3.OperationalError:
             pass
+
+    def _split_chats(self):
+        """Rozmowy sprzed podziału na moje znaki: depesze na beacony dostają własne rozmowy."""
+        added = self.db.execute(
+            "INSERT OR IGNORE INTO chats(peer, path, ways, seen) SELECT DISTINCT m.peer || '>' || m.mine, c.path, c.ways, "
+            'c.seen FROM messages m JOIN chats c ON c.peer=m.peer WHERE m.mine IS NOT NULL').rowcount
+        if added > 0:  # rozmowa ze znakiem stacji, w której były tylko te depesze, zostałaby pusta
+            self.db.execute('DELETE FROM chats WHERE peer IN (SELECT peer FROM messages WHERE mine IS NOT NULL) '
+                            'AND peer NOT IN (SELECT peer FROM messages WHERE mine IS NULL)')
+        self.db.commit()
 
     def clear_heard(self):
         """Czyści listy ramek i stacji. Rozmowy, biuletyny i przekaźniki zostają."""
@@ -225,8 +241,8 @@ class Store(object):
         rows = self._messages('WHERE id=?', (message_id,))
         return rows[0] if rows else None
 
-    def messages(self, peer, limit=200):
-        return self._messages('WHERE peer=? ORDER BY id DESC LIMIT ?', (peer, limit))[::-1]
+    def messages(self, chat, limit=200):
+        return self._messages('WHERE peer=? AND mine IS ? ORDER BY id DESC LIMIT ?', split_chat(chat) + (limit,))[::-1]
 
     def pending(self, states):
         return self._messages('WHERE dir=\'out\' AND state IN ({}) ORDER BY id'.format(
@@ -234,7 +250,7 @@ class Store(object):
 
     def add_message(self, peer, direction, ts, text, number, state, source, route=None, mine=None):
         with self.lock:
-            self.db.execute('INSERT OR IGNORE INTO chats(peer) VALUES(?)', (peer,))
+            self.db.execute('INSERT OR IGNORE INTO chats(peer) VALUES(?)', (chat_key(peer, mine),))
             cur = self.db.execute(
                 'INSERT INTO messages(peer, dir, ts, text, number, state, source, route, mine) VALUES(?,?,?,?,?,?,?,?,?)',
                 (peer, direction, ts, text, number, state, source, route, mine))
@@ -269,10 +285,10 @@ class Store(object):
             ','.join('?' * len(states))), tuple(states))
         return [(row, self.image(row['id'])) for row in rows]
 
-    def seen_message(self, peer, text, number, since):
-        """Id ostatniej takiej samej odebranej depeszy albo None."""
-        rows = self._rows("SELECT MAX(id) FROM messages WHERE peer=? AND dir='in' AND text=? AND number IS ? AND ts>=?",
-                          (peer, text, number, since))
+    def seen_message(self, chat, text, number, since):
+        """Id ostatniej takiej samej odebranej depeszy tej rozmowy albo None."""
+        rows = self._rows("SELECT MAX(id) FROM messages WHERE peer=? AND mine IS ? AND dir='in' AND text=? AND number IS ? "
+                          'AND ts>=?', split_chat(chat) + (text, number, since))
         return rows[0][0]
 
     def next_number(self):
@@ -280,24 +296,27 @@ class Store(object):
         last = self._rows("SELECT seq FROM sqlite_sequence WHERE name='messages'", ())
         return last[0][0] % 99999 + 1 if last else 1
 
-    def chat(self, peer):
-        return (self.chats(peer) or [{'peer': peer, 'path': None, 'ways': None, 'sender': None, 'unread': 0, 'last': None}])[0]
+    def chat(self, chat):
+        peer, mine = split_chat(chat)
+        return (self.chats(chat) or [{'id': chat, 'peer': peer, 'mine': mine, 'path': None, 'ways': None,
+                                      'unread': 0, 'last': None}])[0]
 
-    def chats(self, peer=None):
+    def chats(self, chat=None):
         out = []
-        for name, path, ways, sender, seen in self._rows(
-                'SELECT peer, path, ways, sender, seen FROM chats' + (' WHERE peer=?' if peer else ''), (peer,) if peer else ()):
-            last = self._messages('WHERE peer=? ORDER BY id DESC LIMIT 1', (name,))
-            unread = self._rows("SELECT COUNT(*) FROM messages WHERE peer=? AND dir='in' AND id>?", (name, seen))
-            out.append({'peer': name, 'path': path, 'ways': ways, 'sender': sender, 'unread': unread[0][0], 'last': last[0] if last else None,
-                        'sending': self._sending(name)})
+        for key, path, ways, seen in self._rows(
+                'SELECT peer, path, ways, seen FROM chats' + (' WHERE peer=?' if chat else ''), (chat,) if chat else ()):
+            peer, mine = split_chat(key)
+            last = self._messages('WHERE peer=? AND mine IS ? ORDER BY id DESC LIMIT 1', (peer, mine))
+            unread = self._rows("SELECT COUNT(*) FROM messages WHERE peer=? AND mine IS ? AND dir='in' AND id>?", (peer, mine, seen))
+            out.append({'id': key, 'peer': peer, 'mine': mine, 'path': path, 'ways': ways, 'unread': unread[0][0],
+                        'last': last[0] if last else None, 'sending': self._sending(key)})
         return out
 
-    def _sending(self, peer):
+    def _sending(self, chat):
         """Nasze depesze i obrazki, które jeszcze idą: do pioruna na zakładce."""
         out = []
-        for row in self._messages("WHERE peer=? AND dir='out' AND state IN ('czeka', 'przekazano', 'nadano', "
-                                  "'zapowiedz', 'wysylanie') ORDER BY id", (peer,)):
+        for row in self._messages("WHERE peer=? AND mine IS ? AND dir='out' AND state IN ('czeka', 'przekazano', 'nadano', "
+                                  "'zapowiedz', 'wysylanie') ORDER BY id", split_chat(chat)):
             image = row.get('image') or row.get('packed')
             out.append({'state': row['state'], 'tries': row['tries'], 'packed': 'packed' in row,
                         'left': image and image['left'], 'count': image and image['count']})
@@ -310,23 +329,16 @@ class Store(object):
                             "AND id NOT IN (SELECT message_id FROM images)")
             self.db.commit()
 
-    def set_sender(self, peer, sender):
-        """Którym moim znakiem piszemy w tej rozmowie; None to znak stacji."""
-        with self.lock:
-            self.db.execute('INSERT OR IGNORE INTO chats(peer) VALUES(?)', (peer,))
-            self.db.execute('UPDATE chats SET sender=? WHERE peer=?', (sender, peer))
-            self.db.commit()
-
     def set_chat(self, peer, path, ways=None):
         with self.lock:
             self.db.execute('INSERT OR IGNORE INTO chats(peer) VALUES(?)', (peer,))
             self.db.execute('UPDATE chats SET path=?, ways=? WHERE peer=?', (path, ways, peer))
             self.db.commit()
 
-    def read_chat(self, peer):
+    def read_chat(self, chat):
         with self.lock:
-            self.db.execute('UPDATE chats SET seen=(SELECT COALESCE(MAX(id), 0) FROM messages WHERE peer=?) '
-                            'WHERE peer=?', (peer, peer))
+            self.db.execute('UPDATE chats SET seen=(SELECT COALESCE(MAX(id), 0) FROM messages WHERE peer=? AND mine IS ?) '
+                            'WHERE peer=?', split_chat(chat) + (chat,))
             self.db.commit()
 
     def delete_message(self, message_id):
@@ -335,19 +347,22 @@ class Store(object):
             self.db.execute('DELETE FROM messages WHERE id=?', (message_id,))
             self.db.commit()
 
-    def clear_chat(self, peer):
+    def _wipe(self, chat):
+        where = split_chat(chat)
+        self.db.execute('DELETE FROM images WHERE message_id IN (SELECT id FROM messages WHERE peer=? AND mine IS ?)', where)
+        self.db.execute('DELETE FROM messages WHERE peer=? AND mine IS ?', where)
+
+    def clear_chat(self, chat):
         """Kasuje wiadomości, a rozmowa i jej ścieżka zostają."""
         with self.lock:
-            self.db.execute('DELETE FROM images WHERE message_id IN (SELECT id FROM messages WHERE peer=?)', (peer,))
-            self.db.execute('DELETE FROM messages WHERE peer=?', (peer,))
-            self.db.execute('UPDATE chats SET seen=0 WHERE peer=?', (peer,))
+            self._wipe(chat)
+            self.db.execute('UPDATE chats SET seen=0 WHERE peer=?', (chat,))
             self.db.commit()
 
-    def delete_chat(self, peer):
+    def delete_chat(self, chat):
         with self.lock:
-            self.db.execute('DELETE FROM images WHERE message_id IN (SELECT id FROM messages WHERE peer=?)', (peer,))
-            self.db.execute('DELETE FROM messages WHERE peer=?', (peer,))
-            self.db.execute('DELETE FROM chats WHERE peer=?', (peer,))
+            self._wipe(chat)
+            self.db.execute('DELETE FROM chats WHERE peer=?', (chat,))
             self.db.commit()
 
     # --- przekaźniki ---
@@ -411,8 +426,8 @@ class Store(object):
 
     def unread(self):
         """Ile nieprzeczytanych wiadomości i biuletynów (sygnał na ikonie przy zegarze)."""
-        messages = self._rows("SELECT COUNT(*) FROM chats JOIN messages ON messages.peer=chats.peer "
-                              "AND messages.id>chats.seen WHERE messages.dir='in'", ())
+        messages = self._rows("SELECT COUNT(*) FROM chats JOIN messages ON chats.peer=messages.peer || "
+                              "COALESCE('>' || messages.mine, '') AND messages.id>chats.seen WHERE messages.dir='in'", ())
         bulletins = self._rows('SELECT COUNT(*) FROM bulletins WHERE unread', ())
         return {'wiadomosci': messages[0][0], 'biuletyny': bulletins[0][0]}
 

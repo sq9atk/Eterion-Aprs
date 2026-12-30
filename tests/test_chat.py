@@ -268,24 +268,17 @@ class BeaconMessageTest(unittest.TestCase):
     def test_received_confirmed_and_answered_with_beacon_call(self):
         self.beacons()
         self.hear(':SP3ABC-5 :cześć{7')
-        row, = self.engine.store.messages('SQ9XYZ')
+        row, = self.engine.store.messages('SQ9XYZ>SP3ABC-5')
         self.assertEqual((row['text'], row['mine']), ('cześć', 'SP3ABC-5'))
         self.assertEqual([(f.src, f.info.decode()) for f in self.link.out], [('SP3ABC-5', ':SQ9XYZ   :ack7')])
         self.link.out = []
-        self.engine.chat_send('SQ9XYZ', 'hej')
+        self.engine.chat_send('SQ9XYZ>SP3ABC-5', 'hej')
         self.run_for(5)
         reply, = self.link.out
         number = reply.info.decode().rpartition('{')[2]
         self.assertEqual(reply.src, 'SP3ABC-5')
         self.hear(':SP3ABC-5 :ack' + number)
-        self.assertEqual(self.engine.store.messages('SQ9XYZ')[-1]['state'], 'potwierdzono')
-
-    def test_message_to_station_switches_conversation_back(self):
-        self.beacons()
-        self.hear(':SP3ABC-5 :a{1')
-        self.hear(':SP3ABC-1 :b{2')
-        self.assertIsNone(self.engine.store.messages('SQ9XYZ')[-1]['mine'])
-        self.assertEqual(self.engine.chat.own('SQ9XYZ'), 'SP3ABC-1')
+        self.assertEqual(self.engine.store.messages('SQ9XYZ>SP3ABC-5')[-1]['state'], 'potwierdzono')
 
     def test_ignored_when_unticked_or_beacon_off(self):
         for extra in ({'messages': False}, {'enabled': False}):
@@ -298,9 +291,9 @@ class BeaconMessageTest(unittest.TestCase):
         self.beacons()
         self.engine.chat_send('SP3ABC-5', 'do beacona')
         self.run_for(5)
-        got = self.engine.store.messages('SP3ABC-1')[-1]
+        got = self.engine.store.messages('SP3ABC-1>SP3ABC-5')[-1]
         self.assertEqual((got['dir'], got['text'], got['mine']), ('in', 'do beacona', 'SP3ABC-5'))
-        self.engine.chat_send('SP3ABC-1', 'z powrotem')
+        self.engine.chat_send('SP3ABC-1>SP3ABC-5', 'z powrotem')
         self.run_for(5)
         back = self.engine.store.messages('SP3ABC-5')[-1]
         self.assertEqual((back['dir'], back['text'], back['mine']), ('in', 'z powrotem', None))
@@ -309,13 +302,20 @@ class BeaconMessageTest(unittest.TestCase):
         self.run_for(600)
         self.assertEqual(len(self.link.out), 2)
 
-    def test_chosen_sender(self):
+    def test_separate_chats(self):
         self.beacons()
-        self.engine.chat_action('sender', 'SQ9XYZ', sender='SP3ABC-5')
-        self.engine.chat_send('SQ9XYZ', 'hej')
+        self.hear(':SP3ABC-1 :a{1')
+        self.hear(':SP3ABC-5 :a{1')  # ta sama treść i numer na beacon: osobna depesza w osobnej rozmowie
+        self.assertEqual(sorted(c['id'] for c in self.engine.store.chats()), ['SQ9XYZ', 'SQ9XYZ>SP3ABC-5'])
+        self.assertEqual(len(self.engine.store.messages('SQ9XYZ>SP3ABC-5')), 1)
+        self.assertEqual(self.engine.store.unread()['wiadomosci'], 2)
+        self.engine.chat_action('read', 'SQ9XYZ>SP3ABC-5')
+        self.assertEqual(self.engine.store.unread()['wiadomosci'], 1)
+        self.engine.chat_send('SQ9XYZ>SP3ABC-5', 'hej')
         self.run_for(5)
-        self.assertEqual(self.link.out[0].src, 'SP3ABC-5')
-        self.hear(':SP3ABC-1 :a{1')  # rozmówca pisze na stację: odpowiadamy znakiem stacji
-        self.assertEqual(self.engine.chat.own('SQ9XYZ'), 'SP3ABC-1')
+        self.assertEqual([f.src for f in self.link.out if f.info.endswith(b'hej{2') or b':hej' in f.info], ['SP3ABC-5'])
+        self.engine.chat_action('delete', 'SQ9XYZ>SP3ABC-5')
+        self.assertEqual([c['id'] for c in self.engine.store.chats()], ['SQ9XYZ'])
+        self.assertEqual(len(self.engine.store.messages('SQ9XYZ')), 1)
         with self.assertRaises(config.ConfigError):
-            self.engine.chat_action('sender', 'SQ9XYZ', sender='SP3ABC-9')
+            self.engine.chat_send('SQ9XYZ>SP3ABC-9', 'hej')

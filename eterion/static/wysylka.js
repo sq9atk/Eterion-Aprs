@@ -444,7 +444,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     resetZoom();
     restoreChoices();
     ways.show(imageForm, peer);
-    $('image-title').textContent = Jezyk.t('Wyślij obrazek do {0}').replace('{0}', peer);
+    $('image-title').textContent = Jezyk.t('Wyślij obrazek do {0}').replace('{0}', peer.replace('>', ' ↔ '));
     $('image-ok').title = Jezyk.t('Rozmówca też musi używać aktualnego Eterion APRS.');
     useDefault();
     $('image-dialog').hidden = false;

@@ -203,7 +203,8 @@ def _beacons(items, main):
             'lon': round(_number(item['lon'], -180, 180, 'Długość', float), 6),
             'minutes': _number(item.get('minutes', 30), 10, 1440, 'Odstęp beacona'),
             'radio': bool(item.get('radio')), 'net': bool(item.get('net')), 'enabled': bool(item.get('enabled')),
-            'messages': bool(item.get('messages', True))}  # odbieraj depesze na ten znak
+            'messages': bool(item.get('messages', True)),  # odbieraj depesze na ten znak
+            'default': bool(item.get('default')) and not any(e['default'] for e in out)}  # z niego domyślnie piszemy
         if entry['enabled'] and not (entry['radio'] or entry['net']):
             raise ConfigError('Beacon {}: zaznacz eter lub net'.format(call))
         out.append(entry)

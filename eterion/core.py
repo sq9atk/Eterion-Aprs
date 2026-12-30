@@ -11,7 +11,7 @@ from . import beacon, bitmap, config as cfg, query, tekst
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
 from .chat import Chat, parse, split
-from .store import FRAME_DAYS
+from .store import FRAME_DAYS, chat_key
 from .decode import decode, finite
 from .digis import Digis, used_hops, real
 from .direwolf import LOCAL
@@ -430,8 +430,8 @@ class Engine(object):
     def clear_chats(self):
         with self.lock:
             for chat in self.store.chats():
-                self.store.delete_chat(chat['peer'])
-                self._publish('chat-gone', chat['peer'])
+                self.store.delete_chat(chat['id'])
+                self._publish('chat-gone', chat['id'])
 
     # --- nadawanie ---
 
@@ -581,9 +581,10 @@ class Engine(object):
     # --- beacony ---
 
     def _top_beacon(self):
-        """Beacon, którego dotyczą przycisk i odliczanie: ze znakiem stacji, a gdy takiego nie ma, pierwszy."""
+        """Beacon, którego dotyczą przycisk i odliczanie: „Domyślny”, a bez niego ze znakiem stacji albo pierwszy."""
         items = self.config['beacons']
-        return next((b for b in items if b['call'] == self.config['call']), items[0] if items else None)
+        return next((b for b in items if b['default']), None) or next(
+            (b for b in items if b['call'] == self.config['call']), items[0] if items else None)
 
     def _beacon_state(self, call):
         return self.beacon_states.setdefault(call, {'last': None, 'state': '', 'echo': [], 'next': None, 'info': None})
@@ -766,8 +767,8 @@ class Engine(object):
 
     # --- rozmowy ---
 
-    def chat_messages(self, peer):
-        return {'chat': self.store.chat(peer), 'messages': self.store.messages(peer)}
+    def chat_messages(self, chat):
+        return {'chat': self.store.chat(chat), 'messages': self.store.messages(chat)}
 
     def message_packets(self, message_id):
         """Ramki depeszy albo obrazka, do podglądu; kilka numerów po przecinku to długa wiadomość z osobnych depesz."""
@@ -804,22 +805,22 @@ class Engine(object):
     def chat_send(self, peer, text, data=None):
         """`data`: `packed`, czyli z kompresją, o ile daje mniej ramek (odczyta ją tylko Eterion), i `long`, długość jej ramek."""
         data = data or {}
-        peer = self._peer(peer)
+        chat, peer = self._chat(peer, sending=True)
         self._may_transmit()
         self._not_blocked(peer)
         text = str(text)
         size = self.message_size(text, data)
-        if self.chat.own(peer) != self.config['call']:  # rozmowa ze znaku beacona: bez kompresji
+        if chat != peer:  # rozmowa ze znaku beacona: bez kompresji
             data = dict(data, packed=False)
         packed = data.get('packed') is True and size['packed'] and (size['plain'] is None or size['packed'] < size['plain'])
         if not packed and size['plain'] is None:
             raise cfg.ConfigError('Depesza jest za długa: bez kompresji najwyżej {} znaków, z kompresją {}'.format(MAX_PLAIN, tekst.MAX_CHARS))
-        self._chat_open(peer)
+        self._chat_open(chat)
         long = self._frame_length(data)
         if packed:
-            self._radio_only(peer, long)
+            self._radio_only(chat, long)
         with self.lock:
-            rows = [self.chat.images.send_text(peer, tekst.tidy(text), long)] if packed else self.chat.send(peer, ' '.join(text.split()))
+            rows = [self.chat.images.send_text(peer, tekst.tidy(text), long)] if packed else self.chat.send(chat, ' '.join(text.split()))
         if not rows:
             raise cfg.ConfigError('Wpisz treść depeszy')
         return rows
@@ -876,10 +877,10 @@ class Engine(object):
         return 'brak'
 
     def image_send(self, peer, data):
-        peer = self._peer(peer)
+        chat, peer = self._chat(peer)
         self._may_transmit()
         self._not_blocked(peer)
-        if self.chat.own(peer) != self.config['call']:
+        if chat != peer:
             raise cfg.ConfigError('Obrazki idą tylko ze znaku stacji, a w tej rozmowie piszesz ze znaku beacona')
         width, height, bits, levels = self.picture(data)
         long = self._frame_length(data)
@@ -895,7 +896,7 @@ class Engine(object):
         if self.hidden(peer):
             raise cfg.ConfigError('{} jest na liście blokad'.format(peer))
 
-    def chat_action(self, action, peer=None, path=None, message_id=None, ways=None, sender=None):
+    def chat_action(self, action, peer=None, path=None, message_id=None, ways=None):
         with self.lock:
             if action in ('retry', 'push'):
                 row = self.store.message(message_id)
@@ -904,34 +905,26 @@ class Engine(object):
             if action in ('cancel', 'retry', 'push'):
                 getattr(self.chat, action)(message_id)
                 return
-            if action == 'sender':
-                sender = str(sender or '').upper()
-                if sender not in self.message_calls():
-                    raise cfg.ConfigError('Tym znakiem nie można pisać: włącz beacon i „Odbieraj depesze”')
-                peer = self._peer(peer)
-                self.store.set_sender(peer, None if sender == self.config['call'] else sender)
-                self._publish('chat', self.store.chat(peer))
-                return
             if action == 'remove':  # razem z tym, co jeszcze miało pójść
                 row = self.store.message(message_id)
                 if row:
                     self.store.delete_message(message_id)
                     self._publish('message-gone', message_id)
-                    self._publish('chat', self.store.chat(row['peer']))
+                    self._publish('chat', self.store.chat(chat_key(row['peer'], row['mine'])))
                 return
-            peer = self._peer(peer)
+            chat = self._chat(peer)[0]
             if action == 'path':
-                self.store.set_chat(peer, None if path is None else cfg.valid_path(path), self._chat_ways(ways))
+                self.store.set_chat(chat, None if path is None else cfg.valid_path(path), self._chat_ways(ways))
             elif action == 'read':
-                self.store.read_chat(peer)
+                self.store.read_chat(chat)
             elif action == 'delete':
-                self.store.delete_chat(peer)
-                self._publish('chat-gone', peer)
+                self.store.delete_chat(chat)
+                self._publish('chat-gone', chat)
                 return
             elif action == 'clear':
-                self.store.clear_chat(peer)
-                self._publish('chat-cleared', peer)
-            self._publish('chat', self.store.chat(peer))
+                self.store.clear_chat(chat)
+                self._publish('chat-cleared', chat)
+            self._publish('chat', self.store.chat(chat))
 
     def _chat_ways(self, ways):
         """Wybór „eter” / „net” rozmowy: jedna droga albo None, czyli obie (także gdy nic nie podano)."""
@@ -945,6 +938,18 @@ class Engine(object):
     def _chat_open(self, peer):
         if not self.chat.ways(peer):
             raise cfg.ConfigError('Droga wybrana dla tej rozmowy (eter lub net) jest teraz niedostępna')
+
+    def _chat(self, value, sending=False):
+        """(klucz rozmowy, znak rozmówcy) z tego, co przysłała strona: „ROZMÓWCA” albo „ROZMÓWCA>BEACON”."""
+        peer, _, mine = str(value or '').strip().upper().partition('>')
+        peer = self._peer(peer)
+        if mine:
+            mine = self._peer(mine)
+        if mine == self.config['call']:
+            mine = ''
+        if sending and mine and mine not in self.message_calls():
+            raise cfg.ConfigError('Tym znakiem nie można pisać: włącz beacon i „Odbieraj depesze”')
+        return chat_key(peer, mine), peer
 
     def _peer(self, peer):
         peer = str(peer or '').strip().upper()
