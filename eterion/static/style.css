@@ -899,12 +899,12 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .ciasne .p-clock b { font-size: calc(16px * var(--t)); }
 .ciasne #p-call, .ciasne .p-range b, .ciasne #p-left { font-size: calc(15px * var(--t)); }
 .ciasne #p-mode b { font-size: calc(13px * var(--t)) !important; }
-.ciasne #p-left::before { content: "TX "; color: var(--p-dim); }
+.ciasne #p-left::before { content: "Beacon "; color: var(--p-dim); font-size: calc(11px * var(--t)); }  /* mały napis: znak obok się mieści */
 .ciasne #pasek #p-last { min-width: calc(70px * var(--m)); }
 .ciasne #p-last svg { width: calc(28px * var(--u)); height: calc(28px * var(--u)); }
 .ciasne #pasek .p-clock { display: none; }
 .ciasne #pasek .p-traffic { display: block; }
-.ciasne .p-traffic canvas { width: calc(70px * var(--u)); height: calc(22px * var(--u)); }
+.ciasne .p-traffic canvas { width: calc(76px * var(--u)); height: calc(30px * var(--u)); }
 
 /* Stopniowe chowanie (klasy ustawia app.js). Pełne dane zostają w widoku stacji */
 .zwarte #stations .path, .zwarte #stations button.write { display: none; }
