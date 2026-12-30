@@ -182,6 +182,7 @@ nav b { font-weight: normal; color: var(--dim); }
 .przypinane > .filters:first-child { padding-top: 10px; padding-bottom: 12px; }  /* stałe: taki sam odstęp w każdym rozmiarze */
 /* na komputerze jak w telefonie: niskie pole czasu i kolejność tuż pod filtrami */
 .przypinane .okres select { font-size: calc(13px * var(--t)); padding-top: 1px; padding-bottom: 1px; }
+#tab-stations .filters .okres { font-size: 0; }  /* dwa pola czasu mieszczą się bez „z ostatnich” */
 #tab-stations #sort-stations { padding-top: .5px; padding-bottom: .5px; }
 .filters > * + * { margin-left: calc(14px * var(--s)); }
 .filters button { flex: 1; padding-top: calc(3px * var(--s) + 16px * (var(--u, 1) - 1)); padding-bottom: calc(3px * var(--s) + 16px * (var(--u, 1) - 1)); }
@@ -909,6 +910,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
 .mini header #search { width: 100%; }
+.mini header .link span { display: none; }  /* w telefonie same diody */
 .mini #search-box { flex: 0 1 64px; min-width: 60px; }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */

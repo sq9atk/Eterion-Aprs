@@ -848,7 +848,7 @@ window.Mapa = function (app) {
       made.forEach(function (layer) { on.removeLayer(layer); });
     }, 2200);
   }
-  // punkty śladu z wybranego okresu: sprzed „Ślady z ostatnich” w Ustawieniach nie są już rysowane
+  // punkty śladu z wybranego okresu: sprzed czasu wybranego obok „ślady” nie są już rysowane
   function trackPoints(t) {
     var age = +$('slady-wiek').value;
     if (!age) return t.points;
