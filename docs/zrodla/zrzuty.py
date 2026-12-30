@@ -563,7 +563,7 @@ def zdalnie(st):
 def motywy(st):
     zakladka(st, 'stations')
     st.okno(1200, 750)
-    for m in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'kremowy', 'eterion-ciemny', 'jasny', 'eterion-jasny'):
+    for m in ('ciemny', 'aprsdroid', 'wojskowy', 'morski', 'stalowy', 'jasny', 'eterion-jasny'):
         zakladka(st, 'settings')
         st.js('document.querySelector("#set-wyglad").open=true')
         st.wpisz('#tab-settings [name=theme]', m)
@@ -647,7 +647,7 @@ def github(st):
     for nazwa, motyw, ton, cien, temp, poziom, zoom, tab in (
             ('morski', 'morski', 'morska', '0', False, 0, 11, 'stations'),
             ('wojskowy', 'wojskowy', 'wojskowa', '0', False, 3, 11, 'frames'),
-            ('depesze', 'kremowy', 'kremowa', '0', False, 0, 11, 'chats'),
+            ('depesze', 'stalowy', 'stalowa', '0', False, 0, 11, 'chats'),
             ('pogoda', 'ciemny', 'ciemna', '0', True, 0, 11, 'weather'),
             ('teren', 'jasny', 'jasna', '2', False, 0, 11, 'stations')):
         zakladka(st, 'settings')

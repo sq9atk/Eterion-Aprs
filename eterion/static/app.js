@@ -656,15 +656,11 @@
   var stationRows = Object.create(null);
   function stationRow(s) {
     var row = stationRows[s.name], d = distance(s), when = (d ? kmText(d.km) + ', ' : '') + ago(s.ts), radio = isRadio(s);
-    // APRSdroid: odległość z kompasikiem, pod nią godzina
-    var droid = document.documentElement.classList.contains('droid'), far = droid ? d : null;
-    if (droid) when = (d ? '\n' : '') + (now() - s.ts < 86400 ? clock(s.ts).slice(0, -3) : ago(s.ts));
     var note = s.weather ? weatherText(s.weather) : motionText(s) || s.comment || s.status || (s.lat === undefined ? Jezyk.t('bez pozycji') : '');
     // eter: ostatnia ramka od samej stacji przyszła radiem; net: z internetu albo przez bramkę
     var air = radio && !s.gate, net = !!s.heard.aprsis || !!s.gate;
-    var write = takesMessages(s);
     var own = s.app === Pomoc.ETERION;
-    var look = [s.symbol, air, net, write, own, s.lat !== undefined].join('|');
+    var look = [s.symbol, air, net, own, s.lat !== undefined].join('|');
     if (!row || row.look !== look) {
       row = el('li');
       row.look = look;
@@ -685,17 +681,12 @@
       row.path = cells.appendChild(el('span', 'path', ''));
       row.appendChild(b);
       if (s.lat !== undefined) row.appendChild(flag(s));
-      if (write) {
-        var send = row.appendChild(el('button', 'write', Jezyk.t('Wyślij depeszę')));
-        send.dataset.name = s.name;
-      }
     }
     // jak w APRSdroidzie: znak i odległość blakną przez 30 minut, moja stacja ma zielone tło
     var color = document.documentElement.classList.contains('aprsdroid') ? ageColor(now() - s.ts) : '';
     if (row.color !== color) row.firstChild.querySelector('.name').style.color = row.when.style.color = row.color = color;
     row.classList.toggle('mine', !!beaconOf(s.name));
-    var key = (far ? kmText(far.km) + ' ' + far.bearing : '') + when;
-    if (row.whenText !== key) { farText(row.when, far, when); row.whenText = key; }
+    if (row.whenText !== when) row.when.textContent = row.whenText = when;
     if (row.noteText !== note) row.note.textContent = row.noteText = note;
     var path = s.path + '|' + (s.gate || '') + '|' + s.direct;
     if (row.pathText !== path) {
@@ -1154,7 +1145,7 @@
     if (!s.own && from !== config.call) {
       var hide = el('button', '', Jezyk.t('Zablokuj {0}').replace('{0}', from));
       hide.style.margin = '12px 8px 0 0';
-      hide.onclick = function () { openSettings('set-blokady'); block(from, true); };
+      hide.onclick = function () { openBlocks(); block(from, true); };
       box.appendChild(hide);
     }
     if (rows) {
@@ -1326,7 +1317,7 @@
         hide.disabled = true;
         block(s.name, true).then(function (ok) {
           if (ok) readSpammers();
-          else { hide.disabled = false; openSettings('set-blokady'); }  // tam widać, czemu się nie udało
+          else { hide.disabled = false; openBlocks(); }  // tam widać, czemu się nie udało
         });
       };
       li.appendChild(who);
@@ -1395,6 +1386,11 @@
     openTab('settings');
     $(section).open = true;
     $(section).scrollIntoView();
+  }
+
+  function openBlocks() {  // blokady są w dolnej części sekcji „Flood”
+    openSettings('set-zamulacze');
+    $('block-head').scrollIntoView();
   }
 
   // pole „Tryb pracy” na pasku (tryb/pasek-tryb.js)
@@ -2072,8 +2068,7 @@
     $(id).onclick = function (e) {
       var b = e.target.closest('button');
       if (!b) return;
-      if (b.classList.contains('write')) depesze.write(b.dataset.name);
-      else if (b.classList.contains('flag')) followFlag(b);
+      if (b.classList.contains('flag')) followFlag(b);
       else select(b.dataset.name, true);
     };
   });

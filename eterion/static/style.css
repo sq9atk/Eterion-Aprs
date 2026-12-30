@@ -9,7 +9,7 @@
   --lift: rgba(128, 128, 128, .23);  /* tło tego, co wybrane: zakładka i rozwinięta sekcja */
   /* powiększenie: --t tekst, --u interfejs, --m większe z nich (dla ramek, w których siedzi napis) */
   --t: 1; --u: 1; --s: 1; --m: 1;
-  /* odstęp w guziku z napisem, góra-dół i boki: jeden dla wszystkich, mniejsze okna zmieniają go niżej */
+  /* odstęp w guziku z napisem, góra-dół i boki: jeden dla wszystkich, mniejsze okna zmieniają go niżej; napis stoi 1 px nad środkiem */
   --by: calc(6px * var(--s) + 16px * (var(--u) - 1)); --bx: calc(12px * var(--s) + 10px * (var(--u) - 1));
   --side: calc(375px * var(--ms, 1)); --side-h: 45%;
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
@@ -37,9 +37,10 @@ body { display: flex; flex-direction: column; color: var(--ink); background: var
 .name, #tab-station h2, #chat-peer, header #own { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 button, input, select { font: inherit; color: inherit; }
 /* zwykły guzik z napisem: wysokość i czcionkę bierze stąd, więc nie dostaje własnych odstępów */
-button, .links a { padding: var(--by) var(--bx); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
+button, .links a { padding: calc(var(--by) - 1px) var(--bx) calc(var(--by) + 1px); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
 button:hover, .links a:hover { background: var(--soft); }
 button.main { background: var(--bar); border-color: var(--bar); color: #fff; }
+.main { margin-top: 1px; margin-bottom: 1px; }  /* sama klasa: późniejsze marginesy konkretnych guzików wygrywają */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 header { display: flex; flex-wrap: wrap; align-items: center; padding: calc(6px * var(--s)) calc(12px * var(--s)) calc(6px * var(--s) + 3px); background: var(--bar); color: #fff; }
@@ -65,7 +66,7 @@ header #fullscreen { flex: none; }
 .dialog.sized .cols { flex: 1 0 auto; }
 .dialog.sized .cols > div:last-child { display: flex; flex-direction: column; }
 .dialog.sized #beacon-map { flex: 1 0 240px; }
-.dialog h2 { margin: 0 0 calc(10px * var(--s)); font-size: calc(18px * var(--t)); }
+.dialog h2 { margin: -1px 0 calc(10px * var(--s)); padding-bottom: 1px; font-size: calc(18px * var(--t)); }
 .dialog .grip { cursor: move; touch-action: none; }
 [data-corner=nw], [data-corner=nw] * { cursor: nw-resize !important; }
 [data-corner=ne], [data-corner=ne] * { cursor: ne-resize !important; }
@@ -105,6 +106,9 @@ header #fullscreen { flex: none; }
 .picks img, #image-none::after { display: block; width: 100%; height: 100%; background: #fff; }
 #image-none::after { content: ''; }
 #image-pick { font-size: calc(24px * var(--t)); }
+/* „+” i „−” w okienku obrazka: znak 1 px wyżej, wysokość guzików bez zmian */
+#image-work .tune button, #image-work .zoom button { padding-top: 0; padding-bottom: 2px; }
+#image-pick { padding-top: 1px; padding-bottom: 3px; }
 #image-library { padding-top: 6px; }
 #image-library span { position: relative; margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; }
 #image-library span button:first-child { display: block; margin: 0; }
@@ -151,7 +155,7 @@ header .link + .link, .link + #beacon-split { margin-left: calc(4px * var(--s));
 header .link:hover { background: #ffffff1c; }
 .link i { width: calc(9px * var(--u)); height: calc(9px * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff80; }  /* zgaszona: prześwituje tło */
 .link.polaczono i, #link-mail.laczenie i { background: #5fd68b; box-shadow: 0 0 8px 2px #5fd68b; }  /* poczta „laczenie” to zwykłe wysyłanie */
-#lost { color: #ffb8b0; }
+#lost { color: #ffb8b0; font-size: calc(12px * var(--t)); }
 #nowy-serwer { flex: none; display: flex; align-items: center; justify-content: space-between; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); background: var(--soft); }
 #nowy-serwer p { margin: 0 calc(14px * var(--s)) 0 0; }
 #nowy-serwer button { flex: none; }
@@ -184,23 +188,22 @@ nav { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
 nav button { flex: 1 1 15%; white-space: nowrap; font-size: calc(14px * var(--t)); padding: calc(10px * var(--s) + 16px * (var(--u, 1) - 1)) calc(2px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(2px * var(--s)); border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--dim); }
 nav button[aria-selected=true] { border-color: var(--accent); color: var(--ink); }
 nav b { font-weight: normal; color: var(--dim); }
-:root:not(.ciasne) nav::after { content: ""; order: 1; flex: 0 0 100%; }  /* „Ramki” zaczynają drugi wiersz zakładek */
-:root:not(.ciasne) nav button[data-tab=frames], :root:not(.ciasne) nav button[data-tab=frames] ~ button { order: 2; }
+:root:not(.ciasne) nav::after { content: ""; order: 1; flex: 0 0 100%; }  /* „Telemetria” zaczyna drugi wiersz zakładek, na lewo od „Ramek” */
+:root:not(.ciasne) nav button[data-tab=telemetry], :root:not(.ciasne) nav button[data-tab=telemetry] ~ button { order: 2; }
 .tab { flex: 1; overflow-y: auto; min-height: 0; }
 .tab ul { list-style: none; margin: 0; padding: 0; }
 .filters { display: flex; padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }
 .przypinane > .filters:first-child { padding-top: 8px; padding-bottom: 9px; }  /* stałe: taki sam odstęp w każdym rozmiarze */
 /* na komputerze jak w telefonie: niskie pole czasu i kolejność tuż pod filtrami */
-.przypinane .okres select { font-size: calc(13px * var(--t)); padding-top: 1px; padding-bottom: 1px; }
-#tab-stations .filters .okres { font-size: inherit; }  /* „stacje” opisuje pierwsze pole czasu, checkbox „ślady” drugie */
-#tab-stations .filters:first-child { flex-wrap: wrap; }
-#tab-stations .filters:first-child::after { content: ""; order: 1; flex: 0 0 100%; }  /* czasy stacji i śladów w drugim wierszu */
-#tab-stations .filters:first-child > :nth-child(n+3) { order: 2; margin-top: calc(6px * var(--s)); }
-#tab-stations .filters:first-child > :nth-child(3) { margin-left: 0; }
+#tab-stations .filters .okres { font-size: inherit; }  /* „stacje” opisuje pole czasu stacji, checkbox „ślady” pole czasu śladów */
+#tab-stations .filters:first-child { flex-wrap: wrap; align-items: center; }  /* jeden wiersz; schodzi niżej tylko, gdy się nie mieści */
 #tab-stations #sort-stations { padding-top: 6px; padding-bottom: 6px; }  /* stałe: widoczne w każdym rozmiarze */
 .filters > * + * { margin-left: calc(14px * var(--s)); }
 .filters button { flex: 1; }
-.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* checkboxy filtrów: napis 1 px wyżej, sam kwadracik 2 px */
+.filters label:not(.okres) { position: relative; top: -1px; }
+.filters label:not(.okres) input[type=checkbox] { position: relative; top: -1px; }
+.filters button:not(.main)[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .empty { padding: calc(20px * var(--s)) calc(14px * var(--s)); color: var(--dim); }
 .unfilter { margin: 0 calc(14px * var(--s)); }
 
@@ -222,7 +225,6 @@ nav b { font-weight: normal; color: var(--dim); }
 
 #stations li { border-bottom: 1px solid var(--line); }
 #stations button { display: block; width: 100%; padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1) + 2px) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-radius: 0; text-align: left; }
-#stations button.write { display: inline-block; width: auto; margin: 0 0 calc(8px * var(--s)) calc(24px * var(--u) + 22px * var(--s)); padding: var(--by) var(--bx); border: 1px solid var(--line); border-radius: 3px; }
 .via { display: inline-block; margin-left: calc(6px * var(--s)); padding: 0 calc(7px * var(--s)) 0 calc(5px * var(--s)); border-radius: 3px; color: var(--bg); font-size: calc(11.5px * var(--t)); font-weight: 600; line-height: calc(17px * var(--t)); vertical-align: 1px; }
 .name img.eterion { width: calc(15px * var(--u)); height: calc(15px * var(--u)); margin-left: calc(5px * var(--s)); vertical-align: -2px; }
 .via.eter { background: var(--radio); }
@@ -235,12 +237,9 @@ nav b { font-weight: normal; color: var(--dim); }
 #stations .path { grid-column: 2 / 4; color: var(--dim); font-size: calc(12.5px * var(--t)); overflow-wrap: anywhere; word-break: break-word; }
 /* chorągiewka „pokaż na mapie” leży obok przycisku wiersza, przy samej prawej krawędzi, w zostawionym tam miejscu */
 #stations li, #weather li, #telemetry li { position: relative; }
-#stations button:first-child, #weather button:first-child, #telemetry button:first-child { padding-right: calc(30px * var(--u)); }
-#stations button.flag, #weather button.flag, #telemetry button.flag { position: absolute; top: 0; right: 0; width: calc(28px * var(--u)); height: calc(36px * var(--u)); padding: 0; border: 0; background: none; text-align: center; }
-#stations button.flag { top: -4px; right: 4px; }  /* chorągiewka ciut wyżej i dalej od brzegu */
-#stations button:first-child { padding-right: calc(38px * var(--u)); }  /* odstęp między tekstem a chorągiewką */
-.mini #weather button.flag, .mini #telemetry button.flag { top: -1px; right: 4px; }  /* meteo i telemetria w telefonie: chorągiewka z odstępem */
-.mini #weather button:first-child, .mini #telemetry button:first-child { padding-right: calc(38px * var(--u)); }
+/* chorągiewka stoi tak samo na stacjach, w meteo i w telemetrii */
+#stations button.flag, #weather button.flag, #telemetry button.flag { position: absolute; top: 1px; right: -2px; width: auto; border: 0; background: none; text-align: center; }
+#stations button:first-child, #weather button:first-child, #telemetry button:first-child { padding-right: calc(38px * var(--u)); }  /* odstęp między tekstem a chorągiewką */
 .mini #frames button.flag { margin-top: 3px; margin-right: calc(4px - 12px * var(--s)); }  /* telefon: odstęp jak na innych listach */
 .flag svg, #frames .flag svg { margin: 0; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: #e5281e; stroke: #e5281e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }  /* czerwona w każdym wyglądzie */
 .compass { width: 1.15em; height: 1.15em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 2.5; }
@@ -270,12 +269,12 @@ nav b { font-weight: normal; color: var(--dim); }
 #console .c34 { color: #3465a4; }
 #console .c35 { color: #75507b; }
 #console .c36 { color: #06989a; }
-.aprsdroid #console .c31, .wojsko #console .c31, .morski #console .c31, .eterion-ciemny #console .c31 { color: #ff6b6b; }
-.aprsdroid #console .c32, .wojsko #console .c32, .morski #console .c32, .eterion-ciemny #console .c32 { color: #8ae234; }
-.aprsdroid #console .c33, .wojsko #console .c33, .morski #console .c33, .eterion-ciemny #console .c33 { color: #fce94f; }
-.aprsdroid #console .c34, .wojsko #console .c34, .morski #console .c34, .eterion-ciemny #console .c34 { color: #8ab8f0; }
-.aprsdroid #console .c35, .wojsko #console .c35, .morski #console .c35, .eterion-ciemny #console .c35 { color: #d3a0d0; }
-.aprsdroid #console .c36, .wojsko #console .c36, .morski #console .c36, .eterion-ciemny #console .c36 { color: #34e2e2; }
+.aprsdroid #console .c31, .wojsko #console .c31, .morski #console .c31, .stalowy #console .c31 { color: #ff6b6b; }
+.aprsdroid #console .c32, .wojsko #console .c32, .morski #console .c32, .stalowy #console .c32 { color: #8ae234; }
+.aprsdroid #console .c33, .wojsko #console .c33, .morski #console .c33, .stalowy #console .c33 { color: #fce94f; }
+.aprsdroid #console .c34, .wojsko #console .c34, .morski #console .c34, .stalowy #console .c34 { color: #8ab8f0; }
+.aprsdroid #console .c35, .wojsko #console .c35, .morski #console .c35, .stalowy #console .c35 { color: #d3a0d0; }
+.aprsdroid #console .c36, .wojsko #console .c36, .morski #console .c36, .stalowy #console .c36 { color: #34e2e2; }
 #console-top { position: -webkit-sticky; position: sticky; top: 0; z-index: 1; background: var(--bg); color: var(--ink); }
 .przypiete .przypinane { position: -webkit-sticky; position: sticky; top: 0; z-index: 1; background: var(--bg); }  /* „Przypnij filtry na listach” */
 #frames li { padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(9px * var(--s)); border-bottom: 1px solid var(--line); border-left: 3px solid; }
@@ -284,7 +283,7 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames svg, #frame-filter svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 #frames svg { margin-right: calc(7px * var(--s)); }
 /* klocki dekoderów Direwolfa przy ramce z radia */
-:root.aprsdroid, :root.wojsko, :root.morski, :root.eterion-ciemny { --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
+:root.aprsdroid, :root.wojsko, :root.morski, :root.stalowy { --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
 .dekodery { float: right; margin: 0 calc(28px * var(--u) - 12px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
 .flag + .dekodery, .raw .dekodery { margin-right: 0; }  /* bez chorągiewki zostaje po niej miejsce, żeby klocki stały równo */
 #frames .dekodery svg, .raw .dekodery svg { height: calc(10px * var(--u)); margin: 0; vertical-align: -1px; stroke: none; }
@@ -297,7 +296,6 @@ nav b { font-weight: normal; color: var(--dim); }
 .okres { white-space: nowrap; }
 #tab-stations .okres select, #tab-frames .okres select { display: inline-block; width: auto; margin: 0; }
 .ciasne .filters .okres { font-size: 0; }  /* w małym oknie zostaje samo pole wyboru */
-.ciasne .okres select { font-size: calc(13px * var(--t)); }
 #frame-filter .okres { display: block; margin-bottom: calc(6px * var(--s)); }
 #frame-text { width: 100%; margin-bottom: calc(6px * var(--s)); padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
 #frame-filter div button { margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; }
@@ -306,7 +304,7 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames-new { position: sticky; top: calc(8px * var(--u)); z-index: 1; display: block; height: calc(34px * var(--m)); margin: 0 auto calc(-34px * var(--m)); box-shadow: 0 2px 10px #0004; }
 #frames-more { margin: 0; padding: calc(12px * var(--s)); text-align: center; color: var(--dim); }
 #frames button { padding: 0; border: 0; background: none; font-weight: 600; }
-#frames button.flag { float: right; width: calc(28px * var(--u)); height: calc(30px * var(--u)); margin-right: calc(-12px * var(--s)); text-align: center; }
+#frames button.flag { float: right; width: auto; margin-right: calc(-12px * var(--s)); text-align: center; }
 #frames code, .raw { display: block; font: calc(12.5px * var(--t))/1.4 "IBM Plex Mono", "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; word-break: break-word; color: var(--dim); }
 
 #tab-station { padding: calc(12px * var(--s)); }
@@ -334,9 +332,13 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 
 #tab-settings:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
 #tab-settings .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s)); }
+/* panele i okienka przewijają się tylko w pionie; starszy WebKit liczy listom z długim napisem za dużą szerokość */
+.tab, #tab-settings .scroll, .dialog, #messages { overflow-x: hidden; }
+select { min-width: 0; max-width: 100%; }
 .section { border-bottom: 1px solid var(--line); }
 /* tekstu bez łamania telefon nie powiększa; tytuły są krótkie */
 .section > summary { white-space: nowrap; overflow: hidden; }
+.section > summary::before { content: ""; display: inline-block; width: calc(7px * var(--s)); }  /* odstęp tytułu od trójkącika */
 .section > summary { padding: calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(12px * var(--s) + 16px * (var(--u, 1) - 1)) 0; font-weight: 600; font-size: calc(15px * var(--t)); }
 /* rozwinięta sekcja odcina się tłem: półprzezroczysta szarość rozjaśnia ciemne wyglądy, a jasne lekko przyciemnia */
 .section[open] { margin: 0 calc(-8px * var(--s)); padding: 0 calc(8px * var(--s)) calc(14px * var(--s)); background: var(--lift); }
@@ -345,7 +347,7 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 .section label.check { color: var(--ink); }
 #odczyt-opis { margin: 0 0 calc(4px * var(--s)); color: var(--dim); }
 #odczyt-opis ~ label { margin-left: calc(12px * var(--s)); }
-#map-open { display: block; margin-bottom: calc(8px * var(--s)); }
+#map-open, #mode-open { display: block; margin-bottom: calc(8px * var(--s)); }
 .sounds { width: 100%; border-collapse: collapse; margin-bottom: calc(8px * var(--s)); }
 .sounds th { font-weight: normal; font-size: .85em; }
 .sounds td { padding: calc(4px * var(--s)) 0; }
@@ -354,7 +356,12 @@ dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 .section input:not([type=checkbox]):not([type=radio]), select { display: block; width: 100%; margin-top: 2px; padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
 /* Listy rysujemy sami: systemowy wygląd listy w ciemnym motywie bywał nieczytelny */
 .section select, .dialog select, #bulletin-form select, .okres select, #chat-send .pack select { -webkit-appearance: none; -moz-appearance: none; appearance: none; padding-right: calc(28px * var(--u, 1)); background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
-.mini .section select { padding-top: calc(6px * var(--s) + 16px * (var(--u, 1) - 1) + 3px); padding-bottom: calc(6px * var(--s) + 16px * (var(--u, 1) - 1) + 3px); }
+/* pole i lista w formularzach mają tę samą, narzuconą wysokość (WebKit sam liczy listom inną niż polom) */
+.section input:not([type=checkbox]):not([type=radio]):not([type=range]), .section select, .dialog input:not([type=checkbox]):not([type=radio]):not([type=range]), .dialog select,
+#bulletin-form input, #bulletin-form select, #block-form input, .okres select { height: calc(1.5em + 12px * var(--s) + 32px * (var(--u, 1) - 1) + 2px); padding-top: 0; padding-bottom: 2px; }  /* 2 px u dołu: napis 1 px wyżej */
+.section input:not([type=checkbox]):not([type=radio]):not([type=range]), .section select, .dialog input:not([type=checkbox]):not([type=radio]):not([type=range]), .dialog select,
+#bulletin-form input, #bulletin-form select, #block-form input, .okres select { padding-left: calc(8px * var(--s) + 10px * (var(--u, 1) - 1) + 4px); }
+.section input:not([type=checkbox]):not([type=radio]):not([type=range]), .dialog input:not([type=checkbox]):not([type=radio]):not([type=range]), #bulletin-form input, #block-form input { padding-right: calc(8px * var(--s) + 10px * (var(--u, 1) - 1) + 4px); }
 option { background-color: var(--bg); color: var(--ink); }
 .pair { display: flex; clear: both; }
 .pair > * + * { margin-left: calc(10px * var(--s)); }
@@ -363,7 +370,7 @@ option { background-color: var(--bg); color: var(--ink); }
 .pair label.ssid { flex: 0 0 calc(190px * var(--t)); }
 .pair.dostep { flex-wrap: wrap; align-items: flex-end; }  /* w wąskim panelu niżej schodzi najpierw przycisk, potem port */
 .pair.dostep > * { margin-left: 0; margin-right: calc(10px * var(--s)); }
-.pair.dostep label.haslo { flex: 0 0 calc(15ch + 24px * var(--u, 1)); }
+.pair.dostep label.haslo { flex: 0 0 calc(20ch + 24px * var(--u, 1)); }
 .pair label.port { flex: 0 0 calc(80px * var(--t)); }
 .dostep button { margin-bottom: calc(8px * var(--s)); }
 .hint { margin: calc(4px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
@@ -490,7 +497,7 @@ header button { flex: none; }
 .beacon-mark { line-height: 0; }
 #beacon-dialog input[name=call], #beacon-dialog input[name=path] { text-transform: uppercase; }
 #chat-new { display: flex; padding: calc(10px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }
-#chat-new .main { flex: 1; white-space: nowrap; }
+#chat-new .main { white-space: nowrap; }
 #chats-clear { margin-left: calc(8px * var(--s)); }
 #chat-dialog input:not([type=checkbox]) { text-transform: uppercase; }
 #chat-dialog input::placeholder { text-transform: none; }
@@ -654,10 +661,9 @@ summary { cursor: pointer; }
   --bar: #222; --ramka: #2e3032; --radio: #1fd11f; --net: #8080e8; --accent: #33b5e5; --bad: #ffb0b0;
 }
 .aprsdroid body { font-family: "Barlow", "Noto Sans", "DejaVu Sans", sans-serif; }
-.aprsdroid button { border-color: #3d3d3d; border-radius: 2px; background: #333; }
+.aprsdroid button { border-color: #3d3d3d; background: #333; }
 .aprsdroid button:hover { background: #444; }
 .aprsdroid button:active { background: #1d6f8f; }
-.aprsdroid button.main { border-color: #33b5e5; background: #15566f; color: #fff; }
 .aprsdroid input:not([type=checkbox]):not([type=radio]), .aprsdroid textarea, .aprsdroid select { border-width: 0 0 1px; border-style: solid; border-color: #666; border-radius: 0; background-color: #000; color: #fff; }
 .aprsdroid input:focus, .aprsdroid textarea:focus, .aprsdroid select:focus { border-color: #33b5e5; }
 
@@ -673,14 +679,11 @@ summary { cursor: pointer; }
 .aprsdroid #beacon:hover, .aprsdroid #beacon-setup:hover { background: #555; }
 
 .aprsdroid nav { background: #222; }
-.aprsdroid nav button { border-width: 0 0 3px; border-color: transparent; border-radius: 0; background: none; font-size: calc(12px * var(--t)); font-weight: 700; text-transform: uppercase; }
 .aprsdroid nav button[aria-selected=true] { border-color: #33b5e5; color: #fff; }
 
 /* lista stacji: znak jak w telefonie, jaśniejszy dla świeżych */
-.aprsdroid aside { background: linear-gradient(#000 40%, #272d33); }  /* tło Androida Holo */
 .aprsdroid #stations button { background: transparent; }
 .aprsdroid #stations button:hover { background: #12404f; }
-.aprsdroid #stations button.write { background: #333; }
 .aprsdroid .name, .aprsdroid #tab-station h2, .aprsdroid #chat-peer { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 .aprsdroid #stations .name { color: #ffffe8; }
 .aprsdroid #stations small { color: #d0d0b0; }
@@ -703,42 +706,38 @@ summary { cursor: pointer; }
 .aprsdroid #chats button:hover { background: #12404f; }
 .aprsdroid #chats .name, .aprsdroid #bulletins .name { color: #b0b080; }
 .aprsdroid .symbols button[aria-pressed=true] { border-color: #33b5e5; background: #12404f; }
-.aprsdroid .dialog { border-radius: 2px; border-top: 2px solid #33b5e5; background: #222; }
+.aprsdroid .dialog { background: #222; }
 
 /* jasna mapa: znaki czarne z zieloną poświatą */
-.aprsdroid .mark .call, .aprsdroid .mark.net .call { padding: 0 2px; background: none; color: #000; font: 400 calc(13px * var(--t))/calc(16px * var(--t)) "IBM Plex Mono", "DejaVu Sans Mono", monospace;
+.aprsdroid .mark .call, .aprsdroid .mark.net .call { background: none; color: #000; font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace;
   text-shadow: 0 0 3px #c8ffc8, 0 0 3px #c8ffc8, 0 0 2px #c8ffc8, 0 0 2px #c8ffc8; }
 .aprsdroid .mark.net .call { color: #30307a; }
 .aprsdroid .leaflet-bar a, .aprsdroid .leaflet-bar .zoom-level { background: #222; color: #fff; border-color: #444; }
 .aprsdroid .leaflet-control-attribution { background: #ffffffcc; color: #333; }
 .aprsdroid .leaflet-control-attribution a { color: #0078a8; }
-.aprsdroid .leaflet-tooltip { border-radius: 2px; --bg: #222; }
+.aprsdroid .leaflet-tooltip { --bg: #222; }
 /* ciemna mapa: nocne znaki APRSdroida, jasnozielone z czarnym cieniem */
 .aprsdroid.mapa-ciemna .mark .call, .aprsdroid.mapa-ciemna .mark.net .call { color: #c8ffc8; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000, 0 0 2px #000; }
 .aprsdroid.mapa-ciemna .mark.net .call { color: #c8c8ff; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution { background: #000000cc; color: #b0b0b0; }
 .aprsdroid.mapa-ciemna .leaflet-control-attribution a { color: #33b5e5; }
 
-/* Styl wojskowy (mapa taktyczna): oliwkowa czerń i szarawe khaki, proste rogi. Tylko kolory i wygląd */
+/* Styl wojskowy (mapa taktyczna): oliwkowa czerń i szarawe khaki. Tylko kolory i czcionka */
 :root.wojsko {
   --bg: #111208; --soft: #222313; --line: #5e5a32; --ink: #ddd6a8; --dim: #a8a075;
   --bar: #35341b; --ramka: #5e5a32; --radio: #c6c3ae; --net: #d8b56a; --accent: #bdb9a1; --bad: #ff6b4a; --mine: #2b3514;
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-.wojsko button, .wojsko input, .wojsko textarea, .wojsko select, .wojsko .dialog, .wojsko #pick, .wojsko .leaflet-tooltip,
-.wojsko .paths .list, .wojsko #messages li, .wojsko .badge, .wojsko .via, .wojsko .links a { border-radius: 0; }
 .wojsko input:not([type=checkbox]):not([type=radio]), .wojsko textarea, .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
-.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #bdb9a1; border-color: #bdb9a1; color: #14180a; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #bdb9a1; border-color: #bdb9a1; color: #14180a; }
 .wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #d0cdb8; }
 .wojsko #beacon { border-left: 2px solid #14180a; }
 .wojsko header { box-shadow: inset 0 -3px var(--accent); }
-.wojsko header #own { color: var(--accent); letter-spacing: .14em; }
+.wojsko header #own { color: var(--accent); }
 .wojsko nav { background: var(--bar); }
-.wojsko nav button, .wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2, .wojsko .name { text-transform: uppercase; letter-spacing: .08em; }
-.wojsko nav button { font-weight: 700; font-size: calc(12px * var(--t)); letter-spacing: 0; padding-left: 1px; padding-right: 1px; }
 .wojsko nav button[aria-selected=true] { color: var(--accent); }
 .wojsko .section > summary, .wojsko #tab-station h3, .wojsko .dialog h2 { color: var(--accent); }
-.wojsko .mark .call, .wojsko .mark.net .call { border: 1px solid #c6c3ae; border-radius: 0; background: #0e1309e6; color: #dedbc8; }
+.wojsko .mark .call, .wojsko .mark.net .call { border-color: #c6c3ae; background: #0e1309e6; color: #dedbc8; }
 .wojsko .mark.net .call { border-color: #d8b56a; color: #f0cf85; }
 .wojsko .leaflet-control-attribution { background: #0e1309cc; color: var(--dim); border-color: var(--dim); text-shadow: none; }
 .wojsko .leaflet-control-attribution a { color: var(--ink); }
@@ -746,15 +745,15 @@ summary { cursor: pointer; }
 #spammers li { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding-right: calc(12px * var(--s)); }
 #spammers .who { flex: 1; min-width: 0; margin-right: calc(8px * var(--s)); padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-radius: 0; background: none; color: inherit; text-align: left; }
 #spammers .who:disabled { opacity: 1; cursor: default; }
-#tab-station h2 .flag { flex: none; width: calc(28px * var(--u)); height: calc(32px * var(--u)); margin-right: calc(-6px * var(--s)); padding: 0; border: 0; background: none; }
-#spammers .flag { flex: none; width: calc(28px * var(--u)); height: calc(36px * var(--u)); margin-right: calc(-12px * var(--s)); padding: 0; border: 0; background: none; }
+#tab-station h2 .flag { flex: none; width: auto; margin-right: calc(-6px * var(--s)); border: 0; background: none; }
+#spammers .flag { flex: none; width: auto; margin-right: calc(-12px * var(--s)); border: 0; background: none; }
 #spammers small { display: block; color: var(--dim); font-size: calc(12.5px * var(--t)); }
 #block-form { display: flex; margin-top: calc(6px * var(--s)); }
 #block-form input { flex: 1; min-width: 0; margin-right: calc(8px * var(--s)); padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); text-transform: uppercase; }
 #block-error { color: var(--bad); }
 #block-error:empty { margin: 0; }
 #blocked li { display: flex; align-items: center; justify-content: space-between; padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(14px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(14px * var(--s)); border-top: 1px solid var(--line); }
-#set-zamulacze .empty, #set-blokady .empty { margin: 0; padding: calc(8px * var(--s)) 0; }
+#set-zamulacze .empty { margin: 0; padding: calc(8px * var(--s)) 0; }
 #set-o-aprs { line-height: 1.45; }
 #set-o-aprs h3 { margin: calc(16px * var(--s)) 0 calc(6px * var(--s)); font-size: calc(15px * var(--t)); }
 #set-o-aprs h4 { margin: 0; font-size: calc(14px * var(--t)); }
@@ -772,7 +771,7 @@ summary { cursor: pointer; }
 #pasek { --p-bg: #0b1f27; --p-ink: #e8f6f8; --p-dim: #8fb0b8; --p-glow: #4fe3d0; --p-line: #ffffff1f;
   --p-radio: #5fd68b; --p-aprsis: #a98cff; --p-nadane: #ffb454; --p-tx: #ff3b30; --p-off: #ffffff14;
   position: relative; z-index: 1001; flex: none; display: flex; align-items: stretch; height: calc(60px * var(--m)); overflow: hidden; border-top: 2px solid var(--p-glow);
-  background: var(--p-bg); background-image: linear-gradient(#ffffff17, #ffffff00 55%); color: var(--p-ink); font-size: calc(12px * var(--t)); line-height: 1.25; }
+  background: var(--p-bg); color: var(--p-ink); font-size: calc(12px * var(--t)); line-height: 1.25; }
 #pasek .p-box { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 calc(14px * var(--s)); border: 0; border-right: 1px solid var(--p-line); border-radius: 0; background: none; color: inherit; font: inherit; text-transform: none; letter-spacing: 0; }
 #pasek button.p-box:hover { background: #ffffff14; }
 #pasek small { color: var(--p-dim); font-size: calc(11px * var(--t)); white-space: nowrap; }
@@ -814,8 +813,6 @@ summary { cursor: pointer; }
 #pasek .ciasno { display: none; }  /* nie mieści się przy tym powiększeniu */
 .aprsdroid #pasek { --p-bg: #111; --p-ink: #fff; --p-dim: #b0b0b0; --p-glow: #33b5e5; --p-line: #333; --p-radio: #30d030; --p-aprsis: #a0a0e0; --p-nadane: #ffbb33; }
 .wojsko #pasek { --p-bg: #111208; --p-ink: #ddd6a8; --p-dim: #a8a075; --p-glow: #bdb9a1; --p-line: #5e5a32; --p-radio: #c6c3ae; --p-aprsis: #d8b56a; --p-nadane: #ff7a3d; --p-off: #ddd6a81a; }
-.wojsko #pasek { border-radius: 0; }
-.wojsko #pasek small { text-transform: uppercase; letter-spacing: .04em; }
 @media (max-width: 1000px) { #pasek .p-range, .p-traffic small { display: none; } #pasek .p-box { padding: 0 calc(8px * var(--s)); } }
 @media (max-width: 760px) { #pasek .p-traffic, #pasek .p-lamps { display: none; } #pasek .p-clock { min-width: 0; } #pasek .p-clock small { display: none; } .p-clock b { font-size: calc(17px * var(--t)); } #p-call { font-size: calc(17px * var(--t)); } #pasek #p-beacon { min-width: 0; } #pasek #p-mode small { display: none; } .p-bar { width: calc(56px * var(--u)); } }
 
@@ -841,18 +838,18 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .kolor-ciemna .leaflet-left { --kreska: #eef4f6; --obwodka: #000; }
 .kolor-wojskowa .leaflet-left { --kreska: #ece3b0; --obwodka: #000; }
 .kolor-morska .leaflet-left { --kreska: #e6f4fa; --obwodka: #071a29; }
-.kolor-kremowa .leaflet-left { --kreska: #3b3028; --obwodka: #f8f1e2; }
-.kolor-eterion-ciemna .leaflet-left { --kreska: #f2f5fb; --obwodka: #071429; }
+.kolor-stalowa .leaflet-left { --kreska: #1b2126; --obwodka: #ebedf0; }
 .kolor-eterion-jasna .leaflet-left { --kreska: #0b1c3a; --obwodka: #f4f7fc; }
 .skala, .gestosc-opis { font-size: calc(13px * var(--t)); line-height: 1.2; white-space: nowrap; color: var(--kreska); pointer-events: none;
   text-shadow: 1px 0 1px var(--obwodka), -1px 0 1px var(--obwodka), 0 1px 1px var(--obwodka), 0 -1px 1px var(--obwodka), 0 0 3px var(--obwodka); }
 .leaflet-bottom.leaflet-left .skala { font-size: calc(13px * var(--t) * var(--ku)); float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
+.leaflet-bottom.leaflet-left .skala.pion { margin-left: .8em; }
 .leaflet-bottom.leaflet-left .gestosc-opis { float: left; clear: both; margin: 0 0 calc(8px * var(--t)) 2em; }
 /* tło pod skalą w kolorze obwódki napisów; wystaje poza kreski, bo skrajne liczby stoją w połowie za nimi */
 .skala[data-tlo="1"], .skala[data-tlo="2"] { position: relative; z-index: 0; }
 .skala[data-tlo="1"]::before, .skala[data-tlo="2"]::before { content: ""; position: absolute; z-index: -1; top: -5px; bottom: -5px; left: -1.8em; right: -1.8em; border-radius: 4px; background: var(--obwodka); }
 .skala[data-tlo="1"]::before { opacity: .6; }
-.skala.pion[data-tlo]::before { left: -6px; right: -6px; }
+.skala.pion[data-tlo]::before { left: 2px; right: 2px; }
 .gestosc-opis b { display: block; margin-bottom: 3px; }
 .gestosc-opis > span { display: inline-block; margin-right: calc(9px * var(--t)); }
 .gestosc-opis > span[hidden], .gestosc-opis[hidden] { display: none; }
@@ -928,21 +925,21 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .ciasne #pasek #p-last { min-width: calc(70px * var(--m)); }
 .ciasne #p-last svg { width: calc(28px * var(--u)); height: calc(28px * var(--u)); }
 .ciasne #pasek .p-clock { display: none; }
-.ciasne #pasek .p-traffic { display: block; }
-.ciasne .p-traffic canvas { width: calc(76px * var(--u)); height: calc(30px * var(--u)); }
+.ciasne #pasek .p-traffic { display: flex; }  /* flex: wykres w połowie wysokości pola */
+.ciasne .p-traffic canvas { width: calc(76px * var(--u)); height: calc(26px * var(--u)); margin: 0; }
 
 /* Stopniowe chowanie (klasy ustawia app.js). Pełne dane zostają w widoku stacji */
-.zwarte #stations .path, .zwarte #stations button.write { display: none; }
+.zwarte #stations .path { display: none; }
 .ciasne #frames .path { display: none; }
 .mini #stations .note, .mini #weather .note, .mini #telemetry .note, .mini #pasek #p-mode { display: none; }
-.mini { --by: 6px; --bx: 6px; }  /* telefon: guziki wyższe, w które łatwiej trafić, i węższe, żeby mieściły się w jednym wierszu */
+.mini { --by: 4px; --bx: 6px; }  /* telefon: guziki wyższe, w które łatwiej trafić, i węższe, żeby mieściły się w jednym wierszu */
 .mini #chats button { padding-top: 6px; padding-bottom: 6px; }
 .mini .via { font-size: 0; padding: 0 calc(3px * var(--s)); line-height: 0; vertical-align: -1px; }
 .mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
 /* okienka w telefonie: tytuł i przyciski nad kolorową linią */
 :root.mini .dialog .move, :root.mini .dialog .shut { top: calc(2px * var(--u)); }
-:root.mini .dialog h2 { margin-top: -3px; padding-bottom: calc(10px * var(--s) + 3px); }
+:root.mini .dialog h2 { margin-top: -4px; padding-bottom: calc(10px * var(--s) + 4px); }
 /* w telefonie szukajka ma własny, drugi wiersz */
 .mini header #fullscreen { order: 4; margin-left: auto; margin-top: calc(6px * var(--s)); }
 .mini header::after { content: ""; order: 1; flex: 0 0 100%; }  /* tu łamie się belka */
@@ -970,6 +967,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 /* Odczyt pod myszką: przerwy między parami lokatora to marginesy, więc zaznaczony tekst kopiuje się bez spacji */
 .odczyt { position: absolute; z-index: 1000; top: 8px; left: 8px; display: flex; flex-wrap: wrap; max-width: calc(100% - 30px * var(--pu, 1) * var(--pk, 1) - 40px); padding: 2px calc(6px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: 600 calc(13px * var(--t))/1.5 "IBM Plex Mono", "DejaVu Sans Mono", monospace; -webkit-user-select: text; user-select: text; }
 .odczyt[hidden] { display: none; }
+.odczyt .qth { margin-right: 5px; }
 .odczyt.stoi { border-color: var(--accent); }
 .odczyt > :not([hidden]) ~ * { margin-left: calc(14px * var(--s)); }
 .odczyt .kopia { white-space: nowrap; cursor: pointer; }
@@ -1006,19 +1004,17 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .jasny #search::placeholder, .jasny #search-box .ico, .jasny header #search-clear, .jasny #beacon-state { color: var(--dim); }
 .jasny header #search-clear:hover { color: var(--ink); }
 .jasny #lost { color: var(--bad); }
-.jasny #pasek { --p-bg: #eef3f3; --p-ink: #14262d; --p-dim: #5a6e74; --p-glow: #0b7a75; --p-line: #c9d6d6; --p-radio: #178344; --p-aprsis: #6a4fb3; --p-nadane: #b35300; --p-tx: #d61f14; --p-off: #00000021; }
+.jasny #pasek { --p-bg: #f1f0ee; --p-ink: #211f1d; --p-dim: #6b6762; --p-glow: #47433f; --p-line: #d3d1cc; --p-radio: #47433f; --p-aprsis: #65605a; --p-nadane: #211f1d; --p-tx: #d61f14; --p-off: #00000021; }
 .jasny #pasek button.p-box:hover { background: #00000010; }
 /* Morski: granat i turkus jak na mostku */
 :root.morski { --bg: #0e2a3d; --soft: #16384f; --line: #2f5872; --ink: #e6f4fa; --dim: #97bccd; --bar: #071a29; --ramka: #2f5872; --radio: #4fe0c0; --net: #aebcff; --accent: #ffc857; --bad: #ffab9a; }
 .morski #pasek { --p-bg: #071a29; --p-ink: #e6f4fa; --p-dim: #86aec2; --p-glow: #5fd4f0; --p-line: #ffffff1f; }
 
-/* Kremowy: papier, brąz i terakota */
-:root.kremowy { --bg: #f4ebd9; --soft: #e9dcc3; --line: #cdbb9c; --ink: #3b3028; --dim: #6d5c4a; --bar: #5b483a; --ramka: #d9a05b; --radio: #2b685c; --net: #77477a; --accent: #a5461d; --bad: #a3271c; --lift: rgba(190, 140, 70, .22); }
-.kremowy #pasek { --p-bg: #3d3029; --p-ink: #f7eedd; --p-dim: #cbb79c; --p-glow: #eeb469; --p-line: #ffffff1f; }
+/* Stalowy: pośredni między jasnym a ciemnym, łupkowy błękit i turkus */
+:root.stalowy { --bg: #5c6670; --soft: #68737e; --line: #8c97a0; --ink: #ffffff; --dim: #e2e8ec; --bar: #292f36; --ramka: #30363d; --radio: #ffffff; --net: #cad1d8; --accent: #eceff2; --bad: #ffd0c8; }
+.stalowy #pasek { --p-bg: #292f36; --p-ink: #ffffff; --p-dim: #bfc6cd; --p-glow: #eceff2; --p-line: #ffffff1f; --p-radio: #ffffff; --p-aprsis: #c1c9d1; --p-nadane: #eceff2; }
 
 /* Eterion: granat, błękit i żółć z ikony programu */
-:root.eterion-ciemny { --bg: #0b1c3a; --soft: #132a52; --line: #27457a; --ink: #f2f5fb; --dim: #9fb3d6; --bar: #071429; --ramka: #0057d9; --radio: #ffd500; --net: #8fb6ff; --accent: #ffd500; --bad: #ff9a8a; }
-.eterion-ciemny #pasek { --p-bg: #071429; --p-ink: #f2f5fb; --p-dim: #8fa6cf; --p-glow: #ffd500; --p-line: #ffffff1f; }
 :root.eterion-jasny { --bg: #f4f7fc; --soft: #e3ebf7; --line: #b9c9e4; --ink: #0b1c3a; --dim: #4a5f85; --bar: #0b1c3a; --ramka: #0057d9; --radio: #0057d9; --net: #6b3fc4; --accent: #0057d9; --bad: #c0392b; }
 .eterion-jasny #pasek { --p-bg: #0b1c3a; --p-ink: #f2f5fb; --p-dim: #8fa6cf; --p-glow: #ffd500; --p-line: #ffffff1f; }
 .leaflet-tooltip .x-tip { float: right; margin: calc(-4px * var(--s)) calc(-6px * var(--s)) 0 calc(8px * var(--s)); padding: 0 calc(6px * var(--s)); min-height: 0; border: 0; background: none; color: inherit; font-size: calc(16px * var(--t)); line-height: 1.3; pointer-events: auto; cursor: pointer; }
@@ -1036,9 +1032,9 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 
 /* zapytania APRS */
 .ask-top { display: block; width: 100%; margin-top: calc(6px * var(--s)); }
-/* telefon: guziki na górze karty stacji w jednym wierszu; bez miejsca schodzą niżej (bez „gap” dla starego WebKitu) */
-.mini .akcje { display: flex; flex-wrap: wrap; margin-right: -4px; }
-.mini .akcje > button { flex: 1 0 auto; width: auto; margin: 6px 4px 0 0; }
+/* guziki na górze karty stacji w jednym wierszu; bez miejsca schodzą niżej (bez „gap” dla starego WebKitu) */
+.akcje { display: flex; flex-wrap: wrap; margin-right: -4px; }
+.akcje > button { flex: 1 0 auto; width: auto; margin: 6px 4px 0 0; }
 #query-buttons button { display: block; width: 100%; margin-bottom: calc(5px * var(--s)); text-align: left; }
 #query-buttons small { display: block; color: var(--dim); }
 #query-buttons button.armed b { color: var(--accent); }
@@ -1047,18 +1043,19 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #query-answers li { padding: calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0; border-top: 1px solid var(--line); word-break: break-word; }
 .dialog label[hidden] { display: none; }
 #sort-stations { flex-wrap: wrap; }  /* szerokie czcionki motywów: przyciski schodzą niżej */
-#sort-stations #ask-air, #sort-stations #stations-clear { flex: 0 0 auto; white-space: nowrap; }
+#sort-stations button.main { position: relative; flex: 0 0 auto; padding-left: calc(14px * var(--s)); padding-right: calc(14px * var(--s)); }
+#sort-stations #ask-air { margin-left: auto; }
+#sort-stations button.main[aria-pressed="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 3px; height: 2px; background: currentColor; }  /* wybrana kolejność: kreska w kolorze napisu, w środku guzika */
+#sort-stations #ask-air, #sort-stations #stations-clear { flex: 0 0 auto; white-space: nowrap; margin-top: 1px; margin-bottom: 1px; }
 
-/* apla pod znakiem (Ustawienia -> Mapa): wyglądy, które ją mają od początku, zmieniają tylko kolor w Morskim, Kremowym i obu Eterionach */
+/* apla pod znakiem (Ustawienia -> Mapa): wyglądy, które ją mają od początku, zmieniają tylko kolor w Morskim, Stalowym i Eterionie */
 .apla.morski .mark .call { background: #071a29ea; color: #e6f4fa; }
 .apla.morski .mark.net .call { background: #2b3170ea; }
-.apla.kremowy .mark .call { background: #2b685cea; color: #fffaf0; }
-.apla.kremowy .mark.net .call { background: #77477aea; }
-.apla.eterion-ciemny .mark .call { background: #0057d9ea; color: #fff; }
-.apla.eterion-ciemny .mark.net .call { background: #2b3170ea; }
+.apla.stalowy .mark .call { background: #292f36ea; color: #fff; }
+.apla.stalowy .mark.net .call { background: #545e68ea; }
 .apla.eterion-jasny .mark .call { background: #0057d9ea; color: #fff; }
 .apla.eterion-jasny .mark.net .call { background: #2b3170ea; }
-.apla.aprsdroid .mark .call, .apla.aprsdroid .mark.net .call { padding: 0 2px; line-height: calc(16px * var(--t) - 2px); background: #c8ffc8e6; text-shadow: none; }
+.apla.aprsdroid .mark .call, .apla.aprsdroid .mark.net .call { background: #c8ffc8e6; text-shadow: none; }
 .apla.aprsdroid .mark.net .call { background: #d6d6ffe6; }
 .apla.aprsdroid.mapa-ciemna .mark .call, .apla.aprsdroid.mapa-ciemna .mark.net .call { background: #000000d9; }
 /* bez apli: sam znak z poświatą w kolorze tła (APRSdroid ma tak od początku) */
@@ -1068,28 +1065,34 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 :root.bez-apli.mapa-ciemna:not(.aprsdroid) .mark.net .call { color: #d6ccff; }
 :root.bez-apli.wojsko.mapa-ciemna .mark .call { color: #dedbc8; }
 :root.bez-apli.wojsko.mapa-ciemna .mark.net .call { color: #f0cf85; }
+/* jasny wygląd jest w szarościach, także znaki na mapie */
+.jasny .mark .call { background: #33302dea; }
+.jasny .mark.net .call { background: #54504bea; }
+:root.jasny.bez-apli:not(.mapa-ciemna) .mark .call, :root.jasny.bez-apli:not(.mapa-ciemna) .mark.net .call { color: #211f1d; }
 
-/* Palety wspólnego, płaskiego wyglądu (klasa plaski): te same role w każdym motywie poza wojskowym */
-:root.jasny { --kreska: #0b7a75; --btn: #e6eded; --btn-line: #b9c8c8; --btn-hover: #dae5e5; --sel: #d3ebe9; --go: #d3ead8; --go-hover: #c1e1c8; --go-ink: #14262d; --bg2: #e4ecec; --head: #5a6e74; --head-line: #c6d2d2; --mine: #cdebe6; --panel: #fff; --call: #14262d; --path: #5a6e74; }
+/* Palety wspólnego, płaskiego wyglądu (klasa plaski): te same role w każdym motywie */
+:root.jasny { --soft: #f1f0ee; --line: #dad8d4; --ink: #211f1d; --dim: #6b6762; --bar: #33302d; --radio: #47433f; --net: #65605a; --accent: #33302d; --kreska: #47433f; --btn: #ecebe8; --btn-line: #c5c2bd; --btn-hover: #e2e0dc; --sel: #e6e4e0; --go: #e2e0dc; --go-hover: #d3d1cc; --go-ink: #211f1d; --bg2: #ebe9e6; --head: #6b6762; --head-line: #d3d1cc; --mine: #e6e4e0; --panel: #fff; --call: #211f1d; --path: #6b6762; }
+:root.wojsko { --kreska: #bdb9a1; --btn: #222313; --btn-line: #5e5a32; --btn-hover: #2d2e19; --sel: #34361c; --go: #bdb9a1; --go-hover: #d0cdb8; --go-ink: #14180a; --bg2: #191a0e; --head: #bdb9a1; --head-line: #5e5a32; --panel: #181a0d; --call: #ddd6a8; --path: #a8a075; }
 :root.morski { --kreska: #4fe0c0; --btn: #1a425e; --btn-line: #3a6a86; --btn-hover: #235473; --sel: #0f4f68; --go: #145248; --go-hover: #1a665a; --go-ink: #e6f4fa; --bg2: #16384f; --head: #97bccd; --head-line: #2f5872; --mine: #0e5c58; --panel: #12334a; --call: #ffc857; --path: #86aec2; }
-:root.kremowy { --kreska: #b86f2c; --btn: #e9dcc3; --btn-line: #c4ae8a; --btn-hover: #dfcead; --sel: #ecd6a9; --go: #d5e0cd; --go-hover: #c5d4bb; --go-ink: #3b3028; --bg2: #e8dabe; --head: #84391a; --head-line: #cdbb9c; --mine: #ecd0ae; --panel: #f4ebd9; --call: #5b483a; --path: #6d5c4a; }
-:root.eterion-ciemny { --kreska: #ffd500; --btn: #17305e; --btn-line: #335795; --btn-hover: #1f3f78; --sel: #12418c; --go: #0057d9; --go-hover: #1668e8; --go-ink: #fff; --bg2: #132a52; --head: #ffd500; --head-line: #27457a; --mine: #14448c; --panel: #102448; --call: #f2f5fb; --path: #9fb3d6; }
+:root.stalowy { --kreska: #eceff2; --btn: #6c7680; --btn-line: #99a3ad; --btn-hover: #78848e; --sel: #3b4752; --go: #292f36; --go-hover: #3a444d; --go-ink: #fff; --bg2: #515b64; --head: #f4f6f7; --head-line: #8c97a0; --mine: #444e59; --panel: #545e68; --call: #fff; --path: #e2e8ec; }
 :root.eterion-jasny { --kreska: #0057d9; --btn: #e3ebf7; --btn-line: #aabfe0; --btn-hover: #d4e0f4; --sel: #d6e4fb; --go: #0057d9; --go-hover: #1668e8; --go-ink: #fff; --bg2: #e3ebf7; --head: #0057d9; --head-line: #b9c9e4; --mine: #fff0ad; --panel: #f4f7fc; --call: #0b1c3a; --path: #4a5f85; }
-:root.ciemny { --kreska: #ffab40; --btn: #25292d; --btn-line: #41464b; --btn-hover: #30353a; --sel: #3d2d0e; --go: #6b4a0f; --go-hover: #835a12; --go-ink: #fff; --bg2: #222528; --head: #ffab40; --head-line: #41464b; --mine: #48340f; --panel: #1d2023; --call: #e8e4dc; --path: #8d887f; }
+:root.ciemny { --kreska: #c9ced4; --btn: #25292d; --btn-line: #41464b; --btn-hover: #30353a; --sel: #353b42; --go: #4a5159; --go-hover: #5b636c; --go-ink: #fff; --bg2: #222528; --head: #c9ced4; --head-line: #41464b; --mine: #3a4047; --panel: #1d2023; --call: #e8e4dc; --path: #8d887f; }
 
 /* Płaski wygląd ze zrzutów z APRSdroida: kolory, tła i kreski z palety motywu; czcionek, marginesów i paddingów nie zmienia */
 .plaski input[type=checkbox], .plaski input[type=radio] { accent-color: var(--kreska); }
 .plaski input:not([type=checkbox]):not([type=radio]), .plaski textarea, .plaski select { border-width: 0 0 1px; border-style: solid; border-color: var(--btn-line); border-radius: 0; background-color: var(--bg); color: var(--ink); }
+.stalowy.plaski input:not([type=checkbox]):not([type=radio]), .stalowy.plaski textarea, .stalowy.plaski select { background-color: #6d7781; }
 .plaski input:focus, .plaski textarea:focus, .plaski select:focus { border-color: var(--kreska); }
 .plaski button, .plaski .links a { border-width: 1px 0 0; border-color: var(--btn-line); border-radius: 2px; background: var(--btn); }
 .plaski button:hover, .plaski .links a:hover { background: var(--btn-hover); }
 .plaski button:active, .plaski .links a:active { background: var(--sel); }
 /* główne działanie jak „Rozpocznij raportowanie” */
 .plaski button.main, .plaski #beacon, .plaski #beacon-setup { border-color: var(--btn-line); background: var(--go); color: var(--go-ink); }
+.droid button.main, .droid #beacon, .droid #beacon-setup { border-color: #33b5e5; }
 .plaski #beacon:hover, .plaski #beacon-setup:hover { background: var(--go-hover); }
 .plaski #beacon { border-left: 1px solid var(--btn-line); }
 .plaski .badge { background: var(--kreska); }  /* liczniki depesz i biuletynów: niebieskie z motywu, w innych ich odpowiednik */
-.plaski .filters button[aria-pressed=true] { border-color: var(--kreska); background: var(--btn); color: var(--ink); }
+.plaski .filters button:not(.main)[aria-pressed=true] { border-color: var(--kreska); background: var(--btn); color: var(--ink); }
 .plaski header { box-shadow: inset 0 -2px var(--kreska); }
 .plaski header button, .plaski header .link { border-width: 0; }
 .plaski header .link, .plaski header #quit { background: none; }
@@ -1100,10 +1103,9 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski nav { background: var(--bg); }
 .plaski nav button { border-width: 0 0 3px; border-color: transparent; border-radius: 0; background: none; }
 .plaski nav button[aria-selected=true] { border-color: var(--kreska); }
-.plaski aside { background: linear-gradient(var(--bg) 40%, var(--bg2)); }
+.plaski aside { background: var(--bg); }
 .plaski #stations button, .plaski #weather button, .plaski #telemetry button { border-width: 0; background: transparent; }
 .plaski #stations button:hover, .plaski #weather button:hover, .plaski #telemetry button:hover, .plaski #chats button:hover { background: var(--sel); }
-.plaski #stations button.write { border-width: 1px 0 0; background: var(--btn); }
 .plaski #stations .note { color: var(--net); }
 .plaski #stations .path, .plaski #frames .path { color: var(--path); }
 .plaski .via { background: none; color: var(--radio); }
@@ -1119,6 +1121,11 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski .raw .state { color: var(--call); }
 .plaski .section > summary { border-bottom: 2px solid var(--head-line); color: var(--head); }
 .plaski .section[open] > summary { color: var(--kreska); }
+/* rozwinięta sekcja wyróżnia się w całości, razem z tytułem */
+.plaski .section[open] { background: var(--sel); }
+.droid .section[open] { background: rgba(255, 255, 255, .09); }  /* APRSdroid: tylko lekko jaśniej, tytuł bez własnego pasa */
+.ciemny .section[open] { background: #23272b; }
+.jasny .section[open] { background: #f6f5f3; }  /* jaśniej niż guziki, żeby się od tła odcinały */
 .plaski #frames li { border-left-color: transparent; }
 .plaski #frames button { border: 0; background: none; color: var(--call); }
 .plaski #frames small { color: var(--dim); }
@@ -1131,39 +1138,25 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski #pasek { border-top-color: var(--kreska); background-image: none; }
 .eterion-jasny.plaski header { box-shadow: inset 0 -2px #ffd500; }  /* żółć z ikony na granatowej belce */
 
-/* Motyw APRSdroid ze zrzutów z telefonu (klasa droid): kolory zmierzone, a do tego jego rozkład i czcionki */
+/* Motyw APRSdroid ze zrzutów z telefonu (klasa droid): kolory i czcionki; rozmiary i rozkład jak w każdym motywie */
 :root.droid { --bg: #000; --soft: #282c33; --line: #333; --dim: #bbb; --bar: #000; --ramka: #444444; --radio: #40a440; --net: #8080a4; --bad: #ffb0b0;
-  --kreska: #33b5e5; --btn: #282c33; --btn-line: #3a3d40; --btn-hover: #343941; --sel: #14144c; --go: #1c2c28; --go-hover: #263c36; --go-ink: #fff; --bg2: #292e34; --head: #bbb; --head-line: #444; --mine: #145018; --panel: #282828; --call: #c0c090; --path: #808050; }
-.droid header #own { font-family: "Barlow", "Noto Sans", sans-serif; font-weight: 400; }
-.droid nav button { font-size: calc(11px * var(--t)); }
-
-/* lista stacji: duży znak, odległość nad godziną, opis fioletowy w całości */
-.droid #stations .name { font-weight: 400; }
-.droid #stations .cells small:not(.note) { white-space: pre-line; text-align: center; font-weight: 700; line-height: 1.2; }
-.droid #stations .note { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
-.droid .via { padding: 0 2px; }
-.droid #tab-station h3 { font-weight: 400; }
-.droid .section > summary { font-weight: 700; text-transform: uppercase; }
-
-/* dziennik: godzina i stan nad ramką, cienkie kreski */
-.droid #frames li { border-left-width: 0; padding-left: calc(6px * var(--s)); }
-.droid #frames code, .droid .raw { line-height: 1.3; }
+  --kreska: #33b5e5; --btn: #282c33; --btn-line: #3a3d40; --btn-hover: #343941; --sel: #14144c; --go: #3a3d42; --go-hover: #474b51; --go-ink: #fff; --bg2: #292e34; --head: #bbb; --head-line: #444; --mine: #145018; --panel: #282828; --call: #c0c090; --path: #808050; }
+.droid header #own { font-family: "Barlow", "Noto Sans", sans-serif; }
 .droid #messages li { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-.droid .dialog h2 { padding-bottom: calc(10px * var(--s)); font-weight: 400; }
 .droid #pasek { --p-bg: #000; --p-line: #333; --p-glow: #fff; --p-radio: #40a440; --p-aprsis: #8080a4; --p-nadane: #c0c090; }
-.droid .mark .call, .droid .mark.net .call { font-weight: 400; font-size: calc(15px * var(--t)); text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+.droid .mark .call, .droid .mark.net .call { text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .droid .mark.net .call { color: #000; }
 
-/* Ciemny: ten sam rozkład co APRSdroid, ale bursztyn zamiast niebieskiego i listy w ciepłej szarości */
-:root.aprsdroid.ciemny { --accent: #ffab40; --bg: #16181a; --soft: #222528; --line: #33373b; --ink: #e8e4dc; --dim: #a29d94; --radio: #8fbf6a; --net: #c79ac0; }
+/* Ciemny: barwy APRSdroida, ale bursztyn zamiast niebieskiego i listy w ciepłej szarości */
+:root.aprsdroid.ciemny { --accent: #c9ced4; --bg: #16181a; --soft: #222528; --line: #33373b; --ink: #e8e4dc; --dim: #a29d94; --radio: #8fbf6a; --net: #c79ac0; }
 nav button[aria-selected=true], .aprsdroid nav button[aria-selected=true], .droid nav button[aria-selected=true] { background: var(--lift); }
-.ciemny.mapa-ciemna .leaflet-control-attribution a { color: #ffab40; }
-.ciemny #pasek { --p-glow: #ffab40; --p-nadane: #ff7043; }
-.ciemny #stations .name, .ciemny #weather .name, .ciemny #telemetry .name, .ciemny #chats .name, .ciemny #bulletins .name { color: #ffc680; }
+.ciemny.mapa-ciemna .leaflet-control-attribution a { color: #c9ced4; }
+.ciemny #pasek { --p-glow: #c9ced4; --p-nadane: #e6e9ed; }
+.ciemny #stations .name, .ciemny #weather .name, .ciemny #telemetry .name, .ciemny #chats .name, .ciemny #bulletins .name { color: #e9edf1; }
 .ciemny #stations small, .ciemny #weather small, .ciemny #telemetry small { color: var(--dim); }
 .ciemny #stations .note, .ciemny #weather .note, .ciemny #telemetry .note { color: var(--ink); font-family: "Barlow", "DejaVu Sans", sans-serif; }
 .ciemny #frames code, .ciemny .raw { color: #b9b2a4; }
-.ciemny #frames .nadane code { color: #ffab40; }
+.ciemny #frames .nadane code { color: #e9edf1; }
 
 /* wielkości w Ustawieniach (sekcje Interfejs i Mapa): wiersz −, wartość, + */
 .sizes .line { display: flex; align-items: center; margin: 4px 0; }
@@ -1172,3 +1165,4 @@ nav button[aria-selected=true], .aprsdroid nav button[aria-selected=true], .droi
 .sizes .step, .sizes .now { flex: none; min-width: calc(34px * var(--m)); min-height: calc(28px * var(--m)); padding: 0; }
 .sizes .now { min-width: calc(46px * var(--m)); margin: 0 2px; border-color: transparent; background: none; }
 .sizes button:disabled { opacity: .35; }
+#set-zamulacze h3 { margin: calc(14px * var(--s)) 0 calc(8px * var(--s)); padding-bottom: 2px; border-bottom: 2px solid var(--head-line, var(--line)); color: var(--head, var(--accent)); font-size: inherit; }  /* druga część sekcji „Flood” */

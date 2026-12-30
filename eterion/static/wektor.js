@@ -6,11 +6,10 @@ var wektorSilnik = (function () {
   var DIR = 'mapa-prosta/', MINZ = 4, MAXZ = 18, DETAIL = 10, STREETS = 12;
   var COLORS = {
     jasna: { land: '#f3f1ec', water: '#a9cfe6', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
-    ciemna: { dark: true, land: '#232a2e', water: '#16405a', border: '#9b7fb0', text: '#dbe5e7', road: ['#975c3a', '#8c6d38', '#80743f', '#6d7478', '#535a5f'] },
+    ciemna: { dark: true, land: '#232a2e', water: '#16405a', border: '#9b7fb0', text: '#dbe5e7', road: ['#b5643a', '#a87a34', '#968a3e', '#6d7478', '#535a5f'] },
     wojskowa: { dark: true, land: '#10160b', water: '#0c2320', border: '#6e6b5a', text: '#a8a07a', road: ['#484838', '#3f3f31', '#424028', '#3d3b25', '#2d2d1c'] },
     morska: { dark: true, land: '#0e2a3d', water: '#124a61', border: '#2f8a79', text: '#a9bfca', road: ['#5c5438', '#4e4c3b', '#3d504a', '#33526a', '#254259'] },
-    kremowa: { land: '#f0e6d2', water: '#a9c9c4', border: '#8a5a44', text: '#3b3028', road: ['#c4572e', '#d58436', '#d9a94a', '#b5a180', '#cbbb9d'] },
-    'eterion-ciemna': { dark: true, land: '#132a52', water: '#17478a', border: '#8f7c1e', text: '#a8b6d4', road: ['#635e2f', '#565436', '#474d43', '#37507d', '#2a4470'] },
+    stalowa: { land: '#9ea5ab', water: '#6f9cc0', border: '#7a4f8f', text: '#16202a', road: ['#a9705c', '#b08a62', '#bca870', '#d3d7da', '#c0c5ca'] },
     'eterion-jasna': { land: '#eef4fc', water: '#7fb4e4', border: '#2f6fc4', text: '#1a2d52', road: ['#d9b200', '#c9a400', '#2f63b8', '#8fa6cf', '#b9c9e4'] }
   };
 
