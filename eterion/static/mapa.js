@@ -352,8 +352,7 @@ window.Mapa = function (app) {
   $('temperatury').checked = localStorage.getItem('temperatury') === '1';
   $('dymki').checked = localStorage.getItem('dymki') !== '0';
   $('rozsuwanie').checked = localStorage.getItem('rozsuwanie') !== '0';
-  $('znaki-najechanie').checked = localStorage.getItem('znaki-najechanie') === '1';
-  document.documentElement.classList.toggle('znaki-najechanie', $('znaki-najechanie').checked);
+  showHover();
   $('slady-wiek').value = localStorage.getItem('slady-wiek') || '0';
   $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
   var back = localStorage.getItem('skala-tlo');
@@ -547,7 +546,7 @@ window.Mapa = function (app) {
     return box;
   }
 
-  // Chmurka stacji na mapie tylko po kliknięciu (nie po najechaniu); zamyka ją klik w mapę albo Esc
+  // Chmurka stacji na mapie: po kliknięciu zostaje (zamyka ją klik w mapę albo Esc), po najechaniu, gdy tak wybrano
   var tipped = null;
   function withClose(box) {  // krzyżyk w rogu chmurki; ma stać przed treścią, żeby tekst go opływał
     var x = el('button', 'x-tip', '✕');
@@ -561,7 +560,7 @@ window.Mapa = function (app) {
   }
   function clickTip(m, content) {
     m.bindTooltip(function () { return withClose(content()); }, tipOptions());
-    // Leaflet sam pokazuje chmurkę po najechaniu i po kliknięciu; chmurkę otwiera tylko wybór stacji (openTip)
+    // Leaflet sam pokazuje chmurkę po najechaniu i po kliknięciu; tu otwiera ją tylko openTip
     if (!vector) m.off('mouseover').off('mouseout').off('click');
   }
   function openTip(m) {
@@ -587,7 +586,20 @@ window.Mapa = function (app) {
   }
   function closeTip() {
     if (tipped) tipped.closeTooltip();
-    tipped = null;
+    tipped = peeked = null;
+  }
+  var peeked = null, before = null;  // chmurka z najechania znika po zjechaniu, z kliknięcia zostaje
+  function peek(m) {
+    if ($('najazd').value !== 'chmurka' || tipped === m) return;
+    before = tipped;
+    openTip(m);
+    peeked = m;
+  }
+  function unpeek(m) {
+    if (peeked !== m || tipped !== m) return;
+    peeked = null;
+    if (before && map.hasLayer(before)) openTip(before);
+    else closeTip();
   }
   front.on('click', closeTip);
   front.on('click', function (e) {
@@ -660,7 +672,11 @@ window.Mapa = function (app) {
       m = markers[name] = G.marker([s.lat, s.lon], { keyboard: false, zIndexOffset: level });
       m.level = level;
       clickTip(m, function () { return tip(app.station(name)); });
-      m.on('click', function () { if (!spiderfy(m)) choose(name, m); });
+      m.on('click', function () {
+        if (spiderfy(m)) return;
+        peeked = null;
+        choose(name, m);
+      });
     } else if (!spreadOf(m) && (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon)) {
       m.setLatLng([s.lat, s.lon]);
     }
@@ -696,9 +712,24 @@ window.Mapa = function (app) {
     localStorage.setItem('rozsuwanie', this.checked ? '1' : '0');
     if (!this.checked) collapse();
   };
-  $('znaki-najechanie').onchange = function () {
-    localStorage.setItem('znaki-najechanie', this.checked ? '1' : '0');
-    document.documentElement.classList.toggle('znaki-najechanie', this.checked);
+  /* Po najechaniu na stację jest jeden dymek albo żaden: sam znak (gdy znaków nie widać na stałe) albo chmurka z danymi */
+  function showHover() {
+    var hidden = localStorage.getItem('znaki-najechanie') === '1';
+    var kept = localStorage.getItem('najazd') || (hidden ? 'znak' : 'chmurka');
+    var mode = kept === 'znak' && !hidden ? 'nic' : kept;  // znak widoczny na stałe nie ma czego dodać
+    $('znaki-stale').checked = !hidden;
+    $('najazd').value = mode;
+    $('najazd').querySelector('[value=znak]').disabled = !hidden;
+    document.documentElement.classList.toggle('znaki-najechanie', hidden);
+    document.documentElement.classList.toggle('najazd-znak', mode === 'znak');
+  }
+  $('znaki-stale').onchange = function () {
+    localStorage.setItem('znaki-najechanie', this.checked ? '0' : '1');
+    showHover();
+  };
+  $('najazd').onchange = function () {
+    localStorage.setItem('najazd', this.value);
+    showHover();
   };
   $('dymki').onchange = function () {
     localStorage.setItem('dymki', this.checked ? '1' : '0');
@@ -749,7 +780,7 @@ window.Mapa = function (app) {
     return route;
   }
 
-  // --- po najechaniu na ikonę: droga ostatniej ramki stacji, z kółkami na przystankach ---
+  // --- po najechaniu na ikonę: chmurka (gdy wybrana) i droga ostatniej ramki stacji, z kółkami na przystankach ---
 
   var hover = [], hovered = null;
   function hideRoute() {
@@ -774,15 +805,21 @@ window.Mapa = function (app) {
   }
   function routeOnHover(container) {
     function iconOf(e) { return e.target.closest ? e.target.closest('.leaflet-marker-icon.mark') : null; }
+    function nameOf(icon) { return Object.keys(markers).filter(function (n) { return markers[n].getElement() === icon; })[0]; }
     container.addEventListener('mouseover', function (e) {
       var icon = iconOf(e);
       if (!icon) return;
-      var name = Object.keys(markers).filter(function (n) { return markers[n].getElement() === icon; })[0];
-      if (name) showRoute(name);
+      var name = nameOf(icon);
+      if (!name) return;
+      showRoute(name);
+      peek(markers[name]);
     });
     container.addEventListener('mouseout', function (e) {
       var icon = iconOf(e);
-      if (icon && !icon.contains(e.relatedTarget)) hideRoute();
+      if (!icon || icon.contains(e.relatedTarget)) return;
+      hideRoute();
+      var name = nameOf(icon);
+      if (name) unpeek(markers[name]);
     });
   }
 
@@ -900,28 +937,20 @@ window.Mapa = function (app) {
     var m = G.marker([p[0], p[1]], { keyboard: false, zIndexOffset: vector ? 0 : -1000 });
     m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18 * scales.l, 18 * scales.l], html: dot }));
     clickTip(m, function () { return pointTip(name, Math.max(0, tracks[name].points.indexOf(p))); });
-    var before = null, hovering = false;  // chmurka z najechania znika po zjechaniu, z kliknięcia zostaje
     m.on('click', function () {
-      hovering = false;
+      peeked = null;
       app.select(name, false, p[2]);
       openTip(m);
     });
     m.spot = name + ' ' + p[0] + ' ' + p[1];
     m.addTo(map);
-    m.getElement().addEventListener('mouseenter', function () {
-      if (tipped === m) return;
-      before = tipped;
-      hovering = true;
-      openTip(m);
-    });
-    m.getElement().addEventListener('mouseleave', function () {
-      if (!hovering || tipped !== m) return;
-      hovering = false;
-      if (before && map.hasLayer(before)) openTip(before);
-      else closeTip();
-    });
+    m.getElement().addEventListener('mouseenter', function () { peek(m); });
+    m.getElement().addEventListener('mouseleave', function () { unpeek(m); });
     // wybór stacji rysuje punkty od nowa (inny kolor, pełny ślad z programu): otwarta chmurka przechodzi na nowy punkt
-    if (tipped && tipped.spot === m.spot) openTip(m);
+    if (tipped && tipped.spot === m.spot) {
+      if (peeked === tipped) peeked = m;
+      openTip(m);
+    }
     return m;
   }
   function drawDots() {
