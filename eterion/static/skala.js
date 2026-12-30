@@ -1,6 +1,6 @@
 'use strict';
 // Podziałka mapy: kilometry u góry, mile pod spodem, obie od tego samego zera i z tą samą liczbą.
-// W pionowej („Podziałka pionowa”) mile stoją z lewej, kilometry z prawej, osiami do siebie, z zerem na dole. Każdą można wyłączyć osobno. Dłuższa (mile) zajmuje przy 100% do 65% szerokości mapy; „Skala” w „Wymiarach” zmienia
+// W pionowej („Podziałka pionowa”) mile stoją z lewej, kilometry z prawej, osiami do siebie, z zerem na dole. Każdą można wyłączyć osobno. Dłuższa (mile) zajmuje przy 100% do 45% szerokości mapy; „Skala” w „Wymiarach” zmienia
 // długość, liczby i kreski. Jedna dla obu silników; kolory ma w style.css wg kolorów mapy.
 window.Skala = function () {
   var MILE = 1609.344;
@@ -58,7 +58,7 @@ window.Skala = function () {
     miles.row.hidden = !show.miles;
     box.hidden = !show.km && !show.miles;
     if (!width || box.hidden) return;
-    var most = Math.max(0.3 * width, Math.min(0.65 * size * width, width - 5 * font));  // zapas na margines i skrajne liczby
+    var most = 0.7 * Math.max(0.3 * width, Math.min(0.65 * size * width, width - 5 * font));  // zapas na margines i skrajne liczby
     var metre = 40075016 * Math.cos(map.getCenter().lat * Math.PI / 180) / (256 * Math.pow(2, map.getZoom()));  // w 1 px
     var total = nice(most * metre / MILE);
     fill(miles, total, MILE, 'mi', metre, font, show.pion);
