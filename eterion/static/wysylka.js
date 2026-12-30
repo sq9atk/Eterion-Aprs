@@ -389,8 +389,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   /* Biblioteka: oryginały wysłanych obrazków leżą na komputerze z radiem, na liście są miniatury */
   function showLibrary(list) {
     var box = $('image-library');
-    box.textContent = '';
-    $('image-library-part').hidden = !list.length;
+    while (box.children.length > 3) box.removeChild(box.lastElementChild);  // trzy pierwsze kwadraty są z programu, bez „×”
     list.forEach(function (p) {
       var item = el('span'), b = el('button'), img = el('img'), name = encodeURIComponent(p.name);
       b.type = 'button';
@@ -401,20 +400,18 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
       b.appendChild(img);
       item.appendChild(b);
       item.appendChild(Pomoc.cross('image ' + p.name, Jezyk.t('Usuń z biblioteki'), function (x) {
-        api('/api/library/delete', { name: p.name }).then(loadLibrary, Pomoc.failed(x));
+        api('/api/library/delete', { name: p.name }).then(function () {
+          if (b.getAttribute('aria-pressed') === 'true') useDefault();  // skasowany był właśnie wybrany
+          loadLibrary();
+        }, Pomoc.failed(x));
       }));
       box.appendChild(item);
     });
   }
   function loadLibrary() { api('/api/library').then(showLibrary, function () { showLibrary([]); }); }  // starszy serwer jej nie ma
   $('image-library').onclick = function (e) {
-    var b = e.target.closest('button[data-name]'), mine;
-    if (!b) return;
-    mine = ++wanted;
-    markPick(b);
-    imageForm.file.value = '';
-    original = null;  // już jest w bibliotece
-    loadPhoto('/api/library/' + encodeURIComponent(b.dataset.name), function () { return mine === wanted; }, function () {});
+    var b = e.target.closest('button[data-name]');
+    if (b && b !== $('image-none')) pick(b, b.dataset.name ? '/api/library/' + encodeURIComponent(b.dataset.name) : 'obrazek.svg');
   };
   function base64Of(file) {
     return new Promise(function (done, fail) {
@@ -438,8 +435,6 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     markPick(null);
     imageForm.caption.value = '';
     imageTo = peer;
-    wanted++;
-    photo = ready = original = null;
     loadLibrary();
     turned = 0;
     inverted = false;
@@ -449,10 +444,20 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     resetZoom();
     restoreChoices();
     $('image-title').textContent = Jezyk.t('Wyślij obrazek do {0}').replace('{0}', peer);
-    usePhoto('tekst');  // bez zdjęcia sam napis na tle
-    imageInfo(Jezyk.t('Rozmówca też musi używać aktualnego Eterion APRS.'));
+    $('image-ok').title = Jezyk.t('Rozmówca też musi używać aktualnego Eterion APRS.');
+    useDefault();
     $('image-dialog').hidden = false;
     $('image-pick').focus();
+  }
+  /* Plansza testowa z programu, gdy nic innego nie wybrano: widać na niej, co robi każdy rodzaj kwantyzacji */
+  function useDefault() { pick($('image-default'), 'obrazek.svg'); }
+  /* Gotowy obrazek zamiast własnego pliku: z biblioteki albo z programu */
+  function pick(button, url) {
+    var mine = ++wanted;
+    markPick(button);
+    imageForm.file.value = '';
+    original = null;
+    loadPhoto(url, function () { return mine === wanted; }, function () {});
   }
   function openWith(peer, file) { open(peer); useFile(file); }
   function useFile(file) {
@@ -465,6 +470,13 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   }
   $('image-pick').onclick = function () { imageForm.file.click(); };  // samo pole jest ukryte
   imageForm.file.onchange = function () { useFile(this.files[0]); };
+  $('image-none').onclick = function () {
+    wanted++;
+    markPick(this);
+    imageForm.file.value = '';
+    original = null;
+    usePhoto('tekst');
+  };
   /* Zdjęcie upuszczone na element, inaczej przeglądarka otworzyłaby je zamiast programu. Przeciągany tekst
      zostaje, jak był. `before` otwiera okienko, gdy jeszcze go nie ma. */
   function dropTarget(node, before) {

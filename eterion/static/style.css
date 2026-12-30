@@ -95,8 +95,10 @@ header #fullscreen { flex: none; }
 .picks { display: flex; flex-wrap: wrap; margin: calc(6px * var(--s)) 0 calc(4px * var(--s)); }
 .picks button { width: calc(46px * var(--u)); height: calc(46px * var(--u)); margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; padding: 2px; font-size: calc(12px * var(--t)); line-height: 1.1; }
 .picks button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.picks img { display: block; width: 100%; height: 100%; background: #fff; }
-#image-library { max-height: calc(108px * var(--u)); overflow-y: auto; padding-top: 6px; }
+.picks img, #image-none::after { display: block; width: 100%; height: 100%; background: #fff; }
+#image-none::after { content: ''; }
+#image-pick { font-size: calc(24px * var(--t)); }
+#image-library { padding-top: 6px; }
 #image-library span { position: relative; margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; }
 #image-library span button:first-child { display: block; margin: 0; }
 #image-library img { object-fit: contain; }

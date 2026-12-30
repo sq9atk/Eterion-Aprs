@@ -82,10 +82,12 @@
 <div id="image-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="image-title">
     <h2 id="image-title">Wyślij obrazek</h2>
-    <div id="image-library-part" hidden>
-      <div id="image-library" class="picks"></div>
+    <div id="image-library" class="picks">
+      <span><button type="button" id="image-pick" title="Wybierz obrazek z dysku (można też przeciągnąć go na to okno)" aria-label="Wybierz obrazek">+</button></span>
+      <span><button type="button" id="image-none" data-name="" title="Bez zdjęcia: sam napis na tle" aria-label="Bez zdjęcia"></button></span>
+      <span><button type="button" id="image-default" data-name="" title="Domyślny obrazek" aria-label="Domyślny obrazek"><img src="obrazek.svg" alt=""></button></span>
     </div>
-    <div class="row"><button type="button" id="image-pick" title="Można też przeciągnąć zdjęcie na to okno">Wybierz obrazek</button><input type="file" name="file" accept="image/*" hidden></div>
+    <input type="file" name="file" accept="image/*" hidden>
     <div id="image-work" hidden>
       <div class="look">
         <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas><div class="tune"><span title="Jasność obrazka"><span class="name"><svg class="ico" aria-hidden="true"><use xlink:href="#i-jasnosc"/></svg><b id="image-light-level">0</b></span><button type="button" id="image-light-down" title="Ciemniej" aria-label="Ciemniej">−</button><button type="button" id="image-light-up" title="Jaśniej" aria-label="Jaśniej">+</button></span><span title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa też przy rysunku."><span class="name"><svg class="ico" aria-hidden="true"><use xlink:href="#i-hdr"/></svg><b id="image-hdr-level">0</b></span><button type="button" id="image-hdr-down" title="Słabszy HDR" aria-label="Słabszy HDR">−</button><button type="button" id="image-hdr-up" title="Mocniejszy HDR" aria-label="Mocniejszy HDR">+</button></span></div><div class="zoom" title="Powiększanie kadru. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki."><span id="image-size"></span><span class="name" title="Powiększenie"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg><b id="image-zoom-level">100%</b></span><button type="button" id="image-zoom-out" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" aria-label="Powiększ">+</button></div></div>
