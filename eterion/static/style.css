@@ -177,6 +177,8 @@ nav { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
 nav button { flex: 1 1 15%; white-space: nowrap; font-size: calc(14px * var(--t)); padding: calc(10px * var(--s) + 16px * (var(--u, 1) - 1)) calc(2px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(2px * var(--s)); border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--dim); }
 nav button[aria-selected=true] { border-color: var(--accent); color: var(--ink); }
 nav b { font-weight: normal; color: var(--dim); }
+:root:not(.ciasne) nav::after { content: ""; order: 1; flex: 0 0 100%; }  /* „Ramki” zaczynają drugi wiersz zakładek */
+:root:not(.ciasne) nav button[data-tab=frames], :root:not(.ciasne) nav button[data-tab=frames] ~ button { order: 2; }
 .tab { flex: 1; overflow-y: auto; min-height: 0; }
 .tab ul { list-style: none; margin: 0; padding: 0; }
 .filters { display: flex; padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }
@@ -916,10 +918,9 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 :root.mini .dialog .move, :root.mini .dialog .shut { top: calc(2px * var(--u)); }
 :root.mini .dialog h2 { margin-top: -3px; padding-bottom: calc(10px * var(--s) + 3px); }
 /* w telefonie szukajka ma własny, drugi wiersz */
-.mini header #fullscreen { margin-left: auto; }
+.mini header #fullscreen { order: 4; margin-left: auto; margin-top: calc(6px * var(--s)); }
 .mini header::after { content: ""; order: 1; flex: 0 0 100%; }  /* tu łamie się belka */
 .mini #search-box { order: 2; flex: 1 1 96px; max-width: none; margin: calc(6px * var(--s)) 0 0; }
-.mini header #beacon-state, .mini header #lost { order: 3; flex: 0 1 auto; max-width: 60%; margin-top: calc(6px * var(--s)); }  /* komunikaty obok szukajki */
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
 .radios { margin: calc(8px * var(--s)) 0; }
