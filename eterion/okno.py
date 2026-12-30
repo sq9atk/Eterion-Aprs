@@ -175,10 +175,11 @@ def list_place(y, height, wanted, pointer, top, bottom):
 
 
 def _whole_list(popup, Gdk, Gtk):
-    """Rozciąga listę pola wyboru na wszystkie pozycje.
+    """Daje liście pola wyboru wysokość jej pozycji, jeśli tyle mieści się na ekranie.
 
-    WebKit daje jej najwyżej 1/3 ekranu, a w motywach z wyższymi wierszami (np. BlackMATE) liczy wiersz za nisko
-    i ucina nawet krótką listę. Przy dole ekranu potrafi też wypuścić ją poza ekran.
+    WebKit daje jej najwyżej 1/3 ekranu i liczy wiersz za nisko, więc pasek przewijania wyskakuje już przy kilku
+    pozycjach, a przy dwóch zostaje pusty wiersz (najmniejsza wysokość paska). Przy dole ekranu potrafi też
+    wypuścić listę poza ekran.
     """
     if not isinstance(popup, Gtk.Window) or popup.get_window_type() != Gtk.WindowType.POPUP:
         return
@@ -187,17 +188,17 @@ def _whole_list(popup, Gdk, Gtk):
     scrolled = popup.get_child()
     if not isinstance(scrolled, Gtk.ScrolledWindow) or not isinstance(scrolled.get_child(), Gtk.TreeView):
         return
-    missing = scrolled.get_child().get_preferred_height()[1] - scrolled.get_vadjustment().get_page_size()
     x, y = popup.get_position()
     width, height = popup.get_size()
+    frame = height - int(scrolled.get_vadjustment().get_page_size())
+    wanted = scrolled.get_child().get_preferred_height()[1] + frame
     screen = popup.get_screen()
     pointer = screen.get_root_window().get_pointer()[2]
     area = screen.get_monitor_workarea(screen.get_monitor_at_point(x, y))
-    place = list_place(y, height, height + max(0, int(missing)), pointer, area.y, area.y + area.height)
-    if place == (y, height):
-        return
-    y, size = place
-    scrolled.set_min_content_height(max(1, scrolled.get_min_content_height() + size - height))
+    y, size = list_place(y, height, wanted, pointer, area.y, area.y + area.height)
+    if size >= wanted:  # bez paska nie obowiązuje jego najmniejsza wysokość
+        scrolled.set_policy(scrolled.get_policy()[0], Gtk.PolicyType.NEVER)
+    scrolled.set_min_content_height(max(1, size - frame))
     popup.set_size_request(width, size)
     popup.resize(width, size)
     popup.move(x, y)
