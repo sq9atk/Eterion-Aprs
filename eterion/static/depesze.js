@@ -256,7 +256,7 @@ window.Depesze = function (app) {
   // pierwsza jest pełna, czyli nie zmieściłoby się w niej już pierwsze słowo następnej. Tak dzieli `split` w chat.py.
   var LIMIT = 67;
   function follows(a, b) {
-    return +b.number === +a.number % 99999 + 1 && Math.abs(b.ts - a.ts) < (a.dir === 'out' ? 2 : 3600) &&
+    return +b.number === +a.number % 99999 + 1 && a.mine === b.mine && Math.abs(b.ts - a.ts) < (a.dir === 'out' ? 2 : 3600) &&
       (a.text.length === LIMIT || a.text.length < LIMIT && a.text.length + 1 + b.text.split(' ')[0].length > LIMIT);
   }
   function glue(rows) {
@@ -329,7 +329,7 @@ window.Depesze = function (app) {
     bubbles().forEach(function (m) {
       var li = el('li', m.dir), state = '', parts = m.image || m.packed;
       // z lewej godzina i droga, z prawej pakiety i znak nadawcy: mój albo rozmówcy
-      var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? app.config().call : ''));
+      var who = li.appendChild(el('div', 'kto')), name = who.appendChild(el('b', '', m.dir === 'out' ? m.mine || app.config().call : ''));
       if (m.dir !== 'out') name.appendChild(stationLink(chatPeer));
       var remove = el('button', 'usun', '✕');
       remove.type = 'button';
@@ -367,6 +367,8 @@ window.Depesze = function (app) {
       var left = who.appendChild(el('span', 'lewa'));
       left.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
       ways(left, route, m.dir);
+      // depesza na znak beacona: na który przyszła
+      if (m.dir !== 'out' && m.mine) left.appendChild(el('span', 'godzina', Jezyk.t('na') + ' ' + m.mine));
       who.appendChild(packetsButton(m.rows.map(function (r) { return r.id; }).join(','), m.dir === 'in'));
       who.appendChild(name);
       who.appendChild(remove);  // ✕ w samym rogu chmurki, reszta przed nim

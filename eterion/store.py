@@ -59,6 +59,10 @@ class Store(object):
             self.db.execute('ALTER TABLE messages ADD COLUMN route TEXT')
         except sqlite3.OperationalError:
             pass
+        try:  # bazy sprzed depesz na znaki beaconów; NULL to znak stacji
+            self.db.execute('ALTER TABLE messages ADD COLUMN mine TEXT')
+        except sqlite3.OperationalError:
+            pass
         try:  # bazy sprzed wyboru „eter” / „net” dla rozmowy
             self.db.execute('ALTER TABLE chats ADD COLUMN ways TEXT')
         except sqlite3.OperationalError:
@@ -194,7 +198,7 @@ class Store(object):
 
     # --- rozmowy ---
 
-    COLUMNS = ('id', 'peer', 'dir', 'ts', 'text', 'number', 'state', 'source', 'tries', 'due', 'route')
+    COLUMNS = ('id', 'peer', 'dir', 'ts', 'text', 'number', 'state', 'source', 'tries', 'due', 'route', 'mine')
 
     def _messages(self, where, args):
         rows = self._rows('SELECT {}, (SELECT data FROM images WHERE message_id=messages.id) FROM messages {}'.format(
@@ -222,12 +226,12 @@ class Store(object):
         return self._messages('WHERE dir=\'out\' AND state IN ({}) ORDER BY id'.format(
             ','.join('?' * len(states))), tuple(states))
 
-    def add_message(self, peer, direction, ts, text, number, state, source, route=None):
+    def add_message(self, peer, direction, ts, text, number, state, source, route=None, mine=None):
         with self.lock:
             self.db.execute('INSERT OR IGNORE INTO chats(peer) VALUES(?)', (peer,))
             cur = self.db.execute(
-                'INSERT INTO messages(peer, dir, ts, text, number, state, source, route) VALUES(?,?,?,?,?,?,?,?)',
-                (peer, direction, ts, text, number, state, source, route))
+                'INSERT INTO messages(peer, dir, ts, text, number, state, source, route, mine) VALUES(?,?,?,?,?,?,?,?,?)',
+                (peer, direction, ts, text, number, state, source, route, mine))
             self.db.commit()
         return self.message(cur.lastrowid)
 
@@ -258,6 +262,11 @@ class Store(object):
         rows = self._messages('WHERE state IN ({}) AND id IN (SELECT message_id FROM images) ORDER BY id'.format(
             ','.join('?' * len(states))), tuple(states))
         return [(row, self.image(row['id'])) for row in rows]
+
+    def last_mine(self, peer):
+        """Który mój znak był w ostatniej depeszy tej rozmowy; None to znak stacji."""
+        rows = self._rows('SELECT mine FROM messages WHERE peer=? ORDER BY id DESC LIMIT 1', (peer,))
+        return rows[0][0] if rows else None
 
     def seen_message(self, peer, text, number, since):
         """Id ostatniej takiej samej odebranej depeszy albo None."""

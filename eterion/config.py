@@ -202,7 +202,8 @@ def _beacons(items, main):
             'lat': round(_number(item['lat'], -90, 90, 'Szerokość', float), 6),
             'lon': round(_number(item['lon'], -180, 180, 'Długość', float), 6),
             'minutes': _number(item.get('minutes', 30), 10, 1440, 'Odstęp beacona'),
-            'radio': bool(item.get('radio')), 'net': bool(item.get('net')), 'enabled': bool(item.get('enabled'))}
+            'radio': bool(item.get('radio')), 'net': bool(item.get('net')), 'enabled': bool(item.get('enabled')),
+            'messages': bool(item.get('messages', True))}  # odbieraj depesze na ten znak
         if entry['enabled'] and not (entry['radio'] or entry['net']):
             raise ConfigError('Beacon {}: zaznacz eter lub net'.format(call))
         out.append(entry)

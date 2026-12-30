@@ -10,7 +10,7 @@ import traceback
 from . import beacon, bitmap, config as cfg, query, tekst
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
-from .chat import Chat, split
+from .chat import Chat, parse, split
 from .store import FRAME_DAYS
 from .decode import decode, finite
 from .digis import Digis, used_hops, real
@@ -152,7 +152,7 @@ class Engine(object):
                 link.stop()
         for call, args in wanted.items():
             if call not in self.beacon_links:
-                link = self.beacon_links[call] = BeaconLink(*args)
+                link = self.beacon_links[call] = BeaconLink(*args, on_frame=self._on_beacon_frame)
                 link.args = args
                 link.start()
 
@@ -324,6 +324,10 @@ class Engine(object):
     def _own_calls(self):
         return set([self.config['call']] + [b['call'] for b in self.config['beacons']]) - {''}
 
+    def message_calls(self):
+        """Znaki, na które przyjmujemy depesze: stacji i włączonych beaconów z „Odbieraj depesze”."""
+        return set([self.config['call']] + [b['call'] for b in self.config['beacons'] if b['enabled'] and b['messages']]) - {''}
+
     def _own_frames(self):
         """Ostatnia ramka każdego mojego znaku: moje ramki nie są stacjami, a dymek ma pokazać ich czas i ścieżkę."""
         return dict((c, f) for c in self._own_calls() for f in self.store.frames(1, c))
@@ -445,6 +449,15 @@ class Engine(object):
         if self.via() == 'aprsis':
             return ['aprsis']
         return ['radio', 'aprsis'] if getattr(self.links.get('aprsis'), 'verified', False) else ['radio']
+
+    def ways_for(self, src):
+        """Drogi nadawania ze znaku `src`: inny znak niż stacji idzie przez internet własnym logowaniem."""
+        if cfg.base(src) == cfg.base(self.config['call']):
+            return self.ways()
+        ways = [] if self.via() == 'aprsis' else ['radio']
+        if getattr(self.beacon_links.get(cfg.base(src)), 'verified', False):
+            ways.append('aprsis')
+        return ways
 
     def transmit(self, info, path, message_id=None, ways=None, src=None):
         """Oddaje własną ramkę Direwolfowi, który sam czeka na wolny kanał i kluczuje radio, i serwerowi
@@ -773,7 +786,7 @@ class Engine(object):
                 show = self.chat.images.packets if row['dir'] == 'out' else self.chat.images.received
                 return show(row, image)
             # zwykła depesza: ramki, które naprawdę poszły albo przyszły, każda próba i droga osobno
-            to = row['peer'] if row['dir'] == 'out' else self.config['call']
+            to = row['peer'] if row['dir'] == 'out' else row['mine'] or self.config['call']
             wanted = ':{:<9}:{}'.format(to, row['text']) + ('{' + row['number'] if row['number'] else '')
             ours = row['dir'] == 'out'
             frames = self.store.frames_between(row['ts'] - 60, row['ts'] + 3600)
@@ -796,6 +809,8 @@ class Engine(object):
         self._not_blocked(peer)
         text = str(text)
         size = self.message_size(text, data)
+        if self.chat.own(peer) != self.config['call']:  # rozmowa ze znaku beacona: bez kompresji
+            data = dict(data, packed=False)
         packed = data.get('packed') is True and size['packed'] and (size['plain'] is None or size['packed'] < size['plain'])
         if not packed and size['plain'] is None:
             raise cfg.ConfigError('Depesza jest za długa: bez kompresji najwyżej {} znaków, z kompresją {}'.format(MAX_PLAIN, tekst.MAX_CHARS))
@@ -864,6 +879,8 @@ class Engine(object):
         peer = self._peer(peer)
         self._may_transmit()
         self._not_blocked(peer)
+        if self.chat.own(peer) != self.config['call']:
+            raise cfg.ConfigError('Obrazki idą tylko ze znaku stacji, a w tej rozmowie piszesz ze znaku beacona')
         width, height, bits, levels = self.picture(data)
         long = self._frame_length(data)
         self._chat_open(peer)
@@ -933,6 +950,13 @@ class Engine(object):
     def on_state(self, source, state, text):
         self.states[source] = {'state': state, 'text': text}
         self._publish('link', dict(self.states[source], source=source))
+
+    def _on_beacon_frame(self, source, frame):
+        """Z logowania dodatkowego beacona bierzemy tylko depesze na moje znaki, reszta to nie nasz odbiór."""
+        report = decode(frame)
+        parsed = report['kind'] == 'wiadomosc' and parse(report['body'])
+        if parsed and parsed[0] != self.config['call'] and parsed[0] in self.message_calls():
+            self.on_frame(source, frame)
 
     def on_frame(self, source, frame):
         now = time.time()

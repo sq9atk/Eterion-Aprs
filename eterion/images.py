@@ -172,7 +172,7 @@ class Images(object):
 
     def _transmit(self, peer, path, text):
         info = ':{:<9}:{}'.format(peer, text)
-        ways = self.engine.chat.ways(peer)
+        ways = self.engine.chat.ways(peer, self.engine.config['call'])
         if len(info) > MAX_INFO:
             ways = [way for way in ways if way == 'radio']
         return self.engine.transmit(info, path, ways=ways)
@@ -421,6 +421,10 @@ class Images(object):
         return True
 
     # --- wejścia ---
+
+    @staticmethod
+    def is_frame(text):
+        return any(p.match(text) for p in (START, TEXT, OTHER))
 
     def receive(self, source, peer, text, now, route=None):
         """True, gdy to ramka obrazka, a nie zwykła wiadomość."""

@@ -263,13 +263,13 @@ class AprsIsLink(Link):
 class BeaconLink(AprsIsLink):
     """Osobne logowanie do APRS-IS dla beaconów z innym znakiem niż stacja: passcode obejmuje tylko jeden znak.
 
-    Tylko nadaje. Loguje się z końcówką -BN, bo serwer rozłącza starsze połączenie o tym samym znaku, a ta stacja
+    Od serwera dostaje depesze na ten znak i przekazuje je do `on_frame`. Loguje się z końcówką -BN, bo serwer rozłącza starsze połączenie o tym samym znaku, a ta stacja
     może pracować na innym komputerze.
     """
 
-    def __init__(self, host, port, call, passcode):
+    def __init__(self, host, port, call, passcode, on_frame=lambda *args: None):
         login = call + '-BN' if len(call) <= 6 else call
-        super(BeaconLink, self).__init__(host, port, lambda *args: None, lambda *args: None, login, None, None, None, passcode)
+        super(BeaconLink, self).__init__(host, port, on_frame, lambda *args: None, login, None, None, None, passcode)
 
     def refused(self):
         """Serwer odpowiedział, że passcode jest zły."""

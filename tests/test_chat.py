@@ -253,3 +253,43 @@ class ChatTest(unittest.TestCase):
         self.assertEqual(config.valid_path(''), '')
         for bad in ('WIDE7-7', 'WIDE1-1,WIDE3-3', 'A B', 'WIDE2-1*', ','.join(['A'] * 9)):
             self.assertRaises(config.ConfigError, config.valid_path, bad)
+
+
+class BeaconMessageTest(unittest.TestCase):
+    """Depesze na znaki beaconów."""
+
+    setUp, hear, run_for, sent = ChatTest.setUp, ChatTest.hear, ChatTest.run_for, ChatTest.sent
+
+    def beacons(self, **extra):
+        item = dict({'call': 'SP3ABC-5', 'lat': 52.4, 'lon': 16.9, 'radio': True, 'enabled': True}, **extra)
+        self.engine.set_beacons([item])
+        self.link = self.engine.links['radio'] = FakeLink()
+
+    def test_received_confirmed_and_answered_with_beacon_call(self):
+        self.beacons()
+        self.hear(':SP3ABC-5 :cześć{7')
+        row, = self.engine.store.messages('SQ9XYZ')
+        self.assertEqual((row['text'], row['mine']), ('cześć', 'SP3ABC-5'))
+        self.assertEqual([(f.src, f.info.decode()) for f in self.link.out], [('SP3ABC-5', ':SQ9XYZ   :ack7')])
+        self.link.out = []
+        self.engine.chat_send('SQ9XYZ', 'hej')
+        self.run_for(5)
+        reply, = self.link.out
+        number = reply.info.decode().rpartition('{')[2]
+        self.assertEqual(reply.src, 'SP3ABC-5')
+        self.hear(':SP3ABC-5 :ack' + number)
+        self.assertEqual(self.engine.store.messages('SQ9XYZ')[-1]['state'], 'potwierdzono')
+
+    def test_message_to_station_switches_conversation_back(self):
+        self.beacons()
+        self.hear(':SP3ABC-5 :a{1')
+        self.hear(':SP3ABC-1 :b{2')
+        self.assertIsNone(self.engine.store.messages('SQ9XYZ')[-1]['mine'])
+        self.assertEqual(self.engine.chat.own('SQ9XYZ'), 'SP3ABC-1')
+
+    def test_ignored_when_unticked_or_beacon_off(self):
+        for extra in ({'messages': False}, {'enabled': False}):
+            self.beacons(**extra)
+            self.hear(':SP3ABC-5 :cześć{7')
+            self.assertEqual(self.engine.store.messages('SQ9XYZ'), [])
+            self.assertEqual(self.link.out, [])

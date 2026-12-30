@@ -115,19 +115,23 @@ window.Beacony = function (app) {
     var call = app.getCall(fields.call, fields.ssid).toUpperCase().split('-')[0];
     return !!call && call !== app.config().call.split('-')[0];
   }
-  function showPasscode() { $('beacon-passcode').hidden = !foreign() || !fields.net.checked; }
+  function showFields() {
+    $('beacon-passcode').hidden = !foreign() || !fields.net.checked;
+    // depesze na znak stacji przychodzą zawsze
+    $('beacon-messages').hidden = app.getCall(fields.call, fields.ssid).toUpperCase() === app.config().call;
+  }
   function show(i) {
     var config = app.config(), items = list(), base = config.call.split('-')[0];
     var taken = items.some(function (x) { return x.call === config.call; });  // nowy dostaje znak stacji, jeżeli jest wolny
     var b = items[i] || { call: taken ? base : config.call, symbol: '/-', comment: '', path: config.path,
-      minutes: 30, radio: true, net: true, enabled: true, lat: config.lat, lon: config.lon };
+      minutes: 30, radio: true, net: true, enabled: true, messages: true, lat: config.lat, lon: config.lon };
     edited = i;
     form.reset();
     app.setCall(fields.call, fields.ssid, b.call);
     ['comment', 'path', 'minutes', 'symbol'].forEach(function (k) { fields[k].value = b[k]; });
-    ['radio', 'net', 'enabled'].forEach(function (k) { fields[k].checked = b[k]; });
+    ['radio', 'net', 'enabled', 'messages'].forEach(function (k) { fields[k].checked = b[k]; });
     fields.passcode.value = b.passcode || '';
-    showPasscode();
+    showFields();
     icons.show(b.symbol);
     $('beacon-symbols').open = false;
     $('beacon-delete').hidden = i < 0;
@@ -144,8 +148,8 @@ window.Beacony = function (app) {
   }
 
   app.callFields(fields.call, fields.ssid);
-  form.addEventListener('input', showPasscode);
-  form.addEventListener('change', showPasscode);
+  form.addEventListener('input', showFields);
+  form.addEventListener('change', showFields);
   var paths = app.pathPicker(fields.path.parentNode, fields.path, null, true);
   $('beacon-add').onclick = function () { show(-1); };
   $('beacon-close').onclick = close;
@@ -159,7 +163,8 @@ window.Beacony = function (app) {
     e.preventDefault();
     var entry = { call: app.getCall(fields.call, fields.ssid).toUpperCase(), comment: fields.comment.value, path: fields.path.value,
       minutes: fields.minutes.value, symbol: fields.symbol.value, passcode: foreign() ? fields.passcode.value.trim() : '',
-      radio: fields.radio.checked, net: fields.net.checked, enabled: fields.enabled.checked, lat: at.lat, lon: at.lon };
+      radio: fields.radio.checked, net: fields.net.checked, enabled: fields.enabled.checked,
+      messages: fields.messages.checked, lat: at.lat, lon: at.lon };
     var items = list();
     if (edited < 0) items.push(entry); else items[edited] = entry;
     done(save(items));
