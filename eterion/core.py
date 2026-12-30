@@ -64,6 +64,7 @@ class Engine(object):
         self.config_path = config_path
         self.journal = journal
         self.lock = threading.RLock()
+        self.previews = 0  # numer ostatnio zamówionego podglądu obrazka
         self.config_lock = threading.RLock()
         self.links = {}
         self.beacon_links = {}  # znak bez SSID -> BeaconLink, dla beaconów z innym znakiem niż stacja
@@ -829,14 +830,20 @@ class Engine(object):
         return cfg._number(data.get('long', 0), 0, len(PARTS) - 1, 'Długość ramek')
 
     @staticmethod
-    def _encoded(data, width, height, bits, levels):
-        return bitmap.encode(width, height, bits, levels, data.get('strong') is True)[1]
+    def _encoded(data, width, height, bits, levels, stale=None):
+        return bitmap.encode(width, height, bits, levels, data.get('strong') is True, stale)[1]
 
     def image_size(self, data):
         """Ile ramek zajmie obrazek i ile sekund potrwa, bez powtórek."""
         width, height, bits, levels = self.picture(data)
         long = self._frame_length(data)
-        parts = part_count(self._encoded(data, width, height, bits, levels), long)
+        self.previews += 1  # nowy podgląd przerywa liczenie poprzedniego
+        mine = self.previews
+        try:
+            text = self._encoded(data, width, height, bits, levels, lambda: self.previews != mine)
+        except bitmap.Stale:
+            raise cfg.ConfigError('Przeliczanie przerwane, bo jest nowsze')
+        parts = part_count(text, long)
         way = self._image_way(self._chat_ways(data['ways']) if 'ways' in data else None)
         if PARTS[long] > MAX_INFO and way == 'aprsis':
             way = 'tylko-radio'

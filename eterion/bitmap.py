@@ -4,6 +4,10 @@ Czarno-biały (2 odcienie) to bajty po 8 punktów, wierszami bez dopełniania, 1
 W szarościach (3-6 odcieni) to bajt na punkt: 0 biały, odcienie-1 czarny.
 """
 import binascii
+import os
+import subprocess
+import sys
+import threading
 import math
 from bisect import bisect_left
 
@@ -380,29 +384,99 @@ def from_text(text):
 # Ostatnie wyniki: ten sam obrazek liczy podgląd, a potem wysłanie. Nie functools.lru_cache, bo w Pythonie 3.5
 # wysypuje się KeyError, gdy dwa wątki liczą naraz.
 _last = []
+_busy = threading.Lock()  # liczy się jeden obrazek naraz, i tak zajmuje wszystkie rdzenie
+APART = 200 * 200  # od tylu punktów każdy sposób zapisu liczy osobny proces; mniejsze szybciej policzyć na miejscu
 
 
-def encode(width, height, bits, levels=2, strong=False):
-    """(sposób zapisu, tekst): najkrótszy z możliwych. '0' to obrazek bez kompresji.
+class Stale(Exception):
+    """Wynik nie jest już potrzebny."""
 
-    `strong` dokłada do wyboru MIXED."""
-    key = width, height, bits, levels, strong
+
+def _candidate(width, height, bits, levels, codec):
+    if codec == MIXED:
+        return _mixed(width, height, bits) if levels == 2 else _mixed_gray(width, height, levels, bits)
+    return _pack(width, height, bits, codec) if levels == 2 else _pack_gray(width, height, levels, bits, codec)
+
+
+def child():
+    """Jeden sposób zapisu w osobnym procesie (Python liczy w jednym procesie tylko na jednym rdzeniu)."""
+    width, height, levels, codec = sys.argv[1:5]
+    data = _candidate(int(width), int(height), sys.stdin.buffer.read(), int(levels), codec)
+    sys.stdout.buffer.write(b'' if data is None else b'+' + data)
+
+
+def _apart(width, height, bits, levels, codecs, stale):
+    """Wyniki `codecs` liczone naraz. Przy `stale()` procesy giną i leci Stale; gdy się nie da, wynik to None."""
+    home = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env = dict(os.environ, PYTHONPATH=home)
+    started = []
+    try:
+        for codec in codecs:
+            process = subprocess.Popen([sys.executable, '-B', '-c', 'from eterion import bitmap; bitmap.child()',
+                                        str(width), str(height), str(levels), codec],
+                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, cwd=home)
+            started.append(process)
+            process.stdin.write(bits)
+            process.stdin.close()
+            process.stdin = None
+        found = []
+        for process in started:
+            while True:
+                if stale and stale():
+                    raise Stale()
+                try:
+                    out = process.communicate(timeout=.1)[0]
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+            if process.returncode:
+                return None
+            found.append(out[1:] if out else None)
+        return found
+    except OSError:
+        return None
+    finally:
+        for process in started:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            process.stdout.close()
+
+
+def _cached(key):
     for known, found in list(_last):
         if known == key:
             return found
-    best = '0', bits
-    for codec in sorted(CONTEXTS) if levels == 2 else GRAY_CODECS:
-        data = _pack(width, height, bits, codec) if levels == 2 else _pack_gray(width, height, levels, bits, codec)
-        if data is not None and len(data) < len(best[1]):
-            best = codec, data
-    if strong:
-        data = _mixed(width, height, bits) if levels == 2 else _mixed_gray(width, height, levels, bits)
-        if data is not None and len(data) < len(best[1]):
-            best = MIXED, data
-    found = best[0], to_text(best[1])
-    _last.append((key, found))
-    del _last[:-2]
-    return found
+
+
+def encode(width, height, bits, levels=2, strong=False, stale=None):
+    """(sposób zapisu, tekst): najkrótszy z możliwych. '0' to obrazek bez kompresji.
+
+    `strong` dokłada do wyboru MIXED, `stale` mówi, czy wynik jest jeszcze potrzebny."""
+    key = width, height, bits, levels, strong
+    if _cached(key):
+        return _cached(key)
+    with _busy:
+        if _cached(key):
+            return _cached(key)
+        codecs = list(sorted(CONTEXTS) if levels == 2 else GRAY_CODECS) + ([MIXED] if strong else [])
+        datas = None
+        if width * height >= APART and (os.cpu_count() or 1) > 1:
+            datas = _apart(width, height, bits, levels, codecs, stale)
+        if datas is None:
+            datas = []
+            for codec in codecs:
+                if stale and stale():
+                    raise Stale()
+                datas.append(_candidate(width, height, bits, levels, codec))
+        best = '0', bits
+        for codec, data in zip(codecs, datas):
+            if data is not None and len(data) < len(best[1]):
+                best = codec, data
+        found = best[0], to_text(best[1])
+        _last.append((key, found))
+        del _last[:-2]
+        return found
 
 
 def decode(width, height, codec, text, levels=2):

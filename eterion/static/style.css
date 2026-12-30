@@ -486,6 +486,7 @@ summary { cursor: pointer; }
 #messages .kto .pakiety { vertical-align: -2px; }
 #messages .kto .usun { vertical-align: 0; }
 #messages .droga { cursor: default; }  /* w wierszu ze znakiem kursor jest tekstowy */
+#messages .droga.net { color: var(--net); }  /* globus w kolorze netu, jak w „Ramkach” */
 #messages .droga svg, #messages .pakiety .ico { display: block; width: calc(15px * var(--u)); height: calc(15px * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 #messages .kompresja { font-weight: 700; white-space: nowrap; }
 #messages .stan { opacity: 1; text-align: right; }  /* pełne kolory ptaszków */
