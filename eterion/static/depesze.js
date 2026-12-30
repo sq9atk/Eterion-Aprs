@@ -106,7 +106,8 @@ window.Depesze = function (app) {
     count();
     $('messages').appendChild(spin(Jezyk.t('Wczytuję rozmowę')));
     loadChat();
-    if (!quietly) $('chat-send').elements.text.focus();
+    // na dotyku kursor w polu od razu wysuwałby klawiaturę i zasłaniał rozmowę
+    if (!quietly && !matchMedia('(pointer: coarse)').matches) $('chat-send').elements.text.focus();
   }
   function loadChat() {
     var peer = chatPeer;
