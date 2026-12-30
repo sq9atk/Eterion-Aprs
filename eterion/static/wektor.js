@@ -3,7 +3,7 @@
 // Dane z mapa-prosta, mapa-napisy i mapa-ulice (z paczki), więc działa bez internetu. Udaje ten kawałek API Leafleta,
 // którego używa app.js; klasy CSS leaflet-* są tylko po to, żeby motywy wyglądały tak samo.
 var wektorSilnik = (function () {
-  var DIR = 'mapa-prosta/', MARGIN = 128, MINZ = 4, MAXZ = 18, DETAIL = 10, STREETS = 12;
+  var DIR = 'mapa-prosta/', MINZ = 4, MAXZ = 18, DETAIL = 10, STREETS = 12;
   var COLORS = {
     jasna: { land: '#f3f1ec', water: '#a9cfe6', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
     ciemna: { dark: true, land: '#232a2e', water: '#16405a', border: '#9b7fb0', text: '#dbe5e7', road: ['#975c3a', '#8c6d38', '#80743f', '#6d7478', '#535a5f'] },
@@ -251,10 +251,14 @@ var wektorSilnik = (function () {
     box.tabIndex = 0;
     box.style.position = 'relative';
     box.style.overflow = 'hidden';
+    var ratio = Math.min(2, window.devicePixelRatio || 1);
+    // Płótno jest o MARGIN większe z każdej strony, więc przeciąganie i zmiana rozmiaru okna tylko je przesuwa.
+    // Równo w pikselach ekranu, żeby dorysowywane kawałki stykały się bez śladu
+    var MARGIN = Math.round(128 * ratio) / ratio;
     var pane = el('div', '', box);
     pane.style.cssText = 'position:absolute;left:0;top:0';
     var base = el('canvas', '', pane), over = el('canvas', '', pane), icons = el('div', '', pane);
-    base.style.cssText = over.style.cssText = 'position:absolute;left:' + -MARGIN + 'px;top:' + -MARGIN + 'px';
+    base.style.cssText = over.style.cssText = 'position:absolute';
     icons.style.cssText = 'position:absolute;left:0;top:0';
     var tip = el('div', 'leaflet-tooltip', box);
     tip.style.cssText = 'z-index:1100;display:none';
@@ -269,7 +273,7 @@ var wektorSilnik = (function () {
     };
     el('div', 'leaflet-control-attribution leaflet-control', map.corner.right).textContent = '© OpenStreetMap, Overture Maps';
 
-    var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0, ratio = Math.min(2, window.devicePixelRatio || 1);
+    var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0;
     var detail = 0;  // „Detale” z Ustawień → Mapa: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
     var NATURE = 3, nature = false;  // od tego stopnia „Detali” także tereny, rzeki i jeziora
     var tone = 'jasna', colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { move: [], moveend: [], click: [] }, queued = false, loading = 0, gone = false;
@@ -280,20 +284,20 @@ var wektorSilnik = (function () {
       return [(toX(lng) - cx) * s + width / 2, (toY(lat) - cy) * s + height / 2];
     }
     function fire(type, e) { events[type].forEach(function (f) { f(e); }); }
-    function measure() {
-      width = box.clientWidth;
-      height = box.clientHeight;
-      [base, over].forEach(function (c) {
-        var w = width + 2 * MARGIN, h = height + 2 * MARGIN;
-        if (c.width === Math.round(w * ratio) && c.height === Math.round(h * ratio)) return;
-        c.width = Math.round(w * ratio);
-        c.height = Math.round(h * ratio);
-        c.style.width = w + 'px';
-        c.style.height = h + 'px';
-      });
+    // Nadanie rozmiaru czyści płótno, więc robi to dopiero ten, kto zaraz po tym je zamaluje
+    function fit(canvas) {
+      var w = Math.round((width + 2 * MARGIN) * ratio), h = Math.round((height + 2 * MARGIN) * ratio);
+      if (canvas.width === w && canvas.height === h) return;
+      canvas.width = w;
+      canvas.height = h;
+      canvas.style.width = w / ratio + 'px';
+      canvas.style.height = h / ratio + 'px';
     }
-
-    // Płótno jest o MARGIN większe z każdej strony, więc przeciąganie tylko je przesuwa
+    // o ile obraz na płótnie jest przesunięty względem pola mapy
+    function lay(canvas, x, y) {
+      canvas.style.left = x - MARGIN + 'px';
+      canvas.style.top = y - MARGIN + 'px';
+    }
     function context(canvas) {
       var ctx = canvas.getContext('2d');
       ctx.setTransform(ratio, 0, 0, ratio, MARGIN * ratio, MARGIN * ratio);
@@ -398,9 +402,9 @@ var wektorSilnik = (function () {
     var shownCells = [];
     // Gotowy obraz zostaje: po przesunięciu przenosimy go na drugie płótno i dorysowujemy tylko to, co się odsłoniło
     // albo właśnie doszło z pliku. Całość od nowa (na komputerze z radiem ponad pół sekundy) tylko po zmianie
-    // przybliżenia, rozmiaru i wyglądu.
+    // przybliżenia i wyglądu.
     var drawn = null, fresh = [], labels = [];  // drawn: co jest na płótnie; fresh: prostokąty mapy z nowymi danymi
-    var spare = base.cloneNode(false), exact = MARGIN * ratio % 1 === 0;  // przy ułamku brzegi nie trafiałyby w piksele
+    var spare = base.cloneNode(false);
     function draw() {
       cancel();
       var job = plan();
@@ -411,7 +415,7 @@ var wektorSilnik = (function () {
     // obraz powstaje na drugim płótnie; na ekran trafia dopiero w done(), więc do tej chwili można się wycofać.
     function plan() {
       var s = scale(), ox = cx * s - width / 2, oy = cy * s - height / 2, right = width + MARGIN, bottom = height + MARGIN;
-      var areas = [], dx = 0, dy = 0, target = base, steps = [], news = fresh, old = labels, kept = [];
+      var areas = [], target = base, steps = [], news = fresh, old = labels, kept = [];
       function snap(v, up) { return (up ? Math.ceil(v * ratio) : Math.floor(v * ratio)) / ratio; }
       function area(x0, y0, x1, y1) {
         x0 = Math.max(-MARGIN, snap(x0));
@@ -420,38 +424,37 @@ var wektorSilnik = (function () {
         y1 = Math.min(bottom, snap(y1, true));
         if (x1 > x0 && y1 > y0) areas.push([x0, y0, x1, y1]);
       }
-      var same = exact && drawn && drawn.zoom === zoom && drawn.width === width && drawn.height === height;
+      var same = drawn && drawn.zoom === zoom, resized = same && (drawn.width !== width || drawn.height !== height);
       if (same) {
-        dx = (drawn.cx - cx) * s;
-        dy = (drawn.cy - cy) * s;
-        var px = Math.round(dx * ratio), py = Math.round(dy * ratio);
-        same = Math.abs(dx * ratio - px) < 0.02 && Math.abs(dy * ratio - py) < 0.02 && Math.abs(px) < base.width && Math.abs(py) < base.height;
-        dx = px / ratio;
-        dy = py / ratio;
+        var px = Math.round((drawn.ox - ox) * ratio), py = Math.round((drawn.oy - oy) * ratio), dx = px / ratio, dy = py / ratio;
+        // prostokąt, który już jest narysowany
+        var x0 = dx - MARGIN, y0 = dy - MARGIN, x1 = snap(dx + drawn.width + MARGIN), y1 = snap(dy + drawn.height + MARGIN);
+        same = Math.abs((drawn.ox - ox) * ratio - px) < 0.02 && Math.abs((drawn.oy - oy) * ratio - py) < 0.02 &&
+          x0 < right && y0 < bottom && x1 > -MARGIN && y1 > -MARGIN;
       }
       var parts = visible(), small = streetCells();
       if (same) {
-        if (px || py) {
-          if (spare.width !== base.width || spare.height !== base.height) { spare.width = base.width; spare.height = base.height; }
-          spare.style.cssText = base.style.cssText;
+        if (px || py || resized) {
           target = spare;
           steps.push(function () {
+            fit(spare);
             var copy = spare.getContext('2d');
             copy.setTransform(1, 0, 0, 1, 0, 0);
             copy.drawImage(base, px, py);
           });
         }
-        if (dx > 0) area(-MARGIN, -MARGIN, dx - MARGIN, bottom);
-        if (dx < 0) area(right + dx, -MARGIN, right, bottom);
-        if (dy > 0) area(-MARGIN, -MARGIN, right, dy - MARGIN);
-        if (dy < 0) area(-MARGIN, bottom + dy, right, bottom);
+        area(-MARGIN, -MARGIN, x0, bottom);
+        if (x1 < right) area(x1, -MARGIN, right, bottom);
+        area(-MARGIN, -MARGIN, right, y0);
+        if (y1 < bottom) area(-MARGIN, y1, right, bottom);
         fresh.forEach(function (b) { area(b[0] * s - ox - 4, b[1] * s - oy - 4, b[2] * s - ox + 4, b[3] * s - oy + 4); });
       } else {
         old = [];
+        steps.push(function () { fit(base); });
         areas.push([-MARGIN, -MARGIN, right, bottom]);
       }
       fresh = [];
-      var state = { cx: cx, cy: cy, zoom: zoom, width: width, height: height };
+      var state = { ox: ox, oy: oy, zoom: zoom, width: width, height: height };
       // napisy, które już są, przecięte brzegiem dorysowanego kawałka, trzeba w nim powtórzyć
       if (areas.length) kept = old.filter(function (l) {
         l.sx = l.x * s - ox;
@@ -483,6 +486,7 @@ var wektorSilnik = (function () {
         done: function () {
           labels = kept;
           drawn = state;
+          lay(target, 0, 0);
           if (target === base) return;
           pane.replaceChild(spare, base);
           spare = base;
@@ -731,8 +735,8 @@ var wektorSilnik = (function () {
       requestAnimationFrame(function () { linesQueued = false; paintLines(); });
     };
     function paintLines() {
-      var ctx = context(over);
-      var s = scale(), ox = cx * s - width / 2, oy = cy * s - height / 2;
+      fit(over);
+      var ctx = context(over), s = scale(), ox = cx * s - width / 2, oy = cy * s - height / 2;
       ctx.clearRect(-MARGIN, -MARGIN, width + 2 * MARGIN, height + 2 * MARGIN);
       lines.forEach(function (line) {
         line.shown = near(line);
@@ -814,7 +818,7 @@ var wektorSilnik = (function () {
       paintLines();
       fire('move');
     }
-    // Po zmianie miejsca, przybliżenia albo rozmiaru
+    // Po zmianie miejsca albo przybliżenia
     function update() {
       cancel();
       slide(0, 0);
@@ -859,12 +863,46 @@ var wektorSilnik = (function () {
       var s = scale(), w = width / 2 / s, h = height / 2 / s;
       return bounds(toLat(cy + h), toLng(cx - w), toLat(cy - h), toLng(cx + w));
     };
-    map.invalidateSize = function () {
-      var w = width, h = height;
+    // Zmiana rozmiaru pola mapy. Obraz stoi na ekranie i odsłania się z zapasu; dorysowujemy go od razu tylko wtedy,
+    // gdy zapas się kończy, a resztę, gdy rozmiar przestanie się zmieniać.
+    var RESERVE = 64, settling = 0, spot = null;  // spot: gdzie pole mapy leżało na stronie
+    function measure() {
+      spot = box.getBoundingClientRect();
+      if (!box.clientWidth || !box.clientHeight) return;  // schowane pole; mapa czeka na powrót z poprzednim rozmiarem
+      width = box.clientWidth;
+      height = box.clientHeight;
+    }
+    // jak w Leaflecie: { pan: false } zostawia mapę w miejscu, bez tego zostaje jej środek
+    map.invalidateSize = function (options) {
+      var was = spot, w = width, h = height;
       measure();
       if (w === width && h === height) return;
-      update();
-      fire('moveend');
+      cancel();
+      var still = options && options.pan === false;
+      // część zmiany rozmiaru przypadająca na lewy albo górny brzeg: 1, gdy przeciwny stoi (panel przed mapą)
+      function part(near, far) { return !still ? 0.5 : Math.abs(spot[near] - was[near]) > 1 && Math.abs(spot[far] - was[far]) <= 1 ? 1 : 0; }
+      // zaokrąglamy położenia, nie różnice, żeby wiele małych zmian nie przesunęło mapy
+      function grown(from, to, share) { return (Math.round(from * share * ratio) - Math.round(to * share * ratio)) / ratio; }
+      var x = w ? grown(w, width, part('left', 'right')) : -width / 2, y = h ? grown(h, height, part('top', 'bottom')) : -height / 2, s = scale();
+      shift(cx + (x + (width - w) / 2) / s, cy + (y + (height - h) / 2) / s);
+      var left = 0, top = 0, enough = drawn && drawn.zoom === zoom;
+      if (enough) {
+        left = drawn.ox - cx * s + width / 2;
+        top = drawn.oy - cy * s + height / 2;
+        lay(base, left, top);
+        var most = MARGIN - RESERVE;
+        enough = left <= most && top <= most && left + drawn.width + most >= width && top + drawn.height + most >= height;
+      }
+      if (x || y || !enough) refresh();
+      else fire('move');
+      if (!enough) draw();
+      if (tipFor && !drag) map.showTip(tipFor);
+      clearTimeout(settling);
+      settling = setTimeout(function () {
+        paintLines();
+        draw();
+        fire('moveend');
+      }, 150);
     };
     map.setStyle = function (name, textSize, more) {
       detail = Math.min(more || 0, NATURE - 1);  // przyroda to osobny stopień: dróg i nazw jest na nim tyle samo
@@ -1021,6 +1059,7 @@ var wektorSilnik = (function () {
     // Koniec tej mapy (zmiana na Leafleta); element strony wymienia mapa.js, razem ze zdarzeniami na nim
     map.remove = function () {
       window.removeEventListener('resize', resized);
+      clearTimeout(settling);
       document.removeEventListener('mousemove', mouseMove);
       document.removeEventListener('mouseup', mouseUp);
       map.onBusy = null;
@@ -1029,6 +1068,8 @@ var wektorSilnik = (function () {
     };
 
     live.push(redraw);
+    lay(base, 0, 0);
+    lay(over, 0, 0);
     measure();
     return map;
   }
