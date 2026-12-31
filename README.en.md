@@ -32,7 +32,7 @@ Eterion sends and receives small pictures and photos in ordinary APRS frames, ov
 ## Features
 
 - **Map in the package.** A vector map of Poland and its surroundings with roads, names, forests, waters and terrain relief works without internet. Outside this area use the online OpenStreetMap map. There is also a locator grid with up to five levels, bookmarks and station tracks.
-- **Radio and internet at once.** Stations from radio and from APRS-IS are shown together, with separate marks. Your own frames go both ways. The program is not an iGate.
+- **Radio and internet at once.** Stations from radio and from APRS-IS are shown together, with separate marks. Your own frames go both ways. Since 1.7.0 you can turn on an iGate from radio to the internet.
 - **Messages.** Conversations with acknowledgements, retries and a path matched to the digipeaters that really hear you. They can also be forwarded to e-mail.
 - **Long texts.** Up to 5000 characters with text compression, in far fewer frames. Both sides need Eterion 1.5.0 or newer. The format is public; it is not encryption.
 - **Radio there, laptop here.** The computer next to the radio works as a server, and another one is its window over SSH, with live listening to the radio.

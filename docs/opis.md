@@ -14,7 +14,7 @@ Po instalacji program działa bez sieci: mapy prosta i wektorowa, ikony, obrazki
 
 ## Radio i internet jednocześnie
 
-Gdy radio jest włączone, a w sekcji „APRS-IS” jest passcode, własne ramki (beacon, depesze, potwierdzenia, biuletyny i obrazki) idą jednocześnie w eter i prosto do APRS-IS. W zakładce „Ramki” widać obie. Tymi samymi drogami idą zapytania. Program nie jest bramką: cudzych ramek nie przekazuje w żadną stronę. Gdy Direwolf nie odpowiada, ramki idą samym internetem.
+Gdy radio jest włączone, a w sekcji „APRS-IS” jest passcode, własne ramki (beacon, depesze, potwierdzenia, biuletyny i obrazki) idą jednocześnie w eter i prosto do APRS-IS. W zakładce „Ramki” widać obie. Tymi samymi drogami idą zapytania. Cudzych ramek program sam z siebie nie przekazuje; z eteru do internetu przekazuje je dopiero włączony iGate (Ustawienia → iGate). Gdy Direwolf nie odpowiada, ramki idą samym internetem.
 
 ## Praca bez radia, przez internet
 
@@ -29,7 +29,7 @@ Przy pracy przez sam APRS-IS program zatrzymuje Direwolfa na tym komputerze (tak
 
 Beacon, depesze, potwierdzenia, biuletyny i obrazki idą wtedy przez internet (ze ścieżką `TCPIP*`; ustawiona ścieżka radiowa nie jest używana). Odbierane są stacje z podanego promienia i depesze do Twojego znaku. Stan „nadano” znaczy tu tylko, że ramka poszła do serwera. Obrazek to wiele ramek; gdy odbiorca słucha radiem, bramki mogą je nadawać w eter.
 
-Przy włączonym radiu i przyjętym passcode własne ramki idą i w eter, i do APRS-IS (patrz „Radio i internet jednocześnie”). Panel nie jest bramką (iGate): tego, co usłyszy, nie przekazuje ani do internetu, ani w eter. Bez passcode z internetu tylko odbiera.
+Przy włączonym radiu i przyjętym passcode własne ramki idą i w eter, i do APRS-IS (patrz „Radio i internet jednocześnie”). iGate (Ustawienia → iGate, od 1.7.0, domyślnie wyłączony) przekazuje do internetu ramki usłyszane przez radio. Działa przy włączonym radiu i APRS-IS z passcode oraz zgodzie na nadawanie, a razem z nim włącza się jego własny beacon. Z internetu w eter nic nie idzie. Bez passcode z internetu tylko odbiera.
 
 ## Przyciski na mapie
 
@@ -71,7 +71,7 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól nadawać” w sekcji „Moja stacja”; dotyczy eteru i netu.
 - Beacon co ustalony czas jest na początku wyłączony. Beacon ze znakiem stacji pojawia się w zakładce „Beacony” po pierwszym zapisaniu znaku i pozycji; można go włączyć, zmienić albo usunąć jak każdy inny, a drogi „eter” i „net” (APRS-IS, z passcode) wybiera się osobno. Jeden beacon można oznaczyć jako „Domyślny”: nadaje go piorun na górze. Bez niego piorun otwiera zakładkę „Beacony” i prosi o zaznaczenie. Piorun nadaje drogami zaznaczonymi w beaconie, a gdy żadna nie jest zaznaczona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
-- Przy każdym beaconie „Odbieraj depesze” (domyślnie włączone) sprawia, że wiadomości na jego znak trafiają do rozmów, a potwierdzenie i odpowiedź wychodzą z tego znaku. Znak nadawcy („Od”) wybiera się w okienku „Nowa rozmowa”. Obrazki i kompresja tekstu działają tylko ze znakiem stacji.
+- Przy każdym beaconie „Odbieraj depesze” (domyślnie włączone) sprawia, że wiadomości na jego znak trafiają do rozmów, a potwierdzenie i odpowiedź wychodzą z tego znaku. Znak nadawcy („Od”) wybiera się w okienku „Nowa rozmowa”. Obrazki i kompresja tekstu działają też na znakach beaconów (od 1.7.0).
 - Na cudze zapytania APRS program odpowiada sam, tą drogą, którą przyszło pytanie, gdy nadawanie jest włączone. Znak stacji ma pole „Odpowiadaj na zapytania innych stacji” (Ustawienia → Moja stacja, domyślnie włączone), a każdy pozostały beacon własne „Odpowiadaj na zapytania” (domyślnie wyłączone). Na pytanie do wszystkich odpowiada najwyżej raz na 5 minut, na to samo pytanie tej samej stacji raz na 30 sekund, łącznie najwyżej 10 razy na minutę. Zapytań o bramki i pogodę nie obsługuje.
 - W depeszach bez kompresji, biuletynach i opisie beacona polskie litery są zawsze zamieniane (ż na z).
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.

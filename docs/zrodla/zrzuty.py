@@ -1,6 +1,6 @@
 """Zrzuty ekranu do instrukcji: python3 zrzuty.py KATALOG_ZE_ŹRÓDŁAMI KATALOG_WYNIKU [krok…]
 
-Kroki: glowne okienka rozmowy zdalnie motywy telefon (bez podania wszystkie). Każdy działa sam, więc można je puścić równolegle.
+Kroki: glowne okienka rozmowy zdalnie motywy telefon kreator (bez podania wszystkie). Każdy działa sam, więc można je puścić równolegle.
 Osobne kroki: github, obrazki na stronę projektu (wynik zmniejsza się i trafia do docs/zrzuty), i artykul.
 
 Uruchamia osobną kopię programu z własnym HOME. „Radio” (KISS), „APRS-IS” i „ssh” to atrapy na 127.0.0.1,
@@ -14,7 +14,7 @@ SRC, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 TU = os.path.dirname(os.path.abspath(__file__))
 TMP = tempfile.mkdtemp(prefix='eterion-zrzuty-')
 EN = os.environ.get('JEZYK') == 'en'  # JEZYK=en: zrzuty do angielskiej instrukcji
-KROKI = sys.argv[3:] or ['glowne', 'okienka', 'rozmowy', 'zdalnie', 'motywy', 'telefon']
+KROKI = sys.argv[3:] or ['glowne', 'okienka', 'rozmowy', 'zdalnie', 'motywy', 'telefon', 'kreator']
 
 
 def wolny_port():
@@ -685,6 +685,18 @@ def telefon(st):
     time.sleep(5)
     st.zrzut('telefon')
     st.idz(PORT)  # dalsze kroki znów na zwykłej stronie, nie na tej z dostępu zdalnego
+
+
+def kreator(st):
+    st.okno(1200, 1130)
+    zakladka(st, 'compose')
+    st.wybierz('#compose-form [name=kind]', 'object')
+    st.klik('#compose-example', 1)
+    if EN:
+        st.wpisz('#compose-form [name=name]', 'MEETING')
+        st.wpisz('#compose-form [name=comment]', 'Meeting 145.500')
+        time.sleep(1)
+    st.zrzut('kreator', 'aside', do='#compose-example')
 
 
 def github(st):

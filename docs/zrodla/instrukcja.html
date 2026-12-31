@@ -8,11 +8,11 @@
 </head>
 <body>
 <section class="okladka">
-  <div class="logo"><img src="{{ZRODLA}}/eterion/static/icon.svg" alt=""><div><h1>Eterion APRS</h1><p>Instrukcja użytkownika</p></div></div>
+  <div class="logo"><img src="{{ZRODLA}}/eterion/static/icon.svg" alt=""><div><h1>Eterion APRS</h1><p>Instrukcja użytkownika</p><p class="wersja">Wersja {{WERSJA}}</p></div></div>
   <hr>
   <p class="zajawka">Mapa stacji, depesze, biuletyny i obrazki, przesyłane przez APRS</p>
   <img class="okno" src="{{ZRZUTY}}/telefon.jpg" alt="Program w wersji mobilnej">
-  <div class="stopka"><span>Wersja {{WERSJA}} · {{DATA}}</span><span>Autor programu: SQ9ATK<br><a href="https://vhf.com.pl">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></span></div>
+  <div class="stopka"><span>{{DATA}}</span><span>Autor programu: SQ9ATK<br><a href="https://vhf.com.pl">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></span></div>
 </section>
 
 <section class="spis"><h1>Spis treści</h1>{{SPIS}}<p class="uwaga"><b>O ilustracjach:</b> znaki, pozycje, depesze i adresy na zrzutach są przykładowe, a stacje zmyślone.</p></section>
@@ -75,7 +75,7 @@
 <h2>3. Wszystko naraz</h2>
 <img class="lampki" src="{{ZRZUTY}}/lampki-oba.jpg" alt="Obie lampki zielone">
 <p>Obie lampki są zielone. Słyszysz stacje z radia i z internetu, odróżniane etykietami <b>eter</b> i <b>net</b>. Gdy wpisany jest passcode, Twoje ramki (beacon, depesze, potwierdzenia, biuletyny, obrazki) idą jednocześnie w eter i do APRS-IS. Gdy Direwolf nie odpowiada, idą samym internetem. Tymi samymi drogami idzie zapytanie do wszystkich.</p>
-<p class="uwaga"><b>Ważne:</b> Eterion nie jest bramką (iGate): cudzych ramek nie przekazuje ani z radia do internetu, ani z internetu w eter.</p>
+<p class="uwaga"><b>Cudze ramki</b> z radia idą do internetu dopiero po włączeniu <b>iGate</b> (rozdział „APRS-IS i poczta”). Z internetu w eter program niczego nie przekazuje.</p>
 
 <h1>Instalacja i pierwsze uruchomienie</h1>
 <h2>Instalacja z paczki</h2>
@@ -147,7 +147,7 @@ KISSPORT 8001</pre>
 <tr><th>Beacony</th><td>Lista beaconów: włączanie, nadawanie i ustawienia.</td></tr>
 <tr><th>Biuletyn</th><td>Wiadomości do wszystkich.</td></tr>
 <tr><th>Meteo, Telemetria</th><td>Pogoda i czujniki.</td></tr>
-<tr><th>Ramki</th><td>Surowe i opisane ramki.</td></tr>
+<tr><th>Ramki, Kreator</th><td>Surowe i opisane ramki; układanie własnych.</td></tr>
 <tr><th>Monitor</th><td>Dziennik Direwolfa na żywo.</td></tr>
 <tr><th>Ustawienia</th><td>Wszystkie opcje, a w sekcji <b>O APRS</b> APRS w praktyce i opis ścieżek WIDE.</td></tr>
 </table>
@@ -229,14 +229,14 @@ KISSPORT 8001</pre>
 <h1>Depesze</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/rozmowy.jpg"><figcaption>Lista rozmów.</figcaption></figure>
 <p>Zakładka <b>Depesze</b> to rozmowy z innymi stacjami. Liczba przy nazwie oznacza nieprzeczytane, a lista pokazuje, kto z kim rozmawia („od … do …”), i ostatnią treść każdej rozmowy. Czerwony piorun na zakładce znaczy, że coś się jeszcze wysyła; po najechaniu widać co i ile zostało.</p>
-<ol><li>Kliknij <b>Nowa rozmowa</b> (albo wybierz stację i <b>Wyślij depeszę</b> na jej karcie).</li><li>W polu <b>Od</b> wybierz, z którego znaku piszesz (stacji albo beacona), wpisz znak rozmówcy, w razie potrzeby zmień ścieżkę, zaznacz <b>eter</b> i <b>net</b> i kliknij <b>Rozpocznij</b>.</li><li>Napisz treść i kliknij <b>Wyślij</b>.</li></ol>
-<figure class="sredni"><img src="{{ZRZUTY}}/nowa-rozmowa.jpg"><figcaption>Okienko nowej rozmowy.</figcaption></figure>
+<ol><li>Kliknij <b>Nowa depesza</b> (albo wybierz stację i <b>Wyślij depeszę</b> na jej karcie).</li><li>W polu <b>Od</b> wybierz, z którego znaku piszesz (stacji albo beacona), wpisz znak rozmówcy, w razie potrzeby zmień ścieżkę, zaznacz <b>eter</b> i <b>net</b> i kliknij <b>Rozpocznij</b>.</li><li>Napisz treść i kliknij <b>Wyślij</b>.</li></ol>
+<figure class="sredni"><img src="{{ZRZUTY}}/nowa-rozmowa.jpg"><figcaption>Okienko nowej depeszy.</figcaption></figure>
 <p>Pod polem depeszy zaznaczasz, którędy idzie ta rozmowa: <b>eter</b>, <b>net</b> albo obie drogi; wybór działa od razu i zostaje zapamiętany. Ścieżkę zmienisz po rozwinięciu wiersza „Ścieżka”. Wybór dróg obejmuje depesze, potwierdzenia i obrazki.</p>
 <p class="uwaga">W zwykłych depeszach, biuletynach i opisie beacona program zawsze zamienia polskie litery (ż na z). Tekst wysłany z <b>Kompresją</b> zachowuje je.</p>
 <h2>Chmurka i stan depeszy</h2>
 <p>Twoje depesze stoją po prawej, rozmówcy po lewej. U góry chmurki widać, kto do kogo napisał, a w rogu godzinę z datą, ikonki eteru i netu (droga w dymku po najechaniu), ikonka <b>Pakiety</b> z ramkami tej depeszy i <b>✕</b>, który po drugim kliknięciu usuwa tę jedną depeszę. Kliknięcie w znak rozmówcy otwiera szczegóły jego stacji.</p>
 <p>Pod treścią widać stan: „wysłane, czeka na potwierdzenie”, a potem „potwierdził” (przy obrazku i długiej wiadomości „odebrał”). Pierwszy ptaszek to wysłanie, drugi potwierdzenie. Program sam potwierdza depesze przychodzące i ponawia własne, a ponawianie można przerwać.</p>
-<p>Depesza, która przez ponad godzinę nie mogła wyjść (wyłączony komputer, nadawanie albo Direwolf), nie idzie już sama. Czeka z przyciskiem <b>Wyślij ponownie</b>. <b>Usuń wszystko</b> i ✕ na liście rozmów usuwają całą rozmowę; dziennik na dysku zostaje.</p>
+<p>Depesza, która przez ponad godzinę nie mogła wyjść (wyłączony komputer, nadawanie albo Direwolf), nie idzie już sama. Czeka z przyciskiem <b>Wyślij ponownie</b>. <b>Wyczyść</b> w rozmowie i ✕ na liście rozmów usuwają całą rozmowę, a <b>Usuń wszystkie depesze</b> nad listą wszystkie naraz; dziennik na dysku zostaje. <b>Pobierz jako tekst</b> zapisuje rozmowę do pliku.</p>
 <p class="uwaga"><b>Wskazówka:</b> stan „wysłane” wymaga Direwolfa 1.6 lub nowszego przez AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.</p>
 <h2>Depesza do siebie</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/rozmowa.jpg"><figcaption>Rozmowa z potwierdzeniem.</figcaption></figure>
@@ -342,7 +342,7 @@ KISSPORT 8001</pre>
 <p>Można włączyć obie drogi albo jedną. <b>Piorun</b> nadaje tymi samymi drogami, a gdy żadna nie jest zaznaczona, wszystkimi dostępnymi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.</p>
 <h2>Kilka beaconów</h2>
 <p>W zakładce <b>Beacony</b> przyciskiem <b>Utwórz nowy beacon</b> dodasz następne, np. dla urządzeń w domu; na liście mieści się 11. Każdy ma własny znak z SSID (ten sam nie może być na liście dwa razy), ikonę, opis, ścieżkę, wybór <b>eter</b> i <b>net</b>, pozycję wskazaną na mapce, odstęp od 10 minut i włącznik. Ramka wychodzi z tym znakiem jako nadawcą, pierwsza około 30 sekund po włączeniu; potrzebne jest włączone nadawanie. Beacon z innym znakiem niż Twój idzie przez <b>net</b> tylko z passcode tego znaku; pole pojawia się w okienku beacona po wpisaniu znaku. Na liście ikonka z kreskami pokazuje wysłane ramki.</p>
-<p><b>Depesze na znak beacona:</b> przy włączonym beaconie z zaznaczonym <b>Odbieraj depesze</b> (domyślnie) wiadomości wysłane na jego znak trafiają do Twoich rozmów, z dopiskiem, na który znak przyszły. Potwierdzenie i Twoja odpowiedź wychodzą z tego znaku. Obrazki i kompresja tekstu działają tak samo jak przy znaku stacji. Znak nadawcy („Od”) wybierasz w okienku <b>Nowa rozmowa</b>; na początku jest to zawsze znak stacji. Depesza między własnymi znakami idzie w sieć jak każda inna i od razu pokazuje się jako odebrana. Przez internet beacon z innym SSID odbiera dopiero po pierwszym nadaniu.</p>
+<p><b>Depesze na znak beacona:</b> przy włączonym beaconie z zaznaczonym <b>Odbieraj depesze</b> (domyślnie) wiadomości wysłane na jego znak trafiają do Twoich rozmów, z dopiskiem, na który znak przyszły. Potwierdzenie i Twoja odpowiedź wychodzą z tego znaku. Obrazki i kompresja tekstu działają tak samo jak przy znaku stacji. Znak nadawcy („Od”) wybierasz w okienku <b>Nowa depesza</b>; na początku jest to zawsze znak stacji. Depesza między własnymi znakami idzie w sieć jak każda inna i od razu pokazuje się jako odebrana. Przez internet beacon z innym SSID odbiera dopiero po pierwszym nadaniu.</p>
 <figure class="sredni"><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>Okno beacona.</figcaption></figure>
 <h2>Dwie osobne ścieżki</h2>
 <p>Ścieżka beacona dotyczy tylko beacona. Druga ścieżka (<b>Ustawienia → Radio (Direwolf)</b>) obowiązuje depesze, biuletyny i zapytania. Rozmowa może mieć jeszcze własną.</p>
@@ -370,9 +370,9 @@ KISSPORT 8001</pre>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/podpowiedzi.jpg"><figcaption>„Dostępne ścieżki” w oknie beacona.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/u-o-aprs.jpg"><figcaption>Ustawienia: O APRS. Najpierw APRS w praktyce, a niżej ten sam opis ścieżek.</figcaption></figure></div>
 <h2>Dostępne ścieżki</h2>
-<p>Przycisk <b>Dostępne ścieżki</b> jest przy każdym polu ścieżki. Proponuje ścieżki podstawowe oraz digi, które w ciągu 7 dni jako pierwsze powtórzyły Twoje ramki. Przy ścieżce widać pierwsze digi, odległość do niego i klocki dekoderów z jego ostatniej ramki odebranej radiem, tak jak na liście ramek. Najechanie na propozycję rysuje ją na mapie, a kliknięcie wpisuje w pole. Gdy lista digi jest pusta, uzupełni się sama, na przykład po nadaniu beacona.</p>
-<p>Przycisk z <b>mapką</b> obok propozycji zostawia ją narysowaną na mapie; drugie kliknięcie ją zdejmuje. Okienko, które zasłaniałoby mapę, chowa się, a wraca po <b>Wróć do okienka</b>. Szara mapka oznacza, że program nie zna jeszcze pozycji digi z tej ścieżki; kliknięcie to wyjaśnia.</p>
-<p>Gdy radio jest włączone, pod przyciskiem jest też <b>Odpytaj</b>. Po potwierdzeniu (<b>Nadać przez radio?</b>) nadaje przez digi (a z passcode także do APRS-IS) zapytanie „kto tu jest?” i przez 2 minuty co 10 sekund odświeża listę o to, co przyszło.</p>
+<p>Przycisk <b>Dostępne ścieżki</b> jest przy każdym polu ścieżki i otwiera okienko z listą i mapką. Proponuje ścieżki podstawowe oraz digi, które w ciągu 7 dni jako pierwsze powtórzyły Twoje ramki. Przy ścieżce widać pierwsze digi, odległość do niego i klocki dekoderów z jego ostatniej ramki odebranej radiem, tak jak na liście ramek. Najechanie na propozycję rysuje ją na mapce, a kliknięcie wpisuje w pole. Gdy lista digi jest pusta, uzupełni się sama, na przykład po nadaniu beacona.</p>
+<p>Przycisk z <b>mapką</b> obok propozycji zostawia ją narysowaną na mapce; drugie kliknięcie ją zdejmuje. Szara mapka oznacza, że program nie zna jeszcze pozycji digi z tej ścieżki; kliknięcie to wyjaśnia.</p>
+<p>Gdy radio jest włączone, w okienku jest też <b>Odpytaj</b>. Po potwierdzeniu (<b>Nadać przez radio?</b>) nadaje przez digi (a z passcode także do APRS-IS) zapytanie „kto tu jest?” i przez 2 minuty co 10 sekund odświeża listę o to, co przyszło.</p>
 
 <h1>Biuletyny i zapytania</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/biuletyn.jpg"><figcaption>Zakładka Biuletyn.</figcaption></figure>
@@ -397,19 +397,28 @@ KISSPORT 8001</pre>
 <p>Gdy inni pytają Ciebie, program odpowiada sam, tą drogą, którą przyszło pytanie (eter albo internet). Potrzebne jest <b>Pozwól nadawać</b>. Znak stacji włącza się w <b>Ustawienia → Moja stacja → Odpowiadaj na zapytania innych stacji</b> (domyślnie włączone). Pozostałe beacony mają w swoim oknie własne pole <b>Odpowiadaj na zapytania</b> (domyślnie wyłączone) i odpowiadają, gdy beacon jest włączony.</p>
 <p>Program odpowiada na pytania o pozycję (także „kto tu jest?”), status, stacje słyszane bezpośrednio, to, czy słyszał podany znak, depesze dla pytającego (nadaje niepotwierdzone jeszcze raz), obiekty i drogę, którą przyszło pytanie. Na pytania o bramki i pogodę nie odpowiada. Żeby nie zapychać kanału, na pytanie do wszystkich odpowiada najwyżej raz na 5 minut (po losowej chwili, do 30 sekund), na to samo pytanie tej samej stacji raz na 30 sekund, a łącznie wysyła najwyżej 10 odpowiedzi na minutę. Zablokowanym nie odpowiada.</p>
 
-<h1>Meteo, Telemetria, Ramki, Monitor</h1>
+<h1>Meteo, Telemetria, Ramki, Kreator, Monitor</h1>
 <h2>Meteo i Telemetria</h2>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/meteo.jpg"><figcaption>Meteo: ostatnie raporty stacji pogodowych.</figcaption></figure><figure><img src="{{ZRZUTY}}/telemetria.jpg"><figcaption>Telemetria: ostatnie odczyty.</figcaption></figure></div>
 <p><b>Meteo</b> pokazuje temperaturę, wilgotność, ciśnienie, wiatr z porywami i opady. <b>Telemetria</b> to odczyty z ramek <code>T#</code> i z komentarzy pozycji. Nazwy kanałów, jednostki i przeliczniki pojawiają się po odebraniu od stacji ramek <code>PARM</code>, <code>UNIT</code>, <code>EQNS</code> i <code>BITS</code>; do tego czasu widać surowe liczby.</p>
+<p>W obu zakładkach pole u góry szuka w treści (gwiazdka zastępuje dowolne znaki), a lista obok wybiera, z jakiego czasu pokazywać raporty.</p>
 <h2>Ramki</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/ramki.jpg"><figcaption>Zakładka Ramki.</figcaption></figure>
 <p>Wszystkie odebrane i nadane ramki: kto, kiedy, jaką ścieżką, jakim programem i w surowej postaci.</p>
 <p>Pole u góry szuka w całej treści ramek; gwiazdka zastępuje dowolne znaki, np. <code>WIDE2*:!</code>.</p>
 <p>Filtry pod nim ukrywają źródło (eter, net, nadane) albo rodzaj: pozycje, obiekty, pogodę, depesze, biuletyny, statusy, telemetrię, inne. Ten sam filtr decyduje o dźwięku odebranej ramki.</p>
-<p><b>Wyczyść</b> czyści tylko listę. <b>Usuń z dysku</b> kasuje wszystkie zapisane ramki z bazy i z dziennika i zwalnia miejsce; ustawienia, rozmowy, stacje i ślady zostają.</p>
+<p><b>Wyczyść</b> czyści tylko listę. <b>Usuń starsze niż 7 dni</b> zostawia ostatni tydzień. <b>Usuń z dysku</b> kasuje wszystkie zapisane ramki z bazy i z dziennika i zwalnia miejsce; ustawienia, rozmowy, stacje i ślady zostają.</p>
 <p>Klocki przy ramce z radia to dekodery Direwolfa, od lewej dla coraz słabszego tonu 2200 Hz. Zielony odebrał ramkę bez błędu, żółty po drobnej naprawie, pomarańczowy po większej, szary nic. Dużo zielonych to odbiór z zapasem, jeden to odbiór na styk. Poziom audio jest w dymku. Klocki są tylko wtedy, gdy Direwolf działa na tym samym komputerze co program i pisze do <code>~/.eterion/direwolf.log</code>.</p>
 <p>Gwiazdka w ścieżce stoi przy ostatniej wykorzystanej części: <code>SR9ABC*,WIDE2-1</code> znaczy, że ramkę powtórzyło SR9ABC i został jeden skok.</p>
+</div>
+<h2>Kreator</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/kreator.jpg"><figcaption>Kreator: obiekt i podgląd ramki.</figcaption></figure>
+<p>Zakładka <b>Kreator</b> układa własne ramki APRS z pól, bez znajomości ich zapisu. <b>Podgląd ramki</b> pokazuje na bieżąco, co pójdzie w sieć.</p>
+<ol><li>Wybierz <b>Typ ramki</b>: pozycja, obiekt, przedmiot, status, pogoda, telemetria, opis telemetrii, możliwości stacji albo zapytanie.</li><li>W <b>Nadaj jako</b> wybierz znak stacji albo beacona (pole jest tylko wtedy, gdy masz beacony z innym znakiem).</li><li>Wypełnij pola. <b>Wstaw wzór</b> wpisuje przykład do poprawienia, a miejsce wskazuje się na mapce.</li><li>Zaznacz <b>eter</b>, <b>net</b> albo oba i kliknij <b>Wyślij</b>.</li></ol>
+<p><b>Zapisz</b> odkłada ramkę na listę <b>Wysłane ramki</b> pod formularzem, skąd można ją otworzyć i nadać ponownie. Program sam jej nie powtarza.</p>
+<p class="uwaga wazne"><b>Dobra praktyka:</b> nadawaj tylko prawdziwe dane. Obiekt i pogodę zobaczą wszyscy w okolicy, a przez bramki także serwisy takie jak aprs.fi.</p>
 </div>
 <h2>Monitor</h2>
 <div class="blok">
@@ -443,6 +452,9 @@ KISSPORT 8001</pre>
 <table class="obok"><tr><th>Serwer i port</th><td>Domyślnie euro.aprs2.net, 14580.</td></tr><tr><th>Promień</th><td>Z jakiej odległości przychodzą stacje, do 20000 km; wymaga znaku i pozycji. Depesze do Ciebie przychodzą zawsze.</td></tr><tr><th>Passcode</th><td>Bez niego program z internetu tylko odbiera. Eterion go nie wylicza.</td></tr></table>
 <p class="uwaga"><b>Wskazówka:</b> wybierz inne SSID (np. -5) niż na telefonie i pozostałych komputerach, żeby serwery ich nie myliły.</p>
 </div>
+<h2>iGate: z eteru do internetu</h2>
+<p><b>Ustawienia → iGate (z eteru do netu) → Przekazuj do internetu ramki usłyszane przez radio</b> robi z Twojej stacji bramkę odbiorczą: to, co słyszy radio, trafia do APRS-IS i na mapy w internecie. Na początku jest to wyłączone. Potrzebne są włączone radio, APRS-IS z passcode i <b>Pozwól nadawać</b>.</p>
+<p>Razem z iGate włącza się jego beacon ze znakiem z końcówką -10 (gdy jest wolna), około 40 m od stacji. Znak, ikonę i miejsce zmienia przycisk <b>Beacon iGate</b>. Ta sama ramka powtórzona przez kilka digi idzie do internetu raz, a zapytań i ramek oznaczonych NOGATE albo RFONLY program nie przekazuje. Z internetu w eter nic nie idzie.</p>
 <h2>Depesze na e-mail</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/u-maile.jpg"><figcaption>Ustawienia: Powiadomienia e-mail.</figcaption></figure>

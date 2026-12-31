@@ -8,11 +8,11 @@
 </head>
 <body>
 <section class="okladka">
-  <div class="logo"><img src="{{ZRODLA}}/eterion/static/icon.svg" alt=""><div><h1>Eterion APRS</h1><p>User manual</p></div></div>
+  <div class="logo"><img src="{{ZRODLA}}/eterion/static/icon.svg" alt=""><div><h1>Eterion APRS</h1><p>User manual</p><p class="wersja">Version {{WERSJA}}</p></div></div>
   <hr>
   <p class="zajawka">Station map, messages, bulletins and images, sent over APRS</p>
   <img class="okno" src="{{ZRZUTY}}/telefon.jpg" alt="The mobile version of the program">
-  <div class="stopka"><span>Version {{WERSJA}} · {{DATA}}</span><span>Program author: SQ9ATK<br><a href="https://vhf.com.pl">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></span></div>
+  <div class="stopka"><span>{{DATA}}</span><span>Program author: SQ9ATK<br><a href="https://vhf.com.pl">https://vhf.com.pl</a> · <a href="mailto:sq9atk@vhf.com.pl">sq9atk@vhf.com.pl</a></span></div>
 </section>
 
 <section class="spis"><h1>Contents</h1>{{SPIS}}<p class="uwaga"><b>About the pictures:</b> the callsigns, positions, messages and addresses in the screenshots are examples, and the stations are made up.</p></section>
@@ -41,7 +41,7 @@
 </div>
 <h2>New in version 1.7</h2>
 <ul>
-<li><b>Creator</b>: a new tab for building your own APRS frames, with a preview and saved frames.</li>
+<li><b>Composer</b>: a new tab for building your own APRS frames, with a preview and saved frames.</li>
 <li><b>iGate</b>: a switch in Settings passes frames heard on the radio to the internet; an iGate beacon can be enabled with it.</li>
 <li><b>Beacons</b>: pictures, long compressed messages and acknowledgements, just like the station call sign; they also answer queries.</li>
 <li><b>Messages</b>: download a chat as text, or delete all chats with one button. Long messages are folded, and pasting a long text turns compression on.</li>
@@ -75,7 +75,7 @@
 <h2>3. Everything at once</h2>
 <img class="lampki" src="{{ZRZUTY}}/lampki-oba.jpg" alt="Both lamps green">
 <p>Both lamps are green. You hear stations from the radio and from the internet, told apart by the <b>radio</b> and <b>net</b> labels. When a passcode is entered, your frames (beacon, messages, acknowledgements, bulletins, images) go both over the air and to APRS-IS. When Direwolf does not respond, they go over the internet only. A query to everyone goes by the same routes.</p>
-<p class="uwaga"><b>Important:</b> Eterion is not a gateway (iGate): it does not relay other stations' frames, either from radio to the internet or from the internet to the air.</p>
+<p class="uwaga"><b>Other stations' frames</b> heard on the radio go to the internet only after you turn on the <b>iGate</b> (chapter “APRS-IS and e-mail”). The program relays nothing from the internet to the air.</p>
 
 <h1>Installation and first start</h1>
 <h2>Installing from the package</h2>
@@ -147,7 +147,7 @@ KISSPORT 8001</pre>
 <tr><th>Beacons</th><td>The list of beacons: enabling, sending and settings.</td></tr>
 <tr><th>Bulletin</th><td>Messages to everyone.</td></tr>
 <tr><th>Weather, Telemetry</th><td>Weather and sensors.</td></tr>
-<tr><th>Frames</th><td>Raw and described frames.</td></tr>
+<tr><th>Frames, Composer</th><td>Raw and described frames; building your own.</td></tr>
 <tr><th>Monitor</th><td>Live Direwolf log.</td></tr>
 <tr><th>Settings</th><td>All options, and in the <b>About APRS</b> section, APRS in practice and a description of WIDE paths.</td></tr>
 </table>
@@ -229,14 +229,14 @@ KISSPORT 8001</pre>
 <h1>Messages</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/rozmowy.jpg"><figcaption>Conversation list.</figcaption></figure>
 <p>The <b>Messages</b> tab holds conversations with other stations. The number next to the name shows unread ones, and the list shows who is talking to whom (“from … to …”) and the latest text of each conversation. A red lightning bolt on the tab means that something is still being sent; hover over it to see what and how much is left.</p>
-<ol><li>Click <b>New conversation</b> (or select a station and click <b>Send message</b> on its card).</li><li>In <b>From</b> choose the callsign you write with (the station or a beacon), enter the other callsign, change the path if needed, tick <b>radio</b> and <b>net</b> and click <b>Start</b>.</li><li>Write the text and click <b>Send</b>.</li></ol>
-<figure class="sredni"><img src="{{ZRZUTY}}/nowa-rozmowa.jpg"><figcaption>The new conversation window.</figcaption></figure>
+<ol><li>Click <b>New message</b> (or select a station and click <b>Send message</b> on its card).</li><li>In <b>From</b> choose the callsign you write with (the station or a beacon), enter the other callsign, change the path if needed, tick <b>radio</b> and <b>net</b> and click <b>Start</b>.</li><li>Write the text and click <b>Send</b>.</li></ol>
+<figure class="sredni"><img src="{{ZRZUTY}}/nowa-rozmowa.jpg"><figcaption>The new message window.</figcaption></figure>
 <p>Below the message field you tick which way this conversation goes: <b>radio</b>, <b>net</b> or both; the choice works at once and is remembered. To change the path, expand the “Path” row. The choice of routes applies to messages, acknowledgements and images.</p>
 <p class="uwaga">In ordinary messages, bulletins and beacon descriptions the program always replaces Polish letters (ż with z). Text sent with <b>Compression</b> keeps them.</p>
 <h2>Message bubble and status</h2>
 <p>Your messages are on the right, the other station's on the left. At the top of the bubble you see who wrote to whom, and in the corner the time with the date, the radio and net icons (the route is in the tooltip on hover), the <b>Packets</b> icon with the frames of this message, and <b>✕</b>, which on the second click deletes this one message. Clicking the other station's callsign opens its station details.</p>
 <p>Below the text you see the status: “sent, waiting for confirmation”, and then “confirmed” (for an image or a long message “received by them”). The first tick means sent, the second confirmed. The program acknowledges incoming messages by itself and retries its own, and retrying can be stopped.</p>
-<p>A message that could not go out for more than an hour (computer, transmitting or Direwolf off) is no longer sent automatically. It waits with a <b>Send again</b> button. <b>Delete all</b> and ✕ on the conversation list delete the whole conversation; the log on disk is kept.</p>
+<p>A message that could not go out for more than an hour (computer, transmitting or Direwolf off) is no longer sent automatically. It waits with a <b>Send again</b> button. <b>Clear</b> in a conversation and ✕ on the conversation list delete the whole conversation, and <b>Delete all messages</b> above the list deletes all of them at once; the log on disk is kept. <b>Get as text</b> saves the conversation to a file.</p>
 <p class="uwaga"><b>Tip:</b> the “sent” status requires Direwolf 1.6 or newer via AGWPE. Otherwise you will see “in Direwolf”.</p>
 <h2>A message to yourself</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/rozmowa.jpg"><figcaption>A conversation with acknowledgement.</figcaption></figure>
@@ -342,7 +342,7 @@ KISSPORT 8001</pre>
 <p>You can enable both routes or just one. The <b>lightning bolt</b> transmits by the same routes, and when none is ticked, by all available ones. A beacon sent over the air may still be carried to the internet by other people's gateways.</p>
 <h2>Several beacons</h2>
 <p>In the <b>Beacons</b> tab the <b>Create new beacon</b> button adds more, e.g. for devices at home; the list holds 11. Each has its own callsign with SSID (the same one cannot be in the list twice), icon, description, path, <b>radio</b> and <b>net</b> choice, position picked on a small map, interval from 10 minutes and an on/off switch. The frame goes out with that callsign as the sender, the first about 30 seconds after enabling; transmitting must be enabled. A beacon with a callsign other than yours goes over <b>net</b> only with the passcode of that callsign; the field appears in the beacon window once you enter the callsign. In the list, the icon with lines shows the sent frames.</p>
-<p><b>Messages to a beacon callsign:</b> while a beacon is enabled and has <b>Receive messages</b> ticked (the default), messages sent to its callsign arrive in your conversations, marked with the callsign they were sent to. The confirmation and your reply go out with that callsign. Pictures and text compression work the same as with the station call sign. You choose the sending callsign (<b>From</b>) in the <b>New conversation</b> window; at first it is always the station callsign. A message between your own callsigns is sent like any other and shows up as received at once. Over the internet a beacon with another SSID receives only after its first transmission.</p>
+<p><b>Messages to a beacon callsign:</b> while a beacon is enabled and has <b>Receive messages</b> ticked (the default), messages sent to its callsign arrive in your conversations, marked with the callsign they were sent to. The confirmation and your reply go out with that callsign. Pictures and text compression work the same as with the station call sign. You choose the sending callsign (<b>From</b>) in the <b>New message</b> window; at first it is always the station callsign. A message between your own callsigns is sent like any other and shows up as received at once. Over the internet a beacon with another SSID receives only after its first transmission.</p>
 <figure class="sredni"><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>The beacon window.</figcaption></figure>
 <h2>Two separate paths</h2>
 <p>The beacon path applies only to the beacon. The second path (<b>Settings → Radio (Direwolf)</b>) is used for messages, bulletins and queries. A conversation can also have its own.</p>
@@ -370,9 +370,9 @@ KISSPORT 8001</pre>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/podpowiedzi.jpg"><figcaption>“Available paths” in the beacon window.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/u-o-aprs.jpg"><figcaption>Settings: About APRS. APRS in practice first, and below it the same description of paths.</figcaption></figure></div>
 <h2>Available paths</h2>
-<p>The <b>Available paths</b> button is next to every path field. It suggests basic paths and the digis that within the last 7 days were the first to repeat your frames. With a path you see the first digi, the distance to it and the decoder blocks of its last frame received by radio, just as in the frame list. Hovering over a suggestion draws it on the map, and clicking it puts it into the field. When the digi list is empty, it will fill in by itself, for example after a beacon is sent.</p>
-<p>The <b>map</b> button next to a suggestion keeps it drawn on the map; a second click removes it. A window that would cover the map hides, and <b>Back to the window</b> brings it back. A grey map button means the program does not know the positions of this path's digis yet; clicking it explains that.</p>
-<p>With the radio enabled there is also <b>Query</b> below the button. After confirming (<b>Transmit by radio?</b>) it sends a “who is there?” query through the digis (and to APRS-IS, with a passcode) and for 2 minutes refreshes the list every 10 seconds with what has arrived.</p>
+<p>The <b>Available paths</b> button is next to every path field and opens a window with a list and a small map. It suggests basic paths and the digis that within the last 7 days were the first to repeat your frames. With a path you see the first digi, the distance to it and the decoder blocks of its last frame received by radio, just as in the frame list. Hovering over a suggestion draws it on that map, and clicking it puts it into the field. When the digi list is empty, it will fill in by itself, for example after a beacon is sent.</p>
+<p>The <b>map</b> button next to a suggestion keeps it drawn on that map; a second click removes it. A grey map button means the program does not know the positions of this path's digis yet; clicking it explains that.</p>
+<p>With the radio enabled there is also <b>Query</b> in the window. After confirming (<b>Transmit by radio?</b>) it sends a “who is there?” query through the digis (and to APRS-IS, with a passcode) and for 2 minutes refreshes the list every 10 seconds with what has arrived.</p>
 
 <h1>Bulletins and queries</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/biuletyn.jpg"><figcaption>The Bulletin tab.</figcaption></figure>
@@ -397,19 +397,28 @@ KISSPORT 8001</pre>
 <p>When others ask you, the program answers by itself, by the same route the question came (radio or internet). <b>Allow transmitting</b> is required. For the station callsign it is switched in <b>Settings → My station → Answer queries from other stations</b> (on by default). Other beacons have their own <b>Answer queries</b> box in their window (off by default) and answer while the beacon is enabled.</p>
 <p>The program answers questions about position (including “who is there?”), status, stations heard directly, whether it has heard a given callsign, messages for the asker (it sends the unacknowledged ones again), objects and the route the question took. It does not answer questions about gateways or weather. So as not to clog the channel, it answers a question to everyone at most once every 5 minutes (after a random delay of up to 30 seconds), the same question from the same station once every 30 seconds, and sends at most 10 answers a minute in total. Blocked stations get no answer.</p>
 
-<h1>Weather, Telemetry, Frames, Monitor</h1>
+<h1>Weather, Telemetry, Frames, Composer, Monitor</h1>
 <h2>Weather and Telemetry</h2>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/meteo.jpg"><figcaption>Weather: latest reports from weather stations.</figcaption></figure><figure><img src="{{ZRZUTY}}/telemetria.jpg"><figcaption>Telemetry: latest readings.</figcaption></figure></div>
 <p><b>Weather</b> shows temperature, humidity, pressure, wind with gusts and rainfall. <b>Telemetry</b> is readings from <code>T#</code> frames and from position comments. Channel names, units and conversion factors appear once <code>PARM</code>, <code>UNIT</code>, <code>EQNS</code> and <code>BITS</code> frames have been received from the station; until then you see raw numbers.</p>
+<p>In both tabs the field at the top searches the content (an asterisk stands for any characters), and the list next to it selects how far back the reports go.</p>
 <h2>Frames</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/ramki.jpg"><figcaption>The Frames tab.</figcaption></figure>
 <p>All received and transmitted frames: who, when, by which path, with which program and in raw form.</p>
 <p>The field at the top searches the whole content of the frames; an asterisk stands for any characters, e.g. <code>WIDE2*:!</code>.</p>
 <p>The filters below it hide a source (radio, net, transmitted) or a type: positions, objects, weather, messages, bulletins, statuses, telemetry, other. The same filter decides the sound for a received frame.</p>
-<p><b>Clear</b> clears only the list. <b>Delete from disk</b> erases all saved frames from the database and the log and frees up space; settings, conversations, stations and tracks are kept.</p>
+<p><b>Clear</b> clears only the list. <b>Delete older than 7 days</b> keeps the last week. <b>Delete from disk</b> erases all saved frames from the database and the log and frees up space; settings, conversations, stations and tracks are kept.</p>
 <p>The blocks next to a frame from the radio are Direwolf's decoders, from the left for an increasingly weak 2200 Hz tone. Green received the frame without errors, yellow after a minor fix, orange after a larger one, grey nothing. Many green ones mean reception with a margin, a single one means marginal reception. The audio level is in the tooltip. The blocks appear only when Direwolf runs on the same computer as the program and writes to <code>~/.eterion/direwolf.log</code>.</p>
 <p>An asterisk in the path stands at the last used part: <code>SR9ABC*,WIDE2-1</code> means that SR9ABC repeated the frame and one hop is left.</p>
+</div>
+<h2>Composer</h2>
+<div class="blok">
+<figure class="prawo"><img src="{{ZRZUTY}}/kreator.jpg"><figcaption>Composer: an object and the frame preview.</figcaption></figure>
+<p>The <b>Composer</b> tab builds your own APRS frames from fields, without knowing how they are written. <b>Frame preview</b> shows at once what will be sent.</p>
+<ol><li>Choose the <b>Frame type</b>: position, object, item, status, weather, telemetry, telemetry description, station capabilities or query.</li><li>In <b>Send as</b> choose the callsign of the station or of a beacon (the field appears only when you have beacons with another callsign).</li><li>Fill in the fields. <b>Insert example</b> enters an example to edit, and the place is chosen on the small map.</li><li>Tick <b>radio</b>, <b>net</b> or both and click <b>Send</b>.</li></ol>
+<p><b>Save</b> puts the frame on the <b>Sent frames</b> list below the form, where you can open it and send it again. The program does not repeat it by itself.</p>
+<p class="uwaga wazne"><b>Good practice:</b> send only real data. Everyone nearby will see an object or a weather report, and through gateways so will services such as aprs.fi.</p>
 </div>
 <h2>Monitor</h2>
 <div class="blok">
@@ -443,6 +452,9 @@ KISSPORT 8001</pre>
 <table class="obok"><tr><th>Server and port</th><td>By default euro.aprs2.net, 14580.</td></tr><tr><th>Radius</th><td>From what distance stations arrive, up to 20,000 km; requires a callsign and position. Messages to you always arrive.</td></tr><tr><th>Passcode</th><td>Without it the program only receives from the internet. Eterion does not calculate it.</td></tr></table>
 <p class="uwaga"><b>Tip:</b> choose a different SSID (e.g. -5) from the one on your phone and other computers, so that the servers do not confuse them.</p>
 </div>
+<h2>iGate: from radio to the internet</h2>
+<p><b>Settings → iGate (radio to internet) → Forward frames heard on the radio to the internet</b> turns your station into a receive-only gateway: what the radio hears goes to APRS-IS and onto the maps on the internet. At first it is off. It needs the radio enabled, APRS-IS with a passcode and <b>Allow transmitting</b>.</p>
+<p>Together with the iGate its own beacon is turned on, with a callsign ending in -10 (when it is free), about 40 m from the station. The <b>iGate beacon</b> button changes its callsign, icon and position. The same frame repeated by several digis goes to the internet once, and queries and frames marked NOGATE or RFONLY are not relayed. Nothing goes from the internet to the air.</p>
 <h2>Messages by e-mail</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/u-maile.jpg"><figcaption>Settings: E-mail notifications.</figcaption></figure>

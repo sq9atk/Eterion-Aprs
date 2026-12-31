@@ -32,7 +32,7 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 ## Możliwości
 
 - **Mapa w paczce.** Wektorowa mapa Polski i okolic z drogami, nazwami, lasami, wodami i rzeźbą terenu działa bez internetu. Do tego siatka lokatorów do pięciu poziomów, zakładki i ślady stacji.
-- **Eter i internet naraz.** Stacje z radia i z APRS-IS widać razem, z osobnymi oznaczeniami. Własne ramki idą obiema drogami. Program nie jest bramką iGate.
+- **Eter i internet naraz.** Stacje z radia i z APRS-IS widać razem, z osobnymi oznaczeniami. Własne ramki idą obiema drogami. Od 1.7.0 można włączyć iGate z eteru do internetu.
 - **Depesze.** Rozmowy z potwierdzeniami, ponawianiem i ścieżką dobieraną do digi, które naprawdę Cię słyszą. Mogą też przychodzić na e-mail.
 - **Długie teksty.** Do 5000 znaków z kompresją, w dużo mniejszej liczbie ramek. Obie strony potrzebują Eteriona 1.5.0 lub nowszego. Sposób zapisu jest jawny, to nie szyfrowanie.
 - **Radio tam, laptop tu.** Komputer przy radiu pracuje jako serwer, a drugi jest jego oknem przez SSH, z podsłuchem radia.
