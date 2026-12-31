@@ -13,7 +13,7 @@ import time
 import urllib.request
 import webbrowser
 
-from . import BUILD, VERSION, config, pomoc
+from . import BUILD, VERSION, autostart, config, pomoc
 from .okno import ICON
 
 MIEJSCA = ('samo', 'pasek', 'siec', 'zegar', 'brak')
@@ -25,9 +25,8 @@ EN = {  # napisy ikony i menu; polskie są w kodzie
     'nowe wiadomości: {}': 'new messages: {}', 'nowe biuletyny: {}': 'new bulletins: {}',
     'Eterion APRS {}, kompilacja {}': 'Eterion APRS {}, build {}',
     'Otwórz okno': 'Open window', 'Zminimalizuj': 'Minimize', 'Otwórz w przeglądarce': 'Open in browser',
-    'Zrestartuj': 'Restart', 'Zamknij': 'Quit'}
-INSTRUKCJE = {'pl': (('Instrukcja PDF', 'pl'), ('Instrukcja PDF po angielsku', 'en')),
-              'en': (('Manual (PDF)', 'en'), ('Manual (PDF, in Polish)', 'pl'))}  # język programu -> pozycje menu
+    'Startuj razem z systemem': 'Start with the system', 'Zrestartuj': 'Restart', 'Zamknij': 'Quit'}
+INSTRUKCJE = {'pl': 'Instrukcja PDF', 'en': 'Manual (PDF)'}  # w menu tylko instrukcja w języku programu
 
 
 def tr(text, lang):
@@ -220,13 +219,27 @@ def run(port, fullscreen=False):
     news = Gtk.MenuItem(label='')  # widać ją tylko, gdy jest coś nowego
     news.connect('activate', open_window)
     menu.append(news)
-    manuals = [(label, manual(which)) for label, which in INSTRUKCJE[lang] if pomoc.path(which)]
+    manuals = [(INSTRUKCJE[lang], manual(lang))] if pomoc.path(lang) else []
     groups = [[(tr('Otwórz okno', lang), open_window), (tr('Zminimalizuj', lang), minimize_window),
                (tr('Otwórz w przeglądarce', lang), open_browser)],
               manuals,
               [(tr('Zrestartuj', lang), restart_program), (tr('Zamknij', lang), quit_program)]]  # okno, pomoc, program
     signs = {restart_program: 'view-refresh', quit_program: 'window-close'}  # ikonki z motywu pulpitu
     signs.update((action, 'application-pdf') for _, action in manuals)
+    # ten sam przełącznik co w ustawieniach na stronie; ikona działa na tym komputerze, więc bez pytania programu
+    boot = Gtk.CheckMenuItem(label=tr('Startuj razem z systemem', lang))
+    boot.set_active(autostart.enabled())
+
+    def toggle_boot(item):
+        if item.get_active() == autostart.enabled():  # odświeżenie stanu, nie kliknięcie
+            return
+        try:
+            autostart.set_enabled(item.get_active())
+        except OSError as e:
+            print('Nie udało się zapisać autostartu: {}'.format(e))
+            item.set_active(autostart.enabled())
+
+    boot.connect('toggled', toggle_boot)
     for group in filter(None, groups):
         menu.append(Gtk.SeparatorMenuItem())
         for label, action in group:
@@ -236,11 +249,15 @@ def run(port, fullscreen=False):
                 item.set_always_show_image(True)
             item.connect('activate', action)
             menu.append(item)
+        if group[0][1] == open_window:  # pod pozycjami okna, nad instrukcjami
+            menu.append(Gtk.SeparatorMenuItem())
+            menu.append(boot)
     menu.show_all()
     news.hide()
 
     def watch():
         children[:] = [c for c in children if c.poll() is None]
+        boot.set_active(autostart.enabled())  # mógł się zmienić w ustawieniach na stronie
         if os.getppid() != parent:  # program zabity: ikona nie może po nim zostać
             Gtk.main_quit()
         elif config.lang() != lang:  # po zmianie języka ten sam proces zaczyna od nowa, z nowymi napisami
