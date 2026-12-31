@@ -562,7 +562,7 @@
       if (picking) pick(false);
     }
     tab = name;
-    ['stations', 'station', 'weather', 'telemetry', 'chats', 'chat', 'bulletins', 'frames', 'console', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'telemetry', 'chats', 'chat', 'beacons', 'bulletins', 'frames', 'console', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     if (name === 'settings' && from !== 'settings') scroller('settings').scrollTop = settingsTop;
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || ((name === 'station' ? stationFrom : name) === 'chat' ? b.dataset.tab === 'chats' : name === 'station' && b.dataset.tab === stationFrom));
@@ -1224,7 +1224,7 @@
     });
     field('smtp.password').placeholder = config.smtp.password_set ? Jezyk.t('zapisane, puste = bez zmian') : '';
   }
-  // całe obecne ustawienia z podmienionymi polami jednej sekcji; beacony zapisują się swoją drogą
+  // całe obecne ustawienia z podmienionymi polami jednej sekcji; beacony zapisują się swoją drogą (zakładka „Beacony”)
   function readSection(section) {
     var out = JSON.parse(JSON.stringify(config));
     delete out.beacons;
@@ -1402,7 +1402,7 @@
       localStorage.setItem('sekcje', sections().filter(function (x) { return x.open; }).map(function (x) { return x.id; }).join(',') || '-');
     });
   });
-  $('beacon-setup').onclick = function () { openSettings('set-beacon'); };
+  $('beacon-setup').onclick = function () { openTab('beacons'); };
   function openSettings(section) {
     openTab('settings');
     $(section).open = true;
@@ -1518,12 +1518,12 @@
   function noDefaultBeacon() { return !!config && !config.beacons.some(function (b) { return b['default']; }); }
   $('beacon').onclick = function () {
     if (noDefaultBeacon()) {
-      openSettings('set-beacon');
+      openTab('beacons');
       beacony.note(config.beacons.length ? 'Nie wybrano domyślnego beacona' : 'Utwórz nowy beacon i zaznacz przy nim „Domyślny”', true);
       return;
     }
     beaconSending = this.disabled = true;
-    api('/api/beacon', {}).then(function (b) { beaconSending = false; beaconState = b; beaconWaitEnd = 0; beaconSentEnd = Date.now() + SENT_SHOWN; drawBeacon(); },
+    api('/api/beacon', {}).then(function (b) { beaconSending = false; beaconState = b; beaconWaitEnd = 0; beaconSentEnd = Date.now() + SENT_SHOWN; Pomoc.redBolt($('beacon')); drawBeacon(); },
       function (e) { beaconSending = false; drawBeacon(e.message); });
   };
 
@@ -1536,7 +1536,7 @@
   // --- lista beaconów ---
 
   var beacony = window.Beacony({
-    config: function () { return config; }, saved: function (c) { useConfig(c); saved($('set-beacon')); },
+    config: function () { return config; }, saved: useConfig,
     callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini,
     packets: function (url) { depesze.packets(url); }
   });
@@ -1605,7 +1605,7 @@
 
   // Strona otwarta w trybie „interfejs” mówi serwerowi, co pokazuje. Okno na serwerze to wyświetla i może za nią podążać.
   var VIEWS = { stations: Jezyk.t('Stacje'), station: Jezyk.t('Stacja'), weather: Jezyk.t('Meteo'), telemetry: Jezyk.t('Telemetria'), chats: Jezyk.t('Depesze'), chat: Jezyk.t('Rozmowa z'),
-    bulletins: Jezyk.t('Biuletyn'), frames: Jezyk.t('Ramki'), console: Jezyk.t('Monitor'), settings: Jezyk.t('Ustawienia') };
+    beacons: Jezyk.t('Beacony'), bulletins: Jezyk.t('Biuletyn'), frames: Jezyk.t('Ramki'), console: Jezyk.t('Monitor'), settings: Jezyk.t('Ustawienia') };
   function tellView() {
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
@@ -1935,7 +1935,18 @@
     var text = Jezyk.t(state.text);  // tekst stanu przychodzi z programu po polsku
     b.title = b.textContent + ': ' + text;  // w małym oknie zostaje sama lampka, nazwę daje dymek
     b.setAttribute('aria-label', b.title);
-    if (source === 'mail') $('mail-state').textContent = text;
+    if (source === 'mail') {
+      $('mail-state').textContent = text;
+      if (state.state === 'laczenie') blink('mail');  // poczta „łączenie” to wysyłanie maila
+    }
+  }
+  // dioda na górnej belce świeci chwilę na czerwono, gdy coś tą drogą wychodzi: ramka albo mail
+  var blinking = {};
+  function blink(way) {
+    var lamp = $('link-' + way);
+    lamp.classList.add('nadaje');
+    clearTimeout(blinking[way]);
+    blinking[way] = setTimeout(function () { lamp.classList.remove('nadaje'); }, 2000);
   }
   function addFrame(f) {
     if (!frameShown(f)) return;
@@ -1957,7 +1968,7 @@
   }
   var pasek = window.Pasek({
     stations: function () { return stations; }, config: function () { return config; }, beacon: function () { return beaconState; }, version: function () { return version; }, build: function () { return build; },
-    now: now, ago: ago, distance: distance, kmText: kmText, openTab: openTab, openBeacon: function () { openSettings('set-beacon'); }, openAbout: function () { openSettings('set-about'); },
+    now: now, ago: ago, distance: distance, kmText: kmText, openTab: openTab, openBeacon: function () { openTab('beacons'); }, openAbout: function () { openSettings('set-about'); },
     select: function (name) { select(name, true); }
   });
   var zapytania = window.Zapytania({ config: function () { return config; }, api: api, el: el, clock: clock });
@@ -1980,7 +1991,7 @@
       frame: function (f) {
         if (beaconOf(f.name)) ownFrames[f.name] = f;
         // pyknięcie tylko dla ramek, które przepuszcza filtr zakładki „Ramki”; nadawanie słychać zawsze
-        if (f.source === 'nadane') dzwieki.play('nadawanie');
+        if (f.source === 'nadane') { dzwieki.play('nadawanie'); blink(/^[^:]*,TCPIP\*/.test(f.raw) ? 'aprsis' : 'radio'); }  // przez internet ramka ma TCPIP*
         else if (frameShown(f)) dzwieki.play('pakiet');
         pasek.frame(f);
         addFrame(f);

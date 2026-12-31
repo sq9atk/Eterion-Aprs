@@ -143,6 +143,11 @@ window.Pomoc = (function () {
     if (more) box.appendChild(el('div', '', more));
   }
 
+  // po nadaniu piorun w przycisku świeci chwilę na czerwono
+  function redBolt(button) {
+    button.classList.add('nadaje');
+    setTimeout(function () { button.classList.remove('nadaje'); }, 2000);
+  }
   return { ETERION: 'Eterion APRS', $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
-    twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape, steps: steps };
+    redBolt: redBolt, twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape, steps: steps };
 }());

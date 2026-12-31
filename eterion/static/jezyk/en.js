@@ -10,6 +10,7 @@ window.JEZYK_EN = {
   "Ustawienia beacona": "Beacon settings",
   "Beacon": "Beacon",
   "Beacony": "Beacons",
+  "Beacony stacji": "Station beacons",
   "Wczytuję": "Loading",
   "Brak łączności z programem": "No connection to the program",
   "Znak": "Callsign",

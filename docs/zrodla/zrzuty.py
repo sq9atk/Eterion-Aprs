@@ -450,22 +450,24 @@ def okienka(st):
     for pole, w in (('aprsis.host', 'euro.aprs2.net'), ('aprsis.port', '14580'), ('direwolf.port', '8000')):  # adresy atrap
         st.wpisz('#tab-settings [name="%s"]' % pole, w)
     st.klik('#tab-settings [value=agwpe]')
-    for s in ('stacja', 'beacon', 'direwolf', 'aprsis', 'maile', 'mapa-wyglad', 'mapa-opcje', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
+    for s in ('stacja', 'direwolf', 'aprsis', 'maile', 'mapa-wyglad', 'mapa-opcje', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
         ustawienia(st, s, 'u-' + s)
-        if s == 'beacon':
-            st.js('document.querySelector("#beacons li button").click()')
-            st.napis('#beacon-dialog', 'Available paths' if EN else 'Dostępne ścieżki', 1.5)
-            st.zrzut('podpowiedzi', '#beacon-dialog .dialog', margines=8)
-            st.klik('#beacon-close')
-    ustawienia(st, 'o-aprs', 'u-o-aprs', 900)  # długa: tylko początek
+    zakladka(st, 'beacons')
+    st.zrzut('u-beacon', '#tab-beacons', margines=8)
+    st.js('document.querySelector("#beacons li button").click()')
+    st.napis('#beacon-dialog', 'Available paths' if EN else 'Dostępne ścieżki', 1.5)
+    st.zrzut('podpowiedzi', '#beacon-dialog .dialog', margines=8)
+    st.klik('#beacon-close')
     zakladka(st, 'settings')
-    st.js('document.querySelectorAll("#tab-settings details.section").forEach(d=>d.open=d.id==="set-beacon")')
+    ustawienia(st, 'o-aprs', 'u-o-aprs', 900)  # długa: tylko początek
+    zakladka(st, 'beacons')
     st.klik('#beacon-add', 2.5)
     st.wpisz('#beacon-dialog [name=ssid]', '13')
     st.wpisz('#beacon-dialog [name=comment]', 'Stacja pogodowa na dachu')
     st.zrzut('beacon-okno', '#beacon-dialog .dialog')
     st.klik('#beacon-dialog .row button.main', 1.5)
-    ustawienia(st, 'beacon', 'u-beacony')
+    st.zrzut('u-beacony', '#tab-beacons', margines=8)
+    zakladka(st, 'settings')
     st.klik('#map-open')
     st.zrzut('wielkosci', '#map-window')
     st.klik('#map-close')

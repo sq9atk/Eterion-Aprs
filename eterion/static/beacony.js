@@ -1,5 +1,5 @@
 'use strict';
-// Lista beaconów w Ustawieniach i okienko jednego z nich, z mapką. Program zapisuje zawsze całą listę.
+// Lista beaconów w zakładce „Beacony” i okienko jednego z nich, z mapką. Program zapisuje zawsze całą listę.
 window.Beacony = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, cross = Pomoc.cross, symbol = Pomoc.symbol, twice = Pomoc.twice;
   var dialog = $('beacon-dialog'), form = dialog.firstElementChild, fields = form.elements, status = form.querySelector('[role=status]');
@@ -27,9 +27,7 @@ window.Beacony = function (app) {
     on.checked = b.enabled;
     on.title = Jezyk.t(b.enabled ? 'Włączony – wyłącz' : 'Wyłączony – włącz');
     on.setAttribute('aria-label', Jezyk.t('Włączony') + ': ' + b.call);
-    on.oninput = function (e) { e.stopPropagation(); };  // to nie jest pole formularza Ustawień
-    on.onchange = function (e) {
-      e.stopPropagation();
+    on.onchange = function () {
       var items = list();
       items[i] = JSON.parse(JSON.stringify(b));
       items[i].enabled = on.checked;
@@ -64,6 +62,7 @@ window.Beacony = function (app) {
       api('/api/beacon', { call: b.call }).then(function () {
         send.disabled = false;
         notes[b.call] = { sent: Date.now() + 5000 };
+        Pomoc.redBolt(send);
         paint();
       }, function (e) {
         var wait = /można znów nadać za (\d+) s/.exec(e.message);
