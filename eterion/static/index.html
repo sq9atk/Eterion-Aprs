@@ -185,7 +185,7 @@
   <h2 id="sizes-title">Ustawienia dodatkowe</h2>
   <details class="section" id="sizes-interface"><summary>Interfejs</summary><div class="sizes" id="interface-sizes"></div></details>
   <details class="section" id="sizes-map"><summary>Mapa</summary><div class="sizes" id="map-sizes"></div></details>
-  <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”, tutaj albo w zakładce „Ustawienia”. Dotyczą tego komputera.</p>
+  <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”. Dotyczą tego komputera.</p>
   <div class="row"><button type="button" class="main" id="sizes-save">Zapisz</button><button type="button" id="sizes-close">Zamknij</button><output id="sizes-saved"></output></div>
 </div>
 <div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „Eterion APRS”.</p></div></div>
@@ -308,12 +308,14 @@
         <div id="pick" role="status" hidden><span id="pick-text"></span> <button type="button" id="pick-cancel">Anuluj</button></div>
         <label class="check"><input type="checkbox" name="transmit"> Pozwól nadawać (eter i net)</label>
         <label class="check"><input type="checkbox" name="remember"> Pamiętaj odebrane ramki po zamknięciu programu</label>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-beacon">
         <summary>Beacony</summary>
         <ul id="beacons"></ul>
         <p class="caption" id="beacons-state" role="status"></p>
         <button type="button" class="main" id="beacon-add">Utwórz nowy beacon</button>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-direwolf">
         <summary>Radio (Direwolf)</summary>
@@ -325,6 +327,7 @@
           <label>Port <input name="direwolf.port" inputmode="numeric"></label>
         </div>
         <p class="hint">Direwolfa na tym komputerze program sam uruchamia, gdy radio jest włączone (z ~/direwolf.conf), i zatrzymuje, gdy pracujesz tylko przez APRS-IS.</p>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-aprsis">
         <summary>APRS-IS</summary>
@@ -335,6 +338,7 @@
         </div>
         <label>Pokazuj stacje w promieniu (km) <input name="aprsis.radius" inputmode="numeric"></label>
         <label>Passcode Twojego znaku <input name="aprsis.passcode" inputmode="numeric" autocomplete="off"></label>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-maile">
         <summary>Powiadomienia e-mail</summary>
@@ -350,6 +354,7 @@
         <label>Adres docelowy <input name="smtp.to" autocomplete="off"></label>
         <label>Tytuł maila <input name="smtp.subject" maxlength="200" autocomplete="off" placeholder="APRS: depesza od ZNAK"></label>
         <div class="row"><button type="button" class="main" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-wyglad">
         <summary>Wygląd i język</summary>
@@ -363,6 +368,7 @@
         <label id="ikona-row" hidden>Ikona w obszarze powiadomień <select id="ikona"><option value="samo" selected>sama wybierze obszar powiadomień</option><option value="pasek">nowy obszar powiadomień</option><option value="siec">nowy, tuż przy ikonie sieci</option><option value="zegar">stary obszar powiadomień</option><option value="brak">bez ikony</option></select></label>
         <p class="hint" id="ikona-info"></p>
         <button type="button" class="main" id="interface-open" aria-expanded="false" aria-controls="sizes-window">Ustawienia dodatkowe</button>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-mapa-wyglad">
         <summary>Mapa - wygląd</summary>
@@ -378,6 +384,7 @@
           <label>Napisy na siatce <select id="lokatory"><option value="0">bez napisów</option><option value="1" selected>lokatory QTH</option><option value="2">współrzędne dziesiętne</option><option value="3">stopnie i minuty</option></select></label>
         </div>
         <p class="hint">Siatkę włącza i wyłącza przycisk na mapie.</p>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-mapa-opcje">
         <summary>Mapa - opcje</summary>
@@ -410,6 +417,7 @@
         </div>
         <p class="hint" id="map-info"></p>
         <button type="button" class="main" id="map-update">Pobierz mapę offline</button>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>
@@ -424,6 +432,7 @@
         <label id="dzwiek-wyjscie-pole" hidden>Wyjście dźwięku <select id="dzwiek-wyjscie"><option value="karta">Karta dźwiękowa</option><option value="glosniczek">Głośniczek PC</option></select></label>
         <p class="hint" id="dzwiek-radio" hidden>Ten komputer nadaje przez radio: dźwięk z karty może pójść w eter.</p>
         <p class="hint" id="dzwiek-info" role="status"></p>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-zamulacze">
         <summary>Flood</summary>
@@ -432,6 +441,7 @@
           <label>W ciągu ilu minut <input name="spam_minutes" inputmode="numeric"></label>
         </div>
         <p class="hint">Liczą się nadania odebrane przez radio. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
+        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
         <ul id="spammers"></ul>
         <p class="empty" id="spammers-empty">Nikt nie nadaje za często.</p>
         <h3 id="block-head">Blokady</h3>
@@ -448,6 +458,7 @@
         <p id="mode-now"></p>
         <button type="button" class="main" id="mode-open" aria-haspopup="dialog">Zmień tryb pracy</button>
         <label class="check"><input type="checkbox" id="autostart"> Uruchamiaj Eteriona przy starcie systemu</label>
+        <div class="zapis"><output id="autostart-zapis"></output></div>
         <p class="hint" id="autostart-info" role="status">Direwolf włączy się automatycznie w razie potrzeby.</p>
         <h3>Dostęp zdalny</h3>
         <p>Eterion w przeglądarce telefonu albo innego komputera. Kto zna hasło, może nadawać Twoim znakiem.</p>
@@ -590,7 +601,6 @@
         <p class="hint">Korzysta z: aprslib (GPL 2), Leaflet (BSD-2), protomaps-leaflet (BSD-3), ikon hessu/aprs-symbols i spisu urządzeń aprs-deviceid (CC BY-SA 2.0). Mapy: © OpenStreetMap (ODbL), prosta mapa z Overture Maps.</p>
       </details>
       </div>
-      <div class="save"><output id="saved"></output> <button class="main" id="settings-save">Zapisz ustawienia</button></div>
     </form>
   </aside>
 </main>

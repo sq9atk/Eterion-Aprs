@@ -242,7 +242,7 @@
     redrawAll();
     placeWindow();
   }
-  // zmiany widać od razu, ale zapisuje je dopiero „Zapisz” w okienku albo w Ustawieniach
+  // zmiany widać od razu, ale zapisuje je dopiero „Zapisz” w okienku
   function storeScales() { Object.keys(scales).forEach(function (k) { localStorage.setItem(storeKey(k), scales[k]); }); }
   function setScale(k, value) {
     if (value === undefined || value === scales[k]) return;
@@ -1195,33 +1195,52 @@
     call.addEventListener('change', function () { if (/-([1-9]|1[0-5])$/.test(call.value.trim())) setCall(call, ssid, call.value); });
   }
   callFields(field('call'), field('ssid'));
+  // Każda sekcja z polami zapisuje się osobno. Zmieniona i niezapisana („zmienione”) zachowuje wpisane wartości.
+  var LOOK = ['map', 'map_tone', 'theme', 'lang'];  // działają i zapisują się od razu po wyborze, więc nie czekają na „Zapisz”
+  function sectionOf(name) { return $('tab-settings').querySelector('[name="' + name + '"]').closest('details'); }
+  function namesIn(section) {
+    var all = Array.prototype.map.call(section.querySelectorAll('[name]'), function (f) { return f.name; });
+    return all.filter(function (n, i) { return all.indexOf(n) === i && n !== 'ssid'; });  // SSID to część znaku
+  }
+  function setting(c, name) {
+    var at = name.split('.');
+    return at[1] ? c[at[0]][at[1]] : c[name];
+  }
+  function unsaved() { return Array.prototype.slice.call(document.querySelectorAll('#tab-settings .zmienione')); }
+  function say(section, text, kind) {
+    var note = section.querySelector('.zapis output');
+    note.className = kind || '';
+    note.textContent = text && Jezyk.t(text);
+  }
+  function mark(section) {
+    section.classList.add('zmienione');
+    say(section, 'Niezapisane zmiany', 'uwaga');
+  }
   function fillSettings() {
-    setCall(field('call'), field('ssid'), config.call);
-    ['lat', 'lon', 'path', 'map', 'map_tone', 'theme', 'lang', 'spam_count', 'spam_minutes'].forEach(function (k) { field(k).value = config[k] === null || config[k] === undefined ? '' : config[k]; });
-    field('transmit').checked = config.transmit;
-    field('remember').checked = config.remember;
-    ['direwolf', 'aprsis', 'smtp'].forEach(function (g) {
-      Object.keys(config[g]).forEach(function (k) {
-        var f = field(g + '.' + k);
-        if (!f) return;
-        if (f.type === 'checkbox') f.checked = config[g][k]; else f.value = config[g][k];
+    Array.prototype.forEach.call(document.querySelectorAll('#tab-settings .section:not(.zmienione)'), function (section) {
+      namesIn(section).forEach(function (name) {
+        var f = field(name), v = setting(config, name);
+        if (name === 'call') setCall(f, field('ssid'), v);
+        else if (f.type === 'checkbox') f.checked = v;
+        else f.value = v === null || v === undefined ? '' : v;
       });
     });
     field('smtp.password').placeholder = config.smtp.password_set ? Jezyk.t('zapisane, puste = bez zmian') : '';
   }
-  function readSettings() {
-    function coord(name) { var v = field(name).value.trim().replace(',', '.'); return v === '' ? null : v; }
-    var out = { call: getCall(field('call'), field('ssid')), lat: coord('lat'), lon: coord('lon'), map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value, lang: field('lang').value, spam_count: field('spam_count').value, spam_minutes: field('spam_minutes').value, path: field('path').value, transmit: field('transmit').checked, remember: field('remember').checked };
-    ['direwolf', 'aprsis', 'smtp'].forEach(function (g) {
-      out[g] = {};
-      Object.keys(config[g]).forEach(function (k) { var f = field(g + '.' + k); if (f) out[g][k] = f.type === 'checkbox' ? f.checked : f.value.trim(); });
+  // całe obecne ustawienia z podmienionymi polami jednej sekcji; beacony zapisują się swoją drogą
+  function readSection(section) {
+    var out = JSON.parse(JSON.stringify(config));
+    delete out.beacons;
+    namesIn(section).forEach(function (name) {
+      var f = field(name), at = name.split('.'), v = f.type === 'checkbox' ? f.checked : f.value.trim();
+      if (name === 'call') v = getCall(f, field('ssid'));
+      if (name === 'lat' || name === 'lon') v = v.replace(',', '.') || null;
+      if (at[1]) out[at[0]][at[1]] = v; else out[name] = v;
     });
     return out;
   }
-  var formDirty = false, saving = 0;  // ile zapisów czeka na odpowiedź
-  var LOOK = ['map', 'map_tone', 'theme', 'lang'];  // działają i zapisują się od razu po wyborze, więc nie czekają na „Zapisz”
-  $('tab-settings').oninput = $('tab-settings').onchange = function (e) { if (LOOK.indexOf(e.target.name) < 0 && ['block-call', 'przypnij'].indexOf(e.target.id) < 0) formDirty = true; };
-  function useConfig(c, fill, quiet) {
+  function useConfig(c) {
+    var old = config;
     pointed = null;
     touchOwn();  // dotychczasowe: wyłączony beacon ma zniknąć z mapy
     config = c;
@@ -1229,45 +1248,50 @@
     drawBlocked();
     beacony.draw();
     $('own').textContent = c.call || 'Eterion APRS';
-    if (fill) {
-      fillSettings();
-      formDirty = false;
-      if (!picking) pickNote('');  // pozycja zapisana, przypomnienie zbędne
-    }
-    else if (!saving && !quiet) {
-      $('saved').className = 'bad';
-      $('saved').textContent = Jezyk.t('Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.');
-    }
+    fillSettings();
+    if (!picking && !$('set-stacja').classList.contains('zmienione')) pickNote('');  // pozycja zapisana, przypomnienie zbędne
+    unsaved().forEach(function (section) {
+      var other = namesIn(section).some(function (name) { return setting(old, name) !== setting(c, name); });
+      if (other) say(section, 'Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.', 'bad');
+    });
     mapa.setBase();
     refresh();
   }
   function confirmSaved(note) {
-    note.textContent = Jezyk.t('Zapisano');
-    setTimeout(function () { note.textContent = ''; }, 3000);
+    var text = note.textContent = Jezyk.t('Zapisano');
+    setTimeout(function () { if (note.textContent === text) note.textContent = ''; }, 3000);  // nie ścieramy nowszego napisu
   }
-  function saveConfig(data, fill) {
-    saving++;
-    return api('/api/config', data).then(function (c) {
-      saving--;
-      useConfig(c, fill, true);
-      $('saved').className = '';
-      confirmSaved($('saved'));
-    }, function (e) {
-      saving--;
-      $('saved').className = 'bad';
-      $('saved').textContent = e.message;
-    });
+  function saved(section) {
+    say(section, '');
+    confirmSaved(section.querySelector('.zapis output'));
   }
-  $('tab-settings').onsubmit = function (e) {
-    e.preventDefault();
-    storeScales();  // od razu, bo tryb/widok.js czyta je tuż po kliknięciu
-    saveConfig(readSettings(), true);
+  function saveSection(section, data) {
+    api('/api/config', data || readSection(section)).then(function (c) {
+      section.classList.remove('zmienione');
+      useConfig(c);
+      saved(section);
+    }, function (e) { say(section, e.message, 'bad'); });
+  }
+  $('tab-settings').oninput = $('tab-settings').onchange = function (e) {
+    if (e.target.name && LOOK.indexOf(e.target.name) < 0) mark(e.target.closest('details'));
   };
-  // zapisuje sam wygląd: reszta formularza zostaje, jak była, także niezapisane zmiany
+  $('tab-settings').onsubmit = function (e) { e.preventDefault(); };
+  $('tab-settings').onkeydown = function (e) {
+    if (e.key === 'Enter' && e.target.name && e.target.tagName === 'INPUT') { e.preventDefault(); saveSection(e.target.closest('details')); }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('#tab-settings .zapis button'), function (b) {
+    // w sekcji bez pól formularza wszystko zapisało się już przy kliknięciu, więc zostaje samo potwierdzenie
+    b.onclick = function () {
+      var section = b.closest('details');
+      if (namesIn(section).length) saveSection(section); else saved(section);
+    };
+  });
+  // zapisuje sam wygląd: niezapisane zmiany w sekcjach zostają, jak były
   function saveLook() {
-    var look = {};
-    LOOK.forEach(function (k) { look[k] = field(k).value; });
-    saveConfig(Object.assign({}, config, look), !formDirty);
+    var data = JSON.parse(JSON.stringify(config)), name = this.name;
+    delete data.beacons;
+    LOOK.forEach(function (k) { data[k] = field(k).value; });
+    saveSection(sectionOf(name), data);
   }
   LOOK.forEach(function (k) { field(k).onchange = saveLook; });
   field('direwolf.type').onchange = function () {
@@ -1414,7 +1438,7 @@
   });
   // Okienka z niedokończonym wpisem: tego przeładowanie by nie odtworzyło, więc strona wtedy zostaje, jaka jest
   function editing() {
-    return formDirty || ['image', 'send', 'chat', 'beacon'].some(function (name) { return !$(name + '-dialog').hidden; });
+    return unsaved().length > 0 || ['image', 'send', 'chat', 'beacon'].some(function (name) { return !$(name + '-dialog').hidden; });
   }
   function restorePlace() {
     var was = null;
@@ -1508,13 +1532,13 @@
   // --- wybór ścieżki ---
 
   var pathPicker = window.Sciezki({ stations: function () { return stations; }, ago: ago, distance: distance, decoders: decoders, showPath: mapa.showPath, hasPath: mapa.hasPath });
-  field('path').oninput = function () { formDirty = true; };  // także po wybraniu z podpowiedzi
+  field('path').oninput = function () { mark(sectionOf('path')); };  // także po wybraniu z podpowiedzi
   pathPicker(field('path').parentNode, field('path'));
 
   // --- lista beaconów ---
 
   var beacony = window.Beacony({
-    config: function () { return config; }, saved: function (c) { useConfig(c, !formDirty, true); },
+    config: function () { return config; }, saved: function (c) { useConfig(c); saved($('set-beacon')); },
     callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini,
     packets: function (url) { depesze.packets(url); }
   });
@@ -1731,7 +1755,7 @@
   $('autostart').onchange = function (e) {
     e.stopPropagation();
     var box = this;
-    api('/tryb/autostart', { on: box.checked }).then(function (s) { box.checked = s.autostart; },
+    api('/tryb/autostart', { on: box.checked }).then(function (s) { box.checked = s.autostart; confirmSaved($('autostart-zapis')); },
       function (e) { box.checked = !box.checked; $('autostart-info').textContent = e.message; });
   };
   askMode();
@@ -1772,7 +1796,7 @@
     if (!picking) return;
     pick(false);
     var p = e.latlng.wrap();
-    formDirty = true;
+    mark($('set-stacja'));
     field('lat').value = p.lat.toFixed(5);
     field('lon').value = p.lng.toFixed(5);
     pointed = { lat: p.lat, lon: p.lng };
@@ -1939,7 +1963,7 @@
     select: function (name) { select(name, true); }
   });
   var zapytania = window.Zapytania({ config: function () { return config; }, api: api, el: el, clock: clock });
-  var events = null, closing = false, quiet = false;
+  var events = null, closing = false;
   var dzwieki = window.Dzwieki({ config: function () { return config; } });
   function connect() {
     var es = events = new EventSource('/api/events');
@@ -1995,15 +2019,13 @@
       link: function (l) { setLink(l.source, l); },
       blocked: function (list) {
         config.blocked = list;  // listy pobieramy od nowa, już bez zablokowanych
-        quiet = true;
         frames = [];
         $('frames').textContent = '';
         es.close();
         connect();
       },
       remote: drawRemote,
-      // echo własnego zapisu nie jest zmianą „w innym miejscu”
-      config: function (c) { useConfig(c, !formDirty, JSON.stringify(c) === JSON.stringify(config)); dzwieki.redraw(); zapytania.redraw(); }
+      config: function (c) { useConfig(c); dzwieki.redraw(); zapytania.redraw(); }
     };
     Object.keys(handlers).forEach(function (kind) {
       es.addEventListener(kind, function (e) {
@@ -2045,9 +2067,8 @@
         var first = !config, firstVisit = !localStorage.getItem('widok');
         config = state.config;
         setMapState(state.map);
-        useConfig(config, first || !formDirty, quiet);
+        useConfig(config);
         dzwieki.redraw();
-        quiet = false;
         if (first && firstVisit && config.lat !== null) map.setView([config.lat, config.lon], 10);
         if (first) restorePlace();
         if (first && location.hash === '#wyslij') { history.replaceState(null, '', '/'); depesze.takeFile(); }

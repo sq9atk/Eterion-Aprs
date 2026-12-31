@@ -375,12 +375,12 @@ option { background-color: var(--bg); color: var(--ink); }
 .pair label.minutes { flex: 0 0 calc(130px * var(--t)); }
 .dostep button { margin-bottom: calc(8px * var(--s)); }
 .hint { margin: calc(4px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
-/* belka z „Zapisz” pod listą stoi w miejscu; przewija się tylko lista */
-.save { padding: calc(6px * var(--s)) calc(14px * var(--s)); border-top: 1px solid var(--line); }
-.save { display: flex; align-items: center; justify-content: flex-end; }
-.save output { margin-right: calc(10px * var(--s)); }
-/* „Zapisz ustawienia”: kreska w kolorze motywu u góry, jak pod tytułami okienek w APRSdroidzie */
-#saved.bad { color: var(--bad); }
+/* „Zapisz” na końcu sekcji; kropka przy tytule znaczy, że są w niej niezapisane zmiany */
+.zapis { display: flex; align-items: center; margin-top: calc(4px * var(--s)); }
+.zapis button { margin-right: calc(10px * var(--s)); }
+.zapis output.uwaga { color: var(--uwaga); font-weight: 600; }
+.zapis output.bad { color: var(--bad); }
+.section.zmienione > summary::after { content: " ●"; color: var(--uwaga); }
 
 .row { display: flex; }
 .row > * + * { margin-left: calc(8px * var(--s)); }
