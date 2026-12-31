@@ -207,8 +207,21 @@ window.Depesze = function (app) {
     b.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-pobierz"/></svg>';
     b.onclick = function () { download(m); };
     box.appendChild(b);
+    // w telefonie na liście jest miniatura (rozmiar daje CSS), a duży obrazek i zapis są w okienku
+    box.onclick = function () { if (document.documentElement.matches('.z-telefonu.ciasne')) showPhoto(m); };
     return box;
   }
+  var photo = null;  // wiadomość, której obrazek jest powiększony
+  function showPhoto(m) {
+    photo = m;
+    paintPicture($('photo'), m.image, 4 * Math.max(m.image.w, m.image.h));
+    $('photo-dialog').hidden = false;
+    $('photo-close').focus();
+  }
+  function closePhoto() { photo = null; $('photo-dialog').hidden = true; }
+  $('photo-save').onclick = function () { download(photo); };
+  $('photo-close').onclick = closePhoto;
+  Pomoc.onEscape(4, function () { return photo !== null; }, closePhoto);
   function paintPicture(canvas, image, most) {
     var bytes = atob(image.bits), levels = image.levels || 2;
     paint(canvas, image.w, image.h, function (i) {

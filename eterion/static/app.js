@@ -491,7 +491,7 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['mode', 'image', 'send', 'chat', 'query', 'packets', 'beacon', 'paths'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['mode', 'image', 'send', 'chat', 'query', 'packets', 'photo', 'beacon', 'paths'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
   var marks = document.querySelector('.bookmarks'), marksHead = marks.querySelector('.head');
   movable(marks, null, marksHead.querySelector('b'), marksHead);
 
