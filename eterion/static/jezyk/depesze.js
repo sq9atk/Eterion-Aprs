@@ -110,7 +110,6 @@ Jezyk.add({
   "Wysłano": "Sent",
   "Na pewno zapytać wszystkich?": "Really ask everyone?",
   "Zapytaj {0}": "Ask {0}",
-  "Zapytaj eter": "Ask radio",
   "Przeliczam obrazek": "Recalculating image",
   "ilość ramek:": "number of frames:",
   "~{0} nadawania": "~{0} of transmission",

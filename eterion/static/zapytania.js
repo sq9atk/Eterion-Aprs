@@ -105,7 +105,7 @@ window.Zapytania = function (app) {
   function open(name) {
     if (!app.config()) return;
     target = name || '';
-    $('query-title').textContent = target ? Jezyk.t('Zapytaj {0}').replace('{0}', target) : Jezyk.t('Zapytaj eter');
+    $('query-title').textContent = target ? Jezyk.t('Zapytaj {0}').replace('{0}', target) : Jezyk.t('Odpytaj');
     $('query-digi-row').hidden = !!target;
     $('query-heard-row').hidden = !target;
     if (!$('query-heard').value) $('query-heard').value = app.config().call || '';

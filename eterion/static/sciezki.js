@@ -81,7 +81,7 @@ window.Sciezki = function (app) {
     var box = el('div', 'paths'), toggle = el('button', 'main', Jezyk.t('Dostępne ścieżki')), list = el('div', 'list');
     toggle.type = 'button';
     list.hidden = true;
-    var probe = el('div', 'probe'), ask = el('button', '', Jezyk.t('Odpytaj eter')), note = el('p'), timer = 0;
+    var probe = el('div', 'probe'), ask = el('button', '', Jezyk.t('Odpytaj')), note = el('p'), timer = 0;
     var WAIT = 120, EVERY = 10;  // tyle sekund czekamy na ramki i co tyle odświeżamy listę
     ask.type = 'button';
     ask.title = Jezyk.t('Nada przez radio zapytanie ?APRS? przez digi; lista uzupełni się z odebranych ramek');
