@@ -10,7 +10,7 @@ import traceback
 from . import answer, beacon, bitmap, config as cfg, query, tekst
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
-from .chat import Chat, parse, split
+from .chat import Chat, in_parts, parse, split
 from .store import FRAME_DAYS, chat_key
 from .decode import decode, finite
 from .digis import Digis, used_hops, real
@@ -454,7 +454,7 @@ class Engine(object):
 
     def ways_for(self, src):
         """Drogi nadawania ze znaku `src`: inny znak niż stacji idzie przez internet własnym logowaniem."""
-        if cfg.base(src) == cfg.base(self.config['call']):
+        if not self._is_foreign(src):
             return self.ways()
         ways = [] if self.via() == 'aprsis' else ['radio']
         if getattr(self.beacon_links.get(cfg.base(src)), 'verified', False):
@@ -476,7 +476,7 @@ class Engine(object):
 
     def _transmit_by(self, way, frame, message_id, again):
         link = self.links.get(way)
-        if way == 'aprsis' and cfg.base(frame.src) != cfg.base(self.config['call']):
+        if way == 'aprsis' and self._is_foreign(frame.src):
             link = self.beacon_links.get(cfg.base(frame.src))
         if not link:
             return False
@@ -630,14 +630,14 @@ class Engine(object):
             except cfg.ConfigError:
                 pass  # powód zostaje w stanie beacona
 
-    def _is_foreign(self, item):
-        return cfg.base(item['call']) != cfg.base(self.config['call'])
+    def _is_foreign(self, call):
+        return cfg.base(call) != cfg.base(self.config['call'])
 
     def _beacon_ways(self, item):
         """Drogi wybrane dla beacona, z tych, które teraz działają; bez żadnego wyboru wszystkie.
         Z innym znakiem przez internet idzie tylko własnym logowaniem."""
         ways = self.ways()
-        if self._is_foreign(item):
+        if self._is_foreign(item['call']):
             ways = [way for way in ways if way == 'radio']
             if getattr(self.beacon_links.get(cfg.base(item['call'])), 'verified', False):
                 ways.append('aprsis')
@@ -647,7 +647,7 @@ class Engine(object):
 
     def _beacon_problem(self, item):
         """Dlaczego beacon nie wyszedł."""
-        if self._is_foreign(item) and self.config['aprsis']['enabled'] and (item['net'] or not item['radio']):
+        if self._is_foreign(item['call']) and self.config['aprsis']['enabled'] and (item['net'] or not item['radio']):
             if not item['passcode']:
                 return 'Do nadawania przez internet wpisz w ustawieniach tego beacona passcode jego znaku'
             link = self.beacon_links.get(cfg.base(item['call']))
@@ -674,7 +674,7 @@ class Engine(object):
             state = self._beacon_state(item['call'])
             if state['next']:
                 state['next'] = max(state['next'], now + BEACON_RETRY)
-            self._may_transmit(self._is_foreign(item))
+            self._may_transmit(self._is_foreign(item['call']))
             wait = BEACON_GAP - (now - (state['last'] or 0))
             if wait > 0:
                 raise cfg.ConfigError('Beacon można znów nadać za {} s'.format(int(wait) + 1))
@@ -804,22 +804,19 @@ class Engine(object):
     def chat_send(self, peer, text, data=None):
         """`data`: `packed`, czyli z kompresją, o ile daje mniej ramek (odczyta ją tylko Eterion), i `long`, długość jej ramek."""
         data = data or {}
-        chat, peer = self._chat(peer, sending=True)
-        self._may_transmit()
-        self._not_blocked(peer)
+        chat, peer = self._sending_chat(peer)
         text = str(text)
         size = self.message_size(text, data)
-        if chat != peer:  # rozmowa ze znaku beacona: bez kompresji
-            data = dict(data, packed=False)
         packed = data.get('packed') is True and size['packed'] and (size['plain'] is None or size['packed'] < size['plain'])
         if not packed and size['plain'] is None:
             raise cfg.ConfigError('Depesza jest za długa: bez kompresji najwyżej {} znaków, z kompresją {}'.format(MAX_PLAIN, tekst.MAX_CHARS))
-        self._chat_open(chat)
         long = self._frame_length(data)
         if packed:
-            self._radio_only(chat, long)
+            self._parts_open(chat, peer, long)
+        else:
+            self._chat_open(chat)
         with self.lock:
-            rows = [self.chat.images.send_text(peer, tekst.tidy(text), long)] if packed else self.chat.send(chat, ' '.join(text.split()))
+            rows = [self.chat.images.send_text(chat, tekst.tidy(text), long)] if packed else self.chat.send(chat, ' '.join(text.split()))
         if not rows:
             raise cfg.ConfigError('Wpisz treść depeszy')
         return rows
@@ -839,8 +836,12 @@ class Engine(object):
             bits[-1] &= 0xff << (-width * height % 8) & 0xff  # punkty za końcem obrazka nie istnieją
         return width, height, bytes(bits), levels
 
-    def _radio_only(self, peer, long):
-        if PARTS[long] > MAX_INFO and 'radio' not in self.chat.ways(peer):
+    def _parts_open(self, chat, peer, long):
+        """Czy części mają którędy pójść; na własny znak nie idą w eter."""
+        if peer in self.message_calls():
+            return
+        self._chat_open(chat)
+        if PARTS[long] > MAX_INFO and 'radio' not in self.chat.ways(chat):
             raise cfg.ConfigError('Ramki 512 i 1024 bajty idą tylko przez radio. Wybierz krótsze.')
 
     def _frame_length(self, data):
@@ -861,38 +862,52 @@ class Engine(object):
         except bitmap.Stale:
             raise cfg.ConfigError('Przeliczanie przerwane, bo jest nowsze')
         parts = part_count(text, long)
-        way = self._image_way(self._chat_ways(data['ways']) if 'ways' in data else None)
+        way = self._image_way(self._chat_ways(data['ways']) if 'ways' in data else None, data.get('to'))
         if PARTS[long] > MAX_INFO and way == 'aprsis':
             way = 'tylko-radio'
         return {'parts': parts, 'seconds': parts * gap(long), 'max': MAX_PARTS, 'way': way}
 
-    def _image_way(self, chosen=None):
-        """Którędy teraz poszedłby obrazek: 'radio', 'aprsis', 'brak' połączenia albo 'wylaczone' nadawanie."""
+    def _image_way(self, chosen=None, to=None):
+        """Którędy teraz poszedłby obrazek w rozmowie `to`: 'radio', 'aprsis', 'wlasne' (na własny znak, bez nadawania),
+        'brak' połączenia albo 'wylaczone' nadawanie."""
         if not self.config['transmit']:
             return 'wylaczone'
-        for way in self.ways():
-            if (not chosen or way == chosen) and self.states.get(way, {}).get('state') == 'polaczono':
+        src = self.config['call']
+        if to:
+            chat, peer = self._chat(to)
+            if peer in self.message_calls():
+                return 'wlasne'
+            src = self.chat.own(chat)
+        for way in self.ways_for(src):
+            if (not chosen or way == chosen) and self._way_up(way, src):
                 return way
         return 'brak'
 
+    def _way_up(self, way, src):
+        if way == 'aprsis' and self._is_foreign(src):
+            return self.beacon_links[cfg.base(src)].ready
+        return self.states.get(way, {}).get('state') == 'polaczono'
+
     def image_send(self, peer, data):
-        chat, peer = self._chat(peer)
-        self._may_transmit()
-        self._not_blocked(peer)
-        if chat != peer:
-            raise cfg.ConfigError('Obrazki idą tylko ze znaku stacji, a w tej rozmowie piszesz ze znaku beacona')
+        chat, peer = self._sending_chat(peer)
         width, height, bits, levels = self.picture(data)
         long = self._frame_length(data)
-        self._chat_open(peer)
-        self._radio_only(peer, long)
+        self._parts_open(chat, peer, long)
         if part_count(self._encoded(data, width, height, bits, levels), long) > MAX_PARTS:
             raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
         with self.lock:
-            return self.chat.images.send(peer, width, height, bits, 'd' if data.get('digi') is True else 'b', levels, long,
+            return self.chat.images.send(chat, width, height, bits, 'd' if data.get('digi') is True else 'b', levels, long,
                                          data.get('strong') is True)
 
+    def _sending_chat(self, value):
+        """Jak `_chat`, gdy zaraz coś w tej rozmowie wyślemy."""
+        chat, peer = self._chat(value, sending=True)
+        self._may_transmit(self._is_foreign(self.chat.own(chat)))
+        self._not_blocked(peer)
+        return chat, peer
+
     def _not_blocked(self, peer):
-        if self.hidden(peer):
+        if peer not in self.message_calls() and self.hidden(peer):
             raise cfg.ConfigError('{} jest na liście blokad'.format(peer))
 
     def chat_action(self, action, peer=None, path=None, message_id=None, ways=None):
@@ -901,6 +916,8 @@ class Engine(object):
                 row = self.store.message(message_id)
                 if row:
                     self._not_blocked(row['peer'])
+                    if in_parts(row):  # beacon mógł zostać wyłączony
+                        self._chat(chat_key(row['peer'], row['mine']), sending=True)
             if action in ('cancel', 'retry', 'push'):
                 getattr(self.chat, action)(message_id)
                 return
@@ -993,12 +1010,13 @@ class Engine(object):
             if source != 'nadane':
                 self._learn(source, frame, now)
             self._heard_beacon(frame)
+            mine = report['sender'] in self.message_calls()
+            if mine and report['kind'] == 'wiadomosc' and (source == 'aprsis' or any(p.endswith('*') for p in frame.path)):
+                self.chat.heard_own(report['sender'], report['body'])
             if report['sender'] == self.config['call']:
-                if report['kind'] == 'wiadomosc' and (source == 'aprsis' or any(p.endswith('*') for p in frame.path)):
-                    self.chat.heard_own(report['body'])
                 return
             blocked = self.hidden(report['sender'])
-            if report['kind'] == 'wiadomosc' and not blocked:
+            if report['kind'] == 'wiadomosc' and not blocked and not mine:
                 self.chat.receive(source, report['sender'], report['body'], now, _route(source, frame, report))
                 self.mail.receive(report['sender'], report['body'], row['raw'], now)
             if not blocked and not repeated:

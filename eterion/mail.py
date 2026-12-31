@@ -128,17 +128,22 @@ class Mail(object):
         if not c['smtp']['enabled'] or not parsed or parsed[1] != 'tekst' or not parsed[2] or ours(parsed[2]):
             return
         to, _, text, number = parsed
-        if to.partition('-')[0] != c['call'].partition('-')[0]:
+        if not self._wanted(to):
             return
         if self.store.add_mail(now, sender, to, text, number, header(now), raw, now - (3600 if number else 60)):
             self.wake.set()
 
-    def whole(self, sender, text, now, path=None):
-        """Złożona z części długa wiadomość albo obrazek, z plikiem PNG `path` w załączniku."""
+    def _wanted(self, to):
+        """Mailem idą wiadomości na znak stacji z dowolnym SSID, bez beaconów z innym znakiem."""
+        return to.partition('-')[0] == self.engine.config['call'].partition('-')[0]
+
+    def whole(self, sender, mine, text, now, path=None):
+        """Złożona z części długa wiadomość albo obrazek, z plikiem PNG `path` w załączniku; `mine` jak w bazie."""
         c = self.engine.config
-        if c['smtp']['enabled']:
+        to = mine or c['call']
+        if c['smtp']['enabled'] and self._wanted(to):
             # każde przesłanie to osobny mail, stąd `since` w przyszłości: dwa takie same nie są powtórką
-            self.store.add_mail(now, sender, c['call'], text, None, header(now), '', now + 1, path)
+            self.store.add_mail(now, sender, to, text, None, header(now), '', now + 1, path)
             self.wake.set()
 
     def test(self):

@@ -274,10 +274,10 @@ class Store(object):
             self.db.execute('INSERT OR REPLACE INTO images VALUES(?,?,?)', (message_id, image['ref'], json.dumps(image)))
             self.db.commit()
 
-    def find_image(self, peer, direction, ref):
-        """Najnowszy obrazek o tym numerze: (wiadomość, obrazek) albo (None, None)."""
-        rows = self._messages('WHERE peer=? AND dir=? AND id IN (SELECT message_id FROM images WHERE ref=?) '
-                              'ORDER BY id DESC LIMIT 1', (peer, direction, ref))
+    def find_image(self, peer, direction, ref, mine=None):
+        """Najnowszy obrazek o tym numerze w rozmowie z `peer` (`mine`: ze znaku beacona): (wiadomość, obrazek) albo (None, None)."""
+        rows = self._messages('WHERE peer=? AND mine IS ? AND dir=? AND id IN (SELECT message_id FROM images WHERE ref=?) '
+                              'ORDER BY id DESC LIMIT 1', (peer, mine, direction, ref))
         return (rows[0], self.image(rows[0]['id'])) if rows else (None, None)
 
     def active_images(self, states):

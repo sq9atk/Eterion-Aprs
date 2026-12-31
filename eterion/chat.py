@@ -96,16 +96,12 @@ class Chat(object):
     def receive(self, source, sender, text, now, route=None):
         parsed = parse(text)
         mine = self.engine.config['call']
-        if not parsed or not mine or parsed[0] not in self.engine.message_calls() or sender in (mine, parsed[0]):
-            return
+        if not parsed or not mine or parsed[0] not in self.engine.message_calls() or sender in self.engine.message_calls():
+            return  # między moimi znakami wszystko jest już dostarczone, z eteru wraca tylko echo
         to, kind, body, number = parsed
-        if kind == 'tekst' and not number:
-            if to != mine:
-                if self.images.is_frame(body):  # obrazki i kompresja działają tylko ze znakiem stacji
-                    return
-            elif self.images.receive(source, sender, body, now, route):
-                return
         beacon = None if to == mine else to
+        if kind == 'tekst' and not number and self.images.receive(source, sender, body, now, route, beacon):
+            return
         if kind != 'tekst':
             self._answered(sender, number.partition('}')[0], 'potwierdzono' if kind == 'ack' else 'odrzucono')
             return
@@ -124,12 +120,12 @@ class Chat(object):
         self._publish(self.store.add_message(sender, 'in', now, body, number, 'odebrano', source, route, beacon))
         self.engine._publish('incoming', sender)  # tylko dla dźwięku: nowa, nie powtórka
 
-    def heard_own(self, text):
-        """Wiadomość na własny znak wróciła przez digi albo z internetu."""
+    def heard_own(self, sender, text):
+        """Wiadomość z mojego znaku `sender` na własny znak wróciła przez digi albo z internetu."""
         parsed = parse(text)
         if parsed and parsed[0] in self.engine.message_calls() and parsed[3]:
             for row in self.store.pending(('wyslano',)):
-                if row['peer'] == parsed[0] and row['number'] == parsed[3]:
+                if (row['peer'], row['number'], self.source(row['mine'])) == (parsed[0], parsed[3], sender):
                     self._publish(self.store.update_message(row['id'], state='wrocilo'))
 
     def _ack(self, source, peer, number, src, now):
