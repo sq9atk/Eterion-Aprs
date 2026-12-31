@@ -460,7 +460,6 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     original = null;
     loadPhoto(url, function () { return mine === wanted; }, function () {});
   }
-  function openWith(peer, file) { open(peer); useFile(file); }
   function useFile(file) {
     var mine = ++wanted;
     if (!file) return;
@@ -488,7 +487,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
       e.preventDefault();
       var file = e.dataTransfer.files[0];
       if (!file) return;
-      if (before) before();
+      if (before && before() === false) return;
       imageForm.file.value = '';  // żeby ten sam plik dało się potem wybrać przyciskiem
       useFile(file);
     };
@@ -562,7 +561,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     function stale() { return now !== run || mine !== wanted || asked !== ready || drawTimer; }  // zamknięte albo już inny obrazek
     function fail(message) { if (!stale()) { imageInfo(message, true); disable(false); } }
     if (!quiet) disable(true);
-    ways.saved().then(function () { return api('/api/image/size', Object.assign({ ways: ways.checked(imageForm) }, sent)); }).then(function (r) {
+    ways.saved().then(function () { return api('/api/image/size', Object.assign({ to: imageTo, ways: ways.checked(imageForm) }, sent)); }).then(function (r) {
       if (stale()) return;
       if (r.parts > r.max) return fail(Jezyk.t('Za dużo, najwięcej {0}: zmniejsz rozmiar albo liczbę stopni.').replace('{0}', r.max) + ' ' + summary(r));
       if (NO_WAY[r.way]) return fail(NO_WAY[r.way]);
@@ -589,5 +588,5 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     });
   };
 
-  return { open: open, openWith: openWith, dropTarget: dropTarget };
+  return { open: open, useFile: useFile, dropTarget: dropTarget };
 };

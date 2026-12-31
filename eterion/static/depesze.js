@@ -14,10 +14,33 @@ window.Depesze = function (app) {
   function keyOf(peer, mine) { return mine && mine !== app.config().call ? peer + '>' + mine : peer; }
   function peerOf(chat) { return chat.split('>')[0]; }
   function mineOf(chat) { return chat.split('>')[1] || ''; }
-  // czerwony znak beacona: widać, kto z kim gada
-  function mark(box, chat) {
-    if (mineOf(chat)) box.appendChild(el('span', 'adresat', ' ↔ ' + mineOf(chat)));
+  function ownBeacon(call) {
+    var config = app.config();
+    return call !== config.call && config.beacons.some(function (b) { return b.call === call; });
+  }
+  // mój znak, na który ten program przyjmuje depesze: jak `message_calls` w core.py
+  function receives(call) {
+    var config = app.config();
+    return call === config.call || config.beacons.some(function (b) { return b.call === call && b.enabled && b.messages; });
+  }
+  // mój beacon (znak inny niż stacji) jest zawsze czerwony; `node` to zamiast samego napisu np. odnośnik
+  function sign(call, node) {
+    var text = node || document.createTextNode(call);
+    if (!ownBeacon(call)) return text;
+    var red = el('span', 'adresat');
+    red.appendChild(text);
+    return red;
+  }
+  // rozmówca, a w nawiasie znak, którym w tej rozmowie piszę (beacona na czerwono)
+  function title(box, chat, peer) {
+    box.appendChild(sign(peerOf(chat), peer));
+    var as = box.appendChild(el('small', '', ' (' + Jezyk.t('piszesz jako') + ' '));
+    as.appendChild(sign(mineOf(chat) || app.config().call));
+    as.appendChild(document.createTextNode(')'));
     return box;
+  }
+  function plainTitle(chat) {
+    return peerOf(chat) + ' (' + Jezyk.t('piszesz jako') + ' ' + (mineOf(chat) || app.config().call) + ')';
   }
   var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('wysłane, czeka na potwierdzenie'), potwierdzono: Jezyk.t('potwierdził'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('wysłane w całości, bez czekania na odpowiedź'),
     wyslano: Jezyk.t('wysłane do siebie'), wrocilo: Jezyk.t('wróciła z eteru'), bez_nadawania: Jezyk.t('do siebie, bez nadawania'),
@@ -30,28 +53,22 @@ window.Depesze = function (app) {
     if (s.state === 'zapowiedz') return Jezyk.t('obrazek (części: {0}), czeka na odpowiedź').replace('{0}', s.count);
     return Jezyk.t('depesza, czeka na potwierdzenie') + (s.tries ? Jezyk.t(', próba {0} z 5').replace('{0}', s.tries) : '');
   }
-  // najpierw znak, jako który jestem w tej rozmowie (beacona na czerwono), potem rozmówca
-  function title(box, c) {
-    box.appendChild(c.mine ? el('span', 'adresat', c.mine) : document.createTextNode(app.config().call));
-    box.appendChild(el('small', '', ' ↔ '));
-    box.appendChild(document.createTextNode(c.peer));
-  }
   function drawChats() {
     var list = Object.keys(chats).map(function (k) { return chats[k]; }), unread = 0, box = document.createDocumentFragment();
     var going = [];
     list.sort(function (a, b) { return (b.last ? b.last.ts : 0) - (a.last ? a.last.ts : 0); });
     list.forEach(function (c) {
       unread += c.unread;
-      (c.sending || []).forEach(function (s) { going.push(c.id.replace('>', ' ↔ ') + ': ' + goingText(s)); });
+      (c.sending || []).forEach(function (s) { going.push(plainTitle(c.id) + ': ' + goingText(s)); });
       var li = el('li'), b = el('button');
       b.dataset.name = c.id;
       var cells = b.appendChild(el('span', 'cells'));
-      title(cells.appendChild(el('span', 'name')), c);
+      title(cells.appendChild(el('span', 'name')), c.id);
       cells.appendChild(el('small', '', c.last ? ago(c.last.ts) : ''));
       cells.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? Jezyk.t('Ty:') + ' ' : '') + c.last.text : Jezyk.t('pusta rozmowa')));
       if (c.unread) cells.appendChild(el('b', 'badge', c.unread));
       li.appendChild(b);
-      li.appendChild(cross('rozmowa ' + c.id, Jezyk.t('Usuń rozmowę z {0}').replace('{0}', c.id.replace('>', ' ↔ ')), function (x) {
+      li.appendChild(cross('rozmowa ' + c.id, Jezyk.t('Usuń rozmowę z {0}').replace('{0}', plainTitle(c.id)), function (x) {
         api('/api/chat', { action: 'delete', peer: c.id }).catch(failed(x));
       }));
       box.appendChild(li);
@@ -73,12 +90,12 @@ window.Depesze = function (app) {
     $('chat-path').textContent = Jezyk.t('Ścieżka:') + ' ' + ((own === null ? app.config().path : own) || Jezyk.t('bez digi')) + ' ' + (own === null ? Jezyk.t('(domyślna)') : Jezyk.t('(własna)'));
     showWays($('chat-send').elements, waysOf(chatPeer));
   }
-  // „Od”: znak stacji i beacony, które odbierają depesze
+  // „Pisz jako”: znak stacji i beacony, które odbierają depesze
   function fillSender(from, peer) {
     var config = app.config(), calls = [config.call], chosen = from.value || config.call;
     config.beacons.forEach(function (b) { if (b.enabled && b.messages && b.call !== peer && calls.indexOf(b.call) < 0) calls.push(b.call); });
     from.textContent = '';
-    calls.forEach(function (call) { from.appendChild(el('option', '', call)).value = call; });
+    calls.forEach(function (call) { from.appendChild(el('option', '', call === config.call ? call : call + ' beacon')).value = call; });
     from.value = calls.indexOf(chosen) < 0 ? config.call : chosen;
   }
   // „eter” / „net” rozmowy: program pamięta jedną drogę albo null, czyli obie
@@ -117,10 +134,11 @@ window.Depesze = function (app) {
     chatRows = [];
     pictures = {};
     $('chat-peer').textContent = '';
-    mark($('chat-peer'), peer).insertBefore(stationLink(peerOf(peer)), $('chat-peer').firstChild);
+    title($('chat-peer'), peer, stationLink(peerOf(peer)));
     $('chat-options').open = false;
     drawMessages();
     drawPath();
+    drawPictureButton();
     var own = chats[peer] ? chats[peer].path : null, form = $('chat-path-form').elements;
     form.own.checked = own !== null;
     form.path.value = own === null ? app.config().path : own;
@@ -172,7 +190,7 @@ window.Depesze = function (app) {
   }
   // PNG 4×4 punkty na punkt obrazka. Przeglądarka pobiera go sama, a własne okno prosi o zapis program na tym komputerze
   function download(m) {
-    var image = m.image, who = m.dir === 'out' ? app.config().call : m.peer;
+    var image = m.image, who = m.dir === 'out' ? m.mine || app.config().call : m.peer;
     if (window.aprsOkno) {
       api('/tryb/obrazek', { w: image.w, h: image.h, levels: image.levels || 2, bits: image.bits, peer: who, ts: m.ts }).then(function (r) {
         chatError();
@@ -345,18 +363,35 @@ window.Depesze = function (app) {
 
   // tekst z kompresją i obrazek odczyta tylko Eterion; rozmówcę bez niego zdradza nazwa programu w jego ramkach
   // albo to, że odpisał zwykłą depeszą, a o części nie poprosił
-  function noEterion(peer) { var used = app.programOf(peer); return !!used && used !== Pomoc.ETERION; }
+  function noEterion(peer) { var used = app.programOf(peer); return !receives(peer) && !!used && used !== Pomoc.ETERION; }
   function unreadable(m) {
-    if (m.dir !== 'out' || !(m.image || m.packed) || !/^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state) || peerOf(chatPeer) === app.config().call) return '';
+    if (m.dir !== 'out' || !(m.image || m.packed) || !/^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state) || receives(peerOf(chatPeer))) return '';
     var why = noEterion(peerOf(chatPeer)) ? Jezyk.t('Rozmówca używa: {0}. Tego nie odczyta, bo nie ma Eteriona.').replace('{0}', app.programOf(peerOf(chatPeer))) :
       !app.programOf(peerOf(chatPeer)) && chatRows.some(function (r) { return r.dir === 'in' && !r.image && !r.packed && r.ts > m.ts; }) ?
         Jezyk.t('Rozmówca odpisał, ale jego program nie prosi o dalsze części. Pewnie nie ma Eteriona.') : '';
     return why && m.packed ? why + ' ' + Jezyk.t('Wyślij to bez kompresji.') : why;
   }
+  // dlaczego w tej rozmowie nie da się wysłać obrazka; puste, gdy się da
+  function noPicture(chat) {
+    var peer = peerOf(chat);
+    return noEterion(peer) ? Jezyk.t('Rozmówca używa: {0}. Tego nie odczyta, bo nie ma Eteriona.').replace('{0}', app.programOf(peer)) : '';
+  }
+  function drawPictureButton() {
+    var why = noPicture(chatPeer), button = $('chat-image');
+    button.setAttribute('aria-disabled', why ? 'true' : 'false');  // nie `disabled`: klik ma powiedzieć, o co chodzi
+    button.title = why || Jezyk.t('Obrazek');
+  }
+  // otwiera okienko obrazka; false, gdy zamiast niego pokazało powód
+  function openPicture() {
+    var why = noPicture(chatPeer);
+    if (why) { chatError(why); return false; }
+    wysylka.open(chatPeer);
+  }
   function programChanged(peer) {
     if (!chatPeer || peer !== peerOf(chatPeer)) return;
     drawMessages();
     count();
+    drawPictureButton();
   }
 
   function drawMessages() {
@@ -366,10 +401,13 @@ window.Depesze = function (app) {
       var li = el('li', m.dir), state = '', parts = m.image || m.packed;
       // z lewej kto napisał (u odebranych także na który mój znak), z prawej droga, pakiety i godzina, a ✕ w samym rogu
       var who = li.appendChild(el('div', 'kto')), from = who.appendChild(el('span', 'od'));
-      var mine = m.mine || app.config().call, name = from.appendChild(el('b', '', m.dir === 'out' ? mine : ''));
-      if (m.dir !== 'out') name.appendChild(stationLink(peerOf(chatPeer)));
-      from.appendChild(document.createTextNode(' ' + Jezyk.t('napisał') + ' '));
-      if (m.dir !== 'out') from.appendChild(el('span', 'adresat', Jezyk.t('do') + ' ' + mine));
+      var mine = m.mine || app.config().call, name = from.appendChild(el('b'));
+      name.appendChild(m.dir === 'out' ? sign(mine) : sign(peerOf(chatPeer), stationLink(peerOf(chatPeer))));
+      from.appendChild(document.createTextNode(' ' + Jezyk.t(m.dir === 'out' ? 'napisałeś' : 'napisał') + ' '));
+      if (m.dir !== 'out') {
+        from.appendChild(document.createTextNode(Jezyk.t('do') + ' '));
+        from.appendChild(sign(mine));
+      }
       var remove = el('button', 'usun', '✕');
       remove.type = 'button';
       remove.title = Jezyk.t('Usuń wiadomość');
@@ -423,7 +461,7 @@ window.Depesze = function (app) {
       if (parts && m.dir === 'out' && /^(zapowiedz|brak|bez_odpowiedzi)$/.test(m.state)) {
         var push = el('button', '', m.state === 'bez_odpowiedzi' ? Jezyk.t('Nadaj jeszcze raz') : Jezyk.t('Nie czekaj'));
         push.title = Jezyk.t('Nadaj zapowiedź i od razu wszystkie części, bez czekania na odpowiedź. Dla rozmówcy, który tylko odbiera.');
-        push.onclick = function () { api('/api/chat', { action: 'push', id: m.id }); };
+        push.onclick = function () { each(m, 'push'); };
         small.appendChild(push);
       }
       if (state) ticks(small, m);  // przy samej prawej krawędzi
@@ -433,7 +471,7 @@ window.Depesze = function (app) {
     if (bottom) box.scrollTop = box.scrollHeight;
   }
   function chatError(text) { $('chat-count').className = text ? 'bad' : ''; $('chat-count').textContent = text || ''; }
-  // --- okienko nowej rozmowy ---
+  // --- okienko nowej depeszy ---
 
   var dialog = $('chat-dialog'), starting = dialog.firstElementChild, fields = starting.elements, status = starting.querySelector('[role=status]');
   var edited = {};  // pola ruszone ręką: wpisywanie znaku już ich nie zmienia
@@ -586,8 +624,8 @@ window.Depesze = function (app) {
     }, failed);
   };
   document.addEventListener('visibilitychange', markRead);
-  $('chat-image').onclick = function () { wysylka.open(chatPeer); };
-  wysylka.dropTarget($('messages').parentNode, function () { wysylka.open(chatPeer); });
+  $('chat-image').onclick = openPicture;
+  wysylka.dropTarget($('messages').parentNode, openPicture);
   var newPaths = app.pathPicker(fields.path.parentNode, fields.path, function () { return typed() || null; });
   var chatPaths = app.pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer && peerOf(chatPeer); });
   twice($('chats-clear'), Jezyk.t('Usunąć wszystkie rozmowy?'), function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
@@ -610,7 +648,7 @@ window.Depesze = function (app) {
     go(peer);
   }
   function sendFile(file) {
-    askWhom(Jezyk.t('Do kogo wysłać obrazek?'), function (peer) { openChat(peer, true); wysylka.openWith(peer, file); });
+    askWhom(Jezyk.t('Do kogo wysłać obrazek?'), function (peer) { openChat(peer, true); if (openPicture() !== false) wysylka.useFile(file); });
     $('send-picture').src = URL.createObjectURL(file);
   }
   // karta trafia do pola depeszy, żeby można było coś dopisać; wysyła ją dopiero „Wyślij”
@@ -629,7 +667,7 @@ window.Depesze = function (app) {
     var box = $('send-chats');
     box.textContent = '';
     Object.keys(chats).sort(function (a, b) { return (chats[b].last ? chats[b].last.ts : 0) - (chats[a].last ? chats[a].last.ts : 0); }).forEach(function (peer) {
-      var b = mark(box.appendChild(el('button', '', peerOf(peer))), peer);
+      var b = title(box.appendChild(el('button')), peer);
       b.type = 'button';
       b.onclick = function () { sendTo(peer); };
     });
