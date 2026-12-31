@@ -50,6 +50,7 @@
 <li><b>Ramki</b>: filtry jako pola wyboru; zapamiętane ramki wracają przy starcie po zaznaczeniu tej opcji w „Moja stacja”.</li>
 <li><b>Ustawienia mapy</b> zapisuje przycisk „Zapisz”.</li>
 <li><b>Ikona przy zegarze</b>: „Startuj razem z systemem” i instrukcja w języku programu.</li>
+<li><b>Dostęp zdalny (1.7.1)</b>: osobny port dla sieci lokalnej, podgląd hasła i spis używanych portów z klikalnymi adresami.</li>
 </ul>
 
 <h2>Czego potrzebujesz</h2>
@@ -469,9 +470,12 @@ KISSPORT 8001</pre>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/telefon.jpg" style="width:62%"><figcaption>Eterion w telefonie.</figcaption></figure>
 <p>Eteriona można obsługiwać z przeglądarki telefonu, tabletu albo innego komputera, bez instalowania czegokolwiek: w tej samej sieci (wifi), a po włączeniu także z internetu.</p>
 <ol><li><b>Ustawienia → Tryb pracy i dostęp zdalny</b>, część <b>Dostęp zdalny</b>: zaznacz <b>Włącz dostęp z sieci lokalnej</b>, wpisz hasło (co najmniej 8 znaków) i kliknij <b>Zapisz dostęp</b>.</li>
-<li>Pod przyciskiem pojawi się adres, np. <code>http://192.168.1.20:8074/</code>. Otwórz go w telefonie i wpisz hasło. Telefon pamięta je 30 dni.</li></ol>
-<p>Zapisane hasło program pokazuje jako kropki; puste pole go nie zmienia. <b>Przywróć domyślny</b> wraca do portu o jeden wyższego niż port programu (zwykle 8074). Ten sam adres otwarty na komputerze z Eterionem przenosi na zwykłą stronę lokalną, bez hasła.</p>
-<p><b>Z internetu:</b> zaznacz dodatkowo <b>Włącz dostęp ze świata</b> i przekieruj na routerze port 8074 (można go zmienić w polu <b>Port</b>) na ten komputer. Połączenie nie jest szyfrowane, więc użyj długiego hasła, którego nie masz nigdzie indziej.</p>
+<li>Pod przyciskiem pojawi się adres, np. <code>http://192.168.1.20:8074/</code>. Wpisz go w telefonie razem z <code>http://</code> (nie <code>https</code>) i podaj hasło. Telefon pamięta je 30 dni.</li></ol>
+<p><b>Z internetu:</b> zaznacz też <b>Włącz dostęp ze świata</b> i przekieruj na routerze port z tego wiersza (zwykle 8074) na ten komputer. Działa tylko razem z dostępem z sieci lokalnej.</p>
+<p><b>Dwa porty:</b> sieć lokalna i świat mają osobne pola <b>Port</b>, zwykle z tą samą liczbą. Niektóre routery psują w domu połączenia z portem przekierowanym ze świata: z internetu strona działa, a po wifi jest biała. Wpisz wtedy przy sieci lokalnej inny port, np. 8076, i nie przekierowuj go na routerze. Wpuszcza on tylko urządzenia z sieci domowej. <b>Przywróć domyślny</b> wraca do portu o jeden wyższego niż port programu.</p>
+<p><b>Hasło</b> jest wspólne dla obu portów, a jego zmiana wylogowuje wszystkie urządzenia. Zapisane widać jako kropki, oczko obok pokazuje je i ukrywa. Hasła zapisanego w wersji starszej niż 1.7.1 nie da się pokazać: wpisz je jeszcze raz. Program trzyma je w pliku na tym komputerze, więc nie używaj go nigdzie indziej.</p>
+<p><b>Używane porty</b> na dole sekcji to spis portów programu z adresami; adresy stron można kliknąć. Przy włączonym dostępie ze świata jest tam też Twój publiczny adres. Program pyta o niego serwis ipify.org po otwarciu tej sekcji, najwyżej raz na godzinę. Gdy się nie uda, zobaczysz <code>[YOUR_EXTERNAL_IP]</code>.</p>
+<p>Adres z sieci lokalnej otwarty na komputerze z Eterionem przenosi na zwykłą stronę lokalną, bez hasła.</p>
 <p>W wąskim układzie zakładki to ikony, a na dole zamiast zegara jest wykres odebranych ramek. Z telefonu widać mapę, stacje i ramki, można pisać depesze i nadawać. Dźwięki gra sam telefon, dopóki strona jest na ekranie; wybierasz je w <b>Ustawienia → Dźwięki</b>. Po otwarciu strony dotknij jej raz, bo wcześniej przeglądarka nie pozwala grać. Nie da się stamtąd zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie.</p>
 <p class="uwaga wazne"><b>Uwaga:</b> kto zna hasło, może nadawać Twoim znakiem, a połączenie nie jest szyfrowane. Spoza domu bezpieczniej jest przez VPN albo SSH niż przez otwarty port na routerze.</p>
 <figure><img src="{{ZRZUTY}}/u-telefon.jpg" style="width:60%"><figcaption>Ustawienia: Tryb pracy i dostęp zdalny.</figcaption></figure></div>

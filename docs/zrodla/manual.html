@@ -50,6 +50,7 @@
 <li><b>Frames</b>: filters are checkboxes; saved frames come back at start if you enable it in “My station”.</li>
 <li><b>Map settings</b> are stored with the “Save” button.</li>
 <li><b>Tray icon</b>: “Start with the system” and the manual in the program's language.</li>
+<li><b>Remote access (1.7.1)</b>: a separate port for the local network, password preview and a list of ports in use with clickable addresses.</li>
 </ul>
 
 <h2>What you need</h2>
@@ -469,9 +470,12 @@ KISSPORT 8001</pre>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/telefon.jpg" style="width:62%"><figcaption>Eterion on a phone.</figcaption></figure>
 <p>Eterion can be operated from the browser of a phone, tablet or another computer, without installing anything: on the same network (Wi-Fi) and, once enabled, also from the internet.</p>
 <ol><li><b>Settings → Operating mode and remote access</b>, the <b>Remote access</b> part: tick <b>Enable access from the local network</b>, enter a password (at least 8 characters) and click <b>Save access</b>.</li>
-<li>An address appears below the button, e.g. <code>http://192.168.1.20:8074/</code>. Open it on the phone and enter the password. The phone remembers it for 30 days.</li></ol>
-<p>A saved password is shown as dots; an empty field leaves it unchanged. <b>Restore default</b> goes back to the port one higher than the program port (usually 8074). The same address opened on the computer running Eterion takes you to the ordinary local page, without a password.</p>
-<p><b>From the internet:</b> also tick <b>Enable access from the internet</b> and forward port 8074 (you can change it in the <b>Port</b> field) on your router to this computer. The connection is not encrypted, so use a long password you use nowhere else.</p>
+<li>An address appears below the button, e.g. <code>http://192.168.1.20:8074/</code>. Type it on the phone including <code>http://</code> (not <code>https</code>) and enter the password. The phone remembers it for 30 days.</li></ol>
+<p><b>From the internet:</b> also tick <b>Enable access from the internet</b> and forward the port from that row (usually 8074) on your router to this computer. It works only together with access from the local network.</p>
+<p><b>Two ports:</b> the local network and the internet have separate <b>Port</b> fields, usually with the same number. Some routers break home connections to a port forwarded from the internet: the page works from the internet, but over Wi-Fi it stays white. In that case enter a different port for the local network, e.g. 8076, and do not forward it on the router. It lets in only devices from the home network. <b>Restore default</b> goes back to the port one higher than the program port.</p>
+<p><b>The password</b> is shared by both ports, and changing it logs out all devices. A saved one is shown as dots; the eye next to it shows and hides it. A password saved by a version older than 1.7.1 cannot be shown: enter it again. The program keeps it in a file on this computer, so do not use it anywhere else.</p>
+<p><b>Ports in use</b> at the bottom of the section lists the program's ports with addresses; page addresses can be clicked. With access from the internet enabled it also shows your public address. The program asks the ipify.org service for it when you open this section, at most once an hour. If that fails, you will see <code>[YOUR_EXTERNAL_IP]</code>.</p>
+<p>The local network address opened on the computer running Eterion takes you to the ordinary local page, without a password.</p>
 <p>In the narrow layout the tabs are icons, and at the bottom there is a graph of received frames instead of the clock. From the phone you can see the map, stations and frames, write messages and transmit. Sounds are played by the phone itself while the page is on the screen; you choose them in <b>Settings → Sounds</b>. After opening the page tap it once, because the browser does not allow sound before that. You cannot change the operating mode, update the program or restart the computer from there.</p>
 <p class="uwaga wazne"><b>Warning:</b> anyone who knows the password can transmit with your callsign, and the connection is not encrypted. From outside your home a VPN or SSH is safer than an open port on your router.</p>
 <figure><img src="{{ZRZUTY}}/u-telefon.jpg" style="width:60%"><figcaption>Settings: Operating mode and remote access.</figcaption></figure></div>

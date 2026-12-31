@@ -453,7 +453,7 @@ def okienka(st):
     # wpisane przez skrypt adresy atrap to nie „Niezapisane zmiany”
     st.js('document.querySelectorAll("#tab-settings .zmienione").forEach(e=>{e.classList.remove("zmienione");e.querySelector(".zapis output").textContent=""})')
     for s in ('stacja', 'direwolf', 'aprsis', 'maile', 'mapa-wyglad', 'mapa-opcje', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
-        ustawienia(st, s, 'u-' + s, do='#autostart-info' if s == 'tryb' else None)  # dostęp zdalny ma osobny zrzut
+        ustawienia(st, s, 'u-' + s, do='.tryb-teraz' if s == 'tryb' else None)  # dostęp zdalny ma osobny zrzut
     zakladka(st, 'beacons')
     st.js('document.querySelector("#beacons li button").click()')
     st.napis('#beacon-dialog', 'Available paths' if EN else 'Dostępne ścieżki', 1.5)
@@ -649,14 +649,33 @@ def detale(st, ile):
     time.sleep(2)
 
 
+def dostep(st):
+    """Przykładowe dane w „Dostępie zdalnym”: niczego nie włącza i nie pokazuje adresów tego komputera."""
+    lan, swiat = 'http://192.168.1.20:8076/', 'http://203.0.113.7:8074/'
+    porty = [('program page, on this computer only', 'strona programu, tylko na tym komputerze', ['http://127.0.0.1:8073/']),
+             ('remote access from the local network and the internet', 'dostęp zdalny z sieci lokalnej i ze świata', [lan.replace('8076', '8074'), swiat]),
+             ('remote access from the local network only', 'dostęp zdalny tylko z sieci lokalnej', [lan])]
+    st.js('(()=>{const q=s=>document.querySelector(s),dane=%s;'
+          '["#telefon-wlacz","#telefon-internet"].forEach(s=>q(s).checked=true);'
+          'document.querySelectorAll(".wejscie :disabled").forEach(e=>e.disabled=false);'
+          'q("#telefon-haslo").value="przyklad-73";q("#telefon-port-lan").value=8076;q("#telefon-port").value=8074;'
+          'q("#telefon-stan").innerHTML=dane.stan;q("#porty-ile").textContent=dane.ile;q("#porty").innerHTML=dane.porty;'
+          'q("#set-tryb").scrollIntoView()})()' % json.dumps({
+              'stan': ('At home, open: ' if EN else 'W domu otwórz: ') + '<a href="#">%s</a> ' % lan +
+                      ('From the internet: forward this port on your router to this computer: 8074' if EN
+                       else 'Z internetu: przekieruj na routerze port na ten komputer: 8074'),
+              'ile': ('Ports in use: %d' if EN else 'Używane porty: %d') % len(porty),
+              'porty': ''.join('<dt>%s</dt><dd>%s</dd>' % (en if EN else pl, ', '.join('<a href="#">%s</a>' % a for a in adresy))
+                               for en, pl, adresy in porty)}))
+
+
 def telefon(st):
     st.okno(1700, 1500)
     zakladka(st, 'settings')
     st.js('document.querySelector("#set-tryb").open=true;document.querySelector("#telefon-wlacz").click();'
           'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-zapisz").click()')
     time.sleep(2)
-    st.js('document.querySelector("#telefon-stan").textContent="%s http://192.168.1.20:8074/";' % ('On your phone, open:' if EN else 'Na telefonie otwórz:') +
-          'document.querySelector("#telefon-port").value=8074;document.querySelector("#set-tryb").scrollIntoView()')
+    dostep(st)
     time.sleep(.4)
     st.zrzut('u-telefon', '#set-tryb')
     st.okno(375, 760)
@@ -707,10 +726,7 @@ def github(st):
         if tab == 'settings':  # tylko wypełnione pola: nic nie jest włączane
             st.js('document.querySelectorAll("#tab-settings details.section").forEach(d=>d.open=d.id==="set-tryb")')
             time.sleep(1.5)
-            st.js('["#telefon-wlacz","#telefon-internet"].forEach(s=>document.querySelector(s).checked=true);'
-                  'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-port").value=8074;'
-                  'document.querySelector("#telefon-stan").textContent=%s;document.querySelector("#set-tryb").scrollIntoView()'
-                  % json.dumps('On your phone, open: http://192.168.1.20:8074/' if EN else 'Na telefonie otwórz: http://192.168.1.20:8074/'))
+            dostep(st)
         st.zrzut('github-' + nazwa)
         if nazwa == 'teren':
             st.klik('#scale-d')
