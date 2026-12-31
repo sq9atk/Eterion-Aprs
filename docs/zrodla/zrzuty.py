@@ -466,10 +466,9 @@ def okienka(st):
     st.zrzut('beacon-okno', '#beacon-dialog .dialog')
     st.klik('#beacon-dialog .row button.main', 1.5)
     ustawienia(st, 'beacon', 'u-beacony')
-    st.klik('#interface-open')
-    st.js('document.querySelector("#sizes-map").open=true')
-    st.zrzut('wielkosci', '#sizes-window')
-    st.klik('#sizes-close')
+    st.klik('#map-open')
+    st.zrzut('wielkosci', '#map-window')
+    st.klik('#map-close')
 
 
 def obrazek(st, plik, napis, rozmiar, wyslij):

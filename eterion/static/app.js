@@ -240,10 +240,10 @@
     mapa.rescale();
     if (config) mapa.setBase();
     redrawAll();
-    placeWindow();
+    placeSizes.forEach(function (place) { place(); });
   }
-  // zmiany widać od razu, ale zapisuje je dopiero „Zapisz” w okienku
-  function storeScales() { Object.keys(scales).forEach(function (k) { localStorage.setItem(storeKey(k), scales[k]); }); }
+  // zmiany widać od razu, ale zapisuje je dopiero „Zapisz” w okienku, każde swoje
+  function storeScales(rows) { rows.forEach(function (row) { localStorage.setItem(storeKey(row[0]), scales[row[0]]); }); }
   function setScale(k, value) {
     if (value === undefined || value === scales[k]) return;
     scales[k] = value;
@@ -488,44 +488,41 @@
   var marks = document.querySelector('.bookmarks'), marksHead = marks.querySelector('.head');
   movable(marks, null, marksHead.querySelector('b'), marksHead);
 
-  // --- „Wymiary”: stoi obok zakładek, więc ich przełączanie go nie zamyka ---
+  // --- okienka wielkości: stoją obok zakładek, więc ich przełączanie ich nie zamyka ---
 
-  var sizesWindow = $('sizes-window');
-  var placeWindow = movable(sizesWindow, function () {
-    var side = document.querySelector('aside').getBoundingClientRect();
-    var beside = swapped() ? innerWidth - side.right - 60 - sizesWindow.offsetWidth : innerWidth - side.left + 60;
-    return { right: stacked() ? 12 : beside, top: $('map').getBoundingClientRect().top + 12 };
-  });
-  var openers = { 'sizes-interface': $('interface-open'), 'sizes-map': $('map-open') }, opener = null;
-  function showOpeners() {
-    Object.keys(openers).forEach(function (id) { openers[id].setAttribute('aria-expanded', !sizesWindow.hidden && $(id).open); });
-  }
-  function closeWindow() {
-    sizesWindow.hidden = true;
-    showOpeners();
-    opener.focus();
-  }
-  // przycisk z sekcji Ustawień pokazuje swoją część okienka, a gdy już ją widać, zamyka okienko
-  Object.keys(openers).forEach(function (id) {
-    openers[id].onclick = function () {
-      opener = this;
-      if (!sizesWindow.hidden && $(id).open) return closeWindow();
-      sizesWindow.hidden = false;
-      Object.keys(openers).forEach(function (other) { $(other).open = other === id; });
-      showOpeners();
-      $(id).querySelector('summary').focus();
-    };
-    $(id).addEventListener('toggle', function () {
-      if (this.open) Object.keys(openers).forEach(function (other) { if (other !== id) $(other).open = false; });  // jedna rozwinięta naraz
-      showOpeners();
+  var SIZES = ['interface', 'map'], placeSizes = [];
+  function sizesOpen(name) { return !$(name + '-window').hidden; }
+  SIZES.forEach(function (name) {
+    var box = $(name + '-window'), opener = $(name + '-open'), shift = 0;
+    var other = $(SIZES[name === 'map' ? 0 : 1] + '-window');
+    var place = movable(box, function () {
+      var side = document.querySelector('aside').getBoundingClientRect();
+      var beside = swapped() ? innerWidth - side.right - 60 - box.offsetWidth - shift : innerWidth - side.left + 60 + shift;
+      return { right: stacked() ? 12 : beside, top: $('map').getBoundingClientRect().top + 12 };
     });
+    placeSizes.push(place);
+    function show(open) {
+      // drugie otwarte okienko: to staje obok niego, a nie na nim
+      if (open) shift = other.hidden ? 0 : other.offsetWidth + 12;
+      box.hidden = !open;
+      opener.setAttribute('aria-expanded', open);
+    }
+    function close() {
+      show(false);
+      opener.focus();
+    }
+    opener.onclick = function () {
+      if (sizesOpen(name)) return close();
+      show(true);
+      box.querySelector('.sizes button:not(:disabled)').focus();
+    };
+    $(name + '-close').onclick = close;
+    Pomoc.onEscape(3, function () { return sizesOpen(name); }, close);
+    $(name + '-save').onclick = function () {
+      storeScales(SCALE_ROWS[name]);
+      confirmSaved($(name + '-saved'));
+    };
   });
-  $('sizes-close').onclick = closeWindow;
-  Pomoc.onEscape(3, function () { return !sizesWindow.hidden; }, closeWindow);
-  $('sizes-save').onclick = function () {
-    storeScales();
-    confirmSaved($('sizes-saved'));
-  };
 
   function gb(n) { return (n / 1e9).toFixed(2).replace('.', ',') + ' GB'; }
   function showMapInfo() {
@@ -1434,7 +1431,7 @@
     sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop,
       station: tab === 'station' ? selected : null, chat: tab === 'chat' ? depesze.peer() : null,
       draft: $('chat-send').elements.text.value, search: $('search').value,
-      sizes: sizesWindow.hidden ? null : Object.keys(openers).filter(function (id) { return $(id).open; })[0] || 'sizes-interface',
+      sizes: SIZES.filter(sizesOpen),
       packets: depesze.shownPackets(), query: zapytania.target() }));
   });
   // Okienka z niedokończonym wpisem: tego przeładowanie by nie odtworzyło, więc strona wtedy zostaje, jaka jest
@@ -1456,7 +1453,7 @@
       $('chat-send').elements.text.value = was.draft || '';
       $('chat-send').elements.text.oninput();
     }
-    if (was.sizes) openers[was.sizes].click();
+    SIZES.forEach(function (name) { if (was.sizes && was.sizes.indexOf(name) >= 0) $(name + '-open').click(); });
     if (was.packets) depesze.packets(was.packets[0], was.packets[1]);
     if (typeof was.query === 'string') zapytania.open(was.query);
   }

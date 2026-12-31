@@ -182,12 +182,17 @@
     <div class="row"><button type="button" id="query-close">Zamknij</button></div>
   </div>
 </div>
-<div id="sizes-window" class="dialog" role="dialog" aria-labelledby="sizes-title" hidden>
-  <h2 id="sizes-title">Ustawienia dodatkowe</h2>
-  <details class="section" id="sizes-interface"><summary>Interfejs</summary><div class="sizes" id="interface-sizes"></div></details>
-  <details class="section" id="sizes-map"><summary>Mapa</summary><div class="sizes" id="map-sizes"></div></details>
+<div id="interface-window" class="dialog sizes-window" role="dialog" aria-labelledby="interface-title" hidden>
+  <h2 id="interface-title">Interfejs</h2>
+  <div class="sizes" id="interface-sizes"></div>
   <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”. Dotyczą tego komputera.</p>
-  <div class="row"><button type="button" class="main" id="sizes-save">Zapisz</button><button type="button" id="sizes-close">Zamknij</button><output id="sizes-saved"></output></div>
+  <div class="row"><button type="button" class="main" id="interface-save">Zapisz</button><button type="button" id="interface-close">Zamknij</button><output id="interface-saved"></output></div>
+</div>
+<div id="map-window" class="dialog sizes-window" role="dialog" aria-labelledby="map-title" hidden>
+  <h2 id="map-title">Mapa</h2>
+  <div class="sizes" id="map-sizes"></div>
+  <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”. Dotyczą tego komputera.</p>
+  <div class="row"><button type="button" class="main" id="map-save">Zapisz</button><button type="button" id="map-close">Zamknij</button><output id="map-saved"></output></div>
 </div>
 <div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „Eterion APRS”.</p></div></div>
 <main>
@@ -376,7 +381,7 @@
         <label class="check" id="ramka-row" hidden><input type="checkbox" id="ramka"> Ukryj ramkę okna</label>
         <label id="ikona-row" hidden>Ikona w obszarze powiadomień <select id="ikona"><option value="samo" selected>sama wybierze obszar powiadomień</option><option value="pasek">nowy obszar powiadomień</option><option value="siec">nowy, tuż przy ikonie sieci</option><option value="zegar">stary obszar powiadomień</option><option value="brak">bez ikony</option></select></label>
         <p class="hint" id="ikona-info"></p>
-        <button type="button" class="main" id="interface-open" aria-expanded="false" aria-controls="sizes-window">Ustawienia dodatkowe</button>
+        <button type="button" class="main" id="interface-open" aria-expanded="false" aria-controls="interface-window">Ustawienia dodatkowe</button>
         <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-mapa-wyglad">
@@ -385,7 +390,7 @@
           <label>Motyw <select name="map_tone"><option value="jasna">jasna</option><option value="stalowa">stalowa</option><option value="ciemna" selected>ciemna</option><option value="morska">morska</option><option value="wojskowa">wojskowa</option><option value="eterion-jasna">Eterion</option></select></label>
           <label>Mapa <select name="map"><option value="wektor" selected>Wektorowa, wbudowana</option><option value="prosta">Prosta, wbudowana</option><option value="offline">Dokładna, z pliku</option><option value="online">OpenStreetMap (z internetu)</option></select></label>
         </div>
-        <button type="button" class="main" id="map-open" aria-expanded="false" aria-controls="sizes-window">Ustawienia dodatkowe</button>
+        <button type="button" class="main" id="map-open" aria-expanded="false" aria-controls="map-window">Ustawienia dodatkowe</button>
         <label>Rzeźba terenu <select id="cieniowanie"><option value="0" selected>wyłączone</option><option value="">zwykłe</option><option value="2">mocne</option></select></label>
         <p class="hint" id="cieniowanie-blokada" hidden>Rzeźba terenu działa na mapie prostej i wektorowej: wybierz jedną z nich wyżej.</p>
         <div class="pair">
