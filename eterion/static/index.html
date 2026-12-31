@@ -148,8 +148,7 @@
     <div>
     <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" spellcheck="false" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
     <label>Opis <input name="comment" maxlength="43" autocomplete="off"></label>
-    <label>Interwał (minut) <input name="minutes" inputmode="numeric" autocomplete="off"></label>
-    <label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label>
+    <div class="pair"><label class="minutes">Interwał (minut) <input name="minutes" inputmode="numeric" autocomplete="off"></label><label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label></div>
     <div class="ways"><label class="check"><input type="checkbox" name="radio"> eter</label><label class="check"><input type="checkbox" name="net"> net</label></div>
     <label id="beacon-passcode" title="Potrzebny, gdy beacon ma inny znak niż Twoja stacja i idzie przez internet. Każdy znak ma własny passcode">Passcode APRS-IS tego znaku <input name="passcode" inputmode="numeric" autocomplete="off"></label>
     </div>
@@ -163,6 +162,7 @@
     </div>
     </div>
     <label class="check"><input type="checkbox" name="enabled"> Włączony</label>
+    <label class="check" title="Ten beacon nadaje przycisk na górnej belce"><input type="checkbox" name="default"> Domyślny</label>
     <label class="check" id="beacon-messages" title="Depesze wysłane na znak tego beacona pojawią się w Twoich rozmowach, a program potwierdzi je i odpowie z tego znaku. Działa, gdy beacon jest włączony"><input type="checkbox" name="messages"> Odbieraj depesze</label>
     <p class="caption bad" role="status"></p>
     <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-close">Anuluj</button><button type="button" id="beacon-delete">Usuń</button></div>

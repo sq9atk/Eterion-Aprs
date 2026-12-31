@@ -17,21 +17,7 @@ window.Beacony = function (app) {
   function row(b, i) {
     var li = el('li'), on = li.appendChild(el('input', 'on')), open = li.appendChild(el('button')), send = li.appendChild(el('button', 'send main'));
     var frames = li.appendChild(el('button', 'pakiety'));
-    var main = li.insertBefore(el('label', 'domyslny'), send), chosen = main.appendChild(el('input'));
-    main.appendChild(document.createTextNode(' ' + Jezyk.t('Domyślny')));
-    main.title = Jezyk.t('Ten beacon jest pod przyciskiem na górnym pasku, a z jego znaku domyślnie piszesz depesze');
-    chosen.type = 'checkbox';
-    chosen.checked = b['default'];
-    chosen.oninput = function (e) { e.stopPropagation(); };
-    chosen.onchange = function (e) {
-      e.stopPropagation();
-      var items = list().map(function (x, n) {  // domyślny jest jeden: zaznaczenie odznacza pozostałe
-        var copy = JSON.parse(JSON.stringify(x));
-        copy['default'] = n === i && chosen.checked;
-        return copy;
-      });
-      save(items).then(draw, function (e) { chosen.checked = !chosen.checked; failed(e); });
-    };
+    if (b['default']) li.insertBefore(el('span', 'domyslny', Jezyk.t('Domyślny')), send).title = Jezyk.t('Ten beacon nadaje przycisk na górnej belce');
     li.appendChild(cross('beacon ' + b.call, Jezyk.t('Usuń beacon') + ': ' + b.call, function () {
       var items = list();
       items.splice(i, 1);
@@ -148,7 +134,7 @@ window.Beacony = function (app) {
     form.reset();
     app.setCall(fields.call, fields.ssid, b.call);
     ['comment', 'path', 'minutes', 'symbol'].forEach(function (k) { fields[k].value = b[k]; });
-    ['radio', 'net', 'enabled', 'messages'].forEach(function (k) { fields[k].checked = b[k]; });
+    ['radio', 'net', 'enabled', 'messages', 'default'].forEach(function (k) { fields[k].checked = !!b[k]; });
     fields.passcode.value = b.passcode || '';
     showFields();
     icons.show(b.symbol);
@@ -169,7 +155,7 @@ window.Beacony = function (app) {
   app.callFields(fields.call, fields.ssid);
   form.addEventListener('input', showFields);
   form.addEventListener('change', showFields);
-  var paths = app.pathPicker(fields.path.parentNode, fields.path, null, true);
+  var paths = app.pathPicker(fields.path.parentNode.parentNode, fields.path, null, true);
   $('beacon-add').onclick = function () { show(-1); };
   $('beacon-close').onclick = close;
   twice($('beacon-delete'), Jezyk.t('Na pewno?'), function () {
@@ -183,8 +169,9 @@ window.Beacony = function (app) {
     var entry = { call: app.getCall(fields.call, fields.ssid).toUpperCase(), comment: fields.comment.value, path: fields.path.value,
       minutes: fields.minutes.value, symbol: fields.symbol.value, passcode: foreign() ? fields.passcode.value.trim() : '',
       radio: fields.radio.checked, net: fields.net.checked, enabled: fields.enabled.checked,
-      messages: fields.messages.checked, lat: at.lat, lon: at.lon, 'default': edited >= 0 && list()[edited]['default'] };
+      messages: fields.messages.checked, lat: at.lat, lon: at.lon, 'default': fields['default'].checked };
     var items = list();
+    if (entry['default']) items.forEach(function (x) { x['default'] = false; });  // domyślny jest jeden
     if (edited < 0) items.push(entry); else items[edited] = entry;
     done(save(items));
   };

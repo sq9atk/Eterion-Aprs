@@ -106,7 +106,7 @@ window.JEZYK_EN = {
   "Od": "From",
   "od": "from",
   "Domyślny": "Default",
-  "Ten beacon jest pod przyciskiem na górnym pasku, a z jego znaku domyślnie piszesz depesze": "This beacon is on the top bar button, and messages are written from its callsign by default",
+  "Ten beacon nadaje przycisk na górnej belce": "The top bar button sends this beacon",
   "Znak, którym piszesz w tej rozmowie: stacji albo beacona": "The callsign you write with in this conversation: the station's or a beacon's",
   "Tym znakiem nie można pisać: włącz beacon i „Odbieraj depesze”": "You cannot write with this callsign: enable the beacon and “Receive messages”",
   "do": "to",
