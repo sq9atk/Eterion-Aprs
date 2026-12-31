@@ -901,7 +901,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .leaflet-bottom.leaflet-left .skala { font-size: calc(13px * var(--t) * var(--ku)); float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
 .leaflet-bottom.leaflet-left .skala.pion { margin-left: .8em; }
 .leaflet-top.leaflet-left .gestosc-opis { float: left; clear: both; margin: calc(16px + 24px * var(--t)) 0 0 2em; }  /* wyżej stoi odczyt miejsca */
-@media (pointer: coarse) { .z-telefonu .leaflet-top.leaflet-left .gestosc-opis { margin-top: 1em; } }  /* na telefonie u samej góry: odstęp to grubość koloru */
+.z-telefonu.ciasne .leaflet-top.leaflet-left .gestosc-opis { margin-top: 1em; }  /* na telefonie u samej góry: odstęp to grubość koloru */
 /* tło pod skalą w kolorze obwódki napisów; wystaje poza kreski, bo skrajne liczby stoją w połowie za nimi */
 .skala[data-tlo="1"], .skala[data-tlo="2"] { position: relative; z-index: 0; }
 .skala[data-tlo="1"]::before, .skala[data-tlo="2"]::before { content: ""; position: absolute; z-index: -1; top: -5px; bottom: -5px; left: -1.8em; right: -1.8em; border-radius: 4px; background: var(--obwodka); }
