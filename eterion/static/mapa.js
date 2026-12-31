@@ -647,10 +647,24 @@ window.Mapa = function (app) {
     drawCrowd();
   };
 
+  // ikona znika z mapy, a z rozsuniętej grupy razem ze swoją kreską; jedna pozostała wraca na miejsce
+  function dropMarker(name) {
+    var m = markers[name];
+    if (!m) return;
+    if (spreadOf(m)) {
+      var i = spread.items.map(function (it) { return it.m; }).indexOf(m);
+      spread.items.splice(i, 1);
+      spread.offsets.splice(i, 1);
+      if (spread.items.length < 2) collapse();
+      else placeSpread();
+    }
+    map.removeLayer(m);
+    delete markers[name];
+  }
   function drawStation(name, fresh) {
     var s = app.station(name), m = markers[name];
     if (!s || s.lat === undefined || !shown(s)) {
-      if (m) { map.removeLayer(m); delete markers[name]; }
+      dropMarker(name);
       dropTrack(name);
       return;
     }
@@ -658,11 +672,11 @@ window.Mapa = function (app) {
     if (s.own) dropTrack(name);  // beacon stoi tam, gdzie go ustawiono
     else growTrack(s);
     if (crowd && !s.own && name !== app.selected()) {  // przy kolorowych polach zostają tylko własne i wybrana
-      if (m) { map.removeLayer(m); delete markers[name]; }
+      dropMarker(name);
       return;
     }
     if (!area.contains([s.lat, s.lon])) {  // ikony spoza ekranu nie są przetwarzane ani rysowane
-      if (m) { map.removeLayer(m); delete markers[name]; }
+      dropMarker(name);
       return;
     }
     var temp = temperature(s);
@@ -1004,13 +1018,21 @@ window.Mapa = function (app) {
     var call = node.querySelector('.call');
     if (call) call.style.backgroundColor = on ? solid(getComputedStyle(call).backgroundColor) : '';
   }
-  // kreska od środka grupy do stacji jako znacznik z DOM: leży nad nieprzezroczystym tłem, którego nie da się narysować pod spodem na płótnie
+  // kreski i kółko w środku grupy to znaczniki z DOM: leżą nad nieprzezroczystym tłem, którego nie da się narysować pod spodem na płótnie
+  function decor(at, width, height, css, over) {
+    var part = el('div');
+    part.style.cssText = 'width:100%;height:100%;' + css;
+    return G.marker(at, { icon: G.divIcon({ className: 'kreska-rozsuniecia', iconSize: [width, height], html: part }), keyboard: false, interactive: false, zIndexOffset: vector ? 2 : over || 4500 }).addTo(map);
+  }
   function spoke(a, b) {
     var p = map.latLngToContainerPoint(a), q = map.latLngToContainerPoint(b);
-    var len = Math.hypot(q.x - p.x, q.y - p.y), w = 1.5 * scales.l, bar = el('div');
-    bar.style.cssText = 'width:100%;height:100%;background:#8a8f96;transform:rotate(' + Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 'deg)';
     var mid = map.containerPointToLatLng({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
-    return G.marker(mid, { icon: G.divIcon({ className: 'kreska-rozsuniecia', iconSize: [len, w], html: bar }), keyboard: false, interactive: false, zIndexOffset: vector ? 2 : 4500 }).addTo(map);
+    return decor(mid, Math.hypot(q.x - p.x, q.y - p.y), 1.5 * scales.l,
+      'background:#8a8f96;transform:rotate(' + Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 'deg)');
+  }
+  function hub(at) {
+    var d = 7 * scales.l;
+    return decor(at, d, d, 'box-sizing:border-box;border-radius:50%;background:#fff;border:' + 1.5 * scales.l + 'px solid #8a8f96', 4600);  // Leaflet układa też według położenia: kółko nad końcami kresek
   }
   function solid(color) {
     var n = (color || '').match(/[\d.]+/g);
@@ -1097,7 +1119,7 @@ window.Mapa = function (app) {
       it.m.setLatLng(map.containerPointToLatLng({ x: c.x + o.x, y: c.y + o.y }));
     });
     spread.lines.forEach(function (line) { map.removeLayer(line); });
-    spread.lines = spread.items.map(function (it) { return spoke(spread.center, it.m.getLatLng()); });
+    spread.lines = spread.items.map(function (it) { return spoke(spread.center, it.m.getLatLng()); }).concat(hub(spread.center));
   }
   front.on('click', collapse);
   // przy zoomowaniu grupa się zwija, zanim mapa zacznie zmieniać skalę; kliknięcie ją rozsunie ponownie
@@ -1138,7 +1160,8 @@ window.Mapa = function (app) {
     closeTip();
     Object.keys(tracks).forEach(function (name) { keepDots(tracks[name], {}); });
     pathLines.forEach(function (p) { p.line.setStyle({ weight: linkWidth() }); });
-    Object.keys(markers).forEach(function (name) { map.removeLayer(markers[name]); delete markers[name]; });
+    collapse();
+    Object.keys(markers).forEach(dropMarker);
     front.invalidateSize({ pan: false });
     drawScale();
   }
