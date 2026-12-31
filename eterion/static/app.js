@@ -287,7 +287,7 @@
     scales: real, mapSize: mapSize, textSize: textSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown, heardShown: heardShown,
     heardText: heardText, motionText: motionText, weatherText: weatherText, takesMessages: takesMessages, asks: asks,
     select: select, openSettings: openSettings,
-    openChat: function (name) { depesze.write(name); }, ask: function (name) { zapytania.open(name); },
+    openChat: function (name) { depesze.open(name); }, ask: function (name) { zapytania.open(name); },
     useKind: function (kind) {
       if (kind === mapKind) return;
       mapKind = kind;
@@ -1039,7 +1039,7 @@
 
   function writeButton(box, name, text) {
     if (!name || config && name === config.call) return;
-    box.appendChild(el('button', 'main write-top', text || Jezyk.t('Wyślij depeszę'))).onclick = function () { depesze.write(name); };
+    box.appendChild(el('button', 'main write-top', text || Jezyk.t('Wyślij depeszę'))).onclick = function () { depesze.open(name); };
   }
   // karta stacji wysłana depeszą; format czyta `cardLink` w depesze.js, więc słowa „Stacja” nie tłumaczymy
   function cardText(s) {

@@ -76,16 +76,9 @@ window.Depesze = function (app) {
     $('chat-path').textContent = Jezyk.t('Ścieżka:') + ' ' + ((own === null ? app.config().path : own) || Jezyk.t('bez digi')) + ' ' + (own === null ? Jezyk.t('(domyślna)') : Jezyk.t('(własna)'));
     showWays($('chat-send').elements, waysOf(chatPeer));
   }
-  // znak z ptaszkiem „Domyślny” na liście beaconów; bez niego (albo gdy nie odbiera depesz) znak stacji
-  function defaultCall() {
-    var config = app.config(), b = config.beacons.filter(function (b) { return b['default'] && b.enabled && b.messages; })[0];
-    return b ? b.call : config.call;
-  }
-  // „Napisz” do stacji: rozmowa z domyślnego znaku (do samego siebie ze znaku stacji)
-  function write(peer) { openChat(peer === defaultCall() ? peer : keyOf(peer, defaultCall())); }
   // „Od”: znak stacji i beacony, które odbierają depesze
   function fillSender(from, peer) {
-    var config = app.config(), calls = [config.call], chosen = from.value || defaultCall();
+    var config = app.config(), calls = [config.call], chosen = from.value || config.call;
     config.beacons.forEach(function (b) { if (b.enabled && b.messages && b.call !== peer && calls.indexOf(b.call) < 0) calls.push(b.call); });
     from.textContent = '';
     calls.forEach(function (call) { from.appendChild(el('option', '', call)).value = call; });
@@ -650,7 +643,7 @@ window.Depesze = function (app) {
   sendForm.onsubmit = function (e) {
     e.preventDefault();
     var peer = sendForm.elements.to.value.trim().toUpperCase();
-    if (peer) sendTo(peer === defaultCall() ? peer : keyOf(peer, defaultCall())); else sendForm.elements.to.focus();
+    if (peer) sendTo(peer); else sendForm.elements.to.focus();
   };
   $('send-close').onclick = closeSend;
   Pomoc.onEscape(4, function () { return !sending.hidden; }, closeSend);
@@ -692,6 +685,6 @@ window.Depesze = function (app) {
     drawMessages();
   }
 
-  return { sendCard: sendCard, takeFile: takeFile, open: openChat, write: write, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
+  return { sendCard: sendCard, takeFile: takeFile, open: openChat, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
     programChanged: programChanged, seed: seed, changed: changed, gone: gone, cleared: cleared, removed: removed, message: message };
 };
