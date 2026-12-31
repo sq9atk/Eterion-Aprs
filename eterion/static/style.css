@@ -611,8 +611,11 @@ summary { cursor: pointer; }
 #chat-count { color: var(--dim); }
 #chat-count.bad, #chat-left.bad { color: var(--bad); }
 #chat-left { color: var(--dim); white-space: nowrap; }
-#beacon-symbols, #compose-symbols { margin: calc(4px * var(--s)) 0 calc(10px * var(--s)); color: var(--dim); }
-#beacon-symbols summary span, #compose-symbols summary span { display: inline-block; vertical-align: middle; }
+#beacon-symbols { margin: calc(4px * var(--s)) 0 calc(10px * var(--s)); color: var(--dim); }
+#beacon-symbols summary span, #compose-symbol-now { display: inline-block; vertical-align: middle; }
+/* „Ikona” w wierszu z listami: tej samej wysokości co one */
+#compose-symbols { flex: none; height: calc(1.5em + 12px * var(--s) + 32px * (var(--u, 1) - 1) + 2px); padding-top: 0; padding-bottom: 0; white-space: nowrap; }
+#compose-symbols[aria-expanded=true] { border-color: var(--accent); }
 .symbols { padding-top: calc(6px * var(--s)); }
 .symbols .icons { display: flex; flex-wrap: wrap; }
 .symbols .caption { margin: 0 0 calc(4px * var(--s)); }
@@ -645,6 +648,7 @@ summary { cursor: pointer; }
 #compose-preview { margin-top: 2px; padding: calc(6px * var(--s)) calc(8px * var(--s)); border: 1px dashed var(--line); border-radius: 3px; overflow-wrap: break-word; word-break: break-word; }
 #compose-preview code, #compose-preview small { display: block; }
 #compose-preview small { color: var(--dim); }
+#composed-box > summary { padding: calc(10px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); font-weight: 600; }
 #composed li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
 #composed li .send { display: flex; align-items: center; }
 #composed li button:first-child { flex: 1; min-width: 0; padding: calc(8px * var(--s)) calc(12px * var(--s)); border: 0; border-radius: 0; background: none; color: inherit; text-align: left; overflow-wrap: break-word; word-break: break-word; }

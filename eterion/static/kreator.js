@@ -4,11 +4,11 @@ window.Kreator = function (app) {
   var $ = Pomoc.$, el = Pomoc.el, api = Pomoc.api, cross = Pomoc.cross, symbol = Pomoc.symbol, t = Jezyk.t;
   var form = $('compose-form'), fields = form.elements, state = $('compose-state'), preview = $('compose-preview');
   var small = null, marker = null, edited = null;  // edited: numer zapisanej ramki w formularzu, null to nowa
-  var rows = [], timer = 0, asked = 0;
+  var rows = [], timer = 0, asked = 0, ticking = 0;
   var TICKS = ['stamp', 'messaging', 'radio', 'net'];
 
   var KINDS = {
-    position: { name: t('Pozycja'), about: t('Każdy, kto ją odbierze, postawi Twój znak w tym miejscu na mapie. Przez bramki trafia też do serwisów takich jak aprs.fi.') },
+    position: { name: t('Pozycja'), about: t('Każdy, kto ją odbierze, zobaczy Twój znak w ustawionym miejscu na mapie. Przez bramki trafia też do serwisów takich jak aprs.fi.') },
     object: { name: t('Obiekt'), about: t('Na mapach odbiorców pojawi się osobny punkt o tej nazwie, opisany Twoim znakiem. Program sam go nie powtarza.') },
     item: { name: t('Przedmiot'), about: t('Jak obiekt, ale bez czasu: stały punkt, np. defibrylator albo miejsce zbiórki.') },
     status: { name: t('Status'), about: t('Krótki opis przy Twoim znaku. Nie zmienia pozycji.'), label: t('Status'), hint: t('np. QRV na 145,500 MHz'), most: 62 },
@@ -97,7 +97,12 @@ window.Kreator = function (app) {
     point();
     later();
   });
-  $('compose-symbols').ontoggle = icons.build;
+  $('compose-symbols').onclick = function () {
+    var list = $('compose-symbol-list');
+    icons.build();
+    list.hidden = !list.hidden;
+    this.setAttribute('aria-expanded', !list.hidden);
+  };
 
   // --- formularz i podgląd ---
 
@@ -120,8 +125,19 @@ window.Kreator = function (app) {
     icons.show(fields.symbol.value);
   }
   function say(text, bad) {
-    state.textContent = text ? t(text) : '';
+    var wait = /^(.* za )(\d+) s$/.exec(text), end = wait && Date.now() + wait[2] * 1000;
+    clearTimeout(ticking);
     state.classList.toggle('bad', !!bad);
+    if (!wait) {
+      state.textContent = text ? t(text) : '';
+      return;
+    }
+    // „… za 21 s” odlicza do zera i znika
+    (function tick() {
+      var left = Math.ceil((end - Date.now()) / 1000);
+      state.textContent = left > 0 ? t(wait[1] + '{0} s').replace('{0}', left) : '';
+      if (left > 0) ticking = setTimeout(tick, 1000);
+    })();
   }
   function show(seen) {
     preview.textContent = '';
@@ -158,6 +174,10 @@ window.Kreator = function (app) {
     drawRows();
   }
 
+  // „eter” mógł być zaznaczony, a radio nie przyjąć ramki
+  function sent(data, out) {
+    say(data.radio && out.ways.indexOf('radio') < 0 ? 'Wysłano tylko przez net: radio nie odpowiada' : 'Wysłano', data.radio && out.ways.indexOf('radio') < 0);
+  }
   function send(data, done) {
     say('');
     return api('/api/compose', data).then(function (out) {
@@ -201,7 +221,7 @@ window.Kreator = function (app) {
       var copy = JSON.parse(JSON.stringify(data));
       copy.action = 'send';
       copy.id = item.id;
-      send(copy, function () { say('Wysłano'); Pomoc.redBolt(again); });
+      send(copy, function (out) { sent(copy, out); Pomoc.redBolt(again); });
     };
     li.appendChild(cross('composed ' + item.id, t('Usuń ramkę') + ': ' + name, function () {
       send({ action: 'delete', id: item.id }, function () { if (edited === item.id) edited = null; });
@@ -211,6 +231,7 @@ window.Kreator = function (app) {
   function drawRows() {
     var box = $('composed');
     box.textContent = '';
+    $('composed-box').hidden = !rows.length;
     rows.forEach(function (item) { box.appendChild(row(item)); });
   }
 
@@ -253,7 +274,8 @@ window.Kreator = function (app) {
   $('compose-new').onclick = reset;
   form.onsubmit = function (e) {
     e.preventDefault();
-    send(entry('send'), function (out) { edited = out.id; say('Wysłano'); });
+    var data = entry('send');
+    send(data, function (out) { edited = out.id; sent(data, out); });
   };
 
   return { open: open, close: close };

@@ -334,9 +334,13 @@
     </div>
     <div class="tab" id="tab-compose" hidden>
       <form id="compose-form" novalidate>
-        <label>Typ ramki <select name="kind"></select></label>
+        <div class="pair rowno">
+          <label>Typ ramki <select name="kind"></select></label>
+          <label>Nadaj jako <select name="src"></select></label>
+          <button type="button" id="compose-symbols" data-for="position object item" aria-expanded="false" aria-controls="compose-symbol-list">Ikona <span id="compose-symbol-now"></span></button>
+        </div>
+        <div data-for="position object item"><div id="compose-symbol-list" class="symbols" hidden></div></div>
         <p class="hint" id="compose-about"></p>
-        <label>Nadaj jako <select name="src"></select></label>
         <label data-for="query">Zapytanie <select name="code"></select></label>
         <label id="compose-to">Adresat <input name="to" maxlength="9" autocomplete="off" spellcheck="false" placeholder="SP3ABC-7"></label>
         <label id="compose-heard">Czy słyszy znak <input name="heard" maxlength="9" autocomplete="off" spellcheck="false" placeholder="SP3ABC"></label>
@@ -344,7 +348,6 @@
         <label data-for="object item">Stan <select name="alive"><option value="1">pokaż na mapach</option><option value="0">usuń z map</option></select></label>
         <div data-for="position object item weather">
           <input type="hidden" name="symbol">
-          <details id="compose-symbols" data-for="position object item"><summary>Ikona <span id="compose-symbol-now"></span></summary><div id="compose-symbol-list" class="symbols"></div></details>
           <div class="pair"><label>Szerokość <input name="lat" inputmode="decimal" autocomplete="off"></label><label>Długość <input name="lon" inputmode="decimal" autocomplete="off"></label></div>
           <p class="hint">Kliknij na mapce, żeby wskazać miejsce. <button type="button" id="compose-here">Moja pozycja</button></p>
           <div id="compose-map"></div>
@@ -371,7 +374,7 @@
         <div class="row"><button class="main">Wyślij</button><button type="button" id="compose-save">Zapisz</button><button type="button" id="compose-new">Nowa</button><button type="button" id="compose-example" title="Wypełnia pola przykładem do poprawienia">Wstaw wzór</button></div>
         <p class="hint" id="compose-state" role="status"></p>
       </form>
-      <ul id="composed"></ul>
+      <details id="composed-box" open hidden><summary>Wysłane ramki</summary><ul id="composed"></ul></details>
     </div>
     <div class="tab" id="tab-console" hidden>
       <div id="console-top">

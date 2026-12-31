@@ -1,5 +1,9 @@
 Jezyk.add({
+  "Wysłano tylko przez net: radio nie odpowiada": "Sent over net only: the radio does not respond",
+  "Tę ramkę można znów nadać za {0} s": "This frame can be sent again in {0} s",
+  "To zapytanie można powtórzyć za {0} s": "This query can be repeated in {0} s",
   "Kreator": "Composer",
+  "Wysłane ramki": "Sent frames",
   "Kreator własnych ramek APRS": "Compose your own APRS frames",
   "Typ ramki": "Frame type",
   "Nadaj jako": "Send as",
@@ -70,7 +74,7 @@ Jezyk.add({
   "Usuń ramkę": "Delete frame",
   "np. QRV na 145,500 MHz": "e.g. QRV on 145.500 MHz",
   "Hasła po przecinku": "Keywords, comma separated",
-  "Każdy, kto ją odbierze, postawi Twój znak w tym miejscu na mapie. Przez bramki trafia też do serwisów takich jak aprs.fi.": "Everyone who receives it will put your callsign at this place on the map. Through gateways it also reaches services such as aprs.fi.",
+  "Każdy, kto ją odbierze, zobaczy Twój znak w ustawionym miejscu na mapie. Przez bramki trafia też do serwisów takich jak aprs.fi.": "Everyone who receives it will see your callsign at the set place on the map. Through gateways it also reaches services such as aprs.fi.",
   "Na mapach odbiorców pojawi się osobny punkt o tej nazwie, opisany Twoim znakiem. Program sam go nie powtarza.": "A separate point with this name appears on receivers’ maps, marked with your callsign. The program does not repeat it.",
   "Jak obiekt, ale bez czasu: stały punkt, np. defibrylator albo miejsce zbiórki.": "Like an object but without time: a fixed point, e.g. a defibrillator or a meeting place.",
   "Krótki opis przy Twoim znaku. Nie zmienia pozycji.": "A short note next to your callsign. It does not change your position.",
