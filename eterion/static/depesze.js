@@ -597,6 +597,7 @@ window.Depesze = function (app) {
   // Ptaszek kompresji pamiętamy osobno dla każdej rozmowy (rozmówca musi mieć nowego Eteriona), długość ramki wspólnie
   var counting = 0, asked = 0;
   var MOST = { plain: 500, packed: 5000 };  // znaków, jak MAX_PLAIN w core.py i MAX_CHARS w tekst.py
+  var PASTE_LONG = 200;  // od tylu znaków wklejony tekst sam włącza kompresję
   function packers() { try { return JSON.parse(localStorage.getItem('kompresja')) || []; } catch (e) { return []; } }
   function showLength() {  // bez kompresji depesze mają stałą długość
     frames.disabled = !$('chat-pack').checked;
@@ -644,6 +645,12 @@ window.Depesze = function (app) {
       (less ? size.plain === null ? '' : ', ' + Jezyk.t('bez kompresji:') + ' ' + size.plain : ', ' + Jezyk.t('kompresja nic nie zmniejszy'));
   }
   text.oninput = count;
+  // po wklejeniu długiego tekstu kompresja zaznacza się sama, chyba że rozmówca jej nie odczyta
+  text.onpaste = function () {
+    setTimeout(function () {  // w chwili „paste” tekstu jeszcze nie ma w polu
+      if (text.value.length > PASTE_LONG && !$('chat-pack').checked && !noEterion(peerOf(chatPeer))) $('chat-pack').click();
+    });
+  };
   text.onkeydown = function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-send').onsubmit(e); }
   };
