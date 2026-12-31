@@ -169,7 +169,7 @@ window.Mapa = function (app) {
     map.getContainer().querySelector('.leaflet-control-container').appendChild(odczyt.box);
   }
   function useEngine(own) {
-    var c = map.getCenter(), zoom = map.getZoom(), path = pathLine && pathLine.points;
+    var c = map.getCenter(), zoom = map.getZoom(), paths = pathLines.map(function (p) { return p.points; });
     closeTip();
     showBusy(false);
     dropBase(baseLayer);
@@ -182,12 +182,12 @@ window.Mapa = function (app) {
     gridLayers = [];
     hover = [];
     hovered = null;
-    crowdLayer = baseLayer = oldLayer = pathLine = area = null;
+    crowdLayer = baseLayer = oldLayer = area = null;
     baseKey = '';
     build(own, c.lat, c.lng, zoom);
     mount();
     listeners.forEach(function (l) { map.on(l[0], l[1]); });
-    if (path) drawPath(path);
+    pathLines = paths.map(drawPath);
     app.moved();  // stacje i ślady rysują się od nowa z listy
   }
   ['skala-km', 'skala-mile'].forEach(function (id) {
@@ -1106,31 +1106,38 @@ window.Mapa = function (app) {
 
   // --- droga ramki przy podpowiadaniu ścieżki ---
 
-  var pathLine = null;
-  function showPath(item, digis, peer) {
+  var pathLines = [];  // pokazana ścieżka: [{ points, line }]
+  // Odcinki ścieżki od naszej stacji; bez znanych pozycji nie ma czego rysować. Digi przy ścieżce
+  // podstawowej (`skill`) to możliwości, a nie kolejne skoki, więc do każdego idzie osobna kreska.
+  function pathRoutes(item, digis, peer) {
     var config = app.config();
-    if (pathLine) { map.removeLayer(pathLine.line); pathLine = null; }
-    if (!item || config.lat === null) return;
-    var points = [[config.lat, config.lon]];
-    item.digis.forEach(function (n) { if (digis[n] && digis[n].lat !== undefined) points.push([digis[n].lat, digis[n].lon]); });
-    var end = peer && app.stations()[peer];
+    if (!item || config.lat === null) return [];
+    var me = [config.lat, config.lon], end = peer && app.stations()[peer];
+    var points = item.digis.filter(function (n) { return digis[n] && digis[n].lat !== undefined; })
+      .map(function (n) { return [digis[n].lat, digis[n].lon]; });
+    if (item.skill) return points.map(function (p) { return [me, p]; });
     if (end && end.lat !== undefined) points.push([end.lat, end.lon]);
-    if (points.length < 2) return;
-    var line = drawPath(points);
-    if (!map.getBounds().contains(line.getBounds())) map.fitBounds(line.getBounds(), { padding: [40, 40], maxZoom: map.getZoom() });
+    return points.length ? [[me].concat(points)] : [];
   }
+  function showPath(item, digis, peer) {
+    pathLines.forEach(function (p) { map.removeLayer(p.line); });
+    var routes = pathRoutes(item, digis, peer), all = [].concat.apply([], routes);
+    pathLines = routes.map(drawPath);
+    if (!all.length) return;
+    var box = G.polyline(all).getBounds();  // granice umie policzyć każdy z silników mapy
+    if (!map.getBounds().contains(box)) map.fitBounds(box, { padding: [40, 40], maxZoom: map.getZoom() });
+  }
+  function hasPath(item, digis, peer) { return pathRoutes(item, digis, peer).length > 0; }
 
   function drawPath(points) {
-    var line = G.polyline(points, { color: '#e8590c', weight: linkWidth(), dashArray: '8 7', interactive: false }).addTo(map);
-    pathLine = { points: points, line: line };
-    return line;
+    return { points: points, line: G.polyline(points, { color: '#e8590c', weight: linkWidth(), dashArray: '8 7', interactive: false }).addTo(map) };
   }
 
   // znaczniki mają rozmiar wpisany przy tworzeniu, więc po zmianie powiększenia powstają od nowa
   function rescale() {
     closeTip();
     Object.keys(tracks).forEach(function (name) { keepDots(tracks[name], {}); });
-    if (pathLine) pathLine.line.setStyle({ weight: linkWidth() });
+    pathLines.forEach(function (p) { p.line.setStyle({ weight: linkWidth() }); });
     Object.keys(markers).forEach(function (name) { map.removeLayer(markers[name]); delete markers[name]; });
     front.invalidateSize({ pan: false });
     drawScale();
@@ -1145,5 +1152,5 @@ window.Mapa = function (app) {
   }
 
   return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots,
-    radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath, mini: mini };
+    radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini };
 };

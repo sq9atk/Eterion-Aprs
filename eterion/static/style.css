@@ -632,7 +632,15 @@ summary { cursor: pointer; }
 .paths { margin: calc(6px * var(--s)) 0 calc(10px * var(--s)); }
 .paths .list { margin-top: calc(6px * var(--s)); border: 1px solid var(--line); border-radius: 3px; max-height: 35vh; overflow-y: auto; background: var(--bg); }
 .paths h4 { margin: 0; padding: calc(7px * var(--s)) calc(10px * var(--s)) calc(4px * var(--s)); background: var(--soft); color: var(--dim); font-size: calc(12.5px * var(--t)); font-weight: 600; }
-.paths .list button { display: block; width: 100%; padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
+.paths .list button { display: block; flex: 1; min-width: 0; padding: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)) calc(7px * var(--s) + 16px * (var(--u, 1) - 1)) calc(10px * var(--s) + 10px * (var(--u, 1) - 1)); border: 0; border-radius: 0; text-align: left; }
+.paths .list .row { border-top: 1px solid var(--line); }
+.paths .list .row > * + * { margin-left: 0; }
+.paths .list .row .na-mapie-guzik { display: flex; flex: none; align-items: center; justify-content: center; width: calc(42px * var(--u)); padding: 0; border-left: 1px solid var(--line); }
+.na-mapie-guzik svg { width: calc(20px * var(--u)); height: calc(20px * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.paths .list .na-mapie-guzik[aria-pressed="true"] { background: var(--soft); color: #e8590c; }
+.veil.na-mapie { visibility: hidden; }
+.map-back { position: fixed; z-index: 2100; left: 50%; top: calc(58px * var(--t)); transform: translateX(-50%); box-shadow: 0 6px 28px #0005; }
+.map-back[hidden] { display: none; }
 .paths .list b { margin-right: calc(6px * var(--s)); }
 .paths .list .digi-info { display: block; font-size: calc(12.5px * var(--t)); font-weight: 600; }
 .paths .list .dekodery { float: none; display: inline-block; margin: 0 0 0 calc(8px * var(--s)); vertical-align: middle; }

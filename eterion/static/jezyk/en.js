@@ -538,5 +538,7 @@ window.JEZYK_EN = {
   "12 godzin": "12 hours",
   "1 dnia": "1 day",
   "na tej mapie zablokowane": "locked on this map",
-  "Na mapach OpenStreetMap nazwy są w gotowych obrazkach, więc powiększenie powiększyłoby całą mapę i ją rozmyło. Na innych mapach zmieniają się co 5%.": "On OpenStreetMap maps the names are part of the ready-made images, so enlarging them would enlarge and blur the whole map. On other maps they change in 5% steps."
+  "Na mapach OpenStreetMap nazwy są w gotowych obrazkach, więc powiększenie powiększyłoby całą mapę i ją rozmyło. Na innych mapach zmieniają się co 5%.": "On OpenStreetMap maps the names are part of the ready-made images, so enlarging them would enlarge and blur the whole map. On other maps they change in 5% steps.",
+  "Pokaż ścieżkę na mapie": "Show the path on the map",
+  "Wróć do okienka": "Back to the window"
 };
