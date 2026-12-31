@@ -251,6 +251,17 @@ window.Depesze = function (app) {
     $('packets-close').focus();
     loadPackets();
   }
+  // NADAWCA>CEL,ścieżka:treść; w depeszy przed treścią adresat „:ZNAK     :”, a po niej numer „{12”
+  function frameCode(raw) {
+    var code = el('code'), part = /^([^>:]*)(>[^:]*:)(:[^:]{9}:)?([\s\S]*)$/.exec(raw);
+    if (!part) return el('code', '', raw);
+    var number = part[3] ? /\{[\w}]{1,8}$/.exec(part[4]) : null;
+    if (number) part[4] = part[4].slice(0, number.index);
+    [['od', part[1]], ['droga', part[2]], ['do', part[3]], ['', part[4]], ['droga', number && number[0]]].forEach(function (p) {
+      if (p[1]) code.appendChild(el('span', p[0], p[1]));
+    });
+    return code;
+  }
   function loadPackets() {
     var url = shown, list = $('packets');
     api(url).then(function (data) {
@@ -259,7 +270,7 @@ window.Depesze = function (app) {
       if (!data.packets.length) list.appendChild(el('li', '', url.indexOf('/api/beacon-frames/') === 0 ? Jezyk.t('Ten beacon jeszcze nic nie nadał.') : Jezyk.t('Tych ramek nie ma już w dzienniku.')));
       data.packets.forEach(function (p) {
         var li = list.appendChild(el('li', p.sent ? 'nadany' : ''));
-        li.appendChild(el('code', '', p.raw));
+        li.appendChild(frameCode(p.raw));
         li.appendChild(el('small', '', p.sent ? (came ? Jezyk.t('odebrano') : Jezyk.t('nadano')) + ' ' + clock(p.sent) : Jezyk.t('nie nadano')));
       });
     }, function (e) { if (url === shown) { list.textContent = ''; list.appendChild(el('li', '', e.message)); } });
