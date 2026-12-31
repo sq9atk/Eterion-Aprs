@@ -53,6 +53,7 @@ window.Skala = function () {
   function draw(map, show, size, font) {
     var width = map.getContainer()[show.pion ? 'clientHeight' : 'clientWidth'];
     box.classList.toggle('pion', !!show.pion);
+    box.classList.toggle('jedna', !(show.km && show.miles));
     miles.row.classList.toggle('sama', !show.km);  // sama rysuje się jak kilometrowa: kreski w górę
     km.row.hidden = !show.km;
     miles.row.hidden = !show.miles;
