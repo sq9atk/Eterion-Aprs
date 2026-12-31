@@ -468,7 +468,8 @@ def run(url, port, fullscreen=False):
             if kind == WebKit2.PolicyDecisionType.RESPONSE:
                 return False
             uri = decision.get_navigation_action().get_request().get_uri()
-            if uri.startswith(base) or uri == 'about:blank':
+            # link otwierający nową kartę idzie do przeglądarki, także gdy prowadzi do tego panelu
+            if uri == 'about:blank' or uri.startswith(base) and kind != WebKit2.PolicyDecisionType.NEW_WINDOW_ACTION:
                 return False
             decision.ignore()
             if uri.startswith(('http://', 'https://', 'mailto:')):
