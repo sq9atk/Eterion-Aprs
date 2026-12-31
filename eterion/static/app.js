@@ -302,24 +302,31 @@
 
   var split = $('split'), rootStyle = document.documentElement.style, splitQueued = null;
   function stacked() { return matchMedia('(orientation: portrait)').matches; }  // okno wyższe niż szersze
+  // Podział to udział w oknie, więc przy zmianie jego rozmiaru obie części zmieniają się proporcjonalnie.
+  // Domyślnie panel ma 375 px przy oknie na cały ekran
+  rootStyle.setProperty('--side-base', Math.min(50, 37500 / screen.width) + '%');
+  function mainSize() { return stacked() ? split.parentNode.clientHeight : split.parentNode.clientWidth; }
+  function sideName() { return stacked() ? '--side-h' : '--side'; }
   function setSplit(size) {  // piksele, null przywraca podział domyślny
-    var narrow = stacked(), box = split.parentNode;
-    var name = narrow ? '--side-h' : '--side', full = narrow ? box.clientHeight : box.clientWidth;
+    var name = sideName(), full = mainSize();
     if (size === null) {
       rootStyle.removeProperty(name);
       localStorage.removeItem('podzial' + name);
     } else {
-      // od zera (nie widać panelu) do całości (nie widać mapy); „całość” ma zostać całością także po powiększeniu okna
-      size = size >= full - (narrow ? split.offsetHeight : split.offsetWidth) ? 9999 : Math.round(Math.max(0, size));
-      rootStyle.setProperty(name, size + 'px');
-      localStorage.setItem('podzial' + name, size);
+      // od zera (nie widać panelu) do całości (nie widać mapy)
+      var share = size >= full - (stacked() ? split.offsetHeight : split.offsetWidth) ? 1 : Math.max(0, size) / full;
+      var value = +(share * 100).toFixed(2) + '%';
+      rootStyle.setProperty(name, value);
+      localStorage.setItem('podzial' + name, value);
     }
     map.invalidateSize({ pan: false });
   }
   function sideSize() { var r = document.querySelector('aside').getBoundingClientRect(); return stacked() ? r.height : r.width; }
   ['--side', '--side-h'].forEach(function (name) {
-    var size = parseInt(localStorage.getItem('podzial' + name), 10);
-    if (size >= 0) rootStyle.setProperty(name, size + 'px');
+    var saved = localStorage.getItem('podzial' + name);
+    if (!saved) return;
+    if (saved.slice(-1) === '%') rootStyle.setProperty(name, saved);
+    else if (name === sideName()) setSplit(+saved);  // dawny zapis w pikselach
   });
   // zamiana stron: panel przed mapą (z lewej, a w wysokim oknie na górze)
   function swapped() { return document.documentElement.classList.contains('zamienione'); }
