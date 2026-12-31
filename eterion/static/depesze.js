@@ -470,6 +470,31 @@ window.Depesze = function (app) {
     });
     if (bottom) box.scrollTop = box.scrollHeight;
   }
+  // --- rozmowa jako tekst: do zaznaczenia myszką albo do schowka ---
+
+  var textDialog = $('text-dialog'), copy = $('text-copy');
+  function asText() {
+    return bubbles().map(function (m) {
+      var mine = m.mine || app.config().call, peer = peerOf(chatPeer);
+      return new Date(m.ts * 1000).toLocaleDateString('pl-PL') + ' ' + clock(m.ts).slice(0, 5) + ' ' +
+        (m.dir === 'out' ? mine + ' > ' + peer : peer + ' > ' + mine) + ': ' + m.text;
+    }).join('\n');
+  }
+  function closeText() { textDialog.hidden = true; }
+  $('chat-text').onclick = function () {
+    copy.value = asText();
+    $('text-status').textContent = '';
+    textDialog.hidden = false;
+    $('text-close').focus();
+  };
+  // `execCommand`, bo `navigator.clipboard` nie ma w starym oknie ani przez „Dostęp zdalny”
+  $('text-to-clipboard').onclick = function () {
+    copy.select();
+    $('text-status').textContent = document.execCommand('copy') ? Jezyk.t('Skopiowano do schowka') : Jezyk.t('Nie udało się skopiować. Zaznacz tekst i naciśnij Ctrl+C.');
+  };
+  $('text-close').onclick = closeText;
+  Pomoc.onEscape(4, function () { return !textDialog.hidden; }, closeText);
+
   function chatError(text) { $('chat-count').className = text ? 'bad' : ''; $('chat-count').textContent = text || ''; }
   // --- okienko nowej depeszy ---
 
@@ -628,7 +653,7 @@ window.Depesze = function (app) {
   wysylka.dropTarget($('messages').parentNode, openPicture);
   var newPaths = app.pathPicker(fields.path.parentNode, fields.path, function () { return typed() || null; });
   var chatPaths = app.pathPicker($('chat-path-form').elements.path, $('chat-path-form').elements.path, function () { return chatPeer && peerOf(chatPeer); });
-  twice($('chats-clear'), Jezyk.t('Usunąć wszystkie rozmowy?'), function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
+  twice($('chats-clear'), Jezyk.t('Usunąć wszystkie depesze?'), function (b) { api('/api/clear', { what: 'chats' }).catch(failed(b)); });
   twice($('chat-clear'), Jezyk.t('Usunąć depesze?'), function () {
     api('/api/chat', { action: 'clear', peer: chatPeer }).catch(function (e) { chatError(e.message); });
   });
