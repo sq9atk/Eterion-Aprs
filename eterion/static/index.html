@@ -178,6 +178,19 @@
     <div class="row"><button class="main">Zapisz</button><button type="button" id="beacon-close">Anuluj</button><button type="button" id="beacon-delete">Usuń</button></div>
   </form>
 </div>
+<div id="paths-dialog" class="veil" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="paths-title">
+    <h2 id="paths-title">Dostępne ścieżki</h2>
+    <div class="cols">
+    <div>
+    <div id="paths-probe"><button type="button" title="Nada przez radio zapytanie ?APRS? przez digi; lista uzupełni się z odebranych ramek">Odpytaj</button><p role="status"></p></div>
+    <div id="paths-list"></div>
+    </div>
+    <div><div id="paths-map"></div></div>
+    </div>
+    <div class="row"><button type="button" id="paths-close">Zamknij</button></div>
+  </div>
+</div>
 <div id="query-dialog" class="veil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="query-title">
     <h2 id="query-title"></h2>

@@ -191,7 +191,6 @@ window.Mapa = function (app) {
     build(own, c.lat, c.lng, zoom);
     mount();
     listeners.forEach(function (l) { map.on(l[0], l[1]); });
-    if (pathShown && !pathShown.mini) pathShown.lines = pathShown.routes.map(function (points) { return drawPath(pathShown.on = { G: G, map: map }, points); });
     app.moved();  // stacje i ślady rysują się od nowa z listy
   }
   ['skala-km', 'skala-mile'].forEach(function (id) {
@@ -1132,7 +1131,7 @@ window.Mapa = function (app) {
 
   // --- droga ramki przy podpowiadaniu ścieżki ---
 
-  var pathShown = null;  // pokazana ścieżka: { on: mapa (główna albo mała), mini, routes, lines, marks, view }
+  var pathShown = null;  // ścieżka pokazana na mapce okienka: { on, layers, view }
   // Odcinki ścieżki od naszej stacji; bez znanych pozycji nie ma czego rysować. Digi przy ścieżce
   // podstawowej (`skill`) to możliwości, a nie kolejne skoki, więc do każdego idzie osobna kreska.
   function pathRoutes(item, digis, peer) {
@@ -1145,41 +1144,46 @@ window.Mapa = function (app) {
     if (end && end.lat !== undefined) points.push([end.lat, end.lon]);
     return points.length ? [[me].concat(points)] : [];
   }
-  // `mini`: mapka z okienka zamiast mapy głównej. Nie ma na niej stacji, więc dostaje ich znaki,
-  // a po zdjęciu ścieżki wraca do poprzedniego widoku.
-  function showPath(item, digis, peer, mini) {
+  function pathMark(on, name, at) {
+    var icon = on.G.divIcon({ className: 'path-mark', iconSize: [0, 0], html: el('span', '', name) });
+    return on.G.marker(at, { icon: icon, keyboard: false, interactive: false }).addTo(on.map);
+  }
+  // mapka okienka ścieżek: nasza stacja podpisana znakiem
+  function pathMap(id) {
+    var config = app.config(), known = config.lat !== null;
+    var made = mini(id, known ? config.lat : 52.1, known ? config.lon : 19.4, known ? 9 : 6);
+    if (known) pathMark(made, config.call, [config.lat, config.lon]);
+    return made;
+  }
+  // Na mapce nie ma stacji, więc ścieżka dostaje ich znaki; po jej zdjęciu wraca poprzedni widok.
+  function showPath(item, digis, peer, on) {
     if (pathShown) {
-      pathShown.lines.concat(pathShown.marks).forEach(function (layer) { pathShown.on.map.removeLayer(layer); });
+      pathShown.layers.forEach(function (layer) { pathShown.on.map.removeLayer(layer); });
       if (pathShown.view) pathShown.on.map.setView(pathShown.view[0], pathShown.view[1]);
       pathShown = null;
     }
     var routes = pathRoutes(item, digis, peer), all = [].concat.apply([], routes);
     if (!all.length) return;
-    var on = mini || { G: G, map: map };
-    pathShown = { on: on, mini: !!mini, routes: routes, marks: [], view: null,
-      lines: routes.map(function (points) { return drawPath(on, points); }) };
-    if (mini) pathShown.marks = item.digis.concat(peer || []).map(function (name) {
+    var lines = routes.map(function (points) {
+      return on.G.polyline(points, { color: '#e8590c', weight: linkWidth(), dashArray: '8 7', interactive: false }).addTo(on.map);
+    });
+    var marks = item.digis.concat(peer || []).map(function (name) {
       var at = digis[name] && digis[name].lat !== undefined ? digis[name] : name === peer && app.stations()[name];
-      if (!at || at.lat === undefined) return null;
-      var icon = on.G.divIcon({ className: 'path-mark', iconSize: [0, 0], html: el('span', '', name) });
-      return on.G.marker([at.lat, at.lon], { icon: icon, keyboard: false, interactive: false }).addTo(on.map);
+      return at && at.lat !== undefined ? pathMark(on, name, [at.lat, at.lon]) : null;
     }).filter(Boolean);
+    pathShown = { on: on, layers: lines.concat(marks), view: null };
     var box = on.G.polyline(all).getBounds();  // granice umie policzyć każdy z silników mapy
     if (on.map.getBounds().contains(box)) return;
-    if (mini) pathShown.view = [on.map.getCenter(), on.map.getZoom()];
+    pathShown.view = [on.map.getCenter(), on.map.getZoom()];
     on.map.fitBounds(box, { padding: [40, 40], maxZoom: on.map.getZoom() });
   }
   function hasPath(item, digis, peer) { return pathRoutes(item, digis, peer).length > 0; }
 
-  function drawPath(on, points) {
-    return on.G.polyline(points, { color: '#e8590c', weight: linkWidth(), dashArray: '8 7', interactive: false }).addTo(on.map);
-  }
 
   // znaczniki mają rozmiar wpisany przy tworzeniu, więc po zmianie powiększenia powstają od nowa
   function rescale() {
     closeTip();
     Object.keys(tracks).forEach(function (name) { keepDots(tracks[name], {}); });
-    if (pathShown) pathShown.lines.forEach(function (line) { line.setStyle({ weight: linkWidth() }); });
     collapse();
     Object.keys(markers).forEach(dropMarker);
     front.invalidateSize({ pan: false });
@@ -1195,5 +1199,5 @@ window.Mapa = function (app) {
   }
 
   return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots,
-    radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini };
+    radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini, pathMap: pathMap };
 };

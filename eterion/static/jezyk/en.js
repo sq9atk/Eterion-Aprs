@@ -553,7 +553,6 @@ window.JEZYK_EN = {
   "na tej mapie zablokowane": "locked on this map",
   "Na mapach OpenStreetMap nazwy są w gotowych obrazkach, więc powiększenie powiększyłoby całą mapę i ją rozmyło. Na innych mapach zmieniają się co 5%.": "On OpenStreetMap maps the names are part of the ready-made images, so enlarging them would enlarge and blur the whole map. On other maps they change in 5% steps.",
   "Pokaż ścieżkę na mapie": "Show the path on the map",
-  "Wróć do okienka": "Back to the window",
   "Nie da się pokazać na mapie: nie znamy jeszcze pozycji digi z tej ścieżki.": "Cannot be shown on the map: the positions of this path's digipeaters are not known yet.",
   "Nada przez radio zapytanie ?APRS? przez digi; lista uzupełni się z odebranych ramek": "Sends an ?APRS? query by radio through digipeaters; the list fills in from the frames received",
   "Nadać przez radio?": "Transmit by radio?",

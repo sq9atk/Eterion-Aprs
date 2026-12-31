@@ -1,6 +1,6 @@
 'use strict';
 // „Dostępne ścieżki”: ścieżki podstawowe i przez digi, które tu naprawdę słychać.
-// Zwraca funkcję, która dokłada przycisk z listą za wskazanym polem.
+// Zwraca funkcję, która dokłada za wskazanym polem przycisk otwierający okienko z listą i mapką.
 window.Sciezki = function (app) {
   var el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, kmText = Pomoc.kmText, ago = app.ago, distance = app.distance;
 
@@ -24,35 +24,25 @@ window.Sciezki = function (app) {
     if (digi.audio) line.appendChild(app.decoders(digi));
     return line;
   }
-  var pinned = null;  // ścieżka zostawiona na mapie przyciskiem: { args, button, veil }
-  var back = el('button', 'main map-back', Jezyk.t('Wróć do okienka'));
-  back.type = 'button';
-  back.hidden = true;
-  back.onclick = unpin;
-  document.body.appendChild(back);
-  Pomoc.onEscape(9, function () { return !back.hidden; }, unpin);
+  // jedno okienko z listą i własną mapką dla wszystkich pól ścieżki
+  var $ = Pomoc.$, dialog = $('paths-dialog'), list = $('paths-list'), probe = $('paths-probe'), ask = probe.firstChild, note = probe.lastChild;
+  var field = null;  // pole, dla którego okienko jest otwarte: { input, peerOf, beacon, button }
+  var map = null, timer = 0, pinned = null;  // pinned: ścieżka zostawiona na mapce przyciskiem { args, button }
+  var WAIT = 120, EVERY = 10;  // tyle sekund czekamy na ramki i co tyle odświeżamy listę
   function draw(args) { app.showPath.apply(null, args || [null]); }
   function unpin() {
-    if (!pinned) return;
-    var was = pinned;
+    if (pinned) pinned.button.setAttribute('aria-pressed', 'false');
     pinned = null;
-    was.button.setAttribute('aria-pressed', 'false');
-    back.hidden = true;
     draw(null);
-    if (was.veil) { was.veil.classList.remove('na-mapie'); was.button.focus(); }
   }
-  // drugie kliknięcie zdejmuje; okienko, które zasłania mapę, chowa się do „Wróć do okienka”,
-  // chyba że ścieżka idzie na jego własną mapkę (`mini`)
-  function pin(button, args) {
+  function pin(button, args) {  // drugie kliknięcie zdejmuje
     var same = pinned && pinned.button === button;
     unpin();
     if (same) return;
-    var mini = args[3];
-    pinned = { args: args, button: button, veil: !mini && button.closest('.veil') };
+    pinned = { args: args, button: button };
     button.setAttribute('aria-pressed', 'true');
-    if (pinned.veil) { pinned.veil.classList.add('na-mapie'); back.hidden = false; back.focus(); }
     draw(args);
-    if (mini) mini.map.getContainer().scrollIntoView({ block: 'nearest' });  // w wąskim oknie mapka leży pod listą
+    map.map.getContainer().scrollIntoView({ block: 'nearest' });  // w wąskim oknie mapka leży pod listą
   }
   function mapButton(args) {
     var b = el('button', 'na-mapie-guzik'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), shape = document.createElementNS(svg.namespaceURI, 'path');
@@ -79,90 +69,97 @@ window.Sciezki = function (app) {
     };
     return b;
   }
-  // `miniOf`: pole beacona. Daje mapkę jego okienka, a znaczek „domyślna”, który dotyczy depesz, odpada
-  function pathPicker(after, input, peerOf, miniOf) {
-    var box = el('div', 'paths'), toggle = el('button', 'main', Jezyk.t('Dostępne ścieżki')), list = el('div', 'list');
-    toggle.type = 'button';
-    list.hidden = true;
-    var probe = el('div', 'probe'), ask = el('button', '', Jezyk.t('Odpytaj')), note = el('p'), timer = 0;
-    var WAIT = 120, EVERY = 10;  // tyle sekund czekamy na ramki i co tyle odświeżamy listę
-    ask.type = 'button';
-    ask.title = Jezyk.t('Nada przez radio zapytanie ?APRS? przez digi; lista uzupełni się z odebranych ramek');
-    probe.hidden = true;
-    probe.appendChild(ask);
-    probe.appendChild(note);
-    box.appendChild(toggle);
-    box.appendChild(probe);
-    box.appendChild(list);
-    after.parentNode.insertBefore(box, after.nextSibling);
-    function close() { list.hidden = probe.hidden = true; stop(); toggle.textContent = Jezyk.t('Dostępne ścieżki'); unpin(); draw(null); }
-    function fill(data, peer) {
-      unpin();
-      list.textContent = '';
-      [['basic', Jezyk.t('Podstawowe')], ['peer', Jezyk.t('Sprawdzona droga do {0}').replace('{0}', peer)], ['heard', Jezyk.t('Przez digi, które Cię słyszą')]].forEach(function (part) {
-        if (part[0] === 'peer' && !data.peer.length) return;
-        list.appendChild(el('h4', '', part[1]));
-        if (!data[part[0]].length) list.appendChild(el('p', '', Jezyk.t('Żadne digi nie powtórzyło jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu beacona.')));
-        data[part[0]].forEach(function (item) {
-          var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
-          b.type = 'button';
-          b.appendChild(el('b', '', item.path || Jezyk.t('bez digi')));
-          if (!miniOf && item.path === data.default) b.appendChild(el('em', '', Jezyk.t('domyślna')));
-          if (digi && digi.wide1) b.appendChild(el('em', '', 'WIDE1-1'));
-          if (digi && digi.widen) b.appendChild(el('em', '', 'WIDE2'));
-          var first = firstDigi(item, data.digis);
-          if (first) b.appendChild(first);
-          b.appendChild(el('small', '', pathNote(item, part[0])));
-          var args = [item, data.digis, peer, miniOf && miniOf()], row = el('div', 'row');
-          b.onmouseenter = b.onfocus = function () { draw(args); };
-          b.onmouseleave = b.onblur = function () { draw(pinned && pinned.args); };
-          b.onclick = function () {
-            input.value = item.path;
-            if (input.oninput) input.oninput();
-            close();
-          };
-          row.appendChild(b);
-          row.appendChild(mapButton(args));
-          list.appendChild(row);
-        });
+  function fill(data, peer) {
+    unpin();
+    list.textContent = '';
+    [['basic', Jezyk.t('Podstawowe')], ['peer', Jezyk.t('Sprawdzona droga do {0}').replace('{0}', peer)], ['heard', Jezyk.t('Przez digi, które Cię słyszą')]].forEach(function (part) {
+      if (part[0] === 'peer' && !data.peer.length) return;
+      list.appendChild(el('h4', '', part[1]));
+      if (!data[part[0]].length) list.appendChild(el('p', '', Jezyk.t('Żadne digi nie powtórzyło jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu beacona.')));
+      data[part[0]].forEach(function (item) {
+        var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
+        b.type = 'button';
+        b.appendChild(el('b', '', item.path || Jezyk.t('bez digi')));
+        if (!field.beacon && item.path === data.default) b.appendChild(el('em', '', Jezyk.t('domyślna')));
+        if (digi && digi.wide1) b.appendChild(el('em', '', 'WIDE1-1'));
+        if (digi && digi.widen) b.appendChild(el('em', '', 'WIDE2'));
+        var first = firstDigi(item, data.digis);
+        if (first) b.appendChild(first);
+        b.appendChild(el('small', '', pathNote(item, part[0])));
+        var args = [item, data.digis, peer, map], row = el('div', 'row');
+        b.onmouseenter = b.onfocus = function () { draw(args); };
+        b.onmouseleave = b.onblur = function () { draw(pinned && pinned.args); };
+        b.onclick = function () {
+          var input = field.input;
+          input.value = item.path;
+          if (input.oninput) input.oninput();
+          close();
+        };
+        row.appendChild(b);
+        row.appendChild(mapButton(args));
+        list.appendChild(row);
       });
-    }
-    function stop() { clearInterval(timer); timer = 0; ask.disabled = false; note.textContent = ''; }
-    // odświeżenie nie rusza listy, gdy ścieżka z niej leży na mapie
-    function load(again) {
-      var peer = peerOf ? peerOf() : null;
-      return api('/api/paths' + (peer ? '/' + encodeURIComponent(peer) : '')).then(function (data) {
-        if (list.hidden || (again && pinned) || (peerOf && peer !== peerOf())) return;
-        var at = list.scrollTop;
-        fill(data, peer);
-        list.scrollTop = at;
-      }, function (e) { list.textContent = ''; list.appendChild(el('p', '', e.message)); });
-    }
-    Pomoc.twice(ask, Jezyk.t('Nadać przez radio?'), function () {
-      ask.disabled = true;
-      note.textContent = Jezyk.t('Wysyłam…');
-      api('/api/query', { code: 'APRS', to: null, digi: true }).then(function () {
-        var left = WAIT;
-        function tick() {
-          note.textContent = Jezyk.t('Czekam na ramki, jeszcze {0} s').replace('{0}', left);
-          if (left % EVERY === 0 && left < WAIT) load(true);
-          if (!left--) { stop(); note.textContent = Jezyk.t('Koniec nasłuchu.'); }
-        }
-        if (list.hidden) return stop();
-        tick();
-        timer = setInterval(tick, 1000);
-      }, function (e) { ask.disabled = false; note.textContent = Jezyk.t(e.message); });
     });
-    toggle.onclick = function () {
-      if (!list.hidden) { close(); return; }
-      list.hidden = false;
-      probe.hidden = !app.config().direwolf.enabled;  // ścieżki przez digi pozna tylko radio
-      toggle.textContent = Jezyk.t('Zwiń podpowiedzi');
-      list.textContent = '';
-      list.appendChild(spin(Jezyk.t('Sprawdzam digi')));
-      load();
-    };
-    return { close: close };
+  }
+  function stop() { clearInterval(timer); timer = 0; ask.disabled = false; note.textContent = ''; }
+  // odświeżenie nie rusza listy, gdy ścieżka z niej leży na mapce
+  function load(again) {
+    var asked = field, peer = asked.peerOf ? asked.peerOf() : null;
+    return api('/api/paths' + (peer ? '/' + encodeURIComponent(peer) : '')).then(function (data) {
+      if (asked !== field || (again && pinned)) return;
+      var at = list.scrollTop;
+      fill(data, peer);
+      list.scrollTop = at;
+    }, function (e) { if (asked === field) { list.textContent = ''; list.appendChild(el('p', '', e.message)); } });
+  }
+  function open(wanted) {
+    field = wanted;
+    dialog.hidden = false;
+    probe.hidden = !app.config().direwolf.enabled;  // ścieżki przez digi pozna tylko radio
+    list.textContent = '';
+    list.appendChild(spin(Jezyk.t('Sprawdzam digi')));
+    map = app.pathMap('paths-map');  // dopiero teraz, gdy okienko ma już wymiary
+    $('paths-close').focus();
+    load();
+  }
+  function close() {
+    if (!field) return;
+    var button = field.button;
+    field = null;
+    stop();
+    unpin();
+    map.map.remove();
+    map = null;
+    dialog.hidden = true;
+    button.focus();
+  }
+  $('paths-close').onclick = close;
+  Pomoc.onEscape(5, function () { return !dialog.hidden; }, close);
+  Pomoc.twice(ask, Jezyk.t('Nadać przez radio?'), function () {
+    var asked = field;
+    ask.disabled = true;
+    note.textContent = Jezyk.t('Wysyłam…');
+    api('/api/query', { code: 'APRS', to: null, digi: true }).then(function () {
+      var left = WAIT;
+      function tick() {
+        note.textContent = Jezyk.t('Czekam na ramki, jeszcze {0} s').replace('{0}', left);
+        if (left % EVERY === 0 && left < WAIT) load(true);
+        if (!left--) { stop(); note.textContent = Jezyk.t('Koniec nasłuchu.'); }
+      }
+      if (asked !== field) return;
+      tick();
+      timer = setInterval(tick, 1000);
+    }, function (e) { if (asked === field) { ask.disabled = false; note.textContent = Jezyk.t(e.message); } });
+  });
+  // `beacon`: pole beacona, gdzie znaczek „domyślna”, który dotyczy depesz, odpada
+  function pathPicker(after, input, peerOf, beacon) {
+    var button = el('button', 'main paths', Jezyk.t('Dostępne ścieżki'));
+    var wanted = { input: input, peerOf: peerOf, beacon: beacon, button: button };
+    button.type = 'button';
+    button.onclick = function () { open(wanted); };
+    after.parentNode.insertBefore(button, after.nextSibling);
+    // zamyka tylko okienko otwarte z tego pola: zmiana rozmowy nie rusza okienka beacona
+    return { close: function () { if (field === wanted) close(); } };
   }
 
   return pathPicker;

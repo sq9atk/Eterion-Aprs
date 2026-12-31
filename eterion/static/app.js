@@ -491,7 +491,7 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['mode', 'image', 'send', 'chat', 'query', 'packets', 'beacon'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['mode', 'image', 'send', 'chat', 'query', 'packets', 'beacon', 'paths'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
   var marks = document.querySelector('.bookmarks'), marksHead = marks.querySelector('.head');
   movable(marks, null, marksHead.querySelector('b'), marksHead);
 
@@ -1544,7 +1544,7 @@
 
   // --- wybór ścieżki ---
 
-  var pathPicker = window.Sciezki({ config: function () { return config; }, stations: function () { return stations; }, ago: ago, distance: distance, decoders: decoders, showPath: mapa.showPath, hasPath: mapa.hasPath });
+  var pathPicker = window.Sciezki({ config: function () { return config; }, stations: function () { return stations; }, ago: ago, distance: distance, decoders: decoders, showPath: mapa.showPath, hasPath: mapa.hasPath, pathMap: mapa.pathMap });
   field('path').oninput = function () { mark(sectionOf('path')); };  // także po wybraniu z podpowiedzi
   pathPicker(field('path').parentNode, field('path'));
 

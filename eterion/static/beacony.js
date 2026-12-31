@@ -158,7 +158,7 @@ window.Beacony = function (app) {
   app.callFields(fields.call, fields.ssid);
   form.addEventListener('input', showFields);
   form.addEventListener('change', showFields);
-  var paths = app.pathPicker(fields.path.parentNode.parentNode, fields.path, null, function () { return small; });
+  var paths = app.pathPicker(fields.path.parentNode.parentNode, fields.path, null, true);
   $('beacon-add').onclick = function () { show(-1); };
   $('beacon-close').onclick = close;
   twice($('beacon-delete'), Jezyk.t('Na pewno?'), function () {

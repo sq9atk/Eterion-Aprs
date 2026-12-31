@@ -155,7 +155,6 @@ Jezyk.add({
   "Przez digi, które Cię słyszą": "Via digipeaters that hear you",
   "Żadne digi nie powtórzyło jeszcze Twojej ramki. Lista uzupełni się sama, na przykład po nadaniu beacona.": "No digipeater has repeated your frame yet. The list will fill in on its own, for example after sending a beacon.",
   "domyślna": "default",
-  "Zwiń podpowiedzi": "Collapse hints",
   "Sprawdzam digi": "Checking digipeaters",
   "Zakładki mapy": "Map bookmarks",
   "Nazwa zakładki": "Bookmark name",

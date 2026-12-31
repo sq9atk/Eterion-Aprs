@@ -457,7 +457,8 @@ def okienka(st):
     zakladka(st, 'beacons')
     st.js('document.querySelector("#beacons li button").click()')
     st.napis('#beacon-dialog', 'Available paths' if EN else 'Dostępne ścieżki', 1.5)
-    st.zrzut('podpowiedzi', '#beacon-dialog .dialog', margines=8)
+    st.zrzut('podpowiedzi', '#paths-dialog .dialog', margines=8)
+    st.klik('#paths-close')
     st.klik('#beacon-close')
     zakladka(st, 'settings')
     ustawienia(st, 'o-aprs', 'u-o-aprs', 900)  # długa: tylko początek
