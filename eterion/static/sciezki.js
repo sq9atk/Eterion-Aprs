@@ -54,14 +54,26 @@ window.Sciezki = function (app) {
   function mapButton(args) {
     var b = el('button', 'na-mapie-guzik'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), shape = document.createElementNS(svg.namespaceURI, 'path');
     b.type = 'button';
-    b.title = Jezyk.t('Pokaż ścieżkę na mapie');
+    var ready = app.hasPath.apply(null, args);  // bez tego zostaje wyszarzony, z wyjaśnieniem w dymku
+    b.title = Jezyk.t(ready ? 'Pokaż ścieżkę na mapie' : 'Nie da się pokazać na mapie: nie znamy jeszcze pozycji digi z tej ścieżki.');
     b.setAttribute('aria-label', b.title);
+    b.setAttribute('aria-disabled', !ready);
     b.setAttribute('aria-pressed', 'false');
     svg.setAttribute('viewBox', '0 0 24 24');
     shape.setAttribute('d', 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14');
     svg.appendChild(shape);
     b.appendChild(svg);
-    b.onclick = function () { pin(b, args); };
+    var why = el('p', 'nie-da-sie', b.title);
+    b.onclick = function () {
+      if (ready) pin(b, args);
+      else if (why.parentNode) why.parentNode.removeChild(why);
+      else {  // dymka nie widać po samym kliknięciu
+        var list = b.parentNode.parentNode;
+        list.insertBefore(why, b.parentNode.nextSibling);
+        var below = why.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+        if (below > 0) list.scrollTop += below;
+      }
+    };
     return b;
   }
   // `beacon`: pole beacona, więc bez znaczka „domyślna”, który dotyczy depesz
@@ -69,10 +81,18 @@ window.Sciezki = function (app) {
     var box = el('div', 'paths'), toggle = el('button', 'main', Jezyk.t('Dostępne ścieżki')), list = el('div', 'list');
     toggle.type = 'button';
     list.hidden = true;
+    var probe = el('div', 'probe'), ask = el('button', '', Jezyk.t('Odpytaj eter')), note = el('p'), timer = 0;
+    var WAIT = 120, EVERY = 10;  // tyle sekund czekamy na ramki i co tyle odświeżamy listę
+    ask.type = 'button';
+    ask.title = Jezyk.t('Nada przez radio zapytanie ?APRS? przez digi; lista uzupełni się z odebranych ramek');
+    probe.hidden = true;
+    probe.appendChild(ask);
+    probe.appendChild(note);
     box.appendChild(toggle);
+    box.appendChild(probe);
     box.appendChild(list);
     after.parentNode.insertBefore(box, after.nextSibling);
-    function close() { list.hidden = true; toggle.textContent = Jezyk.t('Dostępne ścieżki'); unpin(); draw(null); }
+    function close() { list.hidden = probe.hidden = true; stop(); toggle.textContent = Jezyk.t('Dostępne ścieżki'); unpin(); draw(null); }
     function fill(data, peer) {
       unpin();
       list.textContent = '';
@@ -99,21 +119,45 @@ window.Sciezki = function (app) {
             close();
           };
           row.appendChild(b);
-          if (app.hasPath.apply(null, args)) row.appendChild(mapButton(args));
+          row.appendChild(mapButton(args));
           list.appendChild(row);
         });
       });
     }
+    function stop() { clearInterval(timer); timer = 0; ask.disabled = false; note.textContent = ''; }
+    // odświeżenie nie rusza listy, gdy ścieżka z niej leży na mapie
+    function load(again) {
+      var peer = peerOf ? peerOf() : null;
+      return api('/api/paths' + (peer ? '/' + encodeURIComponent(peer) : '')).then(function (data) {
+        if (list.hidden || (again && pinned) || (peerOf && peer !== peerOf())) return;
+        var at = list.scrollTop;
+        fill(data, peer);
+        list.scrollTop = at;
+      }, function (e) { list.textContent = ''; list.appendChild(el('p', '', e.message)); });
+    }
+    Pomoc.twice(ask, Jezyk.t('Nadać przez radio?'), function () {
+      ask.disabled = true;
+      note.textContent = Jezyk.t('Wysyłam…');
+      api('/api/query', { code: 'APRS', to: null, digi: true }).then(function () {
+        var left = WAIT;
+        function tick() {
+          note.textContent = Jezyk.t('Czekam na ramki, jeszcze {0} s').replace('{0}', left);
+          if (left % EVERY === 0 && left < WAIT) load(true);
+          if (!left--) { stop(); note.textContent = Jezyk.t('Koniec nasłuchu.'); }
+        }
+        if (list.hidden) return stop();
+        tick();
+        timer = setInterval(tick, 1000);
+      }, function (e) { ask.disabled = false; note.textContent = Jezyk.t(e.message); });
+    });
     toggle.onclick = function () {
       if (!list.hidden) { close(); return; }
-      var peer = peerOf ? peerOf() : null;
       list.hidden = false;
+      probe.hidden = !app.config().direwolf.enabled;  // ścieżki przez digi pozna tylko radio
       toggle.textContent = Jezyk.t('Zwiń podpowiedzi');
       list.textContent = '';
       list.appendChild(spin(Jezyk.t('Sprawdzam digi')));
-      api('/api/paths' + (peer ? '/' + encodeURIComponent(peer) : '')).then(function (data) {
-        if (!peerOf || peer === peerOf()) fill(data, peer);
-      }, function (e) { list.textContent = ''; list.appendChild(el('p', '', e.message)); });
+      load();
     };
     return { close: close };
   }
