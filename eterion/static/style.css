@@ -297,11 +297,14 @@ nav b { font-weight: normal; color: var(--dim); }
 .nadane { color: var(--accent); }
 #frame-filter { padding: calc(8px * var(--s)) calc(12px * var(--s)) calc(6px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }
 .okres { white-space: nowrap; }
-#tab-stations .okres select, #tab-frames .okres select { display: inline-block; width: auto; margin: 0; }
+#tab-stations .okres select, .szukanie select { display: inline-block; width: auto; margin: 0; }
 .ciasne .filters .okres { font-size: 0; }  /* w małym oknie zostaje samo pole wyboru */
-#frame-filter .okres { display: block; margin-bottom: calc(6px * var(--s)); }
-#frame-text { width: 100%; margin-bottom: calc(6px * var(--s)); padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
+.szukanie { display: flex; margin-bottom: calc(6px * var(--s)); }
+.szukanie input { flex: 0 1 calc(30ch + 18px); min-width: 0; margin: 0 calc(6px * var(--s)) 0 0; }  /* bez gap: stary WebKit */
+.szukanie select { flex: none; }
+.w-tresci { padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
 #frame-filter [role=group] { color: var(--ink); }
+.tresc { padding: calc(8px * var(--s)) calc(12px * var(--s)) calc(2px * var(--s)); border-bottom: 1px solid var(--line); }
 #frame-filter [role=group] label { display: inline-block; margin: 0 calc(14px * var(--s)) calc(5px * var(--s)) 0; white-space: nowrap; cursor: pointer; }
 #filter-all { padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; font-size: inherit; }
 #frames-new { position: sticky; top: calc(8px * var(--u)); z-index: 1; display: block; height: calc(34px * var(--m)); margin: 0 auto calc(-34px * var(--m)); box-shadow: 0 2px 10px #0004; }
@@ -358,12 +361,12 @@ select { min-width: 0; max-width: 100%; }
 .sounds td:last-child { text-align: right; }
 .section input:not([type=checkbox]):not([type=radio]), select { display: block; width: 100%; margin-top: 2px; padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
 /* Listy rysujemy sami: systemowy wygląd listy w ciemnym motywie bywał nieczytelny */
-.section select, .dialog select, #bulletin-form select, #compose-form select, .okres select, #chat-send .pack select { -webkit-appearance: none; -moz-appearance: none; appearance: none; padding-right: calc(28px * var(--u, 1)); background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
+.section select, .dialog select, #bulletin-form select, #compose-form select, .okres select, .szukanie select, #chat-send .pack select { -webkit-appearance: none; -moz-appearance: none; appearance: none; padding-right: calc(28px * var(--u, 1)); background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
 /* pole i lista w formularzach mają tę samą, narzuconą wysokość (WebKit sam liczy listom inną niż polom) */
 .section input:not([type=checkbox]):not([type=radio]):not([type=range]), .section select, .dialog input:not([type=checkbox]):not([type=radio]):not([type=range]), .dialog select,
-#bulletin-form input, #compose-form input:not([type=checkbox]), #bulletin-form select, #compose-form select, #block-form input, .okres select { height: calc(1.5em + 12px * var(--s) + 32px * (var(--u, 1) - 1) + 2px); padding-top: 0; padding-bottom: 2px; }  /* 2 px u dołu: napis 1 px wyżej */
+#bulletin-form input, #compose-form input:not([type=checkbox]), #bulletin-form select, #compose-form select, #block-form input, .okres select, .szukanie select { height: calc(1.5em + 12px * var(--s) + 32px * (var(--u, 1) - 1) + 2px); padding-top: 0; padding-bottom: 2px; }  /* 2 px u dołu: napis 1 px wyżej */
 .section input:not([type=checkbox]):not([type=radio]):not([type=range]), .section select, .dialog input:not([type=checkbox]):not([type=radio]):not([type=range]), .dialog select,
-#bulletin-form input, #compose-form input:not([type=checkbox]), #bulletin-form select, #compose-form select, #block-form input, .okres select { padding-left: calc(8px * var(--s) + 10px * (var(--u, 1) - 1) + 4px); }
+#bulletin-form input, #compose-form input:not([type=checkbox]), #bulletin-form select, #compose-form select, #block-form input, .okres select, .szukanie select { padding-left: calc(8px * var(--s) + 10px * (var(--u, 1) - 1) + 4px); }
 .section input:not([type=checkbox]):not([type=radio]):not([type=range]), .dialog input:not([type=checkbox]):not([type=radio]):not([type=range]), #bulletin-form input, #compose-form input:not([type=checkbox]), #block-form input { padding-right: calc(8px * var(--s) + 10px * (var(--u, 1) - 1) + 4px); }
 option { background-color: var(--bg); color: var(--ink); }
 .pair { display: flex; clear: both; }

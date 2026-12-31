@@ -512,7 +512,7 @@ class Engine(object):
         sent = decode(shown)
         row = {'kind': sent['kind'], 'app': sent.get('app'), 'name': frame.src, 'sender': frame.src, 'ts': time.time(),
                'source': 'nadane', 'raw': shown.tnc2(), 'repeated': again}
-        row.update((k, sent[k]) for k in ('lat', 'lon') if k in sent)  # chorągiewka na liście ramek
+        row.update((k, sent[k]) for k in ('lat', 'lon', 'symbol', 'comment', 'weather') if k in sent)  # to pokazuje lista ramek
         # najpierw zapis: gdy baza nie działa, ramka nie wychodzi, bo program nie pamiętałby, że ją nadał
         row['id'] = self.store.add_frame(row)
         self.store.commit()
@@ -531,6 +531,13 @@ class Engine(object):
         if self.journal:
             self.journal.frame(row['ts'], 'nadane', row['raw'])
         self._publish('frame', row)
+        if 'tdef' in sent:
+            self._define_telemetry(sent['to'], sent['tdef'])
+        if 'weather' in sent or 'telemetry' in sent:  # własna ramka nie wraca, a „Meteo” i „Telemetria” mają ją pokazać
+            station = self._update_station(way, shown, sent, row['ts'], False)
+            station.pop('direct', None)  # siebie nie liczymy do słyszanych bezpośrednio
+            self.store.save_station(station)
+            self._publish('station', station)
         return True
 
     def _may_transmit(self, foreign=False):

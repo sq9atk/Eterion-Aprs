@@ -767,7 +767,8 @@
     if (tab !== 'weather') return;
     var find = $('search').value.trim().toUpperCase();
     var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.weather; });
-    var list = all.filter(function (s) { return matches(s.name, find); });
+    var text = $('weather-text').value;
+    var list = all.filter(function (s) { return (s.own || recent(s.weather_ts || s.ts)) && matches(s.name, find) && (!text || matches([s.name, s.comment || ''].concat(s.weather.temperature === undefined ? [] : num(s.weather.temperature) + ' °C', weatherLines(s.weather)).join('\n'), text)); });
     list.sort(function (a, b) { return (b.weather_ts || b.ts) - (a.weather_ts || a.ts); });
     var used = Object.create(null);
     place($('weather'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = weatherRow(s)); }), weatherRows, used);
@@ -804,7 +805,8 @@
     if (tab !== 'telemetry') return;
     var find = $('search').value.trim().toUpperCase();
     var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.telemetry; });
-    var list = all.filter(function (s) { return matches(s.name, find); });
+    var text = $('telemetry-text').value;
+    var list = all.filter(function (s) { return (s.own || recent(s.telemetry_ts || s.ts)) && matches(s.name, find) && (!text || matches([s.name, s.tdef && s.tdef.title || ''].concat(telemetryLines(s)).join('\n'), text)); });
     list.sort(function (a, b) { return (b.telemetry_ts || b.ts) - (a.telemetry_ts || a.ts); });
     var used = Object.create(null);
     place($('telemetry'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = telemetryRow(s)); }), telemetryRows, used);
@@ -2173,14 +2175,18 @@
     field.oninput();
     field.focus();
   };
-  // listę stacji zawężają też „eter”, „net” i „z ostatnich”, pogodę i telemetrię tylko szukanie
+  ['weather-text', 'telemetry-text'].forEach(function (id) {
+    $(id).oninput = function () { dirty.list = true; schedule(); };
+  });
+  // listę stacji zawężają też „eter” i „net”, a każdą z tych list czas „z ostatnich”
   ['stations', 'weather', 'telemetry'].forEach(function (name) {
     $(name + '-unfilter').onclick = function () {
       $('search').value = '';
       $('search').oninput();
-      if (name !== 'stations') return;
-      $('show-radio').checked = $('show-aprsis').checked = true;
-      $('show-radio').onchange();
+      if (name === 'stations') {
+        $('show-radio').checked = $('show-aprsis').checked = true;
+        $('show-radio').onchange();
+      } else $(name + '-text').value = '';
       var okres = document.querySelector('[data-okres]');
       okres.value = '';
       okres.onchange();

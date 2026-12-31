@@ -91,6 +91,13 @@ class Compose(unittest.TestCase):
         self.assertTrue(out['rows'][0]['sent'])
         self.assertEqual(self.composer.action({'action': 'delete', 'id': out['id']})['rows'], [])
 
+    def test_own_weather(self):
+        data = dict(PLACE, kind='weather', temperature='10', radio=True)
+        self.composer.send(data)
+        self.assertEqual(self.engine.stations['SQ9ATK']['weather']['temperature'], 10.0)
+        self.assertNotIn('direct', self.engine.stations['SQ9ATK'])
+        self.assertIn('weather', self.engine.store.frames(1, 'SQ9ATK')[0])
+
     def test_no_way(self):
         data = {'kind': 'status', 'text': 'QRV'}
         self.assertRaises(ConfigError, self.composer.send, data)

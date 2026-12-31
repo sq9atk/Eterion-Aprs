@@ -259,11 +259,15 @@
     </div>
     <div class="tab" id="tab-station" hidden></div>
     <div class="tab" id="tab-weather" hidden>
+      <div class="przypinane tresc"><div class="szukanie"><input type="search" id="weather-text" class="w-tresci" aria-label="Szukaj w raportach pogodowych" placeholder="Szukaj, * = dowolne znaki" autocomplete="off" spellcheck="false">
+        <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></div></div>
       <ul id="weather"></ul>
       <p class="empty" id="weather-empty">Nie odebrano jeszcze żadnego raportu pogodowego.</p>
       <button type="button" class="unfilter" id="weather-unfilter" hidden>Wyczyść filtr</button>
     </div>
     <div class="tab" id="tab-telemetry" hidden>
+      <div class="przypinane tresc"><div class="szukanie"><input type="search" id="telemetry-text" class="w-tresci" aria-label="Szukaj w telemetrii" placeholder="Szukaj, * = dowolne znaki" autocomplete="off" spellcheck="false">
+        <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></div></div>
       <ul id="telemetry"></ul>
       <p class="empty" id="telemetry-empty">Nie odebrano jeszcze żadnej telemetrii.</p>
       <button type="button" class="unfilter" id="telemetry-unfilter" hidden>Wyczyść filtr</button>
@@ -311,8 +315,10 @@
       <div class="przypinane">
         <div class="bar"><button type="button" id="frames-clear">Wyczyść</button> <button type="button" id="frames-old">Usuń starsze niż 7 dni</button> <button type="button" id="frames-disk" title="Usuwa wszystkie zapisane ramki z bazy i z dziennika i zmniejsza te pliki. Ustawienia, rozmowy, stacje i ślady zostają.">Usuń z dysku</button></div>
         <div id="frame-filter">
-          <label class="okres">z ostatnich <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
-          <input type="search" id="frame-text" aria-label="Szukaj w treści ramki" placeholder="Szukaj w treści, * zastępuje dowolne znaki" autocomplete="off" spellcheck="false">
+          <div class="szukanie">
+            <input type="search" id="frame-text" class="w-tresci" aria-label="Szukaj w treści ramki" placeholder="Szukaj, * = dowolne znaki" autocomplete="off" spellcheck="false">
+            <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select>
+          </div>
           <div role="group" aria-label="Źródło ramek">
             <label class="radio"><input type="checkbox" data-hide="radio" checked> <svg><use xlink:href="#i-radio"/></svg> eter</label><label class="aprsis"><input type="checkbox" data-hide="aprsis" checked> <svg><use xlink:href="#i-aprsis"/></svg> net</label><label class="nadane"><input type="checkbox" data-hide="nadane" checked> <svg><use xlink:href="#i-nadane"/></svg> nadane</label>
           </div>
