@@ -17,7 +17,11 @@ window.Beacony = function (app) {
   function row(b, i) {
     var li = el('li'), on = li.appendChild(el('input', 'on')), open = li.appendChild(el('button')), send = li.appendChild(el('button', 'send main'));
     var frames = li.appendChild(el('button', 'pakiety'));
-    if (b['default']) li.insertBefore(el('span', 'domyslny', Jezyk.t('Domyślny')), send).title = Jezyk.t('Ten beacon nadaje przycisk na górnej belce');
+    if (b['default']) {
+      var mark = li.insertBefore(el('span', 'domyslny', '✓'), send);
+      mark.title = Jezyk.t('Domyślny') + ': ' + Jezyk.t('Ten beacon nadaje przycisk na górnej belce');
+      mark.setAttribute('aria-label', mark.title);
+    }
     li.appendChild(cross('beacon ' + b.call, Jezyk.t('Usuń beacon') + ': ' + b.call, function () {
       var items = list();
       items.splice(i, 1);
