@@ -1,11 +1,12 @@
 """Dostęp zdalny (z telefonu albo innego komputera): ta sama strona na osobnym porcie (domyślnie o jeden wyższym), po haśle.
 
 Domyślnie wyłączony. Główny serwer dalej słucha tylko na 127.0.0.1. Ten wpuszcza adresy prywatne, a publiczne tylko
-po włączeniu „z internetu”, i nie pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja,
+po włączeniu „z internetu” (dodatkowy port `lan_port` nigdy), i nie pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja,
 restart, ten dostęp). Połączenie nie jest szyfrowane: z internetu hasło i ciasteczko idą otwartym tekstem.
 """
 import hashlib
 import hmac
+import http.client
 import http.cookies
 import ipaddress
 import json
@@ -15,6 +16,7 @@ import subprocess
 import threading
 import time
 import urllib.parse
+import urllib.request
 
 from . import config, dzwiek, web
 from .config import ConfigError
@@ -24,6 +26,8 @@ DEVICES = 20     # najwyżej tylu zalogowanych
 ROUNDS = 100000  # na słabym komputerze ok. pół sekundy na próbę
 TRIES, TRIES_ALL = 5, 30  # błędnych haseł na minutę: z jednego adresu i razem
 SHORTEST = 8
+PAGE_URL = 'http://{}:{}/'
+WHOAMI = 'https://api.ipify.org'  # odpowiada samym adresem, z którego przyszło pytanie
 COOKIE = 'eterion'
 # z plików i adresów /tryb/ telefon potrzebuje tylko tych
 OPEN = ('/tryb/stan', '/tryb/pasek-tryb.js', '/tryb/wybor.js', '/tryb/wybor.css', '/tryb/aktualizacja.js', '/tryb/dostep.js',
@@ -38,7 +42,7 @@ input, button { box-sizing: border-box; width: 100%%; margin-top: .7em; padding:
 button { border: 0; background: #ffb454; color: #071a29; font-weight: bold; }
 p { color: #ffb454; min-height: 1.4em; }
 </style></head><body><form method="post" action="/logowanie"><h1>Eterion APRS</h1>
-<label for="h">Hasło</label><input id="h" name="haslo" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus required>
+<label for="h">Hasło</label><input id="h" name="haslo" type="password" autocomplete="off" autofocus required>
 <button>Zaloguj</button><p role="alert">%s</p></form></body></html>'''
 
 
@@ -85,9 +89,12 @@ class Access(object):
         self.path = path or os.path.join(config.DIR, 'dostep.json')
         self.lock = threading.Lock()
         self.server = None
+        self.home = None  # drugi serwer, tylko dla sieci lokalnej: gdy router psuje połączenia z portem przekierowanym ze świata
+        self.public, self.ask_again = '', 0  # publiczny adres i kiedy można znów o niego zapytać
         self.error = ''
         self.wrong = []  # (czas, adres) błędnych haseł z ostatniej minuty
-        self.data = {'enabled': False, 'internet': False, 'port': 0, 'salt': '', 'hash': '', 'devices': {}}
+        self.data = {'enabled': False, 'internet': False, 'port': 0, 'lan_port': 0, 'salt': '', 'hash': '', 'devices': {},
+                     'password': ''}  # jawne, do podejrzenia w ustawieniach; logowanie sprawdza skrót
         try:
             with open(self.path, encoding='utf-8') as f:
                 saved = json.load(f)
@@ -108,29 +115,76 @@ class Access(object):
     def default_port(self):
         return self.main.server_address[1] + 1
 
+    def ports(self, lan):
+        """Porty, z których program teraz korzysta: (port, rodzaj, do czego, adresy); lan to adresy tego komputera w sieci."""
+        main, found = self.main, []
+
+        def add(port, what, hosts, kind='TCP', form='{}:{}'):
+            found.append((port, kind, what, [form.format(host, port) for host in hosts]))
+        add(main.server_address[1], 'strona programu, tylko na tym komputerze', ['127.0.0.1'], form=PAGE_URL)
+        answerer = main.panel and main.panel.answerer
+        if answerer and answerer.sock:
+            add(answerer.where[1], 'szukanie tego serwera w sieci lokalnej', lan, 'UDP')
+        if self.server:
+            if self.data['internet']:
+                add(self.port(), 'dostęp zdalny z sieci lokalnej i ze świata', lan + [self.public or '[YOUR_EXTERNAL_IP]'], form=PAGE_URL)
+            else:
+                add(self.port(), 'dostęp zdalny z sieci lokalnej', lan, form=PAGE_URL)
+        if self.home:
+            add(self.data['lan_port'], 'dostęp zdalny tylko z sieci lokalnej', lan, form=PAGE_URL)
+        if main.tunnel:
+            if main.tunnel.port:
+                add(main.tunnel.port, 'tunel do serwera, tylko na tym komputerze (numer losowy)', ['127.0.0.1'])
+            add(main.tunnel.ssh['port'], 'połączenie wychodzące: SSH do serwera', [main.tunnel.ssh['host']])
+        if main.engine:
+            for name, what in (('direwolf', 'Direwolf (radio)'), ('aprsis', 'APRS-IS')):
+                part = main.engine.config[name]
+                if part['enabled']:
+                    add(part['port'], 'połączenie wychodzące: ' + what, [part['host']])
+        return found
+
+    def look_up(self):
+        """Pyta serwis w internecie o publiczny adres; tylko przy włączonym dostępie ze świata i nie częściej, niż trzeba."""
+        if not (self.server and self.data['internet']) or time.time() < self.ask_again:
+            return
+        self.ask_again = time.time() + 60
+        try:
+            with urllib.request.urlopen(urllib.request.Request(WHOAMI, headers={'User-Agent': 'Mozilla/5.0'}), timeout=8) as r:
+                self.public = str(ipaddress.IPv4Address(r.read(64).decode('ascii').strip()))
+            self.ask_again += 3540
+        except (OSError, ValueError, http.client.HTTPException):
+            self.public = ''
+
     def status(self):
-        return {'enabled': self.data['enabled'], 'internet': self.data['internet'], 'port': self.port(), 'default': self.default_port(), 'password': bool(self.data['hash']), 'error': self.error,
-                'devices': len(self.data['devices']),
-                'addresses': ['http://{}:{}/'.format(a, self.port()) for a in addresses()] if self.server else []}
+        lan = addresses()
+        return {'enabled': self.data['enabled'], 'internet': self.data['internet'], 'port': self.port(), 'lan_port': self.data['lan_port'], 'default': self.default_port(), 'password': bool(self.data['hash']), 'error': self.error, 'public': self.public,
+                'devices': len(self.data['devices']), 'ports': self.ports(lan),
+                'addresses': [PAGE_URL.format(a, self.data['lan_port'] if self.home else self.port()) for a in lan]
+                if self.home or self.server else []}
 
     def change(self, data):
         password = data.get('password')
         port = data.get('port', self.data['port']) or 0  # 0: domyślny, idzie za portem strony
-        if type(port) is not int or port and not 1024 <= port <= 65535 or port == self.main.server_address[1]:
-            raise ConfigError('Port musi być liczbą od 1024 do 65535, inną niż {}'.format(self.main.server_address[1]))
+        lan_port = data.get('lan_port', self.data['lan_port']) or 0  # 0: wyłączony
+        for p in (port, lan_port):
+            if type(p) is not int or p and not 1024 <= p <= 65535 or p == self.main.server_address[1]:
+                raise ConfigError('Port musi być liczbą od 1024 do 65535, inną niż {}'.format(self.main.server_address[1]))
+        if lan_port == (port or self.default_port()):
+            raise ConfigError('Port w sieci lokalnej musi być inny niż {}'.format(lan_port))
         port = 0 if port == self.default_port() else port
         with self.lock:
             if password:
                 if not isinstance(password, str) or not SHORTEST <= len(password) <= 200:
                     raise ConfigError('Hasło musi mieć co najmniej {} znaków'.format(SHORTEST))
                 salt = _random()
-                self.data.update(salt=salt, hash=_hash(password, salt), devices={})
+                self.data.update(salt=salt, hash=_hash(password, salt), devices={}, password=password)
             if data.get('enabled') is True and not self.data['hash']:
                 raise ConfigError('Najpierw wpisz hasło')
             self.data['enabled'] = data.get('enabled') is True
             closed = self.data['internet'] and data.get('internet') is False
             self.data['internet'] = data.get('internet', self.data['internet']) is True
-            moved, self.data['port'] = port != self.data['port'], port
+            moved = (port, lan_port) != (self.data['port'], self.data['lan_port'])
+            self.data.update(port=port, lan_port=lan_port)
             self._save()
         if password or closed or moved:
             self.stop()  # nowe hasło, port i odcięcie internetu rozłączają także już połączonych
@@ -139,19 +193,25 @@ class Access(object):
     def apply(self):
         if not self.data['enabled']:
             return self.stop()
-        if self.server or not self.data['hash']:
+        if not self.data['hash']:
             return
         self.error = ''
+        self.server = self.server or self._open(self.port())
+        if self.data['lan_port']:
+            self.home = self.home or self._open(self.data['lan_port'], True)
+
+    def _open(self, port, home=False):
         try:
-            self.server = LanServer(('0.0.0.0', self.port()), self)
+            server = LanServer(('0.0.0.0', port), self, home)
         except OSError as e:
-            self.error = 'Port {} jest zajęty: {}'.format(self.port(), e.strerror or e)
-            return
-        threading.Thread(target=self.server.serve_forever, name='dostep', daemon=True).start()
+            self.error = ' '.join(filter(None, (self.error, 'Port {} jest zajęty: {}.'.format(port, e.strerror or e))))
+            return None
+        threading.Thread(target=server.serve_forever, name='dostep', daemon=True).start()
+        return server
 
     def stop(self):
-        server, self.server, self.error = self.server, None, ''
-        if server:
+        servers, self.server, self.home, self.error = (self.server, self.home), None, None, ''
+        for server in filter(None, servers):
             server.shutdown()
             server.server_close()
             server.drop()
@@ -186,9 +246,11 @@ PER_ADDRESS, CONNECTIONS = 16, 64
 class LanServer(web.ThreadingMixIn, web.HTTPServer):
     daemon_threads = True
     request_queue_size = 32
+    home = False  # port tylko dla sieci lokalnej, także przy włączonym dostępie z internetu
 
-    def __init__(self, address, access):
+    def __init__(self, address, access, home=False):
         self.access = access
+        self.home = home
         self.open = {}  # połączenie -> adres
         super(LanServer, self).__init__(address, LanHandler)
 
@@ -197,10 +259,13 @@ class LanServer(web.ThreadingMixIn, web.HTTPServer):
             raise AttributeError(name)
         return getattr(self.access.main, name)
 
+    def internet(self):
+        return self.access.data['internet'] and not self.home
+
     def verify_request(self, request, client_address):
         address = client_address[0]
         others = list(self.open.values())
-        return (private(address) or self.access.data['internet']) and len(others) < CONNECTIONS and others.count(address) < PER_ADDRESS
+        return (private(address) or self.internet()) and len(others) < CONNECTIONS and others.count(address) < PER_ADDRESS
 
     def process_request(self, request, client_address):
         self.open[request] = client_address[0]
@@ -233,7 +298,7 @@ class LanHandler(web.Handler):
         Z internetu dozwolona jest każda (np. DynDNS), bo i tak można wejść wprost, a ciasteczko nie przejdzie na obcą."""
         host = self.headers.get('Host', '')
         origin = self.headers.get('Origin')
-        return (self.server.access.data['internet'] or private(urllib.parse.urlsplit('//' + host).hostname or '')) \
+        return (self.server.internet() or private(urllib.parse.urlsplit('//' + host).hostname or '')) \
             and (origin is None or urllib.parse.urlsplit(origin).netloc == host)
 
     def _logged(self):

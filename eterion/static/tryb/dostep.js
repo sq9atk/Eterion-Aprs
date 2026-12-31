@@ -4,8 +4,8 @@
   function tr(text) { return window.Jezyk ? Jezyk.t(text) : text; }
   var $ = function (id) { return document.getElementById(id); };
   if (!$('telefon-wlacz')) return;  // strona ze starszego serwera
-  function call(data) {
-    return fetch('/tryb/dostep', data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : { cache: 'no-store' })
+  function call(data, path) {
+    return fetch(path || '/tryb/dostep', data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : { cache: 'no-store' })
       .then(function (r) { return r.json().then(function (s) { if (!r.ok) throw new Error(s.error); return s; }); });
   }
   function say(text, bad) {
@@ -13,27 +13,102 @@
     $('telefon-stan').classList.toggle('bad', !!bad);
   }
   // Hasła program nie oddaje, więc zapisane udaje stała liczba kropek. Wejście w pole je czyści, a puste nie zmienia hasła.
-  var field = $('telefon-haslo'), MASK = '********', saved = false, standard = 0;
+  var field = $('telefon-haslo'), MASK = '********', shown = null, saved = false, standard = 0;
   function mask() { if (saved && !field.value) field.value = MASK; }
   field.onfocus = function () { if (field.value === MASK) field.value = ''; };
   field.onblur = mask;
+  var lan = $('telefon-port-lan');  // tych pól nie ma strona ze starszego serwera
+  function link(address) {
+    var a = document.createElement('a');
+    a.href = a.textContent = address;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  }
+  function ports(list) {
+    var box = $('porty');
+    if (!box) return;
+    $('porty-ile').textContent = tr('Używane porty') + ': ' + list.length;
+    box.textContent = '';
+    list.forEach(function (p) {
+      box.appendChild(document.createElement('dt')).textContent = tr(p[2]);
+      var cell = box.appendChild(document.createElement('dd'));
+      (p[3].length ? p[3] : [String(p[0])]).forEach(function (address, i) {
+        if (i) cell.appendChild(document.createTextNode(', '));
+        // zwykły tekst: nie strona albo nieznany adres publiczny w nawiasie
+        var page = address.indexOf('http://') === 0;
+        if (page && address.indexOf('[') < 0) cell.appendChild(link(address));
+        else cell.appendChild(document.createElement('span')).textContent = page ? address : address + ' ' + p[1];
+      });
+    });
+  }
+  // Port ma sens tylko przy włączonym przełączniku, a dostęp ze świata tylko razem z lokalnym.
+  function allow() {
+    if (!lan) return;
+    var home = $('telefon-wlacz').checked, world = home && $('telefon-internet').checked;
+    lan.disabled = $('telefon-port-lan-domyslny').disabled = !home;
+    $('telefon-internet').disabled = !home;
+    $('telefon-port').disabled = $('telefon-port-domyslny').disabled = !world;
+  }
+  $('telefon-wlacz').onchange = $('telefon-internet').onchange = allow;
+  // Podejrzane hasło (shown) nie jest nowym: zapis z nim nikogo nie wylogowuje.
+  var peek = $('telefon-pokaz');
+  function reveal(on) {
+    if (!on && field.value === shown) field.value = '';
+    if (!on) shown = null;
+    field.type = on ? 'text' : 'password';
+    if (peek) {
+      peek.title = tr(on ? 'Ukryj hasło' : 'Pokaż hasło');
+      peek.setAttribute('aria-label', peek.title);
+    }
+    if (!on) mask();
+  }
+  if (peek) peek.onclick = function () {
+    if (field.type === 'text') return reveal(false);
+    if (field.value !== MASK) return reveal(true);
+    call(null, '/tryb/haslo').then(function (s) {
+      if (!s.password) return say(tr('Tego hasła nie da się pokazać: zapisała je starsza wersja programu. Wpisz je jeszcze raz i zapisz.'), true);
+      field.value = shown = s.password;
+      reveal(true);
+    }, failed);
+  };
   function show(s) {
     saved = s.password;
     if (document.activeElement !== field) mask();
     $('telefon-wlacz').checked = s.enabled;
     $('telefon-internet').checked = s.internet;
-    $('telefon-port').value = s.port;
     standard = s.default;
+    $('telefon-port').value = !lan || s.internet ? s.port : standard;
+    if (lan) lan.value = s.lan_port || s.port;
+    allow();
+    ports(s.ports);
+    // publiczny adres przychodzi osobno, bo pytanie do internetu może potrwać
+    if (s.enabled && s.internet) call(null, '/tryb/adres').then(function (s) { ports(s.ports); }, function () {});
     if (s.error) return say(s.error, true);
     var outside = s.enabled && s.internet ? ' ' + tr('Z internetu: przekieruj na routerze port na ten komputer:') + ' ' + s.port : '';
-    say((!s.enabled ? tr('Wyłączony.') : s.addresses.length ? tr('Na telefonie otwórz:') + ' ' + s.addresses.join(' ' + tr('albo') + ' ') : tr('Włączony, ale ten komputer nie ma adresu w sieci lokalnej.')) + outside);
+    say(!s.enabled ? tr('Wyłączony.') : s.addresses.length ? tr(s.lan_port ? 'W domu otwórz:' : 'Na telefonie otwórz:') + ' ' : tr('Włączony, ale ten komputer nie ma adresu w sieci lokalnej.'));
+    s.addresses.forEach(function (address, i) {
+      if (i) $('telefon-stan').appendChild(document.createTextNode(' ' + tr('albo') + ' '));
+      $('telefon-stan').appendChild(link(address));
+    });
+    $('telefon-stan').appendChild(document.createTextNode(outside));
   }
   function failed(e) { say(e.message || tr('Program nie odpowiada.'), true); }
   $('telefon-zapisz').onclick = function () {
-    var password = field.value === MASK ? '' : field.value;
-    call({ enabled: $('telefon-wlacz').checked, internet: $('telefon-internet').checked, port: Number($('telefon-port').value), password: password }).then(function (s) { field.value = ''; field.blur(); show(s); }, failed);
+    var password = field.value === MASK || field.value === shown ? '' : field.value;
+    var data = { enabled: $('telefon-wlacz').checked, internet: $('telefon-internet').checked, port: Number($('telefon-port').value), password: password };
+    if (lan) {  // program zna port główny i dodatkowy, tylko lokalny: ten jest potrzebny, gdy oba wejścia mają różne porty
+      var home = Number(lan.value) || standard;
+      if (!data.internet) data.port = home;
+      data.lan_port = home === (data.port || standard) ? 0 : home;
+    }
+    call(data).then(function (s) { field.value = ''; field.blur(); saved = s.password; reveal(false); show(s); }, failed);
   };
-  field.onkeydown = $('telefon-port').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('telefon-zapisz').click(); } };
-  $('telefon-port-domyslny').onclick = function () { $('telefon-port').value = standard || ''; $('telefon-zapisz').click(); };
+  [field, $('telefon-port'), lan].forEach(function (input) {
+    if (input) input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('telefon-zapisz').click(); } };
+  });
+  [$('telefon-port'), lan].forEach(function (input) {
+    if (input) $(input.id + '-domyslny').onclick = function () { input.value = standard || ''; $('telefon-zapisz').click(); };
+  });
   $('telefon-wlacz').closest('details').addEventListener('toggle', function () { if (this.open) call().then(show, failed); });
 }());

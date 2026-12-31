@@ -551,23 +551,29 @@
       </details>
       <details class="section" id="set-tryb">
         <summary>Tryb pracy i dostęp zdalny</summary>
-        <p id="mode-now"></p>
-        <button type="button" class="main" id="mode-open" aria-haspopup="dialog">Zmień tryb pracy</button>
         <label class="check"><input type="checkbox" id="autostart"> Uruchamiaj Eteriona przy starcie systemu</label>
         <div class="zapis"><output id="autostart-zapis"></output></div>
         <p class="hint" id="autostart-info" role="status">Direwolf włączy się automatycznie w razie potrzeby.</p>
+        <div class="tryb-teraz"><span id="mode-now"></span><button type="button" class="main" id="mode-open" aria-haspopup="dialog">Zmień tryb pracy</button></div>
         <h3>Dostęp zdalny</h3>
         <p>Eterion w przeglądarce telefonu albo innego komputera. Kto zna hasło, może nadawać Twoim znakiem.</p>
-        <label class="check"><input type="checkbox" id="telefon-wlacz"> Włącz dostęp z sieci lokalnej</label>
-        <label class="check"><input type="checkbox" id="telefon-internet"> Włącz dostęp ze świata</label>
-        <div class="pair dostep">
-          <label class="haslo">Hasło (min. 8 znaków) <input type="password" id="telefon-haslo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-          <label class="port">Port <input type="number" id="telefon-port" min="1024" max="65535"></label>
-          <button type="button" id="telefon-port-domyslny">Przywróć domyślny</button>
+        <div class="wejscie">
+          <label>Port <input type="number" id="telefon-port-lan" min="1024" max="65535"></label>
+          <button type="button" id="telefon-port-lan-domyslny">Przywróć domyślny</button>
+          <label class="check"><input type="checkbox" id="telefon-wlacz"> Włącz dostęp z sieci lokalnej</label>
         </div>
-        <button type="button" class="main" id="telefon-zapisz">Zapisz dostęp</button>
+        <div class="wejscie">
+          <label>Port <input type="number" id="telefon-port" min="1024" max="65535"></label>
+          <button type="button" id="telefon-port-domyslny">Przywróć domyślny</button>
+          <label class="check"><input type="checkbox" id="telefon-internet"> Włącz dostęp ze świata</label>
+        </div>
+        <p class="hint">Zwykle oba porty są takie same. Gdy ze świata strona działa, a w domu się nie otwiera, wpisz w sieci lokalnej inny port, np. 8076, i nie przekierowuj go na routerze.</p>
+        <label for="telefon-haslo">Hasło, wspólne dla obu (min. 8 znaków)</label>
+        <div class="haslo-zapis"><input type="password" id="telefon-haslo" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="telefon-pokaz" title="Pokaż hasło" aria-label="Pokaż hasło"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8q7-9 14 0q-7 9-14 0z"/><circle cx="8" cy="8" r="2.2"/><path class="kreska" d="M2.500 14l11-12"/></svg></button><button type="button" class="main" id="telefon-zapisz">Zapisz dostęp</button></div>
         <p id="telefon-stan" role="status"></p>
         <p class="hint">Połączenie nie jest szyfrowane: z internetu hasło można podsłuchać po drodze, więc użyj długiego i nigdzie indziej nieużywanego. Zmiana hasła wylogowuje wszystkie urządzenia.</p>
+        <h3 id="porty-ile">Używane porty</h3>
+        <dl id="porty"></dl>
       </details>
       <details class="section" id="set-serwer">
         <summary id="serwer-nazwa">Komputer z radiem</summary>

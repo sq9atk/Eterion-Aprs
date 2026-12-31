@@ -34,6 +34,8 @@ GET_HERE = {
     '/tryb/aktualizacja': '_get_update',
     '/tryb/do-wyslania': '_get_outgoing',
     '/tryb/dostep': '_get_access',
+    '/tryb/adres': '_get_public',
+    '/tryb/haslo': '_get_password',
     '/tryb/ikona': '_get_icon',
     '/tryb/podsluch': '_get_listen',
     '/tryb/widok.js': '_get_view',
@@ -523,6 +525,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get_access(self):
         self._send(200, self.server.access.status())
+
+    def _get_public(self):
+        self.server.access.look_up()
+        self._get_access()
+
+    def _get_password(self):
+        self._send(200, {'password': self.server.access.data['password']})
 
     def _post_access(self, data):
         try:
