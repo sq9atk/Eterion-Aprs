@@ -24,6 +24,7 @@ DEFAULTS = {
     'aprsis': {'enabled': False, 'host': 'euro.aprs2.net', 'port': 14580, 'radius': 100, 'passcode': ''},
     'path': 'WIDE2-1',  # depesze, biuletyny, zapytania; każdy beacon ma własną
     'transmit': False,
+    'answer': True,  # znak stacji odpowiada na cudze zapytania; beacony mają własne zaznaczenie
     'remember': True,  # stacje i ramki zostają na listach po zamknięciu programu
     'beacons': [],  # każdy z własnym znakiem i pozycją; pierwszy dodaje Engine przy pierwszym zapisie stacji
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
@@ -203,6 +204,7 @@ def _beacons(items, main):
             'minutes': _number(item.get('minutes', 30), 10, 1440, 'Odstęp beacona'),
             'radio': bool(item.get('radio')), 'net': bool(item.get('net')), 'enabled': bool(item.get('enabled')),
             'messages': bool(item.get('messages', True)),  # odbieraj depesze na ten znak
+            'answer': bool(item.get('answer')),  # odpowiadaj na zapytania z tego znaku
             'default': bool(item.get('default')) and not any(e['default'] for e in out)}  # jego nadaje przycisk na górnej belce
         if entry['enabled'] and not (entry['radio'] or entry['net']):
             raise ConfigError('Beacon {}: zaznacz eter lub net'.format(call))
@@ -251,6 +253,7 @@ def validate(raw, old=None):
         },
         'path': valid_path(c['path']),
         'transmit': bool(c['transmit']),
+        'answer': bool(c['answer']),
         'remember': bool(c['remember']),
         'beacons': _beacons(c['beacons'], call),
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),

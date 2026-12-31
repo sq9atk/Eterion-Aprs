@@ -123,7 +123,7 @@ window.Beacony = function (app) {
   function showFields() {
     $('beacon-passcode').hidden = !foreign() || !fields.net.checked;
     // depesze na znak stacji przychodzą zawsze
-    $('beacon-messages').hidden = app.getCall(fields.call, fields.ssid).toUpperCase() === app.config().call;
+    $('beacon-messages').hidden = $('beacon-answer').hidden = app.getCall(fields.call, fields.ssid).toUpperCase() === app.config().call;
   }
   function show(i) {
     var config = app.config(), items = list(), base = config.call.split('-')[0];
@@ -134,7 +134,7 @@ window.Beacony = function (app) {
     form.reset();
     app.setCall(fields.call, fields.ssid, b.call);
     ['comment', 'path', 'minutes', 'symbol'].forEach(function (k) { fields[k].value = b[k]; });
-    ['radio', 'net', 'enabled', 'messages', 'default'].forEach(function (k) { fields[k].checked = !!b[k]; });
+    ['radio', 'net', 'enabled', 'messages', 'answer', 'default'].forEach(function (k) { fields[k].checked = !!b[k]; });
     fields.passcode.value = b.passcode || '';
     showFields();
     icons.show(b.symbol);
@@ -169,7 +169,7 @@ window.Beacony = function (app) {
     var entry = { call: app.getCall(fields.call, fields.ssid).toUpperCase(), comment: fields.comment.value, path: fields.path.value,
       minutes: fields.minutes.value, symbol: fields.symbol.value, passcode: foreign() ? fields.passcode.value.trim() : '',
       radio: fields.radio.checked, net: fields.net.checked, enabled: fields.enabled.checked,
-      messages: fields.messages.checked, lat: at.lat, lon: at.lon, 'default': fields['default'].checked };
+      messages: fields.messages.checked, answer: fields.answer.checked, lat: at.lat, lon: at.lon, 'default': fields['default'].checked };
     var items = list();
     if (entry['default']) items.forEach(function (x) { x['default'] = false; });  // domyślny jest jeden
     if (edited < 0) items.push(entry); else items[edited] = entry;

@@ -7,7 +7,7 @@ import threading
 import time
 import traceback
 
-from . import beacon, bitmap, config as cfg, query, tekst
+from . import answer, beacon, bitmap, config as cfg, query, tekst
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
 from .chat import Chat, parse, split
@@ -82,6 +82,7 @@ class Engine(object):
         self.chat = Chat(self)
         self.mail = Mail(self)
         self.bulletins = Bulletins(self)
+        self.answers = answer.Answers(self)
         self.digis = Digis(store)
         self.own_paths = {}  # treść naszej ramki -> (czas, ścieżka), żeby ocenić jej powrót
         if not self.digis.known:
@@ -277,6 +278,7 @@ class Engine(object):
             with self.lock:
                 self.chat.tick(now)
                 self.bulletins.tick(now)
+                self.answers.tick(now)
                 self._due_beacon(now)
         except sqlite3.Error:
             raise
@@ -965,7 +967,8 @@ class Engine(object):
         """Z logowania dodatkowego beacona bierzemy tylko depesze na moje znaki, reszta to nie nasz odbiór."""
         report = decode(frame)
         parsed = report['kind'] == 'wiadomosc' and parse(report['body'])
-        if parsed and parsed[0] != self.config['call'] and parsed[0] in self.message_calls():
+        if parsed and parsed[0] != self.config['call'] and (
+                parsed[0] in self.message_calls() or parsed[0] in self.answers.calls()):
             self.on_frame(source, frame)
 
     def on_frame(self, source, frame):
@@ -998,6 +1001,8 @@ class Engine(object):
             if report['kind'] == 'wiadomosc' and not blocked:
                 self.chat.receive(source, report['sender'], report['body'], now, _route(source, frame, report))
                 self.mail.receive(report['sender'], report['body'], row['raw'], now)
+            if not blocked and not repeated:
+                self.answers.receive(source, frame, report['sender'], now)
             if report['kind'] == 'biuletyn':
                 self.bulletins.receive(source, report['sender'], report['body'], ','.join(frame.path), now)
             if 'tdef' in report and not blocked:
