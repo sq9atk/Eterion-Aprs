@@ -233,7 +233,7 @@ var wektorSilnik = (function () {
           a.title = b[2];
           a.setAttribute('role', 'button');
           a.textContent = b[1];
-          a.onclick = function (e) { e.preventDefault(); map.zoomBy(b[3]); };
+          a.onclick = function (e) { e.preventDefault(); map.zoomSoon(b[3]); };
         });
         map.corner.right.insertBefore(box, map.corner.right.firstChild);
         return api;
@@ -275,7 +275,7 @@ var wektorSilnik = (function () {
     var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0;
     var detail = 0;  // „Detale” z Ustawień → Mapa: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
     var NATURE = 3, nature = false;  // od tego stopnia „Detali” także tereny, rzeki i jeziora
-    var tone = 'jasna', colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { move: [], moveend: [], click: [] }, queued = false, loading = 0, gone = false;
+    var tone = 'jasna', colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { move: [], moveend: [], click: [], zoomwant: [] }, queued = false, loading = 0, gone = false;
 
     function scale() { return Math.pow(2, zoom); }
     function screen(lat, lng) {
@@ -848,6 +848,22 @@ var wektorSilnik = (function () {
       var dx = px === undefined ? 0 : px - width / 2, dy = py === undefined ? 0 : py - height / 2;
       var f = 1 / scale() - 1 / Math.pow(2, z);
       moved(cx + dx * f, cy + dy * f, z);
+    };
+    // Przyciski + i −: najpierw sam numer, mapa dopiero po pokazaniu go na ekranie (rysowanie trwa)
+    var wanted = null;
+    map.zoomSoon = function (step) {
+      var from = wanted === null ? zoom : wanted;
+      var z = clamp(step > 0 ? Math.floor(from + step) : Math.ceil(from + step));
+      if (z === from) return;
+      if (wanted === null) requestAnimationFrame(function () {
+        setTimeout(function () {
+          var to = wanted;
+          wanted = null;
+          if (!gone && to !== zoom) moved(cx, cy, to);
+        });
+      });
+      wanted = z;
+      fire('zoomwant', z);
     };
     map.fitBounds = function (b, options) {
       var pad = options && options.padding || [0, 0];

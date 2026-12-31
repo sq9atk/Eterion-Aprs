@@ -143,8 +143,12 @@ window.Mapa = function (app) {
     map.getContainer().addEventListener('mousemove', function (e) {
       if (!e.target.closest('.leaflet-control')) odczyt.move(e, function (e) { return mine === map ? map.mouseEventToLatLng(e) : null; });
     });
-    if (own) map.onBusy = showBusy;
-    else {
+    // numer na przyciskach zmienia się od razu po kliknięciu, nie dopiero po przerysowaniu mapy
+    if (own) {
+      map.onBusy = showBusy;
+      map.on('zoomwant', showZoom);
+    } else {
+      map.on('zoomanim', function (e) { showZoom(e.zoom); });
       map.on('zoomend resize', showTipped);
       // Leaflet przy zbliżaniu palcami przesuwa kolorowe pola, ale ich nie skaluje; wracają przerysowane (drawCrowd)
       map.on('zoomstart', function () { gestosc.canvas.style.visibility = 'hidden'; });
@@ -202,7 +206,7 @@ window.Mapa = function (app) {
   var zoomLevel = document.createElement('span');
   zoomLevel.className = 'zoom-level';
   zoomLevel.title = Jezyk.t('Poziom powiększenia mapy');
-  function showZoom() { zoomLevel.textContent = Math.round(map.getZoom()); }
+  function showZoom(zoom) { zoomLevel.textContent = Math.round(zoom === undefined ? map.getZoom() : zoom); }
   build(localStorage.getItem('mapa-silnik') !== '', view.lat || 52.1, view.lon || 19.4, view.zoom || 6);
 
   // przyciski mapy w jednym słupku: +, −, moja lokalizacja, zakładki…; pełny ekran osobno w prawym górnym rogu
