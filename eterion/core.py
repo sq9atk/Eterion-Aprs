@@ -62,6 +62,7 @@ class Engine(object):
         self.store = store
         self.config = config
         self.config_path = config_path
+        self.list_since = 0 if config['show_saved'] else time.time()  # od kiedy ramki trafiają na listę
         self.journal = journal
         self.lock = threading.RLock()
         self.previews = 0  # numer ostatnio zamówionego podglądu obrazka
@@ -336,10 +337,7 @@ class Engine(object):
 
     def snapshot(self):
         with self.lock:
-            if self.config['blocked']:
-                frames = self.store.older_frames(1 << 62, skip=self._hidden_row, scan=100000)[0]
-            else:
-                frames = self.store.frames(200)
+            frames = self.listed_frames(1 << 62, scan=100000)[0]
             return {
                 'config': cfg.public(self.config),
                 'links': dict(self.states),
@@ -351,6 +349,10 @@ class Engine(object):
                 'bulletins': self._bulletin_rows(self.store.bulletins()),
                 'now': time.time(),
             }
+
+    def listed_frames(self, before, **filters):
+        """Ramki listy starsze niż `before`; argumenty i wynik jak w Store.older_frames."""
+        return self.store.older_frames(before, skip=self._hidden_row, since=self.list_since, **filters)
 
     def station(self, name):
         with self.lock:

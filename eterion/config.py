@@ -26,6 +26,7 @@ DEFAULTS = {
     'transmit': False,
     'answer': True,  # znak stacji odpowiada na cudze zapytania; beacony mają własne zaznaczenie
     'remember': True,  # stacje i ramki zostają na listach po zamknięciu programu
+    'show_saved': False,  # po uruchomieniu lista ramek pokazuje też te sprzed zamknięcia
     'beacons': [],  # każdy z własnym znakiem i pozycją; pierwszy dodaje Engine przy pierwszym zapisie stacji
     'smtp': {'enabled': False, 'host': '', 'port': 587, 'user': '', 'password': '', 'encryption': 'starttls',
              'from': '', 'to': '', 'subject': ''},
@@ -255,6 +256,7 @@ def validate(raw, old=None):
         'transmit': bool(c['transmit']),
         'answer': bool(c['answer']),
         'remember': bool(c['remember']),
+        'show_saved': bool(c['show_saved']),
         'beacons': _beacons(c['beacons'], call),
         'smtp': _smtp(parts['smtp'], call, old and old['smtp']),
         'blocked': sorted(set(valid_blocked(n) for n in c['blocked'])),

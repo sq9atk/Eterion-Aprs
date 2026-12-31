@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import tempfile
+import time
 import threading
 import unittest
 import urllib.parse
@@ -57,7 +58,7 @@ class Web(unittest.TestCase):
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir)
         self.map = os.path.join(self.dir, 'mapa.pmtiles')
-        self.engine = Engine(Store(':memory:'), config.validate({}), os.path.join(self.dir, 'u.json'))
+        self.engine = Engine(Store(':memory:'), config.validate({'show_saved': True}), os.path.join(self.dir, 'u.json'))
         self.server = Server(('127.0.0.1', 0), self.engine, self.map)
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, args=(.01,), daemon=True).start()
@@ -184,6 +185,14 @@ class Web(unittest.TestCase):
         self.engine.on_frame('radio', Frame('SP3ABC', 'APRS', [], b'!5224.50N/01655.40E>'))
         self.assertEqual(r.readline(), b'event: frame\n')
         self.assertEqual(json.loads(r.readline()[6:].decode())['name'], 'SP3ABC')
+
+    def test_ramki_sprzed_uruchomienia(self):
+        store = self.engine.store
+        store.add_frame({'ts': 1, 'name': 'SP3ABC', 'sender': 'SP3ABC', 'raw': 'SP3ABC>APRS:>x', 'source': 'radio'})
+        engine = Engine(store, config.validate({}))
+        store.add_frame({'ts': time.time(), 'name': 'SP3NOW', 'sender': 'SP3NOW', 'raw': 'SP3NOW>APRS:>x', 'source': 'radio'})
+        self.assertEqual([f['name'] for f in engine.snapshot()['frames']], ['SP3NOW'])
+        self.assertEqual(len(self.engine.snapshot()['frames']), 2)
 
     def test_starsze_ramki(self):
         for i in range(450):

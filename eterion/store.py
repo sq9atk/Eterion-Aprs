@@ -189,14 +189,15 @@ class Store(object):
         """Od najstarszych."""
         return [json.loads(r[0]) for r in self._rows('SELECT data FROM frames WHERE ts>=? ORDER BY id', (since,))]
 
-    def older_frames(self, before, hidden=(), limit=200, scan=3000, skip=None, text=''):
-        """Ramki starsze niż `before` z tekstem `text`, bez ukrytych źródeł i rodzajów. Drugi wynik: skąd czytać dalej, None na końcu.
+    def older_frames(self, before, hidden=(), limit=200, scan=3000, skip=None, text='', since=0):
+        """Ramki starsze niż `before`, nie sprzed chwili `since`, z tekstem `text`, bez ukrytych źródeł i rodzajów. Drugi wynik: skąd czytać dalej, None na końcu.
 
         Jedno wywołanie przegląda najwyżej `scan` ramek, żeby rzadki rodzaj nie zatrzymał programu na długo.
         """
         out = []
         while scan > 0:
-            rows = self._rows('SELECT id, data FROM frames WHERE id<? ORDER BY id DESC LIMIT ?', (before, limit))
+            rows = self._rows('SELECT id, data FROM frames WHERE id<? AND ts>=? ORDER BY id DESC LIMIT ?',
+                              (before, since, limit))
             for i, data in rows:
                 before = i
                 frame = json.loads(data)

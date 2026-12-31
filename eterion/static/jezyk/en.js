@@ -268,6 +268,7 @@ window.JEZYK_EN = {
   "Anuluj": "Cancel",
   "Pozwól nadawać (eter i net)": "Allow transmitting (radio and net)",
   "Pamiętaj odebrane ramki po zamknięciu programu": "Remember received frames after closing the program",
+  "Pokazuj zapamiętane ramki przy starcie": "Show remembered frames at startup",
   "Interwał": "Interval",
   "Opis": "Description",
   "Ikona": "Icon",
