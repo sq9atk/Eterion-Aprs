@@ -451,7 +451,7 @@ a.map-button svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); 
 #beacon:hover { background: #ffc67d; }
 #beacon:disabled { opacity: .55; -webkit-filter: grayscale(1); filter: grayscale(1); }
 /* chwila po kliknięciu: ponad kolorami motywów, najechaniem i wyszarzeniem na czas wysyłania */
-#beacon-split #beacon.klik { opacity: 1; -webkit-filter: none; filter: none; background: #e53935; color: #fff; }
+#beacon-split #beacon.klik { opacity: 1; -webkit-filter: none; filter: none; color: #e00000; }
 /* w wąskim układzie zamiast pioruna i napisu same sekundy do następnego nadania */
 #beacon-left { display: none; min-width: calc(16px * var(--u)); line-height: calc(16px * var(--u)); }
 .ciasne #beacon.liczy svg, .ciasne #beacon-state.licznik { display: none; }
