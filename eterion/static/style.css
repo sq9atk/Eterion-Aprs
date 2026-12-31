@@ -366,6 +366,7 @@ option { background-color: var(--bg); color: var(--ink); }
 .pair { display: flex; clear: both; }
 .pair > * + * { margin-left: calc(10px * var(--s)); }
 .pair label { flex: 1; min-width: 0; }
+.pair.rowno { align-items: flex-end; }  /* pola w jednej linii także wtedy, gdy jeden podpis się zawinie */
 .pair label.slot { flex: 0 0 12.5%; min-width: calc(44px * var(--t)); }
 .pair label.ssid { flex: 0 0 calc(190px * var(--t)); }
 .pair.dostep { flex-wrap: wrap; align-items: flex-end; }  /* w wąskim panelu niżej schodzi najpierw przycisk, potem port */

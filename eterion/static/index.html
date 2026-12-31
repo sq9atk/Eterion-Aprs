@@ -336,8 +336,10 @@
           <label>Serwer <input name="aprsis.host"></label>
           <label>Port <input name="aprsis.port" inputmode="numeric"></label>
         </div>
-        <label>Pokazuj stacje w promieniu (km) <input name="aprsis.radius" inputmode="numeric"></label>
-        <label>Passcode Twojego znaku <input name="aprsis.passcode" inputmode="numeric" autocomplete="off"></label>
+        <div class="pair rowno">
+          <label>Pokazuj stacje w promieniu (km) <input name="aprsis.radius" inputmode="numeric"></label>
+          <label>Passcode Twojego znaku <span id="passcode-call"></span> <input name="aprsis.passcode" inputmode="numeric" autocomplete="off"></label>
+        </div>
         <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-maile">
@@ -348,10 +350,14 @@
           <label>Port <input name="smtp.port" inputmode="numeric"></label>
         </div>
         <div class="radios" role="radiogroup" aria-label="Szyfrowanie"><span>Szyfrowanie</span><label><input type="radio" name="smtp.encryption" value="starttls" checked> STARTTLS (zwykle port 587)</label><label><input type="radio" name="smtp.encryption" value="ssl"> SSL/TLS (zwykle port 465)</label><label><input type="radio" name="smtp.encryption" value="none"> Wyłączone</label></div>
-        <label>Login <input name="smtp.user" autocomplete="off"></label>
-        <label>Hasło <input name="smtp.password" type="password" autocomplete="new-password"></label>
-        <label>Adres nadawcy <input name="smtp.from" autocomplete="off" placeholder="taki jak login"></label>
-        <label>Adres docelowy <input name="smtp.to" autocomplete="off"></label>
+        <div class="pair">
+          <label>Login <input name="smtp.user" autocomplete="off"></label>
+          <label>Hasło <input name="smtp.password" type="password" autocomplete="new-password"></label>
+        </div>
+        <div class="pair">
+          <label>Adres nadawcy <input name="smtp.from" autocomplete="off" placeholder="taki jak login"></label>
+          <label>Adres docelowy <input name="smtp.to" autocomplete="off"></label>
+        </div>
         <label>Tytuł maila <input name="smtp.subject" maxlength="200" autocomplete="off" placeholder="APRS: depesza od ZNAK"></label>
         <div class="row"><button type="button" class="main" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
         <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
@@ -394,9 +400,9 @@
           <label class="check"><input type="checkbox" id="rozsuwanie" checked> Rozsuwaj nakładające się stacje po kliknięciu</label>
           <label class="check"><input type="checkbox" id="temperatury"> Pokazuj temperaturę przy stacjach meteo</label>
           <label class="check"><input type="checkbox" id="znaki-stale" checked> Znaki przy ikonach na stałe</label>
-          <label>Po najechaniu na stację <select id="najazd"><option value="chmurka">chmurka z danymi</option><option value="znak">sam znak</option><option value="nic">nic</option></select></label>
           <label class="check"><input type="checkbox" id="apla"> Tło pod znakiem stacji</label>
           <label class="check"><input type="checkbox" id="gestosc"> Agregacja punktów</label>
+          <label>Po najechaniu myszką na stację pokaż <select id="najazd"><option value="chmurka">chmurka z danymi</option><option value="znak">sam znak</option><option value="nic">nic</option></select></label>
         </div>
         <div role="group" aria-labelledby="slady-opis">
           <p id="slady-opis">Ślady i połączenia</p>

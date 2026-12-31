@@ -326,7 +326,7 @@ window.JEZYK_EN = {
   "Agregacja punktów": "Point clustering",
   "Tło pod znakiem stacji": "Background behind station callsign",
   "Znaki przy ikonach na stałe": "Callsigns next to icons always shown",
-  "Po najechaniu na stację": "On hovering over a station",
+  "Po najechaniu myszką na stację pokaż": "On mouse hover over a station, show",
   "chmurka z danymi": "bubble with data",
   "sam znak": "callsign only",
   "nic": "nothing",

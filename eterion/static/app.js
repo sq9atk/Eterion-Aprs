@@ -1249,6 +1249,7 @@
     beacony.draw();
     $('own').textContent = c.call || 'Eterion APRS';
     fillSettings();
+    $('passcode-call').textContent = c.call ? '(' + c.call.split('-')[0] + ')' : '';
     if (!picking && !$('set-stacja').classList.contains('zmienione')) pickNote('');  // pozycja zapisana, przypomnienie zbędne
     unsaved().forEach(function (section) {
       var other = namesIn(section).some(function (name) { return setting(old, name) !== setting(c, name); });
@@ -1531,7 +1532,7 @@
 
   // --- wybór ścieżki ---
 
-  var pathPicker = window.Sciezki({ stations: function () { return stations; }, ago: ago, distance: distance, decoders: decoders, showPath: mapa.showPath, hasPath: mapa.hasPath });
+  var pathPicker = window.Sciezki({ config: function () { return config; }, stations: function () { return stations; }, ago: ago, distance: distance, decoders: decoders, showPath: mapa.showPath, hasPath: mapa.hasPath });
   field('path').oninput = function () { mark(sectionOf('path')); };  // także po wybraniu z podpowiedzi
   pathPicker(field('path').parentNode, field('path'));
 
