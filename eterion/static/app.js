@@ -1280,13 +1280,19 @@
   }
   function saveSection(section, data) {
     api('/api/config', data || readSection(section)).then(function (c) {
+      if (!data) Pomoc.commit(section);  // `data` to sam wygląd: reszta sekcji czeka dalej na „Zapisz”
       section.classList.remove('zmienione');
       useConfig(c);
-      saved(section);
+      if (Pomoc.waits(section)) mark(section); else saved(section);
     }, function (e) { say(section, e.message, 'bad'); });
   }
   $('tab-settings').oninput = $('tab-settings').onchange = function (e) {
-    if (e.target.name && LOOK.indexOf(e.target.name) < 0) mark(e.target.closest('details'));
+    var t = e.target, section = t.closest('details');
+    if (t.name) { if (LOOK.indexOf(t.name) < 0) mark(section); return; }
+    // w sekcjach mapy wybór widać od razu, ale czeka na „Zapisz”; rzeźba terenu zapisuje się sama, jak na mapie
+    if (/^set-mapa-/.test(section.id) && t.id !== 'cieniowanie' && (t.type === 'checkbox' || t.tagName === 'SELECT')) { mark(section); return; }
+    // ptaszki i listy bez nazwy zapisują się same od razu po kliknięciu: zostaje to potwierdzić
+    if (e.type === 'change' && (t.type === 'checkbox' || t.tagName === 'SELECT') && section.querySelector('.zapis button') && !section.classList.contains('zmienione')) saved(section);
   };
   $('tab-settings').onsubmit = function (e) { e.preventDefault(); };
   $('tab-settings').onkeydown = function (e) {
@@ -1296,7 +1302,10 @@
     // w sekcji bez pól formularza wszystko zapisało się już przy kliknięciu, więc zostaje samo potwierdzenie
     b.onclick = function () {
       var section = b.closest('details');
-      if (namesIn(section).length) saveSection(section); else saved(section);
+      if (namesIn(section).length) { saveSection(section); return; }
+      Pomoc.commit(section);
+      section.classList.remove('zmienione');
+      saved(section);
     };
   });
   // zapisuje sam wygląd: niezapisane zmiany w sekcjach zostają, jak były

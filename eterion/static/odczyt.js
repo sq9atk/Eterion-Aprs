@@ -13,7 +13,7 @@ window.Odczyt = function (map, locator) {
   checks.forEach(function (c, i) {
     c.checked = !/^[01]{3}$/.test(saved) || saved.charAt(i) === '1';
     c.onchange = function () {
-      localStorage.setItem('odczyt', checks.map(function (c) { return c.checked ? '1' : '0'; }).join(''));
+      Pomoc.later(this, 'odczyt', checks.map(function (c) { return c.checked ? '1' : '0'; }).join(''));
       choose();
     };
   });

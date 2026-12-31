@@ -148,6 +148,15 @@ window.Pomoc = (function () {
     button.classList.add('nadaje');
     setTimeout(function () { button.classList.remove('nadaje'); }, 2000);
   }
-  return { ETERION: 'Eterion APRS', $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
+  // Wybory z sekcji mapy w Ustawieniach działają od razu, ale na stałe zapisuje je dopiero „Zapisz” swojej sekcji
+  var waiting = {};  // klucz pamięci przeglądarki: [pole, wartość]
+  function later(field, key, value) { waiting[key] = [field, value]; }
+  function kept(key) { return key in waiting ? waiting[key][1] : localStorage.getItem(key); }
+  function keysIn(section) { return Object.keys(waiting).filter(function (k) { return section.contains(waiting[k][0]); }); }
+  function commit(section) {
+    keysIn(section).forEach(function (k) { localStorage.setItem(k, waiting[k][1]); delete waiting[k]; });
+  }
+  function waits(section) { return keysIn(section).length > 0; }
+  return { later: later, kept: kept, commit: commit, waits: waits, ETERION: 'Eterion APRS', $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
     redBolt: redBolt, twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape, steps: steps };
 }());

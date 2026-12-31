@@ -195,12 +195,12 @@ window.Mapa = function (app) {
   }
   ['skala-km', 'skala-mile'].forEach(function (id) {
     $(id).checked = localStorage.getItem(id) !== '0';
-    $(id).onchange = function () { localStorage.setItem(id, this.checked ? '1' : '0'); drawScale(); };
+    $(id).onchange = function () { Pomoc.later(this, id, this.checked ? '1' : '0'); drawScale(); };
   });
   $('skala-pion').checked = localStorage.getItem('skala-pion') === '1';
-  $('skala-pion').onchange = function () { localStorage.setItem('skala-pion', this.checked ? '1' : '0'); drawScale(); };
+  $('skala-pion').onchange = function () { Pomoc.later(this, 'skala-pion', this.checked ? '1' : '0'); drawScale(); };
   var skala = window.Skala(), gestosc = window.Gestosc();
-  $('skala-tlo').onchange = function () { localStorage.setItem('skala-tlo', this.value); drawScale(); };
+  $('skala-tlo').onchange = function () { Pomoc.later(this, 'skala-tlo', this.value); drawScale(); };
   // numer powiększenia między plusem a minusem; samo pokazuje, nie jest przyciskiem
   var zoomLevel = document.createElement('span');
   zoomLevel.className = 'zoom-level';
@@ -258,7 +258,7 @@ window.Mapa = function (app) {
   // --- siatka lokatorów (QTH): pięć poziomów jak w lokatorze, od pola JO do JO90mg55ab ---
 
   var gridLayers = [], gridDark = false, gridOn = false, gridLevel = 5;  // do którego poziomu
-  $('lokatory').onchange = function () { localStorage.setItem('lokatory', this.value); drawGrid(); };
+  $('lokatory').onchange = function () { Pomoc.later(this, 'lokatory', this.value); drawGrid(); };
   function locator(lat, lon, level) {
     var x = lon + 180, y = lat + 90, up = 'ABCDEFGHIJKLMNOPQR', low = 'abcdefghijklmnopqrstuvwx';
     var name = up.charAt(Math.floor(x / 20)) + up.charAt(Math.floor(y / 10));
@@ -329,12 +329,12 @@ window.Mapa = function (app) {
   });
   $('siatka').onchange = function () {
     localStorage.setItem('siatka-widac', gridOn ? '1' : '0');  // starszy zapis miał widoczność w samym poziomie
-    localStorage.setItem('siatka-poziom', this.value);
+    Pomoc.later(this, 'siatka-poziom', this.value);
     readGrid();
     drawGrid();
   };
   function readGrid() {
-    var level = localStorage.getItem('siatka-poziom'), shown = localStorage.getItem('siatka-widac');
+    var level = Pomoc.kept('siatka-poziom'), shown = localStorage.getItem('siatka-widac');
     // do 1.0.9 poziom 0 znaczył „bez siatki”, a jeszcze wcześniej była sama „siatka” (1 zwykła, 2 gęsta)
     gridOn = shown === null ? +(level === null ? localStorage.getItem('siatka') : level) > 0 : shown === '1';
     gridLevel = /^[1-5]$/.test(level) ? +level : 5;
@@ -488,13 +488,13 @@ window.Mapa = function (app) {
 
   // apla pod znakiem stacji: dopóki nikt nie kliknął, tak jak dany wygląd miał ją dotąd (Ciemny i APRSdroid bez)
   function drawPlate() {
-    var saved = localStorage.getItem('apla'), theme = app.config().theme;
+    var saved = Pomoc.kept('apla'), theme = app.config().theme;
     var on = saved ? saved === '1' : theme !== 'ciemny' && theme !== 'aprsdroid';
     $('apla').checked = on;
     document.documentElement.classList.toggle('apla', on);
     document.documentElement.classList.toggle('bez-apli', !on);
   }
-  $('apla').onchange = function () { localStorage.setItem('apla', this.checked ? '1' : '0'); drawPlate(); };
+  $('apla').onchange = function () { Pomoc.later(this, 'apla', this.checked ? '1' : '0'); drawPlate(); };
 
   // mapa z pliku sama rysuje napisy: każdy krój w jej regułach powiększamy o tyle, ile mówią „Nazwy”
   function scaleLabels(rules, k) {
@@ -646,7 +646,7 @@ window.Mapa = function (app) {
     if (crowd !== was) app.moved();  // ikony i ślady znikają albo wracają
   }
   $('gestosc').onchange = function () {
-    localStorage.setItem('gestosc', this.checked ? '1' : '0');
+    Pomoc.later(this, 'gestosc', this.checked ? '1' : '0');
     drawCrowd();
   };
 
@@ -726,13 +726,13 @@ window.Mapa = function (app) {
     app.moved();  // ślady przerysowują się od razu
   };
   $('rozsuwanie').onchange = function () {
-    localStorage.setItem('rozsuwanie', this.checked ? '1' : '0');
+    Pomoc.later(this, 'rozsuwanie', this.checked ? '1' : '0');
     if (!this.checked) collapse();
   };
   /* Po najechaniu na stację jest jeden dymek albo żaden: sam znak (gdy znaków nie widać na stałe) albo chmurka z danymi */
   function showHover() {
-    var hidden = localStorage.getItem('znaki-najechanie') === '1';
-    var kept = localStorage.getItem('najazd') || (hidden ? 'znak' : 'chmurka');
+    var hidden = Pomoc.kept('znaki-najechanie') === '1';
+    var kept = Pomoc.kept('najazd') || (hidden ? 'znak' : 'chmurka');
     var mode = kept === 'znak' && !hidden ? 'nic' : kept;  // znak widoczny na stałe nie ma czego dodać
     $('znaki-stale').checked = !hidden;
     $('najazd').value = mode;
@@ -741,19 +741,19 @@ window.Mapa = function (app) {
     document.documentElement.classList.toggle('najazd-znak', mode === 'znak');
   }
   $('znaki-stale').onchange = function () {
-    localStorage.setItem('znaki-najechanie', this.checked ? '0' : '1');
+    Pomoc.later(this, 'znaki-najechanie', this.checked ? '0' : '1');
     showHover();
   };
   $('najazd').onchange = function () {
-    localStorage.setItem('najazd', this.value);
+    Pomoc.later(this, 'najazd', this.value);
     showHover();
   };
   $('dymki').onchange = function () {
-    localStorage.setItem('dymki', this.checked ? '1' : '0');
+    Pomoc.later(this, 'dymki', this.checked ? '1' : '0');
     if (!this.checked) closeTip();
   };
   $('temperatury').onchange = function () {
-    localStorage.setItem('temperatury', this.checked ? '1' : '0');
+    Pomoc.later(this, 'temperatury', this.checked ? '1' : '0');
     app.moved();
   };
   // Każda animacja odrysowuje mapę bez przerwy, a z APRS-IS ramki lecą po kilkanaście na sekundę. Radio pokazujemy
@@ -774,7 +774,7 @@ window.Mapa = function (app) {
 
   var waves = 0;
   $('fale').checked = localStorage.getItem('fale') !== '0';
-  $('fale').onchange = function () { localStorage.setItem('fale', this.checked ? '1' : '0'); };
+  $('fale').onchange = function () { Pomoc.later(this, 'fale', this.checked ? '1' : '0'); };
   function placeOf(call) {
     var s = app.station(call);
     return s && s.lat !== undefined ? [s.lat, s.lon] : null;
