@@ -1,6 +1,6 @@
 import os
 
-VERSION = '1.7.2'
+VERSION = '1.7.3'
 
 
 def _kompilacja():

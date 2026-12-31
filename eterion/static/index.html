@@ -147,7 +147,10 @@
 <div id="photo-dialog" class="veil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="photo-title">
     <h2 id="photo-title">Obrazek</h2>
-    <canvas id="photo" role="img" aria-labelledby="photo-title"></canvas>
+    <div class="obrazek">
+      <canvas id="photo" role="img" aria-labelledby="photo-title"></canvas>
+      <button type="button" class="pobierz" id="photo-download" title="Pobierz obrazek" aria-label="Pobierz obrazek"><svg class="ico" aria-hidden="true"><use xlink:href="#i-pobierz"/></svg></button>
+    </div>
     <div class="row"><button type="button" class="main" id="photo-save">Zapisz</button><button type="button" id="photo-close">Zamknij</button></div>
   </div>
 </div>

@@ -219,7 +219,7 @@ window.Depesze = function (app) {
     $('photo-close').focus();
   }
   function closePhoto() { photo = null; $('photo-dialog').hidden = true; }
-  $('photo-save').onclick = function () { download(photo); };
+  $('photo-download').onclick = $('photo-save').onclick = function () { download(photo); };
   $('photo-close').onclick = closePhoto;
   Pomoc.onEscape(4, function () { return photo !== null; }, closePhoto);
   function paintPicture(canvas, image, most) {
