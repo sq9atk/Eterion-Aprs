@@ -52,6 +52,7 @@ GET = {
     '/api/map': '_get_map_state',
     '/api/library': '_get_library',
     '/api/paths': '_get_paths',
+    '/api/composed': '_get_composed',
     '/map.pmtiles': '_get_map',
 }
 GET_UNDER = (  # reszta adresu jest argumentem metody
@@ -100,6 +101,7 @@ POST = {
     '/api/mail/test': '_post_mail_test',
     '/api/bulletin': '_post_bulletin',
     '/api/query': '_post_query',
+    '/api/compose': '_post_compose',
     '/api/map/start': '_post_map_start',
     '/api/map/stop': '_post_map_stop',
 }
@@ -375,6 +377,9 @@ class Handler(BaseHTTPRequestHandler):
     def _get_paths(self, peer=''):
         self._send(200, self.server.engine.paths(peer.upper() or None))
 
+    def _get_composed(self):
+        self._send(200, {'rows': self.server.engine.store.composed()})
+
     def _get_frames(self, before):
         """Starsze ramki przy przewijaniu listy."""
         if not re.match(r'^[0-9]{1,15}$', before):
@@ -645,6 +650,9 @@ class Handler(BaseHTTPRequestHandler):
     def _post_query(self, data):
         self._send(200, self.server.engine.query(str(data.get('code')), data.get('to'), data.get('heard'),
                                                  data.get('digi') is True))
+
+    def _post_compose(self, data):
+        self._send(200, self.server.engine.composer.action(data))
 
     def _post_map_start(self, data):
         self.server.map.start()

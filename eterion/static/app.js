@@ -569,7 +569,7 @@
       if (picking) pick(false);
     }
     tab = name;
-    ['stations', 'station', 'weather', 'telemetry', 'chats', 'chat', 'beacons', 'bulletins', 'frames', 'console', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    ['stations', 'station', 'weather', 'telemetry', 'chats', 'chat', 'beacons', 'bulletins', 'frames', 'compose', 'console', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     if (name === 'settings' && from !== 'settings') scroller('settings').scrollTop = settingsTop;
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || ((name === 'station' ? stationFrom : name) === 'chat' ? b.dataset.tab === 'chats' : name === 'station' && b.dataset.tab === stationFrom));
@@ -584,6 +584,8 @@
       drawBulletins();
     }
     if (name === 'settings') showSpammers();
+    if (name === 'compose') kreator.open();
+    else if (from === 'compose') kreator.close();
   }
 
   function via(text, name, title) {
@@ -1555,6 +1557,10 @@
     callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini,
     packets: function (url) { depesze.packets(url); }
   });
+
+  // --- kreator ramek ---
+
+  var kreator = window.Kreator({ config: function () { return config; }, miniMap: mapa.mini, pathPicker: pathPicker, clock: stamp });
 
   // --- depesze ---
 

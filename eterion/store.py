@@ -65,6 +65,7 @@ class Store(object):
                 id INTEGER PRIMARY KEY, dir TEXT, sender TEXT, slot TEXT, text TEXT, path TEXT, source TEXT,
                 ts REAL, every INTEGER, "left" INTEGER, due REAL, unread INTEGER DEFAULT 0, UNIQUE(dir, sender, slot));
             CREATE TABLE IF NOT EXISTS chats(peer TEXT PRIMARY KEY, path TEXT, seen INTEGER DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS composed(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, sent REAL, data TEXT);
         ''')
         try:  # bazy sprzed 0.60 nie mają drogi depeszy
             self.db.execute('ALTER TABLE messages ADD COLUMN route TEXT')
@@ -138,6 +139,28 @@ class Store(object):
                 self.db.execute('DELETE FROM frames')
             else:
                 self.db.execute('DELETE FROM frames WHERE name=?', (name,))
+            self.db.commit()
+
+    def composed(self):
+        """Zapisane ramki kreatora, ostatnio ruszane na górze."""
+        with self.lock:
+            rows = self.db.execute('SELECT id, sent, data FROM composed ORDER BY ts DESC, id DESC LIMIT 200').fetchall()
+        return [{'id': r[0], 'sent': r[1], 'fields': json.loads(r[2])} for r in rows]
+
+    def save_composed(self, row_id, fields, ts, sent=None):
+        """Nowy wiersz albo nadpisanie `row_id`. Sam zapis nie kasuje czasu ostatniego nadania."""
+        data = json.dumps(fields, ensure_ascii=False)
+        with self.lock:
+            done = row_id is not None and self.db.execute(
+                'UPDATE composed SET ts=?, sent=coalesce(?, sent), data=? WHERE id=?', (ts, sent, data, row_id)).rowcount
+            if not done:
+                row_id = self.db.execute('INSERT INTO composed(ts, sent, data) VALUES(?,?,?)', (ts, sent, data)).lastrowid
+            self.db.commit()
+        return row_id
+
+    def drop_composed(self, row_id):
+        with self.lock:
+            self.db.execute('DELETE FROM composed WHERE id=?', (row_id,))
             self.db.commit()
 
     def add_frame(self, row):

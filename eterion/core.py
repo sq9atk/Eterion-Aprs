@@ -11,6 +11,7 @@ from . import answer, beacon, bitmap, config as cfg, query, tekst
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
 from .chat import Chat, in_parts, parse, split
+from .composer import Composer
 from .store import FRAME_DAYS, chat_key
 from .decode import decode, finite
 from .digis import Digis, used_hops, real
@@ -84,6 +85,7 @@ class Engine(object):
         self.mail = Mail(self)
         self.bulletins = Bulletins(self)
         self.answers = answer.Answers(self)
+        self.composer = Composer(self)
         self.digis = Digis(store)
         self.own_paths = {}  # treść naszej ramki -> (czas, ścieżka), żeby ocenić jej powrót
         if not self.digis.known:

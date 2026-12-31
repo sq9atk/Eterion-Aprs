@@ -22,6 +22,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `eterion/images.py` przesyłanie obrazków (opis ramek na początku pliku) · `bitmap.py` ich kompresja · `png.py` zapis odebranych do `~/.eterion/obrazki` · `static/czcionka.js` litery na obrazkach
 - `eterion/tekst.py` kompresja długich wiadomości (słownik jest częścią protokołu, nie zmieniać); przesyła je `images.py`, a wiadomości bez kompresji skleja w jedną chmurkę `bubbles` w `static/depesze.js`
 - `eterion/query.py` zapytania APRS (?APRS?, ?APRSP…) i odstępy między nimi · `static/zapytania.js` ich okienko. Na zapytania od innych program sam nie odpowiada
+- `eterion/composer.py` zakładka „Kreator” (`static/kreator.js`): treść ramek APRS z pól, podgląd i zapisane ramki; tylko typy ze specyfikacji, bez depesz i biuletynów
 - `eterion/mail.py` wiadomości mailem przez SMTP. W testach tylko fałszywy serwer, nigdy prawdziwy
 - Podpowiedzi po najechaniu to zwykłe dymki systemu z atrybutu `title`; bez jQuery
 - `eterion/direwolf.py` uruchamia i zatrzymuje Direwolfa razem z radiem; silnik dostaje go tylko w `__main__.py`

@@ -20,6 +20,19 @@ KINDS = {
 WEATHER = ('temperature', 'humidity', 'pressure', 'wind_direction', 'wind_speed', 'wind_gust',
            'rain_1h', 'rain_24h', 'rain_since_midnight')
 ITEM = re.compile(r'^\)([^!_]{3,9})([!_])(.*)$', re.S)
+GRID = re.compile(r'^\[([A-R]{2}[0-9]{2}([A-X]{2})?)\](.*)$', re.S | re.I)  # beacon z lokatorem (dawny typ)
+
+
+def _grid(out, locator, comment):
+    """Środek kwadratu lokatora."""
+    a, b, c, d = locator.upper()[:4]
+    lon, lat = (ord(a) - 65) * 20 - 180 + int(c) * 2, (ord(b) - 65) * 10 - 90 + int(d)
+    if len(locator) == 6:
+        e, f = locator.upper()[4:]
+        lon, lat = lon + (ord(e) - 65 + 0.5) / 12, lat + (ord(f) - 65 + 0.5) / 24
+    else:
+        lon, lat = lon + 1, lat + 0.5
+    out.update(kind='pozycja', lat=round(lat, 6), lon=round(lon, 6), comment=comment.strip())
 
 
 def _endless(value):
@@ -61,6 +74,13 @@ def _decode(frame):
         report = _t_report(out['comment'])
         if report:
             out['telemetry'] = report
+        return out
+    grid = GRID.match(text)
+    if grid:
+        _grid(out, grid.group(1), grid.group(3))
+        return out
+    if text.startswith(('<', '?')):  # możliwości stacji i zapytanie: aprslib ich nie zna
+        out['comment'] = text[1:].strip() if text[0] == '<' else text.strip()
         return out
     item = ITEM.match(text)
     if item:
