@@ -1498,8 +1498,7 @@
   $('beacon').onclick = function () {
     if (noDefaultBeacon()) {
       openSettings('set-beacon');
-      $('beacons-state').textContent = Jezyk.t(config.beacons.length ? 'Zaznacz „Domyślny” przy beaconie, który ma nadawać przycisk na górnej belce'
-        : 'Dodaj beacon i zaznacz przy nim „Domyślny”');
+      beacony.note(config.beacons.length ? 'Nie wybrano domyślnego beacona' : 'Dodaj beacon i zaznacz przy nim „Domyślny”', true);
       return;
     }
     beaconSending = this.disabled = true;

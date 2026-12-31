@@ -39,7 +39,7 @@ window.Beacony = function (app) {
     }));
     on.type = 'checkbox';
     on.checked = b.enabled;
-    on.title = Jezyk.t('Włączony');
+    on.title = Jezyk.t(b.enabled ? 'Włączony – wyłącz' : 'Wyłączony – włącz');
     on.setAttribute('aria-label', Jezyk.t('Włączony') + ': ' + b.call);
     on.oninput = function (e) { e.stopPropagation(); };  // to nie jest pole formularza Ustawień
     on.onchange = function (e) {
@@ -59,9 +59,8 @@ window.Beacony = function (app) {
     var text = open.appendChild(el('span', 'text'));
     var name = text.appendChild(el('b', '', b.call));
     var note = name.appendChild(el('em')), timer = 0;
-    var about = [b.comment, Jezyk.t('minut:') + ' ' + b.minutes, ways(b) || Jezyk.t('wyłączony')];
+    var about = [b.comment, Jezyk.t('interwał: {0}min').replace('{0}', b.minutes), ways(b) || Jezyk.t('wyłączony')];
     text.appendChild(el('small', '', about.filter(Boolean).join(' · ')));
-    open.appendChild(el('span', 'go', '›'));
     open.onclick = function () { show(i); };
     send.type = 'button';
     send.title = Jezyk.t('Nadaj teraz');
@@ -95,7 +94,12 @@ window.Beacony = function (app) {
     var box = $('beacons'), items = list();
     box.textContent = '';
     items.forEach(function (b, i) { box.appendChild(row(b, i)); });
-    $('beacons-state').textContent = items.length ? '' : Jezyk.t('Nie ma żadnego beacona');
+    note(items.length ? '' : 'Nie ma żadnego beacona');
+  }
+  // napis pod listą; `warn` wyróżnia go kolorem, a każde następne odrysowanie listy to zdejmuje
+  function note(text, warn) {
+    $('beacons-state').textContent = text && Jezyk.t(text);
+    $('beacons-state').classList.toggle('uwaga', !!warn);
   }
 
   // --- okienko ---
@@ -185,5 +189,5 @@ window.Beacony = function (app) {
     done(save(items));
   };
 
-  return { draw: draw };
+  return { draw: draw, note: note };
 };

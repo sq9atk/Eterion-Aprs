@@ -13,7 +13,7 @@
   --by: calc(6px * var(--s) + 16px * (var(--u) - 1)); --bx: calc(12px * var(--s) + 10px * (var(--u) - 1));
   --side: calc(375px * var(--ms, 1)); --side-h: 45%;
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
-  --bar: #12303b; --ramka: #e2e2e2; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e;
+  --bar: #12303b; --ramka: #e2e2e2; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e; --uwaga: #b35300;
   --dek-ok: #2e9b3f; --dek-bit: #e0b000; --dek-wiecej: #e0661a;
 }
 * { box-sizing: border-box; }
@@ -283,7 +283,7 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames svg, #frame-filter svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 #frames svg { margin-right: calc(7px * var(--s)); }
 /* klocki dekoderów Direwolfa przy ramce z radia */
-:root.aprsdroid, :root.wojsko, :root.morski, :root.stalowy { --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
+:root.aprsdroid, :root.wojsko, :root.morski, :root.stalowy { --uwaga: #ffc857; --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
 .dekodery { float: right; margin: 0 calc(28px * var(--u) - 12px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
 .flag + .dekodery, .raw .dekodery { margin-right: 0; }  /* bez chorągiewki zostaje po niej miejsce, żeby klocki stały równo */
 #frames .dekodery svg, .raw .dekodery svg { height: calc(10px * var(--u)); margin: 0; vertical-align: -1px; stroke: none; }
@@ -472,6 +472,7 @@ header button { flex: none; }
 #packets .nadany small { color: var(--radio); }
 #beacons { list-style: none; margin: 0; padding: 0; }
 #beacons li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+#beacons-state.uwaga { color: var(--uwaga); font-weight: 600; }
 #beacons li .on { flex: none; width: calc(18px * var(--u, 1)); margin: 0 calc(10px * var(--s)) 0 0; }
 #beacons li .domyslny { flex: none; margin: 0 calc(8px * var(--s)); font-size: calc(12.5px * var(--t)); color: var(--dim); white-space: nowrap; cursor: pointer; }
 #beacons li button { flex: 1; display: flex; align-items: center; min-width: 0; padding: calc(8px * var(--s)) calc(4px * var(--s)); border: 0; border-radius: 0; background: none; color: inherit; text-align: left; }
@@ -481,14 +482,13 @@ header button { flex: none; }
 #beacons .text em { margin-left: calc(10px * var(--s)); font-family: "Barlow", "DejaVu Sans", sans-serif; font-style: normal; }
 #beacons .text small { display: block; color: var(--dim); overflow-wrap: anywhere; }
 #beacons li .pakiety, #beacons li .del { flex: none; justify-content: center; min-width: calc(36px * var(--u)); padding: calc(6px * var(--s)) 0; border: 0; background: none; color: var(--dim); }
-#beacons li .del:hover { color: var(--bad); }
+#beacons li .del:hover { background: var(--btn-line, var(--line)); color: var(--ink); }
 #beacons .pakiety .ico { display: block; width: calc(18px * var(--u)); height: calc(18px * var(--u)); }
 /* jak piorun na górnej belce: kolory głównego przycisku z motywu, po nadaniu szary z sekundami */
 #beacons li .send { flex: none; justify-content: center; min-width: calc(40px * var(--u)); padding: calc(5px * var(--s)) calc(12px * var(--s)); border-radius: 3px; background: var(--go, #ffb454); color: var(--go-ink, #14262d); font-weight: 800; }
 .wojsko #beacons li .send { background: #bdb9a1; color: #14180a; }
 #beacons li .send:disabled { opacity: .55; }
 #beacons .send .ico { display: block; width: calc(16px * var(--u)); height: calc(16px * var(--u)); margin: 0 auto; fill: currentColor; stroke: none; }
-#beacons .go { flex: none; font-size: calc(22px * var(--t)); color: var(--dim); }
 #beacon-add { margin-top: calc(8px * var(--s)); }
 #beacon-dialog .dialog { width: calc(780px * var(--m)); }
 #beacon-dialog .cols { display: flex; flex-wrap: wrap; margin: 0 calc(-8px * var(--s)); }
