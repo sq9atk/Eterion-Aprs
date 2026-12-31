@@ -41,15 +41,18 @@ window.Sciezki = function (app) {
     draw(null);
     if (was.veil) { was.veil.classList.remove('na-mapie'); was.button.focus(); }
   }
-  // drugie kliknięcie zdejmuje; okienko, które zasłania mapę, chowa się do „Wróć do okienka”
+  // drugie kliknięcie zdejmuje; okienko, które zasłania mapę, chowa się do „Wróć do okienka”,
+  // chyba że ścieżka idzie na jego własną mapkę (`mini`)
   function pin(button, args) {
     var same = pinned && pinned.button === button;
     unpin();
     if (same) return;
-    pinned = { args: args, button: button, veil: button.closest('.veil') };
+    var mini = args[3];
+    pinned = { args: args, button: button, veil: !mini && button.closest('.veil') };
     button.setAttribute('aria-pressed', 'true');
     if (pinned.veil) { pinned.veil.classList.add('na-mapie'); back.hidden = false; back.focus(); }
     draw(args);
+    if (mini) mini.map.getContainer().scrollIntoView({ block: 'nearest' });  // w wąskim oknie mapka leży pod listą
   }
   function mapButton(args) {
     var b = el('button', 'na-mapie-guzik'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), shape = document.createElementNS(svg.namespaceURI, 'path');
@@ -76,8 +79,8 @@ window.Sciezki = function (app) {
     };
     return b;
   }
-  // `beacon`: pole beacona, więc bez znaczka „domyślna”, który dotyczy depesz
-  function pathPicker(after, input, peerOf, beacon) {
+  // `miniOf`: pole beacona. Daje mapkę jego okienka, a znaczek „domyślna”, który dotyczy depesz, odpada
+  function pathPicker(after, input, peerOf, miniOf) {
     var box = el('div', 'paths'), toggle = el('button', 'main', Jezyk.t('Dostępne ścieżki')), list = el('div', 'list');
     toggle.type = 'button';
     list.hidden = true;
@@ -104,13 +107,13 @@ window.Sciezki = function (app) {
           var b = el('button'), digi = part[0] === 'heard' && item.digis.length === 1 && data.digis[item.path];
           b.type = 'button';
           b.appendChild(el('b', '', item.path || Jezyk.t('bez digi')));
-          if (!beacon && item.path === data.default) b.appendChild(el('em', '', Jezyk.t('domyślna')));
+          if (!miniOf && item.path === data.default) b.appendChild(el('em', '', Jezyk.t('domyślna')));
           if (digi && digi.wide1) b.appendChild(el('em', '', 'WIDE1-1'));
           if (digi && digi.widen) b.appendChild(el('em', '', 'WIDE2'));
           var first = firstDigi(item, data.digis);
           if (first) b.appendChild(first);
           b.appendChild(el('small', '', pathNote(item, part[0])));
-          var args = [item, data.digis, peer], row = el('div', 'row');
+          var args = [item, data.digis, peer, miniOf && miniOf()], row = el('div', 'row');
           b.onmouseenter = b.onfocus = function () { draw(args); };
           b.onmouseleave = b.onblur = function () { draw(pinned && pinned.args); };
           b.onclick = function () {

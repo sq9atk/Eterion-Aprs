@@ -301,8 +301,8 @@ nav b { font-weight: normal; color: var(--dim); }
 .ciasne .filters .okres { font-size: 0; }  /* w małym oknie zostaje samo pole wyboru */
 #frame-filter .okres { display: block; margin-bottom: calc(6px * var(--s)); }
 #frame-text { width: 100%; margin-bottom: calc(6px * var(--s)); padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
-#frame-filter div button { margin: 0 calc(5px * var(--s)) calc(5px * var(--s)) 0; }
-#frame-filter button[aria-pressed=false] { background: none; border-style: dashed; color: var(--dim); text-decoration: line-through; opacity: .65; }
+#frame-filter [role=group] { color: var(--ink); }
+#frame-filter [role=group] label { display: inline-block; margin: 0 calc(14px * var(--s)) calc(5px * var(--s)) 0; white-space: nowrap; cursor: pointer; }
 #filter-all { padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; font-size: inherit; }
 #frames-new { position: sticky; top: calc(8px * var(--u)); z-index: 1; display: block; height: calc(34px * var(--m)); margin: 0 auto calc(-34px * var(--m)); box-shadow: 0 2px 10px #0004; }
 #frames-more { margin: 0; padding: calc(12px * var(--s)); text-align: center; color: var(--dim); }
@@ -506,6 +506,7 @@ header button { flex: none; }
 #beacon-dialog .cols > div { flex: 1 1 calc(300px * var(--t)); min-width: 0; padding: 0 calc(8px * var(--s)); }
 #beacon-map { position: relative; z-index: 0; height: 240px; min-height: 240px; margin-bottom: calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; }
 .beacon-mark { line-height: 0; }
+.path-mark span { position: absolute; transform: translate(-50%, -50%); padding: 0 calc(4px * var(--s)); border: 2px solid #e8590c; border-radius: 3px; background: #fff; color: #000; font: 600 calc(12px * var(--t)) 'IBM Plex Mono', monospace; white-space: nowrap; }
 #beacon-dialog input[name=call], #beacon-dialog input[name=path] { text-transform: uppercase; }
 #chat-new { display: flex; padding: calc(10px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); }
 #chat-new .main { white-space: nowrap; }
@@ -725,7 +726,6 @@ summary { cursor: pointer; }
 .aprsdroid #frames .path { color: #b0b080; }
 .aprsdroid #frames code, .aprsdroid .raw { color: #8080e8; }
 .aprsdroid #frames .nadane code { color: #1fd11f; }
-.aprsdroid #frame-filter button[aria-pressed=false] { background: none; }
 .aprsdroid #filter-all, .aprsdroid #messages small button, .aprsdroid #messages .rozwin, .aprsdroid #bulletins small button { border: 0; background: none; }
 .aprsdroid #chats button { background: transparent; }
 .aprsdroid #chats button:hover { background: #12404f; }

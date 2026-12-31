@@ -953,7 +953,7 @@
   function kindOf(f) { return f.weather ? 'pogoda' : f.kind; }
   function frameShown(f) { return recent(f.ts) && !hiddenKinds[f.source] && !hiddenKinds[kindOf(f)] && matches(f.raw, frameText); }
   function drawFilter() {
-    document.querySelectorAll('[data-hide]').forEach(function (b) { b.setAttribute('aria-pressed', !hiddenKinds[b.dataset.hide]); });
+    document.querySelectorAll('[data-hide]').forEach(function (b) { b.checked = !hiddenKinds[b.dataset.hide]; });
     $('filter-all').hidden = !frameText && !Object.keys(hiddenKinds).length;
   }
   function setFilter(hidden) {
@@ -972,13 +972,16 @@
     $('frames').textContent = '';
     moreFrames();
   }
-  $('frame-filter').onclick = function (e) {
-    var b = e.target.closest('button');
-    if (!b) return;
-    if (b.id === 'filter-all') { clearTimeout(frameTextTimer); $('frame-text').value = frameText = ''; }
-    var next = b.id === 'filter-all' ? {} : Object.assign({}, hiddenKinds);
-    if (b.dataset.hide) { if (next[b.dataset.hide]) delete next[b.dataset.hide]; else next[b.dataset.hide] = 1; }
+  $('frame-filter').onchange = function (e) {
+    var box = e.target, next = Object.assign({}, hiddenKinds);
+    if (!box.dataset.hide) return;  // pole szukania i czas mają własną obsługę
+    if (box.checked) delete next[box.dataset.hide]; else next[box.dataset.hide] = 1;
     setFilter(next);
+  };
+  $('filter-all').onclick = function () {
+    clearTimeout(frameTextTimer);
+    $('frame-text').value = frameText = '';
+    setFilter({});
   };
   (localStorage.getItem('ukryte') || '').split(',').forEach(function (k) { if (k) hiddenKinds[k] = 1; });
   drawFilter();
