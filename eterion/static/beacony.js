@@ -132,7 +132,7 @@ window.Beacony = function (app) {
     var config = app.config(), items = list(), base = config.call.split('-')[0];
     var taken = items.some(function (x) { return x.call === config.call; });  // nowy dostaje znak stacji, jeżeli jest wolny
     var b = items[i] || { call: taken ? base : config.call, symbol: '/-', comment: '', path: config.path,
-      minutes: 30, radio: true, net: true, enabled: true, messages: true, lat: config.lat, lon: config.lon };
+      minutes: 30, radio: true, net: true, enabled: true, messages: true, answer: true, lat: config.lat, lon: config.lon };
     edited = i;
     form.reset();
     app.setCall(fields.call, fields.ssid, b.call);
@@ -172,12 +172,18 @@ window.Beacony = function (app) {
     var entry = { call: app.getCall(fields.call, fields.ssid).toUpperCase(), comment: fields.comment.value, path: fields.path.value,
       minutes: fields.minutes.value, symbol: fields.symbol.value, passcode: foreign() ? fields.passcode.value.trim() : '',
       radio: fields.radio.checked, net: fields.net.checked, enabled: fields.enabled.checked,
-      messages: fields.messages.checked, answer: fields.answer.checked, lat: at.lat, lon: at.lon, 'default': fields['default'].checked };
+      messages: fields.messages.checked, answer: fields.answer.checked, lat: at.lat, lon: at.lon, 'default': fields['default'].checked,
+      igate: edited >= 0 && !!list()[edited].igate };
     var items = list();
     if (entry['default']) items.forEach(function (x) { x['default'] = false; });  // domyślny jest jeden
     if (edited < 0) items.push(entry); else items[edited] = entry;
     done(save(items));
   };
 
-  return { draw: draw, note: note };
+  // okienko beacona iGate, otwierane z jego sekcji w Ustawieniach
+  function showIgate() {
+    list().forEach(function (b, i) { if (b.igate) show(i); });
+  }
+
+  return { draw: draw, note: note, showIgate: showIgate };
 };

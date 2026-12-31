@@ -24,6 +24,7 @@ DEFAULTS = {
     'aprsis': {'enabled': False, 'host': 'euro.aprs2.net', 'port': 14580, 'radius': 100, 'passcode': ''},
     'path': 'WIDE2-1',  # depesze, biuletyny, zapytania; każdy beacon ma własną
     'transmit': False,
+    'igate': False,  # ramki usłyszane przez radio idą do APRS-IS
     'answer': True,  # znak stacji odpowiada na cudze zapytania; beacony mają własne zaznaczenie
     'remember': True,  # stacje i ramki zostają na listach po zamknięciu programu
     'show_saved': False,  # po uruchomieniu lista ramek pokazuje też te sprzed zamknięcia
@@ -206,7 +207,8 @@ def _beacons(items, main):
             'radio': bool(item.get('radio')), 'net': bool(item.get('net')), 'enabled': bool(item.get('enabled')),
             'messages': bool(item.get('messages', True)),  # odbieraj depesze na ten znak
             'answer': bool(item.get('answer')),  # odpowiadaj na zapytania z tego znaku
-            'default': bool(item.get('default')) and not any(e['default'] for e in out)}  # jego nadaje przycisk na górnej belce
+            'default': bool(item.get('default')) and not any(e['default'] for e in out),  # jego nadaje przycisk na górnej belce
+            'igate': bool(item.get('igate')) and not any(e['igate'] for e in out)}  # włącza się i wyłącza razem z iGate
         if entry['enabled'] and not (entry['radio'] or entry['net']):
             raise ConfigError('Beacon {}: zaznacz eter lub net'.format(call))
         out.append(entry)
@@ -254,6 +256,7 @@ def validate(raw, old=None):
         },
         'path': valid_path(c['path']),
         'transmit': bool(c['transmit']),
+        'igate': bool(c['igate']),
         'answer': bool(c['answer']),
         'remember': bool(c['remember']),
         'show_saved': bool(c['show_saved']),

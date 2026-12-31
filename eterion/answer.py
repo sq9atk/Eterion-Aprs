@@ -42,7 +42,7 @@ class Answers(object):
             for me in self.calls():
                 self._add(now, random.uniform(5, 30), ('APRS', None, me), GENERAL_GAP, me, self._position(me), source)
             return
-        # ?IGATE? i ?WX? zostają bez odpowiedzi: program nie jest bramką ani stacją pogodową
+        # ?IGATE? i ?WX? zostają bez odpowiedzi: program nie liczy tego, co przekazał, i nie jest stacją pogodową
         parsed = parse(text)
         if not parsed or parsed[1] != 'tekst' or parsed[3] or not parsed[2].startswith('?'):
             return

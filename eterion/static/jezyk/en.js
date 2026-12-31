@@ -1,4 +1,8 @@
 window.JEZYK_EN = {
+  "iGate (z eteru do netu)": "iGate (radio to internet)",
+  "Przekazuj do internetu ramki usłyszane przez radio": "Forward frames heard on the radio to the internet",
+  "Działa przy włączonym radiu i APRS-IS z passcode oraz zgodzie na nadawanie. Z internetu w eter nic nie idzie.": "Needs the radio, APRS-IS with a passcode and permission to transmit. Nothing goes from the internet to the air.",
+  "Beacon iGate: znak, ikona, miejsce": "iGate beacon: callsign, icon, position",
   "Eterion APRS": "Eterion APRS",
   "Ustawienia mojej stacji": "My station settings",
   "Direwolf": "Direwolf",

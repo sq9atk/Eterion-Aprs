@@ -1256,6 +1256,7 @@
     if (window.Jezyk && Jezyk.set(c.lang || 'en')) { location.reload(); return; }
     drawBlocked();
     beacony.draw();
+    $('igate-beacon').hidden = !c.beacons.some(function (b) { return b.igate; });
     $('own').textContent = c.call || 'Eterion APRS';
     fillSettings();
     $('passcode-call').textContent = c.call ? '(' + c.call.split('-')[0] + ')' : '';
@@ -1557,6 +1558,7 @@
     callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini,
     packets: function (url) { depesze.packets(url); }
   });
+  $('igate-beacon').onclick = beacony.showIgate;
 
   // --- kreator ramek ---
 

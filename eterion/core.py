@@ -7,7 +7,7 @@ import threading
 import time
 import traceback
 
-from . import answer, beacon, bitmap, config as cfg, query, tekst
+from . import answer, beacon, bitmap, config as cfg, igate, query, tekst
 from .ax25 import Frame, FrameError, parse_tnc2
 from .bulletin import Bulletins
 from .chat import Chat, in_parts, parse, split
@@ -72,6 +72,7 @@ class Engine(object):
         self.beacon_links = {}  # znak bez SSID -> BeaconLink, dla beaconów z innym znakiem niż stacja
         self.states = {}
         self.recent = {}
+        self.gate = igate.Gate()
         self._next_forget = 0
         self.listeners = []
         self._stop = threading.Event()
@@ -172,7 +173,7 @@ class Engine(object):
         unset = not old['call'] or old['lat'] is None
         if unset and not old['beacons'] and call and None not in (raw.get('lat'), raw.get('lon')):
             return [{'call': call, 'lat': raw['lat'], 'lon': raw['lon'], 'path': raw.get('path', old['path']),
-                     'radio': True, 'net': True}]
+                     'radio': True, 'net': True, 'answer': True}]
         for item in old['beacons']:
             if item['call'] == old['call']:
                 if call:
@@ -181,8 +182,28 @@ class Engine(object):
                     raise cfg.ConfigError('Beacon {} nadaje znakiem stacji. Najpierw go wyłącz albo usuń'.format(item['call']))
                 if (item['lat'], item['lon']) == (old['lat'], old['lon']) and None not in (raw.get('lat'), raw.get('lon')):
                     item = dict(item, lat=raw['lat'], lon=raw['lon'])
+            elif item['igate'] and call and cfg.base(item['call']) == cfg.base(old['call']):
+                item = dict(item, call=cfg.base(call) + item['call'][len(cfg.base(item['call'])):])
             out.append(item)
         return out
+
+    def _igate_beacons(self, raw):
+        """Lista beaconów po włączeniu albo wyłączeniu iGate. Jego beacon włącza się razem z nim; gdy go nie ma,
+        powstaje: główny znak z wolnym SSID (najpierw -10), pozycja stacji przesunięta o ok. 40 m."""
+        on, items = bool(raw['igate']), [dict(b) for b in raw['beacons']]
+        mine = [b for b in items if b.get('igate')]
+        if mine:
+            mine[0]['enabled'] = on
+        elif on:
+            call = str(raw.get('call') or '').strip().upper()
+            if not call or raw.get('lat') is None or raw.get('lon') is None:
+                raise cfg.ConfigError('Najpierw wpisz znak i wskaż pozycję stacji')
+            taken = set(str(b['call']).upper() for b in items) | {call}
+            names = ['{}-{}'.format(cfg.base(call), n) for n in [10] + list(range(1, 16))]
+            items.append({'call': next(n for n in names if n not in taken), 'symbol': 'R&', 'comment': 'iGate Eterion',
+                          'lat': float(raw['lat']) + 0.00036, 'lon': float(raw['lon']), 'path': raw.get('path', ''),
+                          'radio': True, 'net': True, 'enabled': True, 'answer': True, 'igate': True})
+        return items
 
     def beacon_frames(self, call):
         """Ostatnie nadane ramki beacona o znaku `call`, bez depesz i innych ramek tego znaku."""
@@ -199,6 +220,8 @@ class Engine(object):
                 raw = dict(raw, blocked=self.config['blocked'])
                 if 'beacons' not in raw:
                     raw['beacons'] = self._beacons_after(raw)
+                if bool(raw.get('igate')) != self.config['igate']:
+                    raw['beacons'] = self._igate_beacons(raw)
             new = cfg.validate(raw, self.config)
             old, self.config = self.config, new
             if self.config_path:
@@ -992,6 +1015,14 @@ class Engine(object):
                 parsed[0] in self.message_calls() or parsed[0] in self.answers.calls()):
             self.on_frame(source, frame)
 
+    def _to_net(self, frame, now):
+        """iGate: ramka z eteru do APRS-IS. Bez zgody na nadawanie i przyjętego passcode nic nie idzie."""
+        c, link = self.config, self.links.get('aprsis')
+        if c['igate'] and c['transmit'] and getattr(link, 'verified', False):
+            line = self.gate.line(frame, c['call'], self._own_calls(), now)
+            if line:
+                link.write(line)
+
     def on_frame(self, source, frame):
         now = time.time()
         report = decode(frame)
@@ -999,6 +1030,8 @@ class Engine(object):
         if source == 'radio' and self.reception and self.config['direwolf']['host'] in LOCAL:
             row.update(self.reception.of(row['raw']))
         with self.lock:
+            if source == 'radio':
+                self._to_net(frame, now)
             key = (report['sender'], frame.info if 'gate' not in report else frame.info.partition(b':')[2])
             if now >= self._next_forget:  # nie przy każdej ramce: przy dużym ruchu to tysiące wpisów
                 self._next_forget = now + DUPLICATE_SECONDS

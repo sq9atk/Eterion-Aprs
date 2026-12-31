@@ -194,8 +194,8 @@ class AgwLink(Link):
 class AprsIsLink(Link):
     """APRS-IS. Bez passcode tylko odbiór (-1); z passcode, gdy serwer go przyjmie, także nadawanie.
 
-    Nadaje wyłącznie ramki własnego znaku z dowolnym SSID (tyle obejmuje passcode; tak wychodzą beacony),
-    więc nie da się nim przekazać do internetu cudzych ramek z radia: panel nie jest bramką (iGate).
+    `send` nadaje wyłącznie ramki własnego znaku z dowolnym SSID (tyle obejmuje passcode; tak wychodzą beacony).
+    Cudze ramki z radia idą tędy tylko przy włączonym iGate (`write`, wiersze z igate.py).
     """
 
     source = 'aprsis'
@@ -218,7 +218,10 @@ class AprsIsLink(Link):
         """Nadaje ramkę własnej stacji. Ścieżka radiowa nie ma w internecie sensu, więc idzie TCPIP*."""
         if frame.src.split('-')[0] != self.call.split('-')[0] or b'\r' in frame.info or b'\n' in frame.info:
             return False
-        line = '{}>{},TCPIP*:'.format(frame.src, frame.dst).encode('ascii') + frame.info + b'\r\n'
+        return self.write('{}>{},TCPIP*:'.format(frame.src, frame.dst).encode('ascii') + frame.info + b'\r\n')
+
+    def write(self, line):
+        """Gotowy wiersz do serwera; tylko po przyjętym passcode."""
         with self._lock:
             if self._sock is None or not self.ready or not self.verified:
                 return False
