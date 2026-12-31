@@ -1497,7 +1497,7 @@
   $('beacon').onclick = function () {
     if (noDefaultBeacon()) {
       openSettings('set-beacon');
-      beacony.note(config.beacons.length ? 'Nie wybrano domyślnego beacona' : 'Dodaj beacon i zaznacz przy nim „Domyślny”', true);
+      beacony.note(config.beacons.length ? 'Nie wybrano domyślnego beacona' : 'Utwórz nowy beacon i zaznacz przy nim „Domyślny”', true);
       return;
     }
     beaconSending = this.disabled = true;

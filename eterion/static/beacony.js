@@ -140,7 +140,7 @@ window.Beacony = function (app) {
     icons.show(b.symbol);
     $('beacon-symbols').open = false;
     $('beacon-delete').hidden = i < 0;
-    $('beacon-dialog-title').textContent = Jezyk.t(i < 0 ? 'Dodaj beacon' : 'Beacon');
+    $('beacon-dialog-title').textContent = Jezyk.t(i < 0 ? 'Utwórz nowy beacon' : 'Beacon');
     status.textContent = '';
     dialog.hidden = false;
     form.scrollTop = 0;
