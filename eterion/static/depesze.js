@@ -30,14 +30,11 @@ window.Depesze = function (app) {
     if (s.state === 'zapowiedz') return Jezyk.t('obrazek (części: {0}), czeka na odpowiedź').replace('{0}', s.count);
     return Jezyk.t('depesza, czeka na potwierdzenie') + (s.tries ? Jezyk.t(', próba {0} z 5').replace('{0}', s.tries) : '');
   }
-  // „od ZNAK do ZNAK” według ostatniej depeszy; mój znak beacona na czerwono
+  // najpierw znak, jako który jestem w tej rozmowie (beacona na czerwono), potem rozmówca
   function title(box, c) {
-    var mine = c.mine || app.config().call, out = !c.last || c.last.dir === 'out';
-    function call(own) { box.appendChild(own && c.mine ? el('span', 'adresat', mine) : document.createTextNode(own ? mine : c.peer)); }
-    box.appendChild(el('small', '', Jezyk.t('od') + ' '));
-    call(out);
-    box.appendChild(el('small', '', ' ' + Jezyk.t('do') + ' '));
-    call(!out);
+    box.appendChild(c.mine ? el('span', 'adresat', c.mine) : document.createTextNode(app.config().call));
+    box.appendChild(el('small', '', ' ↔ '));
+    box.appendChild(document.createTextNode(c.peer));
   }
   function drawChats() {
     var list = Object.keys(chats).map(function (k) { return chats[k]; }), unread = 0, box = document.createDocumentFragment();
