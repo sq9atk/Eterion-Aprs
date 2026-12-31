@@ -337,13 +337,13 @@ def zakladka(st, nazwa):
     st.klik('[data-tab=%s]' % nazwa, .8)
 
 
-def ustawienia(st, sekcja, nazwa, wys=None):
+def ustawienia(st, sekcja, nazwa, wys=None, do=None):
     st.js('document.querySelectorAll("#tab-settings details.section").forEach(d=>d.open=d.id===%s)' % json.dumps('set-' + sekcja))
     time.sleep(.7)
     st.js('document.querySelector("#set-%s").scrollIntoView()' % sekcja)
     if sekcja == 'serwer':  # przyciski tej kopii są zablokowane, a opis podaje katalog tymczasowy
         st.js('document.querySelectorAll("#set-serwer button").forEach(b=>b.disabled=false);document.querySelectorAll("#set-serwer [id$=-info]").forEach(e=>e.textContent="")')
-    st.zrzut(nazwa, '#set-' + sekcja, wys, margines=8)
+    st.zrzut(nazwa, '#set-' + sekcja, wys, margines=8, do=do)
 
 
 def wyglad(st, motyw='jasny', mapa='online', ton='jasna', cien='0', temp=False):
@@ -450,10 +450,11 @@ def okienka(st):
     for pole, w in (('aprsis.host', 'euro.aprs2.net'), ('aprsis.port', '14580'), ('direwolf.port', '8000')):  # adresy atrap
         st.wpisz('#tab-settings [name="%s"]' % pole, w)
     st.klik('#tab-settings [value=agwpe]')
+    # wpisane przez skrypt adresy atrap to nie „Niezapisane zmiany”
+    st.js('document.querySelectorAll("#tab-settings .zmienione").forEach(e=>{e.classList.remove("zmienione");e.querySelector(".zapis output").textContent=""})')
     for s in ('stacja', 'direwolf', 'aprsis', 'maile', 'mapa-wyglad', 'mapa-opcje', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
-        ustawienia(st, s, 'u-' + s)
+        ustawienia(st, s, 'u-' + s, do='#autostart-info' if s == 'tryb' else None)  # dostęp zdalny ma osobny zrzut
     zakladka(st, 'beacons')
-    st.zrzut('u-beacon', '#tab-beacons', margines=8)
     st.js('document.querySelector("#beacons li button").click()')
     st.napis('#beacon-dialog', 'Available paths' if EN else 'Dostępne ścieżki', 1.5)
     st.zrzut('podpowiedzi', '#beacon-dialog .dialog', margines=8)
@@ -463,10 +464,10 @@ def okienka(st):
     zakladka(st, 'beacons')
     st.klik('#beacon-add', 2.5)
     st.wpisz('#beacon-dialog [name=ssid]', '13')
-    st.wpisz('#beacon-dialog [name=comment]', 'Stacja pogodowa na dachu')
+    st.wpisz('#beacon-dialog [name=comment]', 'Weather station on the roof' if EN else 'Stacja pogodowa na dachu')
     st.zrzut('beacon-okno', '#beacon-dialog .dialog')
     st.klik('#beacon-dialog .row button.main', 1.5)
-    st.zrzut('u-beacony', '#tab-beacons', margines=8)
+    st.zrzut('u-beacony', '#tab-beacons', margines=8, do='#beacon-add')
     zakladka(st, 'settings')
     st.klik('#map-open')
     st.zrzut('wielkosci', '#map-window')
@@ -731,7 +732,7 @@ try:
         'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'transmit': True, 'map': 'online', 'theme': 'jasny', 'map_tone': 'jasna',
         'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': kp},
         'aprsis': {'enabled': True, 'host': '127.0.0.1', 'port': ip, 'radius': 100, 'passcode': ''},
-        'beacons': [{'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'enabled': True, 'radio': True, 'net': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - home station' if EN else 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}]})
+        'beacons': [{'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'enabled': True, 'radio': True, 'net': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - home station' if EN else 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1', 'default': True}]})
     atrapy = os.path.join(TMP, 'bin')
     os.makedirs(atrapy)
     for n, t in (('ssh', SSH), ('ssh-keyscan', KEYSCAN)):

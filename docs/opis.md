@@ -6,7 +6,7 @@ Skrót i zrzuty ekranu: [README](../README.md). Z obrazkami: [instrukcja PDF](in
 
 1. Uruchom Direwolfa. Program łączy się z portem 8000 (AGWPE).
 2. W Ustawieniach wpisz znak i wskaż swoją stację na mapie.
-3. Mapa jest od razu: wektorowa, wbudowana w program. Na słabym komputerze płynniej przesuwa się prosta. Dokładniejszą z ulicami (około 1,5 GB, wymaga internetu, raz) można pobrać w Ustawieniach, w sekcji „Mapa”.
+3. Mapa jest od razu: wektorowa, wbudowana w program. Na słabym komputerze płynniej przesuwa się prosta. Dokładniejszą z ulicami (około 1,5 GB, wymaga internetu, raz) można pobrać w Ustawieniach, w sekcji „Mapa - opcje”.
 
 ## Bez internetu
 
@@ -14,14 +14,14 @@ Po instalacji program działa bez sieci: mapy prosta i wektorowa, ikony, obrazki
 
 ## Radio i internet jednocześnie
 
-Gdy radio jest włączone, a w sekcji „APRS-IS (internet)” jest passcode, własne ramki (beacon, depesze, potwierdzenia, biuletyny i obrazki) idą jednocześnie w eter i prosto do APRS-IS. W zakładce „Ramki” widać obie. Zapytanie do wszystkich idzie tylko w eter. Program nie jest bramką: cudzych ramek nie przekazuje w żadną stronę. Gdy Direwolf nie odpowiada, ramki idą samym internetem.
+Gdy radio jest włączone, a w sekcji „APRS-IS” jest passcode, własne ramki (beacon, depesze, potwierdzenia, biuletyny i obrazki) idą jednocześnie w eter i prosto do APRS-IS. W zakładce „Ramki” widać obie. Tymi samymi drogami idą zapytania. Program nie jest bramką: cudzych ramek nie przekazuje w żadną stronę. Gdy Direwolf nie odpowiada, ramki idą samym internetem.
 
 ## Praca bez radia, przez internet
 
 Program może działać sam przez APRS-IS, jak APRSdroid na telefonie:
 
 1. W Ustawieniach wpisz znak (z innym numerem po kresce niż na telefonie i pozostałych komputerach) i wskaż stację na mapie.
-2. W sekcji „APRS-IS (internet)” zaznacz „Włącz” i wpisz passcode swojego znaku.
+2. W sekcji „APRS-IS” zaznacz „Włącz” i wpisz passcode swojego znaku.
 3. W sekcji „Radio (Direwolf)” odznacz „Używaj radia”.
 4. W sekcji „Moja stacja” zaznacz „Pozwól nadawać”.
 
@@ -45,13 +45,13 @@ Podziałkę na dole mapy włącza się osobno dla kilometrów i dla mil: Ustawie
 
 „stacje” (nad listą stacji) i „z ostatnich” (w zakładce „Ramki”) to jeden wspólny wybór: stacje na mapie i liście oraz ramki z ostatnich 10, 30, 60 albo 120 minut lub 24 godzin. „ślady” osobno ograniczają kreski na mapie (od 10 minut do 1 dnia); kreska zaczyna się od ostatniego punktu sprzed wybranego okresu. „Przypnij filtry na listach” (Ustawienia → Wygląd i język) zostawia filtry na górze przy przewijaniu.
 
-Po najechaniu na stację pokazuje się jeden dymek: chmurka z danymi, sam znak albo nic (Ustawienia → Mapa - opcje → „Po najechaniu na stację”).
+Po najechaniu na stację pokazuje się jeden dymek: chmurka z danymi, sam znak albo nic (Ustawienia → Mapa - opcje → „Po najechaniu myszką na stację pokaż”).
 
 Czerwona chorągiewka przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Ustawienia → Flood) przenosi mapę na tę stację.
 
 Enter w polu „Znak” (z lupką, na górnej belce) otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
 
-Okienka programu („Wyślij obrazek”, zapytania i „Ustawienia dodatkowe”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
+Okienka programu („Wyślij obrazek”, zapytania, „Interfejs” i „Mapa”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
 
 ## Wygląd i okno
 
@@ -61,7 +61,7 @@ Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i 
 
 ## Powiększanie
 
-Wielkości zmienia się w Ustawieniach i widać je od razu. Otwiera je w osobnym okienku przycisk „Ustawienia dodatkowe” w sekcji „Wygląd” albo „Mapa”. Część „Interfejs”: tekst, listy (litery na listach w zakładkach, razem z depeszami i monitorem), elementy, odstępy, górna belka i pasek statusu. Część „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora). Okienko zostaje otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz”: ten w okienku tylko je, a ten w Ustawieniach razem z resztą; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
+Wielkości zmienia się w Ustawieniach i widać je od razu. Przycisk „Ustawienia dodatkowe” w sekcji „Wygląd i język” otwiera okienko „Interfejs”, a w sekcji „Mapa - wygląd” okienko „Mapa”; oba mogą być otwarte obok siebie. „Interfejs”: tekst, listy (litery na listach w zakładkach, razem z depeszami i monitorem), elementy, odstępy, górna belka i pasek statusu. „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora). Okienka zostają otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz” w okienku, każde swoje; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
 
 „100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia wielkości zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 
@@ -70,8 +70,10 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 ## Nadawanie
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól nadawać” w sekcji „Moja stacja”; dotyczy eteru i netu.
-- Beacon co ustalony czas jest na początku wyłączony. Beacon ze znakiem stacji pojawia się na liście w Ustawieniach → Beacony po pierwszym zapisaniu znaku i pozycji; można go włączyć, zmienić albo usunąć jak każdy inny, a drogi „eter” i „net” (APRS-IS, z passcode) wybiera się osobno. Jeden beacon można oznaczyć jako „Domyślny”: nadaje go piorun na górze i z jego znaku domyślnie pisze się depesze. Bez niego piorun nadaje beacon ze znakiem stacji, a gdy takiego nie ma, pierwszy z listy, tymi samymi drogami; gdy żadna nie jest zaznaczona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
+- Beacon co ustalony czas jest na początku wyłączony. Beacon ze znakiem stacji pojawia się w zakładce „Beacony” po pierwszym zapisaniu znaku i pozycji; można go włączyć, zmienić albo usunąć jak każdy inny, a drogi „eter” i „net” (APRS-IS, z passcode) wybiera się osobno. Jeden beacon można oznaczyć jako „Domyślny”: nadaje go piorun na górze. Bez niego piorun otwiera zakładkę „Beacony” i prosi o zaznaczenie. Piorun nadaje drogami zaznaczonymi w beaconie, a gdy żadna nie jest zaznaczona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
 - Przy każdym beaconie „Odbieraj depesze” (domyślnie włączone) sprawia, że wiadomości na jego znak trafiają do rozmów, a potwierdzenie i odpowiedź wychodzą z tego znaku. Znak nadawcy („Od”) wybiera się w okienku „Nowa rozmowa”. Obrazki i kompresja tekstu działają tylko ze znakiem stacji.
+- Na cudze zapytania APRS program odpowiada sam, tą drogą, którą przyszło pytanie, gdy nadawanie jest włączone. Znak stacji ma pole „Odpowiadaj na zapytania innych stacji” (Ustawienia → Moja stacja, domyślnie włączone), a każdy pozostały beacon własne „Odpowiadaj na zapytania” (domyślnie wyłączone). Na pytanie do wszystkich odpowiada najwyżej raz na 5 minut, na to samo pytanie tej samej stacji raz na 30 sekund, łącznie najwyżej 10 razy na minutę. Zapytań o bramki i pogodę nie obsługuje.
+- W depeszach bez kompresji, biuletynach i opisie beacona polskie litery są zawsze zamieniane (ż na z).
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
 
@@ -81,9 +83,9 @@ Ikonę swojej stacji na mapach wybiera się z listy wszystkich symboli APRS z po
 
 ## Ścieżki i biuletyny
 
-Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w Ustawieniach → Beacony (otwiera je też przycisk „Beacon” na górze), a ścieżkę depesz w Ustawieniach → Radio (Direwolf); tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
+Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w zakładce „Beacony”, w oknie beacona (zakładkę otwiera też przycisk „Beacon” na górze), a ścieżkę depesz w Ustawieniach → Radio (Direwolf); tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
 
-Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Dostępne ścieżki”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
+Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Dostępne ścieżki”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie, a przycisk z mapką zostawia ją tam. Przy włączonym radiu „Odpytaj” nadaje po potwierdzeniu zapytanie ?APRS? przez digi i przez 2 minuty odświeża listę.
 
 Sekcja Ustawienia → O APRS opisuje APRS w praktyce i ścieżki WIDE oraz mówi, przez które digi (lokalne czy regionalne) przejdzie ramka z każdą z nich.
 
@@ -137,7 +139,7 @@ W Ustawieniach → Flood → Blokady (albo przyciskiem „Zablokuj” w szczegó
 
 ## Tryby pracy
 
-Tryb wybiera się w Ustawieniach → „Tryb pracy i autostart” (otwiera je też pole „Tryb pracy” na dolnym pasku) albo prawym przyciskiem na ikonie „Eterion APRS” i „Tryb pracy”. Wybór jest w jednym okienku i działa od razu po kliknięciu, bez ponownego uruchamiania programu. „Jako interfejs” pyta o dane serwera tylko za pierwszym razem albo gdy nie może się połączyć; żeby zmienić serwer, rozwiń je strzałką na belce tego trybu. Między „Lokalnie” i „Jako serwer” odbiór się nie przerywa, a po powrocie z interfejsu listy stacji i ramek zaczynają się puste i włączony beacon idzie po chwili.
+Tryb wybiera się w Ustawieniach → „Tryb pracy i dostęp zdalny” (otwiera je też pole „Tryb pracy” na dolnym pasku) albo prawym przyciskiem na ikonie „Eterion APRS” i „Tryb pracy”. Wybór jest w jednym okienku i działa od razu po kliknięciu, bez ponownego uruchamiania programu. „Jako interfejs” pyta o dane serwera tylko za pierwszym razem albo gdy nie może się połączyć; żeby zmienić serwer, rozwiń je strzałką na belce tego trybu. Między „Lokalnie” i „Jako serwer” odbiór się nie przerywa, a po powrocie z interfejsu listy stacji i ramek zaczynają się puste i włączony beacon idzie po chwili.
 
 Na pasku statusu na dole widać bieżący tryb, a pod nim: w trybie lokalnym i serwer port panelu i liczbę zdalnych okien (otwartych interfejsów z innych komputerów), w trybie interfejs serwer i stan połączenia. Kliknięcie otwiera wybór trybu.
 
@@ -157,7 +159,7 @@ Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w t
 
 ### Dostęp zdalny
 
-Ustawienia → Dostęp zdalny włącza stronę programu dla sieci lokalnej, po haśle, na osobnym porcie (domyślnie o jeden wyższym, zwykle 8074; „Przywróć domyślny” do niego wraca). Program pokazuje adres do wpisania w telefonie. Domyślnie jest to wyłączone. „Włącz dostęp ze świata” wpuszcza także adresy z internetu (port trzeba przekierować na routerze); bez tego wchodzą tylko adresy z sieci prywatnych. Po pięciu błędnych hasłach trzeba odczekać minutę, a zmiana hasła wylogowuje wszystkie urządzenia. Zapisane hasło widać jako kropki. Ten sam adres otwarty na komputerze z programem przenosi na zwykłą stronę lokalną. Dźwięki gra sam telefon, według własnego wyboru w Ustawienia → Dźwięki (na początku depesze i biuletyny), dopóki strona jest na ekranie; po jej otwarciu trzeba raz dotknąć strony. Z telefonu nie da się zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie. Połączenie nie jest szyfrowane, więc z internetu używaj długiego, nigdzie indziej nieużywanego hasła; bezpieczniej jest przez VPN albo SSH.
+Ustawienia → „Tryb pracy i dostęp zdalny”, część „Dostęp zdalny”, włącza stronę programu dla sieci lokalnej, po haśle, na osobnym porcie (domyślnie o jeden wyższym, zwykle 8074; „Przywróć domyślny” do niego wraca). Program pokazuje adres do wpisania w telefonie. Domyślnie jest to wyłączone. „Włącz dostęp ze świata” wpuszcza także adresy z internetu (port trzeba przekierować na routerze); bez tego wchodzą tylko adresy z sieci prywatnych. Po pięciu błędnych hasłach trzeba odczekać minutę, a zmiana hasła wylogowuje wszystkie urządzenia. Zapisane hasło widać jako kropki. Ten sam adres otwarty na komputerze z programem przenosi na zwykłą stronę lokalną. Dźwięki gra sam telefon, według własnego wyboru w Ustawienia → Dźwięki (na początku depesze i biuletyny), dopóki strona jest na ekranie; po jej otwarciu trzeba raz dotknąć strony. Z telefonu nie da się zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie. Połączenie nie jest szyfrowane, więc z internetu używaj długiego, nigdzie indziej nieużywanego hasła; bezpieczniej jest przez VPN albo SSH.
 
 ### Podsłuch radia i ponowne uruchamianie
 
@@ -171,11 +173,11 @@ W Ustawieniach można włączyć przekazywanie depesz do Ciebie na maila przez s
 
 ## Dużo stacji na dużym obszarze
 
-Przy dużym oddaleniu, gdy widać ponad 100 stacji, zamiast ikon i śladów mapa pokazuje kolorowe pola. Kolor mówi, ile stacji jest w polu, a opis kolorów stoi nad podziałką. Barwy są dobrane do kolorów mapy. Własna i wybrana stacja zostają widoczne, a po przybliżeniu wracają zwykłe ikony. Wyłącznik: Ustawienia → Mapa → „Agregacja punktów”.
+Przy dużym oddaleniu, gdy widać ponad 100 stacji, zamiast ikon i śladów mapa pokazuje kolorowe pola. Kolor mówi, ile stacji jest w polu, a opis kolorów stoi nad podziałką. Barwy są dobrane do kolorów mapy. Własna i wybrana stacja zostają widoczne, a po przybliżeniu wracają zwykłe ikony. Wyłącznik: Ustawienia → Mapa - opcje → „Agregacja punktów”.
 
 ## Mapa wektorowa
 
-Ustawienia → Mapa → „Wektorowa”: rysowana wprost na canvasie, bez Leafleta. Pokazuje miejscowości, drogi (z bliska też powiatowe) z numerami i nazwami ulic oraz granicę kraju (Polska z okolicami), z danych z paczki (napisy buduje `tools/mapa_napisy.py`), więc działa bez internetu. Mysz działa tak samo jak na pozostałych mapach. Zmiana z mapy wektorowej lub na nią nie wczytuje strony od nowa.
+Ustawienia → Mapa - wygląd → „Wektorowa”: rysowana wprost na canvasie, bez Leafleta. Pokazuje miejscowości, drogi (z bliska też powiatowe) z numerami i nazwami ulic oraz granicę kraju (Polska z okolicami), z danych z paczki (napisy buduje `tools/mapa_napisy.py`), więc działa bez internetu. Mysz działa tak samo jak na pozostałych mapach. Zmiana z mapy wektorowej lub na nią nie wczytuje strony od nowa.
 
 ## Prosta mapa
 
@@ -199,7 +201,7 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 
 - `eterion` otwiera program we własnym oknie (F11 pełny ekran, F5 odśwież, Ctrl+Q zamknij). Bez bibliotek `python3-gi`, `gir1.2-gtk-3.0` i `gir1.2-webkit2-4.0` otwiera przeglądarkę. Działa jedna kopia: drugie uruchomienie pokazuje to samo okno.
 - Dopóki program działa, przy zegarze jest jego ikona (z kopertą, gdy coś czeka na przeczytanie: czerwoną przy wiadomości, pomarańczową przy biuletynie): kliknięcie otwiera okno, prawy przycisk ma też „Otwórz w przeglądarce”, „Instrukcja PDF” (także po angielsku), „Zminimalizuj” (okno), „Zrestartuj” (program na tym komputerze) i „Zamknij”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
-- „Uruchamiaj Eteriona przy starcie systemu” jest w Ustawieniach, w sekcji „Tryb pracy i autostart”.
+- „Uruchamiaj Eteriona przy starcie systemu” jest w Ustawieniach, w sekcji „Tryb pracy i dostęp zdalny”.
 - `eterion --bez-przegladarki` nie otwiera okna ani przeglądarki
 - `eterion --samo-okno` otwiera tylko okno do działającego programu, `--pelny-ekran` od razu na cały ekran
 - `eterion --tryb serwer` (albo `normalny` dla lokalnego, `interfejs`) uruchamia w tym trybie, bez zapamiętywania
