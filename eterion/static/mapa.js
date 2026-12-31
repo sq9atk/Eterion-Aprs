@@ -163,7 +163,7 @@ window.Mapa = function (app) {
   // przyciski, podziałka i okienko zakładek powstają raz i przechodzą na każdą następną mapę
   function mount() {
     var corner = map.getContainer().querySelector('.leaflet-bottom.leaflet-left');
-    corner.appendChild(gestosc.box);
+    map.getContainer().querySelector('.leaflet-top.leaflet-left').appendChild(gestosc.box);  // na dole stoi podziałka
     corner.appendChild(skala.box);
     drawScale();
     zoomBox.insertBefore(zoomLevel, zoomBox.children[1]);

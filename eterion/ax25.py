@@ -73,6 +73,12 @@ def decode_ax25(data):
     return Frame(_address(addresses[1]), _address(addresses[0]), path, bytes(data[pos + 2:]))
 
 
+def _bare(address):
+    """„-0” to ten sam znak bez końcówki; niektóre bramki mimo to je dopisują."""
+    digi = address.rstrip('*')
+    return digi[:-2] + address[len(digi):] if digi.endswith('-0') else address
+
+
 def parse_tnc2(line):
     """Wiersz z APRS-IS (bajty)."""
     head, sep, info = line.partition(b':')
@@ -81,6 +87,6 @@ def parse_tnc2(line):
         raise FrameError('zły wiersz')
     try:
         fields = rest.decode('ascii').split(',')
-        return Frame(src.decode('ascii'), fields[0], fields[1:], info)
+        return Frame(_bare(src.decode('ascii')), _bare(fields[0]), [_bare(f) for f in fields[1:]], info)
     except UnicodeDecodeError:
         raise FrameError('zły nagłówek')

@@ -20,6 +20,10 @@ class Ax25(unittest.TestCase):
         self.assertEqual((f.src, f.dst, f.path), ('SP3ABC-9', 'APRS', ['SP3YDE-1*', 'WIDE2-1']))
         self.assertEqual(f.info, b'!5224.50N/01655.40E>\xc0\xdb')
 
+    def test_ssid_zero(self):
+        frame = parse_tnc2(b'SQ9ATK-0>APZETR,SP9DLM-0*,qAS,SP9JZ-10:>x')
+        self.assertEqual(frame.tnc2(), 'SQ9ATK>APZETR,SP9DLM*,qAS,SP9JZ-10:>x')
+
     def test_smieci(self):
         for data in (b'', b'abc', RAW[:20], RAW[:28], b'\xff' * 60, RAW.replace(b'\x03\xf0', b'\x00\xf0')):
             self.assertRaises(FrameError, decode_ax25, data)

@@ -265,6 +265,7 @@ var wektorSilnik = (function () {
     var map = {
       corner: {
         top: el('div', 'leaflet-top leaflet-right', controls),
+        topLeft: el('div', 'leaflet-top leaflet-left', controls),
         right: el('div', 'leaflet-bottom leaflet-right', controls),
         left: el('div', 'leaflet-bottom leaflet-left', controls)
       },
