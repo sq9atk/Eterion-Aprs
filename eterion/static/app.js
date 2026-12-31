@@ -1516,7 +1516,12 @@
   }
   // piorun na górnej belce nadaje tylko beacon „Domyślny”; bez niego prowadzi do listy, żeby go zaznaczyć
   function noDefaultBeacon() { return !!config && !config.beacons.some(function (b) { return b['default']; }); }
+  var beaconRed = 0;
   $('beacon').onclick = function () {
+    var button = this;
+    button.classList.add('klik');
+    clearTimeout(beaconRed);
+    beaconRed = setTimeout(function () { button.classList.remove('klik'); }, 1000);
     if (noDefaultBeacon()) {
       openTab('beacons');
       beacony.note(config.beacons.length ? 'Nie wybrano domyślnego beacona' : 'Utwórz nowy beacon i zaznacz przy nim „Domyślny”', true);
