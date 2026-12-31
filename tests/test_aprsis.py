@@ -240,13 +240,12 @@ class AprsIsSendTest(unittest.TestCase):
         self.assertEqual(self.radio.sent, [])  # internet nie kluczuje radia
         self.assertEqual(engine.transmit('>x', ''), ['radio'])
 
-    def test_general_query_only_by_radio(self):
+    def test_general_query_both_ways(self):
         engine = self.both()
         self.ready(engine)
         engine.query('APRS')
-        engine.transmit('>x', '')
-        self.assertEqual(len(self.radio.sent), 2)
-        self.assertEqual(self.server.line(), b'SP3ABC-5>APZETR,TCPIP*:>x')
+        self.assertEqual(len(self.radio.sent), 1)
+        self.assertEqual(self.server.line(), b'SP3ABC-5>APZETR,TCPIP*:?APRS?')
 
     def test_promien_do_20000_km(self):
         self.assertEqual(config.validate({'aprsis': {'radius': '20000'}})['aprsis']['radius'], 20000)

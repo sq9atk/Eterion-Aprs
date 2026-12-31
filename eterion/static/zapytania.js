@@ -25,7 +25,7 @@ window.Zapytania = function (app) {
     var call = app.config().call;
     if (f.source === 'nadane' || f.sender === call) return false;
     if (to) return (f.sender === to || f.name === to) && (f.kind !== 'wiadomosc' || (f.to === call && !!f.text));
-    if (f.source !== 'radio') return false;
+    if (f.source !== 'radio' && app.config().direwolf.enabled) return false;  // bez radia odpowiedź może przyjść tylko z sieci
     if (codes.APRS && ['pozycja', 'status', 'obiekt', 'pogoda'].indexOf(f.kind) >= 0) return true;
     if (codes.IGATE && info(f).charAt(0) === '<') return true;
     return !!codes.WX && (f.kind === 'pogoda' || !!f.weather);
@@ -62,10 +62,11 @@ window.Zapytania = function (app) {
     if (!c || $('query-dialog').hidden) return;
     var radio = c.direwolf.enabled;
     var note = !c.transmit ? Jezyk.t('Nadawanie jest wyłączone w Ustawieniach, więc o nic nie można zapytać.') :
-      !radio && !target ? Jezyk.t('Zapytania ogólne działają tylko przez radio.') :
+      !radio && !target ? Jezyk.t('Pytanie pójdzie tylko przez internet, gdzie odpowiada na nie mało która stacja. Można je powtórzyć po 5 minutach.') :
       !target ? Jezyk.t('Pytanie do wszystkich. Odpowiada wiele stacji naraz, więc każde wymaga drugiego kliknięcia i można je powtórzyć po 5 minutach.') : '';
     $('query-note').textContent = note;
-    var off = !c.transmit || (!radio && !target) || sending;
+    $('query-digi-row').hidden = !!target || !radio;
+    var off = !c.transmit || sending;
     Array.prototype.forEach.call($('query-buttons').children, function (b) { b.disabled = off; });
   }
 

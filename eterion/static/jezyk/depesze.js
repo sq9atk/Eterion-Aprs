@@ -104,7 +104,7 @@ Jezyk.add({
   "Odebrane po zapytaniu (najnowsze u góry)": "Received after the query (newest first)",
   "Czekam na odpowiedź, do 5 minut…": "Waiting for a reply, up to 5 minutes…",
   "Nadawanie jest wyłączone w Ustawieniach, więc o nic nie można zapytać.": "Sending is turned off in Settings, so nothing can be asked.",
-  "Zapytania ogólne działają tylko przez radio.": "General queries work only over radio.",
+  "Pytanie pójdzie tylko przez internet, gdzie odpowiada na nie mało która stacja. Można je powtórzyć po 5 minutach.": "The question will go only over the internet, where few stations answer it. It can be repeated after 5 minutes.",
   "Pytanie do wszystkich. Odpowiada wiele stacji naraz, więc każde wymaga drugiego kliknięcia i można je powtórzyć po 5 minutach.": "Question to everyone. Many stations reply at once, so each one needs a second click and can be repeated after 5 minutes.",
   "Wysyłam…": "Sending…",
   "Wysłano": "Sent",

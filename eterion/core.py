@@ -521,9 +521,7 @@ class Engine(object):
             to = self._peer(to)
         query.check(code, to)
         if to is None:
-            if self.via() != 'radio':
-                raise cfg.ConfigError('Zapytania ogólne nadaje się tylko przez radio')
-            info, path = query.general(code), self.config['path'] if digi else ''
+            info, path = query.general(code), self.config['path'] if digi and self.via() == 'radio' else ''
         else:
             if to == self.config['call']:
                 raise cfg.ConfigError('To Twoja własna stacja')
@@ -536,8 +534,7 @@ class Engine(object):
             left = query.wait(self.queries, code, to, now)
             if left:
                 raise cfg.ConfigError('To zapytanie można znów nadać za {} s'.format(left))
-            # pytanie do wszystkich ma sens tylko w zasięgu radia
-            if not self.transmit(info, path, ways=['radio'] if to is None else None):
+            if not self.transmit(info, path):
                 raise cfg.ConfigError('Brak połączenia z ' + ('Direwolfem' if self.via() == 'radio' else 'APRS-IS'))
             self.queries = dict((k, t) for k, t in self.queries.items() if now - t < query.GENERAL_SAME)
             self.queries[code, to] = now
