@@ -39,6 +39,19 @@
 <div><b>Server and interface</b>The radio in one place, operated from a second computer over SSH.</div>
 <div><b>Stations, weather, order</b>Tracks, sensor readings, paths, a list of too frequent senders, blocking.</div>
 </div>
+<h2>New in version 1.7</h2>
+<ul>
+<li><b>Creator</b>: a new tab for building your own APRS frames, with a preview and saved frames.</li>
+<li><b>iGate</b>: a switch in Settings passes frames heard on the radio to the internet; an iGate beacon can be enabled with it.</li>
+<li><b>Beacons</b>: pictures, long compressed messages and acknowledgements, just like the station call sign; they also answer queries.</li>
+<li><b>Messages</b>: download a chat as text, or delete all chats with one button. Long messages are folded, and pasting a long text turns compression on.</li>
+<li><b>Available paths</b>: one window with a list and a small map for every path field.</li>
+<li><b>Weather and Telemetry</b>: text search and time range, including your own reports.</li>
+<li><b>Frames</b>: filters are checkboxes; saved frames come back at start if you enable it in “My station”.</li>
+<li><b>Map settings</b> are stored with the “Save” button.</li>
+<li><b>Tray icon</b>: “Start with the system” and the manual in the program's language.</li>
+</ul>
+
 <h2>What you need</h2>
 <table>
 <tr><th>System</th><td>Ubuntu from 14.04 to 26.04, including 32-bit. Python 3.4 or newer is part of the system.</td></tr>
@@ -328,7 +341,7 @@ KISSPORT 8001</pre>
 <p>You can enable both routes or just one. The <b>lightning bolt</b> transmits by the same routes, and when none is ticked, by all available ones. A beacon sent over the air may still be carried to the internet by other people's gateways.</p>
 <h2>Several beacons</h2>
 <p>In the <b>Beacons</b> tab the <b>Create new beacon</b> button adds more, e.g. for devices at home; the list holds 11. Each has its own callsign with SSID (the same one cannot be in the list twice), icon, description, path, <b>radio</b> and <b>net</b> choice, position picked on a small map, interval from 10 minutes and an on/off switch. The frame goes out with that callsign as the sender, the first about 30 seconds after enabling; transmitting must be enabled. A beacon with a callsign other than yours goes over <b>net</b> only with the passcode of that callsign; the field appears in the beacon window once you enter the callsign. In the list, the icon with lines shows the sent frames.</p>
-<p><b>Messages to a beacon callsign:</b> while a beacon is enabled and has <b>Receive messages</b> ticked (the default), messages sent to its callsign arrive in your conversations, marked with the callsign they were sent to. The confirmation and your reply go out with that callsign. Images and text compression work only with the station callsign. You choose the sending callsign (<b>From</b>) in the <b>New conversation</b> window; at first it is always the station callsign. A message between your own callsigns is sent like any other and shows up as received at once. Over the internet a beacon with another SSID receives only after its first transmission.</p>
+<p><b>Messages to a beacon callsign:</b> while a beacon is enabled and has <b>Receive messages</b> ticked (the default), messages sent to its callsign arrive in your conversations, marked with the callsign they were sent to. The confirmation and your reply go out with that callsign. Pictures and text compression work the same as with the station call sign. You choose the sending callsign (<b>From</b>) in the <b>New conversation</b> window; at first it is always the station callsign. A message between your own callsigns is sent like any other and shows up as received at once. Over the internet a beacon with another SSID receives only after its first transmission.</p>
 <figure class="sredni"><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>The beacon window.</figcaption></figure>
 <h2>Two separate paths</h2>
 <p>The beacon path applies only to the beacon. The second path (<b>Settings → Radio (Direwolf)</b>) is used for messages, bulletins and queries. A conversation can also have its own.</p>

@@ -39,6 +39,19 @@
 <div><b>Serwer i interfejs</b>Radio w jednym miejscu, obsługa z drugiego komputera przez SSH.</div>
 <div><b>Stacje, pogoda, porządek</b>Ślady, odczyty czujników, ścieżki, lista zbyt częstych nadawców, blokady.</div>
 </div>
+<h2>Nowe w wersji 1.7</h2>
+<ul>
+<li><b>Kreator</b>: nowa zakładka do układania własnych ramek APRS, z podglądem i zapisanymi ramkami.</li>
+<li><b>iGate</b>: przełącznik w Ustawieniach przekazuje do internetu ramki usłyszane przez radio; można przy nim włączyć beacon iGate.</li>
+<li><b>Beacony</b>: obrazki, długie wiadomości z kompresją i potwierdzenia jak przy znaku stacji; odpowiadają też na zapytania.</li>
+<li><b>Depesze</b>: rozmowę można pobrać jako tekst, a wszystkie usunąć jednym przyciskiem. Długie wiadomości są zwinięte („Rozwiń”), a wklejony długi tekst sam zaznacza kompresję.</li>
+<li><b>Dostępne ścieżki</b>: jedno okienko z listą i mapką dla wszystkich pól ścieżki.</li>
+<li><b>Meteo i Telemetria</b>: szukanie w treści i wybór czasu, także własne raporty.</li>
+<li><b>Ramki</b>: filtry jako pola wyboru; zapamiętane ramki wracają przy starcie po zaznaczeniu tej opcji w „Moja stacja”.</li>
+<li><b>Ustawienia mapy</b> zapisuje przycisk „Zapisz”.</li>
+<li><b>Ikona przy zegarze</b>: „Startuj razem z systemem” i instrukcja w języku programu.</li>
+</ul>
+
 <h2>Czego potrzebujesz</h2>
 <table>
 <tr><th>System</th><td>Ubuntu od 14.04 do 26.04, także 32-bitowe. Python 3.4 lub nowszy jest w systemie.</td></tr>
@@ -328,7 +341,7 @@ KISSPORT 8001</pre>
 <p>Można włączyć obie drogi albo jedną. <b>Piorun</b> nadaje tymi samymi drogami, a gdy żadna nie jest zaznaczona, wszystkimi dostępnymi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.</p>
 <h2>Kilka beaconów</h2>
 <p>W zakładce <b>Beacony</b> przyciskiem <b>Utwórz nowy beacon</b> dodasz następne, np. dla urządzeń w domu; na liście mieści się 11. Każdy ma własny znak z SSID (ten sam nie może być na liście dwa razy), ikonę, opis, ścieżkę, wybór <b>eter</b> i <b>net</b>, pozycję wskazaną na mapce, odstęp od 10 minut i włącznik. Ramka wychodzi z tym znakiem jako nadawcą, pierwsza około 30 sekund po włączeniu; potrzebne jest włączone nadawanie. Beacon z innym znakiem niż Twój idzie przez <b>net</b> tylko z passcode tego znaku; pole pojawia się w okienku beacona po wpisaniu znaku. Na liście ikonka z kreskami pokazuje wysłane ramki.</p>
-<p><b>Depesze na znak beacona:</b> przy włączonym beaconie z zaznaczonym <b>Odbieraj depesze</b> (domyślnie) wiadomości wysłane na jego znak trafiają do Twoich rozmów, z dopiskiem, na który znak przyszły. Potwierdzenie i Twoja odpowiedź wychodzą z tego znaku. Obrazki i kompresja tekstu działają tylko ze znakiem stacji. Znak nadawcy („Od”) wybierasz w okienku <b>Nowa rozmowa</b>; na początku jest to zawsze znak stacji. Depesza między własnymi znakami idzie w sieć jak każda inna i od razu pokazuje się jako odebrana. Przez internet beacon z innym SSID odbiera dopiero po pierwszym nadaniu.</p>
+<p><b>Depesze na znak beacona:</b> przy włączonym beaconie z zaznaczonym <b>Odbieraj depesze</b> (domyślnie) wiadomości wysłane na jego znak trafiają do Twoich rozmów, z dopiskiem, na który znak przyszły. Potwierdzenie i Twoja odpowiedź wychodzą z tego znaku. Obrazki i kompresja tekstu działają tak samo jak przy znaku stacji. Znak nadawcy („Od”) wybierasz w okienku <b>Nowa rozmowa</b>; na początku jest to zawsze znak stacji. Depesza między własnymi znakami idzie w sieć jak każda inna i od razu pokazuje się jako odebrana. Przez internet beacon z innym SSID odbiera dopiero po pierwszym nadaniu.</p>
 <figure class="sredni"><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>Okno beacona.</figcaption></figure>
 <h2>Dwie osobne ścieżki</h2>
 <p>Ścieżka beacona dotyczy tylko beacona. Druga ścieżka (<b>Ustawienia → Radio (Direwolf)</b>) obowiązuje depesze, biuletyny i zapytania. Rozmowa może mieć jeszcze własną.</p>
