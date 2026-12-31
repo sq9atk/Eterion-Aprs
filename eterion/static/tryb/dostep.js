@@ -1,9 +1,9 @@
 'use strict';
-// Ustawienia → „Dostęp zdalny”. Dotyczy tego komputera, także gdy strona idzie z serwera.
+// Ustawienia → „Tryb pracy i dostęp zdalny”. Dotyczy tego komputera, także gdy strona idzie z serwera.
 (function () {
   function tr(text) { return window.Jezyk ? Jezyk.t(text) : text; }
   var $ = function (id) { return document.getElementById(id); };
-  if (!$('set-telefon')) return;  // strona ze starszego serwera
+  if (!$('telefon-wlacz')) return;  // strona ze starszego serwera
   function call(data) {
     return fetch('/tryb/dostep', data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : { cache: 'no-store' })
       .then(function (r) { return r.json().then(function (s) { if (!r.ok) throw new Error(s.error); return s; }); });
@@ -35,5 +35,5 @@
   };
   field.onkeydown = $('telefon-port').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('telefon-zapisz').click(); } };
   $('telefon-port-domyslny').onclick = function () { $('telefon-port').value = standard || ''; $('telefon-zapisz').click(); };
-  $('set-telefon').addEventListener('toggle', function () { if (this.open) call().then(show, failed); });
+  $('telefon-wlacz').closest('details').addEventListener('toggle', function () { if (this.open) call().then(show, failed); });
 }());

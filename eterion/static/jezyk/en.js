@@ -381,7 +381,7 @@ window.JEZYK_EN = {
   "Od ilu ramek": "From how many frames",
   "W ciągu ilu minut": "Within how many minutes",
   "Liczą się nadania odebrane przez radio. Powtórzenia przez digi i ramki z internetu się nie liczą.": "Only transmissions received over radio count. Repeats by digipeaters and frames from the internet do not count.",
-  "Tryb pracy i autostart": "Operating mode and autostart",
+  "Tryb pracy i dostęp zdalny": "Operating mode and remote access",
   "Zmień tryb pracy": "Change operating mode",
   "Uruchamiaj Eteriona przy starcie systemu": "Start Eterion when the system starts",
   "Direwolf włączy się automatycznie w razie potrzeby.": "Direwolf will start automatically when needed.",

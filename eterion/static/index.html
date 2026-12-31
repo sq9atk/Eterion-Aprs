@@ -411,20 +411,6 @@
         <p class="hint" id="map-info"></p>
         <button type="button" class="main" id="map-update">Pobierz mapę offline</button>
       </details>
-      <details class="section" id="set-telefon">
-        <summary>Dostęp zdalny</summary>
-        <p>Eterion w przeglądarce telefonu albo innego komputera. Kto zna hasło, może nadawać Twoim znakiem.</p>
-        <label class="check"><input type="checkbox" id="telefon-wlacz"> Włącz dostęp z sieci lokalnej</label>
-        <label class="check"><input type="checkbox" id="telefon-internet"> Włącz dostęp ze świata</label>
-        <div class="pair dostep">
-          <label class="haslo">Hasło (min. 8 znaków) <input type="password" id="telefon-haslo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-          <label class="port">Port <input type="number" id="telefon-port" min="1024" max="65535"></label>
-          <button type="button" id="telefon-port-domyslny">Przywróć domyślny</button>
-        </div>
-        <button type="button" class="main" id="telefon-zapisz">Zapisz dostęp</button>
-        <p id="telefon-stan" role="status"></p>
-        <p class="hint">Połączenie nie jest szyfrowane: z internetu hasło można podsłuchać po drodze, więc użyj długiego i nigdzie indziej nieużywanego. Zmiana hasła wylogowuje wszystkie urządzenia.</p>
-      </details>
       <details class="section" id="set-dzwieki">
         <summary>Dźwięki</summary>
         <table class="sounds">
@@ -458,11 +444,23 @@
         <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
       </details>
       <details class="section" id="set-tryb">
-        <summary>Tryb pracy i autostart</summary>
+        <summary>Tryb pracy i dostęp zdalny</summary>
         <p id="mode-now"></p>
         <button type="button" class="main" id="mode-open" aria-haspopup="dialog">Zmień tryb pracy</button>
         <label class="check"><input type="checkbox" id="autostart"> Uruchamiaj Eteriona przy starcie systemu</label>
         <p class="hint" id="autostart-info" role="status">Direwolf włączy się automatycznie w razie potrzeby.</p>
+        <h3>Dostęp zdalny</h3>
+        <p>Eterion w przeglądarce telefonu albo innego komputera. Kto zna hasło, może nadawać Twoim znakiem.</p>
+        <label class="check"><input type="checkbox" id="telefon-wlacz"> Włącz dostęp z sieci lokalnej</label>
+        <label class="check"><input type="checkbox" id="telefon-internet"> Włącz dostęp ze świata</label>
+        <div class="pair dostep">
+          <label class="haslo">Hasło (min. 8 znaków) <input type="password" id="telefon-haslo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label class="port">Port <input type="number" id="telefon-port" min="1024" max="65535"></label>
+          <button type="button" id="telefon-port-domyslny">Przywróć domyślny</button>
+        </div>
+        <button type="button" class="main" id="telefon-zapisz">Zapisz dostęp</button>
+        <p id="telefon-stan" role="status"></p>
+        <p class="hint">Połączenie nie jest szyfrowane: z internetu hasło można podsłuchać po drodze, więc użyj długiego i nigdzie indziej nieużywanego. Zmiana hasła wylogowuje wszystkie urządzenia.</p>
       </details>
       <details class="section" id="set-serwer">
         <summary id="serwer-nazwa">Komputer z radiem</summary>

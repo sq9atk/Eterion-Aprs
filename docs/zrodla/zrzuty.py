@@ -649,13 +649,13 @@ def detale(st, ile):
 def telefon(st):
     st.okno(1700, 1500)
     zakladka(st, 'settings')
-    st.js('document.querySelector("#set-telefon").open=true;document.querySelector("#telefon-wlacz").click();'
+    st.js('document.querySelector("#set-tryb").open=true;document.querySelector("#telefon-wlacz").click();'
           'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-zapisz").click()')
     time.sleep(2)
     st.js('document.querySelector("#telefon-stan").textContent="%s http://192.168.1.20:8074/";' % ('On your phone, open:' if EN else 'Na telefonie otwórz:') +
-          'document.querySelector("#telefon-port").value=8074;document.querySelector("#set-telefon").scrollIntoView()')
+          'document.querySelector("#telefon-port").value=8074;document.querySelector("#set-tryb").scrollIntoView()')
     time.sleep(.4)
-    st.zrzut('u-telefon', '#set-telefon')
+    st.zrzut('u-telefon', '#set-tryb')
     st.okno(375, 760)
     st.cdp('Page.navigate', url='http://127.0.0.1:%d/' % (PORT + 1))
     time.sleep(2)
@@ -702,11 +702,11 @@ def github(st):
             st.js('(()=>{const e=document.querySelector("#frames li.radio");e.parentNode.parentNode.scrollTop+=e.getBoundingClientRect().top-e.parentNode.parentNode.getBoundingClientRect().top})()')
             time.sleep(1)
         if tab == 'settings':  # tylko wypełnione pola: nic nie jest włączane
-            st.js('document.querySelectorAll("#tab-settings details.section").forEach(d=>d.open=d.id==="set-telefon")')
+            st.js('document.querySelectorAll("#tab-settings details.section").forEach(d=>d.open=d.id==="set-tryb")')
             time.sleep(1.5)
             st.js('["#telefon-wlacz","#telefon-internet"].forEach(s=>document.querySelector(s).checked=true);'
                   'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-port").value=8074;'
-                  'document.querySelector("#telefon-stan").textContent=%s;document.querySelector("#set-telefon").scrollIntoView()'
+                  'document.querySelector("#telefon-stan").textContent=%s;document.querySelector("#set-tryb").scrollIntoView()'
                   % json.dumps('On your phone, open: http://192.168.1.20:8074/' if EN else 'Na telefonie otwórz: http://192.168.1.20:8074/'))
         st.zrzut('github-' + nazwa)
         if nazwa == 'teren':
