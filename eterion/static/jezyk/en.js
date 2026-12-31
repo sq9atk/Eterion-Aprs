@@ -77,6 +77,8 @@ window.JEZYK_EN = {
   "Podziałka pionowa": "Vertical scale",
   "Kod źródłowy i wydania:": "Source code and releases:",
   "Usuń wiadomość": "Delete message",
+  "Rozwiń": "Show more",
+  "Zwiń": "Show less",
   "Usunąć?": "Delete?",
   "Ramka z tego punktu": "Frame from this point",
   "Ramki z tego punktu już nie ma, to ostatnie dane stacji.": "The frame from this point is gone; these are the latest station data.",

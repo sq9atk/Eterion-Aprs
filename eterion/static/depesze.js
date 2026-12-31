@@ -129,6 +129,33 @@ window.Depesze = function (app) {
     box.appendChild(document.createTextNode(text.slice(at + name.length)));
     return box;
   }
+  // Długa wiadomość (dłuższa niż 400 znaków albo 10 wierszy) pokazuje początek i „Rozwiń”. Liczone z samego
+  // tekstu, bez mierzenia strony; `opened` pamięta rozwinięte, bo rozmowa rysuje się od nowa przy każdej zmianie.
+  var opened = {};
+  function fold(text) {
+    if (text.length <= 400 && text.split('\n').length <= 10) return '';
+    var start = text.split('\n').slice(0, 8).join('\n');
+    if (start.length > 300) start = start.slice(0, 300).replace(/\s+\S{0,30}$/, '');
+    return start + '…';
+  }
+  function addText(li, m) {
+    var short = fold(m.text), text = li.appendChild(messageText(short && !opened[m.id] ? short : m.text));
+    if (!short) return;
+    var more = li.appendChild(el('button', 'rozwin'));
+    more.type = 'button';
+    function label() { more.textContent = Jezyk.t(opened[m.id] ? 'Zwiń' : 'Rozwiń'); }
+    more.onclick = function () {
+      opened[m.id] = !opened[m.id];
+      var next = messageText(opened[m.id] ? m.text : short);
+      li.replaceChild(next, text);
+      text = next;
+      label();
+      // po zwinięciu początek wiadomości nie może zostać nad widokiem
+      var box = $('messages'), above = li.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      if (!opened[m.id] && above < 0) box.scrollTop += above;
+    };
+    label();
+  }
   function openChat(peer, quietly) {
     chatPeer = peer;
     chatRows = [];
@@ -414,7 +441,7 @@ window.Depesze = function (app) {
       remove.setAttribute('aria-label', remove.title);
       twice(remove, Jezyk.t('Usunąć?'), function () { each(m, 'remove'); });
       var drawn = m.image && m.image.bits;
-      if (!drawn) li.appendChild(messageText(m.text));  // przy obrazku mówi on sam, a opis jest pod nim
+      if (!drawn) addText(li, m);  // przy obrazku mówi on sam, a opis jest pod nim
       if (m.image && m.image.bits) li.appendChild(picture(m));
       if (m.image) li.appendChild(about(m.image));
       else if (m.packed || m.several) li.appendChild(el('small', '', (m.packed ? Jezyk.t('z kompresją') + ' · ' : '') + Jezyk.t('ramki:') + ' ' + (m.packed || m.several).count));
