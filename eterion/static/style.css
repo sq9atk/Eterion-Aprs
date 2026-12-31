@@ -481,7 +481,7 @@ header button { flex: none; }
 #beacons .text em { margin-left: calc(10px * var(--s)); font-family: "Barlow", "DejaVu Sans", sans-serif; font-style: normal; }
 #beacons .text small { display: block; color: var(--dim); overflow-wrap: anywhere; }
 #beacons li .pakiety, #beacons li .del { flex: none; justify-content: center; min-width: calc(36px * var(--u)); padding: calc(6px * var(--s)) 0; border: 0; background: none; color: var(--dim); }
-#beacons li .del:hover, #beacons li .armed { color: var(--bad); }
+#beacons li .del:hover { color: var(--bad); }
 #beacons .pakiety .ico { display: block; width: calc(18px * var(--u)); height: calc(18px * var(--u)); }
 /* jak piorun na górnej belce: kolory głównego przycisku z motywu, po nadaniu szary z sekundami */
 #beacons li .send { flex: none; justify-content: center; min-width: calc(40px * var(--u)); padding: calc(5px * var(--s)) calc(12px * var(--s)); border-radius: 3px; background: var(--go, #ffb454); color: var(--go-ink, #14262d); font-weight: 800; }
@@ -516,7 +516,8 @@ header button { flex: none; }
 .mini #chats button.del { padding-left: 14px; padding-right: 14px; }  /* w telefonie łatwiej trafić w krzyżyk */
 /* pytanie o skasowanie jest czerwone w każdym motywie, także pod myszą */
 #chats button.del.armed, #chats button.del.armed:hover, #bulletins button.del.armed, #bulletins button.del.armed:hover,
-#chat-new #chats-clear.armed, #chat-path-form #chat-delete.armed { border-color: #c0392b; background: #c0392b; color: #fff; }
+#chat-new #chats-clear.armed, #chat-path-form #chat-delete.armed, #beacons li .del.armed, #beacons li .del.armed:hover { border-color: #c0392b; background: #c0392b; color: #fff; }
+#beacons li .del.armed { padding-left: calc(6px * var(--s)); padding-right: calc(6px * var(--s)); border-radius: 3px; }
 #tab-chat { display: flex; flex-direction: column; overflow: hidden; }
 .chat-head { display: flex; align-items: center; padding: calc(10px * var(--s)) calc(12px * var(--s)); }
 .chat-head > * + * { margin-left: calc(12px * var(--s)); }

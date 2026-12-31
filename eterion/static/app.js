@@ -1472,7 +1472,8 @@
     var b = beaconState, button = $('beacon');
     var left = Math.ceil((beaconWaitEnd - Date.now()) / 1000), fresh = Date.now() < beaconSentEnd;
     button.disabled = beaconSending;
-    var hint = b.call === '' ? Jezyk.t('Nie ma żadnego beacona') : Jezyk.t('Nadaj teraz') + (b.call ? ': ' + b.call : '');
+    var hint = b.call === '' ? Jezyk.t('Nie ma żadnego beacona')
+      : noDefaultBeacon() ? Jezyk.t('Ustaw domyślny beacon') : Jezyk.t('Nadaj teraz') + (b.call ? ': ' + b.call : '');
     if (button.title !== hint) { button.title = hint; button.setAttribute('aria-label', hint); }
     button.classList.toggle('liczy', left > 0);
     $('beacon-left').textContent = left > 0 ? left : '';
@@ -1492,7 +1493,15 @@
     if (b.next) parts.push((parts.length ? Jezyk.t('następny o {0}') : Jezyk.t('Następny o {0}')).replace('{0}', clock(b.next).slice(0, 5)));
     showBeacon('', parts);
   }
+  // piorun na górnej belce nadaje tylko beacon „Domyślny”; bez niego prowadzi do listy, żeby go zaznaczyć
+  function noDefaultBeacon() { return !!config && !config.beacons.some(function (b) { return b['default']; }); }
   $('beacon').onclick = function () {
+    if (noDefaultBeacon()) {
+      openSettings('set-beacon');
+      $('beacons-state').textContent = Jezyk.t(config.beacons.length ? 'Zaznacz „Domyślny” przy beaconie, który ma nadawać przycisk na górnej belce'
+        : 'Dodaj beacon i zaznacz przy nim „Domyślny”');
+      return;
+    }
     beaconSending = this.disabled = true;
     api('/api/beacon', {}).then(function (b) { beaconSending = false; beaconState = b; beaconWaitEnd = 0; beaconSentEnd = Date.now() + SENT_SHOWN; drawBeacon(); },
       function (e) { beaconSending = false; drawBeacon(e.message); });
