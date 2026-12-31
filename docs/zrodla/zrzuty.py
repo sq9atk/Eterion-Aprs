@@ -5,6 +5,8 @@ Osobne kroki: github, obrazki na stronę projektu (wynik zmniejsza się i trafia
 
 Uruchamia osobną kopię programu z własnym HOME. „Radio” (KISS), „APRS-IS” i „ssh” to atrapy na 127.0.0.1,
 więc nic nie idzie w eter ani do sieci, a działającego Eteriona to nie rusza. Znaki i treści są zmyślone.
+Z internetu przeglądarka pobiera tylko kafelki OpenStreetMap: zrzuty są w motywie jasnym z tą mapą,
+a inny motyw albo rodzaj mapy ma tylko to, co go pokazuje.
 """
 import base64, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, threading, time, urllib.request
 
@@ -298,12 +300,20 @@ class Strona:
         self.js('(()=>{const e=document.querySelector(%s);e.value=%s;["input","change"].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))})()'
                 % (json.dumps(sel), json.dumps(tekst)))
 
+    def kafle(self):
+        """Czeka, aż mapa z internetu dorysuje wszystkie kafelki."""
+        if not self.js('new Promise(ok=>{let n=0,dobre=0;(function czy(){dobre=document.querySelector("img.leaflet-tile:not(.leaflet-tile-loaded),canvas.leaflet-tile:not(.leaflet-tile-loaded)")?0:dobre+1;'
+                       'if(dobre>3)ok(true);else if(++n>100)ok(false);else setTimeout(czy,200)})()})'):
+            print('BRAK kafelków mapy', flush=True)
+
     def zrzut(self, nazwa, sel=None, wys=None, margines=0, do=None, szer=None):
         """`do`: dół zrzutu to koniec tego elementu, bez pustego miejsca pod spodem."""
         self.cdp('Page.bringToFront')
         self.js('document.activeElement&&document.activeElement.blur()')
+        self.kafle()
         time.sleep(.15)
-        # porty tej kopii są przypadkowe, a na zrzucie ma być zwykły
+        # porty tej kopii są przypadkowe, a na zrzucie ma być zwykły; tak samo nazwa użytkownika i komputera w pasku
+        self.js('(()=>{const e=document.querySelector("#remote-who");if(e&&e.textContent&&e.textContent!=="ala@laptop")e.textContent="ala@laptop"})()')
         self.js('document.querySelectorAll("#p-mode small,#about-address").forEach(e=>{const t=e.textContent.replace(/\\b%d\\b/,"8073");if(t!==e.textContent)e.textContent=t})' % PORT)
         p = {'format': 'jpeg', 'quality': 80}
         if sel:
@@ -334,6 +344,20 @@ def ustawienia(st, sekcja, nazwa, wys=None):
     if sekcja == 'serwer':  # przyciski tej kopii są zablokowane, a opis podaje katalog tymczasowy
         st.js('document.querySelectorAll("#set-serwer button").forEach(b=>b.disabled=false);document.querySelectorAll("#set-serwer [id$=-info]").forEach(e=>e.textContent="")')
     st.zrzut(nazwa, '#set-' + sekcja, wys, margines=8)
+
+
+def wyglad(st, motyw='jasny', mapa='online', ton='jasna', cien='0', temp=False):
+    """Motyw i mapa z Ustawień; działają od razu, bez zapisywania."""
+    zakladka(st, 'settings')
+    st.wpisz('#tab-settings [name=theme]', motyw)
+    time.sleep(1)
+    st.wpisz('#tab-settings [name=map]', mapa)
+    time.sleep(1)
+    st.wpisz('#tab-settings [name=map_tone]', ton)
+    time.sleep(.5)
+    st.wpisz('#cieniowanie', cien)
+    st.js('(()=>{const e=document.querySelector("#temperatury");if(e.checked!==%s)e.click()})()' % ('true' if temp else 'false'))
+    time.sleep(1)
 
 
 def ruch():
@@ -398,16 +422,20 @@ def glowne(st):
     zakladka(st, 'frames')
     st.zrzut('ramki', 'aside', 560)
     zakladka(st, 'settings')
-    st.klik('#set-blokady > summary', .8)
+    st.klik('#set-zamulacze > summary', .8)
     st.wpisz('#block-call', 'SP9GAD')
     st.klik('#block-add')
     time.sleep(1)
+    st.js('document.querySelector("#block-head").scrollIntoView()')
     st.zrzut('blokady', 'aside', do='#blocked li')
     st.napis('#blocked', 'Unblock' if EN else 'Odblokuj')
     for i in range(16):  # za częste nadawanie
         radio('SP9GAD-9', poz(50.285 + i / 5000, 19.07 + i / 4000, '/', '>', '060/037'))
         time.sleep(1)
-    st.klik('#set-zamulacze > summary', .8)
+    zakladka(st, 'stations')  # lista liczy się przy wejściu na zakładkę
+    zakladka(st, 'settings')
+    st.js('document.querySelector("#set-zamulacze").scrollIntoView()')
+    time.sleep(1.5)
     st.zrzut('obciazenie', 'aside', do='#spammers li')
 
 
@@ -451,8 +479,7 @@ def obrazek(st, plik, napis, rozmiar, wyslij):
     st.js('''(()=>{const b=Uint8Array.from(atob(%s),c=>c.charCodeAt(0)),t=new DataTransfer();t.items.add(new File([b],%s,{type:"image/jpeg"}));
       const f=document.querySelector("#image-dialog [name=file]");f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}))})()''' % (json.dumps(dane), json.dumps(plik)))
     time.sleep(1.5)
-    st.klik('#image-dialog [name=look][value=zdjecie]', .3)
-    for nazwa, ile in (('side', rozmiar), ('levels', 4)):
+    for nazwa, ile in (('look', 'zdjecie'), ('side', rozmiar), ('levels', 4)):
         st.wybierz('#image-dialog [name=%s]' % nazwa, ile)
     st.wpisz('#image-dialog [name=caption]', napis)
     time.sleep(1.2)
@@ -475,7 +502,7 @@ def rozmowy(st):
     st.okno(1200, 750)
     zakladka(st, 'chats')
     st.zrzut('rozmowy', 'aside', do='#chats li')
-    st.napis('#chats', 'SQ9TST-9')
+    st.klik('#chats button[data-name$="SQ9TST-9"]', 1.2)
     for moje, jego in (('Copy you very well. Where are you going?', 'To the club meeting. Great, 73!') if EN else
                        ('Slysze Cie bardzo dobrze. Gdzie jedziesz?', 'Na spotkanie klubu. Super, 73!'),):
         st.wpisz('#chat-send textarea', moje)
@@ -520,11 +547,15 @@ def rozmowy(st):
     st.zrzut('dluga', 'aside')
 
 
+def tryb(tryb):
+    urllib.request.urlopen(urllib.request.Request(
+        'http://127.0.0.1:%d/tryb/ustaw' % PORT, json.dumps({'mode': tryb}).encode(), {'Content-Type': 'application/json'}), timeout=10).read()
+    time.sleep(2)
+
+
 def zdalnie(st):
     """Interfejs łączy się przez atrapę ssh z tą samą kopią programu, która udaje serwer."""
-    urllib.request.urlopen(urllib.request.Request(  # interfejsy przyjmuje tylko tryb serwer
-        'http://127.0.0.1:%d/tryb/ustaw' % PORT, b'{"mode": "serwer"}', {'Content-Type': 'application/json'}), timeout=10).read()
-    time.sleep(2)
+    tryb('serwer')  # tylko on przyjmuje interfejsy
     ui = Strona(PORT2, 620, 1150)
     ui.idz(PORT2, '/tryb/')
     ui.js('''(()=>{const f=fetch;window.fetch=(u,o)=>u==="/tryb/szukaj"?Promise.resolve(new Response(JSON.stringify({servers:[{name:"eter-pc",host:"192.168.1.10",port:22,panel_port:8073}]}))):f(u,o)})()''')
@@ -554,10 +585,17 @@ def zdalnie(st):
     st.okno(1200, 750)
     time.sleep(1)
     st.klik('#remote-follow', 1.5)
-    st.js('document.querySelector("#remote-who").textContent="ala@laptop"')  # nie nazwa komputera, na którym powstaje zrzut
     st.zrzut('serwer')
     st.zrzut('serwer-pasek', '#remote')
     st.klik('#remote-follow')
+    ui.cdp('Page.navigate', url='about:blank')  # inaczej na dalszych zrzutach byłby pasek z nazwą tego komputera
+    tryb('normalny')
+    for _ in range(90):  # pasek znika dopiero po chwili
+        if st.js('document.querySelector("#remote").hidden'):
+            break
+        time.sleep(1)
+    else:
+        print('BRAK: pasek zdalnego sterowania nie zniknął')
 
 
 def motywy(st):
@@ -573,13 +611,8 @@ def motywy(st):
         st.zrzut('motyw-' + m)
     # mapy: rodzaj, kolory, cieniowanie
     def mapa(rodzaj, ton, cien, temp, nazwa):
-        zakladka(st, 'settings')
-        st.wpisz('#tab-settings [name=map]', rodzaj)
-        time.sleep(1.5)
-        st.wpisz('#tab-settings [name=map_tone]', ton)
-        st.wpisz('#cieniowanie', cien)
-        st.js('(()=>{const e=document.querySelector("#temperatury");if(e.checked!==%s)e.click()})()' % ('true' if temp else 'false'))
-        time.sleep(3.5)
+        wyglad(st, 'eterion-jasny', rodzaj, ton, cien, temp)
+        time.sleep(3)
         st.zrzut(nazwa, '#map')
     mapa('prosta', 'eterion-jasna', '0', False, 'mapa-prosta')
     mapa('wektor', 'ciemna', '0', False, 'mapa-ciemna')
@@ -589,6 +622,7 @@ def motywy(st):
     detale(st, 3)
     st.zrzut('mapa-tereny', '#map')
     st.klik('#scale-d')  # wraca do zwykłych
+    wyglad(st)
     zakladka(st, 'stations')
     st.okno(820, 540)
     time.sleep(1)
@@ -613,29 +647,29 @@ def detale(st, ile):
 
 
 def telefon(st):
+    st.okno(1700, 1500)
     zakladka(st, 'settings')
     st.js('document.querySelector("#set-telefon").open=true;document.querySelector("#telefon-wlacz").click();'
           'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-zapisz").click()')
     time.sleep(2)
     st.js('document.querySelector("#telefon-stan").textContent="%s http://192.168.1.20:8074/";' % ('On your phone, open:' if EN else 'Na telefonie otwórz:') +
-          'document.querySelector("#set-telefon").scrollIntoView()')
+          'document.querySelector("#telefon-port").value=8074;document.querySelector("#set-telefon").scrollIntoView()')
     time.sleep(.4)
     st.zrzut('u-telefon', '#set-telefon')
-    st.wpisz('#tab-settings [name=theme]', 'aprsdroid')  # telefon pokazuje wygląd APRSdroida
-    time.sleep(1.5)
     st.okno(375, 760)
     st.cdp('Page.navigate', url='http://127.0.0.1:%d/' % (PORT + 1))
     time.sleep(2)
     st.js('document.querySelector("#h").value="przyklad-73";document.forms[0].submit()')
     time.sleep(5)
     st.zrzut('telefon')
+    st.idz(PORT)  # dalsze kroki znów na zwykłej stronie, nie na tej z dostępu zdalnego
 
 
 def github(st):
-    """Obrazki do README: motyw z pasującą mapą i co innego w panelu na każdym."""
+    """Obrazki do README: główny w motywie jasnym z OpenStreetMap, reszta z różnymi motywami, mapami i zakładkami."""
     st.okno(1280, 760)
     zakladka(st, 'chats')
-    st.napis('#chats', 'SQ9TST-9')
+    st.klik('#chats button[data-name$="SQ9TST-9"]', 1.2)
     st.wpisz('#chat-send textarea', 'Copy you very well. Where are you going?' if EN else 'Slysze Cie bardzo dobrze. Gdzie jedziesz?')
     st.js('document.querySelector("#chat-send").requestSubmit()')
     time.sleep(3)
@@ -644,43 +678,45 @@ def github(st):
     st.okno(1280, 1150)
     obrazek(st, 'kot.jpg', 'Greetings!' if EN else 'Pozdrawiam!', 128, True)
     st.okno(1280, 760)
-    for nazwa, motyw, ton, cien, temp, poziom, zoom, tab in (
-            ('morski', 'morski', 'morska', '0', False, 0, 11, 'stations'),
-            ('wojskowy', 'wojskowy', 'wojskowa', '0', False, 3, 11, 'frames'),
-            ('depesze', 'stalowy', 'stalowa', '0', False, 0, 11, 'chats'),
-            ('pogoda', 'ciemny', 'ciemna', '0', True, 0, 11, 'weather'),
-            ('teren', 'jasny', 'jasna', '2', False, 0, 11, 'stations')):
-        zakladka(st, 'settings')
-        st.wpisz('#tab-settings [name=theme]', motyw)
-        time.sleep(1.5)
-        st.wpisz('#tab-settings [name=map]', 'wektor')
-        time.sleep(1)
-        st.wpisz('#tab-settings [name=map_tone]', ton)
-        time.sleep(1)
-        st.wpisz('#cieniowanie', cien)
+    for nazwa, motyw, mapa, ton, cien, temp, poziom, tab in (
+            ('glowny', 'jasny', 'online', 'jasna', '0', False, 0, 'stations'),
+            ('morski', 'morski', 'wektor', 'morska', '0', False, 0, 'station'),
+            ('wojskowy', 'wojskowy', 'wektor', 'wojskowa', '0', False, 3, 'frames'),
+            ('depesze', 'stalowy', 'wektor', 'stalowa', '0', False, 0, 'chats'),
+            ('pogoda', 'ciemny', 'wektor', 'ciemna', '0', True, 0, 'weather'),
+            ('teren', 'eterion-jasny', 'wektor', 'eterion-jasna', '2', False, 0, 'telemetry'),
+            ('dostep', 'jasny', 'online', 'jasna', '0', False, 0, 'settings')):
+        wyglad(st, motyw, mapa, ton, cien, temp)
         siatka(st, poziom)
-        st.js('(()=>{const e=document.querySelector("#temperatury");if(e.checked!==%s)e.click()})()' % ('true' if temp else 'false'))
         if nazwa == 'teren':
             detale(st, 3)
-        zakladka(st, tab)
+        zakladka(st, 'stations' if tab == 'station' else tab)
         if tab == 'chats':
-            st.napis('#chats', 'SQ9TST-9')
+            st.klik('#chats button[data-name$="SQ9TST-9"]', 1.2)
             st.js('(()=>{const m=document.querySelector("#messages");if(m)m.scrollTop=1e6})()')
         ruch()
         time.sleep(3)
+        if tab == 'station':
+            st.klik('#stations button[data-name="SP9UAZ-9"]', 2.5)
         if tab == 'frames':  # na górze są ramki z internetu, a klocki dekoderów mają te z radia
             st.js('(()=>{const e=document.querySelector("#frames li.radio");e.parentNode.parentNode.scrollTop+=e.getBoundingClientRect().top-e.parentNode.parentNode.getBoundingClientRect().top})()')
             time.sleep(1)
+        if tab == 'settings':  # tylko wypełnione pola: nic nie jest włączane
+            st.js('document.querySelectorAll("#tab-settings details.section").forEach(d=>d.open=d.id==="set-telefon")')
+            time.sleep(1.5)
+            st.js('["#telefon-wlacz","#telefon-internet"].forEach(s=>document.querySelector(s).checked=true);'
+                  'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-port").value=8074;'
+                  'document.querySelector("#telefon-stan").textContent=%s;document.querySelector("#set-telefon").scrollIntoView()'
+                  % json.dumps('On your phone, open: http://192.168.1.20:8074/' if EN else 'Na telefonie otwórz: http://192.168.1.20:8074/'))
         st.zrzut('github-' + nazwa)
+        if nazwa == 'teren':
+            st.klik('#scale-d')
+        if tab == 'station':
+            st.js('document.querySelector("#tab-station button").click()')
 
 
 def artykul(st):
     """Wąskie okno do artykułu na vhf.com.pl (tam 358 px szerokości)."""
-    zakladka(st, 'settings')
-    st.wpisz('#tab-settings [name=theme]', 'morski')
-    time.sleep(1.5)
-    st.wpisz('#tab-settings [name=map_tone]', 'morska')
-    time.sleep(1)
     zakladka(st, 'stations')
     st.okno(400, 650)
     ruch()
@@ -691,7 +727,7 @@ def artykul(st):
 try:
     kp, ip = serwer('kiss'), serwer('is')
     kopia('radio', PORT, {
-        'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'transmit': True, 'map': 'wektor', 'theme': 'eterion-jasny', 'map_tone': 'eterion-jasna',
+        'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'transmit': True, 'map': 'online', 'theme': 'jasny', 'map_tone': 'jasna',
         'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': kp},
         'aprsis': {'enabled': True, 'host': '127.0.0.1', 'port': ip, 'radius': 100, 'passcode': ''},
         'beacons': [{'call': 'SP9ABC', 'lat': 50.259, 'lon': 19.022, 'enabled': True, 'radio': True, 'net': True, 'minutes': 30, 'symbol': '/-', 'comment': 'Eterion APRS - home station' if EN else 'Eterion APRS - stacja domowa', 'path': 'WIDE1-1'}]})
@@ -702,7 +738,7 @@ try:
             f.write(t)
         os.chmod(f.name, 0o755)
     kopia('laptop', PORT2, {'call': '', 'direwolf': {'enabled': True, 'type': 'kiss', 'host': '127.0.0.1', 'port': 9},
-                            'theme': 'eterion-jasny', 'map_tone': 'eterion-jasna'}, atrapy)
+                            'map': 'online', 'theme': 'jasny', 'map_tone': 'jasna'}, atrapy)
     procesy.append(subprocess.Popen(['google-chrome', '--headless=new', '--no-first-run', '--disable-extensions', '--lang=' + ('en' if EN else 'pl'), '--mute-audio',
                                      '--remote-debugging-port=%d' % CDP, '--user-data-dir=' + os.path.join(TMP, 'chrome'), 'about:blank'],
                                     env=dict(os.environ, LANGUAGE='en' if EN else 'pl'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))

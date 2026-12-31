@@ -102,14 +102,14 @@ KISSPORT 8001</pre>
 <li>If you want to transmit, tick <b>My station → Allow transmitting</b>.</li>
 <li>Click <b>Save</b> at the bottom of the tab.</li>
 <li>Check the <b>radio</b> and <b>net</b> lamps: green means a working connection, off means no connection or disabled.</li>
-<li>After you save the callsign and location, a beacon with your callsign appears in the list in the <b>Beacon</b> section. If you want to transmit your position every so often, tick it.</li>
+<li>After you save the callsign and location, a beacon with your callsign appears in the list in the <b>Beacons</b> section. If you want to transmit your position every so often, tick it.</li>
 </ol>
 <p class="uwaga wazne"><b>Important:</b> at first the program only receives, and the beacon is off.</p>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/u-stacja.jpg"><figcaption>Settings: My station.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/u-direwolf.jpg"><figcaption>Settings: Radio (Direwolf).</figcaption></figure></div>
 <p><b>Allow transmitting</b> in the <b>My station</b> section is the master transmit switch, for both radio and net; without it the program only listens. In the <b>Radio (Direwolf)</b> section you enable the radio, enter the path for messages, bulletins and queries, and choose an AGWPE (port 8000) or KISS over TCP (port 8001) connection. An address other than this computer lets you use a Direwolf on the local network; Eterion does not start it then.</p>
 <h2>Callsign and icon</h2>
-<p>Clicking your callsign in the top left corner opens <b>Settings → My station</b>, where you can change the callsign, SSID and location. The icon is in the <b>Beacon</b> section.</p>
+<p>Clicking your callsign in the top left corner opens <b>Settings → My station</b>, where you can change the callsign, SSID and location. The icon is in the <b>Beacons</b> section.</p>
 <p>You choose the icon from all the APRS symbols; hovering over one shows its name. They are in two groups: <b>Basic</b> and <b>Extra</b>. On the extra ones you can place an <b>overlay</b>: a single digit 0–9 or letter A–Z.</p>
 <p>The program's pop-up windows can be moved by grabbing the header or the four-arrow symbol in the corner. The <b>Close</b> button at the bottom closes them.</p>
 
@@ -122,7 +122,7 @@ KISSPORT 8001</pre>
 <tr><th>radio, net, e-mail</th><td>State of the connection with Direwolf, APRS-IS and e-mail. Green LED: working. Off: no connection, connecting or disabled. Clicking opens the matching Settings section.</td></tr>
 <tr><th>Beacon | lightning bolt</th><td><b>Beacon</b> opens the beacon settings, the <b>lightning bolt</b> sends your position immediately. Next to them, when there is room, you see in turn: when it was sent, who repeated it and when the next one is due.</td></tr>
 <tr><th>Callsign (magnifier)</th><td>Enter opens the station or a list of matches; <code>*</code> stands for any characters.</td></tr>
-<tr><th>Dot on the tray icon</th><td>Red: an unread message, orange: an unread bulletin. The number is shown in the tooltip or the icon menu. It disappears once read.</td></tr>
+<tr><th>Envelope on the tray icon</th><td>Red: an unread message, orange: an unread bulletin. The number is shown in the tooltip or the icon menu. It disappears once read.</td></tr>
 <tr><th>Tray icon menu</th><td>Right button: open and minimize the window, the page in a browser, Manual (PDF), Restart and Quit.</td></tr>
 <tr><th>Window close button</th><td>Closes only the window, and the program keeps running in the background; a notification reminds you of this. “Quit” under the right button on the tray icon ends it; Direwolf keeps running. ✕ on the bar (two clicks) closes the program in a browser.</td></tr>
 </table>
@@ -140,7 +140,7 @@ KISSPORT 8001</pre>
 <figure class="prawo"><img src="{{ZRZUTY}}/ustawienia.jpg"><figcaption>The Settings tab.</figcaption></figure>
 <p>The options are in collapsible sections. Only one is open at a time: expanding the next one collapses the previous one.</p>
 <p>Most changes take effect after you click <b>Save settings</b>. The button is always visible at the bottom of the tab as <b>Save settings</b>.</p>
-<p>These take effect as soon as you choose them: theme, map type, its colour scheme and terrain relief.</p>
+<p>These take effect as soon as you choose them: theme, map type, map theme and terrain relief.</p>
 <h2>Status bar</h2>
 <figure><img src="{{ZRZUTY}}/pasek.jpg"></figure>
 <table>
@@ -155,7 +155,7 @@ KISSPORT 8001</pre>
 </table>
 
 <h1>Map and stations</h1>
-<p>The map shows stations and objects with their APRS icons, and for moving stations also a track. A greenish label means a station heard over radio, a purple one from the internet.</p>
+<p>The map shows stations and objects with their APRS icons, and for moving stations also a track. A greenish label means a station heard over radio, a purple one from the internet. When tracks are limited in time, the line starts at the last point before the chosen period.</p>
 <h2>Moving around the map</h2>
 <table>
 <tr><th>Drag with the left button</th><td>Moves the map. The middle button and arrow keys do the same.</td></tr>
@@ -164,7 +164,7 @@ KISSPORT 8001</pre>
 <tr><th>Bar at the top of the map</th><td>Locator and coordinates of the point under the mouse: decimal, and degrees and minutes. A click on the map freezes the reading, the next click or Esc releases it. Clicking a pair of characters copies the locator from the start up to that pair, and clicking the coordinates copies them in full. You choose what appears on the bar in <b>Settings → Map - options → Coordinates at the top of the map</b>; with nothing ticked there is no bar.</td></tr>
 <tr><th>Top bar, on the right</th><td>Full screen.</td></tr>
 <tr><th>Column in the bottom right corner</th><td>+, −, My location, map bookmarks, terrain relief, locator grid and the cog wheel, which opens the map settings.</td></tr>
-<tr><th>Scale bar</th><td>At the bottom of the map, in kilometres and miles. Each is enabled separately: <b>Settings → Map - options → Kilometer scale</b> and <b>Mile scale</b>, while <b>Vertical scale</b> stands it upright (miles on the left, kilometres on the right), and its size is changed by <b>Scale</b> in the <b>Additional settings</b> window. Its colour adapts to the map colour scheme.</td></tr>
+<tr><th>Scale bar</th><td>At the bottom of the map, in kilometres and miles. Each is enabled separately: <b>Settings → Map - options → Kilometer scale</b> and <b>Mile scale</b>, while <b>Vertical scale</b> stands it upright, with zero at the bottom: miles on the left, kilometres on the right and the units below. <b>Background under scale</b> can be semi-transparent or opaque. The size is changed by <b>Scale</b> in the <b>Additional settings</b> window, and the colour adapts to the map theme.</td></tr>
 <tr><th>Hovering over an icon</th><td>A dashed line shows the route of the station's last frame: through digis and the gateway, and for radio reception up to you. Only stations with a known position are shown. What else appears then is chosen in <b>Settings → Map - options → On hovering over a station</b>: a bubble with data, the callsign only (when <b>Callsigns next to icons always shown</b> is unticked) or nothing.</td></tr>
 <tr><th>Icons on top of each other</th><td>The first click spreads them out, the second selects a station. It always works when the map is not showing coloured fields.</td></tr>
 <tr><th>Clicking an icon</th><td>A bubble with the station's details and the <b>Send message</b> and <b>Query</b> buttons.</td></tr>
@@ -178,11 +178,11 @@ KISSPORT 8001</pre>
 <p>Clicking a name moves the map. The pencil renames it, and ✕ removes the bookmark immediately. The most used ones are at the top. There are at most 10 bookmarks: when you add an eleventh, the one unused the longest disappears. They are saved on the computer on which the window is open.</p>
 <h2>Station list and details</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/stacja.jpg"><figcaption>Station details.</figcaption></figure>
-<p>The <b>Stations</b> tab shows who is being heard: distance with a direction arrow, time, description and the path the frame came by. The <b>radio</b>, <b>net</b> and <b>tracks</b> switches filter the view, and <b>TIME</b> and <b>DISTANCE</b> change the order. <b>Clear</b> removes the list and tracks. A globe next to a callsign means a station transmitting from Eterion. The lists are kept after you close the program; this is turned off in Settings → My station (<b>Remember received frames after closing the program</b>).</p>
+<p>The <b>Stations</b> tab shows who is being heard: distance with a direction arrow, time, description and the path the frame came by. The <b>radio</b>, <b>net</b> and <b>tracks</b> switches filter the view, next to them you choose how old the shown stations and tracks may be, and <b>TIME</b> and <b>DISTANCE</b> change the order. <b>Clear</b> removes the list and tracks. A globe next to a callsign means a station transmitting from Eterion. The lists are kept after you close the program; this is turned off in Settings → My station (<b>Remember received frames after closing the program</b>).</p>
 <p>Clicking a station opens its details: description, status, distance and bearing, position, speed and course, altitude, path, number of frames and the latest of them. From here you can:</p>
 <p>At the top of the details is a bar with the callsign and a red flag, and below it <b>Other SSIDs of this callsign</b> and the <b>aprs.fi</b> and <b>QRZ.com</b> buttons.</p>
-<ul><li><b>send a message</b>,</li><li><b>send someone this station's card</b> with the <b>Share card by message</b> button,</li><li><b>query the station</b> with the <b>Query</b> button (position, status, who it hears…),</li><li><b>block</b> it or <b>show it on the map</b>.</li></ul>
-<p><b>from the last</b> (above the station list and in the Frames tab) shows on the map and in the lists only what arrived in the last 10, 30, 60 or 120 minutes or 24 hours.</p>
+<ul><li><b>send a message</b> with the <b>Send message</b> button,</li><li><b>send someone this station's card</b> with the <b>Share card by message</b> button,</li><li><b>query the station</b> with the <b>Query</b> button (position, status, who it hears…),</li><li><b>block</b> it or <b>show it on the map</b>.</li></ul>
+<p><b>stations</b> (above the station list) and <b>from the last</b> (in the Frames tab) are the same choice: the map and the lists show only what arrived in the last 10, 30, 60 or 120 minutes or 24 hours. <b>tracks</b> separately limits the lines on the map, from 10 minutes to 1 day. <b>Settings → Appearance and language → Pin filters on lists</b> keeps the filters in place while the list is scrolled.</p>
 <p>The red <b>flag</b> next to a list row (Stations, Weather, Telemetry, Frames, Settings → Flood) moves the map to that station, and the list stays open.</p>
 <p>An asterisk in the path, e.g. <code>SR9DEM*</code>, marks a digi that repeated the frame. <b>Back</b> returns to the list.</p>
 <h2>Search</h2>
@@ -196,7 +196,7 @@ KISSPORT 8001</pre>
 <tr><th>Detailed, from file</th><td>About 1.5 GB, downloaded once (<b>Download offline map</b> or <code>eterion --pobierz-mape</code>).</td></tr>
 <tr><th>OpenStreetMap from the internet</th><td>Requires a permanent connection.</td></tr>
 </table>
-<p>The map <b>color scheme</b> is chosen separately: light, dark, military, maritime or cream. Changing the theme does not change the map or its settings.</p>
+<p>The map <b>Theme</b> is chosen separately: light, steel, dark, maritime, military or Eterion. Changing the theme does not change the map or its settings.</p>
 <p><b>Background behind station callsign</b> makes the labels easier to read. <b>Connection lines</b> turns on lines on the map when frames arrive. The <b>Additional settings</b> button opens a window with the size of icons, callsigns, names and buttons (chapter “Appearance, zooming, sounds”).</p></div>
 <div class="rzad trzy"><figure><img src="{{ZRZUTY}}/mapa-prosta.jpg"><figcaption>Simple, light.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/mapa-ciemna.jpg"><figcaption>Vector, dark.</figcaption></figure>
@@ -213,12 +213,12 @@ KISSPORT 8001</pre>
 
 <h1>Messages</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/rozmowy.jpg"><figcaption>Conversation list.</figcaption></figure>
-<p>The <b>Messages</b> tab holds conversations with other stations. The number next to the name shows unread ones, and the list shows the latest text of each conversation. A red lightning bolt on the tab means that something is still being sent; hover over it to see what and how much is left.</p>
-<ol><li>Click <b>New conversation</b> (or select a station and <b>Send message</b>).</li><li>Enter the callsign, change the path if needed, tick <b>radio</b> and <b>net</b> and click <b>Start</b>.</li><li>Write the text and click <b>Send</b>.</li></ol>
+<p>The <b>Messages</b> tab holds conversations with other stations. The number next to the name shows unread ones, and the list shows who is talking to whom (“from … to …”) and the latest text of each conversation. A red lightning bolt on the tab means that something is still being sent; hover over it to see what and how much is left.</p>
+<ol><li>Click <b>New conversation</b> (or select a station and click <b>Send message</b> on its card).</li><li>In <b>From</b> choose the callsign you write with (the station or a beacon), enter the other callsign, change the path if needed, tick <b>radio</b> and <b>net</b> and click <b>Start</b>.</li><li>Write the text and click <b>Send</b>.</li></ol>
 <figure class="sredni"><img src="{{ZRZUTY}}/nowa-rozmowa.jpg"><figcaption>The new conversation window.</figcaption></figure>
 <p>Below the message field you tick which way this conversation goes: <b>radio</b>, <b>net</b> or both; the choice works at once and is remembered. To change the path, expand the “Path” row. The choice of routes applies to messages, acknowledgements and images.</p>
 <h2>Message bubble and status</h2>
-<p>Your messages are on the right, the other station's on the left. In the top corner of the bubble are: the sender's callsign, the time, the radio and net icons (the route is in the tooltip on hover), the <b>Packets</b> icon with the frames of this message, and <b>✕</b>, which on the second click deletes this one message. Clicking the other station's callsign opens its station details.</p>
+<p>Your messages are on the right, the other station's on the left. At the top of the bubble you see who wrote to whom, and in the corner the time with the date, the radio and net icons (the route is in the tooltip on hover), the <b>Packets</b> icon with the frames of this message, and <b>✕</b>, which on the second click deletes this one message. Clicking the other station's callsign opens its station details.</p>
 <p>Below the text you see the status: “sent, waiting for confirmation”, and then “confirmed” (for an image or a long message “received by them”). The first tick means sent, the second confirmed. The program acknowledges incoming messages by itself and retries its own, and retrying can be stopped.</p>
 <p>A message that could not go out for more than an hour (computer, transmitting or Direwolf off) is no longer sent automatically. It waits with a <b>Send again</b> button. <b>Delete all</b> and ✕ on the conversation list delete the whole conversation; the log on disk is kept.</p>
 <p class="uwaga"><b>Tip:</b> the “sent” status requires Direwolf 1.6 or newer via AGWPE. Otherwise you will see “in Direwolf”.</p>
@@ -230,7 +230,7 @@ KISSPORT 8001</pre>
 <h2>Long messages and compression</h2>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/dluga.jpg"><figcaption>A long message with compression and the message field.</figcaption></figure>
 <p>A single APRS message holds at most 67 characters. The program splits a longer text, up to 500 characters, into several messages by itself, and Eterion at the other end joins them into one bubble. Other programs will show them separately.</p>
-<p><b>Compression</b> below the field lets you send up to 5000 characters in far fewer frames, e.g. 1185 characters in 5 instead of 19. The tick is remembered separately for each conversation. <b>Frame length</b> is chosen as for images: 78, 217 and 256 go over radio and net, while 512 and 1024 are test sizes and go only over radio, without digis. When compression gains nothing, the message is sent the ordinary way.</p>
+<p><b>Compression</b> below the field lets you send up to 5000 characters in far fewer frames, e.g. 1185 characters in 5 instead of 19. The tick is remembered separately for each conversation. <b>Frame length</b> is chosen as for images: 78, 217 or 256 bytes. When compression gains nothing, the message is sent the ordinary way.</p>
 <p>The recipient requests lost parts by itself, just as with images. Below the field you see how many characters are left to the limit; the number of frames appears after you click <b>Send</b>, once the text is compressed. The line above the field changes its height, from 2 lines to 70% of the window height; a double-click restores 2.</p>
 <p class="uwaga wazne"><b>Compatibility:</b> only Eterion 1.5.0 or newer can read compressed text, and both sides must have transmitting enabled. When the other station uses a different program, Eterion warns you. This is not encryption: the format is public.</p></div>
 
@@ -241,13 +241,13 @@ KISSPORT 8001</pre>
 <figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>A photo prepared for sending.</figcaption></figure>
 <ol>
 <li>Click the <b>+</b> square (or drag a photo onto the window) or pick an image sent earlier. The window starts with the “Eterion APRS” test card (the third square in the row, which cannot be deleted): it shows what the settings do to tones, details and small lettering. After choosing the white square (<b>No photo</b>), just the text goes out on a background in the <b>Background</b> colour.</li>
-<li>Set the size (32, 64, 128 or 256 points) and the grayscale levels (2–6). The default is a dithered photo, 4 shades, 256-byte frames and stronger compression; the program remembers what you choose.</li>
-<li>Choose the type: drawing or photo.</li>
+<li>Set the size (32, 64, 128 or 256 points) and the grayscale levels (2–6). The default is 128 points, Floyd-Steinberg, 4 shades, 256-byte frames and stronger compression; the program remembers what you choose.</li>
+<li>In the <b>Quantization</b> list choose how the picture is rendered: blobs, drawing, Bayer or Floyd-Steinberg.</li>
 <li>Add a caption: <b>Letter size</b> from 1 to 4, <b>+</b> moves it higher and <b>−</b> lower; <b>Text background</b> puts a strip under it across the whole photo, and <b>Background</b> offers as many shades as the image has; the letters turn black or white by themselves. <b>Text outline</b> gives them an edge in the opposite colour, so that they do not get lost on the photo. With a photo lower than the full frame the caption can move above or below it; without the text background that area is black. The letters grow with the image size, and with 3 or more grayscale levels they are smoothed.</li>
 <li>Adjust the <b>brightness</b> and <b>HDR</b> with the <b>−</b> and <b>+</b> buttons at the top of the preview (they work for drawings too), zoom with the <b>−</b> and <b>+</b> buttons on the preview and crop, rotate or make a <b>Negative</b>. The window can be stretched by any corner.</li>
 <li>Shortly after the last change the number of frames and the transmission time appear. Click <b>Send</b>: the program compresses the image, shows the number of frames and the transmission time, then sends it.</li>
 </ol>
-<p class="uwaga wazne"><b>Compatibility:</b> both sides should have Eterion 1.0.13 or newer and transmitting enabled. The image goes direct, without digis.</p>
+<p class="uwaga wazne"><b>Compatibility:</b> both sides should have Eterion 1.0.13 or newer and transmitting enabled. The image goes direct, without digis. In the image window you also choose which way it goes: <b>radio</b>, <b>net</b> or both.</p>
 <h2>Library of sent images</h2>
 <p>The original of every file of your own that you send goes into the library (the same file only once, at most 25 MB). In the image window it is under the heading <b>Or one sent earlier</b>, most recently added first. You can send it again with a different crop and caption, and ✕ (two clicks) removes it from the library. In interface mode the library is on the server.</p>
 <h2>From photo to image: three types</h2>
@@ -288,8 +288,6 @@ KISSPORT 8001</pre>
 <tr><th>78 bytes</th><td>An ordinary APRS frame (61 characters of image). Gets through most easily with a weak signal and through other people's digis.</td></tr>
 <tr><th>217 bytes</th><td>200 characters of image, so there are about three times fewer frames. Each one is lost in the noise more easily, and other programs or digis may truncate it.</td></tr>
 <tr><th>256 bytes (default)</th><td>239 characters of image. Slightly fewer frames than with 217.</td></tr>
-<tr><th>512 bytes</th><td>Test size: radio only, direct, without digis.</td></tr>
-<tr><th>1024 bytes</th><td>Test size, like 512. A single reception error destroys the whole frame.</td></tr>
 </table>
 <p><b>Stronger compression</b> (on by default) usually shortens black and white images by 4–7% and grayscale ones by about 10%, but takes a little longer to compute. The recipient recognises it automatically, and only needs the same program version.</p>
 <h2>What happens after you click “Send”</h2>
@@ -315,7 +313,7 @@ KISSPORT 8001</pre>
 
 <h1>Beacon and paths</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/u-beacon.jpg"><figcaption>Settings: Beacons.</figcaption></figure>
-<p>The <b>beacon</b> transmits your position, icon and description at set intervals. You set it up in <b>Settings → Beacons</b>; the <b>Beacon</b> button on the top bar opens it too. The section holds a list of beacons: the checkbox next to each one turns on transmission at set intervals, ✕ deletes it, and “›” opens the details with a small map for picking the position. The program adds the first one, with your callsign, by itself once you save the station's callsign and location; at first it is off. When you change the callsign in <b>My station</b>, it gets the new one, and if it stands where the station does, it moves together with it. The <b>lightning bolt</b> button on the top bar immediately transmits the beacon with your callsign, or the first one in the list if there is none. After sending it turns grey for 30 seconds and counts down, because digis will not repeat a frame any more often anyway.</p>
+<p>The <b>beacon</b> transmits your position, icon and description at set intervals. You set it up in <b>Settings → Beacons</b>; the <b>Beacon</b> button on the top bar opens it too. The section holds a list of beacons: the checkbox next to each one turns on transmission at set intervals, ✕ deletes it, and “›” opens the details with a small map for picking the position. <b>Default</b> (at most one) marks the beacon sent by the button on the top bar, whose callsign you write messages with by default, and the <b>lightning bolt</b> in a row sends that one beacon at once. The program adds the first one, with your callsign, by itself once you save the station's callsign and location; at first it is off. When you change the callsign in <b>My station</b>, it gets the new one, and if it stands where the station does, it moves together with it. The <b>lightning bolt</b> button on the top bar immediately transmits the default beacon, without one the beacon with your callsign, and failing that the first one in the list. After sending it turns grey for 30 seconds and counts down, because digis will not repeat a frame any more often anyway.</p>
 <table class="obok">
 <tr><th>radio</th><td>Transmission over radio.</td></tr>
 <tr><th>net</th><td>Transmission to APRS-IS (with a passcode).</td></tr>
@@ -328,7 +326,7 @@ KISSPORT 8001</pre>
 <p>You can enable both routes or just one. The <b>lightning bolt</b> transmits by the same routes, and when none is ticked, by all available ones. A beacon sent over the air may still be carried to the internet by other people's gateways.</p>
 <h2>Several beacons</h2>
 <p>In <b>Settings → Beacons</b> the <b>Add beacon</b> button adds more, e.g. for devices at home; the list holds 11. Each has its own callsign with SSID (the same one cannot be in the list twice), icon, description, path, <b>radio</b> and <b>net</b> choice, position picked on a small map, interval from 10 minutes and an on/off switch. The frame goes out with that callsign as the sender, the first about 30 seconds after enabling; transmitting must be enabled. A beacon with a callsign other than yours goes over <b>net</b> only with the passcode of that callsign; the field appears in the beacon window once you enter the callsign. In the list, the icon with lines shows the sent frames, and “›” opens the details.</p>
-<p><b>Messages to a beacon callsign:</b> while a beacon is enabled and has <b>Receive messages</b> ticked (the default), messages sent to its callsign arrive in your conversations, marked with the callsign they were sent to. The confirmation and your reply go out with that callsign. Images and text compression work only with the station callsign. You choose the sending callsign (<b>From</b>) in the <b>New conversation</b> window, also for an existing conversation. A message between your own callsigns is sent like any other and shows up as received at once. Over the internet a beacon with another SSID receives only after its first transmission.</p>
+<p><b>Messages to a beacon callsign:</b> while a beacon is enabled and has <b>Receive messages</b> ticked (the default), messages sent to its callsign arrive in your conversations, marked with the callsign they were sent to. The confirmation and your reply go out with that callsign. Images and text compression work only with the station callsign. You choose the sending callsign (<b>From</b>) in the <b>New conversation</b> window; at first it is the default beacon's callsign, or the station callsign without one. A message between your own callsigns is sent like any other and shows up as received at once. Over the internet a beacon with another SSID receives only after its first transmission.</p>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/u-beacony.jpg"><figcaption>Beacon list.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>Beacon details.</figcaption></figure></div>
 <h2>Two separate paths</h2>
@@ -357,8 +355,7 @@ KISSPORT 8001</pre>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/podpowiedzi.jpg"><figcaption>“Available paths” in the beacon settings.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/u-o-aprs.jpg"><figcaption>Settings: About APRS. APRS in practice first, and below it the same description of paths.</figcaption></figure></div>
 <h2>Available paths</h2>
-<p>The <b>Available paths</b> button is next to every path field. With a path you see the first digi, the distance to it and the decoder blocks of its last frame received by radio, just as in the frame list.</p>
-<p>The <b>Available paths</b> button is next to every path field. It suggests basic paths and the digis that within the last 7 days were the first to repeat your frames. Hovering over a suggestion draws it on the map, and clicking it puts it into the field. When the digi list is empty, it will fill in by itself, for example after a beacon is sent.</p>
+<p>The <b>Available paths</b> button is next to every path field. It suggests basic paths and the digis that within the last 7 days were the first to repeat your frames. With a path you see the first digi, the distance to it and the decoder blocks of its last frame received by radio, just as in the frame list. Hovering over a suggestion draws it on the map, and clicking it puts it into the field. When the digi list is empty, it will fill in by itself, for example after a beacon is sent.</p>
 
 <h1>Bulletins and queries</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/biuletyn.jpg"><figcaption>The Bulletin tab.</figcaption></figure>
@@ -411,8 +408,8 @@ KISSPORT 8001</pre>
 <p>In Settings you can change the threshold: the number of frames and the period in minutes.</p></div>
 <h2>Blocked</h2>
 <div class="blok">
-<figure class="prawo"><img src="{{ZRZUTY}}/blokady.jpg"><figcaption>Settings: Blocked.</figcaption></figure>
-<p>Enter a callsign and click <b>Block</b>. <code>SP3ABC</code> covers all SSIDs, <code>SP3ABC-7</code> only that one. <b>Unblock</b> restores it.</p>
+<figure class="prawo"><img src="{{ZRZUTY}}/blokady.jpg"><figcaption>Settings → Flood: Blocked.</figcaption></figure>
+<p><b>Blocked</b> callsigns are in <b>Settings → Flood</b>, below the list of stations sending too often. Enter a callsign and click <b>Block</b>. <code>SP3ABC</code> covers all SSIDs, <code>SP3ABC-7</code> only that one. <b>Unblock</b> restores it.</p>
 <p>An asterisk stands for any string: <code>SP3*</code> blocks all callsigns starting with SP3, but never your own.</p>
 <p>Eterion then does not show the station, its frames or bulletins, does not accept messages from it, does not reply and does not beep. Only the sender of the frame counts. The frames still go into the log, so they come back after unblocking. Blocking does not affect what is heard on the air.</p>
 </div>
@@ -450,12 +447,13 @@ KISSPORT 8001</pre>
 </table>
 <h2>Remote access</h2>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/telefon.jpg" style="width:62%"><figcaption>Eterion on a phone.</figcaption></figure>
-<p>Eterion can be operated from the browser of a phone, tablet or another computer on the same network (Wi-Fi), without installing anything.</p>
+<p>Eterion can be operated from the browser of a phone, tablet or another computer, without installing anything: on the same network (Wi-Fi) and, once enabled, also from the internet.</p>
 <ol><li><b>Settings → Remote access</b>: tick <b>Enable access from the local network</b>, enter a password (at least 8 characters) and click <b>Save access</b>.</li>
 <li>An address appears below the button, e.g. <code>http://192.168.1.20:8074/</code>. Open it on the phone and enter the password. The phone remembers it for 30 days.</li></ol>
+<p>A saved password is shown as dots; an empty field leaves it unchanged. <b>Restore default</b> goes back to the port one higher than the program port (usually 8074). The same address opened on the computer running Eterion takes you to the ordinary local page, without a password.</p>
 <p><b>From the internet:</b> also tick <b>Enable access from the internet</b> and forward port 8074 (you can change it in the <b>Port</b> field) on your router to this computer. The connection is not encrypted, so use a long password you use nowhere else.</p>
 <p>In the narrow layout the tabs are icons, and at the bottom there is a graph of received frames instead of the clock. From the phone you can see the map, stations and frames, write messages and transmit. Sounds are played by the phone itself while the page is on the screen; you choose them in <b>Settings → Sounds</b>. After opening the page tap it once, because the browser does not allow sound before that. You cannot change the operating mode, update the program or restart the computer from there.</p>
-<p class="uwaga wazne"><b>Warning:</b> anyone who knows the password can transmit with your callsign, and the connection is not encrypted. Do not expose this port on your router; from outside your home connect over SSH.</p>
+<p class="uwaga wazne"><b>Warning:</b> anyone who knows the password can transmit with your callsign, and the connection is not encrypted. From outside your home a VPN or SSH is safer than an open port on your router.</p>
 <figure><img src="{{ZRZUTY}}/u-telefon.jpg" style="width:60%"><figcaption>Settings: Remote access.</figcaption></figure></div>
 <h2>Changing the operating mode</h2>
 <div class="blok">
@@ -512,18 +510,18 @@ sudo ufw allow 8073/udp</pre></li>
 <tr><th>The panel does not respond</th><td>Check that Eterion is running on the server and that the panel port matches.</td></tr></table>
 
 <h1>Appearance, zooming, sounds</h1>
-<h2>Eight themes (Settings → Appearance)</h2>
-<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-jasny.jpg"><figcaption>Light</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-ciemny.jpg"><figcaption>Dark</figcaption></figure></div>
-<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-aprsdroid.jpg"><figcaption>APRSdroid</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-wojskowy.jpg"><figcaption>Military</figcaption></figure></div>
-<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-morski.jpg"><figcaption>Maritime</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-stalowy.jpg"><figcaption>Steel</figcaption></figure></div>
+<h2>Seven themes (Settings → Appearance and language)</h2>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-jasny.jpg"><figcaption>Light</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-stalowy.jpg"><figcaption>Steel</figcaption></figure></div>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-ciemny.jpg"><figcaption>Dark</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-morski.jpg"><figcaption>Maritime</figcaption></figure></div>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-wojskowy.jpg"><figcaption>Military</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-aprsdroid.jpg"><figcaption>APRSdroid</figcaption></figure></div>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-eterion-jasny.jpg"><figcaption>Eterion</figcaption></figure></div>
-<figure class="prawo"><img src="{{ZRZUTY}}/u-wyglad.jpg"><figcaption>Settings: Appearance.</figcaption></figure>
+<figure class="prawo"><img src="{{ZRZUTY}}/u-wyglad.jpg"><figcaption>Settings: Appearance and language.</figcaption></figure>
 <p>A theme changes the look of the window as soon as you choose it. <b>APRSdroid</b> looks like the phone app: in the station list there is a direction arrow next to the distance, and the reception time below it. The theme does not change the map. <b>Language</b> is English or Polish; until you choose one, the program is in English.</p>
 <p>The program window has no system frame. Its buttons are at the end of the top bar: the four arrows for moving (an empty spot on the bar works too), minimize, maximize and close. The size is changed by the edge or corner of the window. Windows inside the program are moved with the four arrows or by the title, closed with the cross and stretched by any corner. The program remembers the window size and position from the last close (on Wayland only the size). Unticking <b>Hide window frame</b> brings the frame back.</p>
-<p><b>Swap panels</b> puts the panel with tabs on the left (at the top in a tall window) and the map on the other side. The line between them can be pushed right to the edge to hide one of the parts; a double-click on it restores the default split.</p>
+<p><b>Pin filters on lists</b> keeps the filters at the top while scrolling. <b>Swap panels</b> puts the panel with tabs on the left (at the top in a tall window) and the map on the other side. The line between them can be pushed right to the edge to hide one of the parts; a double-click on it restores the default split.</p>
 <h2>Additional settings</h2>
 <div class="blok"><figure class="prawo waski"><img src="{{ZRZUTY}}/wielkosci.jpg"><figcaption>Additional settings.</figcaption></figure>
-<p>They are opened by the <b>Additional settings</b> button in the Appearance or Map section. The window can be moved, one of its parts is expanded at a time, and it stays open when you switch tabs.</p>
+<p>They are opened by the <b>Additional settings</b> button in the Appearance and language or Map - appearance section. The window can be moved, one of its parts is expanded at a time, and it stays open when you switch tabs.</p>
 <table class="obok"><tr><th>Interface</th><td>Text, lists (stations, messages, frames, monitor), elements, spacing, top bar, status bar.</td></tr><tr><th>Map</th><td>Station icons, labels, bubbles, tracks, names, buttons, scale and “Details” (more or fewer roads and names; on the vector map the last step, +3, adds forests, meadows, buildings, rivers and lakes).</td></tr></table>
 <p>Sizes change in steps of 5%. Clicking the value returns it to 100%, and <b>Reset</b> restores the whole part.</p>
 <p>Changes are visible immediately, but they are saved permanently only by <b>Save</b>, in the window or in Settings. They apply to this computer.</p>

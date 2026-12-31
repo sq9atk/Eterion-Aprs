@@ -33,19 +33,21 @@ Przy włączonym radiu i przyjętym passcode własne ramki idą i w eter, i do A
 
 ## Przyciski na mapie
 
-Przycisk pełnego ekranu jest w prawym górnym rogu mapy. Pozostałe stoją w słupku w prawym dolnym rogu: przybliżanie i oddalanie, „Moja lokalizacja”, która pokazuje Twoją stację, „Zakładki mapy”, rzeźba terenu i siatka lokatorów. Przycisk siatki ją włącza i wyłącza. Siatka ma do pięciu poziomów, od JO do JO90mg55ab; ich liczbę i napisy (lokatory, współrzędne dziesiętne albo stopnie i minuty) wybiera się w Ustawieniach → Mapa.
+Przycisk pełnego ekranu jest na końcu górnej belki. Przyciski mapy stoją w słupku w prawym dolnym rogu: przybliżanie i oddalanie, „Moja lokalizacja”, która pokazuje Twoją stację, „Zakładki mapy”, rzeźba terenu i siatka lokatorów. Przycisk siatki ją włącza i wyłącza. Siatka ma do pięciu poziomów, od JO do JO90mg55ab; ich liczbę i napisy (lokatory, współrzędne dziesiętne albo stopnie i minuty) wybiera się w Ustawieniach → Mapa.
 
 Zakładka zapamiętuje miejsce i przybliżenie mapy. Można ją nazwać (bez nazwy dostaje lokator środka mapy), przemianować i usunąć. Na górze są najczęściej używane. Jest ich najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zakładki zapisują się na komputerze, na którym otwarte jest okno.
 
 Mapę przesuwa się lewym albo środkowym przyciskiem albo strzałkami. Przeciągnij po niej prawym przyciskiem, żeby powiększyć zaznaczony obszar. Dwa kliknięcia lewym przybliżają, a prawym oddalają.
 
-Na górze mapy widać lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości. Co ma być na pasku, wybierasz w Ustawienia → Mapa → „Współrzędne na górze mapy”; bez żadnego zaznaczenia paska nie ma.
+Na górze mapy widać lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości. Co ma być na pasku, wybierasz w Ustawienia → Mapa - opcje → „Współrzędne na górze mapy”; bez żadnego zaznaczenia paska nie ma.
 
-Podziałkę na dole mapy włącza się osobno dla kilometrów i dla mil: Ustawienia → Mapa → „Skala kilometrów” i „Skala mil”. Jej wielkość (od 50 do 250%) zmienia „Skala” w okienku „Ustawienia dodatkowe”.
+Podziałkę na dole mapy włącza się osobno dla kilometrów i dla mil: Ustawienia → Mapa - opcje → „Skala kilometrów” i „Skala mil”. „Podziałka pionowa” stawia ją pionowo (mile z lewej, kilometry z prawej, jednostki pod spodem), a „Tło pod skalą” kładzie pod nią tło. Jej wielkość (od 50 do 250%) zmienia „Skala” w okienku „Ustawienia dodatkowe”.
 
-„z ostatnich” (nad listą stacji i w zakładce „Ramki”) ogranicza stacje na mapie i liście oraz ramki do ostatnich 10, 30, 60 albo 120 minut lub 24 godzin. To jeden wspólny wybór.
+„stacje” (nad listą stacji) i „z ostatnich” (w zakładce „Ramki”) to jeden wspólny wybór: stacje na mapie i liście oraz ramki z ostatnich 10, 30, 60 albo 120 minut lub 24 godzin. „ślady” osobno ograniczają kreski na mapie (od 10 minut do 1 dnia); kreska zaczyna się od ostatniego punktu sprzed wybranego okresu. „Przypnij filtry na listach” (Ustawienia → Wygląd i język) zostawia filtry na górze przy przewijaniu.
 
-Czerwona chorągiewka przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Flood) przenosi mapę na tę stację.
+Po najechaniu na stację pokazuje się jeden dymek: chmurka z danymi, sam znak albo nic (Ustawienia → Mapa - opcje → „Po najechaniu na stację”).
+
+Czerwona chorągiewka przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Ustawienia → Flood) przenosi mapę na tę stację.
 
 Enter w polu „Znak” (z lupką, na górnej belce) otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
 
@@ -53,9 +55,9 @@ Okienka programu („Wyślij obrazek”, zapytania i „Ustawienia dodatkowe”)
 
 ## Wygląd i okno
 
-Jest sześć motywów (jasny, ciemny, APRSdroid, wojskowy, morski, kremowy) i pięć kolorystyk mapy (jasna, ciemna, wojskowa, morska, kremowa), wybieranych osobno. Zmiana motywu nie zmienia mapy ani jej ustawień.
+Jest siedem motywów (Jasny, Stalowy, Ciemny, Morski, Wojskowy, APRSdroid, Eterion) i sześć motywów mapy (jasna, stalowa, ciemna, morska, wojskowa, Eterion), wybieranych osobno. Zmiana motywu nie zmienia mapy ani jej ustawień.
 
-Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i zamknięcie są na końcu górnej belki, a rozmiar zmienia się za brzeg okna. Program pamięta rozmiar i miejsce okna z ostatniego zamknięcia (w Waylandzie sam rozmiar). Ramkę przywraca odznaczenie „Ukryj ramkę okna” w Ustawieniach → Wygląd.
+Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i zamknięcie są na końcu górnej belki, a rozmiar zmienia się za brzeg okna. Program pamięta rozmiar i miejsce okna z ostatniego zamknięcia (w Waylandzie sam rozmiar). Ramkę przywraca odznaczenie „Ukryj ramkę okna” w Ustawieniach → Wygląd i język.
 
 ## Powiększanie
 
@@ -68,7 +70,8 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 ## Nadawanie
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól nadawać” w sekcji „Moja stacja”; dotyczy eteru i netu.
-- Beacon co ustalony czas jest na początku wyłączony. Beacon ze znakiem stacji pojawia się na liście w Ustawieniach → Beacon po pierwszym zapisaniu znaku i pozycji; można go włączyć, zmienić albo usunąć jak każdy inny, a drogi „eter” i „net” (APRS-IS, z passcode) wybiera się osobno. Piorun na górze nadaje beacon ze znakiem stacji, a gdy takiego nie ma, pierwszy z listy, tymi samymi drogami; gdy żadna nie jest zaznaczona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
+- Beacon co ustalony czas jest na początku wyłączony. Beacon ze znakiem stacji pojawia się na liście w Ustawieniach → Beacony po pierwszym zapisaniu znaku i pozycji; można go włączyć, zmienić albo usunąć jak każdy inny, a drogi „eter” i „net” (APRS-IS, z passcode) wybiera się osobno. Jeden beacon można oznaczyć jako „Domyślny”: nadaje go piorun na górze i z jego znaku domyślnie pisze się depesze. Bez niego piorun nadaje beacon ze znakiem stacji, a gdy takiego nie ma, pierwszy z listy, tymi samymi drogami; gdy żadna nie jest zaznaczona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
+- Przy każdym beaconie „Odbieraj depesze” (domyślnie włączone) sprawia, że wiadomości na jego znak trafiają do rozmów, a potwierdzenie i odpowiedź wychodzą z tego znaku. Znak nadawcy („Od”) wybiera się w okienku „Nowa rozmowa”. Obrazki i kompresja tekstu działają tylko ze znakiem stacji.
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
 - „Nadano” wymaga Direwolfa 1.6 lub nowszego i połączenia AGWPE. W innych przypadkach zobaczysz „w Direwolfie”.
 
@@ -78,7 +81,7 @@ Ikonę swojej stacji na mapach wybiera się z listy wszystkich symboli APRS z po
 
 ## Ścieżki i biuletyny
 
-Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w Ustawieniach → Beacon (otwiera je też przycisk „Beacon” na górze), a ścieżkę depesz w Ustawieniach → Radio (Direwolf); tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
+Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w Ustawieniach → Beacony (otwiera je też przycisk „Beacon” na górze), a ścieżkę depesz w Ustawieniach → Radio (Direwolf); tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
 
 Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Dostępne ścieżki”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie.
 
@@ -127,10 +130,10 @@ Dziewięć klocków przy ramce to dekodery Direwolfa: zielony odebrał ją bez b
 Zakładka „Monitor” pokazuje na żywo dziennik Direwolfa z tego komputera (w trybie interfejsu z serwera).
 
 ## Flood
-W zakładce „Flood” są stacje, które same nadały przez radio za dużo ramek: domyślnie od 15 w 30 minut (próg w Ustawieniach, sekcja „Flood”). Powtórzenia przez digi i ramki z internetu się nie liczą. Przy stacji widać liczbę pakietów, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
+W Ustawieniach → Flood są stacje, które same nadały przez radio za dużo ramek: domyślnie od 15 w 30 minut (próg w tym samym miejscu). Powtórzenia przez digi i ramki z internetu się nie liczą. Przy stacji widać liczbę ramek, średni odstęp i przycisk „Zablokuj”. Liczone jest z bieżącej listy ramek, więc po starcie programu i po „Wyczyść” od zera.
 
 ## Blokady
-W zakładce „Blokady” (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę, a `SP3*` wszystkie znaki zaczynające się od SP3 (Twojego własnego gwiazdka nie obejmuje). Panel nie pika i nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
+W Ustawieniach → Flood → Blokady (albo przyciskiem „Zablokuj” w szczegółach stacji) wpisujesz znak: `SP3ABC` obejmuje wszystkie końcówki, `SP3ABC-7` tylko tę, a `SP3*` wszystkie znaki zaczynające się od SP3 (Twojego własnego gwiazdka nie obejmuje). Panel nie pika i nie pokazuje wtedy stacji, obiektów, ramek i biuletynów tego znaku, nie przyjmuje od niego depesz i mu nie odpowiada. Ramki trafiają nadal do dziennika i bazy, więc po odblokowaniu wracają. Blokada nie wpływa na Direwolfa ani na to, co słychać w eterze.
 
 ## Tryby pracy
 
@@ -154,7 +157,7 @@ Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w t
 
 ### Dostęp zdalny
 
-Ustawienia → Dostęp zdalny włącza stronę programu dla sieci lokalnej, na porcie o jeden wyższym (zwykle 8074) i po haśle. Program pokazuje adres do wpisania w telefonie. Domyślnie jest to wyłączone. Wpuszczane są tylko adresy z sieci prywatnych, po pięciu błędnych hasłach trzeba odczekać minutę, a zmiana hasła wylogowuje wszystkie urządzenia. Dźwięki gra wtedy sam telefon, według własnego wyboru w Ustawienia → Dźwięki (na początku depesze i biuletyny), dopóki strona jest na ekranie; po jej otwarciu trzeba raz dotknąć strony. Z telefonu nie da się zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie. Połączenie nie jest szyfrowane, więc nie wystawiaj tego portu na routerze; spoza domu użyj SSH.
+Ustawienia → Dostęp zdalny włącza stronę programu dla sieci lokalnej, po haśle, na osobnym porcie (domyślnie o jeden wyższym, zwykle 8074; „Przywróć domyślny” do niego wraca). Program pokazuje adres do wpisania w telefonie. Domyślnie jest to wyłączone. „Włącz dostęp ze świata” wpuszcza także adresy z internetu (port trzeba przekierować na routerze); bez tego wchodzą tylko adresy z sieci prywatnych. Po pięciu błędnych hasłach trzeba odczekać minutę, a zmiana hasła wylogowuje wszystkie urządzenia. Zapisane hasło widać jako kropki. Ten sam adres otwarty na komputerze z programem przenosi na zwykłą stronę lokalną. Dźwięki gra sam telefon, według własnego wyboru w Ustawienia → Dźwięki (na początku depesze i biuletyny), dopóki strona jest na ekranie; po jej otwarciu trzeba raz dotknąć strony. Z telefonu nie da się zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie. Połączenie nie jest szyfrowane, więc z internetu używaj długiego, nigdzie indziej nieużywanego hasła; bezpieczniej jest przez VPN albo SSH.
 
 ### Podsłuch radia i ponowne uruchamianie
 
@@ -195,7 +198,7 @@ Mapę można też skopiować z innego komputera do `~/.eterion/mapa.pmtiles`.
 ## Polecenia
 
 - `eterion` otwiera program we własnym oknie (F11 pełny ekran, F5 odśwież, Ctrl+Q zamknij). Bez bibliotek `python3-gi`, `gir1.2-gtk-3.0` i `gir1.2-webkit2-4.0` otwiera przeglądarkę. Działa jedna kopia: drugie uruchomienie pokazuje to samo okno.
-- Dopóki program działa, przy zegarze jest jego ikona: kliknięcie otwiera okno, prawy przycisk ma też „Otwórz w przeglądarce”, „Instrukcja PDF” (także po angielsku), „Zminimalizuj” (okno), „Zrestartuj” (program na tym komputerze) i „Zamknij”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
+- Dopóki program działa, przy zegarze jest jego ikona (z kopertą, gdy coś czeka na przeczytanie: czerwoną przy wiadomości, pomarańczową przy biuletynie): kliknięcie otwiera okno, prawy przycisk ma też „Otwórz w przeglądarce”, „Instrukcja PDF” (także po angielsku), „Zminimalizuj” (okno), „Zrestartuj” (program na tym komputerze) i „Zamknij”. Na pulpicie GNOME (Ubuntu) kliknięcie pokazuje to menu. `--bez-ikony` ją wyłącza.
 - „Uruchamiaj Eteriona przy starcie systemu” jest w Ustawieniach, w sekcji „Tryb pracy i autostart”.
 - `eterion --bez-przegladarki` nie otwiera okna ani przeglądarki
 - `eterion --samo-okno` otwiera tylko okno do działającego programu, `--pelny-ekran` od razu na cały ekran

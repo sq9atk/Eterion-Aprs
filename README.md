@@ -12,7 +12,7 @@ Lżejsza i prostsza alternatywa dla Xastira, który zacina się i jest przełado
 
 [**Pobierz .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Instalacja](#instalacja) · [Obrazki](#obrazki-przez-aprs) · [Możliwości](#możliwości) · [Galeria](#galeria) · [Instrukcja PDF](docs/instrukcja.pdf) · [Manual in English (PDF)](docs/manual.pdf) · [Pełny opis](docs/opis.md) · [Artykuł](https://vhf.com.pl/artykuly/eterion-aprs)
 
-![Mapa ze stacjami i lista odebranych stacji, motyw Morski](docs/zrzuty/morski.jpg)
+![Mapa OpenStreetMap ze stacjami i lista odebranych stacji, motyw Jasny](docs/zrzuty/glowny.jpg)
 
 </div>
 
@@ -36,24 +36,26 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 - **Depesze.** Rozmowy z potwierdzeniami, ponawianiem i ścieżką dobieraną do digi, które naprawdę Cię słyszą. Mogą też przychodzić na e-mail.
 - **Długie teksty.** Do 5000 znaków z kompresją, w dużo mniejszej liczbie ramek. Obie strony potrzebują Eteriona 1.5.0 lub nowszego. Sposób zapisu jest jawny, to nie szyfrowanie.
 - **Radio tam, laptop tu.** Komputer przy radiu pracuje jako serwer, a drugi jest jego oknem przez SSH, z podsłuchem radia.
-- **Dostęp zdalny.** Mapa, depesze i nadawanie w przeglądarce telefonu po wifi, po haśle. Domyślnie wyłączony.
+- **Dostęp zdalny.** Mapa, depesze i nadawanie w przeglądarce telefonu albo innego komputera, po haśle: po wifi, a po włączeniu także z internetu (bez szyfrowania). Domyślnie wyłączony.
 - **Pogoda, telemetria, biuletyny** i zapytania do stacji.
-- **Porządek w eterze.** Zakładka „Flood” pokazuje, kto nadaje za często, a „Blokady” go ukrywają.
+- **Porządek w eterze.** Ustawienia → Flood pokazują, kto nadaje za często, a „Blokady” go ukrywają.
 - **Lekki.** Sam Python i zwykły JavaScript, bez pip i bez npm. Działa na starych komputerach, także 32-bitowych.
-- **Dodatkowe beacony** dla urządzeń w domu, każdy z własnym znakiem, ikoną, pozycją i odstępem.
+- **Dodatkowe beacony** dla urządzeń w domu, każdy z własnym znakiem, ikoną, pozycją i odstępem. Depesze można odbierać i pisać ze znaku beacona („Od”).
 - **Droga ramki** po najechaniu na stację i pakiety każdej depeszy w jednym okienku.
-- **Osiem motywów i siedem kolorystyk mapy**, wybieranych osobno; język angielski (domyślny) albo polski.
+- **Siedem motywów wyglądu i sześć motywów mapy**, wybieranych osobno; język angielski (domyślny) albo polski.
 
 ## Galeria
 
 | | |
 |---|---|
-| ![Surowe ramki i siatka lokatorów, motyw Wojskowy](docs/zrzuty/wojskowy.jpg) | ![Program w małym oknie](docs/zrzuty/male-okno.jpg) |
-| Ramki z eteru i internetu, motyw Wojskowy | Małe okno, same ikony |
-| ![Raporty pogodowe i temperatury na mapie, motyw Ciemny](docs/zrzuty/pogoda.jpg) | ![Mapa z lasami, zabudową, wodami i rzeźbą terenu, motyw Jasny](docs/zrzuty/teren.jpg) |
-| Stacje pogodowe, motyw Ciemny | Lasy, zabudowa, wody i rzeźba terenu, bez internetu |
-| ![Lista stacji w motywie APRSdroid](docs/zrzuty/aprsdroid.jpg) | ![Siatka lokatorów na mapie](docs/zrzuty/siatka.jpg) |
-| Motyw APRSdroid | Siatka lokatorów |
+| ![Karta stacji i jej ślad, motyw Morski](docs/zrzuty/morski.jpg) | ![Surowe ramki i siatka lokatorów, motyw Wojskowy](docs/zrzuty/wojskowy.jpg) |
+| Karta stacji i ślad, motyw i mapa Morskie | Ramki z eteru i internetu, siatka lokatorów, motyw Wojskowy |
+| ![Raporty pogodowe i temperatury na mapie, motyw Ciemny](docs/zrzuty/pogoda.jpg) | ![Telemetria i mapa z lasami i rzeźbą terenu, motyw Eterion](docs/zrzuty/teren.jpg) |
+| Stacje pogodowe, motyw Ciemny | Telemetria, lasy i rzeźba terenu bez internetu, motyw Eterion |
+| ![Ustawienia dostępu zdalnego](docs/zrzuty/dostep.jpg) | ![Lista stacji w motywie APRSdroid](docs/zrzuty/aprsdroid.jpg) |
+| Dostęp zdalny, motyw Jasny z OpenStreetMap | Motyw APRSdroid |
+| ![Siatka lokatorów na mapie OpenStreetMap](docs/zrzuty/siatka.jpg) | ![Program w małym oknie](docs/zrzuty/male-okno.jpg) |
+| Siatka lokatorów na OpenStreetMap | Małe okno, same ikony |
 
 | W telefonie | Szczegóły stacji | Dziennik Direwolfa | Tryb pracy |
 |---|---|---|---|

@@ -12,7 +12,7 @@ A lighter and simpler alternative to Xastir, which hangs and is overloaded with 
 
 [**Download .deb**](https://github.com/sq9atk/Eterion-Aprs/releases/latest) · [Installation](#installation) · [Pictures](#pictures-over-aprs) · [Features](#features) · [Gallery](#gallery) · [Manual (PDF)](docs/manual.pdf) · [Full description (in Polish)](docs/opis.md) · [Article (in Polish)](https://vhf.com.pl/artykuly/eterion-aprs)
 
-![Map with stations and the list of heard stations, Marine theme](docs/zrzuty/en/morski.jpg)
+![Map from OpenStreetMap with stations and the list of heard stations, Light theme](docs/zrzuty/en/glowny.jpg)
 
 </div>
 
@@ -36,24 +36,26 @@ Eterion sends and receives small pictures and photos in ordinary APRS frames, ov
 - **Messages.** Conversations with acknowledgements, retries and a path matched to the digipeaters that really hear you. They can also be forwarded to e-mail.
 - **Long texts.** Up to 5000 characters with text compression, in far fewer frames. Both sides need Eterion 1.5.0 or newer. The format is public; it is not encryption.
 - **Radio there, laptop here.** The computer next to the radio works as a server, and another one is its window over SSH, with live listening to the radio.
-- **Remote access.** Map, messages and transmitting in the phone's browser over wifi, with a password. Off by default.
+- **Remote access.** Map, messages and transmitting in the browser of a phone or another computer, with a password: over wifi and, once enabled, from the internet (without encryption). Off by default.
 - **Weather, telemetry, bulletins** and station queries.
-- **Order on the air.** The “Flood” tab shows who transmits too often, and “Blocked” hides them.
+- **Order on the air.** Settings → Flood shows who transmits too often, and “Blocked” hides them.
 - **Light.** Only Python and plain JavaScript, no pip and no npm. Works on old computers, including 32-bit ones.
-- **Extra beacons** for devices at home, each with its own callsign, icon, position and interval.
+- **Extra beacons** for devices at home, each with its own callsign, icon, position and interval. Messages can be received and sent with a beacon callsign (“From”).
 - **Frame route** when you point at a station, and the packets of every message in one window.
-- **Eight themes and seven map colour schemes**, chosen separately; English (default) or Polish.
+- **Seven themes and six map themes**, chosen separately; English (default) or Polish.
 
 ## Gallery
 
 | | |
 |---|---|
-| ![Raw frames and locator grid, Military theme](docs/zrzuty/en/wojskowy.jpg) | ![The program in a small window](docs/zrzuty/en/male-okno.jpg) |
-| Frames from radio and internet, Military theme | Small window, icons only |
-| ![Weather reports and temperatures on the map, Dark theme](docs/zrzuty/en/pogoda.jpg) | ![Map with forests, buildings, waters and terrain relief, Light theme](docs/zrzuty/en/teren.jpg) |
-| Weather stations, Dark theme | Forests, buildings, waters and terrain relief, without internet |
-| ![Station list in the APRSdroid theme](docs/zrzuty/en/aprsdroid.jpg) | ![Locator grid on the map](docs/zrzuty/en/siatka.jpg) |
-| APRSdroid theme | Locator grid |
+| ![Station card and its track, Maritime theme](docs/zrzuty/en/morski.jpg) | ![Raw frames and locator grid, Military theme](docs/zrzuty/en/wojskowy.jpg) |
+| Station card and track, Maritime theme and map | Frames from radio and internet, locator grid, Military theme |
+| ![Weather reports and temperatures on the map, Dark theme](docs/zrzuty/en/pogoda.jpg) | ![Telemetry and a map with forests and terrain relief, Eterion theme](docs/zrzuty/en/teren.jpg) |
+| Weather stations, Dark theme | Telemetry, forests and terrain relief without internet, Eterion theme |
+| ![Remote access settings](docs/zrzuty/en/dostep.jpg) | ![Station list in the APRSdroid theme](docs/zrzuty/en/aprsdroid.jpg) |
+| Remote access, Light theme with OpenStreetMap | APRSdroid theme |
+| ![Locator grid on the OpenStreetMap map](docs/zrzuty/en/siatka.jpg) | ![The program in a small window](docs/zrzuty/en/male-okno.jpg) |
+| Locator grid on OpenStreetMap | Small window, icons only |
 
 | On a phone | Station details | Direwolf log | Operating mode |
 |---|---|---|---|
