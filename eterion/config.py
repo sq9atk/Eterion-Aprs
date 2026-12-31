@@ -23,7 +23,6 @@ DEFAULTS = {
     'direwolf': {'enabled': True, 'type': 'agwpe', 'host': '127.0.0.1', 'port': 8000},
     'aprsis': {'enabled': False, 'host': 'euro.aprs2.net', 'port': 14580, 'radius': 100, 'passcode': ''},
     'path': 'WIDE2-1',  # depesze, biuletyny, zapytania; każdy beacon ma własną
-    'ascii': True,
     'transmit': False,
     'remember': True,  # stacje i ramki zostają na listach po zamknięciu programu
     'beacons': [],  # każdy z własnym znakiem i pozycją; pierwszy dodaje Engine przy pierwszym zapisie stacji
@@ -251,7 +250,6 @@ def validate(raw, old=None):
             'passcode': _passcode(i['passcode']),
         },
         'path': valid_path(c['path']),
-        'ascii': bool(c['ascii']),
         'transmit': bool(c['transmit']),
         'remember': bool(c['remember']),
         'beacons': _beacons(c['beacons'], call),

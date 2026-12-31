@@ -3,11 +3,10 @@
 POLISH = str.maketrans('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ', 'acelnoszzACELNOSZZ')
 
 
-def clean(text, ascii_only):
+def clean(text):
     """Usuwa znaki sterujące i te, które mają w APRS znaczenie."""
     text = text.replace('{', '(').replace('|', '/').replace('~', '-')
-    if ascii_only:
-        text = text.translate(POLISH).encode('ascii', 'replace').decode('ascii')
+    text = text.translate(POLISH).encode('ascii', 'replace').decode('ascii')
     return ''.join(c for c in text if c.isprintable()).strip()
 
 

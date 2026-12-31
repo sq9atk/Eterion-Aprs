@@ -259,7 +259,6 @@ window.JEZYK_EN = {
   "Interwał": "Interval",
   "Opis": "Description",
   "Ikona": "Icon",
-  "Zamieniaj polskie litery (ż na z)": "Replace Polish letters (ż to z)",
   "Radio (Direwolf)": "Radio (Direwolf)",
   "Używaj radia": "Use radio",
   "Ścieżka (depesze, biuletyny, zapytania)": "Path (messages, bulletins, queries)",

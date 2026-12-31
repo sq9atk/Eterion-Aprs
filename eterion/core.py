@@ -436,7 +436,7 @@ class Engine(object):
     # --- nadawanie ---
 
     def clean(self, text):
-        return beacon.clean(text, self.config['ascii'])
+        return beacon.clean(text)
 
     def via(self):
         """Główna droga nadawania: radio, a gdy jest wyłączone w ustawieniach, APRS-IS."""
