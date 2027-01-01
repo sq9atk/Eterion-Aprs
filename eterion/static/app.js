@@ -1567,7 +1567,7 @@
 
   // --- kreator ramek ---
 
-  var kreator = window.Kreator({ config: function () { return config; }, miniMap: mapa.mini, pathPicker: pathPicker, clock: stamp });
+  var kreator = window.Kreator({ config: function () { return config; }, mapZoom: function () { return map.getZoom(); }, miniMap: mapa.mini, miniTools: mapa.miniTools, single: mapa.single, pathPicker: pathPicker, clock: stamp });
 
   // --- depesze ---
 

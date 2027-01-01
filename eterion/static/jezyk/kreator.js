@@ -19,7 +19,6 @@ Jezyk.add({
   "Szerokość": "Latitude",
   "Długość": "Longitude",
   "Kliknij na mapce, żeby wskazać miejsce.": "Click the map to choose the place.",
-  "Moja pozycja": "My position",
   "Kurs (°)": "Course (°)",
   "Prędkość (km/h)": "Speed (km/h)",
   "Wysokość (m)": "Altitude (m)",

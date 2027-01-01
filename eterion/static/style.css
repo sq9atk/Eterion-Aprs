@@ -578,7 +578,7 @@ header button { flex: none; }
 .dialog .cols > div { flex: 1 1 calc(300px * var(--t)); min-width: 0; padding: 0 calc(8px * var(--s)); }
 #beacon-map, #paths-map, #compose-map { position: relative; z-index: 0; height: 190px; min-height: 190px; margin-bottom: calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; }
 .beacon-mark { line-height: 0; }
-#beacon-map.na-ekran { position: fixed !important; z-index: 10; top: 0; right: 0; bottom: 0; left: 0; height: auto; margin: 0; border: 0; border-radius: 0; }  /* !important: wektor.js wpisuje mapie „relative” */
+#beacon-map.na-ekran, #compose-map.na-ekran { position: fixed !important; z-index: 1200; top: 0 !important; right: 0; bottom: 0; left: 0 !important; height: auto; margin: 0; border: 0; border-radius: 0; }  /* !important: wektor.js wpisuje mapie „relative”, a align w mapa.js przesunięcie */
 #paths-map { height: 50vh; min-height: 240px; }
 #compose-map { height: 240px; }
 .path-mark span { position: absolute; transform: translate(-50%, -50%); padding: 0 calc(4px * var(--s)); border: 2px solid #e8590c; border-radius: 3px; background: #fff; color: #000; font: 600 calc(12px * var(--t)) 'IBM Plex Mono', monospace; white-space: nowrap; }
@@ -713,6 +713,8 @@ summary { cursor: pointer; }
 #compose-form input:not([type=checkbox]), #compose-form textarea { display: block; width: 100%; margin-top: 2px; padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: inherit; resize: none; }
 #bulletin-state.bad { color: var(--bad); }
 #compose-form .hint { margin-bottom: 0; }
+#compose-form .ways { margin-top: calc(8px * var(--s)); }
+#compose-form .ways label { margin-top: 0; margin-bottom: 0; }
 #compose-form label.check:not([class*=droga-]) { color: var(--ink); }
 #compose-form .row { flex-wrap: wrap; margin-top: calc(10px * var(--s)); }
 #compose-state.bad, #compose-preview.bad { color: var(--bad); }

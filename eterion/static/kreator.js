@@ -82,13 +82,28 @@ window.Kreator = function (app) {
   function showMap() {
     if (small || $('tab-compose').hidden) return point();
     var at = place() || [52.1, 19.4];
-    small = app.miniMap('compose-map', at[0], at[1], place() ? 12 : 5);
-    small.map.on('click', function (e) { setPlace(e.latlng.lat, e.latlng.lng); later(); });
+    small = app.miniMap('compose-map', at[0], at[1], place() ? app.mapZoom() : 5);
+    app.miniTools(small, toStation);
+    var mine = small;
+    small.map.on('click', function (e) {
+      app.single(function () {  // dwuklik tylko przybliża
+        if (small !== mine) return;
+        setPlace(e.latlng.lat, e.latlng.lng);
+        later();
+      });
+    });
     point();
   }
   function dropMap() {
     if (small) small.map.remove();
     small = marker = null;
+  }
+  function toStation() {
+    var c = app.config();
+    if (c.lat === null) return say('Stacja nie ma jeszcze pozycji w ustawieniach', true);
+    setPlace(c.lat, c.lon);
+    small.map.setView(place(), Math.max(small.map.getZoom(), 12));
+    later();
   }
   function centre() { if (small && place()) small.map.setView(place(), small.map.getZoom()); }
 
@@ -261,7 +276,6 @@ window.Kreator = function (app) {
   });
   fields.path.oninput = later;  // także po wybraniu z podpowiedzi
   [fields.kind, fields.code, fields.definition].forEach(function (f) { f.addEventListener('change', showFields); });
-  $('compose-here').onclick = function () { setPlace(app.config().lat, app.config().lon); centre(); later(); };
   $('compose-example').onclick = function () {
     var values = EXAMPLES[fields.kind.value];
     fill(values);
