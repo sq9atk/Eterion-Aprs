@@ -42,7 +42,7 @@ Eterion sends and receives small pictures and photos in ordinary APRS frames, ov
 - **Light.** Only Python and plain JavaScript, no pip and no npm. Works on old computers, including 32-bit ones.
 - **Extra beacons** for devices at home, each with its own callsign, icon, position and interval. Messages can be received and sent with a beacon callsign (“From”).
 - **Frame route** when you point at a station, and the packets of every message in one window.
-- **Seven themes and six map themes**, chosen separately; English (default) or Polish.
+- **Eight themes and six map themes**, chosen separately; English (default) or Polish.
 
 ## Gallery
 

@@ -42,7 +42,7 @@ Eterion wysyła i odbiera małe obrazki i zdjęcia zwykłymi ramkami APRS, przez
 - **Lekki.** Sam Python i zwykły JavaScript, bez pip i bez npm. Działa na starych komputerach, także 32-bitowych.
 - **Dodatkowe beacony** dla urządzeń w domu, każdy z własnym znakiem, ikoną, pozycją i odstępem. Depesze można odbierać i pisać ze znaku beacona („Od”).
 - **Droga ramki** po najechaniu na stację i pakiety każdej depeszy w jednym okienku.
-- **Siedem motywów wyglądu i sześć motywów mapy**, wybieranych osobno; język angielski (domyślny) albo polski.
+- **Osiem motywów wyglądu i sześć motywów mapy**, wybieranych osobno; język angielski (domyślny) albo polski.
 
 ## Galeria
 

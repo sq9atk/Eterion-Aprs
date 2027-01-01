@@ -39,18 +39,18 @@
 <div><b>Serwer i interfejs</b>Radio w jednym miejscu, obsługa z drugiego komputera przez SSH.</div>
 <div><b>Stacje, pogoda, porządek</b>Ślady, odczyty czujników, ścieżki, lista zbyt częstych nadawców, blokady.</div>
 </div>
-<h2>Nowe w wersji 1.7</h2>
+<h2>Nowe w wersji 1.9</h2>
 <ul>
-<li><b>Kreator</b>: nowa zakładka do układania własnych ramek APRS, z podglądem i zapisanymi ramkami.</li>
-<li><b>iGate</b>: przełącznik w Ustawieniach przekazuje do internetu ramki usłyszane przez radio; można przy nim włączyć beacon iGate.</li>
-<li><b>Beacony</b>: obrazki, długie wiadomości z kompresją i potwierdzenia jak przy znaku stacji; odpowiadają też na zapytania.</li>
-<li><b>Depesze</b>: rozmowę można pobrać jako tekst, a wszystkie usunąć jednym przyciskiem. Długie wiadomości są zwinięte („Rozwiń”), a wklejony długi tekst sam zaznacza kompresję.</li>
-<li><b>Dostępne ścieżki</b>: jedno okienko z listą i mapką dla wszystkich pól ścieżki.</li>
-<li><b>Meteo i Telemetria</b>: szukanie w treści i wybór czasu, także własne raporty.</li>
-<li><b>Ramki</b>: filtry jako pola wyboru; zapamiętane ramki wracają przy starcie po zaznaczeniu tej opcji w „Moja stacja”.</li>
-<li><b>Ustawienia mapy</b> zapisuje przycisk „Zapisz”.</li>
-<li><b>Ikona przy zegarze</b>: „Startuj razem z systemem” i instrukcja w języku programu.</li>
-<li><b>Dostęp zdalny (1.7.1)</b>: osobny port dla sieci lokalnej, podgląd hasła i spis używanych portów z klikalnymi adresami.</li>
+<li><b>Telefon</b>: zakładki na dole ekranu, własna wysokość panelu dla każdej zakładki, celownik z lokatorem na środku mapy i „Nie wygaszaj ekranu”.</li>
+<li><b>Beacon z GPS telefonu</b>: pozycja z przeglądarki, ślad na mapie i częstsze nadawanie w ruchu.</li>
+<li><b>Depesze, biuletyny i obrazki</b> pisze się i wybiera w okienkach, a pod rozmową są tylko dwie ikonki.</li>
+<li><b>Biuletyny</b>: wybór drogi (eter, net) i szczegóły po kliknięciu na liście.</li>
+<li><b>Długość ramki</b> obrazków i kompresji: 32, 64, 128 albo 256 bajtów.</li>
+<li><b>Mapa</b>: ostra przy każdym powiększeniu, czytelniejsza siatka lokatorów, podziałka z okrągłymi liczbami.</li>
+<li><b>Ustawienia</b>: wszystko czeka na „Zapisz” na dole swojej sekcji.</li>
+<li><b>Stacje</b>: szukanie na liście, obok wyboru czasu.</li>
+<li><b>Wygląd</b>: motyw „APRSdroid jasny”, stałe kolory ikonek eteru i netu, prostsze ustawienia wielkości.</li>
+<li><b>Dostęp zdalny</b>: https, a przy dwóch portach każdy wpuszcza tylko ze swojej strony.</li>
 </ul>
 
 <h2>Czego potrzebujesz</h2>
@@ -111,7 +111,7 @@ KISSPORT 8001</pre>
 <ol>
 <li>Uruchom <b>Eterion APRS</b> z menu programów albo poleceniem <code>eterion</code>.</li>
 <li>Otwórz zakładkę <b>Ustawienia</b>, sekcję <b>Moja stacja</b>. Wpisz znak, np. <code>SP9ABC</code>, i wybierz <b>SSID</b> z listy obok. Przy każdym jest napisane, co zwykle oznacza, np. „-9, samochód”; bez końcówki zostaje „brak, stacja domowa”.</li>
-<li>Wskaż stację przyciskiem <b>Wskaż na mapie</b> albo wpisz szerokość i długość.</li>
+<li>Wskaż stację przyciskiem <b>Wskaż na mapie</b> albo wpisz szerokość i długość. W telefonie ustaw miejsce pod celownikiem na środku mapy i dotknij <b>Ustaw</b>.</li>
 <li>Wybierz drogę: radio, internet albo obie (poprzedni rozdział).</li>
 <li>Gdy chcesz nadawać, zaznacz <b>Moja stacja → Pozwól nadawać</b>.</li>
 <li>Kliknij <b>Zapisz</b> na dole sekcji. Każda sekcja zapisuje się osobno.</li>
@@ -135,7 +135,6 @@ KISSPORT 8001</pre>
 <tr><th>Znak</th><td>Twoja stacja; kliknięcie otwiera Ustawienia → Moja stacja.</td></tr>
 <tr><th>eter, net, e-mail</th><td>Stan połączenia z Direwolfem, APRS-IS i pocztą. Zielona dioda: działa. Zgaszona: brak połączenia, łączenie albo wyłączone. Gdy tą drogą coś wychodzi (ramka albo mail), dioda na chwilę robi się czerwona. Kliknięcie otwiera właściwą sekcję Ustawień.</td></tr>
 <tr><th>Beacon | piorun</th><td><b>Beacon</b> otwiera zakładkę Beacony, <b>piorun</b> od razu nadaje beacon domyślny. Obok, gdy jest miejsce, widać kolejno: kiedy wysłano, kto powtórzył i kiedy następny.</td></tr>
-<tr><th>Znak (lupka)</th><td>Enter otwiera stację albo listę pasujących; <code>*</code> zastępuje dowolne znaki.</td></tr>
 <tr><th>Koperta na ikonie przy zegarze</th><td>Czerwona: nieprzeczytana wiadomość, pomarańczowa: nieprzeczytany biuletyn. Liczbę pokazuje dymek albo menu ikony. Znika po przeczytaniu.</td></tr>
 <tr><th>Menu ikony przy zegarze</th><td>Prawy przycisk: otwarcie i zminimalizowanie okna, strona w przeglądarce, Instrukcja PDF, Zrestartuj i Zamknij.</td></tr>
 <tr><th>Krzyżyk okna</th><td>Zamyka samo okno, a program działa dalej w tle; przypomina o tym powiadomienie. Kończy go „Zamknij” pod prawym przyciskiem na ikonie przy zegarze; Direwolf działa dalej. ✕ na belce (dwa kliknięcia) zamyka program w przeglądarce.</td></tr>
@@ -154,12 +153,12 @@ KISSPORT 8001</pre>
 <h2>Jak działają Ustawienia</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/ustawienia.jpg"><figcaption>Zakładka Ustawienia.</figcaption></figure>
 <p>Opcje są w rozwijanych sekcjach. Otwarta jest zawsze jedna: rozwinięcie następnej zwija poprzednią.</p>
-<p>Każda sekcja z opcjami ma na dole własny przycisk <b>Zapisz</b>, który zapisuje tylko ją. Enter w polu robi to samo. Sekcja zmieniona i jeszcze niezapisana ma przy nazwie kropkę i napis <b>Niezapisane zmiany</b>, a wpisane wartości czekają w niej także po zwinięciu.</p>
-<p>Od razu po wyborze działają: motyw, język, rodzaj mapy, jej motyw, rzeźba terenu i start razem z systemem. <b>Dostęp zdalny</b> ma osobny przycisk <b>Zapisz dostęp</b>. Beacony mają własną zakładkę.</p>
+<p>Każda sekcja z opcjami ma na dole własny przycisk <b>Zapisz</b>, który zapisuje tylko ją. Enter w polu robi to samo. Przy niezapisanych zmianach przycisk ma czerwony napis i ramkę, a zwinięta sekcja czerwony tytuł; wpisane wartości czekają w niej także po zwinięciu. Po zapisie obok pokazuje się „✓ Zapisano”.</p>
+<p>Motyw i mapę widać od razu po wyborze, ale na stałe zapisuje je dopiero <b>Zapisz</b>; język zmienia się po zapisie. Od razu działają przyciski na mapie i zmiana trybu pracy. Po dłuższej przerwie (5 minut) wszystkie sekcje są zwinięte. Beacony mają własną zakładkę.</p>
 <h2>Pasek statusu</h2>
 <figure><img src="{{ZRZUTY}}/pasek.jpg"></figure>
 <table>
-<tr><th>Tryb pracy</th><td>Bieżący tryb i port. Kliknięcie otwiera Ustawienia → Tryb pracy i dostęp zdalny, a kliknięcie w sam port otwiera stronę w przeglądarce.</td></tr>
+<tr><th>Tryb pracy</th><td>Bieżący tryb i port, a przy włączonym dostępie zdalnym adres w sieci lokalnej. Kliknięcie otwiera Ustawienia → Tryb pracy i dostęp zdalny, a kliknięcie w sam port albo adres otwiera stronę w przeglądarce.</td></tr>
 <tr><th>RX, NET, TX</th><td>Lampki: ramka z radia, z internetu, nadana.</td></tr>
 <tr><th>Zegar</th><td>Czas lokalny (LOC) i UTC; kliknięcie zamienia je miejscami.</td></tr>
 <tr><th>Wykres</th><td>Ruch z ostatnich 30 minut (słupek to minuta); kliknięcie otwiera Ramki.</td></tr>
@@ -175,34 +174,34 @@ KISSPORT 8001</pre>
 <table>
 <tr><th>Przeciągnięcie lewym przyciskiem</th><td>Przesuwa mapę. To samo robi środkowy przycisk i strzałki.</td></tr>
 <tr><th>Przeciągnięcie prawym przyciskiem</th><td>Powiększa zaznaczony obszar.</td></tr>
-<tr><th>Kółko, dwuklik</th><td>Kółko przybliża i oddala, dwa kliknięcia lewym przybliżają, a prawym oddalają.</td></tr>
-<tr><th>Pasek na górze mapy</th><td>Lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości. Co ma być na pasku, wybierasz w <b>Ustawienia → Mapa - opcje → Współrzędne na górze mapy</b>; bez żadnego zaznaczenia paska nie ma.</td></tr>
+<tr><th>Kółko, dwuklik</th><td>Kółko przybliża i oddala, dwa kliknięcia lewym przybliżają, a prawym oddalają. W telefonie dwa stuknięcia w prawej połowie mapy przybliżają, a w lewej oddalają.</td></tr>
+<tr><th>Pasek na górze mapy</th><td>Lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości. Pasek włącza <b>Ustawienia → Mapa - opcje → Pokazuj współrzędne na górze mapy</b>, a niżej wybiera się, co ma na nim być. W telefonie pokazuje stale miejsce pod celownikiem na środku mapy.</td></tr>
 <tr><th>Górna belka, po prawej</th><td>Pełny ekran.</td></tr>
-<tr><th>Słupek w prawym dolnym rogu</th><td>+, −, Moja lokalizacja, zakładki mapy, rzeźba terenu, siatka lokatorów i zębatka, która otwiera ustawienia mapy.</td></tr>
-<tr><th>Podziałka</th><td>Na dole mapy, w kilometrach i milach. Każdą z nich włącza się osobno: <b>Ustawienia → Mapa - opcje → Skala kilometrów</b> i <b>Skala mil</b>, a <b>Podziałka pionowa</b> stawia ją pionowo, z zerem na dole: mile z lewej, kilometry z prawej, a jednostki pod spodem. <b>Tło pod skalą</b> może być półprzezroczyste albo nieprzezroczyste. Wielkość zmienia <b>Skala</b> w okienku <b>Ustawienia dodatkowe</b>, a kolor dobiera się do motywu mapy.</td></tr>
+<tr><th>Słupek w prawym dolnym rogu</th><td>+, −, Moja lokalizacja, zakładki mapy, rzeźba terenu, siatka lokatorów i zębatka, która otwiera ustawienia mapy. Gdy mapa jest za niska na słupek, przyciski układają się w rząd na górze. W telefonie nie ma + i −.</td></tr>
+<tr><th>Podziałka</th><td>Na dole mapy, w kilometrach albo w milach, z okrągłymi liczbami: <b>Ustawienia → Mapa - opcje → Skala mapy</b>; „bez skali” ją wyłącza. <b>Podziałka pionowa</b> stawia ją pionowo. Kolor dobiera się do motywu mapy.</td></tr>
 <tr><th>Najechanie na ikonę</th><td>Przerywana linia pokazuje drogę ostatniej ramki stacji: przez digi i bramkę, a przy odbiorze z radia do Ciebie. Widać tylko stacje o znanej pozycji. Co jeszcze się wtedy pokazuje, wybiera <b>Ustawienia → Mapa - opcje → Po najechaniu myszką na stację pokaż</b>: chmurka z danymi, sam znak (gdy odznaczone są <b>Znaki przy ikonach na stałe</b>) albo nic.</td></tr>
 <tr><th>Ikony jedna na drugiej</th><td>Pierwsze kliknięcie je rozsuwa, drugie wybiera stację. Działa zawsze, gdy mapa nie pokazuje kolorowych pól.</td></tr>
 <tr><th>Kliknięcie w ikonę</th><td>Chmurka z danymi stacji i przyciskami <b>Wyślij depeszę</b> oraz <b>Odpytaj</b>.</td></tr>
 <tr><th>Punkt na śladzie</th><td>Najechanie pokazuje dane z tego punktu, a kliknięcie otwiera z boku panel stacji z ramką z tego miejsca. Kliknięcie w linię podświetla cały ślad.</td></tr>
-<tr><th>Pionowa belka przy panelu</th><td>Zmienia podział okna; dwa kliknięcia przywracają domyślny.</td></tr>
+<tr><th>Kreska między mapą a panelem</th><td>Zmienia podział okna. Dwa kliknięcia chowają mapę, następne dwa panel, a kolejne przywracają podział.</td></tr>
 </table>
-<div class="rzad"><figure><img src="{{ZRZUTY}}/siatka.jpg"><figcaption>Siatka lokatorów: przycisk na mapie włącza ją i wyłącza. Liczbę poziomów (1–5, od JO do JO90mg55ab) wybiera się w ustawieniach mapy, razem z napisami: lokatory, współrzędne dziesiętne albo stopnie i minuty (współrzędne dotyczą przecięcia kresek). Drobniejsze poziomy pokazują się po przybliżeniu.</figcaption></figure>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/siatka.jpg"><figcaption>Siatka lokatorów: przycisk na mapie włącza ją i wyłącza. Liczbę poziomów (1–5, od JO do JO90mg55ab) wybiera się w ustawieniach mapy, razem z napisami: lokatory, współrzędne dziesiętne albo stopnie i minuty (współrzędne dotyczą przecięcia kresek). Drobniejsze poziomy pokazują się po przybliżeniu. Kliknięcie napisu dopasowuje mapę do jego kwadratu.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/zakladki.jpg"><figcaption>Okienko zakładek obok przycisków mapy.</figcaption></figure></div>
 <h2>Zakładki mapy</h2>
 <p>Zakładka zapamiętuje miejsce i przybliżenie mapy, żeby wrócić tam jednym kliknięciem. Ustaw mapę, kliknij przycisk zakładek w słupku, wpisz nazwę i kliknij <b>Zapisz</b>. Bez nazwy zakładka dostanie lokator środka mapy.</p>
 <p>Kliknięcie nazwy przenosi mapę. Ołówek zmienia nazwę, a ✕ od razu usuwa zakładkę. Na górze są najczęściej używane. Zakładek jest najwyżej 10: przy jedenastej znika ta najdłużej nieużywana. Zapisują się na komputerze, na którym otwarte jest okno.</p>
 <h2>Lista i szczegóły stacji</h2>
 <figure class="prawo"><img src="{{ZRZUTY}}/stacja.jpg"><figcaption>Szczegóły stacji.</figcaption></figure>
-<p>Zakładka <b>Stacje</b> pokazuje, kogo słychać: odległość ze strzałką kierunku, czas, opis i ścieżkę, którą przyszła ramka. Przełączniki <b>eter</b>, <b>net</b> i <b>ślady</b> filtrują widok, obok wybiera się, z jakiego czasu pokazywać stacje i ślady, a <b>CZAS</b> i <b>ODLEGŁOŚĆ</b> zmieniają kolejność. <b>Wyczyść</b> usuwa listę i ślady. Glob przy znaku oznacza stację, która nadaje z Eteriona. Listy zostają po zamknięciu programu; wyłącza się to w Ustawienia → Moja stacja (<b>Pamiętaj odebrane ramki po zamknięciu programu</b>).</p>
+<p>Zakładka <b>Stacje</b> pokazuje, kogo słychać: odległość ze strzałką kierunku, czas, opis i ścieżkę, którą przyszła ramka. Ikonki <b>eter</b> (antena), <b>net</b> (glob) i <b>ślady</b> z polami wyboru filtrują widok, obok wybiera się, z jakiego czasu pokazywać stacje i ślady, a <b>CZAS</b> i <b>ODLEGŁOŚĆ</b> zmieniają kolejność. <b>Wyczyść</b> usuwa listę i ślady. Takie same ikonki stoją przy znaku i mówią, którą drogą stację słychać. Listy zostają po zamknięciu programu; wyłącza się to w Ustawienia → Moja stacja (<b>Pamiętaj odebrane ramki po zamknięciu programu</b>).</p>
 <p>Kliknięcie stacji otwiera szczegóły: opis, status, odległość i azymut, pozycję, prędkość i kurs, wysokość, ścieżkę, liczbę ramek i ostatnie z nich. Stąd możesz:</p>
 <p>Na górze szczegółów jest belka ze znakiem i czerwoną chorągiewką, a niżej <b>Inne SSID tego znaku</b> oraz przyciski <b>aprs.fi</b> i <b>QRZ.com</b>.</p>
 <ul><li><b>wysłać depeszę</b> przyciskiem <b>Wyślij depeszę</b>,</li><li><b>wysłać komuś kartę tej stacji</b> przyciskiem <b>Wyślij kartę depeszą</b>,</li><li><b>odpytać stację</b> przyciskiem <b>Odpytaj</b> (pozycja, status, kogo słyszy…),</li><li><b>zablokować</b> ją albo <b>pokazać na mapie</b>.</li></ul>
-<p><b>stacje</b> (nad listą stacji) i <b>z ostatnich</b> (w zakładce Ramki) to ten sam wybór: na mapie i na listach zostaje tylko to, co przyszło w ostatnich 10, 30, 60 albo 120 minutach lub 24 godzinach. <b>ślady</b> osobno ograniczają kreski na mapie, od 10 minut do 1 dnia. <b>Ustawienia → Wygląd i język → Przypnij filtry na listach</b> sprawia, że filtry nie znikają przy przewijaniu listy.</p>
+<p>Czas przy napisie <b>stacje</b> (nad listą stacji) i w zakładce Ramki to ten sam wybór: na mapie i na listach zostaje tylko to, co przyszło w ostatnich 10 lub 30 minutach, 1, 2 lub 24 godzinach, albo wszystko („bez limitu”). <b>ślady</b> osobno ograniczają kreski na mapie. Na początku jedno i drugie jest z 30 minut. <b>Ustawienia → Wygląd i język → Przypnij filtry na listach</b> sprawia, że filtry nie znikają przy przewijaniu listy.</p>
 <p>Czerwona <b>chorągiewka</b> przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Ustawienia → Flood) przenosi mapę na tę stację, a lista zostaje otwarta.</p>
 <p>Gwiazdka w ścieżce, np. <code>SR9DEM*</code>, oznacza digi, które ramkę powtórzyło. <b>Powrót</b> wraca do listy.</p>
 <h2>Szukanie</h2>
-<figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Wyszukiwanie po fragmencie znaku.</figcaption></figure>
-<p>Wpisz znak lub jego fragment w polu z lupką <b>Znak</b>. Enter otwiera stację, jeśli pasuje tylko jedna lub wpisany jest cały znak; przy kilku pokazuje listę. Gwiazdka zastępuje dowolne znaki, np. <code>SP3*-7</code>.</p>
+<figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Wyszukiwanie po fragmencie znaku na liście stacji.</figcaption></figure>
+<p>Wpisz znak lub jego fragment w polu <b>Szukaj</b> nad listą stacji: na liście zostają tylko pasujące. Gwiazdka zastępuje dowolne znaki, np. <code>SP3*-7</code>. Pole filtruje tylko tę listę, mapa się nie zmienia.</p>
 <h2>Rodzaje map (Ustawienia → Mapa - wygląd)</h2>
 <div class="blok"><figure class="prawo niski"><img src="{{ZRZUTY}}/u-mapa-wyglad.jpg"><figcaption>Ustawienia: Mapa - wygląd.</figcaption></figure>
 <table class="obok">
@@ -212,7 +211,7 @@ KISSPORT 8001</pre>
 <tr><th>OpenStreetMap z internetu</th><td>Wymaga stałego połączenia.</td></tr>
 </table>
 <p><b>Motyw</b> mapy wybiera się osobno: jasna, stalowa, ciemna, morska, wojskowa albo Eterion. Zmiana motywu nie zmienia mapy ani jej ustawień.</p>
-<p><b>Tło pod znakiem stacji</b> poprawia czytelność etykiet. <b>Kreski połączeń</b> włączają kreski na mapie przy ramkach. Przycisk <b>Ustawienia dodatkowe</b> otwiera okienko <b>Mapa</b> z wielkością ikon, znaków, nazw i przycisków (rozdział „Wygląd, powiększanie, dźwięki”).</p></div>
+<p><b>Tło pod znakiem stacji</b> poprawia czytelność etykiet. <b>Kreski połączeń</b> włączają kreski na mapie przy ramkach. Przycisk <b>Ustawienia dodatkowe</b> otwiera okienko <b>Mapa</b> z wielkością ikon stacji i napisów siatki oraz z „Detalami” (rozdział „Wygląd, powiększanie, dźwięki”).</p></div>
 <div class="rzad trzy"><figure><img src="{{ZRZUTY}}/mapa-prosta.jpg"><figcaption>Prosta, jasna.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/mapa-ciemna.jpg"><figcaption>Wektorowa, ciemna.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/mapa-wojskowa.jpg"><figcaption>Wektorowa, wojskowa.</figcaption></figure></div>
@@ -224,14 +223,14 @@ KISSPORT 8001</pre>
 <figure class="prawo szeroki"><img src="{{ZRZUTY}}/mapa-tereny.jpg"><figcaption>Mapa wektorowa z „Detalami” +3.</figcaption></figure>
 <p>Wybierz mapę wektorową, kliknij <b>Ustawienia dodatkowe</b> i w okienku Mapa ustaw <b>Detale</b> na <b>+3</b>. Mapa pokaże wtedy lasy, łąki, zabudowę, rzeki i jeziora, także bez internetu. Pola zostają w kolorze tła. Dróg i nazw jest tyle samo co na +2. Gdyby na słabym komputerze mapa przesuwała się za wolno, zejdź na +2.</p>
 <h2>Dużo stacji naraz: agregacja punktów</h2>
-<p>Gdy na dużym obszarze widać ponad 100 stacji, zamiast ikon i śladów mapa pokazuje kolorowe pola. Kolor mówi, ile stacji jest w polu, a opis kolorów stoi nad podziałką. Własna i wybrana stacja zostają widoczne, a po przybliżeniu wracają zwykłe ikony. Wyłącznik: <b>Ustawienia → Mapa - opcje → Agregacja punktów</b>.</p>
+<p>Gdy na dużym obszarze widać ponad 100 stacji, zamiast ikon i śladów mapa pokazuje kolorowe pola. Kolor mówi, ile stacji jest w polu, a opis kolorów stoi na mapie. Własna i wybrana stacja zostają widoczne, a po przybliżeniu wracają zwykłe ikony. Wyłącznik: <b>Ustawienia → Mapa - opcje → Agregacja punktów</b>.</p>
 
 <h1>Depesze</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/rozmowy.jpg"><figcaption>Lista rozmów.</figcaption></figure>
 <p>Zakładka <b>Depesze</b> to rozmowy z innymi stacjami. Liczba przy nazwie oznacza nieprzeczytane, a lista pokazuje, kto z kim rozmawia („od … do …”), i ostatnią treść każdej rozmowy. Czerwony piorun na zakładce znaczy, że coś się jeszcze wysyła; po najechaniu widać co i ile zostało.</p>
-<ol><li>Kliknij <b>Nowa depesza</b> (albo wybierz stację i <b>Wyślij depeszę</b> na jej karcie).</li><li>W polu <b>Od</b> wybierz, z którego znaku piszesz (stacji albo beacona), wpisz znak rozmówcy, w razie potrzeby zmień ścieżkę, zaznacz <b>eter</b> i <b>net</b> i kliknij <b>Rozpocznij</b>.</li><li>Napisz treść i kliknij <b>Wyślij</b>.</li></ol>
-<figure class="sredni"><img src="{{ZRZUTY}}/nowa-rozmowa.jpg"><figcaption>Okienko nowej depeszy.</figcaption></figure>
-<p>Pod polem depeszy zaznaczasz, którędy idzie ta rozmowa: <b>eter</b>, <b>net</b> albo obie drogi; wybór działa od razu i zostaje zapamiętany. Ścieżkę zmienisz po rozwinięciu wiersza „Ścieżka”. Wybór dróg obejmuje depesze, potwierdzenia i obrazki.</p>
+<ol><li>Kliknij <b>Nowa depesza</b> (albo wybierz stację i <b>Wyślij depeszę</b> na jej karcie).</li><li>W polu <b>Pisz jako</b> wybierz, z którego znaku piszesz (stacji albo beacona), wpisz znak rozmówcy, w razie potrzeby zmień ścieżkę, zaznacz <b>eter</b> i <b>net</b> i kliknij <b>Rozpocznij</b>.</li><li>Pod rozmową kliknij ikonkę ołówka (<b>Napisz depeszę</b>), napisz treść w okienku i kliknij <b>Wyślij</b>. Druga ikonka wysyła obrazek.</li></ol>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/nowa-rozmowa.jpg"><figcaption>Okienko nowej depeszy.</figcaption></figure><figure><img src="{{ZRZUTY}}/pisanie.jpg"><figcaption>Okienko pisania depeszy.</figcaption></figure></div>
+<p>W okienku depeszy zaznaczasz, którędy idzie ta rozmowa: <b>eter</b>, <b>net</b> albo obie drogi; wybór działa od razu i zostaje zapamiętany. Ścieżkę zmienisz ikonką obok przycisku <b>Wyślij</b> albo po rozwinięciu wiersza „Ścieżka” nad rozmową. Gdy którejś drogi teraz nie ma, jej ikonka jest szara, ale można ją zaznaczyć. Wybór dróg obejmuje depesze, potwierdzenia i obrazki.</p>
 <p class="uwaga">W zwykłych depeszach, biuletynach i opisie beacona program zawsze zamienia polskie litery (ż na z). Tekst wysłany z <b>Kompresją</b> zachowuje je.</p>
 <h2>Chmurka i stan depeszy</h2>
 <p>Twoje depesze stoją po prawej, rozmówcy po lewej. U góry chmurki widać, kto do kogo napisał, a w rogu godzinę z datą, ikonki eteru i netu (droga w dymku po najechaniu), ikonka <b>Pakiety</b> z ramkami tej depeszy i <b>✕</b>, który po drugim kliknięciu usuwa tę jedną depeszę. Kliknięcie w znak rozmówcy otwiera szczegóły jego stacji.</p>
@@ -244,11 +243,11 @@ KISSPORT 8001</pre>
 <h2>Karta stacji w depeszy</h2>
 <p><b>Wyślij kartę depeszą</b> w szczegółach stacji pyta, do kogo, i wpisuje do depeszy znak tej stacji, pozycję i początek opisu, wszystko w jednej ramce. U odbiorcy w Eterionie znak jest linkiem do karty stacji, a gdy nie ma jej na liście, mapa pokazuje miejsce z depeszy. Inne programy pokażą zwykły tekst.</p>
 <h2>Długie wiadomości i kompresja</h2>
-<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/dluga.jpg"><figcaption>Długa wiadomość z kompresją i pole depeszy.</figcaption></figure>
+<div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/dluga.jpg"><figcaption>Długa wiadomość z kompresją.</figcaption></figure>
 <p>Jedna depesza APRS ma najwyżej 67 znaków. Dłuższy tekst, do 500 znaków, program sam dzieli na kilka depesz, a Eterion u odbiorcy skleja je w jedną chmurkę. Inne programy pokażą je osobno.</p>
-<p><b>Kompresja</b> pod polem pozwala wysłać do 5000 znaków w dużo mniejszej liczbie ramek, np. 1185 znaków w 5 zamiast 19. Zaznaczenie zapamiętuje się osobno dla każdej rozmowy. <b>Długość ramki</b> wybiera się jak przy obrazkach: 78, 217 albo 256 bajtów. Gdy kompresja nic nie daje, wiadomość idzie zwyczajnie.</p>
-<p>Zgubione części odbiorca zamawia sam, tak jak przy obrazkach. Pod polem widać, ile znaków zostało do limitu, a liczbę ramek program pokazuje po kliknięciu <b>Wyślij</b>, gdy skompresuje tekst. Kreska nad polem zmienia jego wysokość, od 2 wierszy do 70% wysokości okna; dwa kliknięcia przywracają 2.</p>
-<p class="uwaga wazne"><b>Zgodność:</b> tekst z kompresją odczyta tylko Eterion 1.5.0 lub nowszy, a obie strony muszą mieć włączone nadawanie. Gdy rozmówca używa innego programu, Eterion o tym ostrzega. To nie jest szyfrowanie: sposób zapisu jest jawny.</p></div>
+<p><b>Kompresja</b> w okienku depeszy pozwala wysłać do 5000 znaków w dużo mniejszej liczbie ramek, np. ponad tysiąc znaków w kilku ramkach zamiast w kilkunastu. Zaznaczenie zapamiętuje się osobno dla każdej rozmowy. <b>Długość ramki</b> wybiera się jak przy obrazkach: 32, 64, 128 albo 256 bajtów. Gdy kompresja nic nie daje, wiadomość idzie zwyczajnie.</p>
+<p>Zgubione części odbiorca zamawia sam, tak jak przy obrazkach. Pod polem widać, ile znaków zostało do limitu, a liczbę ramek program pokazuje po kliknięciu <b>Wyślij</b>, gdy skompresuje tekst.</p>
+<p class="uwaga wazne"><b>Zgodność:</b> tekst z kompresją odczyta tylko Eterion 1.5.0 lub nowszy (w ramkach krótszych niż 256 bajtów: 1.8.0 lub nowszy), a obie strony muszą mieć włączone nadawanie. Gdy rozmówca używa innego programu, Eterion o tym ostrzega. To nie jest szyfrowanie: sposób zapisu jest jawny.</p></div>
 
 <h1>Obrazki i zdjęcia</h1>
 <p>W rozmowie przycisk z ikonką zdjęcia (góry i słońce) wysyła mały obrazek do innego użytkownika Eteriona. Możesz wybrać obrazek wysłany wcześniej, własny plik (np. zdjęcie) albo sam tekst. Zdjęcie można też przeciągnąć myszą z pulpitu na rozmowę albo na okno obrazka.</p>
@@ -256,21 +255,21 @@ KISSPORT 8001</pre>
 <h2>Jak wysłać obrazek</h2>
 <figure class="prawo szeroki"><img src="{{ZRZUTY}}/obrazek.jpg"><figcaption>Zdjęcie przygotowane do wysłania.</figcaption></figure>
 <ol>
-<li>Kliknij kwadrat <b>+</b> (albo przeciągnij zdjęcie na okienko) lub wskaż obrazek wysłany wcześniej. Na początku w okienku jest plansza testowa „Eterion APRS” (trzecia w rzędzie, nie da się jej skasować): widać na niej, co robią ustawienia z odcieniami, szczegółami i drobnym napisem. Po wybraniu białego kwadratu (<b>Bez zdjęcia</b>) pójdzie sam napis na tle w kolorze <b>Tło</b>.</li>
+<li>Kliknij ikonkę obrazka u góry okienka i w następnym wybierz: <b>+</b> (plik z dysku), obrazek wysłany wcześniej, biały kwadrat (<b>Bez zdjęcia</b>, sam napis na tle) albo planszę testową „Eterion APRS”, na której widać, co robią ustawienia. Zdjęcie można też przeciągnąć na okienko. Dwa kliknięcia w podgląd pokazują go na całe okno.</li>
 <li>Ustaw rozmiar (32, 64, 128 albo 256 punktów) i stopnie szarości (2–6). Domyślnie jest 128 punktów, Floyd-Steinberg, 4 odcienie, ramki 256 bajtów i mocniejsza kompresja; program pamięta to, co wybierzesz.</li>
 <li>Z listy <b>Kwantyzacja</b> wybierz sposób oddania obrazu: Plamy, Rysunek, Bayer albo Floyd-Steinberg.</li>
-<li>Dodaj napis: <b>Rozmiar liter</b> od 1 do 4, <b>+</b> przesuwa go wyżej, a <b>−</b> niżej; <b>Tło tekstu</b> kładzie pod nim pasek przez całe zdjęcie, a <b>Tło</b> daje do wyboru tyle odcieni, ile ma obrazek; litery same są czarne albo białe. <b>Obwódka tekstu</b> daje im brzeg w przeciwnym kolorze, żeby nie ginęły na zdjęciu. Przy zdjęciu niższym niż pełny kadr napis może wyjść nad nie albo pod nie; bez tła tekstu jest tam czarno. Litery rosną razem z rozmiarem obrazka, a przy 3 i więcej stopniach szarości są wygładzone.</li>
+<li>Dodaj napis ikonką <b>T</b> pod podglądem: <b>Rozmiar liter</b> od 1 do 4, <b>+</b> przesuwa go wyżej, a <b>−</b> niżej; <b>Tło tekstu</b> kładzie pod nim pasek przez całe zdjęcie, a <b>Tło</b> daje do wyboru tyle odcieni, ile ma obrazek; litery same są czarne albo białe. <b>Obwódka tekstu</b> daje im brzeg w przeciwnym kolorze, żeby nie ginęły na zdjęciu. Przy zdjęciu niższym niż pełny kadr napis może wyjść nad nie albo pod nie; bez tła tekstu jest tam czarno. Litery rosną razem z rozmiarem obrazka, a przy 3 i więcej stopniach szarości są wygładzone.</li>
 <li>Popraw <b>Jasność</b> i <b>HDR</b> przyciskami <b>−</b> i <b>+</b> na górze podglądu (działają także przy rysunku), powiększ przyciskami <b>−</b> i <b>+</b> na podglądzie i wykadruj, obróć albo zrób <b>Negatyw</b>. Okienko można rozciągać za każdy róg.</li>
 <li>Chwilę po ostatniej zmianie widać liczbę ramek i czas nadawania. Kliknij <b>Wyślij</b>: program skompresuje obrazek, pokaże liczbę ramek i czas nadawania, po czym go wyśle.</li>
 </ol>
-<p class="uwaga wazne"><b>Zgodność:</b> obie strony powinny mieć Eteriona 1.0.13 lub nowszego i włączone nadawanie. Obrazek idzie wprost, bez digi. W okienku obrazka wybierasz też, którędy pójdzie: <b>eter</b>, <b>net</b> albo obie drogi.</p>
+<p class="uwaga wazne"><b>Zgodność:</b> obie strony powinny mieć Eteriona 1.0.13 lub nowszego i włączone nadawanie. Ramki krótsze niż 256 bajtów wymagają u obu wersji 1.8.0 lub nowszej. Obrazek idzie wprost, bez digi. W okienku obrazka wybierasz też, którędy pójdzie: <b>eter</b>, <b>net</b> albo obie drogi.</p>
 <h2>Biblioteka wysłanych</h2>
-<p>Oryginał każdego wysłanego własnego pliku trafia do biblioteki (ten sam plik tylko raz, najwyżej 25 MB). W oknie obrazka leży pod nagłówkiem <b>Albo wysłany wcześniej</b>, od ostatnio dodanego. Można wysłać go ponownie z innym kadrem i napisem, a ✕ (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.</p>
+<p>Oryginał każdego wysłanego własnego pliku trafia do biblioteki (ten sam plik tylko raz, najwyżej 25 MB). Widać go w okienku <b>Wybierz obrazek</b>, od ostatnio dodanego. Można wysłać go ponownie z innym kadrem i napisem, a ✕ (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.</p>
 <h2>Od zdjęcia do obrazka: trzy rodzaje</h2>
-<p>Przykłady zrobione w programie: 96 punktów, czarno-biały (2 odcienie), ramki krótkie. Pod każdym liczba ramek.</p>
-<div class="rzad cztery"><figure><img src="przyklady/kot.jpg"><figcaption>Oryginał: kot</figcaption></figure><figure><img src="przyklady/kot-kreska.png"><figcaption>Rysunek · 7 ramek</figcaption></figure><figure><img src="przyklady/kot-kropki.png"><figcaption>W kropkach · 14 ramek</figcaption></figure><figure><img src="przyklady/kot-plamy.png"><figcaption>W plamach · 8 ramek</figcaption></figure></div>
-<div class="rzad cztery"><figure><img src="przyklady/filizanka.jpg"><figcaption>Oryginał: filiżanka</figcaption></figure><figure><img src="przyklady/filizanka-kreska.png"><figcaption>Rysunek · 5 ramek</figcaption></figure><figure><img src="przyklady/filizanka-kropki.png"><figcaption>W kropkach · 13 ramek</figcaption></figure><figure><img src="przyklady/filizanka-plamy.png"><figcaption>W plamach · 8 ramek</figcaption></figure></div>
-<div class="rzad cztery"><figure><img src="przyklady/fotograf.jpg"><figcaption>Oryginał: fotograf</figcaption></figure><figure><img src="przyklady/fotograf-kreska.png"><figcaption>Rysunek · 3 ramki</figcaption></figure><figure><img src="przyklady/fotograf-kropki.png"><figcaption>W kropkach · 16 ramek</figcaption></figure><figure><img src="przyklady/fotograf-plamy.png"><figcaption>W plamach · 7 ramek</figcaption></figure></div>
+<p>Przykłady zrobione w programie: 96 punktów (rozmiar z dawnych wersji), czarno-biały (2 odcienie), ramki 64 bajty. Pod każdym liczba ramek.</p>
+<div class="rzad cztery"><figure><img src="przyklady/kot.jpg"><figcaption>Oryginał: kot</figcaption></figure><figure><img src="przyklady/kot-kreska.png"><figcaption>Rysunek · 8 ramek</figcaption></figure><figure><img src="przyklady/kot-kropki.png"><figcaption>W kropkach · 18 ramek</figcaption></figure><figure><img src="przyklady/kot-plamy.png"><figcaption>W plamach · 10 ramek</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/filizanka.jpg"><figcaption>Oryginał: filiżanka</figcaption></figure><figure><img src="przyklady/filizanka-kreska.png"><figcaption>Rysunek · 6 ramek</figcaption></figure><figure><img src="przyklady/filizanka-kropki.png"><figcaption>W kropkach · 16 ramek</figcaption></figure><figure><img src="przyklady/filizanka-plamy.png"><figcaption>W plamach · 10 ramek</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/fotograf.jpg"><figcaption>Oryginał: fotograf</figcaption></figure><figure><img src="przyklady/fotograf-kreska.png"><figcaption>Rysunek · 4 ramki</figcaption></figure><figure><img src="przyklady/fotograf-kropki.png"><figcaption>W kropkach · 19 ramek</figcaption></figure><figure><img src="przyklady/fotograf-plamy.png"><figcaption>W plamach · 8 ramek</figcaption></figure></div>
 <table>
 <tr><th>Rysunek</th><td>Zwykły próg czerni i bieli. Do grafik, logo i napisów; na zdjęciach gubi półtony.</td></tr>
 <tr><th>Floyd-Steinberg</th><td>Szarość oddana rozsianymi punktami (Floyd-Steinberg). Najwięcej szczegółów, najwięcej ramek.</td></tr>
@@ -279,31 +278,30 @@ KISSPORT 8001</pre>
 </table>
 <h2>Półtony: ile odcieni szarości</h2>
 <p>Zdjęcie w kropkach, 96 punktów. Czarno-biały ma 2 odcienie; od 3 do 6 to półtony, gładsze, ale dłużej się wysyłają.</p>
-<div class="rzad cztery"><figure><img src="przyklady/kot-kropki.png"><figcaption>2 odcienie · 14 ramek</figcaption></figure><figure><img src="przyklady/kot-3.png"><figcaption>3 odcienie · 16 ramek</figcaption></figure><figure><img src="przyklady/kot-4.png"><figcaption>4 odcienie · 19 ramek</figcaption></figure><figure><img src="przyklady/kot-6.png"><figcaption>6 odcieni · 25 ramek</figcaption></figure></div>
-<div class="rzad cztery"><figure><img src="przyklady/fotograf-kropki.png"><figcaption>2 odcienie · 16 ramek</figcaption></figure><figure><img src="przyklady/fotograf-3.png"><figcaption>3 odcienie · 23 ramki</figcaption></figure><figure><img src="przyklady/fotograf-4.png"><figcaption>4 odcienie · 25 ramek</figcaption></figure><figure><img src="przyklady/fotograf-6.png"><figcaption>6 odcieni · 33 ramki</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/kot-kropki.png"><figcaption>2 odcienie · 18 ramek</figcaption></figure><figure><img src="przyklady/kot-3.png"><figcaption>3 odcienie · 21 ramek</figcaption></figure><figure><img src="przyklady/kot-4.png"><figcaption>4 odcienie · 24 ramki</figcaption></figure><figure><img src="przyklady/kot-6.png"><figcaption>6 odcieni · 30 ramek</figcaption></figure></div>
+<div class="rzad cztery"><figure><img src="przyklady/fotograf-kropki.png"><figcaption>2 odcienie · 19 ramek</figcaption></figure><figure><img src="przyklady/fotograf-3.png"><figcaption>3 odcienie · 25 ramek</figcaption></figure><figure><img src="przyklady/fotograf-4.png"><figcaption>4 odcienie · 27 ramek</figcaption></figure><figure><img src="przyklady/fotograf-6.png"><figcaption>6 odcieni · 35 ramek</figcaption></figure></div>
 <div class="blok"><h2>Rozmiar</h2>
 <p>Ten sam kot w 4 odcieniach: od małego do największego.</p>
-<div class="rzad cztery dol"><figure><img src="przyklady/kot-r32.png" style="width:25%"><figcaption>Mały, 32</figcaption></figure><figure><img src="przyklady/kot-r64.png" style="width:50%"><figcaption>Średni, 64</figcaption></figure><figure><img src="przyklady/kot-4.png" style="width:75%"><figcaption>Duży, 96</figcaption></figure><figure><img src="przyklady/kot-r128.png"><figcaption>Największy, 128</figcaption></figure></div></div>
+<div class="rzad dol"><figure><img src="przyklady/kot-r32.png" style="width:25%"><figcaption>Mały, 32</figcaption></figure><figure><img src="przyklady/kot-r64.png" style="width:50%"><figcaption>Średni, 64</figcaption></figure><figure><img src="przyklady/kot-r128.png"><figcaption>Duży, 128</figcaption></figure></div></div>
 <h2>Ile to ramek: mało czy dużo</h2>
-<p>Zdjęcie kota w kropkach z podpisem. W każdej komórce ilość ramek i przybliżony czas nadawania (program zostawia 5 sekund przerwy między częściami). Zapowiedź i ewentualne powtórki dochodzą osobno.</p>
+<p>Zdjęcie kota w kropkach z podpisem. Liczby są orientacyjne. W każdej komórce ilość ramek i przybliżony czas nadawania (program zostawia 5 sekund przerwy między częściami). Zapowiedź i ewentualne powtórki dochodzą osobno.</p>
 <table class="siatka">
-<thead><tr><th rowspan="2">Rozmiar</th><th colspan="2">2 odcienie (czarno-biały)</th><th colspan="2">4 odcienie</th><th colspan="2">6 odcieni</th></tr><tr><th>78 B</th><th>217 B</th><th>78 B</th><th>217 B</th><th>78 B</th><th>217 B</th></tr></thead>
-<tr><th>mały (32)</th><td><b>2</b> 10 s</td><td><b>1</b> 5 s</td><td><b>4</b> 20 s</td><td><b>1</b> 5 s</td><td><b>5</b> 25 s</td><td><b>2</b> 10 s</td></tr>
-<tr><th>średni (64)</th><td><b>8</b> 40 s</td><td><b>3</b> 15 s</td><td><b>12</b> 1 min</td><td><b>4</b> 20 s</td><td><b>16</b> 1 min 20 s</td><td><b>5</b> 25 s</td></tr>
-<tr><th>duży (96)</th><td><b>15</b> 1 min 15 s</td><td><b>5</b> 25 s</td><td><b>21</b> 1 min 45 s</td><td><b>7</b> 35 s</td><td><b>28</b> 2 min 20 s</td><td><b>9</b> 45 s</td></tr>
-<tr><th>największy (128)</th><td><b>25</b> 2 min 5 s</td><td><b>8</b> 40 s</td><td><b>36</b> 3 min</td><td><b>11</b> 55 s</td><td><b>47</b> 3 min 55 s</td><td><b>15</b> 1 min 15 s</td></tr>
+<thead><tr><th rowspan="2">Rozmiar</th><th colspan="2">2 odcienie (czarno-biały)</th><th colspan="2">4 odcienie</th><th colspan="2">6 odcieni</th></tr><tr><th>64 B</th><th>256 B</th><th>64 B</th><th>256 B</th><th>64 B</th><th>256 B</th></tr></thead>
+<tr><th>mały (32)</th><td><b>2</b> 10 s</td><td><b>1</b> 5 s</td><td><b>5</b> 25 s</td><td><b>1</b> 5 s</td><td><b>6</b> 30 s</td><td><b>2</b> 10 s</td></tr>
+<tr><th>średni (64)</th><td><b>10</b> 50 s</td><td><b>2</b> 10 s</td><td><b>15</b> 1 min 15 s</td><td><b>3</b> 15 s</td><td><b>21</b> 1 min 45 s</td><td><b>4</b> 20 s</td></tr>
+<tr><th>duży (128)</th><td><b>32</b> 2 min 40 s</td><td><b>7</b> 35 s</td><td><b>47</b> 3 min 55 s</td><td><b>10</b> 50 s</td><td><b>61</b> 5 min 5 s</td><td><b>12</b> 1 min</td></tr>
 </table>
 <table>
 <tr><th>Mało ramek (do ok. 10)</th><td>Mały lub średni rozmiar, czarno-biały, rysunek albo plamy. Idzie w niecałą minutę.</td></tr>
 <tr><th>Średnio (10–25)</th><td>Zdjęcie czarno-białe lub 3–4 odcienie w średnim i dużym rozmiarze. Od minuty do kilku minut; dobre, gdy kanał jest spokojny.</td></tr>
 <tr><th>Dużo (ponad 25)</th><td>Największy rozmiar i 4–6 odcieni. Zajmuje kanał na kilka minut; wysyłaj przez internet albo do bliskiej stacji.</td></tr>
 </table>
-<p class="uwaga"><b>Wskazówka:</b> liczby zależą od treści obrazka: gładkie tło pakuje się lepiej niż drobne szczegóły. Program pokazuje dokładną liczbę przed wysłaniem. Jeden obrazek może mieć najwyżej 90 części.</p>
+<p class="uwaga"><b>Wskazówka:</b> liczby zależą od treści obrazka: gładkie tło pakuje się lepiej niż drobne szczegóły. Program pokazuje dokładną liczbę przed wysłaniem. Jeden obrazek może mieć najwyżej 90 części, a rozmiar 256 punktów daje ich ponad trzy razy więcej niż 128, więc potrzebuje długich ramek.</p>
 <h2>Długość ramki</h2>
 <table>
-<tr><th>78 bajtów</th><td>Zwykła ramka APRS (61 znaków obrazka). Najłatwiej przechodzi przy słabym sygnale i przez obce digi.</td></tr>
-<tr><th>217 bajtów</th><td>200 znaków obrazka, więc ramek jest około trzy razy mniej. Każda łatwiej ginie w szumie, a inne programy lub digi mogą ją obciąć.</td></tr>
-<tr><th>256 bajtów (domyślne)</th><td>239 znaków obrazka. Trochę mniej ramek niż przy 217.</td></tr>
+<tr><th>32 i 64 bajty</th><td>15 albo 47 znaków obrazka w ramce. Krótka ramka najłatwiej przechodzi przy słabym sygnale, ale jest ich dużo.</td></tr>
+<tr><th>128 bajtów</th><td>111 znaków obrazka, więc ramek jest ponad dwa razy mniej niż przy 64.</td></tr>
+<tr><th>256 bajtów (domyślne)</th><td>239 znaków obrazka, czyli najmniej ramek. Każda łatwiej ginie w szumie, a inne programy mogą ją obciąć.</td></tr>
 </table>
 <p><b>Kompresja mocniejsza</b> (domyślnie włączona) skraca zwykle obrazki czarno-białe o 4–7%, a w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca rozpoznaje ją sam, musi mieć tylko tę samą wersję programu.</p>
 <h2>Co się dzieje po kliknięciu „Wyślij”</h2>
@@ -329,7 +327,7 @@ KISSPORT 8001</pre>
 
 <h1>Beacon i ścieżki</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/u-beacony.jpg"><figcaption>Zakładka Beacony.</figcaption></figure>
-<p><b>Beacon</b> co ustalony czas nadaje Twoją pozycję, ikonkę i opis. Beacony mają własną zakładkę <b>Beacony</b>, obok Depesz; otwiera ją też przycisk <b>Beacon</b> na górnej belce. Na liście pole przy każdym włącza nadawanie co ustalony czas, ✕ usuwa, a kliknięcie w beacon otwiera okno z jego ustawieniami i mapką do wskazania pozycji. <b>Domyślny</b> (pole w oknie beacona, najwyżej jeden; na liście ma ptaszek ✓) to ten, który nadaje przycisk na górnej belce, a <b>piorun</b> w wierszu nadaje od razu ten jeden. Pierwszy, z Twoim znakiem, program dodaje sam po zapisaniu znaku i położenia stacji; na początku jest wyłączony. Po zmianie znaku w <b>Moja stacja</b> dostaje nowy znak, a gdy stoi tam, gdzie stacja, przesuwa się razem z nią.</p>
+<p><b>Beacon</b> co ustalony czas nadaje Twoją pozycję, ikonkę i opis. Beacony mają własną zakładkę <b>Beacony</b>, obok Depesz; otwiera ją też przycisk <b>Beacon</b> na górnej belce. Na liście pole przy każdym włącza nadawanie co ustalony czas, ✕ usuwa, a kliknięcie w beacon otwiera okno z jego ustawieniami i mapką do wskazania pozycji: na komputerze kliknięciem, w telefonie celownikiem i przyciskiem <b>Ustaw</b>. Na mapce są przyciski pełnego ekranu i „Moja lokalizacja”. <b>Domyślny</b> (pole w oknie beacona, najwyżej jeden; na liście ma ptaszek ✓) to ten, który nadaje przycisk na górnej belce, a <b>piorun</b> w wierszu nadaje od razu ten jeden. Pierwszy, z Twoim znakiem, program dodaje sam po zapisaniu znaku i położenia stacji; na początku jest wyłączony. Po zmianie znaku w <b>Moja stacja</b> dostaje nowy znak, a gdy stoi tam, gdzie stacja, przesuwa się razem z nią.</p>
 <p>Przycisk z <b>piorunem</b> na górze nadaje od razu beacon domyślny. Gdy żaden nie jest zaznaczony, otwiera zakładkę Beacony z prośbą o zaznaczenie. Po nadaniu piorun świeci chwilę na czerwono. Częściej niż co 30 sekund digi i tak nie powtórzą ramki, więc po zbyt wczesnym kliknięciu przycisk odlicza.</p>
 <table class="obok">
 <tr><th>eter</th><td>Nadawanie przez radio.</td></tr>
@@ -340,9 +338,11 @@ KISSPORT 8001</pre>
 <tr><th>Ikona</th><td>Symbol APRS widoczny na mapach innych, z nakładką lub bez.</td></tr>
 </table>
 <p>Można włączyć obie drogi albo jedną. <b>Piorun</b> nadaje tymi samymi drogami, a gdy żadna nie jest zaznaczona, wszystkimi dostępnymi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.</p>
+<h2>Pozycja z telefonu (GPS)</h2>
+<p>Otwórz Eteriona w telefonie przez <b>https</b> (rozdział „Serwer i interfejs”, część „Dostęp zdalny”) i w oknie beacona zaznacz <b>Czytaj lokalizację z tej przeglądarki</b>. Beacon jedzie wtedy razem z telefonem i rysuje ślad na mapie. W ruchu nadaje częściej, zwłaszcza po skręcie (przez radio najczęściej co 60 sekund, przez net co 30), a na postoju w zwykłym odstępie. Strona musi być otwarta na ekranie; na ten czas telefon nie gasi ekranu. Na liście beaconów jest wtedy ikonka GPS, a gdy telefon milczy ponad 30 sekund, szarzeje. Wskazanie pozycji na mapce odłącza beacon od telefonu, chyba że lokalizację podaje właśnie inne urządzenie.</p>
 <h2>Kilka beaconów</h2>
 <p>W zakładce <b>Beacony</b> przyciskiem <b>Utwórz nowy beacon</b> dodasz następne, np. dla urządzeń w domu; na liście mieści się 11. Każdy ma własny znak z SSID (ten sam nie może być na liście dwa razy), ikonę, opis, ścieżkę, wybór <b>eter</b> i <b>net</b>, pozycję wskazaną na mapce, odstęp od 10 minut i włącznik. Ramka wychodzi z tym znakiem jako nadawcą, pierwsza około 30 sekund po włączeniu; potrzebne jest włączone nadawanie. Beacon z innym znakiem niż Twój idzie przez <b>net</b> tylko z passcode tego znaku; pole pojawia się w okienku beacona po wpisaniu znaku. Na liście ikonka z kreskami pokazuje wysłane ramki.</p>
-<p><b>Depesze na znak beacona:</b> przy włączonym beaconie z zaznaczonym <b>Odbieraj depesze</b> (domyślnie) wiadomości wysłane na jego znak trafiają do Twoich rozmów, z dopiskiem, na który znak przyszły. Potwierdzenie i Twoja odpowiedź wychodzą z tego znaku. Obrazki i kompresja tekstu działają tak samo jak przy znaku stacji. Znak nadawcy („Od”) wybierasz w okienku <b>Nowa depesza</b>; na początku jest to zawsze znak stacji. Depesza między własnymi znakami idzie w sieć jak każda inna i od razu pokazuje się jako odebrana. Przez internet beacon z innym SSID odbiera dopiero po pierwszym nadaniu.</p>
+<p><b>Depesze na znak beacona:</b> przy włączonym beaconie z zaznaczonym <b>Odbieraj depesze</b> (domyślnie) wiadomości wysłane na jego znak trafiają do Twoich rozmów, z dopiskiem, na który znak przyszły. Potwierdzenie i Twoja odpowiedź wychodzą z tego znaku. Obrazki i kompresja tekstu działają tak samo jak przy znaku stacji. Znak nadawcy („Pisz jako”) wybierasz w okienku <b>Nowa depesza</b>; na początku jest to zawsze znak stacji. Depesza między własnymi znakami idzie w sieć jak każda inna i od razu pokazuje się jako odebrana. Przez internet beacon z innym SSID odbiera dopiero po pierwszym nadaniu.</p>
 <figure class="sredni"><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>Okno beacona.</figcaption></figure>
 <h2>Dwie osobne ścieżki</h2>
 <p>Ścieżka beacona dotyczy tylko beacona. Druga ścieżka (<b>Ustawienia → Radio (Direwolf)</b>) obowiązuje depesze, biuletyny i zapytania. Rozmowa może mieć jeszcze własną.</p>
@@ -370,15 +370,15 @@ KISSPORT 8001</pre>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/podpowiedzi.jpg"><figcaption>„Dostępne ścieżki” w oknie beacona.</figcaption></figure>
 <figure><img src="{{ZRZUTY}}/u-o-aprs.jpg"><figcaption>Ustawienia: O APRS. Najpierw APRS w praktyce, a niżej ten sam opis ścieżek.</figcaption></figure></div>
 <h2>Dostępne ścieżki</h2>
-<p>Przycisk <b>Dostępne ścieżki</b> jest przy każdym polu ścieżki i otwiera okienko z listą i mapką. Proponuje ścieżki podstawowe oraz digi, które w ciągu 7 dni jako pierwsze powtórzyły Twoje ramki. Przy ścieżce widać pierwsze digi, odległość do niego i klocki dekoderów z jego ostatniej ramki odebranej radiem, tak jak na liście ramek. Najechanie na propozycję rysuje ją na mapce, a kliknięcie wpisuje w pole. Gdy lista digi jest pusta, uzupełni się sama, na przykład po nadaniu beacona.</p>
+<p>Ikonka <b>Dostępne ścieżki</b> stoi za głównym przyciskiem każdego okienka ze ścieżką, a w Ustawieniach obok pola; bez radia jest szara. Otwiera okienko z listą i mapką. Proponuje ścieżki podstawowe oraz digi, które w ciągu 7 dni jako pierwsze powtórzyły Twoje ramki. Przy ścieżce widać pierwsze digi, odległość do niego i klocki dekoderów z jego ostatniej ramki odebranej radiem, tak jak na liście ramek. Najechanie na propozycję rysuje ją na mapce, a kliknięcie wpisuje w pole. Gdy lista digi jest pusta, uzupełni się sama, na przykład po nadaniu beacona.</p>
 <p>Przycisk z <b>mapką</b> obok propozycji zostawia ją narysowaną na mapce; drugie kliknięcie ją zdejmuje. Szara mapka oznacza, że program nie zna jeszcze pozycji digi z tej ścieżki; kliknięcie to wyjaśnia.</p>
 <p>Gdy radio jest włączone, w okienku jest też <b>Odpytaj</b>. Po potwierdzeniu (<b>Nadać przez radio?</b>) nadaje przez digi (a z passcode także do APRS-IS) zapytanie „kto tu jest?” i przez 2 minuty co 10 sekund odświeża listę o to, co przyszło.</p>
 
 <h1>Biuletyny i zapytania</h1>
 <figure class="prawo"><img src="{{ZRZUTY}}/biuletyn.jpg"><figcaption>Zakładka Biuletyn.</figcaption></figure>
 <p><b>Biuletyn</b> to krótka wiadomość (do 67 znaków) do wszystkich w zasięgu, bez potwierdzeń. Nowa treść z tym samym numerem zastępuje poprzednią.</p>
-<ol><li>Otwórz zakładkę <b>Biuletyn</b> i wpisz treść.</li><li>Wybierz numer i powtarzanie: raz, 4 razy co 30 minut albo 12 razy co godzinę.</li><li>Ustaw ścieżkę i kliknij <b>Wyślij biuletyn</b>. Powtórki można przerwać.</li></ol>
-<p>Pod formularzem są biuletyny odebrane od innych. Krzyżyk usuwa wpis, a o nowym przypomina dźwięk i liczba przy nazwie zakładki.</p>
+<ol><li>W zakładce <b>Biuletyn</b> kliknij <b>Nowy biuletyn</b> i wpisz treść.</li><li>Wybierz numer i powtarzanie: raz, 4 razy co 30 minut albo 12 razy co godzinę.</li><li>Zaznacz <b>eter</b>, <b>net</b> albo obie drogi, ustaw ścieżkę i kliknij <b>Wyślij biuletyn</b>. Powtórki idą tymi samymi drogami i można je przerwać.</li></ol>
+<p>Na liście są biuletyny odebrane od innych, z ikonkami drogi przy znaku. Kliknięcie otwiera szczegóły z ramkami. Krzyżyk usuwa wpis, a o nowym przypomina dźwięk i liczba przy nazwie zakładki.</p>
 <h2>Odpytaj</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/zapytaj-eter.jpg"><figcaption>Zapytania do wszystkich.</figcaption></figure>
@@ -481,15 +481,15 @@ KISSPORT 8001</pre>
 <h2>Dostęp zdalny</h2>
 <div class="blok"><figure class="prawo"><img src="{{ZRZUTY}}/telefon.jpg" style="width:62%"><figcaption>Eterion w telefonie.</figcaption></figure>
 <p>Eteriona można obsługiwać z przeglądarki telefonu, tabletu albo innego komputera, bez instalowania czegokolwiek: w tej samej sieci (wifi), a po włączeniu także z internetu.</p>
-<ol><li><b>Ustawienia → Tryb pracy i dostęp zdalny</b>, część <b>Dostęp zdalny</b>: zaznacz <b>Włącz dostęp z sieci lokalnej</b>, wpisz hasło (co najmniej 8 znaków) i kliknij <b>Zapisz dostęp</b>.</li>
-<li>Pod przyciskiem pojawi się adres, np. <code>http://192.168.1.20:8074/</code>. Wpisz go w telefonie razem z <code>http://</code> (nie <code>https</code>) i podaj hasło. Telefon pamięta je 30 dni.</li></ol>
+<ol><li><b>Ustawienia → Tryb pracy i dostęp zdalny</b>, część <b>Dostęp zdalny</b>: zaznacz <b>Włącz dostęp z sieci lokalnej</b>, wpisz hasło (co najmniej 8 znaków) i kliknij <b>Zapisz</b>.</li>
+<li>Pod przyciskiem pojawi się adres, np. <code>http://192.168.1.20:8074/</code>. Wpisz go w telefonie razem z <code>http://</code> i podaj hasło. Telefon pamięta je 30 dni. Ten sam adres działa też z <code>https://</code>: certyfikat wystawia sam program, więc przeglądarka raz ostrzeże i trzeba się zgodzić. Bez https telefon nie poda swojej pozycji ani nie wstrzyma gaszenia ekranu.</li></ol>
 <p><b>Z internetu:</b> zaznacz też <b>Włącz dostęp ze świata</b> i przekieruj na routerze port z tego wiersza (zwykle 8074) na ten komputer. Działa tylko razem z dostępem z sieci lokalnej.</p>
-<p><b>Dwa porty:</b> sieć lokalna i świat mają osobne pola <b>Port</b>, zwykle z tą samą liczbą. Niektóre routery psują w domu połączenia z portem przekierowanym ze świata: z internetu strona działa, a po wifi jest biała. Wpisz wtedy przy sieci lokalnej inny port, np. 8076, i nie przekierowuj go na routerze. Wpuszcza on tylko urządzenia z sieci domowej. <b>Przywróć domyślny</b> wraca do portu o jeden wyższego niż port programu.</p>
+<p><b>Dwa porty:</b> sieć lokalna i świat mają osobne pola <b>Port</b>, zwykle z tą samą liczbą. Niektóre routery psują w domu połączenia z portem przekierowanym ze świata: z internetu strona działa, a po wifi jest biała. Wpisz wtedy przy sieci lokalnej inny port, np. 8076, i nie przekierowuj go na routerze. Każdy port wpuszcza wtedy tylko ze swojej strony, a gościa z domu, który trafi na port dla świata, program odsyła na port domowy. <b>Przywróć domyślny</b> wraca do portu o jeden wyższego niż port programu.</p>
 <p><b>Hasło</b> jest wspólne dla obu portów, a jego zmiana wylogowuje wszystkie urządzenia. Zapisane widać jako kropki, oczko obok pokazuje je i ukrywa. Hasła zapisanego w wersji starszej niż 1.7.1 nie da się pokazać: wpisz je jeszcze raz. Program trzyma je w pliku na tym komputerze, więc nie używaj go nigdzie indziej.</p>
 <p><b>Używane porty</b> na dole sekcji to spis portów programu z adresami; adresy stron można kliknąć. Przy włączonym dostępie ze świata jest tam też Twój publiczny adres. Program pyta o niego serwis ipify.org po otwarciu tej sekcji, najwyżej raz na godzinę. Gdy się nie uda, zobaczysz <code>[YOUR_EXTERNAL_IP]</code>.</p>
 <p>Adres z sieci lokalnej otwarty na komputerze z Eterionem przenosi na zwykłą stronę lokalną, bez hasła.</p>
-<p>W wąskim układzie zakładki to ikony, a na dole zamiast zegara jest wykres odebranych ramek. Z telefonu widać mapę, stacje i ramki, można pisać depesze i nadawać. Dźwięki gra sam telefon, dopóki strona jest na ekranie; wybierasz je w <b>Ustawienia → Dźwięki</b>. Po otwarciu strony dotknij jej raz, bo wcześniej przeglądarka nie pozwala grać. Nie da się stamtąd zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie.</p>
-<p class="uwaga wazne"><b>Uwaga:</b> kto zna hasło, może nadawać Twoim znakiem, a połączenie nie jest szyfrowane. Spoza domu bezpieczniej jest przez VPN albo SSH niż przez otwarty port na routerze.</p>
+<p>W telefonie zakładki to ikony na dole ekranu, a pasek statusu jest na początku ukryty (<b>Wyłącz pasek statusu</b> w sekcji Wygląd i język). Nazwa zakładki pokazuje się na chwilę po stuknięciu, a każda pamięta własną wysokość panelu. <b>Nie wygaszaj ekranu</b> w tej samej sekcji trzyma ekran włączony, dopóki strona jest na wierzchu (wymaga https). Z telefonu widać mapę, stacje i ramki, można pisać depesze i nadawać. Dźwięki gra sam telefon, dopóki strona jest na ekranie; wybierasz je w <b>Ustawienia → Dźwięki</b>. Po otwarciu strony dotknij jej raz, bo wcześniej przeglądarka nie pozwala grać. Nie da się stamtąd zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie.</p>
+<p class="uwaga wazne"><b>Uwaga:</b> kto zna hasło, może nadawać Twoim znakiem, a połączenie przez http nie jest szyfrowane. Spoza domu bezpieczniej jest przez VPN albo SSH niż przez otwarty port na routerze.</p>
 <figure><img src="{{ZRZUTY}}/u-telefon.jpg" style="width:60%"><figcaption>Ustawienia: Tryb pracy i dostęp zdalny.</figcaption></figure></div>
 <h2>Zmiana trybu pracy</h2>
 <div class="blok">
@@ -546,22 +546,22 @@ sudo ufw allow 8073/udp</pre></li>
 <tr><th>Panel nie odpowiada</th><td>Sprawdź, czy Eterion na serwerze działa i czy port panelu się zgadza.</td></tr></table>
 
 <h1>Wygląd, powiększanie, dźwięki</h1>
-<h2>Siedem motywów (Ustawienia → Wygląd i język)</h2>
+<h2>Osiem motywów (Ustawienia → Wygląd i język)</h2>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-jasny.jpg"><figcaption>Jasny</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-stalowy.jpg"><figcaption>Stalowy</figcaption></figure></div>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-ciemny.jpg"><figcaption>Ciemny</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-morski.jpg"><figcaption>Morski</figcaption></figure></div>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-wojskowy.jpg"><figcaption>Wojskowy</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-aprsdroid.jpg"><figcaption>APRSdroid</figcaption></figure></div>
-<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-eterion-jasny.jpg"><figcaption>Eterion</figcaption></figure></div>
+<div class="rzad"><figure><img src="{{ZRZUTY}}/motyw-aprsdroid-jasny.jpg"><figcaption>APRSdroid jasny</figcaption></figure><figure><img src="{{ZRZUTY}}/motyw-eterion-jasny.jpg"><figcaption>Eterion</figcaption></figure></div>
 <figure class="prawo"><img src="{{ZRZUTY}}/u-wyglad.jpg"><figcaption>Ustawienia: Wygląd i język.</figcaption></figure>
-<p>Motyw zmienia wygląd okna od razu po wyborze. <b>APRSdroid</b> wygląda jak aplikacja na telefonie: na liście stacji obok odległości jest strzałka kierunku, a pod nią godzina odbioru. Motyw nie zmienia mapy. <b>Język</b> to polski albo angielski; dopóki nie wybierzesz, program jest po angielsku.</p>
-<p>Okno programu nie ma ramki systemu. Na końcu górnej belki są jego przyciski: czterostrzałka do przesuwania (działa też puste miejsce belki), minimalizacja, powiększenie i zamknięcie. Rozmiar zmienia się za brzeg albo róg okna. Okienka w programie przesuwa się czterostrzałką albo za tytuł, zamyka krzyżykiem i rozciąga za każdy róg. Program pamięta rozmiar i miejsce okna z ostatniego zamknięcia (w Waylandzie sam rozmiar). Ramkę przywraca odznaczenie <b>Ukryj ramkę okna</b>.</p>
-<p><b>Przypnij filtry na listach</b> zostawia filtry na górze przy przewijaniu. <b>Zamień panele miejscami</b> stawia panel z zakładkami z lewej (w wysokim oknie na górze), a mapę po drugiej stronie. Kreskę między nimi można dosunąć do samego brzegu i schować jedną z części; dwa kliknięcia na niej przywracają podział domyślny.</p>
+<p>Motyw zmienia wygląd okna od razu po wyborze. <b>APRSdroid</b> (ciemny i jasny) wygląda jak aplikacja na telefonie: na liście stacji obok odległości jest strzałka kierunku, a pod nią godzina odbioru. Motyw nie zmienia mapy. <b>Język</b> to polski albo angielski; dopóki nie wybierzesz, program jest po angielsku.</p>
+<p>Okno programu nie ma ramki systemu. Na końcu górnej belki są jego przyciski: czterostrzałka do przesuwania (działa też puste miejsce belki), minimalizacja, powiększenie i zamknięcie. Rozmiar zmienia się za brzeg albo róg okna. Okienka w programie przesuwa się czterostrzałką albo za tytuł, zamyka krzyżykiem lub kliknięciem przygaszonego tła i rozciąga za każdy róg. Program pamięta rozmiar i miejsce okna z ostatniego zamknięcia (w Waylandzie sam rozmiar). Ramkę przywraca odznaczenie <b>Ukryj ramkę okna</b>.</p>
+<p><b>Przypnij filtry na listach</b> zostawia filtry na górze przy przewijaniu. <b>Zamień panele miejscami</b> stawia panel z zakładkami z lewej (w wysokim oknie na górze), a mapę po drugiej stronie. Kreskę między nimi można dosunąć do samego brzegu i schować jedną z części; dwa kliknięcia na niej chowają kolejno mapę i panel, a następne przywracają podział.</p>
 <h2>Ustawienia dodatkowe</h2>
 <div class="blok"><figure class="prawo waski"><img src="{{ZRZUTY}}/wielkosci.jpg"><figcaption>Okienko „Mapa”.</figcaption></figure>
 <p>To dwa okienka z wielkościami. Przycisk <b>Ustawienia dodatkowe</b> w sekcji Wygląd i język otwiera <b>Interfejs</b>, a w sekcji Mapa - wygląd otwiera <b>Mapę</b>. Każde można przesunąć, oba mogą stać otwarte obok siebie i zostają przy przełączaniu zakładek. Zamyka je <b>Zamknij</b>, Esc albo ten sam przycisk.</p>
-<table class="obok"><tr><th>Interfejs</th><td>Tekst, listy (stacje, depesze, ramki, monitor), elementy, odstępy, górna belka, pasek statusu.</td></tr><tr><th>Mapa</th><td>Ikony stacji, znaki, chmurki, ślady, nazwy, przyciski, skala i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora).</td></tr></table>
+<table class="obok"><tr><th>Interfejs</th><td>Rozmiar tekstu (panel, listy, chmurki i skala mapy), odstępy oraz elementy (przyciski, ikony i belki).</td></tr><tr><th>Mapa</th><td>Ikony stacji razem ze znakami, lokatory (napisy na siatce) i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora).</td></tr></table>
 <p>Wielkości zmienia się co 5%. Kliknięcie w wartość wraca do 100%, a <b>Zresetuj</b> przywraca całą część.</p>
 <p>Zmiany widać od razu, ale na stałe zapisuje je dopiero <b>Zapisz</b> w okienku, każde swoje. Dotyczą tego komputera.</p>
-<p>Na mapie z internetu „Nazwy” są zablokowane na 100%, bo napisy są w obrazku, a „Detale” nie działają.</p></div>
+<p>Na mapie z internetu i z pliku „Detale” nie działają.</p></div>
 <h2>Mały ekran</h2>
 <p>W mniejszym oknie układ zwęża się stopniowo: znikają ścieżki na liście, potem zamiast nazw zakładek pojawiają się ikony, a w najmniejszym zostają tylko najważniejsze dane.</p>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/maly.jpg"><figcaption>Okno 820 × 540.</figcaption></figure><figure><img src="{{ZRZUTY}}/najmniejszy.jpg" style="width:72%"><figcaption>Okno 520 × 460.</figcaption></figure></div>

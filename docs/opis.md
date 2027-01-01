@@ -41,7 +41,7 @@ Mapę przesuwa się lewym albo środkowym przyciskiem albo strzałkami. Przecią
 
 Na górze mapy widać lokator i współrzędne miejsca pod myszką: dziesiętne oraz stopnie i minuty. Klik w mapę zatrzymuje odczyt, następny klik albo Esc puszcza. Kliknięcie pary znaków kopiuje lokator od początku do tej pary, a kliknięcie współrzędnych kopiuje je w całości. Co ma być na pasku, wybierasz w Ustawienia → Mapa - opcje → „Współrzędne na górze mapy”; bez żadnego zaznaczenia paska nie ma.
 
-Podziałkę na dole mapy włącza się osobno dla kilometrów i dla mil: Ustawienia → Mapa - opcje → „Skala kilometrów” i „Skala mil”. „Podziałka pionowa” stawia ją pionowo (mile z lewej, kilometry z prawej, jednostki pod spodem), a „Tło pod skalą” kładzie pod nią tło. Jej wielkość (od 50 do 250%) zmienia „Skala” w okienku „Ustawienia dodatkowe”.
+Podziałka na dole mapy jest w kilometrach albo w milach: Ustawienia → Mapa - opcje → „Skala mapy” („bez skali” ją wyłącza). „Podziałka pionowa” stawia ją pionowo.
 
 „stacje” (nad listą stacji) i „z ostatnich” (w zakładce „Ramki”) to jeden wspólny wybór: stacje na mapie i liście oraz ramki z ostatnich 10, 30, 60 albo 120 minut lub 24 godzin. „ślady” osobno ograniczają kreski na mapie (od 10 minut do 1 dnia); kreska zaczyna się od ostatniego punktu sprzed wybranego okresu. „Przypnij filtry na listach” (Ustawienia → Wygląd i język) zostawia filtry na górze przy przewijaniu.
 
@@ -49,19 +49,19 @@ Po najechaniu na stację pokazuje się jeden dymek: chmurka z danymi, sam znak a
 
 Czerwona chorągiewka przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Ustawienia → Flood) przenosi mapę na tę stację.
 
-Enter w polu „Znak” (z lupką, na górnej belce) otwiera stację, jeśli pasuje tylko jedna albo wpisany jest cały znak; przy kilku pokazuje listę.
+Pole „Szukaj” nad listą stacji zostawia na niej tylko pasujące znaki; mapy nie zmienia.
 
 Okienka programu („Wyślij obrazek”, zapytania, „Interfejs” i „Mapa”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
 
 ## Wygląd i okno
 
-Jest siedem motywów (Jasny, Stalowy, Ciemny, Morski, Wojskowy, APRSdroid, Eterion) i sześć motywów mapy (jasna, stalowa, ciemna, morska, wojskowa, Eterion), wybieranych osobno. Zmiana motywu nie zmienia mapy ani jej ustawień.
+Jest osiem motywów (Jasny, Stalowy, Ciemny, Morski, Wojskowy, APRSdroid, APRSdroid jasny, Eterion) i sześć motywów mapy (jasna, stalowa, ciemna, morska, wojskowa, Eterion), wybieranych osobno. Zmiana motywu nie zmienia mapy ani jej ustawień.
 
 Okno programu nie ma ramki systemu: przesuwanie, minimalizacja, powiększenie i zamknięcie są na końcu górnej belki, a rozmiar zmienia się za brzeg okna. Program pamięta rozmiar i miejsce okna z ostatniego zamknięcia (w Waylandzie sam rozmiar). Ramkę przywraca odznaczenie „Ukryj ramkę okna” w Ustawieniach → Wygląd i język.
 
 ## Powiększanie
 
-Wielkości zmienia się w Ustawieniach i widać je od razu. Przycisk „Ustawienia dodatkowe” w sekcji „Wygląd i język” otwiera okienko „Interfejs”, a w sekcji „Mapa - wygląd” okienko „Mapa”; oba mogą być otwarte obok siebie. „Interfejs”: tekst, listy (litery na listach w zakładkach, razem z depeszami i monitorem), elementy, odstępy, górna belka i pasek statusu. „Mapa”: ikony stacji, znaki, chmurki, ślady, nazwy, przyciski i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora). Okienka zostają otwarte przy przełączaniu zakładek. Wielkości zapisuje dopiero „Zapisz” w okienku, każde swoje; bez tego po ponownym włączeniu wracają poprzednie. Na mapie z internetu napisy są częścią obrazka, więc „Nazwy” mają tam tylko dwa stopnie: 100% i 200% (cała mapa w dwukrotnym powiększeniu); siatka lokatorów zmienia się razem z nimi. Każdą wielkość zmienia się osobno, co 5%; kliknięcie w wartość wraca do zwykłej.
+Wielkości zmienia się w Ustawieniach i widać je od razu. Przycisk „Ustawienia dodatkowe” w sekcji „Wygląd i język” otwiera okienko „Interfejs”, a w sekcji „Mapa - wygląd” okienko „Mapa”. „Interfejs”: rozmiar tekstu, odstępy i elementy. „Mapa”: ikony stacji, lokatory (napisy na siatce) i „Detale” (więcej albo mniej dróg i nazw; na mapie wektorowej ostatni stopień, +3, dodaje lasy, łąki, zabudowę, rzeki i jeziora). Wielkości zapisuje dopiero „Zapisz” w okienku, każde swoje; bez tego po ponownym włączeniu wracają poprzednie. „Detale” działają na mapie prostej i wektorowej.
 
 „100%” w każdej pozycji to domyślna wielkość (od 0.62.1 taka, jaką dobrano na komputerze 26.12.2026); ustawienia wielkości zapisane w starszej wersji nie są przenoszone. Stan kontrolek, filtrów i sortowania program zapisuje w `~/.eterion/widok.json`, więc po ponownym włączeniu jest taki sam.
 
@@ -71,7 +71,7 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól nadawać” w sekcji „Moja stacja”; dotyczy eteru i netu.
 - Beacon co ustalony czas jest na początku wyłączony. Beacon ze znakiem stacji pojawia się w zakładce „Beacony” po pierwszym zapisaniu znaku i pozycji; można go włączyć, zmienić albo usunąć jak każdy inny, a drogi „eter” i „net” (APRS-IS, z passcode) wybiera się osobno. Jeden beacon można oznaczyć jako „Domyślny”: nadaje go piorun na górze. Bez niego piorun otwiera zakładkę „Beacony” i prosi o zaznaczenie. Piorun nadaje drogami zaznaczonymi w beaconie, a gdy żadna nie jest zaznaczona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
-- Przy każdym beaconie „Odbieraj depesze” (domyślnie włączone) sprawia, że wiadomości na jego znak trafiają do rozmów, a potwierdzenie i odpowiedź wychodzą z tego znaku. Znak nadawcy („Od”) wybiera się w okienku „Nowa rozmowa”. Obrazki i kompresja tekstu działają też na znakach beaconów (od 1.7.0).
+- Przy każdym beaconie „Odbieraj depesze” (domyślnie włączone) sprawia, że wiadomości na jego znak trafiają do rozmów, a potwierdzenie i odpowiedź wychodzą z tego znaku. Znak nadawcy („Pisz jako”) wybiera się w okienku „Nowa depesza”. Obrazki i kompresja tekstu działają też na znakach beaconów (od 1.7.0).
 - Na cudze zapytania APRS program odpowiada sam, tą drogą, którą przyszło pytanie, gdy nadawanie jest włączone. Znak stacji ma pole „Odpowiadaj na zapytania innych stacji” (Ustawienia → Moja stacja, domyślnie włączone), a każdy pozostały beacon własne „Odpowiadaj na zapytania” (domyślnie wyłączone). Na pytanie do wszystkich odpowiada najwyżej raz na 5 minut, na to samo pytanie tej samej stacji raz na 30 sekund, łącznie najwyżej 10 razy na minutę. Zapytań o bramki i pogodę nie obsługuje.
 - W depeszach bez kompresji, biuletynach i opisie beacona polskie litery są zawsze zamieniane (ż na z).
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
@@ -85,7 +85,7 @@ Ikonę swojej stacji na mapach wybiera się z listy wszystkich symboli APRS z po
 
 Beacon i depesze mają osobne ścieżki. Ścieżkę beacona ustawia się w zakładce „Beacony”, w oknie beacona (zakładkę otwiera też przycisk „Beacon” na górze), a ścieżkę depesz w Ustawieniach → Radio (Direwolf); tędy idą też biuletyny i zapytania, a rozmowa może mieć własną. Po aktualizacji z 0.68 obie mają dotychczasową wartość.
 
-Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest „Dostępne ścieżki”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie, a przycisk z mapką zostawia ją tam. Przy włączonym radiu „Odpytaj” nadaje po potwierdzeniu zapytanie ?APRS? przez digi i przez 2 minuty odświeża listę.
+Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest ikonka „Dostępne ścieżki”. Lista zawiera ścieżki podstawowe i tylko te digi, które potwierdziły bezpośredni odbiór Twoich ramek, czyli powtórzyły je jako pierwsze w ciągu ostatnich 7 dni. To, czy digi obsługuje WIDE1-1 lub WIDE2, program wnioskuje z odebranych ścieżek. Najechanie na ścieżkę rysuje ją na mapie, a przycisk z mapką zostawia ją tam. Przy włączonym radiu „Odpytaj” nadaje po potwierdzeniu zapytanie ?APRS? przez digi i przez 2 minuty odświeża listę.
 
 Sekcja Ustawienia → O APRS opisuje APRS w praktyce i ścieżki WIDE oraz mówi, przez które digi (lokalne czy regionalne) przejdzie ramka z każdą z nich.
 
@@ -123,7 +123,7 @@ Do wyboru jest własny plik, obrazek wysłany wcześniej albo sam tekst. Na obra
 
 Do własnych zdjęć są trzy rodzaje. „Bayer” oddaje szarości regularną kratką. „Floyd-Steinberg” oddaje odcienie szarości rozsianymi punktami. „Plamy” dzieli obraz na czerń i biel progiem liczonym osobno dla każdej okolicy: jest wyraźniejsze i ma zwykle mniej ramek. W obu program sam rozciąga kontrast i wyostrza, a suwak „Szczegóły zdjęcia (HDR)” wyrównuje cienie i światła. „Jasność” działa we wszystkich rodzajach.
 
-Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion/biblioteka` (ten sam plik tylko raz, najwyżej 25 MB). W okienku obrazka jest pod nagłówkiem „Albo wysłany wcześniej”, od ostatnio dodanego; można go wysłać ponownie z innym kadrem i napisem, a krzyżyk (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.
+Oryginał każdego wysłanego własnego pliku trafia do biblioteki w `~/.eterion/biblioteka` (ten sam plik tylko raz, najwyżej 25 MB). Widać go w okienku „Wybierz obrazek”, od ostatnio dodanego; można go wysłać ponownie z innym kadrem i napisem, a krzyżyk (dwa kliknięcia) usuwa go z biblioteki. W trybie interfejsu biblioteka leży na serwerze.
 
 ## Klocki przy ramkach z radia
 Dziewięć klocków przy ramce to dekodery Direwolfa: zielony odebrał ją bez błędu, żółty po drobnej naprawie, pomarańczowy po większej, szary nic. Dużo zielonych to odbiór z zapasem, jeden to odbiór na styk. W dymku jest też poziom audio. Dane są w logu `~/.eterion/direwolf.log`, więc Direwolf musi działać na tym samym komputerze co program.
@@ -159,7 +159,7 @@ Gdy ktoś jest podłączony w trybie „Jako interfejs”, okno na serwerze (w t
 
 ### Dostęp zdalny
 
-Ustawienia → „Tryb pracy i dostęp zdalny”, część „Dostęp zdalny”, włącza stronę programu dla sieci lokalnej, po haśle, na osobnym porcie (domyślnie o jeden wyższym, zwykle 8074; „Przywróć domyślny” do niego wraca). Sieć lokalna i świat mają osobne pola „Port”: gdy router psuje w domu połączenia z przekierowanym portem, wpisz przy sieci lokalnej inny, np. 8076, i go nie przekierowuj. Program pokazuje adres do wpisania w telefonie. Domyślnie jest to wyłączone. „Włącz dostęp ze świata” wpuszcza także adresy z internetu (port trzeba przekierować na routerze); bez tego wchodzą tylko adresy z sieci prywatnych. Po pięciu błędnych hasłach trzeba odczekać minutę, a zmiana hasła wylogowuje wszystkie urządzenia. Zapisane hasło widać jako kropki, oczko je pokazuje (plik `dostep.json` trzyma je jawnie). „Używane porty” to spis portów z adresami; publiczny podaje serwis ipify.org. Ten sam adres otwarty na komputerze z programem przenosi na zwykłą stronę lokalną. Dźwięki gra sam telefon, według własnego wyboru w Ustawienia → Dźwięki (na początku depesze i biuletyny), dopóki strona jest na ekranie; po jej otwarciu trzeba raz dotknąć strony. Z telefonu nie da się zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie. Połączenie nie jest szyfrowane, więc z internetu używaj długiego, nigdzie indziej nieużywanego hasła; bezpieczniej jest przez VPN albo SSH.
+Ustawienia → „Tryb pracy i dostęp zdalny”, część „Dostęp zdalny”, włącza stronę programu dla sieci lokalnej, po haśle, na osobnym porcie (domyślnie o jeden wyższym, zwykle 8074; „Przywróć domyślny” do niego wraca). Sieć lokalna i świat mają osobne pola „Port”: gdy router psuje w domu połączenia z przekierowanym portem, wpisz przy sieci lokalnej inny, np. 8076, i go nie przekierowuj; każdy port wpuszcza wtedy tylko ze swojej strony. Ten sam adres działa po http i https (własny certyfikat); bez https telefon nie poda stronie swojej pozycji. Program pokazuje adres do wpisania w telefonie. Domyślnie jest to wyłączone. „Włącz dostęp ze świata” wpuszcza także adresy z internetu (port trzeba przekierować na routerze); bez tego wchodzą tylko adresy z sieci prywatnych. Po pięciu błędnych hasłach trzeba odczekać minutę, a zmiana hasła wylogowuje wszystkie urządzenia. Zapisane hasło widać jako kropki, oczko je pokazuje (plik `dostep.json` trzyma je jawnie). „Używane porty” to spis portów z adresami; publiczny podaje serwis ipify.org. Ten sam adres otwarty na komputerze z programem przenosi na zwykłą stronę lokalną. Dźwięki gra sam telefon, według własnego wyboru w Ustawienia → Dźwięki (na początku depesze i biuletyny), dopóki strona jest na ekranie; po jej otwarciu trzeba raz dotknąć strony. Z telefonu nie da się zmienić trybu pracy, zaktualizować programu ani uruchomić komputera ponownie. Połączenie nie jest szyfrowane, więc z internetu używaj długiego, nigdzie indziej nieużywanego hasła; bezpieczniej jest przez VPN albo SSH.
 
 ### Podsłuch radia i ponowne uruchamianie
 
