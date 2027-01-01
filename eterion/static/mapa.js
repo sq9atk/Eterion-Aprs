@@ -53,8 +53,10 @@ window.Mapa = function (app) {
   L.Map.prototype.setZoom = function (zoom, options) { return setZoom.call(this, whole(this, zoom), options); };
   L.Map.prototype.setZoomAround = function (at, zoom, options) { return setZoomAround.call(this, at, whole(this, zoom), options); };
   // W telefonie dwa stuknięcia w prawej połowie mapy przybliżają, a w lewej oddalają, zawsze względem środka mapy; tak samo
-  // w wektor.js. Na komputerze zwykły dwuklik: przybliża w miejscu kursora
+  // w wektor.js. Na komputerze i na mapkach w okienkach zwykły dwuklik: przybliża w miejscu kursora
+  var doubleClick = L.Map.DoubleClickZoom.prototype._onDoubleClick;
   if (Pomoc.phone()) L.Map.DoubleClickZoom.prototype._onDoubleClick = function (e) {
+    if (this._map.getContainer().id !== 'map') return doubleClick.call(this, e);
     var at = this._map, step = e.containerPoint.x < at.getSize().x / 2 ? -1 : 1;
     at.setZoom(at.getZoom() + step);
   };
@@ -1351,5 +1353,5 @@ window.Mapa = function (app) {
   }
 
   return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots,
-    radiate: radiate, setTrack: setTrack, extend: extend, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini, miniTools: miniTools, pathMap: pathMap };
+    radiate: radiate, setTrack: setTrack, extend: extend, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini, miniTools: miniTools, single: single, pathMap: pathMap };
 };

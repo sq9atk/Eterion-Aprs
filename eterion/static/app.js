@@ -1538,7 +1538,7 @@
 
   var beacony = window.Beacony({
     config: function () { return config; }, saved: useConfig, clock: clock,
-    callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini, miniTools: mapa.miniTools,
+    callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini, miniTools: mapa.miniTools, single: mapa.single,
     packets: function (url) { depesze.packets(url); }
   });
   $('igate-beacon').onclick = beacony.showIgate;

@@ -141,7 +141,10 @@ window.Beacony = function (app) {
     dropMap();
     small = app.miniMap('beacon-map', lat, lon, 12);
     app.miniTools(small, gps.phone ? locate : toStation);
-    small.map.on('click', function (e) { if (byHand()) place(e.latlng.lat, e.latlng.lng); });
+    var mine = small;
+    small.map.on('click', function (e) {
+      app.single(function () { if (small === mine && byHand()) place(e.latlng.lat, e.latlng.lng); });  // dwuklik tylko przybliża
+    });
     place(lat, lon);
   }
   // Miejsce wskazane ręcznie odłącza beacon od lokalizacji, bo inaczej program zostałby przy pozycji z telefonu.

@@ -1026,7 +1026,7 @@ var wektorSilnik = (function () {
     box.addEventListener('dblclick', function (e) {
       if (!outside(e.target)) return;
       var at = local(e);
-      if (Pomoc.phone()) map.zoomBy(at[0] < width / 2 ? -1 : 1);  // jak w mapa.js: lewa połowa oddala, prawa przybliża, względem środka
+      if (Pomoc.phone() && box.id === 'map') map.zoomBy(at[0] < width / 2 ? -1 : 1);  // jak w mapa.js: lewa połowa oddala, prawa przybliża, względem środka
       else map.zoomBy(1, at[0], at[1]);
     });
     function onWheel(e) {
