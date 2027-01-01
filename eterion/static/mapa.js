@@ -923,9 +923,10 @@ window.Mapa = function (app) {
   }
   // kreski połączeń: droga ramki, depesza i podpowiadana ścieżka; cieńsze od śladów stacji
   // Droga ramki od nadającego: digi, przez które przeszła, bramka, która oddała ją do internetu, a dla ramki
-  // z radia na końcu my. Stacje o nieznanej pozycji są pomijane.
+  // z radia na końcu my, w miejscu naszej ikony (beacon może stać gdzie indziej niż stacja w ustawieniach).
+  // Stacje o nieznanej pozycji są pomijane.
   function frameRoute(tx, path, radio) {
-    var config = app.config(), route = [], last = -1, q = -1;
+    var me = app.config().call, mine = radio && tx !== me && placeOf(me), route = [], last = -1, q = -1;
     path.forEach(function (hop, i) {
       if (hop.slice(-1) === '*') last = i;
       if (/^qA/.test(hop)) q = i;
@@ -934,7 +935,7 @@ window.Mapa = function (app) {
       var at = placeOf(hop.replace('*', ''));
       if (at) route.push(at);
     });
-    if (radio && tx !== config.call && config.lat !== null) route.push([config.lat, config.lon]);
+    if (mine) route.push(mine);
     return route;
   }
 
