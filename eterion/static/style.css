@@ -12,6 +12,10 @@
   /* odstęp w guziku z napisem, góra-dół i boki: jeden dla wszystkich, mniejsze okna zmieniają go niżej; napis stoi 1 px nad środkiem */
   --by: calc(6px * var(--s) + 16px * (var(--u) - 1)); --bx: calc(12px * var(--s) + 10px * (var(--u) - 1));
   --wy: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)); --wx: calc(12px * var(--s) + 10px * (var(--u, 1) - 1));  /* odstępy wiersza na każdej liście */
+  /* ikonki mają tylko trzy wielkości: 1 w wierszu tekstu, 2 zwykła (listy, guziki, filtry), 3 pod palec (zakładki, telefon).
+     Poza nimi są tylko symbole APRS, klocki dekoderów, ptaszki, kompas na pasku i duży rysunek przy wyborze obrazka */
+  --i1: calc(14px * var(--u)); --i2: calc(18px * var(--u)); --i3: calc(22px * var(--u));
+  --po: 6px;  /* odstęp checkbox, ikonka, napis: wszędzie ten sam */
   --side: calc(var(--side-base, 25%) * var(--ms, 1)); --side-h: 50%;
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
   --bar: #12303b; --ramka: #e2e2e2; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e; --uwaga: #b35300; --szary: #c8c8c8; --szary-ramka: #c8c8c8; --szary-tekst: #ececec;
@@ -65,10 +69,10 @@ header #own:hover { border-color: #ffffff40; background: #ffffff1c; }
 button.armed { border-color: #c0392b; background: #c0392b; color: #fff; }
 /* Przyciski w rogach (zamknij, powiększ, przesuń, pełny ekran): wszędzie ten sam rozmiar i kolor napisów z miejsca, w którym stoją.
    Odstępy zależą od położenia: pole jest o 6 px szersze od rysunku, więc przy krawędzi wychodzi o tyle za margines */
-:root .rog { flex: none; box-sizing: border-box; min-width: 0; min-height: 0; width: calc(28px * var(--u)); height: calc(28px * var(--u)); margin: 0; padding: calc(6px * var(--u)); border: 0; border-radius: 3px; background: none; color: inherit; line-height: 0; }
+:root .rog { flex: none; box-sizing: border-box; min-width: 0; min-height: 0; width: calc(28px * var(--u)); height: calc(28px * var(--u)); margin: 0; padding: calc(5px * var(--u)); border: 0; border-radius: 3px; background: none; color: inherit; line-height: 0; }
 :root .rog:hover { background: #80808038; }
 :root .rog.zamyka:hover { background: #c0392b; color: #fff; }
-.rog .ico { display: block; width: calc(16px * var(--u)); height: calc(16px * var(--u)); }
+.rog .ico { display: block; width: var(--i2); height: var(--i2); }
 header .rog + .rog, header .rog + #window-buttons { margin-left: 0; }  /* na belce stoją ciasno obok siebie */
 :root header #fullscreen { margin-left: auto; }
 :root header #quit, #window-buttons { margin-right: calc(-6px * var(--u)); }
@@ -226,8 +230,8 @@ nav b { font-weight: normal; color: var(--dim); }
 .filters { display: flex; flex-wrap: wrap; align-items: center; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }  /* jeden wiersz; schodzi niżej tylko, gdy się nie mieści */
 .filters > * + * { margin-left: calc(14px * var(--s)); }
 /* checkbox, ikonka i napis w jednej osi */
-.filters label, #frame-filter [role=group] label { display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer; }
-.filters label input, #frame-filter [role=group] input { margin-right: 6px; }
+.filters label, #frame-filter [role=group] label, label[class*=droga-], #compose-form label[class*=droga-] { display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer; }
+.filters label input, #frame-filter [role=group] input, label[class*=droga-] input, #compose-form label[class*=droga-] input { margin-right: var(--po); }
 .empty { padding: calc(20px * var(--s)) calc(14px * var(--s)); color: var(--dim); }
 .unfilter { margin: 0 calc(14px * var(--s)); }
 
@@ -250,10 +254,10 @@ nav b { font-weight: normal; color: var(--dim); }
 #stations li { border-bottom: 1px solid var(--line); }
 #stations button { display: block; width: 100%; padding: var(--wy) var(--wx); border: 0; border-radius: 0; text-align: left; }
 .via { display: inline-block; margin-left: calc(6px * var(--s)); padding: 0 calc(7px * var(--s)) 0 calc(5px * var(--s)); border-radius: 3px; color: var(--bg); font-size: calc(11.5px * var(--t)); font-weight: 600; line-height: calc(17px * var(--t)); vertical-align: 1px; }
-.name img.eterion { width: calc(15px * var(--u)); height: calc(15px * var(--u)); margin-left: calc(5px * var(--s)); vertical-align: -2px; }
+.name img.eterion { width: var(--i1); height: var(--i1); margin-left: calc(5px * var(--s)); vertical-align: -2px; }
 .via.eter { background: var(--radio); }
 .via.net { background: var(--net); }
-.via svg { width: calc(12px * var(--u)); height: calc(12px * var(--u)); margin-right: calc(3px * var(--s)); vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.via svg { width: var(--i1); height: var(--i1); margin-right: calc(3px * var(--s)); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #stations .cells { display: grid; grid-template-columns: calc(24px * var(--u)) 1fr auto; grid-column-gap: calc(10px * var(--s)); align-items: center; }  /* siatka na button nie działa w starym WebKicie */
 #stations .sym { grid-row: span 2; }
 #stations small, #frames small { color: var(--dim); }
@@ -268,7 +272,7 @@ nav b { font-weight: normal; color: var(--dim); }
 .mini #stations button.flag, .mini #weather button.flag, .mini #telemetry button.flag { right: 4px; }
 .mini #stations button:first-child, .mini #weather button:first-child, .mini #telemetry button:first-child { padding-right: calc(38px * var(--u) + 6px); }
 .mini #frames button.flag { margin-top: 3px; margin-right: calc(10px - 12px * var(--s)); }
-.flag svg, #frames .flag svg { margin: 0; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: #e5281e; stroke: #e5281e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }  /* czerwona w każdym wyglądzie */
+.flag svg, #frames .flag svg { margin: 0; width: var(--i2); height: var(--i2); vertical-align: middle; fill: #e5281e; stroke: #e5281e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }  /* czerwona w każdym wyglądzie */
 .compass { width: 1.15em; height: 1.15em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 2.5; }
 .compass .arrow { fill: currentColor; stroke: none; }
 .flag:hover svg, #frames .flag:hover svg { fill: #ff5a4d; stroke: #ff5a4d; }
@@ -313,12 +317,10 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames li { padding: var(--wy) var(--wx) var(--wy) calc(var(--wx) - 3px); border-bottom: 1px solid var(--line); border-left: 3px solid; }
 #frames button { color: inherit; }
 #frames .path { color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
-#frames svg, #frame-filter svg, .filters svg, label[class*=droga-] svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.filters svg, #frame-filter svg, label[class*=droga-] svg { flex: none; width: calc(19px * var(--u)); height: calc(19px * var(--u)); }
-#frame-filter svg { margin-right: 5px; }
-label[class*=droga-] svg { margin: 0 1px 0 2px; vertical-align: middle; }  /* „eter” i „net” w okienkach i ustawieniach: resztę odstępu dają spacje */
-.ciasne .filters label input { margin-right: 5px; }
-.ciasne .filters svg { width: calc(21px * var(--u)); height: calc(21px * var(--u)); margin-right: 8px; }  /* bliżej swojego checkboxa, dalej od następnego */
+#frames svg, #frame-filter svg, .filters svg, label[class*=droga-] svg { width: var(--i2); height: var(--i2); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.filters svg, #frame-filter svg, label[class*=droga-] svg { flex: none; }
+#frame-filter svg, label[class*=droga-] svg { margin-right: var(--po); }
+.ciasne .filters svg { width: var(--i3); height: var(--i3); margin-right: 8px; }  /* dalej od następnego checkboxa niż od swojego */
 #frames svg { margin-right: calc(7px * var(--s)); }
 /* klocki dekoderów Direwolfa przy ramce z radia */
 :root.aprsdroid, :root.wojsko, :root.morski, :root.stalowy { --uwaga: #ffc857; --szary: #ffffff1a; --szary-ramka: #ffffff1a; --szary-tekst: #ffffff70; --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
@@ -422,7 +424,7 @@ option { background-color: var(--bg); color: var(--ink); }
 .haslo-zapis { display: flex; align-items: center; margin-top: calc(-6px * var(--s)); }
 #telefon-haslo[type=text] { width: calc(20ch + 40px * var(--u, 1)); }  /* podejrzane hasło ma być widać całe */
 #telefon-pokaz { margin-right: calc(10px * var(--s)); }
-#telefon-pokaz .ico { display: block; width: calc(18px * var(--u, 1)); height: calc(18px * var(--u, 1)); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+#telefon-pokaz .ico { display: block; stroke-width: 1.4; }
 #telefon-haslo[type=password] + button .kreska { display: none; }  /* przekreślone oko: hasło widać, kliknięcie je ukryje */
 #telefon-haslo { flex: 0 1 auto; min-width: 0; width: calc(10ch + 40px * var(--u, 1)); margin: 0 calc(10px * var(--s)) 0 0; }
 .pair label.minutes { flex: 0 0 calc(130px * var(--t)); }
@@ -503,10 +505,10 @@ option { background-color: var(--bg); color: var(--ink); }
 :root .leaflet-bar a:hover, :root .leaflet-bar a:focus { background: var(--soft); }  /* Leaflet ma tu swoje prawie białe tło */
 .leaflet-touch .leaflet-bar { border-color: var(--line); }
 .leaflet-bar a.map-button { display: flex; align-items: center; justify-content: center; }
-a.map-button svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.6; }
+a.map-button svg { width: var(--i2); height: var(--i2); fill: none; stroke: currentColor; stroke-width: 1.6; }
 
 #beacon { padding: calc(3px * var(--s)) calc(12px * var(--s)); border: 0; background: #ffb454; color: #14262d; font-weight: 600; }
-#beacon svg { display: block; width: calc(16px * var(--u)); height: calc(16px * var(--u)); fill: currentColor; }
+#beacon svg { display: block; width: var(--i2); height: var(--i2); fill: currentColor; }
 #beacon:hover { background: #ffc67d; }
 /* chwila po kliknięciu: ponad kolorami motywów, najechaniem i wyszarzeniem na czas wysyłania */
 #beacon-split #beacon.klik { opacity: 1; -webkit-filter: none; filter: none; color: #e00000; }
@@ -525,7 +527,7 @@ a.map-button svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); 
 #beacon-state.parts::before { content: ""; width: 1px; height: 100%; }
 #beacon-state.parts span { flex: none; padding-right: calc(5px * var(--s)); }
 header button { flex: none; }
-#sending svg { width: calc(12px * var(--u)); height: calc(14px * var(--u)); margin-right: 2px; vertical-align: -2px; fill: #e5332a; }
+#sending svg { width: var(--i1); height: var(--i1); margin-right: 2px; vertical-align: -2px; fill: #e5332a; }
 .badge { display: inline-block; min-width: calc(19px * var(--t)); padding: 0 calc(5px * var(--s)); border-radius: 3px; background: var(--accent); color: var(--bg) !important; font: 600 calc(12px * var(--t))/calc(19px * var(--t)) inherit; font-size: calc(12px * var(--t)); font-weight: 600; text-align: center; }
 #packets-dialog .dialog { width: calc(560px * var(--m)); max-height: 60%; }
 #packets { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0 0 calc(10px * var(--s)); padding-left: calc(28px * var(--s)); }
@@ -552,17 +554,17 @@ header button { flex: none; }
 #beacons li .gps { margin-left: calc(6px * var(--s)); color: var(--dek-ok); }  /* za znakiem */
 #beacons li .gps.cisza { color: var(--dim); opacity: .6; }
 #beacon-gps-note.cisza { color: var(--uwaga); }
-#beacons .pakiety .ico { display: block; width: calc(18px * var(--u)); height: calc(18px * var(--u)); }
-#beacons .gps .ico { display: inline-block; width: calc(15px * var(--u)); height: calc(15px * var(--u)); vertical-align: -.15em; }
+#beacons .pakiety .ico { display: block; }
+#beacons .gps .ico { display: inline-block; width: var(--i1); height: var(--i1); vertical-align: -.15em; }
 /* jak piorun na górnej belce: kolory głównego przycisku z motywu, po nadaniu szary z sekundami */
 #beacons li .send, #composed li .send { flex: none; justify-content: center; min-width: calc(40px * var(--u)); padding: calc(5px * var(--s)) calc(12px * var(--s)); border-radius: 3px; background: var(--go, #ffb454); color: var(--go-ink, #14262d); font-weight: 800; }
 .wojsko #beacons li .send, .wojsko #composed li .send { background: #bdb9a1; color: #14180a; }
-#beacons .send .ico, #composed .send .ico { display: block; width: calc(16px * var(--u)); height: calc(16px * var(--u)); margin: 0 auto; fill: currentColor; stroke: none; }
+#beacons .send .ico, #composed .send .ico { display: block; margin: 0 auto; fill: currentColor; stroke: none; }
 #beacon-add { margin-top: calc(8px * var(--s)); }
 #photo-dialog .obrazek { position: relative; align-self: center; max-width: 100%; margin: 0 0 calc(8px * var(--s)); }
 #photo { display: block; max-width: 100%; max-height: calc(100vh - 130px * var(--m)); }
 #photo-download { padding: 10px; }  /* pod palec */
-#photo-download .ico { width: 24px; height: 24px; }
+#photo-download .ico { width: var(--i3); height: var(--i3); }
 #text-dialog .dialog { width: calc(560px * var(--m)); }
 #text-copy { min-height: 0; flex: 0 1 auto; margin-bottom: calc(6px * var(--s)); padding: calc(6px * var(--s)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: inherit; font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; resize: vertical; }
 .dialog .cols { display: flex; flex-wrap: wrap; margin: 0 calc(-8px * var(--s)); }
@@ -637,7 +639,7 @@ summary { cursor: pointer; }
 #messages .kto .usun { margin: -5px calc(-12px * var(--s)) -5px 0; padding: 5px 10px 5px 8px; }  /* w samym rogu chmurki; pole do trafienia sięga jej brzegu, a wiersz nie rośnie */
 #messages .droga { cursor: default; }  /* w wierszu ze znakiem kursor jest tekstowy */
 #messages .droga.net { color: var(--net); }  /* globus w kolorze netu, jak w „Ramkach” */
-#messages .droga svg, #messages .pakiety .ico { display: block; width: calc(15px * var(--u)); height: calc(15px * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#messages .droga svg, #messages .pakiety .ico { display: block; width: var(--i1); height: var(--i1); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 #messages .kompresja { font-weight: 700; white-space: nowrap; }
 #messages .stan { opacity: 1; text-align: right; }  /* pełne kolory ptaszków */
 #messages .ptaszki { white-space: nowrap; }
@@ -660,7 +662,7 @@ summary { cursor: pointer; }
 #chat-tools small.bad { color: var(--bad); }
 #chat-tools button { flex: none; margin-left: calc(8px * var(--s)); padding: 8px; border: 0; background: none; color: var(--ink); }
 #chat-tools button:hover { color: var(--accent); }
-#chat-tools .ico { display: block; width: calc(26px * var(--u)); height: calc(26px * var(--u)); stroke-width: 1.2; }
+#chat-tools .ico { display: block; width: var(--i3); height: var(--i3); stroke-width: 1.2; }
 .dialog#chat-send { width: calc(560px * var(--m)); }
 .dialog#chat-send.sized textarea { flex: 1 1 auto; max-height: none; }
 .dialog#chat-send textarea { min-height: 6.5em; max-height: 50vh; margin-bottom: calc(8px * var(--s)); }
@@ -705,7 +707,6 @@ summary { cursor: pointer; }
 #bulletin-state.bad { color: var(--bad); }
 #compose-form .hint { margin-bottom: 0; }
 #compose-form label.check:not([class*=droga-]) { color: var(--ink); }
-#compose-form label.check input { margin-right: calc(6px * var(--s)); }
 #compose-form .row { flex-wrap: wrap; margin-top: calc(10px * var(--s)); }
 #compose-state.bad, #compose-preview.bad { color: var(--bad); }
 #compose-preview { margin-top: 2px; padding: calc(6px * var(--s)) calc(8px * var(--s)); border: 1px dashed var(--line); border-radius: 3px; overflow-wrap: break-word; word-break: break-word; }
@@ -735,7 +736,7 @@ button.paths { display: block; margin: calc(6px * var(--s)) 0 calc(10px * var(--
 #paths-list .row { margin: 0; border-top: 1px solid var(--line); }
 #paths-list .row > * + * { margin-left: 0; }
 #paths-list .row .na-mapie-guzik { display: flex; flex: none; align-items: center; justify-content: center; width: calc(42px * var(--u)); padding: 0; border-left: 1px solid var(--line); }
-.na-mapie-guzik svg { width: calc(20px * var(--u)); height: calc(20px * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.na-mapie-guzik svg { width: var(--i3); height: var(--i3); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 #paths-list .na-mapie-guzik[aria-pressed="true"] { background: var(--soft); color: #e8590c; }
 #paths-list .na-mapie-guzik[aria-disabled="true"] { cursor: default; color: var(--dim); opacity: 0.45; }
 #paths-list .nie-da-sie { color: var(--uwaga); font-weight: 600; }
@@ -931,7 +932,7 @@ button.paths { display: block; margin: calc(6px * var(--s)) 0 calc(10px * var(--
 /* „Odstęp” także tam, gdzie marginesy brały się z przeglądarki i z Leafleta */
 body { line-height: calc(1.19 + .26 * var(--s)); }
 p { margin: calc(1em * var(--s)) 0; }
-input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); height: calc(18px * var(--u, 1)); margin: calc(3px * var(--s)) calc(1px * var(--s)) calc(3px * var(--s)) 0; vertical-align: middle; }
+input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); height: calc(18px * var(--u, 1)); margin: calc(3px * var(--s)) 2px calc(3px * var(--s)) 0; vertical-align: middle; }  /* 2 px i spacja przed napisem to razem ok. --po */
 .leaflet-left .leaflet-control { margin-left: calc(10px * var(--s)); }
 .leaflet-right .leaflet-control { margin-right: calc(10px * var(--s)); }
 .leaflet-top .leaflet-control { margin-top: calc(10px * var(--s)); }
@@ -982,19 +983,19 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .skala.pion b { position: absolute; top: 100%; left: 4px; margin-top: .4em; font-weight: normal; }  /* jednostka pod zerem, tuż przy osi */
 
 /* Ikony zakładek i przycisków: widać je dopiero w małym oknie, zamiast napisów */
-.ico { display: none; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ico { display: none; width: var(--i2); height: var(--i2); vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Małe okno (klasę ustawia app.js): napisy chowają się, zostają ikony, lampki i liczby */
 .ciasne nav { flex-wrap: nowrap; }
 .ciasne nav button { min-height: calc(40px * var(--u)); }
 :root.ciasne nav button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; font-size: 0; }
-.ciasne nav .ico { display: inline-block; width: calc(20.7px * var(--u)); height: calc(20.7px * var(--u)); }
+.ciasne nav .ico { display: inline-block; width: var(--i3); height: var(--i3); }
 .ciasne nav b { font-size: calc(10px * var(--t)); vertical-align: top; }
 .ciasne nav b:empty { display: none; }
 .ciasne header .link { min-height: calc(26px * var(--u)); padding-left: calc(5px * var(--s)); padding-right: calc(5px * var(--s)); font-size: calc(13px * var(--t)); }
 .ciasne header .link > * + * { margin-left: calc(6px * var(--s)); }
 .ciasne .link span { font-size: 0; }  /* w telefonie zamiast napisów ikonki, a przy poczcie „@” */
-.ciasne .link .ico { display: block; width: calc(16px * var(--u)); height: calc(16px * var(--u)); }
+.ciasne .link .ico { display: block; }
 .ciasne #link-mail span::after { content: "@"; font-size: calc(14px * var(--t)); }
 .ciasne #beacon-setup { font-size: 0; }
 .ciasne #beacon-setup .ico { display: inline-block; }
@@ -1029,9 +1030,9 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
 /* okienka w telefonie: tytuł i przyciski nad kolorową linią. Przyciski są większe, pod palec, a ich środek wypada w połowie pierwszego wiersza tytułu (odstęp okienka + pół wiersza) */
 :root.mini .dialog { --rog: calc(34px * var(--u)); }
-:root.mini .dialog > .rog { top: calc(16px * var(--s) + 9px * var(--t) * (1.19 + .26 * var(--s)) - var(--rog) / 2); right: calc(20px * var(--s) + 4px); width: var(--rog); height: var(--rog); padding: calc(7px * var(--u)); }
+:root.mini .dialog > .rog { top: calc(16px * var(--s) + 9px * var(--t) * (1.19 + .26 * var(--s)) - var(--rog) / 2); right: calc(20px * var(--s) + 4px); width: var(--rog); height: var(--rog); padding: calc(6px * var(--u)); }
 :root.mini .dialog > .zamyka + .rog { right: calc(20px * var(--s) + 4px + var(--rog)); }
-:root.mini .dialog > .rog .ico { width: calc(20px * var(--u)); height: calc(20px * var(--u)); }
+:root.mini .dialog > .rog .ico { width: var(--i3); height: var(--i3); }
 :root.mini .dialog h2 { margin-top: 0; padding-right: calc(2 * var(--rog) + 4px); padding-bottom: calc(10px * var(--s) + 4px); }
 
 /* wybór jednej z kilku rzeczy: pola radio zamiast list */
