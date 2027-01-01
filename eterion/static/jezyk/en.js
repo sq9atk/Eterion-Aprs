@@ -249,8 +249,6 @@ window.JEZYK_EN = {
   "Powrót": "Back",
   "Inne SSID tego znaku": "Other SSIDs of this callsign",
   "nadana": "sent",
-  "odebrana z radia": "received by radio",
-  "odebrana z internetu": "received from the internet",
   "Własna ścieżka tej rozmowy": "Custom path for this conversation",
   "Ścieżka rozmowy": "Conversation path",
   "Usuń rozmowę": "Delete conversation",

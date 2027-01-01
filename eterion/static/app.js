@@ -586,6 +586,12 @@
     return tag;
   }
 
+  // ikonki „eter” i „net” przy znaku, takie same na listach i w szczegółach stacji
+  function addWays(title, s, air, net) {
+    if (air) title.appendChild(via('eter', 'radio', Jezyk.t('Odebrana z eteru')));
+    if (net) title.appendChild(via('net', 'aprsis', s.gate ? Jezyk.t('Z internetu, nadana w eter przez bramkę') : Jezyk.t('Odebrana z internetu')));
+  }
+
   function ageColor(seconds) {
     var f = Math.min(Math.max(seconds, 0) / 1800, 1);
     return 'rgb(' + [[255, 128], [255, 128], [232, 80]].map(function (c) { return Math.round(c[0] - (c[0] - c[1]) * f); }).join(',') + ')';
@@ -670,8 +676,7 @@
         globe.src = 'icon.svg';
         globe.alt = globe.title = Jezyk.t('Nadaje z Eteriona APRS');
       }
-      if (air) title.appendChild(via('eter', 'radio', Jezyk.t('Odebrana z eteru')));
-      if (net) title.appendChild(via('net', 'aprsis', s.gate ? Jezyk.t('Z internetu, nadana w eter przez bramkę') : Jezyk.t('Odebrana z internetu')));
+      addWays(title, s, air, net);
       row.when = cells.appendChild(el('small', '', ''));
       row.note = cells.appendChild(el('small', 'note', ''));
       row.path = cells.appendChild(el('span', 'path', ''));
@@ -741,8 +746,7 @@
       var head = b.appendChild(el('span', 'head'));
       head.appendChild(symbol(s.symbol));
       var title = head.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
-      if (air) title.appendChild(via('eter', 'radio', Jezyk.t('Odebrana z eteru')));
-      if (net) title.appendChild(via('net', 'aprsis', s.gate ? Jezyk.t('Z internetu, nadana w eter przez bramkę') : Jezyk.t('Odebrana z internetu')));
+      addWays(title, s, air, net);
       if (w.temperature !== undefined) head.appendChild(el('b', 'temp', num(w.temperature) + ' °C'));
       row.when = b.appendChild(el('small', '', ''));
       weatherLines(w).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
@@ -779,8 +783,7 @@
       var head = b.appendChild(el('span', 'head'));
       head.appendChild(symbol(s.symbol));
       var title = head.appendChild(el('span', 'name ' + (radio ? 'radio' : 'aprsis'), s.name));
-      if (air) title.appendChild(via('eter', 'radio', Jezyk.t('Odebrana z eteru')));
-      if (net) title.appendChild(via('net', 'aprsis', s.gate ? Jezyk.t('Z internetu, nadana w eter przez bramkę') : Jezyk.t('Odebrana z internetu')));
+      addWays(title, s, air, net);
       row.when = b.appendChild(el('small', '', ''));
       if (s.tdef && s.tdef.title) b.appendChild(el('small', 'note', s.tdef.title));
       telemetryLines(s).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
@@ -942,6 +945,7 @@
     moreFrames();
   };
   // Filtr: ukryte źródła i rodzaje. Program pomija je też przy wczytywaniu starszych
+  function sentWay(f) { return /^[^:]*,TCPIP\*/.test(f.raw) ? 'aprsis' : 'radio'; }  // nadana przez internet ma TCPIP*
   function kindOf(f) { return f.weather ? 'pogoda' : f.kind; }
   function frameShown(f) { return recent(f.ts) && !hiddenKinds[f.source] && !hiddenKinds[kindOf(f)] && matches(f.raw, frameText); }
   function drawFilter() {
@@ -1080,7 +1084,8 @@
     var d = distance(s), head = box.appendChild(el('div', 'head'));
     var h = head.appendChild(el('h2'));
     h.appendChild(symbol(s.symbol));
-    var title = h.appendChild(el('span', '', s.name));
+    var title = h.appendChild(el('span', 'znak', s.name));
+    addWays(title, s, isRadio(s) && !s.gate, !!s.heard.aprsis || !!s.gate);
     if (s.ts && document.documentElement.classList.contains('aprsdroid')) title.style.color = ageColor(now() - s.ts);
     farText(h.appendChild(el('small')), d, s.ts ? (d ? '\n' : '') + stamp(s.ts).slice(0, -3) : '');
     if (s.lat !== undefined) h.appendChild(flag(s)).onclick = function () { showOnMap(s, 13); };
@@ -1159,8 +1164,10 @@
         var line = old.appendChild(el('code', 'raw' + (f.source === 'nadane' ? ' nadane' : '')));
         if (f.audio) line.appendChild(decoders(f));
         line.appendChild(el('span', 'when', clock(f.ts) + ' '));
-        line.appendChild(el('span', 'state', Jezyk.t(f.source === 'nadane' ? 'nadana' : f.source === 'radio' ? 'odebrana z radia' : 'odebrana z internetu')));
-        line.appendChild(el('span', 'frame', f.raw));
+        line.title = SOURCE[f.source] || '';
+        if (f.source === 'nadane') line.appendChild(icon('nadane'));
+        line.appendChild(icon(f.source === 'nadane' ? sentWay(f) : f.source));
+        line.appendChild(Pomoc.frameCode(f.raw)).className = 'frame';
         if (f.app) line.appendChild(el('div', '', Jezyk.t('Program') + ': ' + f.app));
       });
     }
@@ -2011,7 +2018,7 @@
       frame: function (f) {
         if (beaconOf(f.name)) ownFrames[f.name] = f;
         // pyknięcie tylko dla ramek, które przepuszcza filtr zakładki „Ramki”; nadawanie słychać zawsze
-        if (f.source === 'nadane') { dzwieki.play('nadawanie'); blink(/^[^:]*,TCPIP\*/.test(f.raw) ? 'aprsis' : 'radio'); }  // przez internet ramka ma TCPIP*
+        if (f.source === 'nadane') { dzwieki.play('nadawanie'); blink(sentWay(f)); }
         else if (frameShown(f)) dzwieki.play('pakiet');
         pasek.frame(f);
         addFrame(f);

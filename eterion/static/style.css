@@ -317,11 +317,12 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames li { padding: var(--wy) var(--wx) var(--wy) calc(var(--wx) - 3px); border-bottom: 1px solid var(--line); border-left: 3px solid; }
 #frames button { color: inherit; }
 #frames .path { color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
-#frames svg, #frame-filter svg, .filters svg, label[class*=droga-] svg { width: var(--i2); height: var(--i2); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#frames svg, .raw svg, #frame-filter svg, .filters svg, label[class*=droga-] svg { width: var(--i2); height: var(--i2); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .filters svg, #frame-filter svg, label[class*=droga-] svg { flex: none; }
 #frame-filter svg, label[class*=droga-] svg { margin-right: var(--po); }
 .ciasne .filters svg { width: var(--i3); height: var(--i3); margin-right: 8px; }  /* dalej od następnego checkboxa niż od swojego */
-#frames svg { margin-right: calc(7px * var(--s)); }
+#frames svg, .raw svg { margin-right: calc(7px * var(--s)); }
+.raw svg { width: var(--i1); height: var(--i1); vertical-align: -2px; }
 /* klocki dekoderów Direwolfa przy ramce z radia */
 :root.aprsdroid, :root.wojsko, :root.morski, :root.stalowy { --uwaga: #ffc857; --szary: #ffffff1a; --szary-ramka: #ffffff1a; --szary-tekst: #ffffff70; --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
 .dekodery { float: right; margin: 0 calc(28px * var(--u) - 12px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
@@ -353,6 +354,10 @@ nav b { font-weight: normal; color: var(--dim); }
 /* belka oglądanej stacji i wszystko, co moje (--mine): w APRSdroidzie zieleń z telefonu, w każdym innym motywie kolor z jego palety */
 #tab-station .head { margin-top: calc(12px * var(--s)); padding: calc(8px * var(--s)); border-top: 2px solid var(--kreska, var(--accent)); background: var(--mine); }
 #tab-station h2 { display: flex; align-items: center; margin: 0 0 2px; font-size: calc(20px * var(--t)); }
+/* ikonki „eter” i „net” w osi liter znaku; przy dużym napisie są zwykłej wielkości */
+#tab-station h2 .znak { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
+#tab-station h2 .via { display: flex; align-items: center; }
+#tab-station h2 .via svg { width: var(--i2); height: var(--i2); }
 #tab-station h2 small { margin-left: auto; font: 700 calc(12px * var(--t))/1.2 "Barlow", "DejaVu Sans", sans-serif; text-align: center; white-space: pre-line; }
 .links { display: flex; margin: calc(12px * var(--s)) 0; }
 .links > * { flex: 1 1 auto; }  /* szerokość z napisu, żeby się nie łamał */
@@ -362,7 +367,7 @@ nav b { font-weight: normal; color: var(--dim); }
 .ssid .name { margin-left: calc(8px * var(--s)); }
 .ssid small { margin-left: auto; color: var(--dim); }
 .raw .when { color: var(--dim); }
-.raw .frame { display: block; }
+.raw .frame { display: block; font: inherit; color: var(--ink); }
 #tab-station h2 > * + * { margin-left: calc(10px * var(--s)); }
 #tab-station p { margin: calc(4px * var(--s)) 0 calc(10px * var(--s)); }
 dl { display: grid; grid-template-columns: auto 1fr; grid-gap: calc(4px * var(--s)) calc(14px * var(--s)); margin: 0; }
@@ -533,9 +538,9 @@ header button { flex: none; }
 #packets { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0 0 calc(10px * var(--s)); padding-left: calc(28px * var(--s)); }
 #packets li { padding: calc(4px * var(--s)) 0; border-top: 1px solid var(--line); }
 #packets code { display: block; overflow-wrap: anywhere; word-break: break-all; }
-#packets .od { color: var(--accent); font-weight: 700; }
-#packets .do { color: var(--net); font-weight: 700; }
-#packets .droga, #packets small { color: var(--dim); }
+#packets .od, .raw .od { color: var(--accent); font-weight: 700; }
+#packets .do, .raw .do { color: var(--net); font-weight: 700; }
+#packets .droga, .raw .droga, #packets small { color: var(--dim); }
 #packets .nadany small { color: var(--radio); }
 #tab-beacons { padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s)); }
 #beacons-state.uwaga { color: var(--uwaga); font-weight: 600; }
@@ -1209,7 +1214,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski #tab-station button.ssid:hover { background: var(--sel); }
 #stations li.mine button:first-child, #tab-station button.ssid.mine { background: var(--mine); }
 .plaski .raw.nadane .frame { color: var(--radio); }
-.plaski .raw .state { color: var(--call); }
 .plaski .section > summary { border-bottom: 2px solid var(--head-line); color: var(--head); }
 .plaski .section[open] > summary { color: var(--kreska); }
 /* rozwinięta sekcja wyróżnia się w całości, razem z tytułem */

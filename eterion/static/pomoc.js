@@ -19,6 +19,17 @@ window.Pomoc = (function () {
     b.onclick = action;
     return b;
   }
+  // NADAWCA>CEL,ścieżka:treść; w depeszy przed treścią adresat „:ZNAK     :”, a po niej numer „{12”
+  function frameCode(raw) {
+    var code = el('code'), part = /^([^>:]*)(>[^:]*:)(:[^:]{9}:)?([\s\S]*)$/.exec(raw);
+    if (!part) return el('code', '', raw);
+    var number = part[3] ? /\{[\w}]{1,8}$/.exec(part[4]) : null;
+    if (number) part[4] = part[4].slice(0, number.index);
+    [['od', part[1]], ['droga', part[2]], ['do', part[3]], ['', part[4]], ['droga', number && number[0]]].forEach(function (p) {
+      if (p[1]) code.appendChild(el('span', p[0], p[1]));
+    });
+    return code;
+  }
   function spin(text) {
     var p = el('p', 'empty');
     p.appendChild(el('i', 'spin'));
@@ -187,6 +198,6 @@ window.Pomoc = (function () {
   function phone() {
     return document.documentElement.classList.contains('z-telefonu') && (navigator.maxTouchPoints > 1 || /Mobi|Android/.test(navigator.userAgent));
   }
-  return { phone: phone, later: later, task: task, store: store, kept: kept, commit: commit, waits: waits, ETERION: 'Eterion APRS', $: $, el: el, CROSS: CROSS, shutButton: shutButton, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
+  return { phone: phone, later: later, task: task, store: store, kept: kept, commit: commit, waits: waits, ETERION: 'Eterion APRS', $: $, el: el, CROSS: CROSS, shutButton: shutButton, frameCode: frameCode, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
     redBolt: redBolt, twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape, onOutside: onOutside, steps: steps };
 }());
