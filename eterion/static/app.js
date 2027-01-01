@@ -590,10 +590,10 @@
     tabNameTimer = setTimeout(function () { box.hidden = true; }, 1200);
   }
 
-  function via(text, name, title) {
-    var tag = el('span', 'via ' + text);
+  // sama ikonka drogi: `way` to klasa „eter” albo „net”, opis jest w dymku
+  function via(way, name, title) {
+    var tag = el('span', 'via ' + way);
     tag.appendChild(icon(name));
-    tag.appendChild(document.createTextNode(text === 'eter' ? Jezyk.t('eter') : Jezyk.t('net')));
     tag.title = title;
     return tag;
   }
@@ -1559,7 +1559,7 @@
   // --- lista beaconów ---
 
   var beacony = window.Beacony({
-    config: function () { return config; }, saved: useConfig, clock: clock,
+    config: function () { return config; }, saved: useConfig, clock: clock, via: via,
     callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini, miniTools: mapa.miniTools, single: mapa.single,
     packets: function (url) { depesze.packets(url); }
   });
@@ -1572,7 +1572,7 @@
   // --- depesze ---
 
   var depesze = window.Depesze({
-    version: function () { return version; }, config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock, select: select, openCard: openCard,
+    version: function () { return version; }, config: function () { return config; }, tab: function () { return tab; }, openTab: openTab, pathPicker: pathPicker, ago: ago, clock: clock, select: select, openCard: openCard, via: via,
     programOf: function (name) { return (stations[name] || {}).app || ''; }  // pusty: nie wiadomo
   });
 

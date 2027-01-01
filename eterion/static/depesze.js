@@ -64,7 +64,8 @@ window.Depesze = function (app) {
       var li = el('li'), b = el('button');
       b.dataset.name = c.id;
       var cells = b.appendChild(el('span', 'cells'));
-      title(cells.appendChild(el('span', 'name')), c.id);
+      var name = title(cells.appendChild(el('span', 'name')), c.id), route = c.last ? routeOf(c.last) : '';
+      usedWays(route, c.last && c.last.dir).forEach(function (way) { name.appendChild(app.via(way[0], way[1], route)); });
       cells.appendChild(el('small', '', c.last ? ago(c.last.ts) : ''));
       cells.appendChild(el('small', 'note', c.last ? (c.last.dir === 'out' ? Jezyk.t('Ty:') + ' ' : '') + c.last.text : Jezyk.t('pusta rozmowa')));
       if (c.unread) cells.appendChild(el('b', 'badge', c.unread));
@@ -322,11 +323,23 @@ window.Depesze = function (app) {
   $('packets-close').onclick = closePackets;
   Pomoc.onEscape(4, function () { return shown !== null; }, closePackets);
 
+  // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
+  function routeOf(m) {
+    var route = m.route ? m.route.split(',').join(', ') : '';
+    if (m.dir === 'out') return route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
+    if (!route && !m.image && !m.packed && m.source !== 'wlasne') return '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
+    return route;
+  }
+  // które z dróg „eter” i „net” są po naszej stronie: [napis, ikonka, klasa]
+  function usedWays(route, dir) {
+    var used = route.split(', ').map(function (r) { return dir === 'out' ? r.split('→')[0] : r.split('→').pop(); }).join('+').split('+');
+    return [['eter', 'radio', 'radio'], ['net', 'aprsis', 'net']].filter(function (way) {
+      return used.indexOf(way[0] === 'eter' ? Jezyk.t('eter') : Jezyk.t('net')) >= 0 || used.indexOf(way[0]) >= 0;
+    });
+  }
   // ikonki „eter” i „net” zamiast napisu z drogą; cała droga jest w dymku
   function ways(into, route, dir) {
-    var used = route.split(', ').map(function (r) { return dir === 'out' ? r.split('→')[0] : r.split('→').pop(); }).join('+').split('+');
-    [['eter', 'radio', 'radio'], ['net', 'aprsis', 'net']].forEach(function (way) {
-      if (used.indexOf(way[0] === 'eter' ? Jezyk.t('eter') : Jezyk.t('net')) < 0 && used.indexOf(way[0]) < 0) return;
+    usedWays(route, dir).forEach(function (way) {
       var mark = into.appendChild(el('span', 'droga ' + way[2]));
       mark.title = route;
       mark.setAttribute('aria-label', route);
@@ -465,11 +478,7 @@ window.Depesze = function (app) {
         if (m.state !== 'niepelny') small.appendChild(el('i', 'spin'));
         small.appendChild(bar(going));
       }
-      // droga: swoje mówią tylko, którędy je nadaliśmy; u odebranych bez zapisanej drogi znamy tylko nasz koniec
-      var route = m.route ? m.route.split(',').join(', ') : '';
-      if (m.dir === 'out') route = route && route.split(', ').map(function (r) { return r + '→?'; }).join(', ');
-      else if (!route && !parts && m.source !== 'wlasne') route = '?→' + (m.source === 'aprsis' ? Jezyk.t('net') : Jezyk.t('eter'));
-      ways(who, route, m.dir);
+      ways(who, routeOf(m), m.dir);
       who.appendChild(packetsButton(m.rows.map(function (r) { return r.id; }).join(','), m.dir === 'in'));
       var hour = who.appendChild(el('span', 'godzina', clock(m.ts).slice(0, 5)));
       hour.title = new Date(m.ts * 1000).toLocaleDateString('pl-PL') + ' ' + clock(m.ts);

@@ -254,11 +254,11 @@ nav b { font-weight: normal; color: var(--dim); }
 
 #stations li { border-bottom: 1px solid var(--line); }
 #stations button { display: block; width: 100%; padding: var(--wy) var(--wx); border: 0; border-radius: 0; text-align: left; }
-.via { display: inline-block; margin-left: calc(6px * var(--s)); padding: 0 calc(7px * var(--s)) 0 calc(5px * var(--s)); border-radius: 3px; color: var(--bg); font-size: calc(11.5px * var(--t)); font-weight: 600; line-height: calc(17px * var(--t)); vertical-align: 1px; }
+.via { display: inline-block; margin-left: calc(6px * var(--s)); padding: 0 calc(3px * var(--s)); border-radius: 3px; color: var(--bg); font-size: 0; line-height: 0; vertical-align: -1px; }
 .name img.eterion { width: var(--i1); height: var(--i1); margin-left: calc(5px * var(--s)); vertical-align: -2px; }
 .via.eter { background: var(--radio); }
 .via.net { background: var(--net); }
-.via svg { width: var(--i1); height: var(--i1); margin-right: calc(3px * var(--s)); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.via svg { width: var(--i1); height: var(--i1); margin: 2px 0; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #stations .cells { display: grid; grid-template-columns: calc(24px * var(--u)) 1fr auto; grid-column-gap: calc(10px * var(--s)); align-items: center; }  /* siatka na button nie działa w starym WebKicie */
 #stations .sym { grid-row: span 2; }
 #stations small, #frames small { color: var(--dim); }
@@ -1038,8 +1038,6 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .ciasne #frames .path { display: none; }
 .mini #stations .note, .mini #weather .note, .mini #telemetry .note, .mini #pasek #p-mode { display: none; }
 .mini { --by: 4px; --bx: 6px; }  /* telefon: guziki wyższe, w które łatwiej trafić, i węższe, żeby mieściły się w jednym wierszu */
-.mini .via { font-size: 0; padding: 0 calc(3px * var(--s)); line-height: 0; vertical-align: -1px; }
-.mini .via svg { margin: 2px 0; }
 .mini header #own { font-size: calc(14px * var(--t)); padding-left: 0; padding-right: 0; }
 /* okienka w telefonie: tytuł i przyciski nad kolorową linią. Przyciski są większe, pod palec, a ich środek wypada w połowie pierwszego wiersza tytułu (odstęp okienka + pół wiersza) */
 :root.mini .dialog { --rog: calc(34px * var(--u)); }

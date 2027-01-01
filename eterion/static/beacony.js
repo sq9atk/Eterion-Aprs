@@ -10,13 +10,6 @@ window.Beacony = function (app) {
   function list() { return (app.config() && app.config().beacons || []).slice(); }
   function save(items) { return api('/api/beacons', { beacons: items }).then(app.saved); }
   function failed(e) { $('beacons-state').textContent = Jezyk.t(e.message); }
-  function ways(b, into) {
-    [['radio', b.radio, 'eter'], ['aprsis', b.net, 'net']].filter(function (w) { return w[1]; }).forEach(function (w, i) {
-      if (i) into.appendChild(document.createTextNode(', '));
-      into.appendChild(el('span', 'droga-' + w[0], Jezyk.t(w[2])));
-    });
-    if (!b.radio && !b.net) into.appendChild(document.createTextNode(Jezyk.t('wyłączony')));
-  }
 
   function row(b, i) {
     var li = el('li'), on = li.appendChild(el('input', 'on')), open = li.appendChild(el('button')), send = li.appendChild(el('button', 'send main'));
@@ -50,6 +43,9 @@ window.Beacony = function (app) {
     open.appendChild(symbol(b.symbol));
     var text = open.appendChild(el('span', 'text'));
     var name = text.appendChild(el('b', '', b.call));
+    // klasa „droga-…” wyszarza ikonkę, gdy tej łączności nie ma
+    if (b.radio) name.appendChild(app.via('eter', 'radio', Jezyk.t('Nadawany w eter'))).classList.add('droga-radio');
+    if (b.net) name.appendChild(app.via('net', 'aprsis', Jezyk.t('Nadawany przez internet'))).classList.add('droga-aprsis');
     if (sourceOf(b)) {
       var fix = name.appendChild(el('span', 'gps'));
       fix.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-gps"/></svg>';
@@ -59,8 +55,8 @@ window.Beacony = function (app) {
       fix.setAttribute('aria-label', fix.title);
     }
     var note = name.appendChild(el('em')), timer = 0;
-    var about = [b.comment, Jezyk.t('interwał: {0}min').replace('{0}', b.minutes)];
-    ways(b, text.appendChild(el('small', '', about.filter(Boolean).join(' · ') + ' · ')));
+    var about = [b.comment, Jezyk.t('interwał: {0}min').replace('{0}', b.minutes), b.radio || b.net ? '' : Jezyk.t('wyłączony')];
+    text.appendChild(el('small', '', about.filter(Boolean).join(' · ')));
     open.onclick = function () { show(i); };
     send.type = 'button';
     send.title = Jezyk.t('Nadaj teraz');
