@@ -1850,6 +1850,7 @@
   function pick(on) {
     picking = on;
     document.body.classList.toggle('picking', on);
+    map.invalidateSize({ pan: false });  // w telefonie panel znika na czas wskazywania (style.css)
     $('pick-cancel').hidden = !on;
     pickNote(on ? Jezyk.t('Kliknij na mapie miejsce swojej stacji') : '');
   }
@@ -1928,16 +1929,19 @@
   // zwinięta sekcja chowa komunikat, więc kończy też wskazywanie
   $('set-stacja').addEventListener('toggle', function () { if (!this.open && picking) pick(false); });
   map.on('click', function (e) {
-    if (!picking) return;
-    pick(false);
-    var p = e.latlng.wrap();
-    mark($('set-stacja'), true);
-    field('lat').value = p.lat.toFixed(5);
-    field('lon').value = p.lng.toFixed(5);
-    pointed = { lat: p.lat, lon: p.lng };
-    touchOwn();
-    schedule();
-    pickNote(Jezyk.t('Kliknij „Zapisz”, żeby zachować pozycję'));
+    if (picking) mapa.single(function () {  // dwuklik tylko przybliża
+      if (!picking) return;
+      pick(false);
+      if (Pomoc.phone()) map.setView(e.latlng, map.getZoom());  // inaczej miejsce mógłby zakryć powracający panel
+      var p = e.latlng.wrap();
+      mark($('set-stacja'), true);
+      field('lat').value = p.lat.toFixed(5);
+      field('lon').value = p.lng.toFixed(5);
+      pointed = { lat: p.lat, lon: p.lng };
+      touchOwn();
+      schedule();
+      pickNote(Jezyk.t('Kliknij „Zapisz”, żeby zachować pozycję'));
+    });
   });
   $('map-update').onclick = function () { (mapState.running ? mapStop : mapStart)(); };
 
@@ -2251,7 +2255,9 @@
     var b = e.target.closest('button');
     if (!b) return;
     openTab(b.dataset.tab);
-    if (Pomoc.phone()) showTabName(b);
+    if (!Pomoc.phone()) return;
+    if (sideSize() <= 2) { foldNext(); showHeight(); }  // zakładki widać też przy schowanym panelu: stuknięcie go otwiera
+    showTabName(b);
   };
   ['stations', 'weather', 'telemetry', 'frames'].forEach(function (id) {
     $(id).onclick = function (e) {

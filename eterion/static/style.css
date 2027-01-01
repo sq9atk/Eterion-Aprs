@@ -220,7 +220,7 @@ main { flex: 1; display: flex; position: relative; min-height: 0; }
 #split:hover, .splitting #split { background: var(--accent); }
 .splitting { cursor: col-resize; -webkit-user-select: none; user-select: none; }
 aside { width: var(--side); min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); }
-nav { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+nav { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--bg); }
 nav button { flex: 1 1 15%; white-space: nowrap; font-size: calc(14px * var(--t)); padding: calc(10px * var(--s) + 16px * (var(--u, 1) - 1)) calc(2px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(2px * var(--s)); border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--dim); }
 nav button[aria-selected=true] { border-color: var(--accent); color: var(--ink); }
 nav b { font-weight: normal; color: var(--dim); }
@@ -468,6 +468,11 @@ option { background-color: var(--bg); color: var(--ink); }
 .leaflet-container .powiekszone .leaflet-tile { image-rendering: -moz-crisp-edges; image-rendering: pixelated; }  /* punkt bitmapy to kilka pełnych pikseli ekranu (grid w mapa.js) */
 #map .leaflet-zoom-box, #beacon-map .leaflet-zoom-box, #paths-map .leaflet-zoom-box, #compose-map .leaflet-zoom-box { border: 2px solid #38f; background: none; box-shadow: 0 0 0 9999px rgba(51, 136, 255, .3); }  /* cień to apla na reszcie mapy; ucina go jej krawędź */
 .picking #map { cursor: crosshair; }
+/* W telefonie na czas wskazywania miejsca mapa zajmuje cały ekran. Panel jest tylko niewidoczny i wyjęty z układu: zachowuje
+   wielkość i przewinięcie, więc wraca dokładnie taki sam. Zostają zakładki i komunikat z „Anuluj” */
+.z-telefonu.ciasne .picking #split { display: none; }
+.z-telefonu.ciasne .picking aside { position: absolute; visibility: hidden; }
+.z-telefonu.ciasne .picking #pick { position: fixed; z-index: 1200; right: 8px; bottom: calc(var(--pas, 0px) + 44px); left: 8px; margin: 0; background: var(--bg); visibility: visible; }
 
 /* ikony i podpisy na mapie mają własną skalę (kontrolka „Mapa”): wewnątrz nich --u i --t znaczą co innego */
 .mark, .wave { --u: var(--mi, 1); }
@@ -784,6 +789,11 @@ button.paths:disabled { pointer-events: none; }  /* bez radia nie reaguje też n
   .z-telefonu #split::before { top: calc(-22px * var(--u)); bottom: calc(-4px * var(--u)); }
   .z-telefonu.zamienione #split::before { top: calc(-4px * var(--u)); bottom: calc(-22px * var(--u)); }
   aside { width: 100%; height: var(--side-h); }
+  /* telefon: zakładki stoją przy dolnej krawędzi ekranu, pod mapą, panelem i paskiem statusu, także gdy panel jest schowany */
+  .z-telefonu.ciasne { --pas: calc(50px * var(--u)); }
+  .z-telefonu.ciasne body { padding-bottom: var(--pas); }
+  .z-telefonu.ciasne nav { position: fixed; right: 0; bottom: 0; left: 0; height: var(--pas); border-top: 1px solid var(--line); border-bottom: 0; visibility: visible; }
+  .z-telefonu.ciasne nav button { padding-top: 0; padding-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after, .wave i { animation: none; } }
 .wave { pointer-events: none; }
