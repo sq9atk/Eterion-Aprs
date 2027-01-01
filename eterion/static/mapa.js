@@ -295,7 +295,7 @@ window.Mapa = function (app) {
       // Leaflet przy zbliżaniu palcami przesuwa kolorowe pola, ale ich nie skaluje; wracają przerysowane (drawCrowd)
       map.on('zoomstart', function () { gestosc.canvas.style.visibility = 'hidden'; });
       // Przy oddalaniu napisy siatki maleją razem z oczkami, żeby z nich nie wystawały; potem drawGrid stawia dopasowane
-      map.on('zoomanim', function (e) { shrinkGrid(e.zoom); });
+      map.on('zoomanim', function (e) { shrinkGrid(e.zoom); placeFrame(e); });
       map.on('zoom', function () { shrinkGrid(map.getZoom()); });  // palcami
       map.on('resize', drawScale);  // silnik „wektor” zgłasza zmianę rozmiaru jako „move”
     }
@@ -441,10 +441,18 @@ window.Mapa = function (app) {
     if (frame && frame.box.parentNode) frame.box.parentNode.removeChild(frame.box);
     frame = null;
   }
-  function placeFrame() {  // także przy przesuwaniu mapy
+  // Także przy przesuwaniu mapy. Na początku animacji przybliżania Leaflet podaje w „e” miejsce docelowe (center, zoom)
+  // i obwódka dojeżdża do niego razem z mapą.
+  function placeFrame(e) {
     if (!frame) return;
-    var a = map.latLngToContainerPoint({ lat: frame.square[1][0], lng: frame.square[0][1] });  // lewy górny róg
-    var b = map.latLngToContainerPoint({ lat: frame.square[0][0], lng: frame.square[1][1] }), half = Pomoc.hairline() / 2, style = frame.box.style;
+    var target = e && e.center ? e : null;
+    function point(lat, lng) {
+      var at = { lat: lat, lng: lng };
+      return target ? map.layerPointToContainerPoint(map._latLngToNewLayerPoint(at, target.zoom, target.center).round()) : map.latLngToContainerPoint(at);
+    }
+    frame.box.classList.toggle('zooming', !!target);
+    var a = point(frame.square[1][0], frame.square[0][1]);  // lewy górny róg
+    var b = point(frame.square[0][0], frame.square[1][1]), half = Pomoc.hairline() / 2, style = frame.box.style;
     var left = Pomoc.crisp(a.x) - half, top = Pomoc.crisp(a.y) - half;  // na kreskach siatki
     style.left = left + 'px';
     style.top = top + 'px';
