@@ -29,7 +29,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - Podpowiedzi po najechaniu to zwykłe dymki systemu z atrybutu `title`; bez jQuery
 - `eterion/direwolf.py` uruchamia i zatrzymuje Direwolfa razem z radiem; silnik dostaje go tylko w `__main__.py`
 - `eterion/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
-- `eterion/okno.py` własne okno (GTK, WebKit; bez własnej obsługi sygnałów: SIGUSR1 należy do WebKita); bez bibliotek zostaje przeglądarka · `static/okno.js` przyciski okna bez ramki i opcja „Ukryj ramkę okna”; ramkę zdejmuje dopiero strona, która ma te przyciski
+- `eterion/okno.py` własne okno (GTK, WebKit; bez własnej obsługi sygnałów: SIGUSR1 należy do WebKita); bez bibliotek (Ubuntu 14.04) `przegladarka.py` robi okno z Firefoksa albo Chromium i steruje nim przez libX11, a bez nich zostaje zwykła przeglądarka · `static/okno.js` przyciski okna bez ramki i opcja „Ukryj ramkę okna”; ramkę zdejmuje dopiero strona, która ma te przyciski
 - `~/.eterion/okno.json` rozmiar i miejsce okna z ostatniego zamknięcia (`okno.py`: `restore`, `remember`)
 - `eterion/tray.py` ikona przy zegarze (osobny proces; koperta przy nieprzeczytanych, pyta `/api/nieprzeczytane`); jej miejsce w `~/.eterion/ikona.json`, zmienia je od razu `static/tryb/ikona.js`, zawsze na tym komputerze · `autostart.py` „Uruchamiaj Eteriona przy starcie systemu”
 - `eterion/dzwiek.py` dźwięki (paplay/aplay, PC speaker) · `static/dzwieki.js` kiedy grać przy otwartej stronie, `eterion/tlo.py` w tle · `eterion/wav/` liczy je `tools/dzwieki.py`

@@ -11,7 +11,7 @@ import time
 import urllib.request
 import webbrowser
 
-from . import SERVER_NAMES, VERSION, config, dostep, mapget, migrate, modes, okno, podsluch, szukaj, tlo, tray
+from . import SERVER_NAMES, VERSION, config, dostep, mapget, migrate, modes, okno, podsluch, przegladarka, szukaj, tlo, tray
 from .core import Engine
 from .direwolf import Direwolf
 from .journal import Journal
@@ -64,7 +64,7 @@ def main():
         try:
             okno.run(args.do_okna, args.port)
         except okno.NoWindow:
-            pass
+            przegladarka.run(args.do_okna, args.port)
         return
 
     if args.ikona:
@@ -74,7 +74,7 @@ def main():
     first = url + ('tryb/' if args.wybierz_tryb else '')
     if args.samo_okno:
         try:
-            okno.run(first, args.port, args.pelny_ekran)
+            _window(first, args.port, args.pelny_ekran)
         except okno.NoWindow as e:
             print('Nie otworzę okna: {}'.format(e))
             raise SystemExit(3)
@@ -205,10 +205,19 @@ def _locked_port(default):
         return default
 
 
+def _window(url, port, fullscreen):
+    """Własne okno, a bez jego bibliotek okno z przeglądarki. Gdy nie da się żadnego: NoWindow."""
+    try:
+        okno.run(url, port, fullscreen)
+    except okno.NoWindow:
+        if not przegladarka.run(url, port, fullscreen):
+            raise
+
+
 def _open_here(first, port, fullscreen):
     """Okno do działającego programu w tym procesie, a gdy się nie da, przeglądarka."""
     try:
-        okno.run(first, port, fullscreen)
+        _window(first, port, fullscreen)
     except okno.NoWindow as e:
         print('Otwieram w przeglądarce, bo {}.'.format(e))
         webbrowser.open(first)

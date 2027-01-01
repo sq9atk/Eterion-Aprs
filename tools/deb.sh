@@ -81,7 +81,7 @@ Installed-Size: $(du -sk "$R/usr" | cut -f1)
 Conflicts: aprs-panel
 Replaces: aprs-panel
 Depends: python3 (>= 3.4), ca-certificates
-Recommends: openssh-client, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.0 | gir1.2-webkit2-4.1, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1
+Recommends: openssh-client, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.0 | gir1.2-webkit2-4.1 | firefox | chromium-browser, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1, xdg-utils
 Suggests: direwolf
 Section: hamradio
 Priority: optional
