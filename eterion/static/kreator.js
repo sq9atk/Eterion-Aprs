@@ -269,7 +269,7 @@ window.Kreator = function (app) {
   }
   function close() { paths.close(); dropMap(); }
 
-  var paths = app.pathPicker(fields.path.parentNode, fields.path);
+  var paths = app.pathPicker(form.querySelector('.row .main'), fields.path);
   form.addEventListener('input', function (e) {
     if (e.target === fields.lat || e.target === fields.lon) { point(); centre(); }
     later();

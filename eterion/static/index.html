@@ -23,6 +23,7 @@
 <body>
 <svg hidden xmlns:xlink="http://www.w3.org/1999/xlink">
   <symbol id="i-slad" viewBox="0 0 16 16"><path d="M3.8 11.7L6.2 7.300M8.300 6.900L11.200 9.300M12.500 8.700L13.200 4.800"/><circle cx="3" cy="13" r="1.500"/><circle cx="7" cy="6" r="1.500"/><circle cx="12.300" cy="10.200" r="1.500"/><circle cx="13.500" cy="3.300" r="1.500"/></symbol>
+  <symbol id="i-sciezki" viewBox="0 0 16 16"><path d="M4.500 13h6a2.500 2.500 0 0 0 0-5h-5a2.500 2.500 0 0 1 0-5h6"/><circle cx="3" cy="13" r="1.500"/><circle cx="13" cy="3" r="1.500"/></symbol>
   <symbol id="i-radio" viewBox="0 0 16 16"><path d="M8 7v8M5.5 15h5M5.2 8.8a4 4 0 0 1 0-5.6M10.8 3.2a4 4 0 0 1 0 5.6M2.9 11a7 7 0 0 1 0-10M13.1 1a7 7 0 0 1 0 10"/><circle cx="8" cy="6" r="1.3"/></symbol>
   <symbol id="i-aprsis" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c-4 4-4 9 0 13M8 1.5c4 4 4 9 0 13"/></symbol>
   <symbol id="i-flag" viewBox="0 0 16 16"><path d="M4 2l10 4-10 4z"/><path d="M4 1.500v13.500"/></symbol>
@@ -164,12 +165,13 @@
   </form>
 </div>
 <div id="write-dialog" class="veil" hidden>
-  <form class="dialog" id="chat-send" role="dialog" aria-modal="true" aria-labelledby="write-title">
+  <form class="dialog" id="chat-send" role="dialog" aria-modal="true" aria-labelledby="write-title" tabindex="-1">
+    <input type="hidden" name="path">
     <h2 id="write-title">Depesza</h2>
     <textarea name="text" rows="5" maxlength="5000" aria-label="Treść depeszy" placeholder="Treść depeszy"></textarea>
     <div class="pack"><label class="droga-radio check" title="Nadawaj tę rozmowę przez radio: depesze, potwierdzenia i obrazki"><input type="checkbox" name="radio"> <svg aria-hidden="true"><use xlink:href="#i-radio"/></svg> eter</label><label class="droga-aprsis check" title="Nadawaj tę rozmowę przez internet: depesze, potwierdzenia i obrazki"><input type="checkbox" name="aprsis"> <svg aria-hidden="true"><use xlink:href="#i-aprsis"/></svg> net</label><label class="check" title="Długi tekst idzie w dużo mniejszej liczbie ramek, ale odczyta go tylko Eterion APRS od wersji 1.5.0. Sposób zapisu jest jawny."><input type="checkbox" id="chat-pack"> Kompresja</label><label title="Działa z kompresją tekstu. Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie.">Ramka <select name="long" id="chat-long"><option value="32">32 bajty</option><option value="64">64 bajty</option><option value="128">128 bajtów</option><option value="256" selected>256 bajtów</option></select></label></div>
     <p class="licznik-znakow"><small id="chat-count" role="status"></small><small id="chat-left"></small></p>
-    <div class="row"><button class="main">Wyślij</button><button type="button" id="write-close">Zamknij</button></div>
+    <div class="row"><button class="main">Wyślij</button><button type="button" id="write-close">Zamknij</button><small id="write-path"></small></div>
   </form>
 </div>
 <div id="packets-dialog" class="veil" hidden>
@@ -446,7 +448,7 @@
         <summary>Radio (Direwolf)<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
         <output class="zapis"></output>
         <label class="check"><input type="checkbox" name="direwolf.enabled"> Używaj radia (włącza pracę w eterze)</label>
-        <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
+        <div class="pair rowno"><label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label></div>
         <div class="radios" role="radiogroup" aria-label="Połączenie"><span>Połączenie</span><label><input type="radio" name="direwolf.type" value="agwpe" checked> AGWPE</label><label><input type="radio" name="direwolf.type" value="kiss"> KISS po TCP</label></div>
         <div class="pair">
           <label>Adres <input name="direwolf.host"></label>

@@ -456,7 +456,7 @@ def okienka(st):
         ustawienia(st, s, 'u-' + s, do='.tryb-teraz' if s == 'tryb' else None)  # dostęp zdalny ma osobny zrzut
     zakladka(st, 'beacons')
     st.js('document.querySelector("#beacons li button").click()')
-    st.napis('#beacon-dialog', 'Available paths' if EN else 'Dostępne ścieżki', 1.5)
+    st.klik('#beacon-dialog button.paths', 1.5)
     st.zrzut('podpowiedzi', '#paths-dialog .dialog', margines=8)
     st.klik('#paths-close')
     st.klik('#beacon-close')

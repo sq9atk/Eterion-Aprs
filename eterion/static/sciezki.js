@@ -1,6 +1,6 @@
 'use strict';
 // „Dostępne ścieżki”: ścieżki podstawowe i przez digi, które tu naprawdę słychać.
-// Zwraca funkcję, która dokłada za wskazanym polem przycisk otwierający okienko z listą i mapką.
+// Zwraca funkcję, która dokłada za wskazanym elementem przycisk z ikonką, otwierający okienko z listą i mapką.
 window.Sciezki = function (app) {
   var el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, kmText = Pomoc.kmText, ago = app.ago, distance = app.distance;
 
@@ -153,7 +153,10 @@ window.Sciezki = function (app) {
   });
   // `beacon`: pole beacona, gdzie znaczek „domyślna”, który dotyczy depesz, odpada
   function pathPicker(after, input, peerOf, beacon) {
-    var button = el('button', 'main paths', Jezyk.t('Dostępne ścieżki'));
+    var button = el('button', 'paths');
+    button.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-sciezki"/></svg>';
+    button.title = Jezyk.t('Dostępne ścieżki');
+    button.setAttribute('aria-label', button.title);
     var wanted = { input: input, peerOf: peerOf, beacon: beacon, button: button };
     button.type = 'button';
     button.onclick = function () { open(wanted); };

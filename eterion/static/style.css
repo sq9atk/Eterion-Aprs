@@ -595,8 +595,8 @@ header button { flex: none; }
 #chat-dialog input::placeholder { text-transform: none; }
 #chat-dialog [role=status]:empty { display: none; }
 .ways { display: flex; align-items: center; }
-/* nie ma radia albo APRS-IS: „eter” i „net” szare na belce i przy wyborze drogi, a w filtrach list nie, bo są tam też starsze ramki; klasy bez-… ustawia setLink w app.js */
-.bez-radio .droga-radio, .bez-radio #link-radio span, .bez-aprsis .droga-aprsis, .bez-aprsis #link-aprsis span { opacity: .4; -webkit-filter: grayscale(1); filter: grayscale(1); }
+/* nie ma radia albo APRS-IS: „eter” i „net” szare na belce i przy wyborze drogi (bez radia także ikonka ścieżek), a w filtrach list nie, bo są tam też starsze ramki; klasy bez-… ustawia setLink w app.js */
+.bez-radio .droga-radio, .bez-radio button.paths, .bez-radio #link-radio span, .bez-aprsis .droga-aprsis, .bez-aprsis #link-aprsis span { opacity: .4; -webkit-filter: grayscale(1); filter: grayscale(1); }
 .ways label + label { margin-left: calc(18px * var(--s)); }
 #chat-path-form input[name=path] { flex: 1; min-width: 0; width: 100%; padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: inherit; }
 #chats .cells { display: grid; grid-template-columns: 1fr auto; grid-column-gap: calc(10px * var(--s)); }
@@ -678,6 +678,7 @@ summary { cursor: pointer; }
 .dialog#chat-send { width: calc(560px * var(--m)); }
 .dialog#chat-send.sized textarea { flex: 1 1 auto; max-height: none; }
 .dialog#chat-send textarea { min-height: 6.5em; max-height: 50vh; margin-bottom: calc(8px * var(--s)); }
+#write-path { align-self: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
 .licznik-znakow { display: flex; margin: calc(4px * var(--s)) 0 calc(8px * var(--s)); }
 #chat-count { flex: 1; }
 #chat-send .pack { display: flex; flex-wrap: wrap; align-items: center; font-size: calc(13px * var(--t)); color: var(--dim); }
@@ -740,8 +741,10 @@ summary { cursor: pointer; }
 #bulletins small { color: var(--dim); }
 #bulletins small button { padding: 0; border: 0; background: none; text-decoration: underline; }
 
-button.paths { display: block; margin: calc(6px * var(--s)) 0 calc(10px * var(--s)); }
-.ways button.paths { margin: 0 0 calc(8px * var(--s)) auto; }  /* w wierszu z „eter” i „net”, przy prawej krawędzi */
+button.paths { display: flex; flex: none; align-items: center; justify-content: center; }  /* ikonka zaraz za głównym przyciskiem, a w Ustawieniach za polem */
+button.paths .ico { display: block; }
+button.paths:disabled { pointer-events: none; }  /* bez radia nie reaguje też na najechanie */
+.pair button.paths { height: calc(1.5em + 12px * var(--s) + 32px * (var(--u, 1) - 1) + 2px); margin-bottom: calc(8px * var(--s)); padding-top: 0; padding-bottom: 0; }  /* równo z polem obok */
 #paths-dialog .dialog, #beacon-dialog .dialog { width: calc(780px * var(--m)); }
 #paths-list { margin-bottom: calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; max-height: 50vh; overflow-y: auto; }
 #paths-probe { display: flex; align-items: center; margin-bottom: calc(6px * var(--s)); }

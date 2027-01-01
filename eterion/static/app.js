@@ -1593,7 +1593,7 @@
   // --- biuletyny ---
 
   var bulletinForm = $('bulletin-form').elements;
-  var bulletinPaths = pathPicker(bulletinForm.path.parentNode, bulletinForm.path);
+  var bulletinPaths = pathPicker($('bulletin-form').querySelector('.row .main'), bulletinForm.path);
   function bulletinWays() { return ['radio', 'aprsis'].filter(function (way) { return bulletinForm[way].checked; }); }
   bulletinForm.radio.onchange = function () { bulletinForm.path.disabled = !this.checked; };  // net idzie bez ścieżki
   // mój bez wybranej drogi idzie wszystkimi, które są włączone; `source` to wtedy główna z nich
@@ -2074,6 +2074,7 @@
     b.setAttribute('aria-label', b.title);
     // bez łączności „eter” albo „net” jest wszędzie szary (style.css); wybór zostaje i czeka na jej powrót
     document.documentElement.classList.toggle('bez-' + source, state.state !== 'polaczono');
+    if (source === 'radio') document.querySelectorAll('button.paths').forEach(function (b) { b.disabled = state.state !== 'polaczono'; });  // ścieżka dotyczy tylko radia
     if (source === 'mail') {
       $('mail-state').textContent = text;
       if (state.state === 'laczenie') blink('mail');  // poczta „łączenie” to wysyłanie maila
