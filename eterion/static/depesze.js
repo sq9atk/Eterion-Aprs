@@ -565,7 +565,7 @@ window.Depesze = function (app) {
     status.textContent = '';
     suggest();
     dialog.hidden = false;
-    fields.to.focus();
+    starting.focus();  // samo okienko, żadne pole: w telefonie nie wyjeżdża klawiatura
   };
   $('chat-dialog-close').onclick = closeDialog;
   Pomoc.onEscape(4, function () { return !dialog.hidden; }, closeDialog);
@@ -648,7 +648,7 @@ window.Depesze = function (app) {
     $('write-title').textContent = Jezyk.t('Depesza do {0}').replace('{0}', plainTitle(chatPeer));
     writing.hidden = false;
     count();
-    text.focus();
+    $('chat-send').focus();  // jak w „Nowej depeszy”: bez klawiatury w telefonie
   }
   function closeWrite() {
     clearTimeout(counting);

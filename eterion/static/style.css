@@ -800,7 +800,7 @@ button.paths:disabled { pointer-events: none; }  /* bez radia nie reaguje też n
 .aprsdroid button { border-color: #3d3d3d; background: #333; }
 .aprsdroid button:hover { background: #444; }
 .aprsdroid button:active { background: #1d6f8f; }
-.aprsdroid input:not([type=checkbox]):not([type=radio]), .aprsdroid textarea, .aprsdroid select { border-width: 0 0 1px; border-style: solid; border-color: #666; border-radius: 0; background-color: #000; color: #fff; }
+.aprsdroid input:not([type=checkbox]):not([type=radio]), .aprsdroid textarea, .aprsdroid textarea:not([readonly]), .aprsdroid select { border-width: 0 0 1px; border-style: solid; border-color: #666; border-radius: 0; background-color: #000; color: #fff; }
 .aprsdroid input:focus, .aprsdroid textarea:focus, .aprsdroid select:focus { border-color: #33b5e5; }
 
 .aprsdroid header { box-shadow: inset 0 -2px #33b5e5; }
@@ -856,7 +856,7 @@ button.paths:disabled { pointer-events: none; }  /* bez radia nie reaguje też n
   --bar: #35341b; --ramka: #5e5a32; --radio: #c6c3ae; --net: #d8b56a; --accent: #bdb9a1; --bad: #ff6b4a; --mine: #2b3514;
 }
 .wojsko body, .wojsko .leaflet-container, .wojsko .mark .call { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
-.wojsko input:not([type=checkbox]):not([type=radio]), .wojsko textarea, .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
+.wojsko input:not([type=checkbox]):not([type=radio]), .wojsko textarea, .wojsko textarea:not([readonly]), .wojsko select { background-color: #070a04; color: var(--ink); border-color: var(--line); }
 .wojsko button.main, .wojsko #beacon, .wojsko #beacon-setup { background: #bdb9a1; border-color: #bdb9a1; color: #14180a; }
 .wojsko #beacon:hover, .wojsko #beacon-setup:hover { background: #d0cdb8; }
 .wojsko #beacon { border-left: 2px solid #14180a; }
@@ -1193,7 +1193,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 
 /* Płaski wygląd ze zrzutów z APRSdroida: kolory, tła i kreski z palety motywu; czcionek, marginesów i paddingów nie zmienia */
 .plaski input[type=checkbox], .plaski input[type=radio] { accent-color: var(--kreska); }
-.plaski input:not([type=checkbox]):not([type=radio]), .plaski textarea, .plaski select { border-width: 0 0 1px; border-style: solid; border-color: var(--btn-line); border-radius: 0; background-color: var(--bg); color: var(--ink); }
+.plaski input:not([type=checkbox]):not([type=radio]), .plaski textarea, .plaski textarea:not([readonly]), .plaski select { border-width: 0 0 1px; border-style: solid; border-color: var(--btn-line); border-radius: 0; background-color: var(--bg); color: var(--ink); }
 .stalowy.plaski input:not([type=checkbox]):not([type=radio]), .stalowy.plaski textarea, .stalowy.plaski select { background-color: #6d7781; }
 .plaski input:focus, .plaski textarea:focus, .plaski select:focus { border-color: var(--kreska); }
 .plaski button, .plaski .links a { border-width: 1px 0 0; border-color: var(--btn-line); border-radius: 2px; background: var(--btn); }
