@@ -59,20 +59,28 @@ window.Wymiary = (function () {
   set('--side-base', Math.min(50, 37500 / screen.width) + '%');
   // W telefonie każda zakładka ma własną wysokość panelu. Nieustawiona: Ustawienia 90% okna, inne połowa (style.css)
   function tabHeight(tab) { return read('podzial--side-h-' + tab) || (tab === 'settings' ? '90%' : ''); }
-  function lastTab() {  // zakładka, do której strona wróci po przeładowaniu (restorePlace w app.js)
-    try { return JSON.parse(sessionStorage.getItem('miejsce')).tab; } catch (e) { return 'stations'; }
-  }
-  // Pokazuje ją już w trakcie czytania strony, przed pierwszym rysowaniem, żeby nie mignęły „Stacje”. Resztę robi openTab w app.js
-  function showLastTab() {
-    var name = lastTab();
+  var last = null;  // zakładka i przewinięcie, do których strona wróci po przeładowaniu (restorePlace w app.js)
+  try { last = JSON.parse(sessionStorage.getItem('miejsce')); } catch (e) { /* zły zapis */ }
+  last = last || { tab: 'stations' };
+  var openSections = (read('sekcje') || 'set-stacja').split(',');  // rozwinięta sekcja ustawień, zapisuje ją app.js
+  // Pokazuje je już w trakcie czytania strony, przed pierwszym rysowaniem, żeby nie mignęły „Stacje” ani zwinięta sekcja.
+  // Resztę robi openTab w app.js
+  function showLastPlace() {
+    var name = last.tab;
     Array.prototype.forEach.call(document.querySelectorAll('aside > .tab'), function (t) { t.hidden = t.id !== 'tab-' + name; });
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === name); });
-    if (document.getElementById('pasek')) parsing.disconnect();  // pasek statusu stoi za panelem: zakładki są już wszystkie
+    openSections.forEach(function (id) {
+      var section = document.getElementById(id);
+      if (section) section.open = true;
+    });
+    if (!document.getElementById('pasek')) return;
+    parsing.disconnect();  // pasek statusu stoi za panelem: zakładki są już wszystkie
+    if (name === 'settings') document.querySelector('#tab-settings .scroll').scrollTop = last.top;
   }
-  var parsing = new MutationObserver(showLastTab);
+  var parsing = new MutationObserver(showLastPlace);
   parsing.observe(root, { childList: true, subtree: true });
   ['--side', '--side-h'].forEach(function (name) {
-    var saved = phone && name === '--side-h' ? tabHeight(lastTab()) : read('podzial' + name);
+    var saved = phone && name === '--side-h' ? tabHeight(last.tab) : read('podzial' + name);
     if (saved && saved.slice(-1) === '%') set(name, saved);
   });
   root.classList.toggle('zamienione', read('zamiana') === '1');

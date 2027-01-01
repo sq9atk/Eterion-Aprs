@@ -1426,11 +1426,9 @@
     if (e.key === 'Enter') { e.preventDefault(); addBlock(); }  // Enter nie zapisuje ustawień
   };
 
-  // rozwinięta sekcja ustawień zostaje po ponownym otwarciu (po dłuższej przerwie zwija ją foldOldSettings)
-  var openSections = (localStorage.getItem('sekcje') || 'set-stacja').split(',');
+  // rozwinięta sekcja ustawień zostaje po ponownym otwarciu: otwiera ją wymiary.js, a po dłuższej przerwie zwija foldOldSettings
   function sections() { return Array.prototype.slice.call(document.querySelectorAll('#tab-settings .section')); }
   sections().forEach(function (d) {
-    d.open = openSections.indexOf(d.id) >= 0;
     d.addEventListener('toggle', function () {
       if (d.open) {
         sections().forEach(function (x) { if (x !== d) x.open = false; });  // jedna rozwinięta naraz
@@ -1463,10 +1461,9 @@
   window.addEventListener('beforeunload', function () {
     if (!placed) return;
     if (tab === 'settings') leftSettings();
-    var open = Array.prototype.map.call(document.querySelectorAll('#tab-settings details.section[open]'), function (d) { return d.id; });
     // stacja i rozmowa zależą od danych: zapisujemy ich listę, a znak osobno
     var at = listTab();
-    sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop,
+    sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, top: scroller(at).scrollTop,
       station: tab === 'station' ? selected : null, bulletin: openBulletin, chat: tab === 'chat' ? depesze.peer() : null,
       draft: $('chat-send').elements.text.value, writing: depesze.writing(), picture: !$('image-dialog').hidden, search: $('search').value,
       sizes: SIZES.filter(sizesOpen),
@@ -1486,8 +1483,10 @@
     if (done) saved(done);
     try { was = JSON.parse(sessionStorage.getItem('miejsce')); } catch (e) { /* zły zapis */ }
     placed = true;
+    // wymiary.js otworzył sekcję, zanim ktokolwiek słuchał: teraz dociągnie ona swoje dane
+    sections().forEach(function (d) { if (d.open) d.dispatchEvent(new Event('toggle')); });
     if (!was || !$('tab-' + was.tab)) { showHeight(); return; }
-    was.open.forEach(function (id) { if ($(id)) $(id).open = true; });
+    if (was.tab === 'settings') settingsTop = was.top;
     if (was.search) { $('search').value = was.search; $('search').oninput(); }
     openTab(was.tab);
     setTimeout(function () { scroller(was.tab).scrollTop = was.top; }, 100);
