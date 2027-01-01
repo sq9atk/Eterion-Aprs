@@ -2,7 +2,8 @@
 
 Domyślnie wyłączony. Główny serwer dalej słucha tylko na 127.0.0.1. Ten wpuszcza adresy prywatne, a publiczne tylko
 po włączeniu „z internetu” (dodatkowy port `lan_port` nigdy), i nie pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja,
-restart, ten dostęp). Połączenie nie jest szyfrowane: z internetu hasło i ciasteczko idą otwartym tekstem.
+restart, ten dostęp). Ten sam port przyjmuje http i https. Po http hasło i ciasteczko idą otwartym tekstem; https ma
+certyfikat wystawiony przez sam program, więc przeglądarka raz o niego pyta. Bez https telefon nie poda stronie pozycji.
 """
 import hashlib
 import hmac
@@ -12,6 +13,7 @@ import ipaddress
 import json
 import os
 import socket
+import ssl
 import subprocess
 import threading
 import time
@@ -92,6 +94,7 @@ class Access(object):
         self.home = None  # drugi serwer, tylko dla sieci lokalnej: gdy router psuje połączenia z portem przekierowanym ze świata
         self.public, self.ask_again = '', 0  # publiczny adres i kiedy można znów o niego zapytać
         self.error = ''
+        self.tls = None  # ssl.SSLContext od pierwszego połączenia po https
         self.wrong = []  # (czas, adres) błędnych haseł z ostatniej minuty
         self.data = {'enabled': False, 'internet': False, 'port': 0, 'lan_port': 0, 'salt': '', 'hash': '', 'devices': {},
                      'password': ''}  # jawne, do podejrzenia w ustawieniach; logowanie sprawdza skrót
@@ -108,6 +111,36 @@ class Access(object):
         with os.fdopen(os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w', encoding='utf-8') as f:
             json.dump(self.data, f)
         os.replace(temporary, self.path)
+
+    def secure(self):
+        """Ustawienia https; klucz i certyfikat powstają przy pierwszym użyciu (program openssl)."""
+        with self.lock:
+            if not self.tls:
+                path = os.path.splitext(self.path)[0] + '.pem'
+                if not os.path.exists(path):
+                    self._certificate(path)
+                context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+                context.load_cert_chain(path)
+                self.tls = context
+            return self.tls
+
+    def _certificate(self, path):
+        parts = [path + '.klucz', path + '.cert']
+        try:
+            os.close(os.open(parts[0], os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600))
+            subprocess.check_call(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-sha256', '-days', '3650',
+                                   '-subj', '/CN=Eterion APRS', '-keyout', parts[0], '-out', parts[1]],
+                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+            with open(parts[1]) as f:
+                cert = f.read()
+            with open(parts[0], 'a') as f:
+                f.write(cert)
+            os.chmod(parts[0], 0o600)
+            os.replace(parts[0], path)
+        finally:
+            for part in parts:
+                if os.path.exists(part):
+                    os.remove(part)
 
     def port(self):
         return self.data['port'] or self.default_port()
@@ -288,6 +321,33 @@ class LanServer(web.ThreadingMixIn, web.HTTPServer):
 
 class LanHandler(web.Handler):
     timeout = 20  # niedokończone zapytanie nie może długo zajmować miejsca
+
+    def setup(self):
+        """Https poznajemy po pierwszym bajcie (22: początek uzgadniania TLS), więc oba działają na jednym porcie."""
+        plain = self.request
+        plain.settimeout(self.timeout)
+        if plain.recv(1, socket.MSG_PEEK) == b'\x16':
+            context = self.server.access.secure()
+            self.request = context.wrap_socket(plain, server_side=True, do_handshake_on_connect=False)
+            self.server.open.pop(plain, None)  # wrap_socket zabrał mu połączenie
+            self.server.open[self.request] = self.client_address[0]
+            try:
+                self.request.do_handshake()
+            except Exception:
+                self._close_tls()
+                raise
+        super(LanHandler, self).setup()
+
+    def finish(self):
+        try:
+            super(LanHandler, self).finish()
+        finally:
+            self._close_tls()
+
+    def _close_tls(self):
+        if isinstance(self.request, ssl.SSLSocket):
+            self.server.open.pop(self.request, None)
+            self.request.close()
 
     def _client(self):
         return None

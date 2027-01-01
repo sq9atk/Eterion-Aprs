@@ -18,6 +18,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `eterion/ax25.py` ramki AX.25 · `links.py` AGWPE, KISS, APRS-IS (`BeaconLink`: osobne logowanie dodatkowych beaconów z innym znakiem) · `decode.py` treść APRS
 - `eterion/core.py` logika, stacje, zdarzenia. Nie zna przeglądarki; konsola ma użyć tej samej klasy `Engine`
 - `eterion/chat.py` rozmowy, potwierdzenia, ponawianie · `beacon.py` ramka z pozycją. Nadawanie idzie tylko przez `Engine.transmit`
+- Beacon w ruchu: `static/lokalizacja.js` co 5 s wysyła pozycję z przeglądarki na `/api/place`, `Engine.locate` ją przyjmuje, a `_due_beacon` nadaje według progów `SMART` w `core.py` (radio rzadziej niż net). Https na porcie dostępu zdalnego: `dostep.py` (certyfikat własny, `~/.eterion/dostep.pem`)
 - `eterion/digis.py` digi i podpowiedzi ścieżek z odebranych ramek · `bulletin.py` biuletyny
 - `eterion/images.py` przesyłanie obrazków (opis ramek na początku pliku) · `bitmap.py` ich kompresja · `png.py` zapis odebranych do `~/.eterion/obrazki` · `static/czcionka.js` litery na obrazkach
 - `eterion/tekst.py` kompresja długich wiadomości (słownik jest częścią protokołu, nie zmieniać); przesyła je `images.py`, a wiadomości bez kompresji skleja w jedną chmurkę `bubbles` w `static/depesze.js`

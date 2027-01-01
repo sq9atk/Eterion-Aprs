@@ -178,6 +178,12 @@ def is_blocked(blocked, name):
         re.match(re.escape(entry).replace('\\*', '.*') + r'\Z', f) for entry in blocked if '*' in entry for f in forms)
 
 
+def _source(value):
+    if value and not (isinstance(value, str) and re.match(r'^[0-9a-f]{16}\Z', value)):
+        raise ConfigError('Złe ustawienia')
+    return value or ''
+
+
 def _beacons(items, main):
     """Lista beaconów; `main` to znak stacji, którego passcode jest w „APRS-IS”."""
     if not isinstance(items, list) or len(items) > MAX_BEACONS:
@@ -208,6 +214,7 @@ def _beacons(items, main):
             'messages': bool(item.get('messages', True)),  # odbieraj depesze na ten znak
             'answer': bool(item.get('answer')),  # odpowiadaj na zapytania z tego znaku
             'default': bool(item.get('default')) and not any(e['default'] for e in out),  # jego nadaje przycisk na górnej belce
+            'gps': _source(item.get('gps')),  # numer przeglądarki, która podaje pozycję (Engine.locate), '' gdy stoi w miejscu
             'igate': bool(item.get('igate')) and not any(e['igate'] for e in out)}  # włącza się i wyłącza razem z iGate
         if entry['enabled'] and not (entry['radio'] or entry['net']):
             raise ConfigError('Beacon {}: zaznacz eter lub net'.format(call))

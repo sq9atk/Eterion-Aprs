@@ -93,6 +93,7 @@ POST = {
     '/api/beacons': '_post_beacons',
     '/api/block': '_post_block',
     '/api/beacon': '_post_beacon',
+    '/api/place': '_post_place',
     '/api/message': '_post_message',
     '/api/message/size': '_post_message_size',
     '/api/chat': '_post_chat',
@@ -602,6 +603,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post_beacon(self, data):
         self._send(200, self.server.engine.send_beacon(data.get('call') or None))
+
+    def _post_place(self, data):
+        self.server.engine.locate(data.get('source'), data.get('lat'), data.get('lon'), data.get('accuracy'))
+        self._send(200, {})
 
     def _post_message(self, data):
         self._send(200, self.server.engine.chat_send(data.get('to'), data.get('text') or '', data))

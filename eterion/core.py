@@ -28,6 +28,12 @@ STATION_HOURS = 24  # tyle cicha stacja zostaje na liście i mapie
 BEACON_GAP = 30  # najkrótszy odstęp między beaconami, tyle przekaźniki pamiętają powtórki
 FIRST_BEACON = 30  # po starcie dajemy chwilę na sprawdzenie ustawień
 BEACON_RETRY = 10  # tyle po nieudanej próbie
+# Beacon w ruchu (pozycja z przeglądarki): droga -> (sekund, metrów na prostej, sekund po skręcie)
+SMART = {'radio': (120, 300, 60), 'aprsis': (30, 150, 30)}
+TURN, TURN_METERS = 30, 50  # skręt: o tyle stopni i nie bliżej niż tyle metrów od miejsca poprzedniej ramki
+STILL_METERS = 20  # mniejszy ruch (albo mniejszy niż błąd pomiaru) to drganie pozycji na postoju
+WORST_METERS = 1000  # pozycji z większym błędem nie bierzemy
+PLACE_SAVE = 60  # co tyle najczęściej pozycja w ruchu trafia do pliku ustawień
 JUMP_KMH = 1500  # szybszy ruch to błąd dekodowania albo GPS
 DATABASE_WAIT = 60  # po błędzie bazy tyle czekamy z nadawaniem, żeby nie powtarzać w kółko tej samej ramki
 PAUSED = 'Nadawanie wstrzymane na minutę'
@@ -42,6 +48,10 @@ def distance(lat1, lon1, lat2, lon2):
     y = math.sin(d) * math.cos(b)
     x = math.cos(a) * math.sin(b) - math.sin(a) * math.cos(b) * math.cos(d)
     return km, math.degrees(math.atan2(y, x)) % 360
+
+
+def _angle(a, b):
+    return abs((a - b + 180) % 360 - 180)
 
 
 def _route(source, frame, report):
@@ -80,6 +90,7 @@ class Engine(object):
         self.sending = []  # (znak, bajty treści, id wiadomości albo None), czekają na potwierdzenie nadania
         self.queries = {}  # (kod, adresat): kiedy nadane zapytanie
         self.beacon_states = {}  # znak beacona -> stan (_beacon_state)
+        self.place_saved = 0  # kiedy pozycja z przeglądarki trafiła do pliku
         self.beacon_free = 0  # od kiedy wolno nadać z rozkładu następny beacon
         self.paused = ''  # dlaczego całe nadawanie stoi
         self.chat = Chat(self)
@@ -163,7 +174,47 @@ class Engine(object):
 
     def set_beacons(self, items):
         """Zapisuje całą listę beaconów."""
-        return self.set_config(dict(self.config, beacons=items))
+        with self.config_lock:
+            live = dict((b['call'], b) for b in self.config['beacons'] if b['gps'])
+            if isinstance(items, list):  # strona może mieć starszą pozycję niż ta z telefonu
+                items = [dict(b, lat=live[b['call']]['lat'], lon=live[b['call']]['lon'])
+                         if isinstance(b, dict) and b.get('gps') and b.get('call') in live else b for b in items]
+            return self.set_config(dict(self.config, beacons=items))
+
+    def locate(self, source, lat, lon, accuracy):
+        """Pozycja z przeglądarki `source` dla beaconów, które z niej korzystają. Nadaje je potem _due_beacon."""
+        lat, lon = cfg._number(lat, -90, 90, 'Szerokość', float), cfg._number(lon, -180, 180, 'Długość', float)
+        accuracy = cfg._number(accuracy, 0, 1e9, 'Dokładność', float)
+        if accuracy > WORST_METERS:
+            raise cfg.ConfigError('Pozycja z przeglądarki jest za mało dokładna')
+        now = time.time()
+        with self.config_lock, self.lock:
+            items, moved = [], False
+            for item in self.config['beacons']:
+                if source and item['gps'] == source and item['enabled']:
+                    state = self._beacon_state(item['call'])
+                    km, course = distance(item['lat'], item['lon'], lat, lon)
+                    if km * 1000 >= max(STILL_METERS, accuracy):
+                        item, moved = dict(item, lat=round(lat, 6), lon=round(lon, 6)), True
+                        self._place(item, state, course if state['located'] else None, now)
+                    state['located'] = True
+                items.append(item)
+            if moved:
+                self.config = dict(self.config, beacons=items)
+                if self.config_path and now - self.place_saved >= PLACE_SAVE:
+                    self.place_saved = now
+                    cfg.save(self.config_path, self.config)
+
+    def _place(self, item, state, course, now):
+        """Nowe miejsce beacona w ruchu. Do śladu na stałe trafiają początek, zakręty i punkt co kilometr."""
+        lat, lon, node = item['lat'], item['lon'], state['node']
+        state['course'] = course
+        keep = not node or course is None or distance(node[0], node[1], lat, lon)[0] >= 1 \
+            or node[2] is None or _angle(course, node[2]) > 15
+        if keep:
+            state['node'] = lat, lon, course
+            self.store.add_track(item['call'], now, lat, lon)
+        self._publish('place', {'call': item['call'], 'lat': lat, 'lon': lon, 'ts': now, 'keep': keep})
 
     def _beacons_after(self, raw):
         """Lista beaconów po zapisaniu stacji: beacon ze znakiem stacji dostaje jej nowy znak, a gdy stał tam,
@@ -620,7 +671,9 @@ class Engine(object):
             (b for b in items if b['call'] == self.config['call']), items[0] if items else None)
 
     def _beacon_state(self, call):
-        return self.beacon_states.setdefault(call, {'last': None, 'state': '', 'echo': [], 'next': None, 'info': None})
+        return self.beacon_states.setdefault(call, {'last': None, 'state': '', 'echo': [], 'next': None, 'info': None,
+                                                    # w ruchu: droga -> (czas, miejsce i kierunek) ostatniej ramki; węzeł śladu
+                                                    'sent': {}, 'located': False, 'course': None, 'node': None, 'retry': 0})
 
     def beacon(self):
         """Stan beacona z górnego paska; pusty znak znaczy, że nie ma żadnego."""
@@ -663,6 +716,29 @@ class Engine(object):
                 return
             except cfg.ConfigError:
                 pass  # powód zostaje w stanie beacona
+        for item in self.config['beacons']:
+            state = self._beacon_state(item['call'])
+            if not item['gps'] or not state['next'] or now < state['retry']:
+                continue
+            ways = [way for way in self._beacon_ways(item) if self._moved(way, item, state, now)]
+            if ways:
+                state['retry'] = now + BEACON_RETRY
+                try:
+                    self.send_beacon(item['call'], ways)
+                    return
+                except cfg.ConfigError:
+                    pass
+
+    def _moved(self, way, item, state, now):
+        """Czy beacon odjechał albo skręcił tak, że warto nadać go tą drogą przed czasem. Przez radio rzadziej."""
+        if not state['sent']:
+            return False
+        ts, lat, lon, course = state['sent'].get(way) or max(state['sent'].values(), key=lambda s: s[0])
+        meters = distance(lat, lon, item['lat'], item['lon'])[0] * 1000
+        wait, far, turn_wait = SMART[way]
+        if None not in (course, state['course']) and _angle(course, state['course']) > TURN:
+            wait, far = turn_wait, TURN_METERS
+        return now - ts >= wait and meters >= far
 
     def _is_foreign(self, call):
         return cfg.base(call) != cfg.base(self.config['call'])
@@ -693,8 +769,9 @@ class Engine(object):
             return 'Brak połączenia z APRS-IS'
         return 'Brak połączenia z Direwolfem'
 
-    def send_beacon(self, call=None):
-        """Nadaje beacon o znaku `call`, a bez niego ten z górnego paska. Zgłasza ConfigError z powodem, gdy się nie da."""
+    def send_beacon(self, call=None, ways=None):
+        """Nadaje beacon o znaku `call`, a bez niego ten z górnego paska; `ways` to drogi, gdy nie wszystkie wybrane.
+        Zgłasza ConfigError z powodem, gdy się nie da."""
         now = time.time()
         with self.lock:
             if call is None:
@@ -714,10 +791,11 @@ class Engine(object):
                 raise cfg.ConfigError('Beacon można znów nadać za {} s'.format(int(wait) + 1))
             info = beacon.position(item['lat'], item['lon'], item['symbol'], self.clean(item['comment']))
             state['info'] = info.encode('utf-8')
-            ways = self._beacon_ways(item)
+            ways = self._beacon_ways(item) if ways is None else ways
             used = self.transmit(info, item['path'], ways=ways, src=item['call']) if ways else []
             if used:
                 self.beacon_free = now + BEACON_GAP
+                state['sent'].update((way, (now, item['lat'], item['lon'], state['course'])) for way in used)
                 state.update(last=now, echo=[], next=now + item['minutes'] * 60 if item['enabled'] else None,
                              # z internetu nie ma potwierdzeń nadania, więc wysłane to nadane
                              state='przekazano' if 'radio' in used else 'nadano')
@@ -1122,7 +1200,8 @@ class Engine(object):
                 if key != 'weather':  # pozycja bez pogody nie kasuje ostatniego raportu
                     station.pop(key, None)
             station['pos_ts'] = now
-            if moved:
+            # ślad beacona z pozycją z przeglądarki prowadzi _place(); spóźnione echo z digi cofałoby kreskę
+            if moved and not any(b['gps'] and b['call'] == name for b in self.config['beacons']):
                 self.store.add_track(name, now, report['lat'], report['lon'])
             station.update((k, report[k]) for k in FIELDS if k in report)
         else:

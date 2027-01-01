@@ -894,6 +894,14 @@ window.Mapa = function (app) {
     else if (!want && t.line) { map.removeLayer(t.line); t.line = null; }  // ślad ma być i już jest: zostaje
     if (t.line) t.line.setStyle(s.name === app.selected() ? { color: '#e8590c', weight: 4 * scales.l, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5 * scales.l, opacity: .7 });
   }
+  // beacon z pozycją z przeglądarki: ostatni punkt jedzie razem z nim, na stałe zostają tylko wskazane przez program
+  function extend(name, lat, lon, ts, keep) {
+    var t = tracks[name] || (tracks[name] = { points: [], line: null, shown: 0 }), point = [lat, lon, ts];
+    if (t.points.length && t.points[t.points.length - 1].live) t.points.pop();
+    point.live = !keep;
+    t.points.push(point);
+    t.shown = -1;  // liczba punktów bywa ta sama, a linię trzeba przerysować
+  }
   // Ślad pod kliknięciem, z zapasem na palec; sprawdzamy sami, bo tak samo działa w obu silnikach
   function trackAt(at) {
     var found = null, best = 8;
@@ -1199,5 +1207,5 @@ window.Mapa = function (app) {
   }
 
   return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots,
-    radiate: radiate, setTrack: setTrack, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini, pathMap: pathMap };
+    radiate: radiate, setTrack: setTrack, extend: extend, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini, pathMap: pathMap };
 };

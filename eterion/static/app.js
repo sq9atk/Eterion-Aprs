@@ -2035,6 +2035,12 @@
       incoming: function () { dzwieki.play('wiadomosc'); },
       bulletin: function () { dzwieki.play('biuletyn'); },
       beacon: function (b) { beaconState = b; drawBeacon(); },
+      place: function (p) {
+        config.beacons.forEach(function (b) { if (b.call === p.call) { b.lat = p.lat; b.lon = p.lon; } });
+        mapa.extend(p.call, p.lat, p.lon, p.ts, p.keep);
+        dirty.map[p.call] = 1;
+        scheduleSoon();
+      },
       bulletins: drawBulletins,
       chat: depesze.changed,
       'chat-gone': depesze.gone,

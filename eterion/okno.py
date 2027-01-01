@@ -261,6 +261,7 @@ def run(url, port, fullscreen=False):
             self.view.connect('button-press-event', self.pressed)
             self.view.connect('load-changed', self.loading)
             self.view.connect('decide-policy', self.policy)
+            self.view.connect('permission-request', self.permission)
             self.view.connect('notify::title', self.titled)
             self.view.connect('load-failed', self.failed)
             self.view.connect('web-process-crashed', self.crashed)
@@ -474,6 +475,13 @@ def run(url, port, fullscreen=False):
             decision.ignore()
             if uri.startswith(('http://', 'https://', 'mailto:')):
                 Gio.AppInfo.launch_default_for_uri(uri, None)
+            return True
+
+        def permission(self, _, request):
+            """Lokalizacja dla beacona; w oknie jest tylko panel, a zgodą jest zaznaczenie pola przy beaconie."""
+            if not isinstance(request, WebKit2.GeolocationPermissionRequest):
+                return False
+            request.allow()
             return True
 
         def again(self):

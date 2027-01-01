@@ -2,7 +2,9 @@
 import http.client
 import json
 import os
+import shutil
 import socket
+import ssl
 import stat
 import tempfile
 import threading
@@ -49,6 +51,22 @@ class Dostep(unittest.TestCase):
     def login(self, password='dobre+haslo'):
         r = self.ask('POST', '/logowanie', 'haslo=' + password, FORM, raw=True)
         return r.status, (r.getheader('Set-Cookie') or '').partition(';')[0]
+
+    @unittest.skipUnless(shutil.which('openssl'), 'brak openssl')
+    def test_https_na_tym_samym_porcie(self):
+        cookie = self.login()[1]
+        for _ in range(2):
+            c = http.client.HTTPSConnection('127.0.0.1', self.access.port(), timeout=60, context=ssl._create_unverified_context())
+            self.addCleanup(c.close)
+            c.request('GET', '/api/state', headers={'Cookie': cookie})
+            r = c.getresponse()
+            self.assertEqual((r.status, bool(r.read())), (200, True))
+        c.request('POST', '/api/place', json.dumps({'source': 'a' * 16, 'lat': 50, 'lon': 20, 'accuracy': 5}), dict(JSON, Cookie=cookie))
+        self.assertEqual(c.getresponse().status, 200)
+        self.assertEqual(self.ask('GET', '/api/state', headers={'Cookie': cookie})[0], 200)
+        self.assertEqual(stat.S_IMODE(os.stat(self.path[:-5] + '.pem').st_mode), 0o600)
+        self.access.stop()  # odcina także połączenia szyfrowane
+        self.assertEqual(self.access.server, None)
 
     def test_ikony_zakladki_bez_hasla(self):
         for path in dostep.ICONS:

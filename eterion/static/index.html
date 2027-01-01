@@ -179,6 +179,8 @@
     <div>
     <p class="caption">Kliknij na mapce, żeby wskazać pozycję: <span id="beacon-place"></span></p>
     <div id="beacon-map"></div>
+    <label class="check" title="Beacon jedzie razem z tym urządzeniem i rysuje ślad na mapie. W ruchu nadaje częściej, zwłaszcza po skręcie, a na postoju w zwykłym odstępie. Strona musi być otwarta na ekranie"><input type="checkbox" name="gps"> Czytaj lokalizację z tej przeglądarki</label>
+    <p id="beacon-gps-note" class="caption" role="status"></p>
     </div>
     </div>
     </div>
@@ -755,6 +757,7 @@
 <script src="/tryb/ikona.js"></script>
 <script src="/tryb/wybor.js"></script>
 <script src="zapytania.js"></script>
+<script src="lokalizacja.js"></script>
 <script src="beacony.js"></script>
 <script src="kreator.js"></script>
 <script src="ikony.js"></script>

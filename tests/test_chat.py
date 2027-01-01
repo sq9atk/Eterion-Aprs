@@ -226,6 +226,46 @@ class ChatTest(unittest.TestCase):
         self.engine.send_beacon()
         self.assertEqual(self.engine.beacon()['next'], self.clock.now + 1200)
 
+    def test_beacon_w_ruchu(self):
+        phone, e = 'a' * 16, self.engine
+        e.set_beacons([dict(e.config['beacons'][0], enabled=True, gps=phone)])
+        e.links['radio'] = self.link
+        net = e.links['aprsis'] = FakeLink()
+        net.verified = True
+
+        def drive(seconds, lat=0.0, lon=0.0):
+            """Co 5 sekund odczyt; `lat` i `lon` to ruch w stopniach na odczyt."""
+            for _ in range(seconds // 5):
+                self.clock.now += 5
+                at[0] += lat
+                at[1] += lon
+                e.locate(phone, at[0], at[1], 10)
+                e._due_beacon(self.clock.now)
+        at = [52.4, 16.9]
+        drive(35)
+        self.assertEqual((len(self.link.out), len(net.out)), (1, 1))
+        drive(600)  # postój: nic przed czasem
+        self.assertEqual((len(self.link.out), len(net.out)), (1, 1))
+        del self.link.out[:], net.out[:]
+        drive(600, lat=0.0006)  # prosta, ok. 48 km/h
+        self.assertLessEqual(len(self.link.out), 6)
+        self.assertGreaterEqual(len(self.link.out), 4)
+        self.assertGreaterEqual(len(net.out), 15)
+        self.assertLess(len(e.tracks()['SP3ABC-1']), 15)
+        drive(60)
+        before = len(self.link.out)
+        drive(65, lon=0.001)  # skręt
+        self.assertEqual(len(self.link.out), before + 1)
+        self.assertEqual(e.config['beacons'][0]['lat'], round(at[0], 6))
+        # obce urządzenie i za mały ruch nic nie zmieniają, a strona ze starą pozycją jej nie cofa
+        here = e.config['beacons'][0]
+        e.locate('b' * 16, 50, 20, 10)
+        e.locate(phone, at[0] + 0.0001, at[1], 10)
+        self.assertEqual(e.config['beacons'][0], here)
+        self.assertRaises(config.ConfigError, e.locate, phone, 50, 20, 5000)
+        e.set_beacons([dict(here, lat=10, lon=10, comment='x')])
+        self.assertEqual(e.config['beacons'][0]['lat'], here['lat'])
+
     def test_stan_kazdego_beacona_osobno(self):
         first = self.engine.config['beacons'][0]
         self.engine.set_beacons([first, dict(first, call='SP3ABC-7')])

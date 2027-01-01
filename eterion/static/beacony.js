@@ -84,7 +84,9 @@ window.Beacony = function (app) {
     box.textContent = '';
     items.forEach(function (b, i) { box.appendChild(row(b, i)); });
     note(items.length ? '' : 'Nie ma żadnego beacona');
+    gps.update(items);
   }
+  var gps = window.Lokalizacja({ note: note });
   // napis pod listą; `warn` wyróżnia go kolorem, a każde następne odrysowanie listy to zdejmuje
   function note(text, warn) {
     $('beacons-state').textContent = text && Jezyk.t(text);
@@ -128,6 +130,32 @@ window.Beacony = function (app) {
     // depesze na znak stacji przychodzą zawsze
     $('beacon-messages').hidden = $('beacon-answer').hidden = app.getCall(fields.call, fields.ssid).toUpperCase() === app.config().call;
   }
+  // telefon podaje stronie pozycję tylko po https; ten sam port przyjmuje jedno i drugie
+  function gpsNote(text, link) {
+    var box = $('beacon-gps-note');
+    box.textContent = text && Jezyk.t(text);
+    if (link) {
+      box.appendChild(document.createTextNode(' '));
+      box.appendChild(el('a', '', Jezyk.t('Otwórz przez https'))).href = 'https://' + location.host + '/';
+    }
+  }
+  fields.gps.onchange = function () {
+    gpsNote('');
+    if (!fields.gps.checked) return;
+    if (!window.isSecureContext || !navigator.geolocation) {
+      fields.gps.checked = false;
+      gpsNote('Przeglądarka podaje lokalizację tylko stronie otwartej przez https', !window.isSecureContext);
+      return;
+    }
+    gpsNote('Czekam na lokalizację…');
+    var shown = small;
+    gps.once(function (lat, lon) {
+      if (!small || small !== shown || !fields.gps.checked) return;
+      gpsNote('');
+      place(lat, lon);
+      small.map.setView([lat, lon]);
+    }, function () { if (small && small === shown && fields.gps.checked) gpsNote('Przeglądarka nie podała lokalizacji. Sprawdź, czy ma na to zgodę'); });
+  };
   function show(i) {
     var config = app.config(), items = list(), base = config.call.split('-')[0];
     var taken = items.some(function (x) { return x.call === config.call; });  // nowy dostaje znak stacji, jeżeli jest wolny
@@ -139,6 +167,8 @@ window.Beacony = function (app) {
     ['comment', 'path', 'minutes', 'symbol'].forEach(function (k) { fields[k].value = b[k]; });
     ['radio', 'net', 'enabled', 'messages', 'answer', 'default'].forEach(function (k) { fields[k].checked = !!b[k]; });
     fields.passcode.value = b.passcode || '';
+    fields.gps.checked = b.gps === gps.id;
+    gpsNote(b.gps && b.gps !== gps.id ? 'Lokalizację podaje teraz inne urządzenie. Zaznacz, żeby podawało ją to' : '');
     showFields();
     icons.show(b.symbol);
     $('beacon-symbols').open = false;
@@ -174,6 +204,8 @@ window.Beacony = function (app) {
       radio: fields.radio.checked, net: fields.net.checked, enabled: fields.enabled.checked,
       messages: fields.messages.checked, answer: fields.answer.checked, lat: at.lat, lon: at.lon, 'default': fields['default'].checked,
       igate: edited >= 0 && !!list()[edited].igate };
+    var before = edited >= 0 && list()[edited].gps || '';
+    entry.gps = fields.gps.checked ? gps.id : before === gps.id ? '' : before;  // cudzego wyboru nie kasujemy
     var items = list();
     if (entry['default']) items.forEach(function (x) { x['default'] = false; });  // domyślny jest jeden
     if (edited < 0) items.push(entry); else items[edited] = entry;
