@@ -87,8 +87,8 @@ window.Dzwieki = function (env) {
     $('dzwiek-info').textContent = note.join(' ');
   }
 
-  function save() {
-    localStorage.setItem('dzwieki', JSON.stringify(options));
+  function save(field) {
+    Pomoc.later(field, 'dzwieki', JSON.stringify(options));
     draw();
   }
 
@@ -99,10 +99,10 @@ window.Dzwieki = function (env) {
   }
 
   KINDS.forEach(function (k) {
-    $('dzwiek-' + k).onchange = function () { options[k] = this.checked; if (k === 'wiadomosc' && options.biuletyn === undefined) options.biuletyn = !this.checked; save(); };
-    $('dzwiek-tlo-' + k).onchange = function () { (options.tlo = options.tlo || {})[k] = this.checked; save(); };
+    $('dzwiek-' + k).onchange = function () { options[k] = this.checked; if (k === 'wiadomosc' && options.biuletyn === undefined) options.biuletyn = !this.checked; save(this); };
+    $('dzwiek-tlo-' + k).onchange = function () { (options.tlo = options.tlo || {})[k] = this.checked; save(this); };
   });
-  $('dzwiek-wyjscie').onchange = function () { options.glosniczek = this.value === 'glosniczek'; save(); };
+  $('dzwiek-wyjscie').onchange = function () { options.glosniczek = this.value === 'glosniczek'; save(this); };
   KINDS.forEach(function (k) { $('dzwiek-test-' + k).onclick = function () { send(k); }; });
   $('set-dzwieki').addEventListener('toggle', ask);
   ask();

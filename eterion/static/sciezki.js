@@ -92,7 +92,7 @@ window.Sciezki = function (app) {
         b.onclick = function () {
           var input = field.input;
           input.value = item.path;
-          if (input.oninput) input.oninput();
+          input.dispatchEvent(new Event('input', { bubbles: true }));  // jak wpisanie z klawiatury
           close();
         };
         row.appendChild(b);

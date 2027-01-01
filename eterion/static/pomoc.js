@@ -8,6 +8,17 @@ window.Pomoc = (function () {
     if (text !== undefined && text !== null) e.textContent = text;
     return e;
   }
+  // krzyżyk w rogu okienka, chmurki i belki: ten sam rysunek i rozmiar (klasa rog)
+  var CROSS = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-zamknij"/></svg>';
+  function shutButton(action) {
+    var b = el('button', 'rog zamyka');
+    b.type = 'button';
+    b.title = Jezyk.t('Zamknij');
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = CROSS;  // stały napis
+    b.onclick = action;
+    return b;
+  }
   function spin(text) {
     var p = el('p', 'empty');
     p.appendChild(el('i', 'spin'));
@@ -148,15 +159,26 @@ window.Pomoc = (function () {
     button.classList.add('nadaje');
     setTimeout(function () { button.classList.remove('nadaje'); }, 2000);
   }
-  // Wybory z sekcji mapy w Ustawieniach działają od razu, ale na stałe zapisuje je dopiero „Zapisz” swojej sekcji
-  var waiting = {};  // klucz pamięci przeglądarki: [pole, wartość]
+  // Wybory w Ustawieniach widać od razu, ale na stałe zapisuje je dopiero „Zapisz” swojej sekcji
+  var waiting = {};  // klucz pamięci przeglądarki: [pole, wartość]; z trzecim elementem zamiast pamięci zapisuje funkcja
   function later(field, key, value) { waiting[key] = [field, value]; }
   function kept(key) { return key in waiting ? waiting[key][1] : localStorage.getItem(key); }
   function keysIn(section) { return Object.keys(waiting).filter(function (k) { return section.contains(waiting[k][0]); }); }
+  function task(field, key, run) { waiting[key] = [field, null, run]; }  // run oddaje obietnicę
+  function store(key, value) { delete waiting[key]; localStorage.setItem(key, value); }  // zapis od razu, np. z przycisku na mapie
+  // obietnica: nieudane zapisy czekają dalej
   function commit(section) {
-    keysIn(section).forEach(function (k) { localStorage.setItem(k, waiting[k][1]); delete waiting[k]; });
+    return Promise.all(keysIn(section).map(function (k) {
+      var entry = waiting[k];
+      if (!entry[2]) return store(k, entry[1]);
+      return entry[2]().then(function () { if (waiting[k] === entry) delete waiting[k]; });
+    }));
   }
   function waits(section) { return keysIn(section).length > 0; }
-  return { later: later, kept: kept, commit: commit, waits: waits, ETERION: 'Eterion APRS', $: $, el: el, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
+  // telefon albo tablet: strona z dostępu zdalnego na ekranie dotykowym
+  function phone() {
+    return document.documentElement.classList.contains('z-telefonu') && (navigator.maxTouchPoints > 1 || /Mobi|Android/.test(navigator.userAgent));
+  }
+  return { phone: phone, later: later, task: task, store: store, kept: kept, commit: commit, waits: waits, ETERION: 'Eterion APRS', $: $, el: el, CROSS: CROSS, shutButton: shutButton, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
     redBolt: redBolt, twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape, steps: steps };
 }());

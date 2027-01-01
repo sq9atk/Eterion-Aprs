@@ -56,6 +56,7 @@ GET = {
     '/api/paths': '_get_paths',
     '/api/composed': '_get_composed',
     '/map.pmtiles': '_get_map',
+    '/wyglad.js': '_get_look',
 }
 GET_UNDER = (  # reszta adresu jest argumentem metody
     ('/api/frames/', '_get_frames'),
@@ -351,6 +352,13 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, body, 'application/javascript; charset=utf-8')
 
     # --- GET: program z radiem ---
+
+    def _get_look(self):
+        """Motyw i kolory mapy z ustawień, a za nimi skrypt, który je zakłada, zanim strona się pokaże."""
+        look = dict((k, self.server.engine.config[k]) for k in ('theme', 'map_tone'))
+        with open(os.path.join(STATIC, 'wyglad.js'), 'rb') as f:
+            body = 'window.zapisanyWyglad = {};\n'.format(json.dumps(look)).encode('utf-8') + f.read()
+        self._send(200, body, 'application/javascript; charset=utf-8')
 
     def _get_state(self):
         self._send(200, dict(

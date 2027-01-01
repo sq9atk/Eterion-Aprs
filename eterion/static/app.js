@@ -112,7 +112,7 @@
   }
   function isRadio(s) { return !!s.own || !!s.heard.radio; }
   // „z ostatnich”: jeden wybór dla mapy, listy stacji i ramek; pusty pokazuje wszystko, co program pamięta
-  var period = +localStorage.getItem('okres') || 0;
+  var savedPeriod = localStorage.getItem('okres'), period = savedPeriod === null ? 30 : +savedPeriod || 0;
   function recent(ts) { return !period || now() - ts <= period * 60; }
   function heardShown(s) { return isRadio(s) && $('show-radio').checked || !!s.heard.aprsis && $('show-aprsis').checked; }
   function shown(s) { return !!s.own || recent(s.ts) && heardShown(s); }
@@ -134,78 +134,27 @@
   // są w jednym okienku, otwieranym z Ustawień → Interfejs i Ustawień → Mapa.
   // klucz, nazwa, co obejmuje
   var SCALE_ROWS = {
-    interface: [['t', Jezyk.t('Tekst'), Jezyk.t('litery w panelu')], ['j', Jezyk.t('Listy'), Jezyk.t('stacje, depesze, ramki itd.')], ['u', Jezyk.t('Elementy'), Jezyk.t('przyciski i ikony')], ['s', Jezyk.t('Odstępy'), Jezyk.t('marginesy')],
-      ['g', Jezyk.t('Górna belka'), ''], ['b', Jezyk.t('Pasek statusu'), '']],
-    map: [['a', Jezyk.t('Ikony stacji'), ''], ['c', Jezyk.t('Znaki'), Jezyk.t('przy ikonach')], ['h', Jezyk.t('Chmurki'), Jezyk.t('po kliknięciu stacji')],
-      ['l', Jezyk.t('Ślady'), Jezyk.t('linie i kropki trasy')], ['n', Jezyk.t('Nazwy'), Jezyk.t('miejscowości i ulice')], ['z', Jezyk.t('Lokatory'), Jezyk.t('napisy na siatce')], ['p', Jezyk.t('Przyciski'), Jezyk.t('na mapie')], ['k', Jezyk.t('Skala'), Jezyk.t('kilometry i mile')],
+    interface: [['t', Jezyk.t('Rozmiar tekstu'), Jezyk.t('panel, listy, chmurki i skala mapy')], ['s', Jezyk.t('Odstępy'), Jezyk.t('marginesy')], ['u', Jezyk.t('Elementy'), Jezyk.t('przyciski, ikony i belki')]],
+    map: [['a', Jezyk.t('Ikony stacji'), Jezyk.t('razem ze znakami')], ['z', Jezyk.t('Lokatory'), Jezyk.t('napisy na siatce')],
       ['d', Jezyk.t('Detale'), Jezyk.t('więcej lub mniej dróg i nazw, na końcu tereny i wody')]]
   };
-  function sizes(from) {  // od podanych procent do 200, co 5
-    var out = [];
-    for (var n = from; n <= 250; n += 5) out.push(n / 100);
-    return out;
-  }
-  var scales = {}, SCALES = {};
-  // tyle naprawdę znaczy „100%” w każdej kontrolce (wygląd, który Izera wybrał(a) 26.12.2026)
-  var BASE = { t: 0.8, j: 1, u: 0.8, s: 0.9, g: 1, b: 0.9, a: 1, c: 0.85, h: 0.8, l: 1, n: 0.95, z: 1, p: 1.1, k: 1 };
-  var real = {};  // wielkości po przeliczeniu przez BASE; z nich rysują strona i mapa
-  function usual(k) { return k === 'd' ? 0 : 1; }  // „Detale” to nie procent, tylko ile więcej albo mniej
-  Object.keys(SCALE_ROWS).forEach(function (place) {
-    SCALE_ROWS[place].forEach(function (row) {
-      scales[row[0]] = usual(row[0]);
-      SCALES[row[0]] = row[0] === 'd' ? [-2, -1, 0, 1, 2, 3] : sizes({ s: 25, u: 80, g: 55, k: 50 }[row[0]] || 70);
-    });
-  });
-  var TEXT = 1.3;  // tyle razy większy od projektowego jest tekst przy „100%” w kontrolce
+  // wybór, przeliczanie i zmienne stylu są w wymiary.js, bo strona potrzebuje ich przed narysowaniem
+  var scales = Wymiary.scales, real = Wymiary.real, usual = Wymiary.usual, textSize = Wymiary.textSize;
   // Rodzaj mapy (z mapa.js, setBase): „wektor” i „prosta” rysujemy sami, „plik” i „osm” to gotowe kafelki.
-  // Te z internetu mają nazwy w obrazku, więc „Nazwy” na nich są zablokowane (100%), a „Detale” działają na rysowanych przez nas.
+  // „Detale” działają na rysowanych przez nas.
   var mapKind = 'prosta';
   function choices(k) {
-    if (k === 'n' && mapKind === 'osm') return [];
-    if (k !== 'd' || mapKind === 'wektor') return SCALES[k];
-    return mapKind === 'prosta' ? SCALES.d.slice(0, -1) : [];  // tereny i wody z +3 rysuje tylko wektorowa
+    if (k !== 'd' || mapKind === 'wektor') return Wymiary.choices[k];
+    return mapKind === 'prosta' ? Wymiary.choices.d.slice(0, -1) : [];  // tereny i wody z +3 rysuje tylko wektorowa
   }
   function scaleOf(k) {  // wybór z innej mapy, przełożony na to, co da się na tej
-    if (k === 'd' && mapKind === 'prosta') return Math.min(2, scales.d);
-    return k === 'n' && mapKind === 'osm' ? 1 : scales[k];
+    return k === 'd' && mapKind === 'prosta' ? Math.min(2, scales.d) : scales[k];
   }
-  function measure() { Object.keys(scales).forEach(function (k) { real[k] = k === 'd' ? scaleOf(k) : scaleOf(k) * BASE[k]; }); }
-  function textSize() { return real.t * TEXT; }
-  function mapSize() { return real.n * TEXT; }  // nazwy samej mapy
   function applyScales() {
-    measure();
-    var root = document.documentElement;
-    function set(name, value) { root.style.setProperty(name, value); }
-    set('--t', textSize());
-    set('--u', real.u);
-    set('--mi', real.a);              // ikony stacji
-    set('--ct', real.c * TEXT);       // znaki przy ikonach
-    set('--du', real.h);              // chmurki
-    set('--dt', real.h * TEXT);
-    set('--lu', real.l);              // ślady
-    set('--lk', real.z);              // napisy lokatorów na siatce
-    set('--pu', real.p);              // przyciski mapy
-    set('--ku', real.k);              // podziałka km/mile
-    set('--gu', real.g);              // górna belka
-    set('--bu', real.b);              // pasek statusu
-    set('--lt', textSize() * real.j);   // wszystkie listy, depesze i monitor: względem „Tekstu”
-    // małe okno: układ sam się zwęża (klasa „ciasne”), a „Odstępy” działają dodatkowo na tym
-    var tight = matchMedia('(max-width: 820px), (max-height: 540px)').matches;
-    root.classList.toggle('ciasne', tight);
-    root.classList.toggle('zwarte', matchMedia('(max-width: 1100px), (max-height: 650px)').matches);  // pierwszy stopień
-    root.classList.toggle('mini', matchMedia('(max-width: 520px), (max-height: 420px)').matches);  // trzeci stopień
-    set('--s', tight ? real.s / 2 : real.s);
-    var m = Math.max(textSize(), real.u);
-    set('--m', m);
-    // panel boczny rośnie razem z napisami, ale nie zabiera mapie więcej niż 55% okna
-    set('--ms', Math.min(m, Math.max(1, innerWidth * 0.55 / 375)));
-    root.classList.toggle('ostre-ikony', real.u > 1 || real.a > 1);  // powiększone ikony biorą dokładniejszy arkusz
+    Wymiary.apply();
+    real.d = scaleOf('d');
   }
-  function storeKey(k) { return 'skala3-' + k; }  // nowa nazwa: dawne procenty liczyły się od innego 100%
-  Object.keys(scales).forEach(function (k) {
-    var saved = parseFloat(localStorage.getItem(storeKey(k)));
-    if (SCALES[k].indexOf(saved) >= 0) scales[k] = saved;
-  });
+  var storedScales = Object.assign({}, scales);
   applyScales();
 
   // przy dużym powiększeniu pasek chowa mniej ważne pola, żeby reszta została w oknie
@@ -215,6 +164,9 @@
     for (var i = 0; i < boxes.length && bar.scrollWidth > bar.clientWidth; i++) boxes[i].classList.add('ciasno');
   }
   function showScales() {
+    Object.keys(SCALE_ROWS).forEach(function (name) {
+      $(name + '-save').disabled = SCALE_ROWS[name].every(function (row) { return scales[row[0]] === storedScales[row[0]]; });
+    });
     Object.keys(scales).forEach(function (k) {
       var able = choices(k), at = able.indexOf(scaleOf(k));
       $('scale-' + k).textContent = k === 'd' ? (scaleOf(k) > 0 ? '+' : '') + scaleOf(k) : Math.round(scaleOf(k) * 100) + '%';
@@ -222,8 +174,6 @@
       $('scale-' + k + '-less').disabled = at <= 0;
       $('scale-' + k + '-more').disabled = at === able.length - 1;
     });
-    scaleNote('n', mapKind === 'osm' && Jezyk.t('na tej mapie zablokowane'),
-      Jezyk.t('Na mapach OpenStreetMap nazwy są w gotowych obrazkach, więc powiększenie powiększyłoby całą mapę i ją rozmyło. Na innych mapach zmieniają się co 5%.'));
     scaleNote('d', !choices('d').length && Jezyk.t('tylko mapa prosta i wektorowa'),
       Jezyk.t('Ta mapa to gotowe obrazki. „Detale” działają na mapie prostej i wektorowej.'));
   }
@@ -243,7 +193,10 @@
     placeSizes.forEach(function (place) { place(); });
   }
   // zmiany widać od razu, ale zapisuje je dopiero „Zapisz” w okienku, każde swoje
-  function storeScales(rows) { rows.forEach(function (row) { localStorage.setItem(storeKey(row[0]), scales[row[0]]); }); }
+  function storeScales(rows) {
+    rows.forEach(function (row) { localStorage.setItem(Wymiary.storeKey(row[0]), storedScales[row[0]] = scales[row[0]]); });
+    showScales();
+  }
   function setScale(k, value) {
     if (value === undefined || value === scales[k]) return;
     scales[k] = value;
@@ -284,10 +237,11 @@
 
   var mapa = window.Mapa({
     stations: function () { return stations; }, station: station, config: function () { return config; }, selected: function () { return selected; }, mapState: function () { return mapState; },
-    scales: real, mapSize: mapSize, textSize: textSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown, heardShown: heardShown,
+    look: function () { return { map: field('map').value, map_tone: field('map_tone').value, theme: field('theme').value }; },  // także wybrane, a niezapisane
+    scales: real, mapSize: Wymiary.mapSize, textSize: textSize, now: now, ago: ago, stamp: stamp, distance: distance, isRadio: isRadio, shown: shown, heardShown: heardShown,
     heardText: heardText, motionText: motionText, weatherText: weatherText, takesMessages: takesMessages, asks: asks,
     select: select, openSettings: openSettings,
-    openChat: function (name) { depesze.open(name); }, ask: function (name) { zapytania.open(name); },
+    openChat: function (name) { depesze.write(name); }, ask: function (name) { zapytania.open(name); },
     useKind: function (kind) {
       if (kind === mapKind) return;
       mapKind = kind;
@@ -302,11 +256,13 @@
 
   var split = $('split'), rootStyle = document.documentElement.style, splitQueued = null;
   function stacked() { return matchMedia('(orientation: portrait)').matches; }  // okno wyższe niż szersze
-  // Podział to udział w oknie, więc przy zmianie jego rozmiaru obie części zmieniają się proporcjonalnie.
-  // Domyślnie panel ma 375 px przy oknie na cały ekran
-  rootStyle.setProperty('--side-base', Math.min(50, 37500 / screen.width) + '%');
   function mainSize() { return stacked() ? split.parentNode.clientHeight : split.parentNode.clientWidth; }
   function sideName() { return stacked() ? '--side-h' : '--side'; }
+  function markSplit() {  // schowana mapa albo panel: kreska ma większe pole chwytania (style.css)
+    var share = rootStyle.getPropertyValue(sideName()).trim();
+    split.classList.toggle(swapped() ? 'bez-panelu' : 'bez-mapy', share === '100%');
+    split.classList.toggle(swapped() ? 'bez-mapy' : 'bez-panelu', share === '0%');
+  }
   function setSplit(size) {  // piksele, null przywraca podział domyślny
     var name = sideName(), full = mainSize();
     if (size === null) {
@@ -319,37 +275,52 @@
       rootStyle.setProperty(name, value);
       localStorage.setItem('podzial' + name, value);
     }
+    markSplit();
     map.invalidateSize({ pan: false });
   }
   function sideSize() { var r = document.querySelector('aside').getBoundingClientRect(); return stacked() ? r.height : r.width; }
   ['--side', '--side-h'].forEach(function (name) {
     var saved = localStorage.getItem('podzial' + name);
-    if (!saved) return;
-    if (saved.slice(-1) === '%') rootStyle.setProperty(name, saved);
-    else if (name === sideName()) setSplit(+saved);  // dawny zapis w pikselach
+    if (saved && saved.slice(-1) !== '%' && name === sideName()) setSplit(+saved);  // dawny zapis w pikselach, nowy czyta wymiary.js
   });
   // zamiana stron: panel przed mapą (z lewej, a w wysokim oknie na górze)
   function swapped() { return document.documentElement.classList.contains('zamienione'); }
   function showSwap() {
-    $('zamiana').checked = localStorage.getItem('zamiana') === '1';
+    $('zamiana').checked = Pomoc.kept('zamiana') === '1';
     document.documentElement.classList.toggle('zamienione', $('zamiana').checked);
+    markSplit();
     map.invalidateSize({ pan: false });
   }
   // filtry nad listami mogą stać w miejscu przy przewijaniu
   function showPinned() {
-    $('przypnij').checked = localStorage.getItem('przypnij') === '1';
+    $('przypnij').checked = Pomoc.kept('przypnij') === '1';
     document.documentElement.classList.toggle('przypiete', $('przypnij').checked);
   }
   $('przypnij').onchange = function () {
-    localStorage.setItem('przypnij', this.checked ? '1' : '0');
+    Pomoc.later(this, 'przypnij', this.checked ? '1' : '0');
     showPinned();
   };
   showPinned();
   $('zamiana').onchange = function () {
-    localStorage.setItem('zamiana', this.checked ? '1' : '0');
+    Pomoc.later(this, 'zamiana', this.checked ? '1' : '0');
     showSwap();
   };
   showSwap();
+  window.addEventListener('resize', markSplit);  // po obróceniu telefonu obowiązuje drugi podział
+  // w telefonie pasek statusu można schować, żeby mapa i listy miały więcej miejsca
+  function showStatusBar() {
+    document.documentElement.classList.toggle('bez-paska', $('bez-paska').checked);
+    map.invalidateSize({ pan: false });
+  }
+  if (Pomoc.phone()) {
+    $('bez-paska').parentNode.hidden = false;
+    $('bez-paska').checked = localStorage.getItem('bez-paska') !== '0';
+    $('bez-paska').onchange = function () {
+      Pomoc.later(this, 'bez-paska', this.checked ? '1' : '0');
+      showStatusBar();
+    };
+    showStatusBar();
+  }
   // Przeciąganie: start, move i stop dostają miejsce wskaźnika (clientX, clientY).
   // Mysz i dotyk osobno, bo WebKit z Ubuntu 16.04 nie zna zdarzeń pointer
   function draggable(handle, start, move, stop) {
@@ -368,44 +339,39 @@
       ['mouseup', 'touchend', 'touchcancel'].forEach(function (k) { document.addEventListener(k, stopped); });
     };
   }
-  draggable(split, function () { document.body.classList.add('splitting'); }, function (p) {
+  // Stuknięcia kreski liczymy sami, bo przeciąganie zabiera dotykowi zwykłe kliknięcia. Dwa chowają mapę, następne dwa
+  // panel, a kolejne wracają do podziału sprzed schowania. Sama kreska zostaje zawsze
+  var grabbed = null, lastTap = 0, shareBefore = null;
+  function foldNext() {
+    var full = mainSize(), bar = stacked() ? split.offsetHeight : split.offsetWidth, side = sideSize();
+    if (side >= full - bar - 2) setSplit(0);
+    else if (side > 2) {
+      shareBefore = side / full;
+      setSplit(full);
+    } else setSplit(shareBefore === null ? null : shareBefore * full);
+  }
+  function tapped() {
+    var second = Date.now() - lastTap < 500;
+    lastTap = second ? 0 : Date.now();
+    if (second) foldNext();
+  }
+  draggable(split, function (p) {
+    grabbed = { x: p.clientX, y: p.clientY };
+    document.body.classList.add('splitting');
+  }, function (p) {
+    if (grabbed && Math.abs(p.clientX - grabbed.x) < 6 && Math.abs(p.clientY - grabbed.y) < 6) return;  // drgnięcie palca to jeszcze nie przeciąganie
+    grabbed = null;
     var r = split.parentNode.getBoundingClientRect();
     if (splitQueued === null) requestAnimationFrame(function () { setSplit(splitQueued); splitQueued = null; });
     if (stacked()) splitQueued = (swapped() ? p.clientY - r.top : r.bottom - p.clientY) - 5;
     else splitQueued = (swapped() ? p.clientX - r.left : r.right - p.clientX) - 3;
-  }, function () { document.body.classList.remove('splitting'); });
-  split.ondblclick = function () { setSplit(null); };
+  }, function () {
+    document.body.classList.remove('splitting');
+    if (grabbed) tapped(); else lastTap = 0;
+  });
   split.onkeydown = function (e) {
     var step = { ArrowLeft: 20, ArrowUp: 20, ArrowRight: -20, ArrowDown: -20 }[e.key];
     if (step) { e.preventDefault(); setSplit(sideSize() + (swapped() ? -step : step)); }
-  };
-
-  // --- wysokość pola depeszy: od 2 wierszy do 70% okna, uchwyt nad polem ---
-
-  var rowsGrip = $('chat-rows'), rowsFrom = null;
-  function chatLines() { return +rootStyle.getPropertyValue('--wiersze') || 2; }
-  function chatLine() { return parseFloat(getComputedStyle($('chat-send').elements.text).lineHeight) || 20; }
-  function setChatLines(n) {
-    var list = $('messages'), field = $('chat-send').elements.text, atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 5;
-    // najwyżej tyle, żeby pod spodem zostały przyciski; przy schowanej rozmowie pilnuje tego sam styl
-    var room = Math.min(innerHeight * .7, field.offsetHeight ? field.offsetHeight + list.clientHeight : Infinity);
-    n = Math.max(2, Math.min(Math.floor(room / chatLine() - 1), Math.round(n) || 2));
-    rootStyle.setProperty('--wiersze', n);
-    localStorage.setItem('wiersze-depeszy', n);
-    if (atEnd) list.scrollTop = list.scrollHeight;  // ostatnia chmurka nie chowa się pod wyższym polem
-  }
-  setChatLines(localStorage.getItem('wiersze-depeszy'));
-  draggable(rowsGrip, function (p) {
-    rowsFrom = { y: p.clientY, lines: chatLines(), line: chatLine() };
-    document.body.classList.add('rowing');
-  }, function (p) {
-    var n = rowsFrom.lines + (rowsFrom.y - p.clientY) / rowsFrom.line;
-    if (Math.round(n) !== chatLines()) setChatLines(n);
-  }, function () { document.body.classList.remove('rowing'); });
-  rowsGrip.ondblclick = function () { setChatLines(2); };
-  rowsGrip.onkeydown = function (e) {
-    var step = { ArrowUp: 1, ArrowDown: -1 }[e.key];
-    if (step) { e.preventDefault(); setChatLines(chatLines() + step); }
   };
 
   // --- okienka: przesuwanie za nagłówek albo czterostrzałkę, rozmiar za rogi i zamykanie krzyżykiem ---
@@ -414,6 +380,7 @@
   // żeby „+” w „Oknie ustawień” nie uciekał spod kursora, gdy okienko rośnie. Zwraca funkcję, która ustawia je od nowa.
   // Który róg okienka jest pod kursorem albo palcem ('nw', 'ne', 'sw', 'se' albo '')
   function corner(box, p) {
+    if (p.target.closest && p.target.closest('.na-ekran')) return '';  // mapka rozciągnięta na cały ekran przykrywa rogi
     var r = box.getBoundingClientRect(), near = p.identifier !== undefined ? 28 : 14;
     var v = p.clientY - r.top < near ? 'n' : r.bottom - p.clientY < near ? 's' : '';
     var h = p.clientX - r.left < near ? 'w' : r.right - p.clientX < near ? 'e' : '';
@@ -462,15 +429,9 @@
       box.style.right = Math.max(0, Math.min(innerWidth - r.width, to.right)) + 'px';
       box.style.top = Math.max(0, Math.min(innerHeight - r.height, to.top)) + 'px';
     }
-    var arrows = el('span', 'move');  // czterostrzałka w rogu; nagłówek działa tak samo
+    if (close) box.appendChild(Pomoc.shutButton(function () { close.click(); }));  // robi to samo, co przycisk zamykający okienko
+    var arrows = el('span', 'rog');  // czterostrzałka w rogu; nagłówek działa tak samo
     if (bar) bar.insertBefore(arrows, bar.lastChild); else box.appendChild(arrows);
-    if (close) {  // krzyżyk robi to samo, co przycisk zamykający okienko
-      var cross = box.appendChild(el('button', 'shut', '✕'));
-      cross.type = 'button';
-      cross.title = Jezyk.t('Zamknij');
-      cross.setAttribute('aria-label', cross.title);
-      cross.onclick = function () { close.click(); };
-    }
     arrows.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-przesun"/></svg>';
     [title, arrows].forEach(function (handle) {
       handle.classList.add('grip');
@@ -491,7 +452,7 @@
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['mode', 'image', 'send', 'chat', 'query', 'packets', 'photo', 'beacon', 'paths'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  ['mode', 'image', 'picks', 'send', 'chat', 'write', 'query', 'packets', 'photo', 'beacon', 'bulletin', 'paths'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
   var marks = document.querySelector('.bookmarks'), marksHead = marks.querySelector('.head');
   movable(marks, null, marksHead.querySelector('b'), marksHead);
 
@@ -527,7 +488,7 @@
     Pomoc.onEscape(3, function () { return sizesOpen(name); }, close);
     $(name + '-save').onclick = function () {
       storeScales(SCALE_ROWS[name]);
-      confirmSaved($(name + '-saved'));
+      saved(box);
     };
   });
 
@@ -578,11 +539,7 @@
     schedule();
     tellView();
     if (name === 'console') readConsole(true);
-    if (name === 'bulletins') {
-      if (!bulletinForm.path.value && config) bulletinForm.path.value = config.path;
-      bulletinPaths.close();
-      drawBulletins();
-    }
+    if (name === 'bulletins') drawBulletins();
     if (name === 'settings') showSpammers();
     if (name === 'compose') kreator.open();
     else if (from === 'compose') kreator.close();
@@ -765,10 +722,9 @@
 
   function drawWeather() {
     if (tab !== 'weather') return;
-    var find = $('search').value.trim().toUpperCase();
     var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.weather; });
     var text = $('weather-text').value;
-    var list = all.filter(function (s) { return (s.own || recent(s.weather_ts || s.ts)) && matches(s.name, find) && (!text || matches([s.name, s.comment || ''].concat(s.weather.temperature === undefined ? [] : num(s.weather.temperature) + ' °C', weatherLines(s.weather)).join('\n'), text)); });
+    var list = all.filter(function (s) { return (s.own || recent(s.weather_ts || s.ts)) && (!text || matches([s.name, s.comment || ''].concat(s.weather.temperature === undefined ? [] : num(s.weather.temperature) + ' °C', weatherLines(s.weather)).join('\n'), text)); });
     list.sort(function (a, b) { return (b.weather_ts || b.ts) - (a.weather_ts || a.ts); });
     var used = Object.create(null);
     place($('weather'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = weatherRow(s)); }), weatherRows, used);
@@ -803,10 +759,9 @@
 
   function drawTelemetry() {
     if (tab !== 'telemetry') return;
-    var find = $('search').value.trim().toUpperCase();
     var all = Object.keys(stations).map(function (k) { return stations[k]; }).filter(function (s) { return !!s.telemetry; });
     var text = $('telemetry-text').value;
-    var list = all.filter(function (s) { return (s.own || recent(s.telemetry_ts || s.ts)) && matches(s.name, find) && (!text || matches([s.name, s.tdef && s.tdef.title || ''].concat(telemetryLines(s)).join('\n'), text)); });
+    var list = all.filter(function (s) { return (s.own || recent(s.telemetry_ts || s.ts)) && (!text || matches([s.name, s.tdef && s.tdef.title || ''].concat(telemetryLines(s)).join('\n'), text)); });
     list.sort(function (a, b) { return (b.telemetry_ts || b.ts) - (a.telemetry_ts || a.ts); });
     var used = Object.create(null);
     place($('telemetry'), list.slice(0, LIST_LIMIT).map(function (s) { return (used[s.name] = telemetryRow(s)); }), telemetryRows, used);
@@ -1050,7 +1005,7 @@
 
   function writeButton(box, name, text) {
     if (!name || config && name === config.call) return;
-    box.appendChild(el('button', 'main write-top', text || Jezyk.t('Wyślij depeszę'))).onclick = function () { depesze.open(name); };
+    box.appendChild(el('button', 'main write-top', text || Jezyk.t('Wyślij depeszę'))).onclick = function () { depesze.write(name); };
   }
   // karta stacji wysłana depeszą; format czyta `cardLink` w depesze.js, więc słowa „Stacja” nie tłumaczymy
   function cardText(s) {
@@ -1199,7 +1154,7 @@
     Jezyk.t('łódź, drugi pojazd'), Jezyk.t('samochód'), Jezyk.t('bramka internetowa'), Jezyk.t('balon, samolot'), Jezyk.t('lokalizator'), Jezyk.t('stacja pogodowa'), Jezyk.t('ciężarówka'), Jezyk.t('dodatkowa')];
   function callFields(call, ssid) {
     SSID.forEach(function (about, n) {
-      var option = ssid.appendChild(el('option', '', (n ? '-' + n : Jezyk.t('brak')) + ', ' + about));
+      var option = ssid.appendChild(el('option', '', (n || Jezyk.t('brak')) + ' - ' + about));
       option.value = n || '';
     });
     // wpisany w całości „SP3ABC-7” rozchodzi się na oba pola
@@ -1207,8 +1162,6 @@
   }
   callFields(field('call'), field('ssid'));
   // Każda sekcja z polami zapisuje się osobno. Zmieniona i niezapisana („zmienione”) zachowuje wpisane wartości.
-  var LOOK = ['map', 'map_tone', 'theme', 'lang'];  // działają i zapisują się od razu po wyborze, więc nie czekają na „Zapisz”
-  function sectionOf(name) { return $('tab-settings').querySelector('[name="' + name + '"]').closest('details'); }
   function namesIn(section) {
     var all = Array.prototype.map.call(section.querySelectorAll('[name]'), function (f) { return f.name; });
     return all.filter(function (n, i) { return all.indexOf(n) === i && n !== 'ssid'; });  // SSID to część znaku
@@ -1218,14 +1171,12 @@
     return at[1] ? c[at[0]][at[1]] : c[name];
   }
   function unsaved() { return Array.prototype.slice.call(document.querySelectorAll('#tab-settings .zmienione')); }
-  function say(section, text, kind) {
-    var note = section.querySelector('.zapis output');
-    note.className = kind || '';
-    note.textContent = text && Jezyk.t(text);
-  }
-  function mark(section) {
-    section.classList.add('zmienione');
-    say(section, 'Niezapisane zmiany', 'uwaga');
+  function say(section, text) { section.querySelector('.zapis').textContent = text && Jezyk.t(text); }
+  function mark(section, on) {
+    if (on) section.classList.remove('zapisane');
+    section.classList.toggle('zmienione', on);
+    section.querySelector('.zapisz').disabled = !on;
+    say(section, '');
   }
   function fillSettings() {
     Array.prototype.forEach.call(document.querySelectorAll('#tab-settings .section:not(.zmienione)'), function (section) {
@@ -1265,57 +1216,43 @@
     if (!picking && !$('set-stacja').classList.contains('zmienione')) pickNote('');  // pozycja zapisana, przypomnienie zbędne
     unsaved().forEach(function (section) {
       var other = namesIn(section).some(function (name) { return setting(old, name) !== setting(c, name); });
-      if (other) say(section, 'Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.', 'bad');
+      if (other) say(section, 'Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.');
     });
     mapa.setBase();
     refresh();
   }
-  function confirmSaved(note) {
-    var text = note.textContent = Jezyk.t('Zapisano');
-    setTimeout(function () { if (note.textContent === text) note.textContent = ''; }, 3000);  // nie ścieramy nowszego napisu
-  }
+  // przez chwilę „✓ Zapisano” przy „Zapisz” sekcji albo okienka
   function saved(section) {
-    say(section, '');
-    confirmSaved(section.querySelector('.zapis output'));
+    section.classList.add('zapisane');
+    clearTimeout(section.savedTimer);
+    section.savedTimer = setTimeout(function () { section.classList.remove('zapisane'); }, 3000);
   }
-  function saveSection(section, data) {
-    api('/api/config', data || readSection(section)).then(function (c) {
-      if (!data) Pomoc.commit(section);  // `data` to sam wygląd: reszta sekcji czeka dalej na „Zapisz”
-      section.classList.remove('zmienione');
-      useConfig(c);
-      if (Pomoc.waits(section)) mark(section); else saved(section);
-    }, function (e) { say(section, e.message, 'bad'); });
+  function saveSection(section) {
+    var names = namesIn(section);
+    // nowy język przeładowuje stronę: potwierdzenie pokaże się po niej
+    if (names.indexOf('lang') >= 0 && field('lang').value !== config.lang) sessionStorage.setItem('zapisano', section.id);
+    Pomoc.commit(section).then(function () { return names.length ? api('/api/config', readSection(section)) : null; }).then(function (c) {
+      mark(section, Pomoc.waits(section));
+      if (c) useConfig(c);
+      saved(section);
+    }).then(null, function (e) { sessionStorage.removeItem('zapisano'); say(section, e.message); section.scrollIntoView(); });  // błąd stoi pod tytułem
   }
+  // Pole z nazwą to ustawienie programu, a bez nazwy czeka na zapis, gdy samo się zgłosiło (Pomoc.later, Pomoc.task)
   $('tab-settings').oninput = $('tab-settings').onchange = function (e) {
-    var t = e.target, section = t.closest('details');
-    if (t.name) { if (LOOK.indexOf(t.name) < 0) mark(section); return; }
-    // w sekcjach mapy wybór widać od razu, ale czeka na „Zapisz”; rzeźba terenu zapisuje się sama, jak na mapie
-    if (/^set-mapa-/.test(section.id) && t.id !== 'cieniowanie' && (t.type === 'checkbox' || t.tagName === 'SELECT')) { mark(section); return; }
-    // ptaszki i listy bez nazwy zapisują się same od razu po kliknięciu: zostaje to potwierdzić
-    if (e.type === 'change' && (t.type === 'checkbox' || t.tagName === 'SELECT') && section.querySelector('.zapis button') && !section.classList.contains('zmienione')) saved(section);
+    var section = e.target.closest('details');
+    if (e.target.name || Pomoc.waits(section)) mark(section, true);
   };
   $('tab-settings').onsubmit = function (e) { e.preventDefault(); };
   $('tab-settings').onkeydown = function (e) {
     if (e.key === 'Enter' && e.target.name && e.target.tagName === 'INPUT') { e.preventDefault(); saveSection(e.target.closest('details')); }
   };
-  Array.prototype.forEach.call(document.querySelectorAll('#tab-settings .zapis button'), function (b) {
-    // w sekcji bez pól formularza wszystko zapisało się już przy kliknięciu, więc zostaje samo potwierdzenie
-    b.onclick = function () {
-      var section = b.closest('details');
-      if (namesIn(section).length) { saveSection(section); return; }
-      Pomoc.commit(section);
-      section.classList.remove('zmienione');
-      saved(section);
-    };
+  // kliknięcie przycisku na belce nie zwija ani nie rozwija sekcji
+  $('tab-settings').addEventListener('click', function (e) { if (e.target.closest('summary button')) e.preventDefault(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#tab-settings .zapisz'), function (b) {
+    b.onclick = function () { saveSection(b.closest('details')); };
   });
-  // zapisuje sam wygląd: niezapisane zmiany w sekcjach zostają, jak były
-  function saveLook() {
-    var data = JSON.parse(JSON.stringify(config)), name = this.name;
-    delete data.beacons;
-    LOOK.forEach(function (k) { data[k] = field(k).value; });
-    saveSection(sectionOf(name), data);
-  }
-  LOOK.forEach(function (k) { field(k).onchange = saveLook; });
+  // motyw i mapę widać od razu po wyborze, jeszcze przed zapisaniem
+  ['map', 'map_tone', 'theme'].forEach(function (k) { field(k).onchange = function () { mapa.setBase(); }; });
   field('direwolf.type').onchange = function () {
     var port = field('direwolf.port');
     if (port.value === '8000' || port.value === '8001') port.value = this.value === 'kiss' ? '8001' : '8000';
@@ -1454,16 +1391,22 @@
     if (at === 'chat') at = 'chats';
     sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop,
       station: tab === 'station' ? selected : null, chat: tab === 'chat' ? depesze.peer() : null,
-      draft: $('chat-send').elements.text.value, search: $('search').value,
+      draft: $('chat-send').elements.text.value, writing: depesze.writing(), picture: !$('image-dialog').hidden, search: $('search').value,
       sizes: SIZES.filter(sizesOpen),
       packets: depesze.shownPackets(), query: zapytania.target() }));
   });
-  // Okienka z niedokończonym wpisem: tego przeładowanie by nie odtworzyło, więc strona wtedy zostaje, jaka jest
+  // Okienka z niedokończonym wpisem: tego przeładowanie by nie odtworzyło, więc strona czeka z nim na ich zamknięcie.
+  // Depesza i nietknięte okienko obrazka otwierają się po przeładowaniu same (restorePlace)
   function editing() {
-    return unsaved().length > 0 || ['image', 'send', 'chat', 'beacon'].some(function (name) { return !$(name + '-dialog').hidden; });
+    return unsaved().length > 0 || ['send', 'chat', 'beacon', 'bulletin'].some(function (name) { return !$(name + '-dialog').hidden; }) ||
+      !$('image-dialog').hidden && depesze.pictureTouched();
   }
+  var stale = false;  // program ruszył od nowa, a strona jeszcze nie
+  setInterval(function () { if (stale && $('lost').hidden && !editing()) location.reload(); }, 1000);
   function restorePlace() {
-    var was = null;
+    var was = null, done = $(sessionStorage.getItem('zapisano'));
+    sessionStorage.removeItem('zapisano');
+    if (done) saved(done);
     try { was = JSON.parse(sessionStorage.getItem('miejsce')); } catch (e) { /* zły zapis */ }
     placed = true;
     if (!was || !$('tab-' + was.tab)) return;
@@ -1473,9 +1416,10 @@
     setTimeout(function () { scroller(was.tab).scrollTop = was.top; }, 100);
     if (was.station && stations[was.station]) select(was.station);
     if (was.chat) {
-      depesze.open(was.chat, true);
+      depesze.open(was.chat);
       $('chat-send').elements.text.value = was.draft || '';
-      $('chat-send').elements.text.oninput();
+      if (was.writing) depesze.write(was.chat);
+      if (was.picture) depesze.picture();
     }
     SIZES.forEach(function (name) { if (was.sizes && was.sizes.indexOf(name) >= 0) $(name + '-open').click(); });
     if (was.packets) depesze.packets(was.packets[0], was.packets[1]);
@@ -1559,14 +1503,13 @@
   // --- wybór ścieżki ---
 
   var pathPicker = window.Sciezki({ config: function () { return config; }, stations: function () { return stations; }, ago: ago, distance: distance, decoders: decoders, showPath: mapa.showPath, hasPath: mapa.hasPath, pathMap: mapa.pathMap });
-  field('path').oninput = function () { mark(sectionOf('path')); };  // także po wybraniu z podpowiedzi
   pathPicker(field('path').parentNode, field('path'));
 
   // --- lista beaconów ---
 
   var beacony = window.Beacony({
-    config: function () { return config; }, saved: useConfig,
-    callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini,
+    config: function () { return config; }, saved: useConfig, clock: clock,
+    callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini, miniTools: mapa.miniTools,
     packets: function (url) { depesze.packets(url); }
   });
   $('igate-beacon').onclick = beacony.showIgate;
@@ -1619,8 +1562,17 @@
     if (tab === 'bulletins' && !document.hidden && !$('bulletins-unread').hidden) api('/api/bulletin', { action: 'read' });
   }
   document.addEventListener('visibilitychange', readBulletins);
+  function closeBulletin() { $('bulletin-dialog').hidden = true; bulletinPaths.close(); }
+  $('bulletin-new').onclick = function () {
+    if (!bulletinForm.path.value && config) bulletinForm.path.value = config.path;
+    bulletinForm.text.oninput();
+    $('bulletin-dialog').hidden = false;
+    bulletinForm.text.focus();
+  };
+  $('bulletin-close').onclick = closeBulletin;
+  Pomoc.onEscape(4, function () { return !$('bulletin-dialog').hidden; }, closeBulletin);
   bulletinForm.text.oninput = function () {
-    $('bulletin-state').className = '';
+    $('bulletin-state').className = 'caption';
     $('bulletin-state').textContent = this.value ? Jezyk.t('{0} z 67').replace('{0}', this.value.length) : '';
   };
   $('bulletin-form').onsubmit = function (e) {
@@ -1628,8 +1580,8 @@
     var button = this.querySelector('button.main'), state = $('bulletin-state');
     button.disabled = true;
     api('/api/bulletin', { slot: bulletinForm.slot.value, text: bulletinForm.text.value, path: bulletinForm.path.value, repeat: bulletinForm.repeat.value })
-      .then(function () { bulletinForm.text.value = ''; state.className = ''; state.textContent = Jezyk.t('Przekazano do nadania'); },
-        function (e) { state.className = 'bad'; state.textContent = e.message; })
+      .then(function () { bulletinForm.text.value = ''; closeBulletin(); },
+        function (e) { state.className = 'caption bad'; state.textContent = e.message; })
       .then(function () { button.disabled = false; });
   };
 
@@ -1690,7 +1642,7 @@
     if (view.map) map.setView([view.map[0], view.map[1]], view.map[2]);
     if (view.tab === before.tab && view.name === before.name) return;
     if (view.tab === 'station') { if (view.name) select(view.name, false); }
-    else if (view.tab === 'chat') { if (view.name) depesze.open(view.name, true); }
+    else if (view.tab === 'chat') { if (view.name) depesze.open(view.name); }
     else if (VIEWS[view.tab]) openTab(view.tab);
   }
   $('remote-follow').onclick = function () {
@@ -1712,7 +1664,7 @@
   if (window.aprsOkno) $('quit').hidden = true;
   function disarmQuit() {
     quitArmed = 0;
-    $('quit').textContent = '✕';
+    $('quit').innerHTML = Pomoc.CROSS;
     $('quit').classList.remove('armed');
   }
   $('quit').onclick = function () {
@@ -1780,15 +1732,11 @@
   };
   function askMode() { fetch('/tryb/stan', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
     drawMode(s.mode);
-    $('autostart').checked = !!s.autostart;
+    if (!Pomoc.waits($('set-tryb'))) $('autostart').checked = !!s.autostart;
   }).catch(function () {}); }
-  // nie jest częścią ustawień stacji, więc nie oznacza formularza jako zmienionego
-  $('autostart').oninput = function (e) { e.stopPropagation(); };
-  $('autostart').onchange = function (e) {
-    e.stopPropagation();
+  $('autostart').onchange = function () {
     var box = this;
-    api('/tryb/autostart', { on: box.checked }).then(function (s) { box.checked = s.autostart; confirmSaved($('autostart-zapis')); },
-      function (e) { box.checked = !box.checked; $('autostart-info').textContent = e.message; });
+    Pomoc.task(box, 'autostart', function () { return api('/tryb/autostart', { on: box.checked }).then(function (s) { box.checked = s.autostart; }); });
   };
   askMode();
   // wybor.js jest z tego komputera; starszy program go nie ma, wtedy zostaje jego strona /tryb/
@@ -1828,7 +1776,7 @@
     if (!picking) return;
     pick(false);
     var p = e.latlng.wrap();
-    mark($('set-stacja'));
+    mark($('set-stacja'), true);
     field('lat').value = p.lat.toFixed(5);
     field('lon').value = p.lng.toFixed(5);
     pointed = { lat: p.lat, lon: p.lng };
@@ -1969,6 +1917,8 @@
     var text = Jezyk.t(state.text);  // tekst stanu przychodzi z programu po polsku
     b.title = b.textContent + ': ' + text;  // w małym oknie zostaje sama lampka, nazwę daje dymek
     b.setAttribute('aria-label', b.title);
+    // bez łączności „eter” albo „net” jest wszędzie szary (style.css); wybór zostaje i czeka na jej powrót
+    document.documentElement.classList.toggle('bez-' + source, state.state !== 'polaczono');
     if (source === 'mail') {
       $('mail-state').textContent = text;
       if (state.state === 'laczenie') blink('mail');  // poczta „łączenie” to wysyłanie maila
@@ -2035,8 +1985,10 @@
       incoming: function () { dzwieki.play('wiadomosc'); },
       bulletin: function () { dzwieki.play('biuletyn'); },
       beacon: function (b) { beaconState = b; drawBeacon(); },
+      gps: beacony.heard,
       place: function (p) {
         config.beacons.forEach(function (b) { if (b.call === p.call) { b.lat = p.lat; b.lon = p.lon; } });
+        beacony.moved(p.call, p.lat, p.lon);
         mapa.extend(p.call, p.lat, p.lon, p.ts, p.keep);
         dirty.map[p.call] = 1;
         scheduleSoon();
@@ -2103,7 +2055,8 @@
         frames = at < 0 ? state.frames.filter(frameShown) : state.frames.slice(0, at).filter(frameShown).concat(frames);
         dirty.frames = true;
         Object.keys(state.links).forEach(function (k) { setLink(k, state.links[k]); });
-        if (version && version !== state.version || boot && boot !== state.boot && !editing()) { location.reload(); return; }
+        stale = stale || !!boot && boot !== state.boot;
+        if (version && version !== state.version || stale && !editing()) { location.reload(); return; }
         version = state.version;
         build = state.build;
         boot = state.boot;
@@ -2115,6 +2068,7 @@
         bulletins = state.bulletins;
         var first = !config, firstVisit = !localStorage.getItem('widok');
         config = state.config;
+        beacony.heard(state.gps);
         setMapState(state.map);
         useConfig(config);
         dzwieki.redraw();
@@ -2183,22 +2137,14 @@
       refresh();
     };
   });
-  $('search').oninput = function () { $('search-clear').hidden = !this.value; if (tab !== 'stations' && tab !== 'weather' && tab !== 'telemetry') openTab('stations'); dirty.list = true; schedule(); };
-  $('search-clear').onclick = function () {
-    var field = $('search');
-    field.value = '';
-    field.oninput();
-    field.focus();
-  };
-  ['weather-text', 'telemetry-text'].forEach(function (id) {
+  ['search', 'weather-text', 'telemetry-text'].forEach(function (id) {
     $(id).oninput = function () { dirty.list = true; schedule(); };
   });
   // listę stacji zawężają też „eter” i „net”, a każdą z tych list czas „z ostatnich”
   ['stations', 'weather', 'telemetry'].forEach(function (name) {
     $(name + '-unfilter').onclick = function () {
-      $('search').value = '';
-      $('search').oninput();
       if (name === 'stations') {
+        $('search').value = '';
         $('show-radio').checked = $('show-aprsis').checked = true;
         $('show-radio').onchange();
       } else $(name + '-text').value = '';
@@ -2208,14 +2154,12 @@
     };
   });
   // Enter: jedna pasująca stacja (albo dokładny znak) od razu się otwiera, przy kilku zostaje lista
-  $('search-box').onsubmit = function (e) {
-    e.preventDefault();
-    var find = $('search').value.trim().toUpperCase();
-    if (!find) { $('search').focus(); return; }
+  $('search').onkeydown = function (e) {
+    var find = this.value.trim().toUpperCase();
+    if (e.key !== 'Enter' || !find) return;
     var fit = Object.keys(stations).filter(function (n) { return shown(stations[n]) && matches(n, find); });
     var exact = fit.filter(function (n) { return n.toUpperCase() === find; });
     if (exact.length || fit.length === 1) select(exact[0] || fit[0], true);
-    else openTab('stations');
   };
   openTab('stations');
   connect();

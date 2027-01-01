@@ -25,6 +25,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `eterion/query.py` zapytania APRS (?APRS?, ?APRSP…) i odstępy między nimi · `static/zapytania.js` ich okienko. Na zapytania od innych program sam nie odpowiada
 - `eterion/composer.py` zakładka „Kreator” (`static/kreator.js`): treść ramek APRS z pól, podgląd i zapisane ramki; tylko typy ze specyfikacji, bez depesz i biuletynów
 - `eterion/mail.py` wiadomości mailem przez SMTP. W testach tylko fałszywy serwer, nigdy prawdziwy
+- `static/wyglad.js` (motyw, dopisany przez `web.py`) i `static/wymiary.js` (wielkości, zwężenie, podział okna) działają w `<head>`, przed treścią: cokolwiek decyduje o pierwszym wyglądzie strony, ma być tam, nie w `app.js`
 - Podpowiedzi po najechaniu to zwykłe dymki systemu z atrybutu `title`; bez jQuery
 - `eterion/direwolf.py` uruchamia i zatrzymuje Direwolfa razem z radiem; silnik dostaje go tylko w `__main__.py`
 - `eterion/store.py` SQLite · `config.py` ustawienia · `web.py` HTTP i SSE · `static/` interfejs
@@ -36,7 +37,7 @@ Użytkownik: Paweł, SQ9ATK (polecenia wydaje też Izera). Odpowiadaj i pisz tek
 - `eterion/aktualizacja.py` nowa wersja z wydań na GitHubie, instalowana po kliknięciu „Aktualizuj” · `static/tryb/aktualizacja.js` jej pole w „O programie”
 - `tools/caja-eterion.py` „Wyślij Eterionem” pod prawym klawiszem na obrazku w Caja (Python 2 i 3): woła `eterion --wyslij PLIK`, a plik odbiera strona (`/tryb/do-wyslania`, `takeFile` w `depesze.js`)
 - `eterion/po_instalacji.py` restart działającego programu po instalacji paczki (woła go postinst)
-- `eterion/dostep.py` „Dostęp zdalny”: ta sama strona po haśle na osobnym porcie (domyślnie o jeden wyższym), z sieci lokalnej (z internetu po włączeniu), i na dodatkowym porcie tylko lokalnym (`lan_port`), bez tego, co dotyczy samego komputera · `static/tryb/dostep.js` ustawienia
+- `eterion/dostep.py` „Dostęp zdalny”: ta sama strona po haśle na osobnym porcie (domyślnie o jeden wyższym), z sieci lokalnej (z internetu po włączeniu), przy osobnym porcie lokalnym (`lan_port`) główny jest tylko dla świata; bez tego, co dotyczy samego komputera · `static/tryb/dostep.js` ustawienia
 - `eterion/szukaj.py` szukanie serwerów w sieci lokalnej (UDP 8073): pytanie interfejsu i odpowiedź serwera; poza 127.0.0.1 słucha tylko ono i włączony `dostep.py`
 - `eterion/remote.py` podgląd zdalnego sterowania na serwerze (kto podłączony, co otwiera i robi)
 - `eterion/podsluch.py` podsłuch radia: serwer nagrywa (parec), program przy interfejsie gra (pacat) · `komputer.py` restart komputera przez logind · `static/serwer.js` ich przyciski

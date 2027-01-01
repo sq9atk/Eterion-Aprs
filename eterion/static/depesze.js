@@ -9,6 +9,7 @@ window.Depesze = function (app) {
     save: saveWays,
     saved: function () { return waysSaved; }
   });
+  var writing = $('write-dialog');  // okienko pisania depeszy
   var chats = Object.create(null), chatPeer = null, chatRows = [];  // chatPeer to klucz rozmowy, nie sam znak
   // klucz rozmowy, jak w programie: znak rozmówcy, a w rozmowie ze znaku beacona „ROZMÓWCA>BEACON”
   function keyOf(peer, mine) { return mine && mine !== app.config().call ? peer + '>' + mine : peer; }
@@ -156,7 +157,7 @@ window.Depesze = function (app) {
     };
     label();
   }
-  function openChat(peer, quietly) {
+  function openChat(peer) {
     chatPeer = peer;
     chatRows = [];
     pictures = {};
@@ -173,11 +174,9 @@ window.Depesze = function (app) {
     $('chat-pack').checked = packers().indexOf(peer) >= 0;
     showLength();
     app.openTab('chat');
-    count();
+    chatError();
     $('messages').appendChild(spin(Jezyk.t('Wczytuję rozmowę')));
     loadChat();
-    // na dotyku kursor w polu od razu wysuwałby klawiaturę i zasłaniał rozmowę
-    if (!quietly && !matchMedia('(pointer: coarse)').matches) $('chat-send').elements.text.focus();
   }
   function loadChat() {
     var peer = chatPeer;
@@ -234,7 +233,7 @@ window.Depesze = function (app) {
     if (window.aprsOkno) {
       api('/tryb/obrazek', { w: image.w, h: image.h, levels: image.levels || 2, bits: image.bits, peer: who, ts: m.ts }).then(function (r) {
         chatError();
-        $('chat-count').textContent = Jezyk.t('Zapisano:') + ' ' + r.path;
+        $('chat-info').textContent = Jezyk.t('Zapisano:') + ' ' + r.path;
       }, function (e) { chatError(e.message); });
       return;
     }
@@ -256,7 +255,7 @@ window.Depesze = function (app) {
     mark.setAttribute('aria-label', mark.title);
     line.appendChild(document.createTextNode(' · '));
     var frames = line.appendChild(el('span', '', Jezyk.t('ramki:') + ' ' + image.count));
-    frames.title = image.count + ' × ' + [78, 217, 256, 512, 1024][image.long] + ' B';
+    if (image.part) frames.title = image.count + ' × ' + (image.part + 17) + ' B';  // z adresem i numerem części, jak HEAD w images.py
     return line;
   }
   // pasek: ile części obrazka albo długiej wiadomości już poszło lub przyszło; liczby są w dymku
@@ -535,7 +534,13 @@ window.Depesze = function (app) {
   $('text-close').onclick = closeText;
   Pomoc.onEscape(4, function () { return !textDialog.hidden; }, closeText);
 
-  function chatError(text) { $('chat-count').className = text ? 'bad' : ''; $('chat-count').textContent = text || ''; }
+  // komunikat rozmowy: w otwartym okienku depeszy, a bez niego nad ikonkami pod rozmową
+  function chatError(text) {
+    var place = $(writing.hidden ? 'chat-info' : 'chat-count');
+    place.className = text ? 'bad' : '';
+    place.textContent = text || '';
+  }
+
   // --- okienko nowej depeszy ---
 
   var dialog = $('chat-dialog'), starting = dialog.firstElementChild, fields = starting.elements, status = starting.querySelector('[role=status]');
@@ -571,7 +576,7 @@ window.Depesze = function (app) {
     var peer = picked(), path = fields.path.value.trim().toUpperCase(), ways = checkedWays(fields);
     if (!typed()) { fields.to.focus(); return; }
     var own = path === app.config().path ? null : path, chosen = ways.length === 1 ? ways[0] : null;
-    function start() { closeDialog(); openChat(peer); }
+    function start() { closeDialog(); write(peer); }
     // nic własnego do zapisania: rozmowa powstanie z pierwszą depeszą
     if (ways.length && own === ownPath(peer) && chosen === waysOf(peer)) return start();
     api('/api/chat', { action: 'path', peer: peer, path: own, ways: ways }).then(function () {
@@ -616,10 +621,10 @@ window.Depesze = function (app) {
     frames.disabled = !$('chat-pack').checked;
     frames.parentNode.classList.toggle('off', frames.disabled);
   }
-  function packing() { return { packed: $('chat-pack').checked, long: +frames.value }; }
+  function packing() { return { packed: $('chat-pack').checked, frame: +frames.value }; }
   var frames = $('chat-long');
-  frames.value = localStorage.getItem('kompresja-ramka') || '2';
-  if (!frames.value) frames.value = '2';  // zapamiętana długość, której już nie ma
+  frames.value = localStorage.getItem('kompresja-ramka') || '256';
+  if (!frames.value) frames.value = '256';  // zapamiętana długość, której już nie ma
   frames.onchange = function () { localStorage.setItem('kompresja-ramka', this.value); count(); };
   $('chat-pack').onchange = function () {
     var list = packers().filter(function (p) { return p !== chatPeer; });
@@ -628,6 +633,24 @@ window.Depesze = function (app) {
     showLength();
     count();
   };
+  // --- okienko pisania depeszy: zamknięte zachowuje niewysłany tekst ---
+
+  function openWrite() {
+    $('chat-info').textContent = '';
+    $('write-title').textContent = Jezyk.t('Depesza do {0}').replace('{0}', plainTitle(chatPeer));
+    writing.hidden = false;
+    count();
+    text.focus();
+  }
+  function closeWrite() {
+    clearTimeout(counting);
+    asked++;
+    writing.hidden = true;
+  }
+  function write(peer) { openChat(peer); openWrite(); }
+  $('chat-write').onclick = openWrite;
+  $('write-close').onclick = closeWrite;
+  Pomoc.onEscape(4, function () { return !writing.hidden; }, closeWrite);
   // licznik pod polem: ile ramek pójdzie, bez potwierdzeń rozmówcy; liczy program, bo to on dzieli i kompresuje
   function showLeft() {
     var left = ($('chat-pack').checked ? MOST.packed : MOST.plain) - text.value.length;
@@ -637,6 +660,7 @@ window.Depesze = function (app) {
   function sizeOf(value, options) { return api('/api/message/size', Object.assign({ text: value }, options)); }
   // z kompresją liczba ramek wychodzi dopiero przy wysyłaniu, żeby nie kompresować przy każdej literze
   function count() {
+    if (writing.hidden) return;
     showLeft();
     clearTimeout(counting);
     var mine = ++asked;
@@ -667,33 +691,24 @@ window.Depesze = function (app) {
   text.onkeydown = function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-send').onsubmit(e); }
   };
+  // okienko zamyka się dopiero, gdy program przyjmie depeszę; przy błędzie zostaje z tekstem i powodem
   $('chat-send').onsubmit = function (e) {
     e.preventDefault();
-    var value = text.value;
-    if (!value.trim()) return;
-    text.value = '';
-    showLeft();
+    var value = text.value, button = this.querySelector('button.main');
+    if (!value.trim() || button.disabled) return;
+    button.disabled = true;
     asked++;
     clearTimeout(counting);
     chatError();
-    var options = packing(), message = Object.assign({ to: chatPeer, text: value }, options), mine = asked, summary;
+    var options = packing(), message = Object.assign({ to: chatPeer, text: value }, options), mine = asked, ready = Promise.resolve();
     function fresh() { return mine === asked; }  // nikt już nie pisze i licznik jest nasz
-    function failed(e) { text.value = value; showLeft(); chatError(e.message); }
-    function send() { return waysSaved.then(function () { return api('/api/message', message); }); }
-    if (!options.packed) {
-      send().then(function () { if (!text.value) chatError(); }, failed);
-      return;
+    if (options.packed) {
+      Pomoc.steps($('chat-count'), 0);
+      ready = sizeOf(value, options).then(function (size) { if (fresh()) Pomoc.steps($('chat-count'), 1, packedSummary(size)); });
     }
-    Pomoc.steps($('chat-count'), 0);
-    sizeOf(value, options).then(function (size) {
-      summary = packedSummary(size);
-      if (fresh()) Pomoc.steps($('chat-count'), 1, summary);
-      return send();
-    }).then(function () {
-      if (!fresh()) return;
-      Pomoc.steps($('chat-count'), 2, summary);
-      setTimeout(function () { if (fresh()) chatError(); }, 2500);
-    }, failed);
+    ready.then(function () { return waysSaved; }).then(function () { return api('/api/message', message); }).then(function () {
+      if (text.value === value) { text.value = ''; if (fresh()) closeWrite(); }
+    }, function (e) { chatError(e.message); }).then(function () { button.disabled = false; });
   };
   document.addEventListener('visibilitychange', markRead);
   $('chat-image').onclick = openPicture;
@@ -720,22 +735,21 @@ window.Depesze = function (app) {
     go(peer);
   }
   function sendFile(file) {
-    askWhom(Jezyk.t('Do kogo wysłać obrazek?'), function (peer) { openChat(peer, true); if (openPicture() !== false) wysylka.useFile(file); });
+    askWhom(Jezyk.t('Do kogo wysłać obrazek?'), function (peer) { openChat(peer); if (openPicture() !== false) wysylka.useFile(file); });
     $('send-picture').src = URL.createObjectURL(file);
   }
   // karta trafia do pola depeszy, żeby można było coś dopisać; wysyła ją dopiero „Wyślij”
   function sendCard(card) {
     askWhom(Jezyk.t('Do kogo wysłać kartę stacji?'), function (peer) {
-      openChat(peer);
       text.value = card;
-      count();
+      write(peer);
     });
   }
-  function askWhom(title, go) {
+  function askWhom(question, go) {
     closeSend();
     waitingFor = go;
     sendForm.reset();
-    $('send-title').textContent = title;
+    $('send-title').textContent = question;
     var box = $('send-chats');
     box.textContent = '';
     Object.keys(chats).sort(function (a, b) { return (chats[b].last ? chats[b].last.ts : 0) - (chats[a].last ? chats[a].last.ts : 0); }).forEach(function (peer) {
@@ -803,6 +817,6 @@ window.Depesze = function (app) {
     drawMessages();
   }
 
-  return { sendCard: sendCard, takeFile: takeFile, open: openChat, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
+  return { sendCard: sendCard, takeFile: takeFile, open: openChat, write: write, writing: function () { return !writing.hidden; }, picture: openPicture, pictureTouched: wysylka.touched, packets: showPackets, shownPackets: function () { return shown && [shown, came]; }, draw: drawChats, peer: function () { return chatPeer; },
     programChanged: programChanged, seed: seed, changed: changed, gone: gone, cleared: cleared, removed: removed, message: message };
 };

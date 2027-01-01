@@ -242,7 +242,6 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     imageForm.band.disabled = imageForm.outline.disabled = imageForm.look.disabled = $('image-turn').disabled = $('image-invert').disabled = plain;
     imageForm.zoom.disabled = $('image-zoom-out').disabled = $('image-zoom-in').disabled = plain;
     tuneLimits(plain);
-    $('image-zoom-level').textContent = imageForm.zoom.value + '%';
     $('image-font-up').disabled = imageForm.font.value === 'wielka';
     $('image-font-down').disabled = imageForm.font.value === 'mala';
     $('image-text-up').disabled = plain || at <= 0;
@@ -284,11 +283,9 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   /* Co pójdzie w eter: wynik /api/image/size */
   function summary(r) {
     var time = r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min';
-    return Jezyk.t('ilość ramek:') + ' ' + r.parts + ', ' + Jezyk.t('~{0} nadawania').replace('{0}', time);
+    return Jezyk.t('ramek:') + ' ' + r.parts + ', ~' + time;
   }
   var NO_WAY = { wylaczone: Jezyk.t('Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.'), brak: Jezyk.t('Brak połączenia z radiem i z APRS-IS.') };
-  /* Numer długości ramek, jak PARTS w images.py */
-  function frameLength() { return ['short', 'long', '256'].indexOf(imageForm.frames.value); }
   function strong() { return imageForm.packing.value === 'mocna'; }
   function resetZoom() {
     imageForm.zoom.value = 100;
@@ -361,7 +358,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     $('image-dialog').hidden = true;
   }
   function markPick(picked) {
-    Array.prototype.forEach.call($('image-dialog').querySelectorAll('.picks button[data-name]'), function (b) { b.setAttribute('aria-pressed', b === picked); });
+    Array.prototype.forEach.call($('image-library').querySelectorAll('button[data-name]'), function (b) { b.setAttribute('aria-pressed', b === picked); });
   }
   function usePhoto(value) {
     photo = value;
@@ -411,7 +408,9 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   function loadLibrary() { api('/api/library').then(showLibrary, function () { showLibrary([]); }); }  // starszy serwer jej nie ma
   $('image-library').onclick = function (e) {
     var b = e.target.closest('button[data-name]');
-    if (b && b !== $('image-none')) pick(b, b.dataset.name ? '/api/library/' + encodeURIComponent(b.dataset.name) : 'obrazek.svg');
+    if (!b) return;
+    showPicks(false);
+    if (b !== $('image-none')) pick(b, b.dataset.name ? '/api/library/' + encodeURIComponent(b.dataset.name) : 'obrazek.svg');
   };
   function base64Of(file) {
     return new Promise(function (done, fail) {
@@ -448,10 +447,18 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     $('image-ok').title = Jezyk.t('Rozmówca też musi używać aktualnego Eterion APRS.');
     useDefault();
     $('image-dialog').hidden = false;
-    $('image-pick').focus();
+    $('image-choose').focus();
   }
   /* Plansza testowa z programu, gdy nic innego nie wybrano: widać na niej, co robi każdy rodzaj kwantyzacji */
   function useDefault() { pick($('image-default'), 'obrazek.svg'); }
+  // podokienko z obrazkami do wyboru; po wyborze zamyka się samo
+  function showPicks(on) {
+    $('picks-dialog').hidden = !on;
+    (on ? $('image-pick') : $('image-choose')).focus();
+  }
+  $('image-choose').onclick = function () { showPicks(true); };
+  $('picks-close').onclick = function () { showPicks(false); };
+  Pomoc.onEscape(5, function () { return !$('picks-dialog').hidden; }, function () { showPicks(false); });
   /* Gotowy obrazek zamiast własnego pliku: z biblioteki albo z programu */
   function pick(button, url) {
     var mine = ++wanted;
@@ -463,6 +470,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   function useFile(file) {
     var mine = ++wanted;
     if (!file) return;
+    showPicks(false);
     var url = URL.createObjectURL(file);
     markPick(null);
     original = file;
@@ -471,6 +479,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   $('image-pick').onclick = function () { imageForm.file.click(); };  // samo pole jest ukryte
   imageForm.file.onchange = function () { useFile(this.files[0]); };
   $('image-none').onclick = function () {
+    showWords(true);  // bez zdjęcia jest tylko tekst
     wanted++;
     markPick(this);
     imageForm.file.value = '';
@@ -493,6 +502,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     };
   }
   dropTarget($('image-dialog'));
+  dropTarget($('picks-dialog'));
   imageForm.caption.oninput = drawLater;
   $('caption-clear').onclick = function () {
     imageForm.caption.value = '';
@@ -549,6 +559,11 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   $('image-zoom-in').onclick = function () { zoomBy(1.25); };
   $('image-zoom-out').onclick = function () { zoomBy(.8); };
   $('image-turn').onclick = function () { turned = (turned + 1) % 4; drawImage(); };
+  function showWords(on) {
+    $('image-text').hidden = !on;
+    $('image-words').setAttribute('aria-expanded', on);
+  }
+  $('image-words').onclick = function () { showWords($('image-text').hidden); };
   $('image-invert').onclick = function () { inverted = !inverted; this.setAttribute('aria-pressed', inverted); drawImage(); };
   $('image-close').onclick = closeImage;
   imageForm.radio.onchange = imageForm.aprsis.onchange = function () { ways.save(imageTo, imageForm); };
@@ -557,7 +572,7 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
   function measure(done, quiet) {
     clearTimeout(measureTimer);
     var mine = wanted, asked = ready, now = ++run;
-    var sent = { w: asked.w, h: asked.h, levels: asked.levels, long: frameLength(), strong: strong(), bits: asked.bits };
+    var sent = { w: asked.w, h: asked.h, levels: asked.levels, frame: +imageForm.frames.value, strong: strong(), bits: asked.bits };
     function stale() { return now !== run || mine !== wanted || asked !== ready || drawTimer; }  // zamknięte albo już inny obrazek
     function fail(message) { if (!stale()) { imageInfo(message, true); disable(false); } }
     if (!quiet) disable(true);
@@ -588,5 +603,8 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     });
   };
 
-  return { open: open, useFile: useFile, dropTarget: dropTarget };
+  // własny plik, tekst albo inny obrazek niż domyślny: tego przeładowanie strony by nie odtworzyło
+  function touched() { return !!original || !!imageForm.caption.value.trim() || $('image-default').getAttribute('aria-pressed') !== 'true'; }
+
+  return { open: open, touched: touched, useFile: useFile, dropTarget: dropTarget };
 };

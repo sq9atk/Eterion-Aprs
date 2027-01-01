@@ -93,8 +93,9 @@
     });
     $('telefon-stan').appendChild(document.createTextNode(outside));
   }
+  var section = field.closest('details');
   function failed(e) { say(e.message || tr('Program nie odpowiada.'), true); }
-  $('telefon-zapisz').onclick = function () {
+  function store() {
     var password = field.value === MASK || field.value === shown ? '' : field.value;
     var data = { enabled: $('telefon-wlacz').checked, internet: $('telefon-internet').checked, port: Number($('telefon-port').value), password: password };
     if (lan) {  // program zna port główny i dodatkowy, tylko lokalny: ten jest potrzebny, gdy oba wejścia mają różne porty
@@ -102,13 +103,23 @@
       if (!data.internet) data.port = home;
       data.lan_port = home === (data.port || standard) ? 0 : home;
     }
-    call(data).then(function (s) { field.value = ''; field.blur(); saved = s.password; reveal(false); show(s); }, failed);
-  };
+    return call(data).then(function (s) { field.value = ''; field.blur(); saved = s.password; reveal(false); show(s); });
+  }
+  // zmienione pola czekają na „Zapisz” na belce sekcji; strona ze starszego serwera ma tu sam przycisk
+  if (window.Pomoc && Pomoc.task) [$('telefon-wlacz'), $('telefon-internet'), $('telefon-port'), lan, field].forEach(function (input) {
+    if (input) ['input', 'change'].forEach(function (kind) { input.addEventListener(kind, function () { Pomoc.task(field, 'dostep', store); }); });
+  });
+  else $('telefon-zapisz').onclick = function () { store().then(null, failed); };
   [field, $('telefon-port'), lan].forEach(function (input) {
     if (input) input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('telefon-zapisz').click(); } };
   });
   [$('telefon-port'), lan].forEach(function (input) {
-    if (input) $(input.id + '-domyslny').onclick = function () { input.value = standard || ''; $('telefon-zapisz').click(); };
+    if (input) $(input.id + '-domyslny').onclick = function () {
+      input.value = standard || '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      $('telefon-zapisz').click();
+    };
   });
-  $('telefon-wlacz').closest('details').addEventListener('toggle', function () { if (this.open) call().then(show, failed); });
+  // niezapisane zmiany zostają po zwinięciu sekcji
+  section.addEventListener('toggle', function () { if (this.open && !this.classList.contains('zmienione')) call().then(show, failed); });
 }());

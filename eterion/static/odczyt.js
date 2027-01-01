@@ -1,29 +1,63 @@
 'use strict';
 // Odczyt na górze mapy: lokator i współrzędne miejsca pod myszką. Klik w mapę zatrzymuje go w tym miejscu, żeby dało się
 // dojechać do paska i skopiować; następny klik albo Esc puszcza. Pasek („box”) wkłada na mapę mapa.js.
-// Co na nim jest, wybierają trzy pola w Ustawieniach → Mapa (klucz „odczyt”: po jednej cyfrze 0 albo 1); bez żadnego nie ma paska.
-window.Odczyt = function (map, locator) {
+// W telefonie myszki nie ma: odczyt pokazuje stale środek mapy, zaznaczony celownikiem.
+// Co na nim jest, wybiera lista w Ustawieniach → „Mapa - opcje” (klucz „odczyt”), a całość włącza „Pokazuj współrzędne
+// na górze mapy” (klucz „odczyt-widac”). „fitted” woła się, gdy pasek mógł zmienić rozmiar.
+window.Odczyt = function (map, locator, fitted) {
   var $ = Pomoc.$, el = Pomoc.el, box = el('div', 'odczyt leaflet-control'), held = false, next = null;
   box.hidden = true;
   var qth = box.appendChild(el('span', 'qth')), pairs = [];
   for (var i = 0; i < 5; i++) pairs.push(part(qth, Jezyk.t('Kopiuj lokator do tego miejsca'), i));
   var decimal = part(box, Jezyk.t('Kopiuj współrzędne dziesiętne')), marine = part(box, Jezyk.t('Kopiuj stopnie i minuty'));
   var kinds = [qth, decimal, marine], any = true;
-  var checks = [$('odczyt-qth'), $('odczyt-dziesietne'), $('odczyt-minuty')], saved = localStorage.getItem('odczyt');
-  checks.forEach(function (c, i) {
-    c.checked = !/^[01]{3}$/.test(saved) || saved.charAt(i) === '1';
-    c.onchange = function () {
-      Pomoc.later(this, 'odczyt', checks.map(function (c) { return c.checked ? '1' : '0'; }).join(''));
-      choose();
-    };
+  // w pamięci jest po jednej cyfrze 0 albo 1 na rodzaj: dawniej dało się wybrać kilka naraz i wtedy liczy się pierwszy
+  var which = $('odczyt-co'), saved = localStorage.getItem('odczyt');
+  which.value = /^[01]{3}$/.test(saved) ? Math.max(0, saved.indexOf('1')) : 0;
+  which.onchange = function () {
+    Pomoc.later(this, 'odczyt', ['100', '010', '001'][this.value]);
+    choose();
+  };
+  var master = $('odczyt-widac');
+  master.checked = localStorage.getItem('odczyt-widac') !== '0';
+  master.onchange = function () { Pomoc.later(this, 'odczyt-widac', this.checked ? '1' : '0'); choose(); };
+  var target = null, waiting = false;
+  if (Pomoc.phone()) {
+    target = el('div', 'celownik leaflet-left');  // leaflet-left: kolory kresek takie jak w podziałce
+    target.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="obwodka" d="M20 1v13M20 26v13M1 20h13M26 20h13M20 19.500v1"/><path d="M20 1v13M20 26v13M1 20h13M26 20h13M20 19.500v1"/></svg>';
+    map.on('move', centre);
+    map.on('moveend', centre);
+    ['resize', 'load'].forEach(function (type) { window.addEventListener(type, function () { requestAnimationFrame(fitted); }); });  // „load”: są już czcionki
+  }
+  map.on('click', function (e) {
+    if (!any || target) return;
+    hold(!held);
+    show(e.latlng);
   });
   choose();
 
+  function centre() {  // najwyżej raz na klatkę
+    if (waiting || !any) return;
+    waiting = true;
+    requestAnimationFrame(function () {
+      var fresh = box.hidden;
+      waiting = false;
+      if (!any) return;
+      show(map.getCenter());
+      if (fresh) fitted();
+    });
+  }
+
   function choose() {
-    kinds.forEach(function (k, i) { k.hidden = !checks[i].checked; });
-    any = checks.some(function (c) { return c.checked; });
+    kinds.forEach(function (k, i) { k.hidden = i !== +which.value; });
+    which.disabled = !master.checked;
+    any = master.checked;
     if (!any) hold(false);
     box.hidden = !any || !decimal.textContent;  // pusty, dopóki myszka nie była nad mapą
+    if (!target) return;
+    target.style.display = master.checked ? '' : 'none';
+    centre();
+    fitted();
   }
 
   function part(parent, title, pair) {
@@ -61,18 +95,14 @@ window.Odczyt = function (map, locator) {
     held = on;
     box.classList.toggle('stoi', on);
   }
-  map.on('click', function (e) {
-    if (!any) return;
-    hold(!held);
-    show(e.latlng);
-  });
   Pomoc.onEscape(0, function () { return held; }, function () { hold(false); });
 
   return {
     box: box,
+    target: target,  // celownik na środek mapy, tylko w telefonie
     // ruch myszy nad mapą; najwyżej raz na klatkę, a przy przeciąganiu wcale
     move: function (e, toLatLng) {
-      if (!any || held || e.buttons || box.contains(e.target)) return;
+      if (target || !any || held || e.buttons || box.contains(e.target)) return;
       if (!next) requestAnimationFrame(function () {
         var at = next();
         next = null;

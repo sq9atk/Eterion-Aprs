@@ -451,7 +451,7 @@ def okienka(st):
         st.wpisz('#tab-settings [name="%s"]' % pole, w)
     st.klik('#tab-settings [value=agwpe]')
     # wpisane przez skrypt adresy atrap to nie „Niezapisane zmiany”
-    st.js('document.querySelectorAll("#tab-settings .zmienione").forEach(e=>{e.classList.remove("zmienione");e.querySelector(".zapis output").textContent=""})')
+    st.js('document.querySelectorAll("#tab-settings .zmienione").forEach(e=>{e.classList.remove("zmienione");e.querySelector(".zapis").textContent=""})')
     for s in ('stacja', 'direwolf', 'aprsis', 'maile', 'mapa-wyglad', 'mapa-opcje', 'wyglad', 'dzwieki', 'zamulacze', 'tryb', 'serwer', 'about'):
         ustawienia(st, s, 'u-' + s, do='.tryb-teraz' if s == 'tryb' else None)  # dostęp zdalny ma osobny zrzut
     zakladka(st, 'beacons')
@@ -673,7 +673,7 @@ def telefon(st):
     st.okno(1700, 1500)
     zakladka(st, 'settings')
     st.js('document.querySelector("#set-tryb").open=true;document.querySelector("#telefon-wlacz").click();'
-          'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-zapisz").click()')
+          'document.querySelector("#telefon-haslo").value="przyklad-73";document.querySelector("#telefon-haslo").dispatchEvent(new Event("input",{bubbles:true}));document.querySelector("#telefon-zapisz").click()')
     time.sleep(2)
     dostep(st)
     time.sleep(.4)

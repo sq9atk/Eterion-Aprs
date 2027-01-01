@@ -1,4 +1,5 @@
 Jezyk.add({
+  "Przeglądarka nie pozwoliła na pełny ekran": "The browser did not allow full screen",
   "Policja": "Police",
   "Digi": "Digipeater",
   "Telefon": "Phone",
@@ -157,7 +158,6 @@ Jezyk.add({
   "Dodatkowe": "Extra",
   "Przybliż": "Zoom in",
   "Oddal": "Zoom out",
-  "Poziom powiększenia mapy": "Map zoom level",
   "Moja lokalizacja": "My location",
   "Rzeźba terenu": "Terrain relief",
   "wyłączone": "off",

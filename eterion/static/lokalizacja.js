@@ -3,6 +3,7 @@
 window.Lokalizacja = function (app) {
   var EVERY = 5000, OPTIONS = { enableHighAccuracy: true, maximumAge: 0, timeout: 60000 };
   var id = localStorage.getItem('przegladarka'), watch = null, timer = 0, fix = null, sending = false, lock = null, trouble = '';
+  var phone = Pomoc.phone();  // komputer pozycji nie podaje
   if (!id) {
     id = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
     localStorage.setItem('przegladarka', id);
@@ -13,13 +14,17 @@ window.Lokalizacja = function (app) {
     trouble = text;
     app.note(text, !!text);
   }
-  function failed(e) {
-    say(e.code === 1 ? 'Przeglądarka nie ma zgody na podawanie lokalizacji' : 'Przeglądarka nie podaje teraz lokalizacji');
+  function reason(e) {
+    return e.code === 1 ? 'Przeglądarka nie ma zgody na podawanie lokalizacji' : 'Przeglądarka nie podaje teraz lokalizacji';
   }
+  function failed(e) {
+    if (e.code !== 3) fix = null;  // 3: dłużej nie było nowego odczytu, bo telefon stoi
+    say(reason(e));
+  }
+  // Ostatnia pozycja idzie co 5 s także na postoju: po ciszy program poznaje, że telefon zgasł albo strona jest schowana
   function send() {
-    if (!fix || sending) return;
+    if (!fix || sending || document.hidden) return;
     var c = fix.coords;
-    fix = null;
     sending = true;
     // bez Pomoc.api, bo kręciołek migałby co 5 sekund
     fetch('/api/place', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -40,7 +45,7 @@ window.Lokalizacja = function (app) {
 
   // po każdej zmianie ustawień: włącza albo wyłącza odczyt
   function update(beacons) {
-    var on = beacons.some(function (b) { return b.enabled && b.gps === id; });
+    var on = phone && beacons.some(function (b) { return b.enabled && b.gps === id; });
     if (on && watch === null) {
       if (!window.isSecureContext || !navigator.geolocation) { app.note('Przeglądarka podaje lokalizację tylko stronie otwartej przez https', true); return; }
       watch = navigator.geolocation.watchPosition(function (p) { fix = p; }, failed, OPTIONS);
@@ -54,9 +59,10 @@ window.Lokalizacja = function (app) {
       trouble = '';
     } else if (trouble) app.note(trouble, true);  // odrysowana lista beaconów starła napis
   }
-  // jeden odczyt zaraz po zaznaczeniu: przeglądarka pyta wtedy o zgodę
-  function once(done, bad) {
-    navigator.geolocation.getCurrentPosition(function (p) { done(p.coords.latitude, p.coords.longitude); }, bad, OPTIONS);
+  // odczyt na mapkę otwartego okienka beacona, aż do wywołania zwróconej funkcji; przy pierwszym przeglądarka pyta o zgodę
+  function preview(done, bad) {
+    var seen = navigator.geolocation.watchPosition(function (p) { done(p.coords); }, function (e) { bad(reason(e)); }, OPTIONS);
+    return function () { navigator.geolocation.clearWatch(seen); };
   }
-  return { id: id, update: update, once: once };
+  return { id: id, phone: phone, update: update, preview: preview };
 };

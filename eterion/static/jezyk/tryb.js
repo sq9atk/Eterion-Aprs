@@ -29,6 +29,7 @@ Jezyk.add({
   "strona programu, tylko na tym komputerze": "program page, on this computer only",
   "szukanie tego serwera w sieci lokalnej": "finding this server on the local network",
   "dostęp zdalny z sieci lokalnej i ze świata": "remote access from the local network and the internet",
+  "dostęp zdalny tylko ze świata": "remote access from the internet only",
   "dostęp zdalny z sieci lokalnej": "remote access from the local network",
   "dostęp zdalny tylko z sieci lokalnej": "remote access from the local network only",
   "tunel do serwera, tylko na tym komputerze (numer losowy)": "tunnel to the server, on this computer only (random number)",

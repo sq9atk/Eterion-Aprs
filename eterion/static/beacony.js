@@ -10,8 +10,12 @@ window.Beacony = function (app) {
   function list() { return (app.config() && app.config().beacons || []).slice(); }
   function save(items) { return api('/api/beacons', { beacons: items }).then(app.saved); }
   function failed(e) { $('beacons-state').textContent = Jezyk.t(e.message); }
-  function ways(b) {
-    return [b.radio ? Jezyk.t('eter') : '', b.net ? Jezyk.t('net') : ''].filter(Boolean).join(', ');
+  function ways(b, into) {
+    [['radio', b.radio, 'eter'], ['aprsis', b.net, 'net']].filter(function (w) { return w[1]; }).forEach(function (w, i) {
+      if (i) into.appendChild(document.createTextNode(', '));
+      into.appendChild(el('span', 'droga-' + w[0], Jezyk.t(w[2])));
+    });
+    if (!b.radio && !b.net) into.appendChild(document.createTextNode(Jezyk.t('wyłączony')));
   }
 
   function row(b, i) {
@@ -46,9 +50,17 @@ window.Beacony = function (app) {
     open.appendChild(symbol(b.symbol));
     var text = open.appendChild(el('span', 'text'));
     var name = text.appendChild(el('b', '', b.call));
+    if (sourceOf(b)) {
+      var fix = name.appendChild(el('span', 'gps'));
+      fix.innerHTML = '<svg class="ico" aria-hidden="true"><use xlink:href="#i-gps"/></svg>';
+      fix.title = gpsState(b);
+      fix.classList.toggle('cisza', !talks(b));
+      fix.setAttribute('role', 'img');
+      fix.setAttribute('aria-label', fix.title);
+    }
     var note = name.appendChild(el('em')), timer = 0;
-    var about = [b.comment, Jezyk.t('interwał: {0}min').replace('{0}', b.minutes), ways(b) || Jezyk.t('wyłączony')];
-    text.appendChild(el('small', '', about.filter(Boolean).join(' · ')));
+    var about = [b.comment, Jezyk.t('interwał: {0}min').replace('{0}', b.minutes)];
+    ways(b, text.appendChild(el('small', '', about.filter(Boolean).join(' · ') + ' · ')));
     open.onclick = function () { show(i); };
     send.type = 'button';
     send.title = Jezyk.t('Nadaj teraz');
@@ -87,6 +99,29 @@ window.Beacony = function (app) {
     gps.update(items);
   }
   var gps = window.Lokalizacja({ note: note });
+  fields.gps.closest('label').hidden = !gps.phone;
+  // urządzenie, które podaje pozycję beacona; dawny wybór komputera się nie liczy
+  function sourceOf(b) { return b.gps && (gps.phone || b.gps !== gps.id) ? b.gps : ''; }
+  var phones = {};  // znak beacona -> czy telefon podaje teraz pozycję (live) i kiedy się odezwał (last)
+  function talks(b) { return !!(phones[b.call] && phones[b.call].live); }
+  function gpsState(b) {
+    if (talks(b)) return Jezyk.t('Lokalizacja czytana z urządzenia mobilnego');
+    var last = phones[b.call] && phones[b.call].last;
+    return Jezyk.t('Urządzenie mobilne nie podaje teraz lokalizacji') + (last ? ', ' + Jezyk.t('ostatnio o {0}').replace('{0}', app.clock(last).slice(0, 5)) : '');
+  }
+  function showGps() {
+    var b = list()[edited];
+    if (!other || gps.phone || !b) return;
+    gpsNote(gpsState(b));
+    $('beacon-gps-note').classList.toggle('cisza', !talks(b));
+  }
+  function heard(state) {
+    phones = state || {};
+    if (!app.config()) return;
+    draw();
+    if (!dialog.hidden) showGps();
+  }
+  var other = '';  // w otwartym okienku: inne urządzenie, które podaje pozycję
   // napis pod listą; `warn` wyróżnia go kolorem, a każde następne odrysowanie listy to zdejmuje
   function note(text, warn) {
     $('beacons-state').textContent = text && Jezyk.t(text);
@@ -97,7 +132,6 @@ window.Beacony = function (app) {
 
   function place(lat, lon) {
     at = { lat: lat, lon: lon };
-    $('beacon-place').textContent = lat.toFixed(5) + ', ' + lon.toFixed(5);
     if (marker) small.map.removeLayer(marker);
     var icon = small.G.divIcon({ className: 'beacon-mark', iconSize: [24, 24], html: symbol(fields.symbol.value) });
     marker = small.G.marker([lat, lon], { icon: icon, keyboard: false, interactive: false }).addTo(small.map);
@@ -106,8 +140,53 @@ window.Beacony = function (app) {
   function showMap(lat, lon) {
     dropMap();
     small = app.miniMap('beacon-map', lat, lon, 12);
-    small.map.on('click', function (e) { place(e.latlng.lat, e.latlng.lng); });
+    app.miniTools(small, gps.phone ? locate : toStation);
+    small.map.on('click', function (e) { if (byHand()) place(e.latlng.lat, e.latlng.lng); });
     place(lat, lon);
+  }
+  // Miejsce wskazane ręcznie odłącza beacon od lokalizacji, bo inaczej program zostałby przy pozycji z telefonu.
+  // Inne urządzenie, które właśnie ją podaje, ma pierwszeństwo.
+  function byHand() {
+    if (!other && !fields.gps.checked) {
+      if (stopPreview) {  // wskazanie palcem przerywa czekanie na „Moją lokalizację”
+        endPreview();
+        gpsNote('');
+      }
+      return true;
+    }
+    if (other && talks(list()[edited])) {
+      gpsNote('Pozycję podaje teraz urządzenie mobilne. Żeby wskazać ją na mapce, odznacz na nim czytanie lokalizacji');
+      return false;
+    }
+    other = '';
+    fields.gps.checked = false;
+    endPreview();
+    $('beacon-gps-note').classList.remove('cisza');
+    gpsNote('Po zapisaniu beacon zostanie w tym miejscu i przestanie czytać lokalizację z urządzenia mobilnego');
+    return true;
+  }
+  // „Moja lokalizacja” na komputerze: miejsce stacji z ustawień, jak na dużej mapie, bo komputer swojego nie podaje
+  function toStation() {
+    var c = app.config();
+    if (c.lat === null) gpsNote('Stacja nie ma jeszcze pozycji w ustawieniach');
+    else if (byHand()) showFix(c.lat, c.lon, true);
+  }
+  // to samo w telefonie: jednorazowo stawia beacon tam, gdzie teraz jest telefon
+  function locate() {
+    if (!canLocate()) return;
+    if (fields.gps.checked) { small.map.setView([at.lat, at.lon]); return; }  // znacznik już idzie za telefonem
+    endPreview();
+    gpsNote('Czekam na lokalizację…');
+    stopPreview = gps.preview(function (c) {
+      endPreview();
+      gpsNote('');
+      if (!byHand()) return;
+      showFix(c.latitude, c.longitude, true);
+      if (!$('beacon-gps-note').textContent) accuracy(c);
+    }, function (why) {
+      endPreview();
+      gpsNote(why);
+    });
   }
   function dropMap() {
     if (small) small.map.remove();
@@ -139,22 +218,51 @@ window.Beacony = function (app) {
       box.appendChild(el('a', '', Jezyk.t('Otwórz przez https'))).href = 'https://' + location.host + '/';
     }
   }
+  function accuracy(c) {
+    $('beacon-gps-note').textContent = Jezyk.t('Lokalizacja z tej przeglądarki, dokładność: {0} m').replace('{0}', Math.round(c.accuracy));
+  }
+  function canLocate() {
+    if (window.isSecureContext && navigator.geolocation) return true;
+    gpsNote('Przeglądarka podaje lokalizację tylko stronie otwartej przez https', !window.isSecureContext);
+    return false;
+  }
+  var stopPreview = null;
+  function endPreview() {
+    if (stopPreview) stopPreview();
+    stopPreview = null;
+  }
+  // lokalizacja na mapce: pierwsza na środek, a dalej mapka przesuwa się dopiero, gdy znacznik z niej wyjedzie
+  function showFix(lat, lon, first) {
+    place(lat, lon);
+    if (first || !small.map.getBounds().contains([lat, lon])) small.map.setView([lat, lon]);
+  }
+  function startPreview(chosen) {  // chosen: pole zaznaczone właśnie teraz, a nie zapisane wcześniej
+    var first = true;
+    endPreview();
+    gpsNote('Czekam na lokalizację…');
+    stopPreview = gps.preview(function (c) {
+      showFix(c.latitude, c.longitude, first);
+      first = false;
+      accuracy(c);
+    }, function (why) {
+      if (chosen && first) {
+        fields.gps.checked = false;  // zapis nie odbierze beacona urządzeniu, które pozycję podaje
+        endPreview();
+      }
+      gpsNote(why);
+    });
+  }
+  // nowa pozycja beacona z programu; gdy podaje ją inne urządzenie, mapka też za nią idzie
+  function moved(call, lat, lon) {
+    var b = !dialog.hidden && small && list()[edited];
+    if (b && b.call === call && other && !fields.gps.checked) showFix(lat, lon);
+  }
   fields.gps.onchange = function () {
     gpsNote('');
+    endPreview();
     if (!fields.gps.checked) return;
-    if (!window.isSecureContext || !navigator.geolocation) {
-      fields.gps.checked = false;
-      gpsNote('Przeglądarka podaje lokalizację tylko stronie otwartej przez https', !window.isSecureContext);
-      return;
-    }
-    gpsNote('Czekam na lokalizację…');
-    var shown = small;
-    gps.once(function (lat, lon) {
-      if (!small || small !== shown || !fields.gps.checked) return;
-      gpsNote('');
-      place(lat, lon);
-      small.map.setView([lat, lon]);
-    }, function () { if (small && small === shown && fields.gps.checked) gpsNote('Przeglądarka nie podała lokalizacji. Sprawdź, czy ma na to zgodę'); });
+    if (canLocate()) startPreview(true);
+    else fields.gps.checked = false;
   };
   function show(i) {
     var config = app.config(), items = list(), base = config.call.split('-')[0];
@@ -167,8 +275,11 @@ window.Beacony = function (app) {
     ['comment', 'path', 'minutes', 'symbol'].forEach(function (k) { fields[k].value = b[k]; });
     ['radio', 'net', 'enabled', 'messages', 'answer', 'default'].forEach(function (k) { fields[k].checked = !!b[k]; });
     fields.passcode.value = b.passcode || '';
-    fields.gps.checked = b.gps === gps.id;
-    gpsNote(b.gps && b.gps !== gps.id ? 'Lokalizację podaje teraz inne urządzenie. Zaznacz, żeby podawało ją to' : '');
+    fields.gps.checked = gps.phone && b.gps === gps.id;
+    other = fields.gps.checked ? '' : sourceOf(b);
+    gpsNote(other && gps.phone ? 'Lokalizację podaje teraz inne urządzenie. Zaznacz, żeby podawało ją to' : '');
+    $('beacon-gps-note').classList.remove('cisza');
+    showGps();
     showFields();
     icons.show(b.symbol);
     $('beacon-symbols').open = false;
@@ -178,9 +289,10 @@ window.Beacony = function (app) {
     dialog.hidden = false;
     form.scrollTop = 0;
     showMap(b.lat === null ? 52.1 : b.lat, b.lon === null ? 19.4 : b.lon);
-    fields[i < 0 ? 'call' : 'comment'].focus();
+    if (fields.gps.checked && window.isSecureContext && navigator.geolocation) startPreview(false);
+    form.focus();  // samo okienko, żadne pole; bez tego Enter klikałby dalej wiersz listy pod spodem
   }
-  function close() { dialog.hidden = true; paths.close(); dropMap(); }
+  function close() { dialog.hidden = true; paths.close(); endPreview(); dropMap(); }
   function done(saving) {
     return saving.then(function () { close(); draw(); }, function (e) { status.textContent = Jezyk.t(e.message); });
   }
@@ -188,7 +300,7 @@ window.Beacony = function (app) {
   app.callFields(fields.call, fields.ssid);
   form.addEventListener('input', showFields);
   form.addEventListener('change', showFields);
-  var paths = app.pathPicker(fields.path.parentNode.parentNode, fields.path, null, true);
+  var paths = app.pathPicker(form.querySelector('.ways').lastElementChild, fields.path, null, true);  // w wierszu z „eter” i „net”
   $('beacon-add').onclick = function () { show(-1); };
   $('beacon-close').onclick = close;
   twice($('beacon-delete'), Jezyk.t('Na pewno?'), function () {
@@ -204,8 +316,7 @@ window.Beacony = function (app) {
       radio: fields.radio.checked, net: fields.net.checked, enabled: fields.enabled.checked,
       messages: fields.messages.checked, answer: fields.answer.checked, lat: at.lat, lon: at.lon, 'default': fields['default'].checked,
       igate: edited >= 0 && !!list()[edited].igate };
-    var before = edited >= 0 && list()[edited].gps || '';
-    entry.gps = fields.gps.checked ? gps.id : before === gps.id ? '' : before;  // cudzego wyboru nie kasujemy
+    entry.gps = fields.gps.checked ? gps.id : other;  // cudzego wyboru nie kasujemy
     var items = list();
     if (entry['default']) items.forEach(function (x) { x['default'] = false; });  // domyślny jest jeden
     if (edited < 0) items.push(entry); else items[edited] = entry;
@@ -217,5 +328,5 @@ window.Beacony = function (app) {
     list().forEach(function (b, i) { if (b.igate) show(i); });
   }
 
-  return { draw: draw, note: note, showIgate: showIgate };
+  return { draw: draw, note: note, moved: moved, heard: heard, showIgate: showIgate };
 };

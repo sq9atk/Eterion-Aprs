@@ -5,13 +5,14 @@
 var wektorSilnik = (function () {
   var DIR = 'mapa-prosta/', MINZ = 4, MAXZ = 18, DETAIL = 10, STREETS = 12;
   var COLORS = {
-    jasna: { land: '#f3f1ec', water: '#a9cfe6', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
-    ciemna: { dark: true, land: '#232a2e', water: '#16405a', border: '#9b7fb0', text: '#dbe5e7', road: ['#b5643a', '#a87a34', '#968a3e', '#6d7478', '#535a5f'] },
-    wojskowa: { dark: true, land: '#10160b', water: '#0c2320', border: '#6e6b5a', text: '#a8a07a', road: ['#484838', '#3f3f31', '#424028', '#3d3b25', '#2d2d1c'] },
-    morska: { dark: true, land: '#0e2a3d', water: '#124a61', border: '#2f8a79', text: '#a9bfca', road: ['#5c5438', '#4e4c3b', '#3d504a', '#33526a', '#254259'] },
-    stalowa: { land: '#9ea5ab', water: '#6f9cc0', border: '#7a4f8f', text: '#16202a', road: ['#a9705c', '#b08a62', '#bca870', '#d3d7da', '#c0c5ca'] },
-    'eterion-jasna': { land: '#eef4fc', water: '#7fb4e4', border: '#2f6fc4', text: '#1a2d52', road: ['#d9b200', '#c9a400', '#2f63b8', '#8fa6cf', '#b9c9e4'] }
+    jasna: { water: '#a9cfe6', border: '#8a6d9e', text: '#26343a', road: ['#e2703a', '#e8913f', '#e5b13f', '#b9b3a4', '#ccc7bb'] },
+    ciemna: { water: '#16405a', border: '#9b7fb0', text: '#dbe5e7', road: ['#b5643a', '#a87a34', '#968a3e', '#6d7478', '#535a5f'] },
+    wojskowa: { water: '#0c2320', border: '#6e6b5a', text: '#a8a07a', road: ['#484838', '#3f3f31', '#424028', '#3d3b25', '#2d2d1c'] },
+    morska: { water: '#124a61', border: '#2f8a79', text: '#a9bfca', road: ['#5c5438', '#4e4c3b', '#3d504a', '#33526a', '#254259'] },
+    stalowa: { water: '#6f9cc0', border: '#7a4f8f', text: '#16202a', road: ['#a9705c', '#b08a62', '#bca870', '#d3d7da', '#c0c5ca'] },
+    'eterion-jasna': { water: '#7fb4e4', border: '#2f6fc4', text: '#1a2d52', road: ['#d9b200', '#c9a400', '#2f63b8', '#8fa6cf', '#b9c9e4'] }
   };
+  Object.keys(COLORS).forEach(function (tone) { Object.assign(COLORS[tone], window.Wyglad.tones[tone]); });  // ląd i „dark”
 
   // --- współrzędne: świat Mercatora 0..256 przy zoomie 0 ---
 
@@ -276,7 +277,7 @@ var wektorSilnik = (function () {
     var cx = toX(19.4), cy = toY(52.1), zoom = 6, width = 0, height = 0;
     var detail = 0;  // „Detale” z Ustawień → Mapa: o tyle przybliżeń wcześniej (albo później) pojawiają się drogi i nazwy
     var NATURE = 3, nature = false;  // od tego stopnia „Detali” także tereny, rzeki i jeziora
-    var tone = 'jasna', colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { move: [], moveend: [], click: [], zoomwant: [] }, queued = false, loading = 0, gone = false;
+    var tone = 'jasna', colors = COLORS.jasna, size = 1, markers = [], lines = [], events = { move: [], moveend: [], click: [] }, queued = false, loading = 0, gone = false;
 
     function scale() { return Math.pow(2, zoom); }
     function screen(lat, lng) {
@@ -850,7 +851,7 @@ var wektorSilnik = (function () {
       var f = 1 / scale() - 1 / Math.pow(2, z);
       moved(cx + dx * f, cy + dy * f, z);
     };
-    // Przyciski + i −: najpierw sam numer, mapa dopiero po pokazaniu go na ekranie (rysowanie trwa)
+    // Przyciski + i −: kilka szybkich kliknięć zbiera się w jedno rysowanie, bo ono trwa
     var wanted = null;
     map.zoomSoon = function (step) {
       var from = wanted === null ? zoom : wanted;
@@ -864,7 +865,6 @@ var wektorSilnik = (function () {
         });
       });
       wanted = z;
-      fire('zoomwant', z);
     };
     map.fitBounds = function (b, options) {
       var pad = options && options.padding || [0, 0];
@@ -1026,7 +1026,8 @@ var wektorSilnik = (function () {
     box.addEventListener('dblclick', function (e) {
       if (!outside(e.target)) return;
       var at = local(e);
-      map.zoomBy(1, at[0], at[1]);
+      if (Pomoc.phone()) map.zoomBy(at[0] < width / 2 ? -1 : 1);  // jak w mapa.js: lewa połowa oddala, prawa przybliża, względem środka
+      else map.zoomBy(1, at[0], at[1]);
     });
     function onWheel(e) {
       e.preventDefault();
@@ -1091,7 +1092,6 @@ var wektorSilnik = (function () {
   }
 
   return {
-    land: function (tone) { return (COLORS[tone] || COLORS.jasna).land; },
     dark: function (tone) { return !!(COLORS[tone] || COLORS.jasna).dark; },
     map: create, marker: marker, polyline: polyline, control: control,
     divIcon: function (options) { return options; }

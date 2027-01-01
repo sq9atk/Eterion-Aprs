@@ -52,6 +52,12 @@ window.Mapa = function (app) {
   var setZoom = L.Map.prototype.setZoom, setZoomAround = L.Map.prototype.setZoomAround;
   L.Map.prototype.setZoom = function (zoom, options) { return setZoom.call(this, whole(this, zoom), options); };
   L.Map.prototype.setZoomAround = function (at, zoom, options) { return setZoomAround.call(this, at, whole(this, zoom), options); };
+  // W telefonie dwa stuknięcia w prawej połowie mapy przybliżają, a w lewej oddalają, zawsze względem środka mapy; tak samo
+  // w wektor.js. Na komputerze zwykły dwuklik: przybliża w miejscu kursora
+  if (Pomoc.phone()) L.Map.DoubleClickZoom.prototype._onDoubleClick = function (e) {
+    var at = this._map, step = e.containerPoint.x < at.getSize().x / 2 ? -1 : 1;
+    at.setZoom(at.getZoom() + step);
+  };
   L.Draggable.prototype._onDown = function (e) {
     if (e.touches) return dragDown.call(this, e);
     if (!selects(e)) dragDown.call(this, { type: 'mousedown', which: 1, button: 0, target: e.target, clientX: e.clientX, clientY: e.clientY });
@@ -80,7 +86,7 @@ window.Mapa = function (app) {
     },
     getCenter: function () { return map.getCenter(); },
     getZoom: function () { return map.getZoom(); },
-    invalidateSize: function (options) { wholePixels(); map.invalidateSize(options); }
+    invalidateSize: function (options) { wholePixels(); map.invalidateSize(options); layTools(); }
   };
   // Belki nad mapą mają ułamkową wysokość, a mapa zaczynająca się w pół piksela jest cała rozmyta (kreski też).
   function wholePixels() {
@@ -114,14 +120,79 @@ window.Mapa = function (app) {
       else at.setZoomAround(L.point(x, y), at.getZoom() - 1);
     });
   }
-  // to, co mają obie mapy, główna i mała: silnik, plus i minus, prawy przycisk
+  // Przytrzymany palec zaznacza obszar do powiększenia, tak jak prawy przycisk myszy: silnik dostaje zdarzenia udające
+  // ten przycisk, a dotyku wtedy nie widzi, więc mapa stoi.
+  function selectOnHold(at) {
+    var box = at.getContainer(), from = null, timer = 0, selecting = false, veil = null;
+    function mouse(type, target, p) {
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 2, clientX: p.x, clientY: p.y }));
+    }
+    function spot(e) { return { x: e.touches[0].clientX, y: e.touches[0].clientY }; }
+    // apla od razu po przytrzymaniu: pusta ramka pod palcem, dopóki silnik po pierwszym ruchu nie narysuje swojej
+    function showVeil() {
+      var r = box.getBoundingClientRect();
+      veil = el('div', 'leaflet-zoom-box');
+      veil.style.left = from.x - r.left + 'px';
+      veil.style.top = from.y - r.top + 'px';
+      box.appendChild(veil);
+    }
+    function dropVeil() {
+      if (veil) box.removeChild(veil);
+      veil = null;
+    }
+    function begin() {
+      selecting = true;
+      showVeil();
+      if (at.dragging) at.dragging.disable();  // Leaflet zdążył już chwycić mapę
+      if (navigator.vibrate) navigator.vibrate(30);
+      mouse('mousedown', box, from);
+    }
+    function end(e, last) {
+      clearTimeout(timer);
+      if (selecting) {
+        dropVeil();
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();  // bez kliknięcia w mapę po puszczeniu
+        if (!last) mouse('mousemove', document, from);  // przerwane dotknięcie: pusta ramka niczego nie powiększa
+        mouse('mouseup', document, last || from);
+        if (at.dragging) at.dragging.enable();
+      }
+      from = null;
+      selecting = false;
+    }
+    box.addEventListener('touchstart', function (e) {
+      if (selecting) { e.stopPropagation(); return; }  // drugi palec niczego nie zmienia
+      clearTimeout(timer);
+      from = e.touches.length === 1 && !e.target.closest('.leaflet-control, .leaflet-popup') ? spot(e) : null;
+      if (from) timer = setTimeout(begin, 500);
+    }, true);
+    box.addEventListener('touchmove', function (e) {
+      if (!from) return;
+      var p = spot(e);
+      if (!selecting && (Math.abs(p.x - from.x) > 10 || Math.abs(p.y - from.y) > 10)) {  // zwykłe przesuwanie mapy
+        clearTimeout(timer);
+        from = null;
+        return;
+      }
+      e.stopPropagation();  // także drgnięcia palca w czasie przytrzymania
+      if (e.cancelable) e.preventDefault();
+      if (!selecting) return;
+      mouse('mousemove', document, p);
+      if (box.querySelectorAll('.leaflet-zoom-box').length > 1) dropVeil();
+    }, { capture: true, passive: false });
+    box.addEventListener('touchend', function (e) { end(e, { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY }); }, true);
+    box.addEventListener('touchcancel', function (e) { end(e, null); }, true);
+  }
+  // to, co mają obie mapy, główna i mała: silnik, plus i minus (bez telefonu: tam przybliżają palce), prawy przycisk
   function create(own, id, lat, lon, zoom) {
     var G = own ? wektorSilnik : L;
     var made = G.map(id, { zoomControl: false, maxZoom: 18, minZoom: 3, preferCanvas: true, wheelPxPerZoomLevel: 120 }).setView([lat, lon], zoom);
     var box = G.control.zoom({ position: 'bottomright', zoomInTitle: Jezyk.t('Przybliż'), zoomOutTitle: Jezyk.t('Oddal') }).addTo(made).getContainer();
+    if (Pomoc.phone()) box.textContent = '';
     made.attributionControl.setPrefix(false);
     made.getContainer().addEventListener('contextmenu', function (e) { e.preventDefault(); });  // prawy przycisk zaznacza
     zoomOutOnRight(made, own);
+    selectOnHold(made);
     return { G: G, map: made, zoomBox: box };
   }
   // czysty element w miejsce starego: bez klas, stylów i zdarzeń poprzedniego silnika
@@ -139,16 +210,13 @@ window.Mapa = function (app) {
     map = made.map;
     zoomBox = made.zoomBox;
     routeOnHover(map.getContainer());
+    calm(map.getContainer());
     var mine = map;
     map.getContainer().addEventListener('mousemove', function (e) {
       if (!e.target.closest('.leaflet-control')) odczyt.move(e, function (e) { return mine === map ? map.mouseEventToLatLng(e) : null; });
     });
-    // numer na przyciskach zmienia się od razu po kliknięciu, nie dopiero po przerysowaniu mapy
-    if (own) {
-      map.onBusy = showBusy;
-      map.on('zoomwant', showZoom);
-    } else {
-      map.on('zoomanim', function (e) { showZoom(e.zoom); });
+    if (own) map.onBusy = showBusy;
+    else {
       map.on('zoomend resize', showTipped);
       // Leaflet przy zbliżaniu palcami przesuwa kolorowe pola, ale ich nie skaluje; wracają przerysowane (drawCrowd)
       map.on('zoomstart', function () { gestosc.canvas.style.visibility = 'hidden'; });
@@ -157,20 +225,19 @@ window.Mapa = function (app) {
     $('map').classList.toggle('far', map.getZoom() < 9);
   }
   function drawScale() {
-    skala.box.setAttribute('data-tlo', $('skala-tlo').value);
-    skala.draw(map, { km: $('skala-km').checked, miles: $('skala-mile').checked, pion: $('skala-pion').checked }, app.scales.k, 13 * app.textSize() * app.scales.k);
+    skala.draw(map, { unit: $('skala-jednostka').value, pion: $('skala-pion').checked }, 13 * app.textSize());
   }
   // przyciski, podziałka i okienko zakładek powstają raz i przechodzą na każdą następną mapę
   function mount() {
     var corner = map.getContainer().querySelector('.leaflet-bottom.leaflet-left');
-    map.getContainer().querySelector('.leaflet-top.leaflet-left').appendChild(gestosc.box);  // na dole stoi podziałka
+    // na dole stoi podziałka, a w telefonie z lewej odczyt środka mapy
+    map.getContainer().querySelector('.leaflet-top.leaflet-' + (Pomoc.phone() ? 'right' : 'left')).appendChild(gestosc.box);
     corner.appendChild(skala.box);
     drawScale();
-    zoomBox.insertBefore(zoomLevel, zoomBox.children[1]);
-    showZoom();
     buttons.forEach(function (b) { zoomBox.appendChild(b); });
     map.getContainer().querySelector('.leaflet-control-container').appendChild(bookmarks.panel);
     map.getContainer().querySelector('.leaflet-control-container').appendChild(odczyt.box);
+    if (odczyt.target) odczyt.box.parentNode.appendChild(odczyt.target);
   }
   function useEngine(own) {
     var c = map.getCenter(), zoom = map.getZoom();
@@ -193,22 +260,20 @@ window.Mapa = function (app) {
     listeners.forEach(function (l) { map.on(l[0], l[1]); });
     app.moved();  // stacje i ślady rysują się od nowa z listy
   }
-  ['skala-km', 'skala-mile'].forEach(function (id) {
-    $(id).checked = localStorage.getItem(id) !== '0';
-    $(id).onchange = function () { Pomoc.later(this, id, this.checked ? '1' : '0'); drawScale(); };
-  });
+  // dawniej były to dwa pola, stąd dwa klucze; gdy zostały włączone oba, liczą się kilometry
+  var oneScale = $('skala-jednostka');
+  oneScale.value = localStorage.getItem('skala-km') !== '0' ? 'km' : localStorage.getItem('skala-mile') !== '0' ? 'mile' : '';
+  oneScale.onchange = function () {
+    Pomoc.later(this, 'skala-km', this.value === 'km' ? '1' : '0');
+    Pomoc.later(this, 'skala-mile', this.value === 'mile' ? '1' : '0');
+    drawScale();
+  };
   $('skala-pion').checked = localStorage.getItem('skala-pion') === '1';
   $('skala-pion').onchange = function () { Pomoc.later(this, 'skala-pion', this.checked ? '1' : '0'); drawScale(); };
   var skala = window.Skala(), gestosc = window.Gestosc();
-  $('skala-tlo').onchange = function () { Pomoc.later(this, 'skala-tlo', this.value); drawScale(); };
-  // numer powiększenia między plusem a minusem; samo pokazuje, nie jest przyciskiem
-  var zoomLevel = document.createElement('span');
-  zoomLevel.className = 'zoom-level';
-  zoomLevel.title = Jezyk.t('Poziom powiększenia mapy');
-  function showZoom(zoom) { zoomLevel.textContent = Math.round(zoom === undefined ? map.getZoom() : zoom); }
   build(localStorage.getItem('mapa-silnik') !== '', view.lat || 52.1, view.lon || 19.4, view.zoom || 6);
 
-  // przyciski mapy w jednym słupku: +, −, moja lokalizacja, zakładki…; pełny ekran osobno w prawym górnym rogu
+  // przyciski mapy w jednym słupku: + i − (na komputerze), moja lokalizacja, zakładki…; pełny ekran osobno w prawym górnym rogu
   function mapButton(title, icon, action) {
     var a = L.DomUtil.create('a', 'map-button');
     a.href = '#';
@@ -220,15 +285,17 @@ window.Mapa = function (app) {
     L.DomEvent.disableClickPropagation(a);  // inaczej kliknięcie przycisku liczy się też jako kliknięcie w mapę
     return a;
   }
-  var ownButton = mapButton(Jezyk.t('Moja lokalizacja'),
-    'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', showOwn);
+  function locationButton(action) {
+    return mapButton(Jezyk.t('Moja lokalizacja'),
+      'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3M8 7.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6', action);
+  }
+  var ownButton = locationButton(showOwn);
   // cieniowanie: przycisk na mapie chodzi w kółko (wyłączone, zwykłe, mocne), to samo wybiera się w Ustawieniach
   var reliefButton = mapButton(Jezyk.t('Rzeźba terenu'), 'M1 13.5l4.5-8 2.8 5 2.2-3.500 4.500 6.500zM5.5 5.5l1.5 2.7', function () {
     setRelief({ '0': '', '': '2', '2': '0' }[rzezba.level()]);
   });
   function setRelief(level) {
-    localStorage.setItem('rzezba', level);
-    showRelief();
+    Pomoc.store('rzezba', level);
     setBase();
   }
   function showRelief() {
@@ -239,7 +306,7 @@ window.Mapa = function (app) {
     // na mapie bez cieniowania lista pokazuje „wyłączone”; wybór zostaje zapamiętany na powrót
     $('cieniowanie').value = $('cieniowanie').disabled ? '0' : level;
   }
-  $('cieniowanie').onchange = function () { setRelief(this.value); };
+  $('cieniowanie').onchange = function () { Pomoc.later(this, 'rzezba', this.value); setBase(); };
   showRelief();
   var bookmarkButton = mapButton(Jezyk.t('Zakładki mapy'), 'M4 1.5h8v13l-4-3.500-4 3.500z', function () { bookmarks.toggle(); });
   var bookmarks = window.Zakladki(front, bookmarkButton, locator);
@@ -248,7 +315,6 @@ window.Mapa = function (app) {
     var c = map.getCenter();
     localStorage.setItem('widok', JSON.stringify({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }));
     $('map').classList.toggle('far', map.getZoom() < 9);
-    showZoom();
     area = null;
     drawCrowd();  // od razu, żeby pola nie mignęły w starym miejscu
     app.moved();
@@ -345,7 +411,7 @@ window.Mapa = function (app) {
     gridButton.setAttribute('aria-pressed', gridOn);
   }
 
-  var odczyt = window.Odczyt(front, locator);
+  var odczyt = window.Odczyt(front, locator, seatTools);
   L.DomEvent.disableClickPropagation(odczyt.box);
 
   // przełączniki mapy tak, jak je ostatnio zostawiono; rzeźbę i tło pod znakiem pokazuje setBase
@@ -356,16 +422,49 @@ window.Mapa = function (app) {
   $('dymki').checked = localStorage.getItem('dymki') !== '0';
   $('rozsuwanie').checked = localStorage.getItem('rozsuwanie') !== '0';
   showHover();
-  $('slady-wiek').value = localStorage.getItem('slady-wiek') || '0';
+  $('slady-wiek').value = localStorage.getItem('slady-wiek') || '30';
   $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
-  var back = localStorage.getItem('skala-tlo');
-  $('skala-tlo').value = /^[0-2]$/.test(back) ? back : '0';
   drawScale();
+  // Przyciski mapy leżą w rzędzie na górze mapy, gdy tak wybrano w telefonie albo gdy mapa jest za niska na słupek
+  var flat = $('narzedzia-poziomo');
+  function tooLow() {
+    var high = map.getContainer().clientHeight, visible = [].filter.call(zoomBox.children, function (b) { return !b.hidden; });
+    if (!high || !visible.length) return false;  // mapa schowana albo przyciski jeszcze nie stoją
+    var credit = map.getContainer().querySelector('.leaflet-control-attribution');  // napis o źródle mapy stoi pod słupkiem
+    return visible.length * visible[0].offsetHeight + (credit ? credit.offsetHeight : 0) + 16 > high;
+  }
+  function layTools() {
+    if (!flat) return;  // mapa dopiero powstaje
+    var row = flat.checked || tooLow(), corner = map.getContainer().querySelector('.leaflet-bottom.leaflet-right');
+    document.documentElement.classList.toggle('narzedzia-poziomo', row);
+    // przenoszenie przelicza układ strony, a to woła się przy każdej klatce przeciągania podziału
+    if (row && zoomBox.parentNode !== corner.parentNode) corner.parentNode.appendChild(zoomBox);
+    else if (!row && zoomBox.parentNode !== corner) corner.insertBefore(zoomBox, corner.firstChild);
+    seatTools();  // odczyt ma teraz inną szerokość
+  }
+  // Rząd przycisków stoi z prawej, na równi z odczytem współrzędnych, a gdy się obok niego nie mieści, pod nim.
+  // Legenda gęstości schodzi wtedy w telefonie pod oba
+  function seatTools() {
+    if (!flat) return;
+    zoomBox.style.top = '';
+    if (!document.documentElement.classList.contains('narzedzia-poziomo')) return;
+    var read = odczyt.box, beside = read.offsetLeft + read.offsetWidth + 4 <= zoomBox.offsetLeft;
+    if (!read.hidden && !beside) zoomBox.style.top = read.offsetTop + read.offsetHeight + 4 + 'px';
+    if (Pomoc.phone()) document.documentElement.style.setProperty('--narzedzia', zoomBox.offsetTop + zoomBox.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', function () { requestAnimationFrame(layTools); });
+  if (Pomoc.phone()) {
+    flat.parentNode.hidden = false;
+    flat.checked = localStorage.getItem('narzedzia-poziomo') === '1';
+    flat.onchange = function () { Pomoc.later(this, 'narzedzia-poziomo', this.checked ? '1' : '0'); layTools(); };
+  }
+  var gearNext = 'set-mapa-wyglad';  // kolejne kliknięcia otwierają na zmianę obie sekcje mapy
   var gearButton = mapButton(Jezyk.t('Ustawienia mapy'),
     'M6.81 2.84L7.00 0.87L9.00 0.87L9.19 2.84L10.81 3.51L12.33 2.25L13.75 3.67L12.49 5.19L13.16 6.81L15.13 7.00L15.13 9.00L13.16 9.19L12.49 10.81L13.75 12.33L12.33 13.75L10.81 12.49L9.19 13.16L9.00 15.13L7.00 15.13L6.81 13.16L5.19 12.49L3.67 13.75L2.25 12.33L3.51 10.81L2.84 9.19L0.87 9.00L0.87 7.00L2.84 6.81L3.51 5.19L2.25 3.67L3.67 2.25L5.19 3.51zM8 5.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8',
-    function () { app.openSettings('set-mapa-wyglad'); });
+    function () { app.openSettings(gearNext); gearNext = gearNext === 'set-mapa-wyglad' ? 'set-mapa-opcje' : 'set-mapa-wyglad'; });
   buttons = [ownButton, bookmarkButton, reliefButton, gridButton, gearButton];
   mount();
+  layTools();
 
   function showOwn() {
     var config = app.config();
@@ -384,41 +483,52 @@ window.Mapa = function (app) {
       setTimeout(function () { document.title = title; }, 300);
       return;
     }
-    var root = document.documentElement;
-    if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement) {
-      (document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen).call(document);
-    } else {
-      var enter = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen;
-      if (enter) enter.call(root);
-    }
+    if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen).call(document);
+    else enterFull(function (why) { window.alert(Jezyk.t('Przeglądarka nie pozwoliła na pełny ekran') + (why ? ': ' + why : '')); });
+  }
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement); }
+  function enterFull(refused) {
+    var root = document.documentElement, enter = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen;
+    if (!enter) return refused('');  // iPhone nie ma tego wcale
+    var asked = enter.call(root);
+    if (asked && asked.catch) asked.catch(function (e) { refused(e.message); });  // starsze przeglądarki nic nie zwracają
+  }
+  // Przeładowanie strony wyrzuca z pełnego ekranu, a wrócić wolno dopiero po dotknięciu: robi to pierwsze, gdziekolwiek trafi
+  window.addEventListener('beforeunload', function () { if (isFull()) sessionStorage.setItem('pelny-ekran', '1'); });
+  if (sessionStorage.getItem('pelny-ekran')) {
+    sessionStorage.removeItem('pelny-ekran');
+    document.addEventListener('click', function back(e) {
+      document.removeEventListener('click', back, true);
+      if (!$('fullscreen').contains(e.target) && !isFull()) enterFull(function () { /* zostaje ikonka na belce */ });
+    }, true);
   }
 
   // Co rysuje tło przy obecnych ustawieniach: to samo biorą mapa główna i mała
   function chosen() {
-    var config = app.config(), mapState = app.mapState();
+    var config = app.look(), mapState = app.mapState();
     // „Dokładna” bez pobranego pliku: zamiast pustego tła mapa z paczki
     var offline = config.map === 'offline' && !!mapState.version;
     var simple = config.map === 'prosta' || config.map === 'offline' && !offline, own = config.map === 'wektor';
     var tiles = !simple && !own;  // gotowe obrazki przelicza kolory.js; mapa prosta i wektorowa mają palety
     var tone = config.map_tone, dark = wektorSilnik.dark(tone);
     var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
-    // OSM daje bitmapy 256 px. Przy DPR 2 i więcej (telefon) 256 px rozciągnięte na ekranie się rozmywają;
+    // OSM daje bitmapy 256 px. Przy DPR 2 i więcej 256 px rozciągnięte na ekranie się rozmywają;
     // kafelek 128 px z poziomu o jeden wyżej wychodzi na ekranie prawie 1:1.
-    var fine = kind === 'osm' && (window.devicePixelRatio || 1) >= 2;
+    // W telefonie napisy byłyby wtedy nie do przeczytania, więc tam kafelki są pełne, choć mniej ostre.
+    var fine = kind === 'osm' && !Pomoc.phone() && (window.devicePixelRatio || 1) >= 2;
     return { kind: kind, own: own, simple: simple, offline: offline, tiles: tiles, tone: tone, dark: dark, fine: fine, state: mapState };
   }
   function setBase() {
-    var config = app.config(), look = chosen(), kind = look.kind, own = look.own, tiles = look.tiles, tone = look.tone;
+    var config = app.look(), look = chosen(), kind = look.kind, own = look.own, tiles = look.tiles, tone = look.tone;
     gridDark = look.dark;
     app.useKind(kind);
     reliefButton.hidden = $('cieniowanie').disabled = tiles;  // kafelki z internetu i z pliku mają swoje tło
     $('cieniowanie-blokada').hidden = !tiles;
     showRelief();
-    var classes = ['kolor-' + tone];
-    if (look.dark) classes.push('mapa-ciemna');
-    window.Wyglad.set(config.theme, classes, wektorSilnik.land(tone));
+    window.Wyglad.set(config.theme, tone);
     localStorage.setItem('mapa-silnik', own ? 'wektor' : '');  // od tego silnika strona zacznie następnym razem
     if (own !== vector) useEngine(own);
+    layTools();
     // Klucz ma tylko to, od czego zależy sam obrazek: zmiana samego motywu nie rusza mapy
     var key = [kind].concat(look.offline ? [look.state.version, tone, app.mapSize()] : tiles ? [look.fine, tone] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
     drawPlate();
@@ -466,9 +576,25 @@ window.Mapa = function (app) {
     var look = chosen();
     blank(id);
     var made = create(look.own, id, lat, lon, zoom);
+    if (!made.zoomBox.firstChild) made.zoomBox.parentNode.removeChild(made.zoomBox);  // pusta ramka po plusie i minusie
     if (look.own) made.map.setStyle(look.tone, app.mapSize(), scales.d);
     else makeLayer(look).addTo(made.map);
     return made;
+  }
+  // Przyciski mapki okienka: pełny ekran (rozciąga ją na całą stronę, bo prawdziwego iPhone nie ma) i „Moja lokalizacja”
+  var stretched = null;  // kliknięcie, które zmniejsza rozciągniętą mapkę
+  Pomoc.onEscape(6, function () { return !!stretched; }, function () { stretched(); });
+  function miniTools(made, locate) {
+    var box = made.map.getContainer(), bar = el('div', 'leaflet-control leaflet-bar');
+    var button = bar.appendChild(mapButton(Jezyk.t('Pełny ekran'), 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4', toggle));
+    function toggle() {
+      var on = box.classList.toggle('na-ekran');
+      stretched = on ? toggle : null;
+      button.setAttribute('aria-pressed', on);
+      made.map.invalidateSize();
+    }
+    bar.appendChild(locationButton(locate));
+    box.querySelector('.leaflet-top.leaflet-right').appendChild(bar);
   }
   // zdjęta warstwa nie może już ruszać napisu „Rysuję mapę”
   function quiet(layer) { layer.off('loading').off('load'); }
@@ -488,7 +614,7 @@ window.Mapa = function (app) {
 
   // apla pod znakiem stacji: dopóki nikt nie kliknął, tak jak dany wygląd miał ją dotąd (Ciemny i APRSdroid bez)
   function drawPlate() {
-    var saved = Pomoc.kept('apla'), theme = app.config().theme;
+    var saved = Pomoc.kept('apla'), theme = app.look().theme;
     var on = saved ? saved === '1' : theme !== 'ciemny' && theme !== 'aprsdroid';
     $('apla').checked = on;
     document.documentElement.classList.toggle('apla', on);
@@ -552,12 +678,8 @@ window.Mapa = function (app) {
   // Chmurka stacji na mapie: po kliknięciu zostaje (zamyka ją klik w mapę albo Esc), po najechaniu, gdy tak wybrano
   var tipped = null;
   function withClose(box) {  // krzyżyk w rogu chmurki; ma stać przed treścią, żeby tekst go opływał
-    var x = el('button', 'x-tip', '✕');
-    x.type = 'button';
-    x.title = Jezyk.t('Zamknij');
-    x.setAttribute('aria-label', x.title);
+    var x = Pomoc.shutButton(closeTip);
     L.DomEvent.disableClickPropagation(x);
-    x.onclick = closeTip;
     box.insertBefore(x, box.firstChild);
     return box;
   }
@@ -565,6 +687,24 @@ window.Mapa = function (app) {
     m.bindTooltip(function () { return withClose(content()); }, tipOptions());
     // Leaflet sam pokazuje chmurkę po najechaniu i po kliknięciu; tu otwiera ją tylko openTip
     if (!vector) m.off('mouseover').off('mouseout').off('click');
+  }
+  // Dwuklik zmienia przybliżenie, więc nie może otworzyć chmurki: kliknięcie w obiekt czeka, czy nie przyjdzie drugie.
+  // Chmurki z najechania nie ma też chwilę po dwukliku (mapa podsuwa ikony pod kursor) i po dotknięciu (telefon udaje mysz).
+  var clicked = 0, noPeek = 0;
+  function single(action) {
+    var second = clicked;
+    clearTimeout(clicked);
+    clicked = second ? 0 : setTimeout(function () { clicked = 0; action(); }, 300);
+  }
+  function calm(container) {
+    container.addEventListener('touchstart', function () { noPeek = Date.now() + 1000; }, { capture: true, passive: true });
+    container.addEventListener('dblclick', function (e) {
+      if (e.target.closest('.leaflet-tooltip, .leaflet-control')) return;
+      clearTimeout(clicked);
+      clicked = 0;
+      noPeek = Date.now() + 1000;
+      closeTip();
+    });
   }
   function openTip(m) {
     if (tipped && tipped !== m) tipped.closeTooltip();
@@ -593,7 +733,7 @@ window.Mapa = function (app) {
   }
   var peeked = null, before = null;  // chmurka z najechania znika po zjechaniu, z kliknięcia zostaje
   function peek(m) {
-    if ($('najazd').value !== 'chmurka' || tipped === m) return;
+    if ($('najazd').value !== 'chmurka' || tipped === m || Date.now() < noPeek) return;
     before = tipped;
     openTip(m);
     peeked = m;
@@ -608,7 +748,7 @@ window.Mapa = function (app) {
   front.on('click', function (e) {
     if (document.body.classList.contains('picking')) return;  // wtedy klik wskazuje pozycję stacji
     var name = trackAt(map.latLngToContainerPoint(e.latlng));
-    if (name) app.select(name, false, 0);  // wybór zapala ślad, z boku ostatnia ramka
+    if (name) single(function () { app.select(name, false, 0); });  // wybór zapala ślad, z boku ostatnia ramka
   });
   Pomoc.onEscape(1, function () { return !!tipped; }, closeTip);
 
@@ -631,7 +771,7 @@ window.Mapa = function (app) {
     gestosc.box.hidden = !crowd;
     if (crowd) {
       var a = edges(view.pad(0.3));  // zapas na przeciąganie
-      var at = gestosc.draw(points, a, map.getZoom(), config.map_tone, all);
+      var at = gestosc.draw(points, a, map.getZoom(), app.look().map_tone, all);
       gestosc.canvas.style.visibility = '';
       if (crowdLayer) crowdLayer.setLatLng(at);
       else {
@@ -672,7 +812,7 @@ window.Mapa = function (app) {
       return;
     }
     if (!area) area = map.getBounds().pad(0.3);
-    if (s.own) dropTrack(name);  // beacon stoi tam, gdzie go ustawiono
+    if (s.own && !s.own.gps) dropTrack(name);  // beacon stoi tam, gdzie go ustawiono; z lokalizacją z przeglądarki jedzie
     else growTrack(s);
     if (crowd && !s.own && name !== app.selected()) {  // przy kolorowych polach zostają tylko własne i wybrana
       dropMarker(name);
@@ -690,9 +830,11 @@ window.Mapa = function (app) {
       m.level = level;
       clickTip(m, function () { return tip(app.station(name)); });
       m.on('click', function () {
-        if (spiderfy(m)) return;
-        peeked = null;
-        choose(name, m);
+        single(function () {
+          if (!map.hasLayer(m) || spiderfy(m)) return;
+          peeked = null;
+          choose(name, m);
+        });
       });
     } else if (!spreadOf(m) && (m.getLatLng().lat !== s.lat || m.getLatLng().lng !== s.lon)) {
       m.setLatLng([s.lat, s.lon]);
@@ -780,7 +922,6 @@ window.Mapa = function (app) {
     return s && s.lat !== undefined ? [s.lat, s.lon] : null;
   }
   // kreski połączeń: droga ramki, depesza i podpowiadana ścieżka; cieńsze od śladów stacji
-  function linkWidth() { return 1.5 * scales.l; }
   // Droga ramki od nadającego: digi, przez które przeszła, bramka, która oddała ją do internetu, a dla ramki
   // z radia na końcu my. Stacje o nieznanej pozycji są pomijane.
   function frameRoute(tx, path, radio) {
@@ -814,7 +955,7 @@ window.Mapa = function (app) {
     var heard = s.heard || {}, radio = (heard.radio || 0) >= (heard.aprsis || 0) && !!heard.radio;
     var route = frameRoute(s.gate || s.sender || s.name, s.path ? s.path.split(',') : [], radio);
     if (route.length < 2) return;
-    hover.push(G.polyline(route, { color: '#e8590c', weight: 2 * linkWidth(), dashArray: '8 7', interactive: false }).addTo(map));
+    hover.push(G.polyline(route, { color: '#e8590c', weight: 2 * 1.5, dashArray: '8 7', interactive: false }).addTo(map));
     route.slice(1).forEach(function (at) {
       var dot = el('div');
       hover.push(G.marker(at, { icon: G.divIcon({ className: 'przystanek', iconSize: [10, 10], html: dot }), keyboard: false, interactive: false }).addTo(map));
@@ -856,9 +997,9 @@ window.Mapa = function (app) {
     html.appendChild(el('i'));
     html.appendChild(el('i'));
     made.push(G.marker(from, { icon: G.divIcon({ className: 'wave', iconSize: [0, 0], html: html }), keyboard: false, interactive: false }).addTo(map));
-    if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: linkWidth(), opacity: 0.85, interactive: false }).addTo(map));
+    if (route.length > 1) made.push(G.polyline(route, { color: '#f2780c', weight: 1.5, opacity: 0.85, interactive: false }).addTo(map));
     var writer = placeOf(f.sender) || from;
-    if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: linkWidth(), dashArray: '6 6', interactive: false }).addTo(map));
+    if (to) made.push(G.polyline([writer, to], { color: '#d6246e', weight: 1.5, dashArray: '6 6', interactive: false }).addTo(map));
     waves++;
     setTimeout(function () {
       waves--;
@@ -892,7 +1033,7 @@ window.Mapa = function (app) {
     if (want && !t.line) t.line = G.polyline(pts, { interactive: false }).addTo(map);
     else if (want && (moved || changed)) t.line.setLatLngs(pts);
     else if (!want && t.line) { map.removeLayer(t.line); t.line = null; }  // ślad ma być i już jest: zostaje
-    if (t.line) t.line.setStyle(s.name === app.selected() ? { color: '#e8590c', weight: 4 * scales.l, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5 * scales.l, opacity: .7 });
+    if (t.line) t.line.setStyle(s.name === app.selected() ? { color: '#e8590c', weight: 4, opacity: 1 } : { color: isRadio(s) ? '#0b7a75' : '#6a4fb3', weight: 2.5, opacity: .7 });
   }
   // beacon z pozycją z przeglądarki: ostatni punkt jedzie razem z nim, na stałe zostają tylko wskazane przez program
   function extend(name, lat, lon, ts, keep) {
@@ -962,12 +1103,15 @@ window.Mapa = function (app) {
     // znak jak przy ikonie stacji (te same klasy, więc i kolory motywu); widać go po najechaniu
     dot.appendChild(el('div', 'mark' + (s && !isRadio(s) ? ' net' : ''))).appendChild(el('span', 'call', name));
     var m = G.marker([p[0], p[1]], { keyboard: false, zIndexOffset: vector ? 0 : -1000 });
-    m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18 * scales.l, 18 * scales.l], html: dot }));
+    m.setIcon(G.divIcon({ className: 'track-dot', iconSize: [18, 18], html: dot }));
     clickTip(m, function () { return pointTip(name, Math.max(0, tracks[name].points.indexOf(p))); });
     m.on('click', function () {
-      peeked = null;
-      app.select(name, false, p[2]);
-      openTip(m);
+      single(function () {
+        if (!map.hasLayer(m)) return;
+        peeked = null;
+        app.select(name, false, p[2]);
+        openTip(m);
+      });
     });
     m.spot = name + ' ' + p[0] + ' ' + p[1];
     m.addTo(map);
@@ -1038,12 +1182,12 @@ window.Mapa = function (app) {
   function spoke(a, b) {
     var p = map.latLngToContainerPoint(a), q = map.latLngToContainerPoint(b);
     var mid = map.containerPointToLatLng({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
-    return decor(mid, Math.hypot(q.x - p.x, q.y - p.y), 1.5 * scales.l,
+    return decor(mid, Math.hypot(q.x - p.x, q.y - p.y), 1.5,
       'background:#8a8f96;transform:rotate(' + Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 'deg)');
   }
   function hub(at) {
-    var d = 7 * scales.l;
-    return decor(at, d, d, 'box-sizing:border-box;border-radius:50%;background:#fff;border:' + 1.5 * scales.l + 'px solid #8a8f96', 4600);  // Leaflet układa też według położenia: kółko nad końcami kresek
+    var d = 7;
+    return decor(at, d, d, 'box-sizing:border-box;border-radius:50%;background:#fff;border:1.5px solid #8a8f96', 4600);  // Leaflet układa też według położenia: kółko nad końcami kresek
   }
   function solid(color) {
     var n = (color || '').match(/[\d.]+/g);
@@ -1173,7 +1317,7 @@ window.Mapa = function (app) {
     var routes = pathRoutes(item, digis, peer), all = [].concat.apply([], routes);
     if (!all.length) return;
     var lines = routes.map(function (points) {
-      return on.G.polyline(points, { color: '#e8590c', weight: linkWidth(), dashArray: '8 7', interactive: false }).addTo(on.map);
+      return on.G.polyline(points, { color: '#e8590c', weight: 1.5, dashArray: '8 7', interactive: false }).addTo(on.map);
     });
     var marks = item.digis.concat(peer || []).map(function (name) {
       var at = digis[name] && digis[name].lat !== undefined ? digis[name] : name === peer && app.stations()[name];
@@ -1195,7 +1339,6 @@ window.Mapa = function (app) {
     collapse();
     Object.keys(markers).forEach(dropMarker);
     front.invalidateSize({ pan: false });
-    drawScale();
   }
   function setTrack(name, points) {
     dropTrack(name);
@@ -1207,5 +1350,5 @@ window.Mapa = function (app) {
   }
 
   return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots,
-    radiate: radiate, setTrack: setTrack, extend: extend, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini, pathMap: pathMap };
+    radiate: radiate, setTrack: setTrack, extend: extend, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini, miniTools: miniTools, pathMap: pathMap };
 };

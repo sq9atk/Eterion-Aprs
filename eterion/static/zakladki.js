@@ -100,13 +100,12 @@ window.Zakladki = function (map, button, locator) {
 
   var list = el('ul'), empty = el('p', 'hint', Jezyk.t('Ustaw mapę, wpisz nazwę i zapisz.'));
   var newForm = el('form'), newName = input('', Jezyk.t('Nazwa zakładki'));
-  var head = el('div', 'head'), x = textButton('✕', Jezyk.t('Zamknij'));
+  var head = el('div', 'head'), x = Pomoc.shutButton(close);
   head.appendChild(el('b', '', Jezyk.t('Zakładki mapy')));
   head.appendChild(x);
   newForm.appendChild(newName);
   newForm.appendChild(textButton(Jezyk.t('Zapisz'), Jezyk.t('Zapisz ten widok'), 'submit'));
   [head, list, empty, newForm].forEach(function (part) { panel.appendChild(part); });
-  x.onclick = close;
   newForm.onsubmit = function (e) {
     e.preventDefault();
     add(newName.value.trim());

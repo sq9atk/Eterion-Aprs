@@ -47,6 +47,7 @@ class Wyglad(unittest.TestCase):
     def test_styl_aprsdroid(self):
         self.assertEqual(config.validate({'theme': 'aprsdroid'})['theme'], 'aprsdroid')
         self.assertEqual(config.validate({'theme': 'wojskowy'})['theme'], 'wojskowy')
+        self.assertEqual(config.validate({'theme': 'aprsdroid-jasny'})['theme'], 'aprsdroid-jasny')
         self.assertRaises(config.ConfigError, config.validate, {'theme': 'inny'})
         self.assertRaises(config.ConfigError, config.validate, {'theme': ['gg']})
 

@@ -25,7 +25,11 @@
     call('sprawdz').then(show, function () { $('nowa-stan').textContent = tr('Program nie odpowiada.'); });
   }
   $('nowa-auto').checked = localStorage.getItem('nowe-wersje') !== '0';
-  $('nowa-auto').onchange = function () { localStorage.setItem('nowe-wersje', this.checked ? '1' : '0'); if (this.checked) check(); };
+  $('nowa-auto').onchange = function () {
+    var value = this.checked ? '1' : '0';
+    if (window.Pomoc && Pomoc.task) Pomoc.later(this, 'nowe-wersje', value); else localStorage.setItem('nowe-wersje', value);  // strona ze starszego serwera nie ma tu „Zapisz”
+    if (this.checked) check();
+  };
   $('nowa-sprawdz').onclick = check;
   $('nowa-instaluj').onclick = function () { call('instaluj').then(show, watch); };
   $('set-about').addEventListener('toggle', function () { if (this.open && $('nowa-auto').checked) check(); });

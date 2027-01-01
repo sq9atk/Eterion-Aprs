@@ -105,6 +105,7 @@ class Dostep(unittest.TestCase):
     def test_limit_polaczen(self):
         server = dostep.LanServer.__new__(dostep.LanServer)
         server.open = {}
+        server.access = mock.Mock(**{'split.return_value': False})
         self.assertTrue(server.verify_request(None, ('192.168.1.5', 1)))
         server.open = dict((object(), '192.168.1.5') for _ in range(dostep.PER_ADDRESS))
         self.assertFalse(server.verify_request(None, ('192.168.1.5', 1)))

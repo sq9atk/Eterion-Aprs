@@ -88,7 +88,7 @@ window.Pasek = function (app) {
   // najdalsze stacje odebrane dziś z eteru, osobno bezpośrednio i przez digi
   // (bez ramek przerzuconych z internetu przez bramkę)
   function range() {
-    var day = new Date(app.now() * 1000).toDateString(), config = app.config(), stations = app.stations();
+    var today = new Date(app.now() * 1000), midnight = today.setHours(0, 0, 0, 0) / 1000, day = today.toDateString(), config = app.config(), stations = app.stations();
     if (!config || config.lat === null) return RANGES.forEach(function (r) { text(r.km, '–'); text(r.far, ''); });
     var home = config.lat + ',' + config.lon;
     if (!best || !best.direct || best.day !== day || best.home !== home) {
@@ -98,7 +98,7 @@ window.Pasek = function (app) {
     Object.keys(stations).forEach(function (n) {
       var s = stations[n];
       // lista może trzymać stacje sprzed północy, a te nie są „z dziś”
-      if (n === config.call || !s.heard.radio || s.gate || new Date(s.heard.radio * 1000).toDateString() !== day) return;
+      if (n === config.call || !s.heard.radio || s.gate || s.heard.radio < midnight) return;
       var d = app.distance(s), far = best[s.direct ? 'direct' : 'digi'];
       if (d && d.km > far.km) { far.km = d.km; far.name = n; found = true; }
     });
@@ -134,7 +134,7 @@ window.Pasek = function (app) {
 
   var ticks = 0;
   function tick() {
-    if (document.hidden) return;
+    if (document.hidden || document.documentElement.classList.contains('bez-paska')) return;  // schowany nie liczy niczego
     var d = new Date(app.now() * 1000);
     clock(d);
     text('p-version', app.version() || '–');

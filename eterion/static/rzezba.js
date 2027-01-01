@@ -5,7 +5,7 @@ var rzezba = (function () {
   var cache = {};
   // '0' wyłączone (domyślnie, bo szybkość ważniejsza), '' zwykłe, '2' mocne
   function level() {
-    var v = localStorage.getItem('rzezba');
+    var v = Pomoc.kept('rzezba');
     return v === '' || v === '2' ? v : '0';
   }
   function on() { return level() !== '0'; }

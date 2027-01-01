@@ -44,7 +44,7 @@ DEFAULTS = {
 REPLACED = {'theme': {'sredni': 'ciemny', 'gg': 'jasny', 'moro': 'wojskowy', 'las': 'wojskowy', 'lcd': 'jasny', 'lab': 'ciemny', 'karyna': 'stalowy', 'kremowy': 'stalowy', 'eterion': 'eterion-jasny', 'eterion-ciemny': 'eterion-jasny', 'posredni': 'ciemny'}, 'map_tone': {'srednia': 'ciemna', 'gg': 'jasna', 'lcd': 'jasna', 'abc': 'jasna', 'oscyloskop': 'ciemna', 'karyna': 'stalowa', 'kremowa': 'stalowa', 'eterion': 'eterion-jasna', 'eterion-ciemna': 'eterion-jasna', 'posrednia': 'ciemna'}}
 MAPS = ('offline', 'online', 'prosta', 'wektor')
 TONES = ('jasna', 'stalowa', 'ciemna', 'morska', 'wojskowa', 'eterion-jasna')
-THEMES = ('jasny', 'stalowy', 'ciemny', 'morski', 'wojskowy', 'aprsdroid', 'eterion-jasny')
+THEMES = ('jasny', 'stalowy', 'ciemny', 'morski', 'wojskowy', 'aprsdroid', 'aprsdroid-jasny', 'eterion-jasny')
 LANGS = ('pl', 'en')
 # do 0.88 puste „Kolory mapy” (dziś „Kolorystyka”) znaczyły „jak wygląd”: tak wyglądała wtedy mapa przy każdym motywie
 OLD_TONES = {'ciemny': 'ciemna', 'wojskowy': 'wojskowa'}

@@ -6,7 +6,7 @@
   if (!window.aprsOkno || !handlers || !handlers.oknoBezRamki) return;
 
   function tell(command) { handlers[command].postMessage(''); }
-  function hidden() { return localStorage.getItem('ramka') !== '1'; }
+  function hidden() { return Pomoc.kept('ramka') !== '1'; }
   function show() {
     $('window-buttons').hidden = !hidden();
     tell(hidden() ? 'oknoBezRamki' : 'oknoZRamka');
@@ -42,7 +42,7 @@
   });
   $('ramka').checked = hidden();
   $('ramka').onchange = function () {
-    localStorage.setItem('ramka', this.checked ? '0' : '1');
+    Pomoc.later(this, 'ramka', this.checked ? '0' : '1');
     show();
   };
   show();

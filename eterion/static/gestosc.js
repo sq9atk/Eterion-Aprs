@@ -76,7 +76,7 @@ window.Gestosc = function () {
       var last = i === steps.length - 1 ? top : from[i + 1] - 1;
       step.node.hidden = from[i] > top;
       step.color.style.backgroundColor = colors[i];
-      step.text.textContent = from[i] + (last > from[i] ? '–' + Math.min(last, top) : '');
+      step.text.textContent = from[i] + (last > from[i] ? '-' + Math.min(last, top) : '');
     });
     return corner;
   }

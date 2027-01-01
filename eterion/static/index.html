@@ -7,6 +7,8 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="wyglad.js"></script>
+<script src="/tryb/widok.js"></script>
+<script src="wymiary.js"></script>
 <script src="jezyk/en.js"></script>
 <script src="jezyk.js"></script>
 <script src="jezyk/app.js"></script>
@@ -20,6 +22,7 @@
 </head>
 <body>
 <svg hidden xmlns:xlink="http://www.w3.org/1999/xlink">
+  <symbol id="i-slad" viewBox="0 0 16 16"><path d="M3.8 11.7L6.2 7.300M8.300 6.900L11.200 9.300M12.500 8.700L13.200 4.800"/><circle cx="3" cy="13" r="1.500"/><circle cx="7" cy="6" r="1.500"/><circle cx="12.300" cy="10.200" r="1.500"/><circle cx="13.500" cy="3.300" r="1.500"/></symbol>
   <symbol id="i-radio" viewBox="0 0 16 16"><path d="M8 7v8M5.5 15h5M5.2 8.8a4 4 0 0 1 0-5.6M10.8 3.2a4 4 0 0 1 0 5.6M2.9 11a7 7 0 0 1 0-10M13.1 1a7 7 0 0 1 0 10"/><circle cx="8" cy="6" r="1.3"/></symbol>
   <symbol id="i-aprsis" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c-4 4-4 9 0 13M8 1.5c4 4 4 9 0 13"/></symbol>
   <symbol id="i-flag" viewBox="0 0 16 16"><path d="M4 2l10 4-10 4z"/><path d="M4 1.500v13.500"/></symbol>
@@ -35,31 +38,33 @@
   <symbol id="i-z-weather" viewBox="0 0 16 16"><path d="M3 8.200a2.600 2.600 0 1 1 4.700-2.100M5 .800v1.300M.800 5h1.300M2 2l.9.900M8.200 2l-.9.900M6 14.800a2.700 2.700 0 0 1-.2-5.400a3.600 3.600 0 0 1 6.900.400a2.500 2.500 0 0 1-.3 5z"/></symbol>
   <symbol id="i-z-telemetry" viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0M8 12l3.500-4.500M2 14h12"/></symbol>
   <symbol id="i-obrazek" viewBox="0 0 16 16"><path d="M1.5 2.500h13v11h-13zM1.500 11.500l3.700-4.500 3 3.600 2.100-2.300 4.200 4.200"/><circle cx="11" cy="5.500" r="1.200"/></symbol>
-  <symbol id="i-wyslij" viewBox="0 0 16 16"><path d="M14.500 1.500L1.500 6l5.500 3 3 5.500zM14.500 1.500L7 9"/></symbol>
+  <symbol id="i-gps" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.500"/><circle cx="8" cy="8" r="1.200"/><path d="M8 1v2.500M8 12.500v2.500M1 8h2.500M12.500 8h2.500"/></symbol>
   <symbol id="i-pobierz" viewBox="0 0 16 16"><path d="M8 2v8.500M4.500 7.500L8 11l3.500-3.500M2.500 14h11"/></symbol>
   <symbol id="i-jasnosc" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.400 1.400M11.600 11.600L13 13M13 3l-1.400 1.400M4.400 11.600L3 13"/></symbol>
   <symbol id="i-hdr" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path fill="currentColor" d="M8 2a6 6 0 0 1 0 12z"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 16 16"><path d="M7 1.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11M11 11l3.500 3.500"/></symbol>
+  <symbol id="i-obrot" viewBox="0 0 16 16"><path d="M12.600 4.600A5.700 5.700 0 1 0 13.700 8M13 1.300v3.500H9.500"/></symbol>
+  <symbol id="i-negatyw" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/><path fill="currentColor" d="M14 2v12H2z"/></symbol>
+  <symbol id="i-tekst" viewBox="0 0 16 16"><path d="M3 5V3h10v2M8 3v10.500M6 13.500h4"/></symbol>
+  <symbol id="i-zamknij" viewBox="0 0 16 16"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></symbol>
   <symbol id="i-przesun" viewBox="0 0 16 16"><path d="M8 1.500v13M1.500 8h13M6 3.500l2-2 2 2M6 12.500l2 2 2-2M3.500 6l-2 2 2 2M12.500 6l2 2-2 2"/></symbol>
   <symbol id="i-z-settings" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h6M11 12h3M10.500 2.500v3M5.500 6.500v3M9.500 10.500v3"/></symbol>
 </svg>
 <header>
   <button id="own" type="button" title="Ustawienia mojej stacji">Eterion APRS</button>
-  <button class="link" id="link-radio" title="Direwolf"><i></i><span>eter</span></button>
-  <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span>net</span></button>
+  <button class="link" id="link-radio" title="Direwolf"><i></i><span><svg class="ico" aria-hidden="true"><use xlink:href="#i-radio"/></svg>eter</span></button>
+  <button class="link" id="link-aprsis" title="APRS-IS"><i></i><span><svg class="ico" aria-hidden="true"><use xlink:href="#i-aprsis"/></svg>net</span></button>
   <button class="link" id="link-mail" title="Powiadomienia e-mail"><i></i><span>e-mail</span></button>
   <span id="beacon-split"><button type="button" id="beacon-setup" title="Ustawienia beacona"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-settings"/></svg>Beacon</button><button type="button" id="beacon" title="Nadaj teraz" aria-label="Nadaj teraz"><svg aria-hidden="true"><use xlink:href="#i-piorun"/></svg><span id="beacon-left"></span></button></span>
   <i class="spin" id="busy" role="status" aria-label="Wczytuję"></i>
   <small id="beacon-state" role="status"></small>
-  <span id="lost" hidden>Brak łączności z programem</span>
-  <form id="search-box" role="search"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg><input id="search" type="search" placeholder="Znak" aria-label="Szukaj stacji"><button type="button" id="search-clear" title="Wyczyść szukanie" aria-label="Wyczyść szukanie" hidden>✕</button></form>
-  <button id="fullscreen" type="button" title="Pełny ekran" aria-label="Pełny ekran"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>
-  <button id="quit" type="button" title="Zamknij program" aria-label="Zamknij program">✕</button>
+  <button id="fullscreen" type="button" class="rog" title="Pełny ekran" aria-label="Pełny ekran"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>
+  <button id="quit" type="button" class="rog zamyka" title="Zamknij program" aria-label="Zamknij program"><svg class="ico" aria-hidden="true"><use xlink:href="#i-zamknij"/></svg></button>
   <span id="window-buttons" hidden>
-    <button type="button" id="window-move" title="Przeciągnij, żeby przesunąć okno" aria-label="Przesuń okno"><svg class="ico" aria-hidden="true"><use xlink:href="#i-przesun"/></svg></button>
-    <button type="button" id="window-min" title="Zminimalizuj okno" aria-label="Zminimalizuj okno"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.500h10"/></svg></button>
-    <button type="button" id="window-max" title="Powiększ okno albo przywróć jego rozmiar" aria-label="Powiększ okno albo przywróć jego rozmiar"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v10h-10z"/></svg></button>
-    <button type="button" id="window-close" title="Zamknij okno" aria-label="Zamknij okno"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></svg></button>
+    <button type="button" class="rog" id="window-move" title="Przeciągnij, żeby przesunąć okno" aria-label="Przesuń okno"><svg class="ico" aria-hidden="true"><use xlink:href="#i-przesun"/></svg></button>
+    <button type="button" class="rog" id="window-min" title="Zminimalizuj okno" aria-label="Zminimalizuj okno"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.500h10"/></svg></button>
+    <button type="button" class="rog" id="window-max" title="Powiększ okno albo przywróć jego rozmiar" aria-label="Powiększ okno albo przywróć jego rozmiar"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v10h-10z"/></svg></button>
+    <button type="button" class="rog zamyka" id="window-close" title="Zamknij okno" aria-label="Zamknij okno"><svg class="ico" aria-hidden="true"><use xlink:href="#i-zamknij"/></svg></button>
   </span>
 </header>
 <div id="nowy-serwer" hidden role="status">
@@ -83,39 +88,45 @@
 <div id="image-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="image-title">
     <h2 id="image-title">Wyślij obrazek</h2>
-    <div id="image-library" class="picks">
-      <span><button type="button" id="image-pick" title="Wybierz obrazek z dysku (można też przeciągnąć go na to okno)" aria-label="Wybierz obrazek">+</button></span>
-      <span><button type="button" id="image-none" data-name="" title="Bez zdjęcia: sam napis na tle" aria-label="Bez zdjęcia"></button></span>
-      <span><button type="button" id="image-default" data-name="" title="Domyślny obrazek" aria-label="Domyślny obrazek"><img src="obrazek.svg" alt=""></button></span>
-    </div>
+    <div class="row"><button type="button" id="image-choose" title="Wybierz obrazek" aria-label="Wybierz obrazek"><svg class="ico" aria-hidden="true"><use xlink:href="#i-obrazek"/></svg></button></div>
     <input type="file" name="file" accept="image/*" hidden>
     <div id="image-work" hidden>
       <div class="look">
-        <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas><div class="tune"><span title="Jasność obrazka"><span class="name"><svg class="ico" aria-hidden="true"><use xlink:href="#i-jasnosc"/></svg><b id="image-light-level">0</b></span><button type="button" id="image-light-down" title="Ciemniej" aria-label="Ciemniej">−</button><button type="button" id="image-light-up" title="Jaśniej" aria-label="Jaśniej">+</button></span><span title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa też przy rysunku."><span class="name"><svg class="ico" aria-hidden="true"><use xlink:href="#i-hdr"/></svg><b id="image-hdr-level">0</b></span><button type="button" id="image-hdr-down" title="Słabszy HDR" aria-label="Słabszy HDR">−</button><button type="button" id="image-hdr-up" title="Mocniejszy HDR" aria-label="Mocniejszy HDR">+</button></span></div><div class="zoom" title="Powiększanie kadru. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki."><span id="image-size"></span><span class="name" title="Powiększenie"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg><b id="image-zoom-level">100%</b></span><button type="button" id="image-zoom-out" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" aria-label="Powiększ">+</button></div></div>
+        <div class="picture"><canvas id="image-view" tabindex="0" aria-label="Podgląd obrazka. Po powiększeniu przesuwaj myszą albo strzałkami."></canvas><div class="tune"><span title="Jasność obrazka"><span class="name"><svg class="ico" aria-hidden="true"><use xlink:href="#i-jasnosc"/></svg><b id="image-light-level">0</b></span><button type="button" id="image-light-down" title="Ciemniej" aria-label="Ciemniej">−</button><button type="button" id="image-light-up" title="Jaśniej" aria-label="Jaśniej">+</button></span><span title="Rozjaśnia cienie, przygasza jasne miejsca i wzmacnia drobne szczegóły. Działa też przy rysunku."><span class="name"><svg class="ico" aria-hidden="true"><use xlink:href="#i-hdr"/></svg><b id="image-hdr-level">0</b></span><button type="button" id="image-hdr-down" title="Słabszy HDR" aria-label="Słabszy HDR">−</button><button type="button" id="image-hdr-up" title="Mocniejszy HDR" aria-label="Mocniejszy HDR">+</button></span></div><div class="zoom" title="Powiększanie kadru. Po powiększeniu przeciągnij obrazek myszą w bok, w górę albo w dół. Działa też kółko myszy nad obrazkiem i strzałki."><span id="image-size"></span><span class="name" title="Powiększenie"><svg class="ico" aria-hidden="true"><use xlink:href="#i-lupa"/></svg></span><button type="button" id="image-zoom-out" aria-label="Pomniejsz">−</button><button type="button" id="image-zoom-in" aria-label="Powiększ">+</button></div></div>
         <input type="hidden" name="zoom" value="100"><input type="hidden" name="light" value="0"><input type="hidden" name="hdr" value="50">
-        <div class="row"><button type="button" id="image-turn">Obróć</button><button type="button" id="image-invert" aria-pressed="false">Negatyw</button></div>
+        <div class="row"><button type="button" id="image-turn" title="Obróć" aria-label="Obróć"><svg class="ico" aria-hidden="true"><use xlink:href="#i-obrot"/></svg></button><button type="button" id="image-invert" aria-pressed="false" title="Negatyw" aria-label="Negatyw"><svg class="ico" aria-hidden="true"><use xlink:href="#i-negatyw"/></svg></button><button type="button" id="image-words" aria-expanded="false" aria-controls="image-text" title="Tekst na obrazku" aria-label="Tekst na obrazku"><svg class="ico" aria-hidden="true"><use xlink:href="#i-tekst"/></svg></button></div>
       </div>
-      <div class="controls">
-        <label>Tekst na obrazku <span class="clearable"><textarea name="caption" rows="2" maxlength="200" autocomplete="off" placeholder=" "></textarea><button type="button" id="caption-clear" title="Wyczyść" aria-label="Wyczyść">✕</button></span></label>
+      <div class="controls" id="image-text" hidden>
+        <span class="clearable"><textarea name="caption" aria-label="Tekst na obrazku" rows="2" maxlength="200" autocomplete="off" placeholder=" "></textarea><button type="button" id="caption-clear" title="Wyczyść" aria-label="Wyczyść">✕</button></span>
         <div class="radios obok" role="group" aria-label="Rozmiar liter"><span>Rozmiar liter</span><button type="button" id="image-font-down" title="Mniejsze" aria-label="Mniejsze">−</button> <button type="button" id="image-font-up" title="Większe" aria-label="Większe">+</button><input type="hidden" name="font" value="zwykla"></div>
         <div class="radios obok" role="group" aria-label="Pozycja"><span>Pozycja</span><button type="button" id="image-text-down" title="Niżej" aria-label="Niżej">−</button> <button type="button" id="image-text-up" title="Wyżej" aria-label="Wyżej">+</button><input type="hidden" name="at" value="100"></div>
         <label class="check"><input type="checkbox" name="band" checked> Tło tekstu</label>
         <div class="radios obok"><span>Tło</span><div id="image-shades" role="group" aria-label="Tło"></div></div>
         <label class="check" title="Litery są czarne na jasnym i białe na ciemnym tle, a obwódka ma kolor przeciwny. Bez niej napis na zdjęciu może ginąć."><input type="checkbox" name="outline" checked> Obwódka tekstu</label>
-        <label>Kwantyzacja <select name="look"><option value="plamy">Plamy</option><option value="kreska">Rysunek</option><option value="bayer">Bayer</option><option value="zdjecie" selected>Floyd-Steinberg</option></select></label>
       </div>
-      <div class="controls">
+      <div class="controls parami">
         <label>Rozmiar <select name="side"><option value="32">32</option><option value="64">64</option><option value="128" selected>128</option><option value="256">256</option></select></label>
+        <label>Kwantyzacja <select name="look"><option value="plamy">Plamy</option><option value="kreska">Rysunek</option><option value="bayer">Bayer</option><option value="zdjecie" selected>Floyd-Steinberg</option></select></label>
         <label title="Więcej stopni to ładniejszy obrazek, ale więcej ramek. 2 to czarno-biały.">Stopnie szarości <select name="levels"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label>
-        <label title="Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie.">Długość ramki (bajtów) <select name="frames"><option value="short">78</option><option value="long">217</option><option value="256" selected>256</option></select></label>
-        <p class="caption">Dłuższe ramki łatwiej giną przy słabym sygnale.</p>
+        <label title="Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie.">Ramka <select name="frames"><option value="32">32 bajty</option><option value="64">64 bajty</option><option value="128">128 bajtów</option><option value="256" selected>256 bajtów</option></select></label>
+        <p class="caption">Dłuższe ramki łatwiej giną.</p>
         <label title="Mocna daje zwykle krótszy obrazek: czarno-biały o 4–7%, w szarościach o około 10%, ale liczy się trochę dłużej. Odbiorca potrzebuje tej samej wersji i rozpoznaje ją sam.">Kompresja <select name="packing"><option value="zwykla">Słaba</option><option value="mocna" selected>Mocna</option></select></label>
       </div>
     </div>
-    <div class="radios levels" role="group" aria-label="Którędy"><span>Którędy</span><label title="Nadawaj tę rozmowę przez radio: depesze, potwierdzenia i obrazki"><input type="checkbox" name="radio"> eter</label><label title="Nadawaj tę rozmowę przez internet: depesze, potwierdzenia i obrazki"><input type="checkbox" name="aprsis"> net</label></div>
-    <p id="image-info" role="status"></p>
-    <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-close">Zamknij</button></div>
+    <div class="radios levels" role="group" aria-label="Którędy"><span>Którędy</span><label class="droga-radio" title="Nadawaj tę rozmowę przez radio: depesze, potwierdzenia i obrazki"><input type="checkbox" name="radio"> eter</label><label class="droga-aprsis" title="Nadawaj tę rozmowę przez internet: depesze, potwierdzenia i obrazki"><input type="checkbox" name="aprsis"> net</label></div>
+    <div class="row"><button class="main" id="image-ok" disabled>Wyślij</button><button type="button" id="image-close">Zamknij</button><p id="image-info" role="status"></p></div>
   </form>
+</div>
+<div id="picks-dialog" class="veil" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="picks-title">
+    <h2 id="picks-title">Wybierz obrazek</h2>
+    <div id="image-library" class="picks">
+      <span><button type="button" id="image-pick" title="Wybierz obrazek z dysku (można też przeciągnąć go na to okno)" aria-label="Wybierz obrazek">+</button></span>
+      <span><button type="button" id="image-none" data-name="" title="Bez zdjęcia: sam napis na tle" aria-label="Bez zdjęcia"></button></span>
+      <span><button type="button" id="image-default" data-name="" title="Domyślny obrazek" aria-label="Domyślny obrazek"><img src="obrazek.svg" alt=""></button></span>
+    </div>
+    <div class="row"><button type="button" id="picks-close">Zamknij</button></div>
+  </div>
 </div>
 <div id="send-dialog" class="veil" hidden>
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="send-title">
@@ -132,9 +143,32 @@
     <label title="Znak, którym piszesz w tej rozmowie: stacji albo beacona">Pisz jako <select name="from"></select></label>
     <label>Znak rozmówcy <input name="to" maxlength="9" autocomplete="off" spellcheck="false" placeholder="Znak, np. SP3ABC-7"></label>
     <label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label>
-    <div class="ways"><label class="check"><input type="checkbox" name="radio"> eter</label><label class="check"><input type="checkbox" name="aprsis"> net</label></div>
+    <div class="ways"><label class="droga-radio check"><input type="checkbox" name="radio"> eter</label><label class="droga-aprsis check"><input type="checkbox" name="aprsis"> net</label></div>
     <p class="caption bad" role="status"></p>
     <div class="row"><button class="main">Rozpocznij</button><button type="button" id="chat-dialog-close">Anuluj</button></div>
+  </form>
+</div>
+<div id="bulletin-dialog" class="veil" hidden>
+  <form class="dialog" id="bulletin-form" role="dialog" aria-modal="true" aria-labelledby="bulletin-title">
+    <h2 id="bulletin-title">Nowy biuletyn</h2>
+    <p class="hint">Biuletyn trafia do wszystkich w zasięgu i nie ma potwierdzeń. Nowa treść z tym samym numerem zastępuje poprzednią.</p>
+    <textarea name="text" rows="2" maxlength="67" aria-label="Treść biuletynu" placeholder="Treść, do 67 znaków"></textarea>
+    <div class="pair">
+      <label class="slot">Numer <input name="slot" maxlength="6" value="1" autocomplete="off"></label>
+      <label>Powtarzanie <select name="repeat"><option value="0x1" selected>nadaj raz</option><option value="30x4">4 razy co 30 minut</option><option value="60x12">12 razy co godzinę</option></select></label>
+    </div>
+    <label>Ścieżka <input name="path" autocomplete="off"></label>
+    <p class="caption" id="bulletin-state" role="status"></p>
+    <div class="row"><button class="main">Wyślij biuletyn</button><button type="button" id="bulletin-close">Anuluj</button></div>
+  </form>
+</div>
+<div id="write-dialog" class="veil" hidden>
+  <form class="dialog" id="chat-send" role="dialog" aria-modal="true" aria-labelledby="write-title">
+    <h2 id="write-title">Depesza</h2>
+    <textarea name="text" rows="5" maxlength="5000" aria-label="Treść depeszy" placeholder="Treść depeszy"></textarea>
+    <div class="pack"><label class="droga-radio check" title="Nadawaj tę rozmowę przez radio: depesze, potwierdzenia i obrazki"><input type="checkbox" name="radio"> eter</label><label class="droga-aprsis check" title="Nadawaj tę rozmowę przez internet: depesze, potwierdzenia i obrazki"><input type="checkbox" name="aprsis"> net</label><label class="check" title="Długi tekst idzie w dużo mniejszej liczbie ramek, ale odczyta go tylko Eterion APRS od wersji 1.5.0. Sposób zapisu jest jawny."><input type="checkbox" id="chat-pack"> Kompresja</label><label title="Działa z kompresją tekstu. Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie.">Ramka <select name="long" id="chat-long"><option value="32">32 bajty</option><option value="64">64 bajty</option><option value="128">128 bajtów</option><option value="256" selected>256 bajtów</option></select></label></div>
+    <p class="licznik-znakow"><small id="chat-count" role="status"></small><small id="chat-left"></small></p>
+    <div class="row"><button class="main">Wyślij</button><button type="button" id="write-close">Zamknij</button></div>
   </form>
 </div>
 <div id="packets-dialog" class="veil" hidden>
@@ -163,21 +197,20 @@
   </div>
 </div>
 <div id="beacon-dialog" class="veil" hidden>
-  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-dialog-title">
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="beacon-dialog-title" tabindex="-1">
     <h2 id="beacon-dialog-title">Beacon</h2>
     <div class="cols">
     <div>
     <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" spellcheck="false" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
     <label>Opis <input name="comment" maxlength="43" autocomplete="off"></label>
-    <div class="pair"><label class="minutes">Interwał (minut) <input name="minutes" inputmode="numeric" autocomplete="off"></label><label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label></div>
-    <div class="ways"><label class="check"><input type="checkbox" name="radio"> eter</label><label class="check"><input type="checkbox" name="net"> net</label></div>
+    <div class="pair"><label class="minutes">Interwał [min] <input name="minutes" inputmode="numeric" autocomplete="off"></label><label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label></div>
+    <div class="ways"><label class="droga-radio check"><input type="checkbox" name="radio"> eter</label><label class="droga-aprsis check"><input type="checkbox" name="net"> net</label></div>
     <label id="beacon-passcode" title="Potrzebny, gdy beacon ma inny znak niż Twoja stacja i idzie przez internet. Każdy znak ma własny passcode">Passcode APRS-IS tego znaku <input name="passcode" inputmode="numeric" autocomplete="off"></label>
     </div>
     <div>
     <input type="hidden" name="symbol">
     <details id="beacon-symbols"><summary>Ikona <span id="beacon-symbol-now"></span></summary><div id="beacon-symbol-list" class="symbols"></div></details>
     <div>
-    <p class="caption">Kliknij na mapce, żeby wskazać pozycję: <span id="beacon-place"></span></p>
     <div id="beacon-map"></div>
     <label class="check" title="Beacon jedzie razem z tym urządzeniem i rysuje ślad na mapie. W ruchu nadaje częściej, zwłaszcza po skręcie, a na postoju w zwykłym odstępie. Strona musi być otwarta na ekranie"><input type="checkbox" name="gps"> Czytaj lokalizację z tej przeglądarki</label>
     <p id="beacon-gps-note" class="caption" role="status"></p>
@@ -222,19 +255,20 @@
   <h2 id="interface-title">Interfejs</h2>
   <div class="sizes" id="interface-sizes"></div>
   <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”. Dotyczą tego komputera.</p>
-  <div class="row"><button type="button" class="main" id="interface-save">Zapisz</button><button type="button" id="interface-close">Zamknij</button><output id="interface-saved"></output></div>
+  <div class="row"><button type="button" class="main" id="interface-save" disabled>Zapisz</button><button type="button" id="interface-close">Zamknij</button><span class="zapisano" role="status">✓ Zapisano</span></div>
 </div>
 <div id="map-window" class="dialog sizes-window" role="dialog" aria-labelledby="map-title" hidden>
   <h2 id="map-title">Mapa</h2>
   <div class="sizes" id="map-sizes"></div>
   <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”. Dotyczą tego komputera.</p>
-  <div class="row"><button type="button" class="main" id="map-save">Zapisz</button><button type="button" id="map-close">Zamknij</button><output id="map-saved"></output></div>
+  <div class="row"><button type="button" class="main" id="map-save" disabled>Zapisz</button><button type="button" id="map-close">Zamknij</button><span class="zapisano" role="status">✓ Zapisano</span></div>
 </div>
+<div id="lost" role="status" hidden><i class="spin"></i><span>Brak łączności z programem, łączę ponownie…</span></div>
 <div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „Eterion APRS”.</p></div></div>
 <main>
   <section id="map" aria-label="Mapa stacji"></section>
   <div id="map-busy" hidden><i class="spin"></i> Rysuję mapę</div>
-  <div id="split" role="separator" tabindex="0" aria-label="Podział okna" title="Przeciągnij, żeby zmienić podział. Dwa kliknięcia przywracają domyślny"></div>
+  <div id="split" role="separator" tabindex="0" aria-label="Podział okna" title="Przeciągnij, żeby zmienić podział. Dwa kliknięcia chowają mapę, następne dwa panel, a kolejne przywracają podział"></div>
   <aside>
     <nav role="tablist">
       <button role="tab" data-tab="stations" title="Słyszane stacje i obiekty"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-stations"/></svg>Stacje</button>
@@ -251,12 +285,13 @@
     </nav>
     <div class="tab" id="tab-stations">
       <div class="przypinane">
+        <div class="tresc"><div class="szukanie"><input type="search" id="search" class="w-tresci" aria-label="Szukaj stacji" placeholder="Szukaj, * wildcard" autocomplete="off" spellcheck="false">
+          <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">z 10 minut</option><option value="30">z 30 minut</option><option value="60">z 1 godziny</option><option value="120">z 2 godzin</option><option value="1440">z 24 godzin</option><option value="">bez limitu</option></select></div></div>
         <div class="filters">
-          <label><input type="checkbox" id="show-radio" checked> eter</label>
-          <label><input type="checkbox" id="show-aprsis" checked> net</label>
-          <label><input type="checkbox" id="show-tracks" checked> ślady</label>
-          <label class="okres">stacje z <select data-okres aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></label>
-          <label class="okres">ślady z <select id="slady-wiek" aria-label="Ślady z ostatnich" title="Ślady z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">1 godziny</option><option value="120">2 godzin</option><option value="360">6 godzin</option><option value="720">12 godzin</option><option value="1440">1 dnia</option><option value="0" selected>bez limitu</option></select></label>
+          <label class="droga-radio radio" title="eter"><input type="checkbox" id="show-radio" aria-label="eter" checked> <svg aria-hidden="true"><use xlink:href="#i-radio"/></svg></label>
+          <label class="droga-aprsis aprsis" title="net"><input type="checkbox" id="show-aprsis" aria-label="net" checked> <svg aria-hidden="true"><use xlink:href="#i-aprsis"/></svg></label>
+          <label title="ślady"><input type="checkbox" id="show-tracks" aria-label="ślady" checked> <svg aria-hidden="true"><use xlink:href="#i-slad"/></svg></label>
+          <span class="okres"><select id="slady-wiek" aria-label="Ślady z ostatnich" title="Ślady z ostatnich"><option value="10">z 10 minut</option><option value="30" selected>z 30 minut</option><option value="60">z 1 godziny</option><option value="120">z 2 godzin</option><option value="360">z 6 godzin</option><option value="720">z 12 godzin</option><option value="1440">z 24 godzin</option><option value="0">bez limitu</option></select></span>
         </div>
         <div class="filters" id="sort-stations" role="group" aria-label="Kolejność stacji">
           <button type="button" class="main" id="sort-time" aria-pressed="true" title="Od najnowszej">CZAS</button>
@@ -271,15 +306,15 @@
     </div>
     <div class="tab" id="tab-station" hidden></div>
     <div class="tab" id="tab-weather" hidden>
-      <div class="przypinane tresc"><div class="szukanie"><input type="search" id="weather-text" class="w-tresci" aria-label="Szukaj w raportach pogodowych" placeholder="Szukaj, * = dowolne znaki" autocomplete="off" spellcheck="false">
-        <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></div></div>
+      <div class="przypinane tresc"><div class="szukanie"><input type="search" id="weather-text" class="w-tresci" aria-label="Szukaj w raportach pogodowych" placeholder="Szukaj, * wildcard" autocomplete="off" spellcheck="false">
+        <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">z 10 minut</option><option value="30">z 30 minut</option><option value="60">z 1 godziny</option><option value="120">z 2 godzin</option><option value="1440">z 24 godzin</option><option value="">bez limitu</option></select></div></div>
       <ul id="weather"></ul>
       <p class="empty" id="weather-empty">Nie odebrano jeszcze żadnego raportu pogodowego.</p>
       <button type="button" class="unfilter" id="weather-unfilter" hidden>Wyczyść filtr</button>
     </div>
     <div class="tab" id="tab-telemetry" hidden>
-      <div class="przypinane tresc"><div class="szukanie"><input type="search" id="telemetry-text" class="w-tresci" aria-label="Szukaj w telemetrii" placeholder="Szukaj, * = dowolne znaki" autocomplete="off" spellcheck="false">
-        <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select></div></div>
+      <div class="przypinane tresc"><div class="szukanie"><input type="search" id="telemetry-text" class="w-tresci" aria-label="Szukaj w telemetrii" placeholder="Szukaj, * wildcard" autocomplete="off" spellcheck="false">
+        <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">z 10 minut</option><option value="30">z 30 minut</option><option value="60">z 1 godziny</option><option value="120">z 2 godzin</option><option value="1440">z 24 godzin</option><option value="">bez limitu</option></select></div></div>
       <ul id="telemetry"></ul>
       <p class="empty" id="telemetry-empty">Nie odebrano jeszcze żadnej telemetrii.</p>
       <button type="button" class="unfilter" id="telemetry-unfilter" hidden>Wyczyść filtr</button>
@@ -299,9 +334,7 @@
         </form>
       </details>
       <ol id="messages" aria-live="polite"></ol>
-      <form id="chat-send"><span id="chat-rows" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Wysokość pola depeszy" title="Przeciągnij, żeby zmienić wysokość pola, od 2 wierszy do 70% wysokości okna. Dwa kliknięcia przywracają domyślną"></span><textarea name="text" rows="2" maxlength="5000" aria-label="Treść depeszy" placeholder="Treść depeszy"></textarea>
-        <div class="pack"><label class="check" title="Nadawaj tę rozmowę przez radio: depesze, potwierdzenia i obrazki"><input type="checkbox" name="radio"> eter</label><label class="check" title="Nadawaj tę rozmowę przez internet: depesze, potwierdzenia i obrazki"><input type="checkbox" name="aprsis"> net</label><label class="check" title="Długi tekst idzie w dużo mniejszej liczbie ramek, ale odczyta go tylko Eterion APRS od wersji 1.5.0. Sposób zapisu jest jawny."><input type="checkbox" id="chat-pack"> Kompresja</label><label title="Działa z kompresją tekstu. Im dłuższa ramka, tym mniej części, ale tym łatwiej którąś zgubić w szumie.">Długość ramki <select name="long" id="chat-long" aria-label="Długość ramki (bajtów)"><option value="0">78</option><option value="1">217</option><option value="2" selected>256</option></select></label></div>
-        <div><small id="chat-count"></small><small id="chat-left"></small><button type="button" id="chat-image" title="Obrazek" aria-label="Obrazek"><svg class="ico" aria-hidden="true"><use xlink:href="#i-obrazek"/></svg></button><button class="main" title="Wyślij" aria-label="Wyślij"><svg class="ico" aria-hidden="true"><use xlink:href="#i-wyslij"/></svg></button></div></form>
+      <div id="chat-tools"><small id="chat-info" role="status"></small><button type="button" id="chat-write" title="Napisz depeszę" aria-label="Napisz depeszę"><svg class="ico" aria-hidden="true"><use xlink:href="#i-z-compose"/></svg></button><button type="button" id="chat-image" title="Obrazek" aria-label="Obrazek"><svg class="ico" aria-hidden="true"><use xlink:href="#i-obrazek"/></svg></button></div>
     </div>
     <div class="tab" id="tab-beacons" hidden>
       <ul id="beacons"></ul>
@@ -309,16 +342,7 @@
       <button type="button" class="main" id="beacon-add">Utwórz nowy beacon</button>
     </div>
     <div class="tab" id="tab-bulletins" hidden>
-      <form id="bulletin-form">
-        <p class="hint">Biuletyn trafia do wszystkich w zasięgu i nie ma potwierdzeń. Nowa treść z tym samym numerem zastępuje poprzednią.</p>
-        <textarea name="text" rows="2" maxlength="67" aria-label="Treść biuletynu" placeholder="Treść, do 67 znaków"></textarea>
-        <div class="pair">
-          <label class="slot">Numer <input name="slot" maxlength="6" value="1" autocomplete="off"></label>
-          <label>Powtarzanie <select name="repeat"><option value="0x1" selected>nadaj raz</option><option value="30x4">4 razy co 30 minut</option><option value="60x12">12 razy co godzinę</option></select></label>
-        </div>
-        <label>Ścieżka <input name="path" autocomplete="off"></label>
-        <div class="row"><button class="main">Wyślij biuletyn</button> <small id="bulletin-state" role="status"></small></div>
-      </form>
+      <div class="bar"><button type="button" class="main" id="bulletin-new">Nowy biuletyn</button></div>
       <ul id="bulletins"></ul>
       <p class="empty" id="bulletins-empty">Nie odebrano jeszcze żadnego biuletynu.</p>
     </div>
@@ -328,11 +352,11 @@
         <div class="bar"><button type="button" id="frames-clear">Wyczyść</button> <button type="button" id="frames-old">Usuń starsze niż 7 dni</button> <button type="button" id="frames-disk" title="Usuwa wszystkie zapisane ramki z bazy i z dziennika i zmniejsza te pliki. Ustawienia, rozmowy, stacje i ślady zostają.">Usuń z dysku</button></div>
         <div id="frame-filter">
           <div class="szukanie">
-            <input type="search" id="frame-text" class="w-tresci" aria-label="Szukaj w treści ramki" placeholder="Szukaj, * = dowolne znaki" autocomplete="off" spellcheck="false">
-            <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">10 minut</option><option value="30">30 minut</option><option value="60">60 minut</option><option value="120">120 minut</option><option value="1440">24 godzin</option><option value="">bez limitu</option></select>
+            <input type="search" id="frame-text" class="w-tresci" aria-label="Szukaj w treści ramki" placeholder="Szukaj, * wildcard" autocomplete="off" spellcheck="false">
+            <select data-okres title="Pokazuj z ostatnich" aria-label="Pokazuj z ostatnich"><option value="10">z 10 minut</option><option value="30">z 30 minut</option><option value="60">z 1 godziny</option><option value="120">z 2 godzin</option><option value="1440">z 24 godzin</option><option value="">bez limitu</option></select>
           </div>
           <div role="group" aria-label="Źródło ramek">
-            <label class="radio"><input type="checkbox" data-hide="radio" checked> <svg><use xlink:href="#i-radio"/></svg> eter</label><label class="aprsis"><input type="checkbox" data-hide="aprsis" checked> <svg><use xlink:href="#i-aprsis"/></svg> net</label><label class="nadane"><input type="checkbox" data-hide="nadane" checked> <svg><use xlink:href="#i-nadane"/></svg> nadane</label>
+            <label class="droga-radio radio"><input type="checkbox" data-hide="radio" checked> <svg><use xlink:href="#i-radio"/></svg> eter</label><label class="droga-aprsis aprsis"><input type="checkbox" data-hide="aprsis" checked> <svg><use xlink:href="#i-aprsis"/></svg> net</label><label class="nadane"><input type="checkbox" data-hide="nadane" checked> <svg><use xlink:href="#i-nadane"/></svg> nadane</label>
           </div>
           <div role="group" aria-label="Rodzaj ramek">
             <label><input type="checkbox" data-hide="pozycja" checked> pozycje</label><label><input type="checkbox" data-hide="obiekt" checked> obiekty</label><label><input type="checkbox" data-hide="pogoda" checked> pogoda</label><label><input type="checkbox" data-hide="wiadomosc" checked> depesze</label><label><input type="checkbox" data-hide="biuletyn" checked> biuletyny</label><label><input type="checkbox" data-hide="status" checked> statusy</label><label><input type="checkbox" data-hide="telemetria" checked> telemetria</label><label><input type="checkbox" data-hide="inne" checked> inne</label>
@@ -380,7 +404,7 @@
         <label class="check" data-for="position status"><input type="checkbox" name="stamp"> Dołącz czas (UTC)</label>
         <label class="check" data-for="position" title="Znacznik dla innych programów, że można do Ciebie pisać depesze"><input type="checkbox" name="messaging"> Przyjmuję depesze</label>
         <label>Ścieżka <input name="path" autocomplete="off" spellcheck="false"></label>
-        <div class="ways"><label class="check"><input type="checkbox" name="radio"> eter</label><label class="check"><input type="checkbox" name="net"> net</label></div>
+        <div class="ways"><label class="droga-radio check"><input type="checkbox" name="radio"> eter</label><label class="droga-aprsis check"><input type="checkbox" name="net"> net</label></div>
         <p class="hint">Podgląd ramki</p>
         <div id="compose-preview" aria-live="polite"></div>
         <div class="row"><button class="main">Wyślij</button><button type="button" id="compose-save">Zapisz</button><button type="button" id="compose-new">Nowa</button><button type="button" id="compose-example" title="Wypełnia pola przykładem do poprawienia">Wstaw wzór</button></div>
@@ -397,7 +421,8 @@
     <form class="tab" id="tab-settings" hidden novalidate>
       <div class="scroll">
       <details class="section" id="set-stacja">
-        <summary>Moja stacja</summary>
+        <summary>Moja stacja<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
         <div class="pair">
           <label>Szerokość <input name="lat" inputmode="decimal"></label>
@@ -410,10 +435,10 @@
         <p class="caption">Dotyczy znaku stacji. Przy pozostałych beaconach trzeba to zaznaczyć osobno.</p>
         <label class="check"><input type="checkbox" name="remember"> Pamiętaj odebrane ramki po zamknięciu programu</label>
         <label class="check"><input type="checkbox" name="show_saved"> Pokazuj zapamiętane ramki przy starcie</label>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-direwolf">
-        <summary>Radio (Direwolf)</summary>
+        <summary>Radio (Direwolf)<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <label class="check"><input type="checkbox" name="direwolf.enabled"> Używaj radia (włącza pracę w eterze)</label>
         <label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label>
         <div class="radios" role="radiogroup" aria-label="Połączenie"><span>Połączenie</span><label><input type="radio" name="direwolf.type" value="agwpe" checked> AGWPE</label><label><input type="radio" name="direwolf.type" value="kiss"> KISS po TCP</label></div>
@@ -422,10 +447,10 @@
           <label>Port <input name="direwolf.port" inputmode="numeric"></label>
         </div>
         <p class="hint">Direwolfa na tym komputerze program sam uruchamia, gdy radio jest włączone (z ~/direwolf.conf), i zatrzymuje, gdy pracujesz tylko przez APRS-IS.</p>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-aprsis">
-        <summary>APRS-IS</summary>
+        <summary>APRS-IS<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <label class="check"><input type="checkbox" name="aprsis.enabled"> Włącz (włącza pracę w internecie)</label>
         <div class="pair">
           <label>Serwer <input name="aprsis.host"></label>
@@ -435,17 +460,17 @@
           <label>Pokazuj stacje w promieniu (km) <input name="aprsis.radius" inputmode="numeric"></label>
           <label>Passcode Twojego znaku <span id="passcode-call"></span> <input name="aprsis.passcode" inputmode="numeric" autocomplete="off"></label>
         </div>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-igate">
-        <summary>iGate (z eteru do netu)</summary>
+        <summary>iGate (z eteru do netu)<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <label class="check"><input type="checkbox" name="igate"> Przekazuj do internetu ramki usłyszane przez radio</label>
         <p class="caption">Działa przy włączonym radiu i APRS-IS z passcode oraz zgodzie na nadawanie. Z internetu w eter nic nie idzie.</p>
         <button type="button" id="igate-beacon" hidden>Beacon iGate: znak, ikona, miejsce</button>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-maile">
-        <summary>Powiadomienia e-mail</summary>
+        <summary>Powiadomienia e-mail<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <label class="check"><input type="checkbox" name="smtp.enabled"> Włącz</label>
         <div class="pair">
           <label>Serwer SMTP <input name="smtp.host" autocomplete="off"></label>
@@ -462,24 +487,25 @@
         </div>
         <label>Tytuł maila <input name="smtp.subject" maxlength="200" autocomplete="off" placeholder="APRS: depesza od ZNAK"></label>
         <div class="row"><button type="button" class="main" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-wyglad">
-        <summary>Wygląd i język</summary>
+        <summary>Wygląd i język<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <div class="pair">
-          <label>Motyw <select name="theme"><option value="jasny">Jasny</option><option value="stalowy">Stalowy</option><option value="ciemny">Ciemny</option><option value="morski" selected>Morski</option><option value="wojskowy">Wojskowy</option><option value="aprsdroid">APRSdroid</option><option value="eterion-jasny">Eterion</option></select></label>
+          <label>Motyw <select name="theme"><option value="jasny">Jasny</option><option value="stalowy">Stalowy</option><option value="ciemny">Ciemny</option><option value="morski" selected>Morski</option><option value="wojskowy">Wojskowy</option><option value="aprsdroid">APRSdroid</option><option value="aprsdroid-jasny">APRSdroid jasny</option><option value="eterion-jasny">Eterion</option></select></label>
           <label>Język <select name="lang"><option value="pl">Polski PL</option><option value="en">English EN</option></select></label>
         </div>
         <label class="check"><input type="checkbox" id="przypnij"> Przypnij filtry na listach</label>
         <label class="check"><input type="checkbox" id="zamiana"> Zamień panele miejscami</label>
+        <label class="check" hidden><input type="checkbox" id="bez-paska"> Wyłącz pasek statusu</label>
         <label class="check" id="ramka-row" hidden><input type="checkbox" id="ramka"> Ukryj ramkę okna</label>
         <label id="ikona-row" hidden>Ikona w obszarze powiadomień <select id="ikona"><option value="samo" selected>sama wybierze obszar powiadomień</option><option value="pasek">nowy obszar powiadomień</option><option value="siec">nowy, tuż przy ikonie sieci</option><option value="zegar">stary obszar powiadomień</option><option value="brak">bez ikony</option></select></label>
         <p class="hint" id="ikona-info"></p>
         <button type="button" class="main" id="interface-open" aria-expanded="false" aria-controls="interface-window">Ustawienia dodatkowe</button>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-mapa-wyglad">
-        <summary>Mapa - wygląd</summary>
+        <summary>Mapa - wygląd<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <div class="pair">
           <label>Motyw <select name="map_tone"><option value="jasna">jasna</option><option value="stalowa">stalowa</option><option value="ciemna" selected>ciemna</option><option value="morska">morska</option><option value="wojskowa">wojskowa</option><option value="eterion-jasna">Eterion</option></select></label>
           <label>Mapa <select name="map"><option value="wektor" selected>Wektorowa, wbudowana</option><option value="prosta">Prosta, wbudowana</option><option value="offline">Dokładna, z pliku</option><option value="online">OpenStreetMap (z internetu)</option></select></label>
@@ -492,10 +518,10 @@
           <label>Napisy na siatce <select id="lokatory"><option value="0">bez napisów</option><option value="1" selected>lokatory QTH</option><option value="2">współrzędne dziesiętne</option><option value="3">stopnie i minuty</option></select></label>
         </div>
         <p class="hint">Siatkę włącza i wyłącza przycisk na mapie.</p>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-mapa-opcje">
-        <summary>Mapa - opcje</summary>
+        <summary>Mapa - opcje<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <div role="group" aria-labelledby="stacje-opis">
           <p id="stacje-opis">Stacje na mapie</p>
           <label class="check"><input type="checkbox" id="dymki" checked> Dymki przy stacjach na mapie (szczegóły są też w bocznym panelu)</label>
@@ -512,23 +538,18 @@
         </div>
         <div role="group" aria-labelledby="skala-opis">
           <p id="skala-opis">Skala i odczyty</p>
-          <label class="check"><input type="checkbox" id="skala-km" checked> Skala kilometrów</label>
-          <label class="check"><input type="checkbox" id="skala-mile" checked> Skala mil</label>
+          <label class="check" hidden><input type="checkbox" id="narzedzia-poziomo"> Pokazuj narzędzia mapy poziomo</label>
+          <label>Skala mapy <select id="skala-jednostka"><option value="km" selected>kilometry</option><option value="mile">mile</option><option value="">bez skali</option></select></label>
           <label class="check"><input type="checkbox" id="skala-pion"> Podziałka pionowa</label>
-          <label>Tło pod skalą <select id="skala-tlo"><option value="0" selected>brak</option><option value="1">półprzezroczyste</option><option value="2">nieprzezroczyste</option></select></label>
-          <div role="group" aria-labelledby="odczyt-opis">
-            <p id="odczyt-opis">Współrzędne na górze mapy</p>
-            <label class="check"><input type="checkbox" id="odczyt-qth"> Lokator QTH</label>
-            <label class="check"><input type="checkbox" id="odczyt-dziesietne"> Współrzędne dziesiętne</label>
-            <label class="check"><input type="checkbox" id="odczyt-minuty"> Stopnie i minuty</label>
-          </div>
+          <label class="check"><input type="checkbox" id="odczyt-widac"> Pokazuj współrzędne na górze mapy</label>
+          <label>Współrzędne na górze mapy <select id="odczyt-co"><option value="0" selected>lokator QTH</option><option value="1">współrzędne dziesiętne</option><option value="2">stopnie i minuty</option></select></label>
         </div>
         <p class="hint" id="map-info"></p>
         <button type="button" class="main" id="map-update">Pobierz mapę offline</button>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-dzwieki">
-        <summary>Dźwięki</summary>
+        <summary>Dźwięki<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <table class="sounds">
           <tr><th></th><th>Okno otwarte</th><th>W tle</th><th></th></tr>
           <tr><td>Przychodząca depesza</td><td><input type="checkbox" id="dzwiek-wiadomosc" aria-label="Przychodząca depesza: przy otwartym oknie"></td><td><input type="checkbox" id="dzwiek-tlo-wiadomosc" aria-label="Przychodząca depesza: w tle"></td><td><button type="button" id="dzwiek-test-wiadomosc">Odsłuchaj</button></td></tr>
@@ -540,16 +561,15 @@
         <label id="dzwiek-wyjscie-pole" hidden>Wyjście dźwięku <select id="dzwiek-wyjscie"><option value="karta">Karta dźwiękowa</option><option value="glosniczek">Głośniczek PC</option></select></label>
         <p class="hint" id="dzwiek-radio" hidden>Ten komputer nadaje przez radio: dźwięk z karty może pójść w eter.</p>
         <p class="hint" id="dzwiek-info" role="status"></p>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
       </details>
       <details class="section" id="set-zamulacze">
-        <summary>Flood</summary>
+        <summary>Flood<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <div class="pair">
           <label>Od ilu ramek <input name="spam_count" inputmode="numeric"></label>
           <label>W ciągu ilu minut <input name="spam_minutes" inputmode="numeric"></label>
         </div>
         <p class="hint">Liczą się nadania odebrane przez radio. Powtórzenia przez digi i ramki z internetu się nie liczą.</p>
-        <div class="zapis"><button type="button" class="main">Zapisz</button> <output></output></div>
         <ul id="spammers"></ul>
         <p class="empty" id="spammers-empty">Nikt nie nadaje za często.</p>
         <h3 id="block-head">Blokady</h3>
@@ -562,9 +582,9 @@
         <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
       </details>
       <details class="section" id="set-tryb">
-        <summary>Tryb pracy i dostęp zdalny</summary>
+        <summary>Tryb pracy i dostęp zdalny<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" id="telefon-zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <label class="check"><input type="checkbox" id="autostart"> Uruchamiaj Eteriona przy starcie systemu</label>
-        <div class="zapis"><output id="autostart-zapis"></output></div>
         <p class="hint" id="autostart-info" role="status">Direwolf włączy się automatycznie w razie potrzeby.</p>
         <div class="tryb-teraz"><span id="mode-now"></span><button type="button" class="main" id="mode-open" aria-haspopup="dialog">Zmień tryb pracy</button></div>
         <h3>Dostęp zdalny</h3>
@@ -579,9 +599,9 @@
           <button type="button" id="telefon-port-domyslny">Przywróć domyślny</button>
           <label class="check"><input type="checkbox" id="telefon-internet"> Włącz dostęp ze świata</label>
         </div>
-        <p class="hint">Zwykle oba porty są takie same. Gdy ze świata strona działa, a w domu się nie otwiera, wpisz w sieci lokalnej inny port, np. 8076, i nie przekierowuj go na routerze.</p>
+        <p class="hint">Ten sam port w obu polach działa i w domu, i ze świata. Przy dwóch różnych każdy wpuszcza tylko ze swojej strony. Na routerze przekieruj tylko port dla świata.</p>
         <label for="telefon-haslo">Hasło, wspólne dla obu (min. 8 znaków)</label>
-        <div class="haslo-zapis"><input type="password" id="telefon-haslo" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="telefon-pokaz" title="Pokaż hasło" aria-label="Pokaż hasło"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8q7-9 14 0q-7 9-14 0z"/><circle cx="8" cy="8" r="2.2"/><path class="kreska" d="M2.500 14l11-12"/></svg></button><button type="button" class="main" id="telefon-zapisz">Zapisz dostęp</button></div>
+        <div class="haslo-zapis"><input type="password" id="telefon-haslo" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="telefon-pokaz" title="Pokaż hasło" aria-label="Pokaż hasło"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8q7-9 14 0q-7 9-14 0z"/><circle cx="8" cy="8" r="2.2"/><path class="kreska" d="M2.500 14l11-12"/></svg></button></div>
         <p id="telefon-stan" role="status"></p>
         <p class="hint">Połączenie nie jest szyfrowane: z internetu hasło można podsłuchać po drodze, więc użyj długiego i nigdzie indziej nieużywanego. Zmiana hasła wylogowuje wszystkie urządzenia.</p>
         <h3 id="porty-ile">Używane porty</h3>
@@ -690,7 +710,8 @@
         </ul>
       </details>
       <details class="section" id="set-about">
-        <summary>O programie</summary>
+        <summary>O programie<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <output class="zapis"></output>
         <img class="about-glob" src="icon.svg" alt="">
         <p class="about-name">Eterion APRS <b id="about-version">–</b></p>
         <div id="nowa-wersja">
@@ -738,7 +759,7 @@
 </footer>
 <script src="compat.js"></script>
 <script src="pomoc.js"></script>
-<script src="/tryb/widok.js"></script>
+<script src="podglad.js"></script>
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/protomaps-leaflet.js"></script>
 <script src="plik.js"></script>
