@@ -88,6 +88,10 @@ class Store(object):
             self.db.execute('ALTER TABLE bulletins ADD COLUMN unread INTEGER DEFAULT 0')
         except sqlite3.OperationalError:
             pass
+        try:  # bazy sprzed wyboru „eter” / „net” dla biuletynu; NULL to obie drogi
+            self.db.execute('ALTER TABLE bulletins ADD COLUMN ways TEXT')
+        except sqlite3.OperationalError:
+            pass
 
     def _split_chats(self):
         """Rozmowy sprzed podziału na moje znaki: depesze na beacony dostają własne rozmowy."""
@@ -409,7 +413,7 @@ class Store(object):
 
     # --- biuletyny ---
 
-    BULLETIN = ('id', 'dir', 'sender', 'slot', 'text', 'path', 'source', 'ts', 'every', 'left', 'due', 'unread')
+    BULLETIN = ('id', 'dir', 'sender', 'slot', 'text', 'path', 'source', 'ts', 'every', 'left', 'due', 'unread', 'ways')
 
     def _bulletins(self, where, args):
         columns = ', '.join('"{}"'.format(c) for c in self.BULLETIN)
@@ -435,12 +439,12 @@ class Store(object):
     def bulletins_due(self, now):
         return self._bulletins('WHERE "left">0 AND due<=? ORDER BY due', (now,))
 
-    def add_bulletin(self, direction, sender, slot, text, path, source, ts, every=0, left=0, due=0, unread=0):
+    def add_bulletin(self, direction, sender, slot, text, path, source, ts, every=0, left=0, due=0, unread=0, ways=None):
         """Nowa treść z tym samym numerem zastępuje poprzednią."""
         with self.lock:
             self.db.execute('INSERT OR REPLACE INTO bulletins(dir, sender, slot, text, path, source, ts, every, "left", '
-                            'due, unread) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                            (direction, sender, slot, text, path, source, ts, every, left, due, unread))
+                            'due, unread, ways) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                            (direction, sender, slot, text, path, source, ts, every, left, due, unread, ways))
             self.db.commit()
 
     def read_bulletins(self):

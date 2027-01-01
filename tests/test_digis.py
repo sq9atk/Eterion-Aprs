@@ -115,6 +115,31 @@ class Paths(unittest.TestCase):
         e.config = dict(e.config, transmit=False)
         self.assertRaises(config.ConfigError, e.bulletin_send, '1', 'x')
 
+    def test_drogi_biuletynu(self):
+        e, net = self.engine, FakeLink()
+        self.assertRaises(config.ConfigError, e.bulletin_send, '1', 'x', '', '0x1', [])
+        self.assertRaises(config.ConfigError, e.bulletin_send, '1', 'x', '', '0x1', ['aprsis'])  # bez passcode
+        net.verified = True
+        e.links['aprsis'] = net
+        now = time.time() + 1
+        for ways, want in ((['radio'], (1, 0)), (['aprsis'], (0, 1)), (['radio', 'aprsis'], (1, 1)), (None, (1, 1))):
+            del self.link.out[:], net.out[:]
+            e.bulletin_send('1', 'x', '', '30x4', ways)
+            e.bulletins.tick(now)
+            self.assertEqual((len(self.link.out), len(net.out)), want, ways)
+        del self.link.out[:], net.out[:]
+        e.bulletin_send('1', 'do netu', '', '30x4', ['aprsis'])
+        e.bulletin_send('2', 'w eter', '', '30x4', ['radio'])
+        net.verified = False  # net padł: jego biuletyn czeka, a drugi idzie
+        for _ in range(2):
+            e.bulletins.tick(now)
+        self.assertEqual((len(self.link.out), len(net.out)), (1, 0))
+        net.verified = True
+        e.bulletins.tick(now)
+        e.bulletins.tick(now + 1801)  # powtórki tą samą drogą
+        e.bulletins.tick(now + 1801)
+        self.assertEqual((len(self.link.out), len(net.out)), (2, 2))
+
     def test_odbior_biuletynu(self):
         self.hear('WIDE1-1', ':BLN3KLUB :Zjazd')
         self.hear('WIDE1-1', ':BLN3KLUB :Zjazd odwołany')

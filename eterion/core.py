@@ -665,10 +665,11 @@ class Engine(object):
             raise cfg.ConfigError('Najpierw włącz maile i zapisz ustawienia')
         self.mail.test()
 
-    def bulletin_send(self, slot, text, path=None, repeat='0x1'):
+    def bulletin_send(self, slot, text, path=None, repeat='0x1', ways=None):
         self._may_transmit()
+        way = self._chosen_way(ways)
         with self.lock:
-            self.bulletins.send(slot, text, path, repeat)
+            self.bulletins.send(slot, text, path, repeat, way)
 
     def bulletin_stop(self, bulletin_id):
         with self.lock:
@@ -1001,7 +1002,7 @@ class Engine(object):
         except bitmap.Stale:
             raise cfg.ConfigError('Przeliczanie przerwane, bo jest nowsze')
         parts = part_count(text, chars)
-        way = self._image_way(self._chat_ways(data['ways']) if 'ways' in data else None, data.get('to'))
+        way = self._image_way(self._chosen_way(data['ways']) if 'ways' in data else None, data.get('to'))
         if PARTS[long] > MAX_INFO and way == 'aprsis':
             way = 'tylko-radio'
         return {'parts': parts, 'seconds': parts * gap(long), 'max': MAX_PARTS, 'way': way}
@@ -1069,7 +1070,7 @@ class Engine(object):
                 return
             chat = self._chat(peer)[0]
             if action == 'path':
-                self.store.set_chat(chat, None if path is None else cfg.valid_path(path), self._chat_ways(ways))
+                self.store.set_chat(chat, None if path is None else cfg.valid_path(path), self._chosen_way(ways))
             elif action == 'read':
                 self.store.read_chat(chat)
             elif action == 'delete':
@@ -1081,8 +1082,8 @@ class Engine(object):
                 self._publish('chat-cleared', chat)
             self._publish('chat', self.store.chat(chat))
 
-    def _chat_ways(self, ways):
-        """Wybór „eter” / „net” rozmowy: jedna droga albo None, czyli obie (także gdy nic nie podano)."""
+    def _chosen_way(self, ways):
+        """Wybór „eter” / „net” rozmowy albo biuletynu: jedna droga albo None, czyli obie (także gdy nic nie podano)."""
         if ways is None:
             return None
         chosen = [way for way in ('radio', 'aprsis') if isinstance(ways, list) and way in ways]

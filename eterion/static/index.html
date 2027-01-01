@@ -149,7 +149,7 @@
   </form>
 </div>
 <div id="bulletin-dialog" class="veil" hidden>
-  <form class="dialog" id="bulletin-form" role="dialog" aria-modal="true" aria-labelledby="bulletin-title">
+  <form class="dialog" id="bulletin-form" role="dialog" aria-modal="true" aria-labelledby="bulletin-title" tabindex="-1">
     <h2 id="bulletin-title">Nowy biuletyn</h2>
     <p class="hint">Biuletyn trafia do wszystkich w zasięgu i nie ma potwierdzeń. Nowa treść z tym samym numerem zastępuje poprzednią.</p>
     <textarea name="text" rows="2" maxlength="67" aria-label="Treść biuletynu" placeholder="Treść, do 67 znaków"></textarea>
@@ -157,6 +157,7 @@
       <label class="slot">Numer <input name="slot" maxlength="6" value="1" autocomplete="off"></label>
       <label>Powtarzanie <select name="repeat"><option value="0x1" selected>nadaj raz</option><option value="30x4">4 razy co 30 minut</option><option value="60x12">12 razy co godzinę</option></select></label>
     </div>
+    <div class="ways"><label class="droga-radio check"><input type="checkbox" checked name="radio"> <svg aria-hidden="true"><use xlink:href="#i-radio"/></svg> eter</label><label class="droga-aprsis check"><input type="checkbox" checked name="aprsis"> <svg aria-hidden="true"><use xlink:href="#i-aprsis"/></svg> net</label></div>
     <label>Ścieżka <input name="path" autocomplete="off"></label>
     <p class="caption" id="bulletin-state" role="status"></p>
     <div class="row"><button class="main">Wyślij biuletyn</button><button type="button" id="bulletin-close">Anuluj</button></div>

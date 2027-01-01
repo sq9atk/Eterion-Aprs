@@ -1529,6 +1529,8 @@
 
   var bulletinForm = $('bulletin-form').elements;
   var bulletinPaths = pathPicker(bulletinForm.path.parentNode, bulletinForm.path);
+  function bulletinWays() { return ['radio', 'aprsis'].filter(function (way) { return bulletinForm[way].checked; }); }
+  bulletinForm.radio.onchange = function () { bulletinForm.path.disabled = !this.checked; };  // net idzie bez ścieżki
   function drawBulletins(rows) {
     bulletins = rows || bulletins;
     var unread = bulletins.filter(function (b) { return b.unread; }).length;
@@ -1542,7 +1544,9 @@
       li.appendChild(el('span', 'name ' + (mine ? 'nadane' : b.source), (mine ? Jezyk.t('Ty') : b.sender) + ', ' + Jezyk.t('nr') + ' ' + b.slot));
       li.appendChild(el('div', '', b.text));
       if (mine) state = !b.left ? Jezyk.t('zakończony') + ', ' + state : b.due <= now() ? Jezyk.t('czeka na nadanie') : Jezyk.t('nadano {0}, zostało nadań: {1}, następne o {2}').replace('{0}', state).replace('{1}', b.left).replace('{2}', clock(b.due).slice(0, 5));
-      var small = el('small', '', state + ', ' + Jezyk.t('ścieżka') + ': ' + (b.path || Jezyk.t('brak')) + ' ');
+      if (b.ways) state += ', ' + Jezyk.t(b.ways === 'radio' ? 'tylko eter' : 'tylko net');
+      if (b.ways !== 'aprsis') state += ', ' + Jezyk.t('ścieżka') + ': ' + (b.path || Jezyk.t('brak'));
+      var small = el('small', '', state + ' ');
       if (mine && b.left) {
         var stop = el('button', '', Jezyk.t('Przerwij'));
         stop.onclick = function () { stop.disabled = true; api('/api/bulletin', { action: 'stop', id: b.id }); };
@@ -1567,7 +1571,7 @@
     if (!bulletinForm.path.value && config) bulletinForm.path.value = config.path;
     bulletinForm.text.oninput();
     $('bulletin-dialog').hidden = false;
-    bulletinForm.text.focus();
+    $('bulletin-form').focus();  // samo okienko, żadne pole: w telefonie nie wyjeżdża klawiatura
   };
   $('bulletin-close').onclick = closeBulletin;
   Pomoc.onEscape(4, function () { return !$('bulletin-dialog').hidden; }, closeBulletin);
@@ -1579,7 +1583,7 @@
     e.preventDefault();
     var button = this.querySelector('button.main'), state = $('bulletin-state');
     button.disabled = true;
-    api('/api/bulletin', { slot: bulletinForm.slot.value, text: bulletinForm.text.value, path: bulletinForm.path.value, repeat: bulletinForm.repeat.value })
+    api('/api/bulletin', { slot: bulletinForm.slot.value, text: bulletinForm.text.value, path: bulletinForm.path.value, repeat: bulletinForm.repeat.value, ways: bulletinWays() })
       .then(function () { bulletinForm.text.value = ''; closeBulletin(); },
         function (e) { state.className = 'caption bad'; state.textContent = e.message; })
       .then(function () { button.disabled = false; });

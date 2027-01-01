@@ -666,7 +666,8 @@ class Handler(BaseHTTPRequestHandler):
         elif action == 'read':
             engine.bulletins_read()
         else:
-            engine.bulletin_send(data.get('slot'), data.get('text'), data.get('path'), data.get('repeat'))
+            engine.bulletin_send(data.get('slot'), data.get('text'), data.get('path'), data.get('repeat'),
+                                 data.get('ways'))
         self._send(200, {})
 
     def _post_query(self, data):

@@ -37,7 +37,8 @@ class Bulletins(object):
         if fresh and not self.engine.hidden(sender):
             self.engine._publish('bulletin', sender)  # tylko dla dźwięku
 
-    def send(self, slot, text, path, repeat):
+    def send(self, slot, text, path, repeat, way=None):
+        """`way`: jedyna droga, także dla powtórek; None to wszystkie."""
         slot, text = str(slot or '').strip().upper(), ' '.join(self.engine.clean(str(text or '')).split())
         if not SLOT.match(slot):
             raise cfg.ConfigError('Numer biuletynu: od 0 do 9 albo litera, można dopisać nazwę grupy')
@@ -47,10 +48,13 @@ class Bulletins(object):
             raise cfg.ConfigError('Biuletyn może mieć najwyżej {} znaków'.format(MAX_TEXT))
         if repeat not in REPEATS:
             raise cfg.ConfigError('Nieznany sposób powtarzania')
+        if way and way not in self.engine.ways():
+            raise cfg.ConfigError('Wybrana droga (eter lub net) jest teraz niedostępna')
         path = self.engine.config['path'] if path is None else cfg.valid_path(path)
         every, times = REPEATS[repeat]
         now = time.time()
-        self.store.add_bulletin('out', self.engine.config['call'], slot, text, path, self.engine.via(), now, every, times, now)
+        self.store.add_bulletin('out', self.engine.config['call'], slot, text, path, way or self.engine.via(), now, every,
+                                times, now, ways=way)
         self._publish()
 
     def stop(self, bulletin_id):
@@ -74,8 +78,9 @@ class Bulletins(object):
             if now - row['due'] > LATE:
                 self.stop(row['id'])
                 continue
-            if not self.engine.transmit(':{:<9}:{}'.format('BLN' + row['slot'], row['text']), row['path']):
-                return
+            ways = [way for way in self.engine.ways() if row['ways'] in (None, way)]
+            if not self.engine.transmit(':{:<9}:{}'.format('BLN' + row['slot'], row['text']), row['path'], ways=ways):
+                continue  # jego droga teraz nie działa: nie wstrzymuje pozostałych
             self.store.update_bulletin(row['id'], row['left'] - 1, now + row['every'] * 60, now)
             self._publish()
             return
