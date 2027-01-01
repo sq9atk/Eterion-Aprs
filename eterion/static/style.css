@@ -284,7 +284,8 @@ nav b { font-weight: normal; color: var(--dim); }
 #weather .temp { margin-left: auto; padding-left: calc(8px * var(--s)); font-size: calc(16px * var(--t)); white-space: nowrap; }
 #weather small, #weather .values, #telemetry small, #telemetry .values { display: block; }
 #weather small, #telemetry small { color: var(--dim); }
-#weather .note, #telemetry .note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#weather .note { white-space: normal; overflow-wrap: break-word; }  /* długi opis przechodzi do nowego wiersza */
+#telemetry .note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* Listy w zakładkach i okienkach: dwa rozmiary pisma, te same w każdym motywie, na komputerze i w telefonie. Motyw zmienia tylko
    kolory. Nagłówek wiersza (znak) i treść z eteru są pismem o stałej szerokości, jak w APRSdroidzie, a opisy zwykłym */
 .name, #beacons .text b, #composed b, #frames button, #packets code, #query-answers b, #paths-list b, #send-chats button, #tab-station h2, #chat-peer,
