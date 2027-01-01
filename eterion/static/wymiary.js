@@ -35,7 +35,6 @@ window.Wymiary = (function () {
     set('--ct', real.c * TEXT);       // znaki przy ikonach
     set('--du', real.h);              // chmurki
     set('--dt', real.h * TEXT);
-    set('--lk', real.z);              // napisy lokatorów na siatce
     set('--pu', real.p);              // przyciski mapy
     set('--gu', real.g);              // górna belka
     set('--bu', real.b);              // pasek statusu

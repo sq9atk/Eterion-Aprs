@@ -1051,8 +1051,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .radios > span { display: block; }
 .section .radios label { display: block; margin: 0; cursor: pointer; }
 .grid-label { pointer-events: none; }
-.grid-label { --t: 1.235; }  /* napisy siatki: stały rozmiar, zmienia go tylko „Lokatory” (--lk) */
-.grid-label span { position: absolute; left: 4px; bottom: 2px; white-space: pre; font: 600 calc(11px * var(--t) * var(--lk, 1)) "Barlow", "DejaVu Sans", sans-serif; color: #2f5368; opacity: .8; text-shadow: 0 0 3px #fff, 0 0 2px #fff; }
+.grid-label span { position: absolute; left: 4px; bottom: 2px; white-space: nowrap; font: 600 10px/1.15 "Barlow", "DejaVu Sans", sans-serif; color: #2f5368; opacity: .8; text-shadow: 0 0 3px #fff, 0 0 2px #fff; }  /* wielkość liter wpisuje gridFit w mapa.js */
 .grid-label span.dark { color: #a8c4d4; text-shadow: 0 0 3px #000, 0 0 2px #000; }
 .track-dot i { position: absolute; left: 50%; top: 50%; box-sizing: border-box; width: calc(8px * var(--u)); height: calc(8px * var(--u)); margin: calc(-4px * var(--u)) 0 0 calc(-4px * var(--u)); border: 2px solid; border-radius: 50%; background: #fff; }  /* środek kółka dokładnie na środku ikony, czyli na linii */
 /* znak przy węźle śladu: tylko pod kursorem i gdy wybrano „sam znak” */
