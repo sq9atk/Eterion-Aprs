@@ -1,8 +1,9 @@
 'use strict';
 // Pozycja z tej przeglądarki (w telefonie GPS) dla beaconów, które mają to zaznaczone. O nadawaniu decyduje program.
+// Także opcja „Nie wygaszaj ekranu”.
 window.Lokalizacja = function (app) {
   var EVERY = 5000, OPTIONS = { enableHighAccuracy: true, maximumAge: 0, timeout: 60000 };
-  var id = localStorage.getItem('przegladarka'), watch = null, timer = 0, fix = null, sending = false, lock = null, trouble = '';
+  var id = localStorage.getItem('przegladarka'), watch = null, timer = 0, fix = null, sending = false, lock = null, asking = false, trouble = '';
   var phone = Pomoc.phone();  // komputer pozycji nie podaje
   if (!id) {
     id = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
@@ -32,16 +33,33 @@ window.Lokalizacja = function (app) {
       .then(function (r) { return r.json().then(function (body) { say(r.ok ? '' : body.error); }); })
       .then(null, function () {}).then(function () { sending = false; });
   }
-  // zgaszony ekran zatrzymuje stronę w telefonie, a z nią GPS
+  // Ekran nie gaśnie, gdy tak wybrano w Ustawieniach albo gdy telefon podaje pozycję: zgaszony zatrzymuje stronę, a z nią GPS.
+  // Przeglądarka zdejmuje blokadę po schowaniu strony, więc po powrocie prosimy o nią od nowa.
+  function awake() { return watch !== null || phone && Pomoc.kept('nie-wygaszaj') === '1'; }
   function keepAwake() {
-    if (watch === null || lock || document.hidden || !navigator.wakeLock) return;
+    if (!awake()) { if (lock) lock.release(); return; }
+    if (lock || asking || document.hidden || !navigator.wakeLock) return;
+    asking = true;
     navigator.wakeLock.request('screen').then(function (l) {
-      if (watch === null) { l.release(); return; }
+      asking = false;
       lock = l;
       l.addEventListener('release', function () { if (lock === l) lock = null; });
-    }, function () {});
+      if (!awake()) l.release();  // w międzyczasie przestała być potrzebna
+    }, function () { asking = false; });
   }
   document.addEventListener('visibilitychange', keepAwake);
+  if (phone) {
+    var box = Pomoc.$('nie-wygaszaj');
+    box.parentNode.hidden = false;
+    box.disabled = !navigator.wakeLock;
+    Pomoc.$('nie-wygaszaj-info').hidden = !box.disabled;
+    box.checked = Pomoc.kept('nie-wygaszaj') === '1';
+    box.onchange = function () {
+      Pomoc.later(this, 'nie-wygaszaj', this.checked ? '1' : '0');
+      keepAwake();
+    };
+    keepAwake();
+  }
 
   // po każdej zmianie ustawień: włącza albo wyłącza odczyt
   function update(beacons) {
@@ -55,7 +73,7 @@ window.Lokalizacja = function (app) {
       navigator.geolocation.clearWatch(watch);
       clearInterval(timer);
       watch = fix = null;
-      if (lock) lock.release();
+      keepAwake();
       trouble = '';
     } else if (trouble) app.note(trouble, true);  // odrysowana lista beaconów starła napis
   }

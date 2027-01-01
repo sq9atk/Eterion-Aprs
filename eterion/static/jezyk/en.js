@@ -178,6 +178,8 @@ window.JEZYK_EN = {
   "Pozycja z przeglądarki jest za mało dokładna": "The position from the browser is not accurate enough",
   "✓ Zapisano": "✓ Saved",
   "Wyłącz pasek statusu": "Hide the status bar",
+  "Nie wygaszaj ekranu": "Keep the screen on",
+  "Wygaszanie można wstrzymać tylko w nowszej przeglądarce i na stronie otwartej przez https": "The screen can only be kept on in a recent browser and on a page opened over https",
   "Pokazuj współrzędne na górze mapy": "Show coordinates at the top of the map",
   "Urządzenie mobilne nie podaje teraz lokalizacji": "The mobile device is not giving the location now",
   "ostatnio o {0}": "last at {0}",
