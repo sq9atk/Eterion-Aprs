@@ -1056,7 +1056,7 @@
         schedule();
       }
       if (!at) {
-        drawDetails(data.frames);
+        drawDetails(data.frames, data.weather);
         if (at === 0) showFirstFrame();
         return;
       }
@@ -1131,7 +1131,16 @@
       if (f.app) line.appendChild(el('div', '', Jezyk.t('Program') + ': ' + f.app));
     });
   }
-  function drawDetails(rows) {
+  function addWeatherHistory(box, reports) {
+    box.appendChild(el('h3', '', Jezyk.t('Historia pogody')));
+    var list = box.appendChild(el('div', 'historia'));
+    reports.forEach(function (r) {
+      var line = list.appendChild(el('div'));
+      line.appendChild(el('span', 'when', stamp(r[0]).slice(0, -3) + ' '));
+      line.appendChild(document.createTextNode(weatherText(r[1])));
+    });
+  }
+  function drawDetails(rows, reports) {
     if (openBulletin) { drawBulletin(); return; }
     var s = picked ? fromFrame(picked) : station(selected), box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
@@ -1208,6 +1217,7 @@
     if (!s.own && from !== config.call) blockButton(box, from);
     if (rows) {
       old = el('div', 'rows');
+      if (reports && reports.length > 1) addWeatherHistory(old, reports);
       old.appendChild(el('h3', '', Jezyk.t(picked ? 'Ramka z tego punktu' : 'Ostatnie ramki')));
       if (rows.length && !picked) {
         var clear = old.appendChild(el('button', '', Jezyk.t('Wyczyść'))), of = s.name;

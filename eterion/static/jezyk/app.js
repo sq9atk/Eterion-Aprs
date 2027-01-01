@@ -111,6 +111,7 @@ Jezyk.add({
   "Ramki": "Frames",
   "Zablokuj {0}": "Block {0}",
   "Ostatnie ramki": "Latest frames",
+  "Historia pogody": "Weather history",
   "Wyczyść": "Clear",
   "Na pewno wyczyścić?": "Are you sure you want to clear?",
   "stacja domowa": "home station",

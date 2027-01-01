@@ -458,7 +458,8 @@ class Engine(object):
         if name not in self._own_calls() and (station is None or self._hidden_row(station)):
             return None
         return {'station': station, 'track': self.store.track(name, self._since()),
-                'frames': self.store.frames(30, name)}
+                'frames': self.store.frames(30, name),
+                'weather': self.store.weather(name, self._since()) if station and 'weather' in station else []}
 
     def point_frame(self, name, ts):
         """Ramka, z której pochodzi punkt śladu."""

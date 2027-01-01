@@ -374,7 +374,7 @@ nav b { font-weight: normal; color: var(--dim); }
 #tab-station button.ssid { display: flex; align-items: center; width: 100%; text-align: left; }
 .ssid .name { margin-left: calc(8px * var(--s)); }
 .ssid small { margin-left: auto; color: var(--dim); }
-.raw .when { color: var(--dim); }
+.raw .when, .historia .when { color: var(--dim); }
 .raw .frame { display: block; font: inherit; color: var(--ink); }
 #tab-station h2 > * + * { margin-left: calc(10px * var(--s)); }
 #tab-station p { margin: calc(4px * var(--s)) 0 calc(10px * var(--s)); }
@@ -383,7 +383,8 @@ dt { color: var(--dim); }
 dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; }
 #tab-station .object-note { padding: calc(6px * var(--s)); background: var(--bad); color: var(--bg); font-size: calc(18px * var(--t)); font-weight: 700; text-align: center; }
 #tab-station h3 { margin: calc(18px * var(--s)) 0 calc(4px * var(--s)); font-size: calc(14px * var(--t)); }
-.raw { padding: calc(5px * var(--s)) 0; border-top: 1px solid var(--line); }
+.raw, .historia > div { padding: calc(5px * var(--s)) 0; border-top: 1px solid var(--line); }
+.historia { max-height: calc(240px * var(--u)); overflow-y: auto; }  /* doba raportów nie spycha ramek w dół */
 
 #tab-settings:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
 #tab-settings .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(14px * var(--s)); }
