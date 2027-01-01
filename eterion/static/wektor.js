@@ -750,7 +750,7 @@ var wektorSilnik = (function () {
         ctx.beginPath();
         for (var i = 0; i < p.length; i += 2) {
           var x = p[i] * s - ox, y = p[i + 1] * s - oy;
-          if (st.crisp) { x = Math.floor(x) + .5; y = Math.floor(y) + .5; }  // 1 px na jednym pikselu, nie na dwóch
+          if (st.crisp) { x = Pomoc.crisp(x); y = Pomoc.crisp(y); }
           ctx[i ? 'lineTo' : 'moveTo'](x, y);
         }
         ctx.strokeStyle = st.color || '#3388ff';

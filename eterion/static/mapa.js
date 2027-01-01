@@ -46,11 +46,31 @@ window.Mapa = function (app) {
     if (e.touches) return dragDown.call(this, e);
     if (!selects(e)) dragDown.call(this, { type: 'mousedown', which: 1, button: 0, target: e.target, clientX: e.clientX, clientY: e.clientY });
   };
-  // Opcja „crisp” (siatka): kreska przez środek pikseli. Na ich granicy, gdzie Leaflet stawia punkty, 1 px rozmywa się na dwa.
-  var project = L.Polyline.prototype._projectLatlngs;
-  L.Polyline.prototype._projectLatlngs = function (points, rings, box) {
-    project.call(this, points, rings, box);
-    if (this.options.crisp) rings[rings.length - 1].forEach(function (p) { p.x += .5; p.y += .5; });
+  // Płótno linii ma dokładnie tyle pikseli, ile ekran pod nim, i stoi na pełnym pikselu. Leaflet zna tylko gęstość 1 i 2,
+  // więc np. przy powiększeniu 110% przeglądarka ściskałaby gotowy obraz i go rozmywała.
+  L.Canvas.prototype._update = function () {
+    if (this._map._animatingZoom && this._bounds) return;
+    L.Renderer.prototype._update.call(this);
+    var ratio = window.devicePixelRatio || 1, min = this._bounds.min, size = this._bounds.getSize(), box = this._container;
+    var pane = L.DomUtil.getPosition(this._map.getPane('mapPane'));
+    L.DomUtil.setPosition(box, min.add([rest(pane.x + min.x), rest(pane.y + min.y)]));
+    box.width = Math.ceil(size.x * ratio);
+    box.height = Math.ceil(size.y * ratio);
+    box.style.width = box.width / ratio + 'px';
+    box.style.height = box.height / ratio + 'px';
+    this._ctx.setTransform(ratio, 0, 0, ratio, -min.x * ratio, -min.y * ratio);
+    this.fire('update');
+  };
+  // Opcja „crisp” (siatka): kreska zajmuje pełne piksele ekranu, zamiast rozmywać się na dwa sąsiednie
+  var drawPoly = L.Canvas.prototype._updatePoly;
+  L.Canvas.prototype._updatePoly = function (layer, closed) {
+    if (!layer.options.crisp) return drawPoly.call(this, layer, closed);
+    var min = this._bounds.min, parts = layer._parts;
+    layer._parts = parts.map(function (ring) {
+      return ring.map(function (p) { return { x: min.x + Pomoc.crisp(p.x - min.x), y: min.y + Pomoc.crisp(p.y - min.y) }; });
+    });
+    drawPoly.call(this, layer, closed);
+    layer._parts = parts;
   };
   // Dwa silniki: Leaflet (kafelki, mapa z pliku i prosta) i wektor.js. Zmiana rodzaju mapy podmienia sam silnik
   // (useEngine), bez wczytywania strony od nowa. Reszta programu dostaje „front”, który zawsze sięga do bieżącego.
@@ -94,11 +114,12 @@ window.Mapa = function (app) {
   function setGrid(at, g) {
     var world = g.tile * Math.pow(2, g.up);
     if (Math.abs(at.options.crs.scale(0) - world) < 1e-6) return false;
+    var centre = at.getCenter();  // zanim zmieni się świat: potem mapa policzyłaby go w nowej skali, setki kilometrów dalej
     at.options.crs = L.extend({}, L.CRS.EPSG3857, {
       scale: function (zoom) { return world * Math.pow(2, zoom); },
       zoom: function (scale) { return Math.log(scale / world) / Math.LN2; }
     });
-    at.setView(at.getCenter(), at.getZoom(), { reset: true });
+    at.setView(centre, at.getZoom(), { reset: true });
     at.fire('zoomend').fire('moveend');  // linie i znaki liczą swoje miejsca od nowa
     return true;
   }
@@ -415,9 +436,9 @@ window.Mapa = function (app) {
     var b = map.getBounds().pad(0.3), inner = map.getBounds();  // zapas na przeciąganie
     var e = edges(b), south = Math.max(-80, e.south), north = Math.min(80, e.north), west = Math.max(-180, e.west), east = Math.min(180, e.east);
     // wszystkie kreski mają 1 px; główne wyróżnia jaśniejszy kolor, a na jasnej mapie, gdzie taki by znikł, żywszy
-    var main = { color: gridDark ? '#e6f3fa' : '#2b7fb8', weight: 1, opacity: .6, crisp: true, noClip: true, interactive: false };  // przycinanie zaokrągla punkty
-    var fine = { color: gridDark ? '#a8c4d4' : '#2f5368', weight: 1, opacity: .28, crisp: true, noClip: true, interactive: false };
-    var faint = { color: fine.color, weight: 1, opacity: .16, crisp: true, noClip: true, interactive: false };
+    var main = { color: gridDark ? '#e6f3fa' : '#2b7fb8', weight: thin, opacity: .6, crisp: true, noClip: true, interactive: false };  // przycinanie zaokrągla punkty
+    var fine = { color: gridDark ? '#a8c4d4' : '#2f5368', weight: thin, opacity: .28, crisp: true, noClip: true, interactive: false };
+    var faint = { color: fine.color, weight: thin, opacity: .16, crisp: true, noClip: true, interactive: false };
     function line(points, style) { gridLayers.push(G.polyline(points, style).addTo(map)); }
     // od najdrobniejszych, żeby główne leżały na wierzchu
     for (var k = finest; k >= 0; k--) {
@@ -444,6 +465,7 @@ window.Mapa = function (app) {
         var at = [y * cy - 90, x * cx - 180];  // lewy dolny róg kratki
         if (inner.contains([at[0] + cy / 4, at[1] + cx / 4])) label(at, gridText(kind, at[0], at[1], k));
       }
+    var thin = Pomoc.hairline();
     }
     // kwadrat większy od okna, bez rogu na ekranie: jego lokator stoi przy lewym brzegu mapy
     var middle = map.getCenter();

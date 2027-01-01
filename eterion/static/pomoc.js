@@ -178,6 +178,12 @@ window.Pomoc = (function () {
     button.classList.add('nadaje');
     setTimeout(function () { button.classList.remove('nadaje'); }, 2000);
   }
+  // Kreska na pełnych pikselach ekranu, także przy ułamkowym powiększeniu strony: grubość najbliższa 1 px i miejsce jej środka
+  function hairline() { var ratio = window.devicePixelRatio || 1; return Math.max(1, Math.round(ratio)) / ratio; }
+  function crisp(v) {
+    var ratio = window.devicePixelRatio || 1, thick = Math.max(1, Math.round(ratio));
+    return (Math.floor(v * ratio + .01) + thick % 2 / 2) / ratio;
+  }
   // Wybory w Ustawieniach widać od razu, ale na stałe zapisuje je dopiero „Zapisz” swojej sekcji
   var waiting = {};  // klucz pamięci przeglądarki: [pole, wartość]; z trzecim elementem zamiast pamięci zapisuje funkcja
   function later(field, key, value) { waiting[key] = [field, value]; }
@@ -198,6 +204,6 @@ window.Pomoc = (function () {
   function phone() {
     return document.documentElement.classList.contains('z-telefonu') && (navigator.maxTouchPoints > 1 || /Mobi|Android/.test(navigator.userAgent));
   }
-  return { phone: phone, later: later, task: task, store: store, kept: kept, commit: commit, waits: waits, ETERION: 'Eterion APRS', $: $, el: el, CROSS: CROSS, shutButton: shutButton, frameCode: frameCode, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
+  return { phone: phone, hairline: hairline, crisp: crisp, later: later, task: task, store: store, kept: kept, commit: commit, waits: waits, ETERION: 'Eterion APRS', $: $, el: el, CROSS: CROSS, shutButton: shutButton, frameCode: frameCode, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
     redBolt: redBolt, twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape, onOutside: onOutside, steps: steps };
 }());
