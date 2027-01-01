@@ -969,7 +969,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .kolor-eterion-jasna .leaflet-left, .kolor-eterion-jasna .gestosc-opis, .kolor-eterion-jasna .leaflet-control-attribution { --kreska: #0b1c3a; --obwodka: #f4f7fc; }
 .skala, .gestosc-opis { font-size: calc(13px * var(--t)); line-height: 1.2; white-space: nowrap; color: var(--kreska); pointer-events: none;
   text-shadow: 1px 0 1px var(--obwodka), -1px 0 1px var(--obwodka), 0 1px 1px var(--obwodka), 0 -1px 1px var(--obwodka), 0 0 3px var(--obwodka); }
-.leaflet-bottom.leaflet-left .skala { font-size: calc(13px * var(--t)); float: left; clear: both; margin: 0 0 calc(20px * var(--t)) 2em; }
+.leaflet-bottom.leaflet-left .skala { font-size: calc(13px * var(--t)); float: left; clear: both; margin: 0 0 calc(20px * var(--t) - 6px) 2em; }
 .z-telefonu.ciasne .leaflet-bottom.leaflet-left .skala { margin-bottom: calc(20px * var(--t) - 17px); margin-left: 1.5em; }  /* na telefonie bliżej krawędzi */
 .z-telefonu.ciasne .leaflet-bottom.leaflet-left .skala.pion { margin-left: 6px; }
 .leaflet-bottom.leaflet-left .skala.pion { margin-left: .8em; }
