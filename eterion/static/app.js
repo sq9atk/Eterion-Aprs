@@ -438,7 +438,7 @@
     });
   }
 
-  // W telefonie okienko można odsunąć za krawędź ekranu, żeby zobaczyć, co jest pod nim; zostaje kawałek z tytułem.
+  // Okienko można odsunąć za krawędź ekranu, żeby zobaczyć, co jest pod nim; zostaje kawałek z tytułem.
   // `title` i `bar`: dla okienka bez <h2>, które ma własny pasek z tytułem i krzyżykiem
   function movable(box, home, title, bar) {
     var LEFT_WIDTH = 110, LEFT_HEIGHT = 60;
@@ -471,18 +471,18 @@
         grabbed = { x: innerWidth - r.right + p.clientX, y: r.top - p.clientY };
       }, function (p) {
         at = { right: grabbed.x - p.clientX, top: grabbed.y + p.clientY };
-        at.away = Pomoc.phone() && (at.right < 0 || at.right > innerWidth - box.offsetWidth || at.top > innerHeight - box.offsetHeight);
+        at.away = at.right < 0 || at.right > innerWidth - box.offsetWidth || at.top > innerHeight - box.offsetHeight;
         place();
       });
     });
     sizable(box, function (right, top) { at = { right: right, top: top, away: !!at && at.away }; place(); });
     window.addEventListener('resize', place);
-    // otwarcie i każda zmiana treści: okienko, które urosło, nie może wyjść za ekran
+    // otwarcie i każda zmiana treści: okienko, które urosło, samo nie wychodzi za ekran
     new MutationObserver(place).observe(box.closest('.veil') || box,
       { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'height'] });
     return place;
   }
-  ['mode', 'image', 'picks', 'send', 'chat', 'write', 'query', 'packets', 'photo', 'beacon', 'bulletin', 'paths'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  document.querySelectorAll('.veil[id$="-dialog"] > .dialog').forEach(function (box) { movable(box); });
   document.querySelectorAll('.veil').forEach(function (veil) {
     var close = veil.querySelector('button[id$="-close"]');  // „Program zamknięty” go nie ma i zostaje
     if (close) Pomoc.onOutside(veil, function () { close.click(); });
