@@ -120,7 +120,7 @@ window.JEZYK_EN = {
   "Znak, którym piszesz w tej rozmowie: stacji albo beacona": "The callsign you write with in this conversation: the station's or a beacon's",
   "Tym znakiem nie można pisać: włącz beacon i „Odbieraj depesze”": "You cannot write with this callsign: enable the beacon and “Receive messages”",
   "do": "to",
-  "piszesz jako": "writing as",
+  "ja jako": "me as",
   "interwał: {0}min": "interval: {0}min",
   "Interwał [min]": "Interval [min]",
   "Ramka": "Frame",

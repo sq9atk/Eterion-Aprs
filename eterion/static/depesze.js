@@ -35,13 +35,13 @@ window.Depesze = function (app) {
   // rozmówca, a w nawiasie znak, którym w tej rozmowie piszę (beacona na czerwono)
   function title(box, chat, peer) {
     box.appendChild(sign(peerOf(chat), peer));
-    var as = box.appendChild(el('small', '', ' (' + Jezyk.t('piszesz jako') + ' '));
+    var as = box.appendChild(el('small', '', ' (' + Jezyk.t('ja jako') + ' '));
     as.appendChild(sign(mineOf(chat) || app.config().call));
     as.appendChild(document.createTextNode(')'));
     return box;
   }
   function plainTitle(chat) {
-    return peerOf(chat) + ' (' + Jezyk.t('piszesz jako') + ' ' + (mineOf(chat) || app.config().call) + ')';
+    return peerOf(chat) + ' (' + Jezyk.t('ja jako') + ' ' + (mineOf(chat) || app.config().call) + ')';
   }
   var STATE = { czeka: Jezyk.t('czeka na nadanie'), przekazano: Jezyk.t('w Direwolfie'), nadano: Jezyk.t('wysłane, czeka na potwierdzenie'), potwierdzono: Jezyk.t('potwierdził'), odrzucono: Jezyk.t('odrzucono'), brak: Jezyk.t('brak odpowiedzi'), anulowano: Jezyk.t('anulowano'), bez_odpowiedzi: Jezyk.t('wysłane w całości, bez czekania na odpowiedź'),
     wyslano: Jezyk.t('wysłane do siebie'), wrocilo: Jezyk.t('wróciła z eteru'), bez_nadawania: Jezyk.t('do siebie, bez nadawania'),
