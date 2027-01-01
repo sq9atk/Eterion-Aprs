@@ -766,6 +766,37 @@
     $('stations-clear').hidden = !all.length;
   }
 
+  function weatherList(reports) {
+    var list = el('div', 'historia');
+    reports.forEach(function (r) {
+      var line = list.appendChild(el('div'));
+      line.appendChild(el('span', 'when', stamp(r[0]).slice(0, -3) + ' '));
+      line.appendChild(document.createTextNode(weatherText(r[1])));
+    });
+    return list;
+  }
+  var weatherOpen = Object.create(null);  // stacje z rozwiniętą historią i ich listy
+  function loadWeatherHistory(name) {
+    api('/api/station/' + encodeURIComponent(name)).then(function (data) {
+      if (!weatherOpen[name]) return;
+      var older = data.weather.slice(1);  // najnowszy raport stoi już nad listą
+      var list = older.length ? weatherList(older) : el('small', 'historia', Jezyk.t('Nie ma jeszcze starszych raportów.'));
+      weatherOpen[name].parentNode.replaceChild(list, weatherOpen[name]);
+      weatherOpen[name] = list;
+    }, function () {});
+  }
+  function toggleWeatherHistory(b) {
+    var name = b.dataset.name, open = !weatherOpen[name];
+    b.setAttribute('aria-expanded', open);
+    if (open) {
+      weatherOpen[name] = b.parentNode.appendChild(el('div', 'historia'));
+      loadWeatherHistory(name);
+    } else {
+      b.parentNode.removeChild(weatherOpen[name]);
+      delete weatherOpen[name];
+    }
+  }
+
   var weatherRows = Object.create(null);
   function weatherRow(s) {
     var row = weatherRows[s.name], w = s.weather, d = distance(s);
@@ -786,6 +817,14 @@
       weatherLines(w).forEach(function (line) { b.appendChild(el('span', 'values', line)); });
       if (s.comment) b.appendChild(el('small', 'note', s.comment));
       if (s.lat !== undefined) row.appendChild(flag(s));
+      var past = row.appendChild(el('button', 'dzieje', Jezyk.t('Historia pogody')));
+      past.type = 'button';
+      past.dataset.name = s.name;
+      past.setAttribute('aria-expanded', !!weatherOpen[s.name]);
+      if (weatherOpen[s.name]) {  // przyszedł nowy raport: poprzedni przechodzi do listy
+        row.appendChild(weatherOpen[s.name]);
+        loadWeatherHistory(s.name);
+      }
     }
     if (row.whenText !== when) row.when.textContent = row.whenText = when;
     return row;
@@ -1133,12 +1172,7 @@
   }
   function addWeatherHistory(box, reports) {
     box.appendChild(el('h3', '', Jezyk.t('Historia pogody')));
-    var list = box.appendChild(el('div', 'historia'));
-    reports.forEach(function (r) {
-      var line = list.appendChild(el('div'));
-      line.appendChild(el('span', 'when', stamp(r[0]).slice(0, -3) + ' '));
-      line.appendChild(document.createTextNode(weatherText(r[1])));
-    });
+    box.appendChild(weatherList(reports));
   }
   function drawDetails(rows, reports) {
     if (openBulletin) { drawBulletin(); return; }
@@ -2287,6 +2321,7 @@
       var b = e.target.closest('button');
       if (!b) return;
       if (b.classList.contains('flag')) followFlag(b);
+      else if (b.classList.contains('dzieje')) toggleWeatherHistory(b);
       else select(b.dataset.name, true);
     };
   });

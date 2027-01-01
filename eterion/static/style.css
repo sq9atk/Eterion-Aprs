@@ -280,6 +280,10 @@ nav b { font-weight: normal; color: var(--dim); }
 .flag:hover svg, #frames .flag:hover svg { fill: #ff5a4d; stroke: #ff5a4d; }
 #weather li, #telemetry li { border-bottom: 1px solid var(--line); }
 #weather button, #telemetry button { display: block; width: 100%; padding: var(--wy) var(--wx); border: 0; border-radius: 0; text-align: left; }
+#weather button.dzieje { width: auto; padding-top: 0; color: var(--dim); text-decoration: underline; }
+#weather .dzieje::before { content: "\25B8"; display: inline-block; margin-right: calc(5px * var(--s)); }
+#weather .dzieje[aria-expanded=true]::before { content: "\25BE"; }
+#weather .historia { margin: 0 var(--wx) var(--wy); }
 #weather .head, #telemetry .head { display: flex; align-items: center; }  /* bez gap: stary WebKit */
 #weather .head .sym, #telemetry .head .sym { flex: none; margin-right: calc(10px * var(--s)); }
 #weather .temp { margin-left: auto; padding-left: calc(8px * var(--s)); font-size: calc(16px * var(--t)); white-space: nowrap; }

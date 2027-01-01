@@ -112,6 +112,7 @@ Jezyk.add({
   "Zablokuj {0}": "Block {0}",
   "Ostatnie ramki": "Latest frames",
   "Historia pogody": "Weather history",
+  "Nie ma jeszcze starszych raportów.": "No older reports yet.",
   "Wyczyść": "Clear",
   "Na pewno wyczyścić?": "Are you sure you want to clear?",
   "stacja domowa": "home station",
