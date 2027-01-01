@@ -293,10 +293,10 @@ window.Mapa = function (app) {
     else {
       map.on('zoomend resize', showTipped);
       // Leaflet przy zbliżaniu palcami przesuwa kolorowe pola, ale ich nie skaluje; wracają przerysowane (drawCrowd)
-      // Napisy siatki też się nie skalują i wystawałyby z malejących oczek; wracają dopasowane (drawGrid)
-      map.on('zoomstart', function () {
-        gridTexts.concat(gestosc.canvas).forEach(function (e) { e.style.visibility = 'hidden'; });
-      });
+      map.on('zoomstart', function () { gestosc.canvas.style.visibility = 'hidden'; });
+      // Przy oddalaniu napisy siatki maleją razem z oczkami, żeby z nich nie wystawały; potem drawGrid stawia dopasowane
+      map.on('zoomanim', function (e) { shrinkGrid(e.zoom); });
+      map.on('zoom', function () { shrinkGrid(map.getZoom()); });  // palcami
       map.on('resize', drawScale);  // silnik „wektor” zgłasza zmianę rozmiaru jako „move”
     }
     $('map').classList.toggle('far', map.getZoom() < 9);
@@ -388,6 +388,7 @@ window.Mapa = function (app) {
   var bookmarkButton = mapButton(Jezyk.t('Zakładki mapy'), 'M4 1.5h8v13l-4-3.500-4 3.500z', function () { bookmarks.toggle(); });
   var bookmarks = window.Zakladki(front, bookmarkButton, locator);
   front.on('move', drawScale);
+  front.on('move', placeFrame);
   front.on('moveend', function () {
     var c = map.getCenter();
     localStorage.setItem('widok', JSON.stringify({ lat: c.lat, lon: c.lng, zoom: map.getZoom() }));
@@ -400,7 +401,7 @@ window.Mapa = function (app) {
 
   // --- siatka lokatorów (QTH): pięć poziomów jak w lokatorze, od pola JO do JO90mg55ab ---
 
-  var gridLayers = [], gridTexts = [], gridDark = false, gridOn = false, gridLevel = 5;  // do którego poziomu
+  var gridLayers = [], gridTexts = [], gridZoom = 0, gridDark = false, gridOn = false, gridLevel = 5;  // do którego poziomu
   $('lokatory').onchange = function () { Pomoc.later(this, 'lokatory', this.value); drawGrid(); };
   function locator(lat, lon, level) {
     var x = lon + 180, y = lat + 90, up = 'ABCDEFGHIJKLMNOPQR', low = 'abcdefghijklmnopqrstuvwx';
@@ -422,7 +423,36 @@ window.Mapa = function (app) {
   function edges(b) {  // Leaflet i wektor.js inaczej podają brzegi obszaru
     return b.getNorth ? { north: b.getNorth(), west: b.getWest(), south: b.getSouth(), east: b.getEast() } : { north: b.n, west: b.w, south: b.s, east: b.e };
   }
+  function shrinkGrid(zoom) {
+    var scale = Math.min(1, Math.pow(2, zoom - gridZoom));
+    gridTexts.forEach(function (span) { span.style.transform = 'scale(' + scale + ')'; });
+  }
+  // Kliknięty kwadrat mieści się cały w oknie mapy, a czerwona obwódka pokazuje go przez chwilę i sama się rozpływa (style.css)
+  var frame = null;  // { box, square }
+  function frameSquare(square) {
+    dropFrame();
+    map.fitBounds(G.polyline(square).getBounds(), { padding: [10, 10], animate: false });
+    frame = { box: el('div', 'grid-frame'), square: square };
+    frame.box.addEventListener('animationend', dropFrame);
+    placeFrame();
+    map.getContainer().appendChild(frame.box);
+  }
+  function dropFrame() {
+    if (frame && frame.box.parentNode) frame.box.parentNode.removeChild(frame.box);
+    frame = null;
+  }
+  function placeFrame() {  // także przy przesuwaniu mapy
+    if (!frame) return;
+    var a = map.latLngToContainerPoint({ lat: frame.square[1][0], lng: frame.square[0][1] });  // lewy górny róg
+    var b = map.latLngToContainerPoint({ lat: frame.square[0][0], lng: frame.square[1][1] }), half = Pomoc.hairline() / 2, style = frame.box.style;
+    var left = Pomoc.crisp(a.x) - half, top = Pomoc.crisp(a.y) - half;  // na kreskach siatki
+    style.left = left + 'px';
+    style.top = top + 'px';
+    style.width = Pomoc.crisp(b.x) + half - left + 'px';
+    style.height = Pomoc.crisp(b.y) + half - top + 'px';
+  }
   function drawGrid() {
+    gridZoom = map.getZoom();
     gridLayers.forEach(function (l) { map.removeLayer(l); });
     gridLayers = [];
     gridTexts = [];
@@ -435,10 +465,11 @@ window.Mapa = function (app) {
     });
     var b = map.getBounds().pad(0.3), inner = map.getBounds();  // zapas na przeciąganie
     var e = edges(b), south = Math.max(-80, e.south), north = Math.min(80, e.north), west = Math.max(-180, e.west), east = Math.min(180, e.east);
+    var thin = Pomoc.hairline();
     // wszystkie kreski mają 1 px; główne wyróżnia jaśniejszy kolor, a na jasnej mapie, gdzie taki by znikł, żywszy
     var main = { color: gridDark ? '#e6f3fa' : '#2b7fb8', weight: thin, opacity: .6, crisp: true, noClip: true, interactive: false };  // przycinanie zaokrągla punkty
-    var fine = { color: gridDark ? '#a8c4d4' : '#2f5368', weight: thin, opacity: .28, crisp: true, noClip: true, interactive: false };
-    var faint = { color: fine.color, weight: thin, opacity: .16, crisp: true, noClip: true, interactive: false };
+    var fine = { color: gridDark ? '#a8c4d4' : '#2f5368', weight: thin, opacity: .22, crisp: true, noClip: true, interactive: false };
+    var faint = { color: fine.color, weight: thin, opacity: .13, crisp: true, noClip: true, interactive: false };
     function line(points, style) { gridLayers.push(G.polyline(points, style).addTo(map)); }
     // od najdrobniejszych, żeby główne leżały na wierzchu
     for (var k = finest; k >= 0; k--) {
@@ -454,27 +485,37 @@ window.Mapa = function (app) {
     var kind = $('lokatory').value;
     if (kind === '0') return;
     var seen = edges(inner), fit = gridFit(kind, seen, perDegree, finest), k = fit.level, cx = GRID_LEVELS[k][0], cy = GRID_LEVELS[k][1];
-    function label(at, name) {
+    function label(at, name, square) {
       var text = el('div'), span = text.appendChild(el('span', gridDark ? 'dark' : '', name));
       span.style.fontSize = fit.size + 'px';
       gridTexts.push(span);
+      var from = null;
+      span.addEventListener('mousedown', function (e) { from = e; });
+      // kliknięcie dopasowuje kwadrat do okna; przeciągnięcie za napis przesuwa mapę, a dwuklik przybliża jak wszędzie
+      span.onclick = function (e) {
+        e.stopPropagation();  // to nie jest kliknięcie w mapę
+        if (from && Math.abs(e.clientX - from.clientX) + Math.abs(e.clientY - from.clientY) > 5) return;
+        single(function () { frameSquare(square); });
+      };
       gridLayers.push(G.marker(at, { icon: G.divIcon({ className: 'grid-label', iconSize: [0, 0], html: text }), keyboard: false, interactive: false }).addTo(map));
     }
-    for (var x = Math.floor((west + 180) / cx); x * cx - 180 < east; x++) {
-      for (var y = Math.floor((south + 90) / cy); y * cy - 90 < north; y++) {
-        var at = [y * cy - 90, x * cx - 180];  // lewy dolny róg kratki
-        if (inner.contains([at[0] + cy / 4, at[1] + cx / 4])) label(at, gridText(kind, at[0], at[1], k));
+    // Napis stoi w lewym dolnym rogu oczka, a gdy ten róg jest poza ekranem, w widocznej części: przy lewym brzegu mapy
+    // i nad podziałką. Dzięki temu duży kwadrat też jest podpisany.
+    var upDegree = perDegree / Math.cos(seen.south * Math.PI / 180), SCALE = 50;
+    for (var x = Math.floor((seen.west + 180) / cx); x * cx - 180 < seen.east; x++) {
+      for (var y = Math.floor((seen.south + 90) / cy); y * cy - 90 < seen.north; y++) {
+        var lat = y * cy - 90, lon = x * cx - 180;
+        var bottom = lat < seen.south ? seen.south + SCALE / upDegree : lat, left = Math.max(lon, seen.west);
+        if ((Math.min(lon + cx, seen.east) - left) * perDegree < fit.width + 8) continue;
+        if ((Math.min(lat + cy, seen.north) - bottom) * upDegree < fit.size + 4) continue;
+        label([bottom, left], gridText(kind, lat, lon, k), [[lat, lon], [lat + cy, lon + cx]]);
       }
-    var thin = Pomoc.hairline();
     }
-    // kwadrat większy od okna, bez rogu na ekranie: jego lokator stoi przy lewym brzegu mapy
-    var middle = map.getCenter();
-    if (!gridTexts.length) label([middle.lat, seen.west], locator(middle.lat, middle.lng, k));
   }
   // Najdrobniejszy poziom, którego napisy mieszczą się w oczkach, i wielkość liter: od zwykłej w dół, aż się zmieszczą.
-  // Gdy byłyby już nieczytelne albo oczka są węższe niż CELL (setki napisów naraz), podpisany jest tylko kwadrat nadrzędny.
+  // Gdy byłyby już nieczytelne albo oczka są węższe niż CELL (napisy zasłaniałyby mapę), podpisany jest tylko kwadrat nadrzędny.
   function gridFit(kind, seen, perDegree, finest) {
-    var USUAL = 10 * scales.z, LEAST = Math.min(USUAL, 8), LINE = 1.15, CELL = 60;  // LINE: wysokość wiersza, ta sama w style.css
+    var USUAL = 10 * scales.z, LEAST = Math.min(USUAL, 8), LINE = 1.15, CELL = 100;  // LINE: wysokość wiersza, ta sama w style.css
     var ctx = document.createElement('canvas').getContext('2d');
     ctx.font = '600 100px "Barlow", "DejaVu Sans", sans-serif';
     // oczka są najniższe tam, gdzie mapa jest najbliżej równika
@@ -489,7 +530,7 @@ window.Mapa = function (app) {
       });
       var width = GRID_LEVELS[k][0] * perDegree - 8, height = GRID_LEVELS[k][1] * perDegree / Math.cos(low * Math.PI / 180) - 4;
       var size = Math.min(USUAL, width / wide, height / LINE);
-      if (size >= LEAST || !k) return { level: k, size: size };
+      if (size >= LEAST || !k) return { level: k, size: size, width: wide * size };
     }
   }
   // Przycisk tylko pokazuje i chowa siatkę; liczbę poziomów (1 … 5) wybiera się w Ustawieniach
