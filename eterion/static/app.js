@@ -1580,10 +1580,13 @@
     var box = document.createDocumentFragment();
     bulletins.forEach(function (b) {
       var li = el('li'), mine = b.dir === 'out', state = ago(b.ts);
-      li.appendChild(el('span', 'name ' + (mine ? 'nadane' : b.source), (mine ? Jezyk.t('Ty') : b.sender) + ', ' + Jezyk.t('nr') + ' ' + b.slot));
+      var title = li.appendChild(el('span', 'name ' + (mine ? 'nadane' : b.source), (mine ? Jezyk.t('Ty') : b.sender) + ', ' + Jezyk.t('nr') + ' ' + b.slot));
+      // mój bez wybranej drogi idzie wszystkimi, które są włączone; `source` to wtedy główna z nich
+      var way = b.ways || b.source, both = mine && !b.ways && config && config.aprsis.enabled;
+      if (way === 'radio') title.appendChild(via('eter', 'radio', mine ? Jezyk.t('Nadawany w eter') : Jezyk.t('Odebrany z eteru')));
+      if (way === 'aprsis' || both) title.appendChild(via('net', 'aprsis', mine ? Jezyk.t('Nadawany przez internet') : Jezyk.t('Odebrany z internetu')));
       li.appendChild(el('div', '', b.text));
       if (mine) state = !b.left ? Jezyk.t('zakończony') + ', ' + state : b.due <= now() ? Jezyk.t('czeka na nadanie') : Jezyk.t('nadano {0}, zostało nadań: {1}, następne o {2}').replace('{0}', state).replace('{1}', b.left).replace('{2}', clock(b.due).slice(0, 5));
-      if (b.ways) state += ', ' + Jezyk.t(b.ways === 'radio' ? 'tylko eter' : 'tylko net');
       if (b.ways !== 'aprsis') state += ', ' + Jezyk.t('ścieżka') + ': ' + (b.path || Jezyk.t('brak'));
       var small = el('small', '', state + ' ');
       if (mine && b.left) {
