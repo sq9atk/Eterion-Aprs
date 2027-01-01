@@ -53,16 +53,19 @@ window.Wymiary = (function () {
   }
   apply();
 
+  // ten sam warunek, co Pomoc.phone(), którego tu jeszcze nie ma
+  var phone = root.classList.contains('z-telefonu') && (navigator.maxTouchPoints > 1 || /Mobi|Android/.test(navigator.userAgent));
+
   // Podział okna to udział w oknie, a domyślnie panel ma 375 px przy oknie na cały ekran. Zmienia go i pilnuje app.js
   set('--side-base', Math.min(50, 37500 / screen.width) + '%');
   ['--side', '--side-h'].forEach(function (name) {
     var saved = read('podzial' + name);
+    if (phone && name === '--side-h') return;  // wysokość zależy od zakładki (showHeight w app.js)
     if (saved && saved.slice(-1) === '%') set(name, saved);
   });
   root.classList.toggle('zamienione', read('zamiana') === '1');
   root.classList.toggle('przypiete', read('przypnij') === '1');
-  // w telefonie pasek statusu jest domyślnie schowany; ten sam warunek, co Pomoc.phone(), którego tu jeszcze nie ma
-  var phone = root.classList.contains('z-telefonu') && (navigator.maxTouchPoints > 1 || /Mobi|Android/.test(navigator.userAgent));
+  // w telefonie pasek statusu jest domyślnie schowany
   root.classList.toggle('bez-paska', phone && read('bez-paska') !== '0');
 
   return { scales: scales, real: real, choices: choices, usual: usual, storeKey: storeKey, textSize: textSize, mapSize: mapSize, apply: apply };

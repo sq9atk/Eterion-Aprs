@@ -12,7 +12,7 @@
   /* odstęp w guziku z napisem, góra-dół i boki: jeden dla wszystkich, mniejsze okna zmieniają go niżej; napis stoi 1 px nad środkiem */
   --by: calc(6px * var(--s) + 16px * (var(--u) - 1)); --bx: calc(12px * var(--s) + 10px * (var(--u) - 1));
   --wy: calc(7px * var(--s) + 16px * (var(--u, 1) - 1)); --wx: calc(12px * var(--s) + 10px * (var(--u, 1) - 1));  /* odstępy wiersza na każdej liście */
-  --side: calc(var(--side-base, 25%) * var(--ms, 1)); --side-h: 45%;
+  --side: calc(var(--side-base, 25%) * var(--ms, 1)); --side-h: 50%;
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
   --bar: #12303b; --ramka: #e2e2e2; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e; --uwaga: #b35300; --szary: #c8c8c8; --szary-ramka: #c8c8c8; --szary-tekst: #ececec;
   --dek-ok: #2e9b3f; --dek-bit: #e0b000; --dek-wiecej: #e0661a;

@@ -284,10 +284,10 @@
     markSplit();
     map.invalidateSize({ pan: false });
   }
-  // Wysokość panelu dla otwartej zakładki. Nieustawiona: Ustawienia 90% okna, inne według dawnego wspólnego podziału
+  // Wysokość panelu dla otwartej zakładki. Nieustawiona: Ustawienia 90% okna, inne połowa (style.css)
   function showHeight() {
     if (!Pomoc.phone()) return;
-    var share = localStorage.getItem(splitKey('--side-h')) || (listTab() === 'settings' ? '90%' : localStorage.getItem('podzial--side-h')) || '';
+    var share = localStorage.getItem(splitKey('--side-h')) || (listTab() === 'settings' ? '90%' : '');
     if (share === rootStyle.getPropertyValue('--side-h').trim()) return;
     if (share) rootStyle.setProperty('--side-h', share); else rootStyle.removeProperty('--side-h');
     markSplit();
