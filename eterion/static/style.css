@@ -16,7 +16,16 @@
   --bg: #fff; --soft: #eef3f3; --line: #d3dddd; --ink: #14262d; --dim: #5a6e74;
   --bar: #12303b; --ramka: #e2e2e2; --radio: #0b7a75; --net: #6a4fb3; --accent: #b35300; --bad: #b3261e; --uwaga: #b35300; --szary: #c8c8c8; --szary-ramka: #c8c8c8; --szary-tekst: #ececec;
   --dek-ok: #2e9b3f; --dek-bit: #e0b000; --dek-wiecej: #e0661a;
+  --eter: #1e8a3c; --siec: #7440c8; --slad: #d0540a;
 }
+/* ikonki dróg i śladu: eter zielony, net fioletowy, ślad pomarańczowy, tak samo na listach, kartach, w filtrach i na belce.
+   Motyw nie ma tu nic do powiedzenia; są tylko dwa odcienie, na jasne i na ciemne tło */
+:root.aprsdroid, :root.wojsko, :root.morski, :root.stalowy, :root:not(.jasny) header { --eter: #6fe07f; --siec: #c3a9ff; --slad: #ffb070; }
+use[*|href="#i-radio"] { color: var(--eter); stroke: var(--eter); }
+use[*|href="#i-aprsis"] { color: var(--siec); stroke: var(--siec); }
+use[*|href="#i-slad"] { color: var(--slad); stroke: var(--slad); }
+:root .via.eter, :root #frame-filter .radio, :root:root label.droga-radio { color: var(--eter); }
+:root .via.net, :root #frame-filter .aprsis, :root:root label.droga-aprsis { color: var(--siec); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 /* kursor: łapka tam, gdzie się klika, tekstowy tylko tam, gdzie się pisze albo kopiuje treść; i tylko tam da się zaznaczać,
@@ -213,17 +222,11 @@ nav b { font-weight: normal; color: var(--dim); }
 :root:not(.ciasne) nav button[data-tab=telemetry], :root:not(.ciasne) nav button[data-tab=telemetry] ~ button { order: 2; }
 .tab { flex: 1; overflow-y: auto; min-height: 0; }
 .tab ul { list-style: none; margin: 0; padding: 0; }
-.filters { display: flex; padding: calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)) calc(8px * var(--s) + 16px * (var(--u, 1) - 1)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }
-#tab-stations .tresc + .filters { padding-top: calc(8px * var(--s)); padding-bottom: calc(8px * var(--s)); }  /* jak w wierszu z szukaniem nad nimi */
-/* na komputerze jak w telefonie: niskie pole czasu i kolejność tuż pod filtrami */
-#tab-stations .filters:first-child { flex-wrap: wrap; align-items: center; }  /* jeden wiersz; schodzi niżej tylko, gdy się nie mieści */
-#tab-stations #sort-stations { padding-top: 6px; padding-bottom: 6px; }  /* stałe: widoczne w każdym rozmiarze */
+.filters { display: flex; flex-wrap: wrap; align-items: center; padding: calc(8px * var(--s)) calc(12px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }  /* jeden wiersz; schodzi niżej tylko, gdy się nie mieści */
 .filters > * + * { margin-left: calc(14px * var(--s)); }
-.filters button { flex: 1; }
-/* checkboxy filtrów: napis 1 px wyżej, sam kwadracik 2 px */
-.filters label { position: relative; top: -1px; }
-.filters label input[type=checkbox] { position: relative; top: -1px; }
-.filters button:not(.main)[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* checkbox, ikonka i napis w jednej osi */
+.filters label, #frame-filter [role=group] label { display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer; }
+.filters label input, #frame-filter [role=group] input { margin-right: 6px; }
 .empty { padding: calc(20px * var(--s)) calc(14px * var(--s)); color: var(--dim); }
 .unfilter { margin: 0 calc(14px * var(--s)); }
 
@@ -260,7 +263,10 @@ nav b { font-weight: normal; color: var(--dim); }
 /* chorągiewka stoi tak samo na stacjach, w meteo i w telemetrii */
 #stations button.flag, #weather button.flag, #telemetry button.flag { position: absolute; top: 1px; right: -2px; width: auto; border: 0; background: none; text-align: center; }
 #stations button:first-child, #weather button:first-child, #telemetry button:first-child { padding-right: calc(38px * var(--u)); }  /* odstęp między tekstem a chorągiewką */
-.mini #frames button.flag { margin-top: 3px; margin-right: calc(4px - 12px * var(--s)); }  /* telefon: odstęp jak na innych listach */
+/* telefon: chorągiewka 6 px dalej od krawędzi ekranu, na każdej liście tak samo */
+.mini #stations button.flag, .mini #weather button.flag, .mini #telemetry button.flag { right: 4px; }
+.mini #stations button:first-child, .mini #weather button:first-child, .mini #telemetry button:first-child { padding-right: calc(38px * var(--u) + 6px); }
+.mini #frames button.flag { margin-top: 3px; margin-right: calc(10px - 12px * var(--s)); }
 .flag svg, #frames .flag svg { margin: 0; width: calc(18px * var(--u)); height: calc(18px * var(--u)); vertical-align: middle; fill: #e5281e; stroke: #e5281e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }  /* czerwona w każdym wyglądzie */
 .compass { width: 1.15em; height: 1.15em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 2.5; }
 .compass .arrow { fill: currentColor; stroke: none; }
@@ -306,8 +312,12 @@ nav b { font-weight: normal; color: var(--dim); }
 #frames li { padding: var(--wy) var(--wx) var(--wy) calc(var(--wx) - 3px); border-bottom: 1px solid var(--line); border-left: 3px solid; }
 #frames button { color: inherit; }
 #frames .path { color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
-#frames svg, #frame-filter svg, #tab-stations .filters svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-#tab-stations .filters svg { margin: 0 5px 0 -3px; }  /* bliżej swojego checkboxa, dalej od następnego */
+#frames svg, #frame-filter svg, .filters svg, label[class*=droga-] svg { width: calc(16px * var(--u)); height: calc(16px * var(--u)); vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.filters svg, #frame-filter svg, label[class*=droga-] svg { flex: none; width: calc(19px * var(--u)); height: calc(19px * var(--u)); }
+#frame-filter svg { margin-right: 5px; }
+label[class*=droga-] svg { margin: 0 1px 0 2px; vertical-align: middle; }  /* „eter” i „net” w okienkach i ustawieniach: resztę odstępu dają spacje */
+.ciasne .filters label input { margin-right: 5px; }
+.ciasne .filters svg { width: calc(21px * var(--u)); height: calc(21px * var(--u)); margin-right: 8px; }  /* bliżej swojego checkboxa, dalej od następnego */
 #frames svg { margin-right: calc(7px * var(--s)); }
 /* klocki dekoderów Direwolfa przy ramce z radia */
 :root.aprsdroid, :root.wojsko, :root.morski, :root.stalowy { --uwaga: #ffc857; --szary: #ffffff1a; --szary-ramka: #ffffff1a; --szary-tekst: #ffffff70; --dek-ok: #5fd068; --dek-bit: #ffd84a; --dek-wiecej: #ff8c3b; }
@@ -320,15 +330,15 @@ nav b { font-weight: normal; color: var(--dim); }
 .dekodery .nic { fill: var(--dim); opacity: .3; }
 .nadane { color: var(--accent); }
 #frame-filter { padding: calc(8px * var(--s)) calc(12px * var(--s)) calc(6px * var(--s)); border-bottom: 1px solid var(--line); color: var(--dim); }
-.okres { display: flex; margin-left: auto; }  /* przy prawej krawędzi, jak pole czasu obok szukania; flex: wiersz ma dokładnie wysokość pola */
+.okres { display: flex; align-items: center; margin-left: auto; color: var(--dim); white-space: nowrap; }  /* przy prawej krawędzi, jak pole czasu obok szukania */
 .szukanie select, .okres select { flex: none; width: auto; margin: 0; }
+.okres select { margin-left: 6px; }
 .szukanie { display: flex; margin-bottom: calc(6px * var(--s)); }
 .szukanie input { flex: 1; min-width: 0; margin: 0 calc(6px * var(--s)) 0 0; }  /* bez gap: stary WebKit */
-.mini .szukanie > * { flex: 1 1 0; box-sizing: border-box; }  /* w telefonie po połowie, żeby było widać cały napis w polu czasu */
 .w-tresci { padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); }
 #frame-filter [role=group] { color: var(--ink); }
 .tresc { padding: calc(8px * var(--s)) calc(12px * var(--s)) calc(2px * var(--s)); border-bottom: 1px solid var(--line); }
-#frame-filter [role=group] label { display: inline-block; margin: 0 calc(14px * var(--s)) calc(5px * var(--s)) 0; white-space: nowrap; cursor: pointer; }
+#frame-filter [role=group] label { margin: 0 calc(14px * var(--s)) calc(5px * var(--s)) 0; }
 #filter-all { padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; font-size: inherit; }
 #frames-new { position: sticky; top: calc(8px * var(--u)); z-index: 1; display: block; height: calc(34px * var(--m)); margin: 0 auto calc(-34px * var(--m)); box-shadow: 0 2px 10px #0004; }
 #frames-more { margin: 0; padding: calc(12px * var(--s)); text-align: center; color: var(--dim); }
@@ -569,7 +579,7 @@ header button { flex: none; }
 #chat-dialog input::placeholder { text-transform: none; }
 #chat-dialog [role=status]:empty { display: none; }
 .ways { display: flex; align-items: center; }
-/* nie ma radia albo APRS-IS: „eter” i „net” szare wszędzie, gdzie stoją; klasy bez-… ustawia setLink w app.js */
+/* nie ma radia albo APRS-IS: „eter” i „net” szare na belce i przy wyborze drogi, a w filtrach list nie, bo są tam też starsze ramki; klasy bez-… ustawia setLink w app.js */
 .bez-radio .droga-radio, .bez-radio #link-radio span, .bez-aprsis .droga-aprsis, .bez-aprsis #link-aprsis span { opacity: .4; -webkit-filter: grayscale(1); filter: grayscale(1); }
 .ways label + label { margin-left: calc(18px * var(--s)); }
 #chat-path-form input[name=path] { flex: 1; min-width: 0; width: 100%; padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: inherit; }
@@ -692,7 +702,7 @@ summary { cursor: pointer; }
 #compose-form input:not([type=checkbox]), #compose-form textarea { display: block; width: 100%; margin-top: 2px; padding: calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)) calc(6px * var(--s) + 16px * (var(--u, 1) - 1)) calc(8px * var(--s) + 10px * (var(--u, 1) - 1)); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: inherit; resize: none; }
 #bulletin-state.bad { color: var(--bad); }
 #compose-form .hint { margin-bottom: 0; }
-#compose-form label.check { color: var(--ink); }
+#compose-form label.check:not([class*=droga-]) { color: var(--ink); }
 #compose-form label.check input { margin-right: calc(6px * var(--s)); }
 #compose-form .row { flex-wrap: wrap; margin-top: calc(10px * var(--s)); }
 #compose-state.bad, #compose-preview.bad { color: var(--bad); }
@@ -1123,7 +1133,7 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 #query-status:empty, #query-answers-title:empty, #query-answers:empty, #query-note:empty { display: none; }
 #query-answers li { padding: calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0 calc(4px * var(--s) + 16px * (var(--u, 1) - 1)) 0; border-top: 1px solid var(--line); word-break: break-word; }
 .dialog label[hidden] { display: none; }
-#sort-stations { flex-wrap: wrap; }  /* szerokie czcionki motywów: przyciski schodzą niżej */
+#sort-stations { align-items: stretch; padding-top: 6px; padding-bottom: 6px; }  /* stałe: widoczne w każdym rozmiarze */
 #sort-stations button.main { position: relative; flex: 0 0 auto; padding-left: calc(14px * var(--s)); padding-right: calc(14px * var(--s)); }
 #sort-stations #ask-air { margin-left: auto; }
 #sort-stations button.main[aria-pressed="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 3px; height: 2px; background: currentColor; }  /* wybrana kolejność: kreska w kolorze napisu, w środku guzika */
@@ -1173,7 +1183,6 @@ header { --u: var(--gu, 1); --t: calc(var(--gu, 1) * 1.1); --m: calc(var(--gu, 1
 .plaski #beacon:hover, .plaski #beacon-setup:hover { background: var(--go-hover); }
 .plaski #beacon { border-left: 1px solid var(--btn-line); }
 .plaski .badge { background: var(--kreska); }  /* liczniki depesz i biuletynów: niebieskie z motywu, w innych ich odpowiednik */
-.plaski .filters button:not(.main)[aria-pressed=true] { border-color: var(--kreska); background: var(--btn); color: var(--ink); }
 .plaski header { box-shadow: inset 0 -2px var(--kreska); }
 .plaski header button, .plaski header .link { border-width: 0; }
 .plaski header .link { background: none; }

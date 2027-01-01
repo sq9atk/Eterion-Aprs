@@ -207,6 +207,7 @@ window.JEZYK_EN = {
   "Blokady": "Blocks",
   "Ustawienia programu": "Program settings",
   "Ustawienia": "Settings",
+  "stacje": "stations",
   "ślady": "tracks",
   "z ostatnich": "from the last",
   "z 10 minut": "from 10 minutes",
