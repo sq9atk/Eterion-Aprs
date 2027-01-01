@@ -55,6 +55,7 @@ body { display: flex; flex-direction: column; color: var(--ink); background: var
 /* Znaki stacji o stałej szerokości, żeby O i 0, I i 1 się nie myliły */
 .name, #tab-station h2, #chat-peer, header #own { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; }
 button, input, select { font: inherit; color: inherit; }
+input[type=search] { -webkit-appearance: none; -moz-appearance: none; appearance: none; }  /* stary WebKit rysuje pole szukania po swojemu, z białym tłem */
 /* zwykły guzik z napisem: wysokość i czcionkę bierze stąd, więc nie dostaje własnych odstępów */
 button, .links a { padding: calc(var(--by) - 1px) var(--bx) calc(var(--by) + 1px); border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
 button:hover, .links a:hover { background: var(--soft); }
