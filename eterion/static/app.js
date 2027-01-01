@@ -358,7 +358,7 @@
   }
   // Stuknięcia kreski liczymy sami, bo przeciąganie zabiera dotykowi zwykłe kliknięcia. Dwa chowają mapę, następne dwa
   // panel, a kolejne wracają do podziału sprzed schowania. Sama kreska zostaje zawsze
-  var grabbed = null, lastTap = 0, shareBefore = {};  // podział sprzed schowania, osobno dla każdego zapisu
+  var grabbed = null, hold = null, lastTap = 0, shareBefore = {};  // podział sprzed schowania, osobno dla każdego zapisu
   function foldNext() {
     var key = splitKey(sideName()), full = mainSize(), bar = stacked() ? split.offsetHeight : split.offsetWidth, side = sideSize();
     if (side >= full - bar - 2) setSplit(0);
@@ -373,15 +373,18 @@
     if (second) foldNext();
   }
   draggable(split, function (p) {
+    var s = split.getBoundingClientRect();
     grabbed = { x: p.clientX, y: p.clientY };
+    hold = { x: p.clientX - s.left, y: p.clientY - s.top };  // kreska nie skacze pod palec chwycona obok
     document.body.classList.add('splitting');
   }, function (p) {
     if (grabbed && Math.abs(p.clientX - grabbed.x) < 6 && Math.abs(p.clientY - grabbed.y) < 6) return;  // drgnięcie palca to jeszcze nie przeciąganie
     grabbed = null;
     var r = split.parentNode.getBoundingClientRect();
     if (splitQueued === null) requestAnimationFrame(function () { setSplit(splitQueued); splitQueued = null; });
-    if (stacked()) splitQueued = (swapped() ? p.clientY - r.top : r.bottom - p.clientY) - 5;
-    else splitQueued = (swapped() ? p.clientX - r.left : r.right - p.clientX) - 3;
+    var top = p.clientY - hold.y, left = p.clientX - hold.x;
+    if (stacked()) splitQueued = swapped() ? top - r.top : r.bottom - top - split.offsetHeight;
+    else splitQueued = swapped() ? left - r.left : r.right - left - split.offsetWidth;
   }, function () {
     document.body.classList.remove('splitting');
     if (grabbed) tapped(); else lastTap = 0;
@@ -581,7 +584,7 @@
     box.textContent = Array.prototype.filter.call(button.childNodes, function (n) { return n.nodeType === 3; })
       .map(function (n) { return n.data; }).join('').trim();
     box.hidden = false;
-    box.style.left = bar.left + bar.width / 2 + 'px';
+    box.style.left = bar.left + 8 + 'px';
     box.style.top = Math.max(box.offsetHeight + 4, bar.top - 8) + 'px';  // pasek przy samej górze: napis nie wychodzi za ekran
     clearTimeout(tabNameTimer);
     tabNameTimer = setTimeout(function () { box.hidden = true; }, 1200);
