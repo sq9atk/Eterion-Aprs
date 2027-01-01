@@ -434,17 +434,25 @@
     });
   }
 
+  // W telefonie okienko można odsunąć za krawędź ekranu, żeby zobaczyć, co jest pod nim; zostaje kawałek z tytułem.
   // `title` i `bar`: dla okienka bez <h2>, które ma własny pasek z tytułem i krzyżykiem
   function movable(box, home, title, bar) {
+    var LEFT_WIDTH = 110, LEFT_HEIGHT = 60;
     var at = null, grabbed = null, close = !bar && box.querySelector('button[id$="-close"]');
     title = title || box.querySelector('h2');
     function place() {
-      var to = at || home && home(), r = box.getBoundingClientRect();
-      if (!to || !r.width) return;  // bez szerokości: zamknięte
+      var r = box.getBoundingClientRect();
+      if (!r.width && at) {  // zamknięte (bez szerokości): następne otwarcie zaczyna od zwykłego miejsca
+        at = null;
+        ['position', 'bottom', 'left', 'right', 'top'].forEach(function (k) { box.style[k] = ''; });
+      }
+      var to = at || home && home(), away = !!(at && at.away);
+      if (!to || !r.width) return;
+      var side = away ? r.width - LEFT_WIDTH : 0, below = away ? r.height - LEFT_HEIGHT : 0;
       box.style.position = 'fixed';
       box.style.bottom = box.style.left = 'auto';
-      box.style.right = Math.max(0, Math.min(innerWidth - r.width, to.right)) + 'px';
-      box.style.top = Math.max(0, Math.min(innerHeight - r.height, to.top)) + 'px';
+      box.style.right = Math.max(-side, Math.min(innerWidth - r.width + side, to.right)) + 'px';
+      box.style.top = Math.max(0, Math.min(innerHeight - r.height + below, to.top)) + 'px';
     }
     if (close) box.appendChild(Pomoc.shutButton(function () { close.click(); }));  // robi to samo, co przycisk zamykający okienko
     var arrows = el('span', 'rog');  // czterostrzałka w rogu; nagłówek działa tak samo
@@ -459,10 +467,11 @@
         grabbed = { x: innerWidth - r.right + p.clientX, y: r.top - p.clientY };
       }, function (p) {
         at = { right: grabbed.x - p.clientX, top: grabbed.y + p.clientY };
+        at.away = Pomoc.phone() && (at.right < 0 || at.right > innerWidth - box.offsetWidth || at.top > innerHeight - box.offsetHeight);
         place();
       });
     });
-    sizable(box, function (right, top) { at = { right: right, top: top }; place(); });
+    sizable(box, function (right, top) { at = { right: right, top: top, away: !!at && at.away }; place(); });
     window.addEventListener('resize', place);
     // otwarcie i każda zmiana treści: okienko, które urosło, nie może wyjść za ekran
     new MutationObserver(place).observe(box.closest('.veil') || box,
