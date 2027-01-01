@@ -4,15 +4,17 @@
 // Okienko („panel”) wkłada na mapę mapa.js, bo przy zmianie jej rodzaju przenosi je na nową.
 window.Zakladki = function (map, button, locator) {
   var el = Pomoc.el, MAX = 10;
-  var panel = el('div', 'bookmarks'), editing = null, made = 0;
-  panel.hidden = true;
+  var panel = el('div', 'bookmarks'), veil = el('div', 'veil'), editing = null, made = 0;
+  panel.hidden = veil.hidden = true;
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', Jezyk.t('Zakładki mapy'));
-  // kliknięcia, kółko i strzałki w okienku nie mogą ruszać mapy pod spodem
-  L.DomEvent.disableClickPropagation(panel);
-  L.DomEvent.disableScrollPropagation(panel);
-  ['mousedown', 'click', 'dblclick', 'wheel', 'touchstart', 'touchmove', 'touchend'].forEach(function (type) {
-    panel.addEventListener(type, function (e) { e.stopPropagation(); });
+  // kliknięcia, kółko i strzałki w okienku i na przygaszonym tle nie mogą ruszać mapy pod spodem
+  [veil, panel].forEach(function (part) {
+    L.DomEvent.disableClickPropagation(part);
+    L.DomEvent.disableScrollPropagation(part);
+    ['mousedown', 'click', 'dblclick', 'wheel', 'touchstart', 'touchmove', 'touchend'].forEach(function (type) {
+      part.addEventListener(type, function (e) { e.stopPropagation(); });
+    });
   });
   panel.addEventListener('keydown', function (e) { if (e.key !== 'Escape' && e.key !== 'Esc') e.stopPropagation(); });
   Pomoc.onEscape(2, function () { return !panel.hidden; }, function () {
@@ -121,19 +123,20 @@ window.Zakladki = function (map, button, locator) {
     empty.hidden = marks.length > 0;
   }
   function close() {
-    panel.hidden = true;
+    panel.hidden = veil.hidden = true;
     editing = null;
     button.setAttribute('aria-expanded', false);
   }
   button.setAttribute('aria-expanded', false);
-  map.on('click', close);
+  Pomoc.onOutside(veil, close);
 
   return {
+    veil: veil,
     panel: panel,
     toggle: function () {
       if (!panel.hidden) return close();
       draw();
-      panel.hidden = false;
+      panel.hidden = veil.hidden = false;
       button.setAttribute('aria-expanded', true);
     }
   };

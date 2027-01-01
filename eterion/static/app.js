@@ -453,26 +453,27 @@
     return place;
   }
   ['mode', 'image', 'picks', 'send', 'chat', 'write', 'query', 'packets', 'photo', 'beacon', 'bulletin', 'paths'].forEach(function (name) { movable($(name + '-dialog').querySelector('.dialog')); });
+  document.querySelectorAll('.veil').forEach(function (veil) {
+    var close = veil.querySelector('button[id$="-close"]');  // „Program zamknięty” go nie ma i zostaje
+    if (close) Pomoc.onOutside(veil, function () { close.click(); });
+  });
   var marks = document.querySelector('.bookmarks'), marksHead = marks.querySelector('.head');
   movable(marks, null, marksHead.querySelector('b'), marksHead);
 
-  // --- okienka wielkości: stoją obok zakładek, więc ich przełączanie ich nie zamyka ---
+  // --- okienka wielkości: stoją obok zakładek, żeby było widać, co zmieniają ---
 
   var SIZES = ['interface', 'map'], placeSizes = [];
   function sizesOpen(name) { return !$(name + '-window').hidden; }
   SIZES.forEach(function (name) {
-    var box = $(name + '-window'), opener = $(name + '-open'), shift = 0;
-    var other = $(SIZES[name === 'map' ? 0 : 1] + '-window');
+    var veil = $(name + '-window'), box = veil.firstElementChild, opener = $(name + '-open');
     var place = movable(box, function () {
       var side = document.querySelector('aside').getBoundingClientRect();
-      var beside = swapped() ? innerWidth - side.right - 60 - box.offsetWidth - shift : innerWidth - side.left + 60 + shift;
+      var beside = swapped() ? innerWidth - side.right - 60 - box.offsetWidth : innerWidth - side.left + 60;
       return { right: stacked() ? 12 : beside, top: $('map').getBoundingClientRect().top + 12 };
     });
     placeSizes.push(place);
     function show(open) {
-      // drugie otwarte okienko: to staje obok niego, a nie na nim
-      if (open) shift = other.hidden ? 0 : other.offsetWidth + 12;
-      box.hidden = !open;
+      veil.hidden = !open;
       opener.setAttribute('aria-expanded', open);
     }
     function close() {

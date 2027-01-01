@@ -252,17 +252,21 @@
     <div class="row"><button type="button" id="query-close">Zamknij</button></div>
   </div>
 </div>
-<div id="interface-window" class="dialog sizes-window" role="dialog" aria-labelledby="interface-title" hidden>
-  <h2 id="interface-title">Interfejs</h2>
-  <div class="sizes" id="interface-sizes"></div>
-  <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”. Dotyczą tego komputera.</p>
-  <div class="row"><button type="button" class="main" id="interface-save" disabled>Zapisz</button><button type="button" id="interface-close">Zamknij</button><span class="zapisano" role="status">✓ Zapisano</span></div>
+<div id="interface-window" class="veil" hidden>
+  <div class="dialog sizes-window" role="dialog" aria-modal="true" aria-labelledby="interface-title">
+    <h2 id="interface-title">Interfejs</h2>
+    <div class="sizes" id="interface-sizes"></div>
+    <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”. Dotyczą tego komputera.</p>
+    <div class="row"><button type="button" class="main" id="interface-save" disabled>Zapisz</button><button type="button" id="interface-close">Zamknij</button><span class="zapisano" role="status">✓ Zapisano</span></div>
+  </div>
 </div>
-<div id="map-window" class="dialog sizes-window" role="dialog" aria-labelledby="map-title" hidden>
-  <h2 id="map-title">Mapa</h2>
-  <div class="sizes" id="map-sizes"></div>
-  <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”. Dotyczą tego komputera.</p>
-  <div class="row"><button type="button" class="main" id="map-save" disabled>Zapisz</button><button type="button" id="map-close">Zamknij</button><span class="zapisano" role="status">✓ Zapisano</span></div>
+<div id="map-window" class="veil" hidden>
+  <div class="dialog sizes-window" role="dialog" aria-modal="true" aria-labelledby="map-title">
+    <h2 id="map-title">Mapa</h2>
+    <div class="sizes" id="map-sizes"></div>
+    <p class="hint">Zmiany widać od razu, ale na stałe zapisuje je dopiero „Zapisz”. Dotyczą tego komputera.</p>
+    <div class="row"><button type="button" class="main" id="map-save" disabled>Zapisz</button><button type="button" id="map-close">Zamknij</button><span class="zapisano" role="status">✓ Zapisano</span></div>
+  </div>
 </div>
 <div id="lost" role="status" hidden><i class="spin"></i><span>Brak łączności z programem, łączę ponownie…</span></div>
 <div id="closed" class="veil" hidden><div class="dialog"><h2>Program zamknięty</h2><p>Uruchomisz go ponownie ikoną „Eterion APRS”.</p></div></div>

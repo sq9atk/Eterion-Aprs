@@ -141,6 +141,14 @@ window.Pomoc = (function () {
     top.close();
   });
 
+  // Kliknięcie przygaszonego tła zamyka okienko. Liczy się tylko wciśnięte na tle, a nie zaznaczanie tekstu albo rozciąganie
+  // okienka zakończone poza nim; drugie z dwukliku, którym ktoś otworzył okienko, też nie
+  function onOutside(veil, close) {
+    var pressed = false;
+    veil.addEventListener('mousedown', function (e) { pressed = e.target === veil && e.button === 0; }, true);
+    veil.addEventListener('click', function (e) { if (pressed && e.target === veil && e.detail < 2) close(); });
+  }
+
   /* Etapy wysyłania z kompresją w `box`: `now` to ten w toku, wcześniejsze dostają ptaszka; 2 to wszystko zrobione */
   function steps(box, now, more) {
     box.className = '';
@@ -180,5 +188,5 @@ window.Pomoc = (function () {
     return document.documentElement.classList.contains('z-telefonu') && (navigator.maxTouchPoints > 1 || /Mobi|Android/.test(navigator.userAgent));
   }
   return { phone: phone, later: later, task: task, store: store, kept: kept, commit: commit, waits: waits, ETERION: 'Eterion APRS', $: $, el: el, CROSS: CROSS, shutButton: shutButton, spin: spin, api: api, symbol: symbol, kmText: kmText, choice: choice,
-    redBolt: redBolt, twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape, steps: steps };
+    redBolt: redBolt, twice: twice, cross: cross, failed: failed, paint: paint, onEscape: onEscape, onOutside: onOutside, steps: steps };
 }());

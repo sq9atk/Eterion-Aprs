@@ -109,7 +109,7 @@ header .rog + .rog, header .rog + #window-buttons { margin-left: 0; }  /* na bel
 .dialog .clearable :placeholder-shown + button { display: none; }  /* krzyżyk tylko wtedy, gdy jest co czyścić */
 .dialog .row { margin-bottom: calc(8px * var(--s)); }
 /* okienka wielkości nie zasłaniają reszty: bez tła, nad mapą i pod okienkami, które czekają na odpowiedź */
-.sizes-window { position: fixed; z-index: 1900; overflow-x: hidden; width: calc(320px * var(--m)); }
+.sizes-window { width: calc(320px * var(--m)); }
 #image-dialog .dialog { width: calc(900px * var(--m)); }
 #send-picture { display: block; max-width: 100%; max-height: 160px; margin: 0 auto calc(10px * var(--s)); }
 #send-chats { max-height: 35vh; overflow-y: auto; margin-bottom: calc(10px * var(--s)); }
@@ -1070,7 +1070,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 
 /* Zakładki mapy: okienko obok słupka przycisków */
 .bookmarks { position: absolute; z-index: 1150; right: calc(10px * var(--s) + 30px * var(--pu, 1) * var(--pk, 1) + 8px); bottom: calc(26px * var(--t)); display: flex; flex-direction: column; box-sizing: border-box; width: calc(260px * var(--m)); max-width: calc(100% - 30px * var(--pu, 1) * var(--pk, 1) - 30px); max-height: calc(100% - 36px * var(--t)); padding: calc(8px * var(--s)) calc(10px * var(--s)) calc(10px * var(--s)); border-radius: 3px; border: 1px solid var(--dim); background: var(--bg); color: var(--ink); box-shadow: 0 6px 28px #0005; cursor: default; pointer-events: auto; }
-.bookmarks[hidden] { display: none; }
+#map .veil { z-index: 1149; }  /* tuż pod okienkiem zakładek, nad przyciskami mapy, kreską podziału i paskiem statusu */
 .bookmarks .head, .bookmarks li, .bookmarks form { display: flex; align-items: center; }
 .bookmarks .head b { flex: 1; }
 .bookmarks ul { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: calc(6px * var(--s)) 0; padding: 0; list-style: none; }

@@ -235,8 +235,8 @@ window.Mapa = function (app) {
     corner.appendChild(skala.box);
     drawScale();
     buttons.forEach(function (b) { zoomBox.appendChild(b); });
-    map.getContainer().querySelector('.leaflet-control-container').appendChild(bookmarks.panel);
-    map.getContainer().querySelector('.leaflet-control-container').appendChild(odczyt.box);
+    var controls = map.getContainer().querySelector('.leaflet-control-container');
+    [bookmarks.veil, bookmarks.panel, odczyt.box].forEach(function (part) { controls.appendChild(part); });
     if (odczyt.target) odczyt.box.parentNode.appendChild(odczyt.target);
   }
   function useEngine(own) {

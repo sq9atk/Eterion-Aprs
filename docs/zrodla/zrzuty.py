@@ -471,7 +471,7 @@ def okienka(st):
     st.zrzut('u-beacony', '#tab-beacons', margines=8, do='#beacon-add')
     zakladka(st, 'settings')
     st.klik('#map-open')
-    st.zrzut('wielkosci', '#map-window')
+    st.zrzut('wielkosci', '#map-window .dialog')
     st.klik('#map-close')
 
 
