@@ -263,25 +263,42 @@
     split.classList.toggle(swapped() ? 'bez-panelu' : 'bez-mapy', share === '100%');
     split.classList.toggle(swapped() ? 'bez-mapy' : 'bez-panelu', share === '0%');
   }
+  function listTab() {  // stacja i rozmowa należą do zakładki, z której je otwarto
+    var at = tab === 'station' ? stationFrom : tab;
+    return at === 'chat' ? 'chats' : at;
+  }
+  // gdzie zapisany jest podział; w telefonie trzymanym pionowo każda zakładka ma własną wysokość
+  function splitKey(name) { return 'podzial' + name + (name === '--side-h' && Pomoc.phone() ? '-' + listTab() : ''); }
   function setSplit(size) {  // piksele, null przywraca podział domyślny
     var name = sideName(), full = mainSize();
     if (size === null) {
       rootStyle.removeProperty(name);
-      localStorage.removeItem('podzial' + name);
+      localStorage.removeItem(splitKey(name));
     } else {
       // od zera (nie widać panelu) do całości (nie widać mapy)
       var share = size >= full - (stacked() ? split.offsetHeight : split.offsetWidth) ? 1 : Math.max(0, size) / full;
       var value = +(share * 100).toFixed(2) + '%';
       rootStyle.setProperty(name, value);
-      localStorage.setItem('podzial' + name, value);
+      localStorage.setItem(splitKey(name), value);
     }
+    markSplit();
+    map.invalidateSize({ pan: false });
+  }
+  // Wysokość panelu dla otwartej zakładki. Nieustawiona: Ustawienia 90% okna, inne według dawnego wspólnego podziału
+  function showHeight() {
+    if (!Pomoc.phone()) return;
+    var share = localStorage.getItem(splitKey('--side-h')) || (listTab() === 'settings' ? '90%' : localStorage.getItem('podzial--side-h')) || '';
+    if (share === rootStyle.getPropertyValue('--side-h').trim()) return;
+    if (share) rootStyle.setProperty('--side-h', share); else rootStyle.removeProperty('--side-h');
     markSplit();
     map.invalidateSize({ pan: false });
   }
   function sideSize() { var r = document.querySelector('aside').getBoundingClientRect(); return stacked() ? r.height : r.width; }
   ['--side', '--side-h'].forEach(function (name) {
     var saved = localStorage.getItem('podzial' + name);
-    if (saved && saved.slice(-1) !== '%' && name === sideName()) setSplit(+saved);  // dawny zapis w pikselach, nowy czyta wymiary.js
+    if (!saved || saved.slice(-1) === '%' || name !== sideName()) return;
+    localStorage.removeItem('podzial' + name);  // dawny zapis w pikselach, nowy czyta wymiary.js
+    setSplit(+saved);
   });
   // zamiana stron: panel przed mapą (z lewej, a w wysokim oknie na górze)
   function swapped() { return document.documentElement.classList.contains('zamienione'); }
@@ -341,14 +358,14 @@
   }
   // Stuknięcia kreski liczymy sami, bo przeciąganie zabiera dotykowi zwykłe kliknięcia. Dwa chowają mapę, następne dwa
   // panel, a kolejne wracają do podziału sprzed schowania. Sama kreska zostaje zawsze
-  var grabbed = null, lastTap = 0, shareBefore = null;
+  var grabbed = null, lastTap = 0, shareBefore = {};  // podział sprzed schowania, osobno dla każdego zapisu
   function foldNext() {
-    var full = mainSize(), bar = stacked() ? split.offsetHeight : split.offsetWidth, side = sideSize();
+    var key = splitKey(sideName()), full = mainSize(), bar = stacked() ? split.offsetHeight : split.offsetWidth, side = sideSize();
     if (side >= full - bar - 2) setSplit(0);
     else if (side > 2) {
-      shareBefore = side / full;
+      shareBefore[key] = side / full;
       setSplit(full);
-    } else setSplit(shareBefore === null ? null : shareBefore * full);
+    } else setSplit(shareBefore[key] ? shareBefore[key] * full : null);
   }
   function tapped() {
     var second = Date.now() - lastTap < 500;
@@ -532,6 +549,7 @@
     }
     tab = name;
     ['stations', 'station', 'weather', 'telemetry', 'chats', 'chat', 'beacons', 'bulletins', 'frames', 'compose', 'console', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    showHeight();
     if (name === 'settings' && from !== 'settings') scroller('settings').scrollTop = settingsTop;
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || ((name === 'station' ? stationFrom : name) === 'chat' ? b.dataset.tab === 'chats' : name === 'station' && b.dataset.tab === stationFrom));
@@ -544,6 +562,17 @@
     if (name === 'settings') showSpammers();
     if (name === 'compose') kreator.open();
     else if (from === 'compose') kreator.close();
+  }
+
+  // w telefonie zakładki to same ikonki, więc po stuknięciu jej nazwa pokazuje się na chwilę na środku ekranu
+  var tabNameTimer = 0;
+  function showTabName(button) {
+    // sam napis, bez licznika i ikonki, które stoją w osobnych znacznikach
+    $('tab-name').textContent = Array.prototype.filter.call(button.childNodes, function (n) { return n.nodeType === 3; })
+      .map(function (n) { return n.data; }).join('').trim();
+    $('tab-name').hidden = false;
+    clearTimeout(tabNameTimer);
+    tabNameTimer = setTimeout(function () { $('tab-name').hidden = true; }, 1200);
   }
 
   function via(text, name, title) {
@@ -1388,8 +1417,7 @@
     if (!placed) return;
     var open = Array.prototype.map.call(document.querySelectorAll('#tab-settings details.section[open]'), function (d) { return d.id; });
     // stacja i rozmowa zależą od danych: zapisujemy ich listę, a znak osobno
-    var at = tab === 'station' ? stationFrom : tab;
-    if (at === 'chat') at = 'chats';
+    var at = listTab();
     sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop,
       station: tab === 'station' ? selected : null, chat: tab === 'chat' ? depesze.peer() : null,
       draft: $('chat-send').elements.text.value, writing: depesze.writing(), picture: !$('image-dialog').hidden, search: $('search').value,
@@ -2098,7 +2126,9 @@
 
   document.querySelector('nav').onclick = function (e) {
     var b = e.target.closest('button');
-    if (b) openTab(b.dataset.tab);
+    if (!b) return;
+    openTab(b.dataset.tab);
+    if (Pomoc.phone()) showTabName(b);
   };
   ['stations', 'weather', 'telemetry', 'frames'].forEach(function (id) {
     $(id).onclick = function (e) {
