@@ -460,6 +460,7 @@ option { background-color: var(--bg); color: var(--ink); }
 .leaflet-dragging #map.leaflet-grab { cursor: move; }
 /* przy powiększeniu okna innym niż 100% Leaflet w WebKicie skaluje kafelki bez wygładzania */
 .leaflet-safari .leaflet-tile { image-rendering: auto; }
+.leaflet-container .powiekszone .leaflet-tile { image-rendering: -moz-crisp-edges; image-rendering: pixelated; }  /* punkt bitmapy to kilka pełnych pikseli ekranu (grid w mapa.js) */
 #map .leaflet-zoom-box, #beacon-map .leaflet-zoom-box, #paths-map .leaflet-zoom-box, #compose-map .leaflet-zoom-box { border: 2px solid #38f; background: none; box-shadow: 0 0 0 9999px rgba(51, 136, 255, .3); }  /* cień to apla na reszcie mapy; ucina go jej krawędź */
 .picking #map { cursor: crosshair; }
 

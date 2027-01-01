@@ -33,10 +33,10 @@ window.Gestosc = function () {
     return from;
   }
 
-  // points: [szerokość, długość], area: obszar do narysowania {north, west, south, east}. Oddaje lewy górny róg płótna.
+  // points: [szerokość, długość], area: obszar do narysowania {north, west, south, east}, size: szerokość świata w pikselach. Oddaje lewy górny róg płótna.
   // Kolory są skalowane do `all` (wszystkie stacje bez filtra czasu), więc krótszy przedział daje chłodniejsze pola.
-  function draw(points, area, zoom, tone, all) {
-    var size = 256 * Math.pow(2, zoom), top = 0;
+  function draw(points, area, size, tone, all) {
+    var top = 0;
     function column(lon) { return Math.floor((lon + 180) / 360 * size / CELL); }
     function row(lat) {
       var sin = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180);
@@ -56,7 +56,7 @@ window.Gestosc = function () {
     var counts = count(points), whole = count(all);
     Object.keys(whole).forEach(function (key) { top = Math.max(top, whole[key]); });
     var corner = [Math.atan(Math.sinh(Math.PI * (1 - 2 * y0 * CELL / size))) * 180 / Math.PI, x0 * CELL / size * 360 - 180];
-    var state = [tone, zoom, x0, y0, columns, rows, top, JSON.stringify(counts)].join('|');
+    var state = [tone, size, x0, y0, columns, rows, top, JSON.stringify(counts)].join('|');
     if (state === drawn) return corner;
     drawn = state;
     var from = limits(top), colors = COLORS[tone] || COLORS.jasna, ratio = Math.min(2, window.devicePixelRatio || 1);

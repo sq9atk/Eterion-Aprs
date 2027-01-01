@@ -53,7 +53,7 @@ window.Skala = function () {
     box.hidden = !show.unit;
     if (!width || box.hidden) return;
     var most = 0.7 * Math.max(0.3 * width, Math.min(0.65 * width, width - 5 * font));  // zapas na margines i skrajne liczby
-    var metre = 40075016 * Math.cos(map.getCenter().lat * Math.PI / 180) / (256 * Math.pow(2, map.getZoom()));  // w 1 px
+    var metre = 40075016 * Math.cos(map.getCenter().lat * Math.PI / 180) / map.worldSize();  // w 1 px
     var one = show.unit === 'mile' ? [MILE, 'mi'] : most * metre < 1000 ? [1, 'm'] : [1000, 'km'];
     fill(nice(most * metre / one[0]), one[0], one[1], metre, font, show.pion);
   }

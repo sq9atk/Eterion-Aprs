@@ -17,16 +17,6 @@ window.Mapa = function (app) {
   var boxProto = L.Map.BoxZoom.prototype, boxDown = boxProto._onMouseDown, boxMove = boxProto._onMouseMove;
   var dragDown = L.Draggable.prototype._onDown;
   function selects(e) { return e.button === 2; }
-  // Przy powiększeniu innym niż całkowite między kafelkami prześwituje tło, więc kafelek dostaje punkt zapasu.
-  var initTile = L.GridLayer.prototype._initTile;
-  L.GridLayer.prototype._initTile = function (tile) {
-    initTile.call(this, tile);
-    var ratio = window.devicePixelRatio || 1, size = this.getTileSize();
-    if (Math.abs(ratio - Math.round(ratio)) < .02) return;
-    tile.style.width = size.x + 1 + 'px';
-    tile.style.height = size.y + 1 + 'px';
-    tile.style.mixBlendMode = 'normal';  // Leaflet sumuje jasność kafelków, więc zakładka świeciłaby na biało
-  };
   boxProto._onMouseDown = function (e) {
     if (selects(e)) return boxDown.call(this, { shiftKey: true, which: 1, button: 0, clientX: e.clientX, clientY: e.clientY });
   };
@@ -41,17 +31,9 @@ window.Mapa = function (app) {
     this._resetStateTimeout = setTimeout(this._resetState.bind(this), 0);
     var at = this._map, from = this._startPoint, to = this._point;
     if (Math.abs(to.x - from.x) > 8 && Math.abs(to.y - from.y) > 8) {
-      at.options.zoomSnap = 0;  // dokładnie tyle, żeby zaznaczony obszar wypełnił okno
       at.fitBounds(L.latLngBounds(at.containerPointToLatLng(from), at.containerPointToLatLng(to)), { animate: false });
-      at.options.zoomSnap = 1;
     }
   };
-  // Po zaznaczeniu obszaru przybliżenie bywa ułamkowe. Mapa ma je zachować, a +, −, kółko i dwuklik idą do najbliższego pełnego.
-  L.Map.prototype._limitZoom = function (zoom) { return Math.max(this.getMinZoom(), Math.min(this.getMaxZoom(), zoom)); };
-  function whole(map, zoom) { return zoom > map.getZoom() ? Math.floor(zoom + 1e-6) : Math.ceil(zoom - 1e-6); }
-  var setZoom = L.Map.prototype.setZoom, setZoomAround = L.Map.prototype.setZoomAround;
-  L.Map.prototype.setZoom = function (zoom, options) { return setZoom.call(this, whole(this, zoom), options); };
-  L.Map.prototype.setZoomAround = function (at, zoom, options) { return setZoomAround.call(this, at, whole(this, zoom), options); };
   // W telefonie dwa stuknięcia w prawej połowie mapy przybliżają, a w lewej oddalają, zawsze względem środka mapy; tak samo
   // w wektor.js. Na komputerze i na mapkach w okienkach zwykły dwuklik: przybliża w miejscu kursora
   var doubleClick = L.Map.DoubleClickZoom.prototype._onDoubleClick;
@@ -88,16 +70,84 @@ window.Mapa = function (app) {
     },
     getCenter: function () { return map.getCenter(); },
     getZoom: function () { return map.getZoom(); },
-    invalidateSize: function (options) { wholePixels(); map.invalidateSize(options); layTools(); }
+    invalidateSize: function (options) { align(map); map.invalidateSize(options); layTools(); }
   };
-  // Belki nad mapą mają ułamkową wysokość, a mapa zaczynająca się w pół piksela jest cała rozmyta (kreski też).
-  function wholePixels() {
-    var main = $('map').parentNode;
-    main.style.marginTop = '';
-    var top = main.getBoundingClientRect().top;
-    main.style.marginTop = Math.ceil(top) - top + 'px';
+
+  // --- ostrość: jedna reguła dla wszystkich map, dużej i małych ---
+  // Punkt kafelka zajmuje zawsze pełne piksele ekranu, więc przeglądarka nie ma czego rozmywać. Składają się na to:
+  // rozmiar kafelka (grid), same pełne przybliżenia Leafleta i położenie (align). Silnik „wektor” rysuje cały obraz
+  // w pikselach ekranu, także przy ułamkowym przybliżeniu, więc wystarcza mu położenie.
+
+  // pixels: bok kafelka w pikselach ekranu, tile: na stronie, up: o ile poziomów dokładniejszy kafelek brać,
+  // times: ile pikseli ekranu ma punkt bitmapy
+  function grid(bitmap) {
+    var ratio = window.devicePixelRatio || 1;
+    // Bitmapy z internetu mają zawsze 256 punktów. Na gęstym ekranie byłyby nieczytelnie małe, więc punkt rośnie do 2, 3…
+    // pełnych pikseli, w telefonie tak, żeby napisy były jak największe. Pozostałe mapy rysują kafelek w potrzebnym rozmiarze.
+    var times = bitmap ? Math.max(1, Pomoc.phone() ? Math.floor(ratio + .01) : Math.round(ratio / 2)) : 1;
+    var pixels = bitmap ? 256 * times : Math.round(256 * ratio), tile = pixels / ratio;
+    return { pixels: pixels, tile: tile, times: times, up: Math.min(1, Math.round(Math.log(256 / tile) / Math.LN2)) };
   }
-  ['resize', 'load'].forEach(function (type) { window.addEventListener(type, wholePixels); });  // „load”: są już czcionki
+  // szerokość całego świata w pikselach strony; to samo ma wektor.js
+  L.Map.prototype.worldSize = function () { return this.options.crs.scale(this.getZoom()); };
+  // Świat ma tyle pikseli, ile wychodzi z kafelków, a nie zawsze 256 razy potęga dwójki. Oddaje, czy coś się zmieniło.
+  function setGrid(at, g) {
+    var world = g.tile * Math.pow(2, g.up);
+    if (Math.abs(at.options.crs.scale(0) - world) < 1e-6) return false;
+    at.options.crs = L.extend({}, L.CRS.EPSG3857, {
+      scale: function (zoom) { return world * Math.pow(2, zoom); },
+      zoom: function (scale) { return Math.log(scale / world) / Math.LN2; }
+    });
+    at.setView(at.getCenter(), at.getZoom(), { reset: true });
+    at.fire('zoomend').fire('moveend');  // linie i znaki liczą swoje miejsca od nowa
+    return true;
+  }
+  // ile brakuje (w pikselach strony) do następnego pełnego piksela ekranu
+  function rest(v) {
+    var ratio = window.devicePixelRatio || 1;
+    return Math.ceil(v * ratio - .02) / ratio - v;
+  }
+  // Mapa stoi na pełnym pikselu strony dzięki left i top, a kafelki na pełnym pikselu mapy dzięki transform. Osobno, bo
+  // przeglądarka tak samo osobno zaokrągla układ strony i przesunięcia.
+  function align(at) {
+    var box = at.getContainer(), style = box.style, edge = getComputedStyle(box);
+    style.left = style.top = '';
+    // ramka ma ułamkową grubość (1 px to przy 120% 0,83), a clientLeft by ją zaokrąglił
+    function inside() {
+      var r = box.getBoundingClientRect();
+      return [r.left + parseFloat(edge.borderLeftWidth), r.top + parseFloat(edge.borderTopWidth)];
+    }
+    var spot = inside();
+    style.left = rest(spot[0]) + 'px';
+    style.top = rest(spot[1]) + 'px';
+    if (!at.eachLayer) return;
+    spot = inside();
+    at.eachLayer(function (layer) {
+      var level = layer instanceof L.GridLayer && layer._level;
+      if (!level) return;
+      var tiles = layer.getContainer().style;
+      tiles.transform = '';
+      var r = level.el.getBoundingClientRect();
+      tiles.transform = 'translate(' + rest(r.left - spot[0] - level.origin.x) + 'px,' + rest(r.top - spot[1] - level.origin.y) + 'px)';
+    });
+  }
+  var minis = [];  // otwarte mapki: { map, lay }; lay kładzie tło od nowa
+  function openMinis() { return (minis = minis.filter(function (m) { return document.contains(m.map.getContainer()); })); }
+  function alignMinis() { openMinis().forEach(function (m) { align(m.map); }); }
+  var density = window.devicePixelRatio;
+  window.addEventListener('resize', function () {
+    if (density !== window.devicePixelRatio) {  // Ctrl i + albo okno przeniesione na inny ekran
+      density = window.devicePixelRatio;
+      if (baseKey) setBase();
+      openMinis().forEach(function (m) { m.lay(); });
+    }
+    align(map);
+    alignMinis();
+  });
+  window.addEventListener('load', function () { align(map); });  // są już czcionki, więc belki mają swoją wysokość
+  // przesunięte okienko niesie mapkę w dowolne miejsce
+  ['mouseup', 'touchend'].forEach(function (type) { window.addEventListener(type, function () { if (minis.length) setTimeout(alignMinis); }); });
+
   function showBusy(on) {
     clearTimeout(mapTimer);
     if (on) mapTimer = setTimeout(function () { $('map-busy').hidden = false; }, 250);
@@ -195,6 +245,7 @@ window.Mapa = function (app) {
     made.getContainer().addEventListener('contextmenu', function (e) { e.preventDefault(); });  // prawy przycisk zaznacza
     zoomOutOnRight(made, own);
     selectOnHold(made);
+    made.on('moveend', function () { align(made); });
     return { G: G, map: made, zoomBox: box };
   }
   // czysty element w miejsce starego: bez klas, stylów i zdarzeń poprzedniego silnika
@@ -514,11 +565,7 @@ window.Mapa = function (app) {
     var tiles = !simple && !own;  // gotowe obrazki przelicza kolory.js; mapa prosta i wektorowa mają palety
     var tone = config.map_tone, dark = wektorSilnik.dark(tone);
     var kind = own ? 'wektor' : simple ? 'prosta' : offline ? 'plik' : 'osm';
-    // OSM daje bitmapy 256 px. Przy DPR 2 i więcej 256 px rozciągnięte na ekranie się rozmywają;
-    // kafelek 128 px z poziomu o jeden wyżej wychodzi na ekranie prawie 1:1.
-    // W telefonie napisy byłyby wtedy nie do przeczytania, więc tam kafelki są pełne, choć mniej ostre.
-    var fine = kind === 'osm' && !Pomoc.phone() && (window.devicePixelRatio || 1) >= 2;
-    return { kind: kind, own: own, simple: simple, offline: offline, tiles: tiles, tone: tone, dark: dark, fine: fine, state: mapState };
+    return { kind: kind, own: own, simple: simple, offline: offline, tiles: tiles, tone: tone, dark: dark, grid: grid(kind === 'osm'), state: mapState };
   }
   function setBase() {
     var config = app.look(), look = chosen(), kind = look.kind, own = look.own, tiles = look.tiles, tone = look.tone;
@@ -530,9 +577,15 @@ window.Mapa = function (app) {
     window.Wyglad.set(config.theme, tone);
     localStorage.setItem('mapa-silnik', own ? 'wektor' : '');  // od tego silnika strona zacznie następnym razem
     if (own !== vector) useEngine(own);
+    if (!own && setGrid(map, look.grid)) {  // stare kafelki nie pasują już rozmiarem
+      dropBase(baseLayer);
+      dropBase(oldLayer);
+      baseLayer = oldLayer = null;
+    }
     layTools();
     // Klucz ma tylko to, od czego zależy sam obrazek: zmiana samego motywu nie rusza mapy
-    var key = [kind].concat(look.offline ? [look.state.version, tone, app.mapSize()] : tiles ? [look.fine, tone] : [tone, app.mapSize(), scales.d, rzezba.level()]).join('|');
+    var key = [kind].concat(look.offline ? [look.state.version, tone, app.mapSize()] : tiles ? [tone] : [tone, app.mapSize(), scales.d, rzezba.level()])
+      .concat(own ? [] : [look.grid.pixels, look.grid.tile]).join('|');
     drawPlate();
     drawGrid();
     drawCrowd();
@@ -553,34 +606,45 @@ window.Mapa = function (app) {
       dropLater(300);  // nowe kafelki pojawiają się stopniowo przez 0,2 s
     });
     baseLayer.addTo(map);
+    align(map);
     dropLater(8000);  // gdyby nowa mapa nie doszła
   }
   function makeLayer(look) {
+    var g = look.grid;
     if (look.offline) {
       var layer = Kolory.file(protomapsL.leafletLayer({
         url: location.origin + '/map.pmtiles?v=' + look.state.version, flavor: look.dark ? 'dark' : 'light', lang: 'pl', maxDataZoom: look.state.zoom || 14,
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>',
-        updateWhenZooming: false, keepBuffer: 3
+        updateWhenZooming: false, keepBuffer: 3, tileSize: g.tile
       }), look.tone);
+      layer.tileSize = g.pixels;  // bok płótna
       wyraznaMapa(layer, look.dark);
       scaleLabels(layer.labelRules, scales.n);
       return layer;
     }
-    if (look.simple) return prostaLayer(look.tone, app.mapSize(), scales.d);
+    if (look.simple) return prostaLayer(look.tone, app.mapSize(), scales.d, g);
     return Kolory.tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: look.fine ? 128 : 256, zoomOffset: look.fine ? 1 : 0,
+      maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: g.tile, zoomOffset: g.up, className: g.times > 1 ? 'powiekszone' : '',
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
     }, look.tone);
   }
   // Mała mapa w okienku (pozycja beacona): ten sam silnik i to samo tło co główna. Powstaje przy każdym otwarciu
   // od nowa, bo rodzaj mapy mógł się w międzyczasie zmienić.
   function mini(id, lat, lon, zoom) {
-    var look = chosen();
+    var look = chosen(), layer = null;
     blank(id);
     var made = create(look.own, id, lat, lon, zoom);
     if (!made.zoomBox.firstChild) made.zoomBox.parentNode.removeChild(made.zoomBox);  // pusta ramka po plusie i minusie
-    if (look.own) made.map.setStyle(look.tone, app.mapSize(), scales.d);
-    else makeLayer(look).addTo(made.map);
+    function lay() {
+      if (look.own) return made.map.setStyle(look.tone, app.mapSize(), scales.d);
+      look = chosen();
+      if (layer) made.map.removeLayer(layer);
+      setGrid(made.map, look.grid);
+      layer = makeLayer(look).addTo(made.map);
+    }
+    lay();
+    align(made.map);
+    openMinis().push({ map: made.map, lay: lay });
     return made;
   }
   // Przyciski mapki okienka: pełny ekran (rozciąga ją na całą stronę, bo prawdziwego iPhone nie ma) i „Moja lokalizacja”
@@ -773,7 +837,7 @@ window.Mapa = function (app) {
     gestosc.box.hidden = !crowd;
     if (crowd) {
       var a = edges(view.pad(0.3));  // zapas na przeciąganie
-      var at = gestosc.draw(points, a, map.getZoom(), app.look().map_tone, all);
+      var at = gestosc.draw(points, a, map.worldSize(), app.look().map_tone, all);
       gestosc.canvas.style.visibility = '';
       if (crowdLayer) crowdLayer.setLatLng(at);
       else {
@@ -1128,7 +1192,7 @@ window.Mapa = function (app) {
     return m;
   }
   function drawDots() {
-    var scale = 256 * Math.pow(2, map.getZoom()), view = map.getBounds().pad(0.1), left = DOTS_ALL;
+    var scale = map.worldSize(), view = map.getBounds().pad(0.1), left = DOTS_ALL;
     function xy(p) {
       var sin = Math.sin(p[0] * Math.PI / 180);
       return [p[1] / 360 * scale, Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI) * scale];

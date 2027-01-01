@@ -173,11 +173,11 @@ var prostaLayer = (function () {
 
   var Layer = L.GridLayer.extend({
     createTile: function (c, done) {
-      var tile = document.createElement('canvas'), ratio = Math.min(2, window.devicePixelRatio || 1);
+      var tile = document.createElement('canvas'), pixels = this.options.pixels;
       var layer = this, colors = this.options.colors, size = this.options.size, detail = this.options.detail;
-      tile.width = tile.height = 256 * ratio;
+      tile.width = tile.height = pixels;
       var ctx = tile.getContext('2d');
-      ctx.scale(ratio, ratio);
+      ctx.scale(pixels / 256, pixels / 256);
       var n = Math.pow(2, c.z), x = ((c.x % n) + n) % n;
       spis().then(function (info) {
         var names = c.z < 9 ? ['ogolna'] : cellsFor(info, c.z, x, c.y, size);
@@ -194,9 +194,10 @@ var prostaLayer = (function () {
     }
   });
 
-  return function (tone, size, detail) {
+  // grid: rozmiar kafelka z mapa.js
+  return function (tone, size, detail, grid) {
     return new Layer({
-      colors: { jasna: LIGHT, ciemna: DARK, wojskowa: ARMY, morska: SEA, stalowa: STEEL, 'eterion-jasna': ETERION_LIGHT }[tone], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false,
+      colors: { jasna: LIGHT, ciemna: DARK, wojskowa: ARMY, morska: SEA, stalowa: STEEL, 'eterion-jasna': ETERION_LIGHT }[tone], size: size || 1, detail: detail || 0, maxZoom: 18, keepBuffer: 3, updateWhenZooming: false, tileSize: grid.tile, pixels: grid.pixels,
       attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>'
     });
   };

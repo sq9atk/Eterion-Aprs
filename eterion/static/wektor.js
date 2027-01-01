@@ -251,10 +251,14 @@ var wektorSilnik = (function () {
     box.tabIndex = 0;
     box.style.position = 'relative';
     box.style.overflow = 'hidden';
-    var ratio = Math.min(2, window.devicePixelRatio || 1);
+    var ratio, MARGIN;
     // Płótno jest o MARGIN większe z każdej strony, więc przeciąganie i zmiana rozmiaru okna tylko je przesuwa.
     // Równo w pikselach ekranu, żeby dorysowywane kawałki stykały się bez śladu
-    var MARGIN = Math.round(128 * ratio) / ratio;
+    function measureScreen() {
+      ratio = window.devicePixelRatio || 1;
+      MARGIN = Math.round(128 * ratio) / ratio;
+    }
+    measureScreen();
     var pane = el('div', '', box);
     pane.style.cssText = 'position:absolute;left:0;top:0';
     var base = el('canvas', '', pane), over = el('canvas', '', pane), icons = el('div', '', pane);
@@ -875,6 +879,7 @@ var wektorSilnik = (function () {
     map.getContainer = function () { return box; };
     map.getCenter = function () { return latLng([toLat(cy), toLng(cx)]); };
     map.getZoom = function () { return zoom; };
+    map.worldSize = function () { return 256 * scale(); };
     map.getBounds = function () {
       var s = scale(), w = width / 2 / s, h = height / 2 / s;
       return bounds(toLat(cy + h), toLng(cx - w), toLat(cy - h), toLng(cx + w));
@@ -884,15 +889,19 @@ var wektorSilnik = (function () {
     var RESERVE = 64, settling = 0, spot = null;  // spot: gdzie pole mapy leżało na stronie
     function measure() {
       spot = box.getBoundingClientRect();
+      if (ratio !== (window.devicePixelRatio || 1)) {  // inna gęstość ekranu: dotychczasowy obraz byłby rozmyty
+        measureScreen();
+        drawn = null;
+      }
       if (!box.clientWidth || !box.clientHeight) return;  // schowane pole; mapa czeka na powrót z poprzednim rozmiarem
       width = box.clientWidth;
       height = box.clientHeight;
     }
     // jak w Leaflecie: { pan: false } zostawia mapę w miejscu, bez tego zostaje jej środek
     map.invalidateSize = function (options) {
-      var was = spot, w = width, h = height;
+      var was = spot, w = width, h = height, before = ratio;
       measure();
-      if (w === width && h === height) return;
+      if (w === width && h === height && ratio === before) return;
       cancel();
       var still = options && options.pan === false;
       // część zmiany rozmiaru przypadająca na lewy albo górny brzeg: 1, gdy przeciwny stoi (panel przed mapą)
