@@ -553,18 +553,30 @@
     return svg;
   }
 
-  var settingsTop = 0;  // po powrocie do Ustawień ta sama sekcja jest otwarta w tym samym miejscu
+  // po krótkim wyjściu z Ustawień ta sama sekcja jest otwarta w tym samym miejscu, po dłuższym wszystkie są zwinięte
+  var settingsTop = 0, SETTINGS_KEEP = 5 * 60 * 1000;
+  function leftSettings() { localStorage.setItem('ustawienia-wyjscie', Date.now()); }
+  function foldOldSettings() {
+    var left = Number(localStorage.getItem('ustawienia-wyjscie'));
+    if (!left || Date.now() - left < SETTINGS_KEEP) return;
+    sections().forEach(function (d) { d.open = false; });
+    settingsTop = 0;
+  }
   function openTab(name) {
     var from = tab;
     if (from === 'settings' && name !== 'settings') {
       settingsTop = scroller('settings').scrollTop;
+      leftSettings();
       if (picking) pick(false);
     }
     tab = name;
     if (name !== 'station') openBulletin = null;
     ['stations', 'station', 'weather', 'telemetry', 'chats', 'chat', 'beacons', 'bulletins', 'frames', 'compose', 'console', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     showHeight();
-    if (name === 'settings' && from !== 'settings') scroller('settings').scrollTop = settingsTop;
+    if (name === 'settings' && from !== 'settings') {
+      foldOldSettings();
+      scroller('settings').scrollTop = settingsTop;
+    }
     document.querySelectorAll('nav button').forEach(function (b) {
       b.setAttribute('aria-selected', b.dataset.tab === name || ((name === 'station' ? stationFrom : name) === 'chat' ? b.dataset.tab === 'chats' : name === 'station' && b.dataset.tab === stationFrom));
     });
@@ -1414,7 +1426,7 @@
     if (e.key === 'Enter') { e.preventDefault(); addBlock(); }  // Enter nie zapisuje ustawień
   };
 
-  // rozwinięte sekcje ustawień zostają po ponownym otwarciu
+  // rozwinięta sekcja ustawień zostaje po ponownym otwarciu (po dłuższej przerwie zwija ją foldOldSettings)
   var openSections = (localStorage.getItem('sekcje') || 'set-stacja').split(',');
   function sections() { return Array.prototype.slice.call(document.querySelectorAll('#tab-settings .section')); }
   sections().forEach(function (d) {
@@ -1450,6 +1462,7 @@
   var placed = false;  // dopóki nie odtworzone, nie nadpisujemy zapisanego miejsca
   window.addEventListener('beforeunload', function () {
     if (!placed) return;
+    if (tab === 'settings') leftSettings();
     var open = Array.prototype.map.call(document.querySelectorAll('#tab-settings details.section[open]'), function (d) { return d.id; });
     // stacja i rozmowa zależą od danych: zapisujemy ich listę, a znak osobno
     var at = listTab();
