@@ -564,15 +564,18 @@
     else if (from === 'compose') kreator.close();
   }
 
-  // w telefonie zakładki to same ikonki, więc po stuknięciu jej nazwa pokazuje się na chwilę na środku ekranu
+  // w telefonie zakładki to same ikonki, więc po stuknięciu jej nazwa pokazuje się na chwilę tuż nad ich paskiem
   var tabNameTimer = 0;
   function showTabName(button) {
+    var box = $('tab-name'), bar = button.parentNode.getBoundingClientRect();
     // sam napis, bez licznika i ikonki, które stoją w osobnych znacznikach
-    $('tab-name').textContent = Array.prototype.filter.call(button.childNodes, function (n) { return n.nodeType === 3; })
+    box.textContent = Array.prototype.filter.call(button.childNodes, function (n) { return n.nodeType === 3; })
       .map(function (n) { return n.data; }).join('').trim();
-    $('tab-name').hidden = false;
+    box.hidden = false;
+    box.style.left = bar.left + bar.width / 2 + 'px';
+    box.style.top = Math.max(box.offsetHeight + 4, bar.top - 8) + 'px';  // pasek przy samej górze: napis nie wychodzi za ekran
     clearTimeout(tabNameTimer);
-    tabNameTimer = setTimeout(function () { $('tab-name').hidden = true; }, 1200);
+    tabNameTimer = setTimeout(function () { box.hidden = true; }, 1200);
   }
 
   function via(text, name, title) {
