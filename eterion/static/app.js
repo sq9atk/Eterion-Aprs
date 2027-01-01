@@ -1323,8 +1323,6 @@
   $('tab-settings').onkeydown = function (e) {
     if (e.key === 'Enter' && e.target.name && e.target.tagName === 'INPUT') { e.preventDefault(); saveSection(e.target.closest('details')); }
   };
-  // kliknięcie przycisku na belce nie zwija ani nie rozwija sekcji
-  $('tab-settings').addEventListener('click', function (e) { if (e.target.closest('summary button')) e.preventDefault(); });
   Array.prototype.forEach.call(document.querySelectorAll('#tab-settings .zapisz'), function (b) {
     b.onclick = function () { saveSection(b.closest('details')); };
   });

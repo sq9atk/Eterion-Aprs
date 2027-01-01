@@ -105,7 +105,7 @@
     }
     return call(data).then(function (s) { field.value = ''; field.blur(); saved = s.password; reveal(false); show(s); });
   }
-  // zmienione pola czekają na „Zapisz” na belce sekcji; strona ze starszego serwera ma tu sam przycisk
+  // zmienione pola czekają na „Zapisz” na dole sekcji; strona ze starszego serwera ma tu sam przycisk
   if (window.Pomoc && Pomoc.task) [$('telefon-wlacz'), $('telefon-internet'), $('telefon-port'), lan, field].forEach(function (input) {
     if (input) ['input', 'change'].forEach(function (kind) { input.addEventListener(kind, function () { Pomoc.task(field, 'dostep', store); }); });
   });

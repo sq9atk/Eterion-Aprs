@@ -441,20 +441,21 @@ option { background-color: var(--bg); color: var(--ink); }
 .pair label.minutes { flex: 0 0 calc(130px * var(--t)); }
 .mini .pair label.ssid, .mini .pair label.minutes { flex: 1; }  /* w telefonie pola w parze po połowie */
 .hint { margin: calc(4px * var(--s)) 0 calc(8px * var(--s)); color: var(--dim); font-size: calc(12.5px * var(--t)); }
-/* „Zapisz” z prawej na belce otwartej albo zmienionej sekcji, wyszarzony, gdy nie ma czego zapisać; przy
-   niezapisanych zmianach ma zwykły kolor głównego guzika z motywu, a po zapisie jest przy nim przez chwilę „✓ Zapisano” */
-.section > summary { position: relative; }
-.zapisywanie { position: absolute; right: 10px; top: 50%; font-size: calc(14px * var(--t)); font-weight: 400; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
-.z-telefonu .zapisywanie { right: 0; }
-.section:not([open]):not(.zmienione) .zapisywanie { display: none; }
+/* „Zapisz” na dole sekcji, z prawej, wyszarzony, gdy nie ma czego zapisać; przy
+   niezapisanych zmianach ma czerwony napis i ramkę na białym tle, w każdym motywie tak samo, a po zapisie jest przy nim przez chwilę „✓ Zapisano” */
+.zapisywanie { clear: both; padding-top: calc(8px * var(--s)); text-align: right; }
+.section.zmienione:not([open]) > summary { color: #c0392b; }  /* w zwiniętej sekcji „Zapisz” nie widać */
 .zapisz { margin: 0; }
+:root .zmienione .zapisz:not(:disabled) { border-color: #c0392b; background: #fff; color: #c0392b; }
+/* czerwona rączka z palcem w stronę „Zapisz”, dopóki zmiany nie są zapisane; jasny obrys odcina ją od ciemnych motywów */
+.zmienione .zapisywanie::before { content: ''; display: inline-block; width: calc(26px * var(--t)); height: calc(22px * var(--t)); margin-right: calc(6px * var(--s)); vertical-align: middle; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath fill='%23c0392b' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round' d='M1 7.500H6L10.500 3a1.600 1.600 0 0 1 2.400 2.200L11 7.500H23a1.800 1.800 0 0 1 0 3.600H16.500a1.500 1.500 0 0 1 0 3H16a1.400 1.400 0 0 1 0 2.800H15.300a1.300 1.300 0 0 1 0 2.600H9L6 17.500H1z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .zapisano { display: none; margin: 0 calc(8px * var(--s)); color: var(--dek-ok); font-weight: 600; }
 .zapisane .zapisano { display: inline; }
 .sizes-window .row { flex-wrap: wrap; align-items: center; }
 .zapis { display: block; margin-bottom: calc(8px * var(--s)); color: var(--bad); }  /* błąd zapisu, pod tytułem */
 .zapis:empty { display: none; }
-/* w przewiniętej sekcji belka z „Zapisz” zostaje na wierzchu, gdy jest co zapisać */
-.section[open].zmienione > summary, .section[open].zapisane > summary { position: -webkit-sticky; position: sticky; top: 0; z-index: 1; background: linear-gradient(var(--tlo), var(--tlo)) var(--bg); }
+/* w długiej sekcji „Zapisz” trzyma się dolnej krawędzi listy, gdy jest co zapisać */
+.zmienione > .zapisywanie, .zapisane > .zapisywanie { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 1; padding-bottom: calc(4px * var(--s)); background: linear-gradient(var(--tlo), var(--tlo)) var(--bg); }
 
 .row { display: flex; }
 .row > * + * { margin-left: calc(8px * var(--s)); }

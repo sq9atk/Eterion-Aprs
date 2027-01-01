@@ -430,7 +430,7 @@
     <form class="tab" id="tab-settings" hidden novalidate>
       <div class="scroll">
       <details class="section" id="set-stacja">
-        <summary>Moja stacja<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>Moja stacja</summary>
         <output class="zapis"></output>
         <div class="pair"><label>Znak <input name="call" autocomplete="off" maxlength="9" placeholder="SP3ABC"></label><label class="ssid">SSID <select name="ssid"></select></label></div>
         <div class="pair">
@@ -444,9 +444,10 @@
         <p class="caption">Dotyczy znaku stacji. Przy pozostałych beaconach trzeba to zaznaczyć osobno.</p>
         <label class="check"><input type="checkbox" name="remember"> Pamiętaj odebrane ramki po zamknięciu programu</label>
         <label class="check"><input type="checkbox" name="show_saved"> Pokazuj zapamiętane ramki przy starcie</label>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-direwolf">
-        <summary>Radio (Direwolf)<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>Radio (Direwolf)</summary>
         <output class="zapis"></output>
         <label class="check"><input type="checkbox" name="direwolf.enabled"> Używaj radia (włącza pracę w eterze)</label>
         <div class="pair rowno"><label>Ścieżka (depesze, biuletyny, zapytania) <input name="path" autocomplete="off"></label></div>
@@ -456,9 +457,10 @@
           <label>Port <input name="direwolf.port" inputmode="numeric"></label>
         </div>
         <p class="hint">Direwolfa na tym komputerze program sam uruchamia, gdy radio jest włączone (z ~/direwolf.conf), i zatrzymuje, gdy pracujesz tylko przez APRS-IS.</p>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-aprsis">
-        <summary>APRS-IS<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>APRS-IS</summary>
         <output class="zapis"></output>
         <label class="check"><input type="checkbox" name="aprsis.enabled"> Włącz (włącza pracę w internecie)</label>
         <div class="pair">
@@ -469,16 +471,18 @@
           <label>Pokazuj stacje w promieniu (km) <input name="aprsis.radius" inputmode="numeric"></label>
           <label>Passcode Twojego znaku <span id="passcode-call"></span> <input name="aprsis.passcode" inputmode="numeric" autocomplete="off"></label>
         </div>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-igate">
-        <summary>iGate (z eteru do netu)<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>iGate (z eteru do netu)</summary>
         <output class="zapis"></output>
         <label class="check"><input type="checkbox" name="igate"> Przekazuj do internetu ramki usłyszane przez radio</label>
         <p class="caption">Działa przy włączonym radiu i APRS-IS z passcode oraz zgodzie na nadawanie. Z internetu w eter nic nie idzie.</p>
         <button type="button" id="igate-beacon" hidden>Beacon iGate: znak, ikona, miejsce</button>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-maile">
-        <summary>Powiadomienia e-mail<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>Powiadomienia e-mail</summary>
         <output class="zapis"></output>
         <label class="check"><input type="checkbox" name="smtp.enabled"> Włącz</label>
         <div class="pair">
@@ -496,9 +500,10 @@
         </div>
         <label>Tytuł maila <input name="smtp.subject" maxlength="200" autocomplete="off" placeholder="APRS: depesza od ZNAK"></label>
         <div class="row"><button type="button" class="main" id="mail-test">Wyślij próbną</button> <small id="mail-state" role="status"></small></div>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-wyglad">
-        <summary>Wygląd i język<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>Wygląd i język</summary>
         <output class="zapis"></output>
         <div class="pair">
           <label>Motyw <select name="theme"><option value="jasny">Jasny</option><option value="stalowy">Stalowy</option><option value="ciemny">Ciemny</option><option value="morski" selected>Morski</option><option value="wojskowy">Wojskowy</option><option value="aprsdroid">APRSdroid</option><option value="aprsdroid-jasny">APRSdroid jasny</option><option value="eterion-jasny">Eterion</option></select></label>
@@ -511,9 +516,10 @@
         <label id="ikona-row" hidden>Ikona w obszarze powiadomień <select id="ikona"><option value="samo" selected>sama wybierze obszar powiadomień</option><option value="pasek">nowy obszar powiadomień</option><option value="siec">nowy, tuż przy ikonie sieci</option><option value="zegar">stary obszar powiadomień</option><option value="brak">bez ikony</option></select></label>
         <p class="hint" id="ikona-info"></p>
         <button type="button" class="main" id="interface-open" aria-expanded="false" aria-controls="interface-window">Ustawienia dodatkowe</button>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-mapa-wyglad">
-        <summary>Mapa - wygląd<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>Mapa - wygląd</summary>
         <output class="zapis"></output>
         <div class="pair">
           <label>Motyw <select name="map_tone"><option value="jasna">jasna</option><option value="stalowa">stalowa</option><option value="ciemna" selected>ciemna</option><option value="morska">morska</option><option value="wojskowa">wojskowa</option><option value="eterion-jasna">Eterion</option></select></label>
@@ -527,9 +533,10 @@
           <label>Napisy na siatce <select id="lokatory"><option value="0">bez napisów</option><option value="1" selected>lokatory QTH</option><option value="2">współrzędne dziesiętne</option><option value="3">stopnie i minuty</option></select></label>
         </div>
         <p class="hint">Siatkę włącza i wyłącza przycisk na mapie.</p>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-mapa-opcje">
-        <summary>Mapa - opcje<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>Mapa - opcje</summary>
         <output class="zapis"></output>
         <div role="group" aria-labelledby="stacje-opis">
           <p id="stacje-opis">Stacje na mapie</p>
@@ -554,9 +561,10 @@
         </div>
         <p class="hint" id="map-info"></p>
         <button type="button" class="main" id="map-update">Pobierz mapę offline</button>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-dzwieki">
-        <summary>Dźwięki<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>Dźwięki</summary>
         <output class="zapis"></output>
         <table class="sounds">
           <tr><th></th><th>Okno otwarte</th><th>W tle</th><th></th></tr>
@@ -569,9 +577,10 @@
         <label id="dzwiek-wyjscie-pole" hidden>Wyjście dźwięku <select id="dzwiek-wyjscie"><option value="karta">Karta dźwiękowa</option><option value="glosniczek">Głośniczek PC</option></select></label>
         <p class="hint" id="dzwiek-radio" hidden>Ten komputer nadaje przez radio: dźwięk z karty może pójść w eter.</p>
         <p class="hint" id="dzwiek-info" role="status"></p>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-zamulacze">
-        <summary>Flood<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>Flood</summary>
         <output class="zapis"></output>
         <div class="pair">
           <label>Od ilu ramek <input name="spam_count" inputmode="numeric"></label>
@@ -588,9 +597,10 @@
         <p class="hint">Sam znak (SP3ABC) blokuje wszystkie jego końcówki, znak z końcówką (SP3ABC-7) tylko tę jedną. Gwiazdka zastępuje dowolny ciąg: SP3* blokuje wszystkie znaki od SP3, Twojego własnego nie obejmie. Liczy się tylko nadawca ramki: blokada digi nie ukrywa cudzych ramek, które przez nie przeszły. Panel nie pokazuje wtedy jego stacji, obiektów, ramek i biuletynów, nie przyjmuje od niego depesz i nie odpowiada mu, a jego ramki nie pikają. To nie wycisza go w eterze: inne digi powtarzają go dalej.</p>
         <ul id="blocked"></ul>
         <p class="empty" id="blocked-empty">Nikt nie jest zablokowany.</p>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-tryb">
-        <summary>Tryb pracy i dostęp zdalny<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" id="telefon-zapisz" disabled>Zapisz</button></span></summary>
+        <summary>Tryb pracy i dostęp zdalny</summary>
         <output class="zapis"></output>
         <label class="check"><input type="checkbox" id="autostart"> Uruchamiaj Eteriona przy starcie systemu</label>
         <p class="hint" id="autostart-info" role="status">Direwolf włączy się automatycznie w razie potrzeby.</p>
@@ -614,6 +624,7 @@
         <p class="hint">Połączenie nie jest szyfrowane: z internetu hasło można podsłuchać po drodze, więc użyj długiego i nigdzie indziej nieużywanego. Zmiana hasła wylogowuje wszystkie urządzenia.</p>
         <h3 id="porty-ile">Używane porty</h3>
         <dl id="porty"></dl>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" id="telefon-zapisz" disabled>Zapisz</button></div>
       </details>
       <details class="section" id="set-serwer">
         <summary id="serwer-nazwa">Komputer z radiem</summary>
@@ -718,7 +729,7 @@
         </ul>
       </details>
       <details class="section" id="set-about">
-        <summary>O programie<span class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></span></summary>
+        <summary>O programie</summary>
         <output class="zapis"></output>
         <img class="about-glob" src="icon.svg" alt="">
         <p class="about-name">Eterion APRS <b id="about-version">–</b></p>
@@ -742,6 +753,7 @@
           <dt>Licencja</dt><dd>GPL w wersji 2 lub późniejszej</dd>
         </dl>
         <p class="hint">Korzysta z: aprslib (GPL 2), Leaflet (BSD-2), protomaps-leaflet (BSD-3), ikon hessu/aprs-symbols i spisu urządzeń aprs-deviceid (CC BY-SA 2.0). Mapy: © OpenStreetMap (ODbL), prosta mapa z Overture Maps.</p>
+        <div class="zapisywanie"><span class="zapisano" role="status">✓ Zapisano</span><button type="button" class="main zapisz" disabled>Zapisz</button></div>
       </details>
       </div>
     </form>
