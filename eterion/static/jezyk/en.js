@@ -176,7 +176,6 @@ window.JEZYK_EN = {
   "Lokalizacja z tej przeglądarki, dokładność: {0} m": "Location from this browser, accuracy: {0} m",
   "Przeglądarka nie podaje teraz lokalizacji": "The browser is not giving the location right now",
   "Pozycja z przeglądarki jest za mało dokładna": "The position from the browser is not accurate enough",
-  "Pokazuj narzędzia mapy poziomo": "Show the map tools horizontally",
   "✓ Zapisano": "✓ Saved",
   "Wyłącz pasek statusu": "Hide the status bar",
   "Pokazuj współrzędne na górze mapy": "Show coordinates at the top of the map",

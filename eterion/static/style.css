@@ -1149,7 +1149,7 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .mini { --pk: .7; }  /* telefon: guziki mapy mniejsze; w „Ustawieniach dodatkowych” to nadal 100% */
 .leaflet-control-container .leaflet-bar { --u: calc(var(--pu, 1) * var(--pk, 1)); }
 .z-telefonu .leaflet-control-container .leaflet-bar { --u: calc(var(--pu, 1) * var(--pk, 1) * 1.4); }  /* przyciski mapy pod palec */
-/* „Pokazuj narzędzia mapy poziomo”: przyciski w rzędzie na górze mapy, na równi z odczytem współrzędnych (seatTools w mapa.js) */
+/* gdy mapa jest za niska na słupek: przyciski w rzędzie na górze mapy, na równi z odczytem współrzędnych (layTools i seatTools w mapa.js) */
 .narzedzia-poziomo #map .leaflet-control-zoom { position: absolute; z-index: 1000; top: 8px; right: 8px; display: flex; margin: 0; }
 .z-telefonu.ciasne.narzedzia-poziomo #map .leaflet-control-zoom { top: 2px; right: 2px; }
 .narzedzia-poziomo #map .leaflet-control-zoom a { width: min(calc(30px * var(--u)), calc((100vw - 24px) / 5)); border-bottom: 0; border-radius: 0; }

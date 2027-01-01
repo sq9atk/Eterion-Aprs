@@ -571,8 +571,7 @@ window.Mapa = function (app) {
   $('slady-wiek').value = localStorage.getItem('slady-wiek') || '30';
   $('gestosc').checked = localStorage.getItem('gestosc') !== '0';
   drawScale();
-  // Przyciski mapy leżą w rzędzie na górze mapy, gdy tak wybrano w telefonie albo gdy mapa jest za niska na słupek
-  var flat = $('narzedzia-poziomo');
+  // Przyciski mapy leżą w rzędzie na górze mapy, gdy mapa jest za niska na słupek
   function tooLow() {
     var high = map.getContainer().clientHeight, visible = [].filter.call(zoomBox.children, function (b) { return !b.hidden; });
     if (!high || !visible.length) return false;  // mapa schowana albo przyciski jeszcze nie stoją
@@ -580,8 +579,8 @@ window.Mapa = function (app) {
     return visible.length * visible[0].offsetHeight + (credit ? credit.offsetHeight : 0) + 16 > high;
   }
   function layTools() {
-    if (!flat) return;  // mapa dopiero powstaje
-    var row = flat.checked || tooLow(), corner = map.getContainer().querySelector('.leaflet-bottom.leaflet-right');
+    if (!odczyt) return;  // mapa dopiero powstaje
+    var row = tooLow(), corner = map.getContainer().querySelector('.leaflet-bottom.leaflet-right');
     document.documentElement.classList.toggle('narzedzia-poziomo', row);
     // przenoszenie przelicza układ strony, a to woła się przy każdej klatce przeciągania podziału
     if (row && zoomBox.parentNode !== corner.parentNode) corner.parentNode.appendChild(zoomBox);
@@ -591,7 +590,7 @@ window.Mapa = function (app) {
   // Rząd przycisków stoi z prawej, na równi z odczytem współrzędnych, a gdy się obok niego nie mieści, pod nim.
   // Legenda gęstości schodzi wtedy w telefonie pod oba
   function seatTools() {
-    if (!flat) return;
+    if (!odczyt) return;
     zoomBox.style.top = '';
     if (!document.documentElement.classList.contains('narzedzia-poziomo')) return;
     var read = odczyt.box, beside = read.offsetLeft + read.offsetWidth + 4 <= zoomBox.offsetLeft;
@@ -599,11 +598,6 @@ window.Mapa = function (app) {
     if (Pomoc.phone()) document.documentElement.style.setProperty('--narzedzia', zoomBox.offsetTop + zoomBox.offsetHeight + 'px');
   }
   window.addEventListener('resize', function () { requestAnimationFrame(layTools); });
-  if (Pomoc.phone()) {
-    flat.parentNode.hidden = false;
-    flat.checked = localStorage.getItem('narzedzia-poziomo') === '1';
-    flat.onchange = function () { Pomoc.later(this, 'narzedzia-poziomo', this.checked ? '1' : '0'); layTools(); };
-  }
   var gearNext = 'set-mapa-wyglad';  // kolejne kliknięcia otwierają na zmianę obie sekcje mapy
   var gearButton = mapButton(Jezyk.t('Ustawienia mapy'),
     'M6.81 2.84L7.00 0.87L9.00 0.87L9.19 2.84L10.81 3.51L12.33 2.25L13.75 3.67L12.49 5.19L13.16 6.81L15.13 7.00L15.13 9.00L13.16 9.19L12.49 10.81L13.75 12.33L12.33 13.75L10.81 12.49L9.19 13.16L9.00 15.13L7.00 15.13L6.81 13.16L5.19 12.49L3.67 13.75L2.25 12.33L3.51 10.81L2.84 9.19L0.87 9.00L0.87 7.00L2.84 6.81L3.51 5.19L2.25 3.67L3.67 2.25L5.19 3.51zM8 5.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8',
