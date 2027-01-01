@@ -339,7 +339,9 @@ class Handler(BaseHTTPRequestHandler):
         panel = self.server.panel
         if not panel:
             return self._send(404, {'error': 'Nie ma takiej strony'})
+        access = self.server.access
         self._send(200, dict(panel.status(), version=VERSION, port=self.server.server_address[1],
+                             lan=access.lan_hosts() if access else [],
                              remote=self.server.remote.windows, autostart=autostart.enabled()))
 
     def _get_sounds(self):

@@ -195,12 +195,18 @@ class Access(object):
         except (OSError, ValueError, http.client.HTTPException):
             self.public = ''
 
+    def lan_hosts(self, lan=None):
+        """Adresy z portem, pod którymi stronę widać w sieci lokalnej; pusto przy wyłączonym dostępie."""
+        if not (self.home or self.server):
+            return []
+        port = self.data['lan_port'] if self.home else self.port()
+        return ['{}:{}'.format(a, port) for a in (addresses() if lan is None else lan)]
+
     def status(self):
         lan = addresses()
         return {'enabled': self.data['enabled'], 'internet': self.data['internet'], 'port': self.port(), 'lan_port': self.data['lan_port'], 'default': self.default_port(), 'password': bool(self.data['hash']), 'error': self.error, 'public': self.public,
                 'devices': len(self.data['devices']), 'ports': self.ports(lan),
-                'addresses': [PAGE_URL.format(a, self.data['lan_port'] if self.home else self.port()) for a in lan]
-                if self.home or self.server else []}
+                'addresses': ['http://{}/'.format(host) for host in self.lan_hosts(lan)]}
 
     def change(self, data):
         password = data.get('password')

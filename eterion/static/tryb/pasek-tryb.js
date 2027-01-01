@@ -50,9 +50,9 @@
       return [link + there, tr('Strona z panelu na {0} (port SSH {1}, port panelu {2}). Nadaje tamto radio.')
         .replace('{0}', there).replace('{1}', s.ssh.port).replace('{2}', s.ssh.panel_port)];
     }
-    // napis z portem jest osobno, bo kliknięcie go otwiera przeglądarkę
+    // adres w sieci lokalnej, a bez dostępu zdalnego sam port; napis jest osobno, bo kliknięcie go otwiera przeglądarkę
     return [s.mode === 'serwer' || s.remote ? ' · ' + tr('zdalne okna:') + ' ' + s.remote : '', (s.mode === 'serwer' ? tr('Po starcie program nie otwiera okna.') : tr('Program i okno na tym komputerze.')) + ' ' +
-      tr('Zdalne okna to otwarte strony interfejsów z innych komputerów.'), tr('port') + ' ' + s.port];
+      tr('Zdalne okna to otwarte strony interfejsów z innych komputerów.'), s.lan && s.lan[0] || tr('port') + ' ' + s.port];
   }
 
   function show(s) {
