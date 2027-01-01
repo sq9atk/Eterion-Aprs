@@ -2325,6 +2325,7 @@
     var exact = fit.filter(function (n) { return n.toUpperCase() === find; });
     if (exact.length || fit.length === 1) select(exact[0] || fit[0], true);
   };
-  openTab('stations');
+  dirty.list = dirty.frames = true;
+  schedule();
   connect();
 }());

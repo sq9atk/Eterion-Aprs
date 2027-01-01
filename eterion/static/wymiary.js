@@ -62,6 +62,15 @@ window.Wymiary = (function () {
   function lastTab() {  // zakładka, do której strona wróci po przeładowaniu (restorePlace w app.js)
     try { return JSON.parse(sessionStorage.getItem('miejsce')).tab; } catch (e) { return 'stations'; }
   }
+  // Pokazuje ją już w trakcie czytania strony, przed pierwszym rysowaniem, żeby nie mignęły „Stacje”. Resztę robi openTab w app.js
+  function showLastTab() {
+    var name = lastTab();
+    Array.prototype.forEach.call(document.querySelectorAll('aside > .tab'), function (t) { t.hidden = t.id !== 'tab-' + name; });
+    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === name); });
+    if (document.getElementById('pasek')) parsing.disconnect();  // pasek statusu stoi za panelem: zakładki są już wszystkie
+  }
+  var parsing = new MutationObserver(showLastTab);
+  parsing.observe(root, { childList: true, subtree: true });
   ['--side', '--side-h'].forEach(function (name) {
     var saved = phone && name === '--side-h' ? tabHeight(lastTab()) : read('podzial' + name);
     if (saved && saved.slice(-1) === '%') set(name, saved);
