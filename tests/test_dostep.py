@@ -130,9 +130,11 @@ class Dostep(unittest.TestCase):
         self.assertTrue(self.access.server.verify_request(None, ('8.8.8.8', 1)))
         self.assertFalse(self.access.home.verify_request(None, ('8.8.8.8', 1)))
         self.assertTrue(self.access.home.verify_request(None, ('192.168.1.5', 1)))
-        self.assertFalse(self.access.server.verify_request(None, ('192.168.1.5', 1)))  # główny zostaje tylko dla świata
-        with self.assertRaises((OSError, http.client.HTTPException)):
-            self.ask('GET', '/')
+        for path in ('/', '/api/state'):  # główny zostaje tylko dla świata, a gościa z domu odsyła
+            r = self.ask('GET', path, raw=True)
+            self.assertEqual((r.status, r.getheader('Location')), (302, 'http://127.0.0.1:{}/'.format(lan)))
+        self.assertEqual(self.ask('GET', '/', headers={'Host': 'dom.example.com'})[0], 403)
+        self.assertEqual(self.ask('POST', '/logowanie', 'haslo=dobre+haslo', FORM)[0], 403)
         self.assertEqual(self.ask('GET', '/', headers={'Host': 'dom.example.com'}, port=lan)[0], 403)
         with mock.patch.object(self.access, 'split', return_value=False):
             me = {'Cookie': self.login()[1]}  # zalogowany na jednym porcie jest zalogowany i na drugim

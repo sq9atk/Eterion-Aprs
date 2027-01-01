@@ -2,7 +2,7 @@
 
 Domyślnie wyłączony. Główny serwer dalej słucha tylko na 127.0.0.1. Ten wpuszcza adresy prywatne, a publiczne tylko
 po włączeniu „z internetu”; przy osobnym porcie lokalnym (`lan_port`) ten jest tylko dla sieci lokalnej, a główny tylko
-dla świata. Nie pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja,
+dla świata, a gościa z sieci lokalnej odsyła na tamten. Nie pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja,
 restart, ten dostęp). Ten sam port przyjmuje http i https. Po http hasło i ciasteczko idą otwartym tekstem; https ma
 certyfikat wystawiony przez sam program, więc przeglądarka raz o niego pyta. Bez https telefon nie poda stronie pozycji.
 """
@@ -310,7 +310,7 @@ class LanServer(web.ThreadingMixIn, web.HTTPServer):
 
     def verify_request(self, request, client_address):
         address = client_address[0]
-        wanted = not (self.access.split() and not self.home) if private(address) else self.internet()
+        wanted = private(address) or self.internet()
         others = list(self.open.values())
         return wanted and len(others) < CONNECTIONS and others.count(address) < PER_ADDRESS
 
@@ -362,6 +362,22 @@ class LanHandler(web.Handler):
         if isinstance(self.request, ssl.SSLSocket):
             self.server.open.pop(self.request, None)
             self.request.close()
+
+    def parse_request(self):
+        """Na porcie tylko dla świata gość z sieci lokalnej dostaje wyłącznie przekierowanie na jej port."""
+        if not super(LanHandler, self).parse_request():
+            return False
+        access = self.server.access
+        if self.server.home or not access.split() or not private(self.client_address[0]):
+            return True
+        self.close_connection = True
+        host = urllib.parse.urlsplit('//' + self.headers.get('Host', '')).hostname or ''
+        if self.command in ('GET', 'HEAD') and private(host):
+            scheme = 'https' if isinstance(self.request, ssl.SSLSocket) else 'http'
+            self.redirect('{}://{}:{}/'.format(scheme, host, access.data['lan_port']))
+        else:
+            self._send(403, {'error': 'Niedozwolony adres'})
+        return False
 
     def _client(self):
         return None
