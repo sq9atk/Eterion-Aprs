@@ -472,6 +472,23 @@ class LongTest(unittest.TestCase):
             self.assertEqual(max(map(len, sent)), info)
             self.assertIn('128x128' + '+' * long + ' z Eterion', sent[0].decode())
 
+    def test_ramka_w_bajtach(self):
+        for frame, plus in ((32, ''), (64, ''), (128, '+'), (256, '++')):
+            del self.log[:]
+            data = dict(picture(32, 32, noise=.3), frame=frame)  # szum: treść prawie jak bez kompresji
+            parts = self.a.image_size(data)['parts']
+            self.a.image_send('SQ9XYZ', data)
+            self.run_for(600)
+            row = self.b.store.messages('SP3ABC-1')[-1]
+            self.assertEqual((row['state'], row['image']['bits'], row['image']['count']), ('odebrano', data['bits'], parts))
+            sent = [f.info for _, me, f in self.log if me == 'SP3ABC-1']
+            self.assertIn('32x32' + plus + ' z Eterion', sent[0].decode())
+            self.assertLessEqual(max(map(len, sent[1:])), frame)
+            if parts > 1:
+                self.assertEqual(max(map(len, sent[1:])), frame)
+        for bad in (78, 0, '64', None):
+            self.assertRaises(config.ConfigError, self.a.image_size, dict(picture(), frame=bad))
+
     def test_najwiekszy_obrazek_dochodzi(self):
         for levels in (2, 6):
             data = bytes(bytearray((x // 32 + y // 32) % levels for y in range(256) for x in range(256))) if levels > 2 else \

@@ -258,7 +258,7 @@ class Store(object):
                     continue
                 row['image'] = {'w': image['w'], 'h': image['h'], 'bits': image['bits'], 'levels': image.get('levels', 2),
                                 'left': image['left'], 'count': len(image['parts']), 'long': image.get('long', 0), 'rounds': image.get('rounds', 0),
-                                'codec': image['codec']}
+                                'codec': image['codec'], 'part': max(len(p or '') for p in image['parts'])}
         return out
 
     def message(self, message_id):

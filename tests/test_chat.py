@@ -257,6 +257,14 @@ class ChatTest(unittest.TestCase):
         drive(65, lon=0.001)  # skręt
         self.assertEqual(len(self.link.out), before + 1)
         self.assertEqual(e.config['beacons'][0]['lat'], round(at[0], 6))
+        # cisza z telefonu: najpierw jeszcze podaje, po 30 s już nie, a odczyt to cofa
+        last = self.clock.now
+        for wait, live in ((20, True), (15, False)):
+            self.clock.now += wait
+            e._gps_silence(self.clock.now)
+            self.assertEqual(e.gps(), {'SP3ABC-1': {'live': live, 'last': last}})
+        drive(5)
+        self.assertTrue(e.gps()['SP3ABC-1']['live'])
         # obce urządzenie i za mały ruch nic nie zmieniają, a strona ze starą pozycją jej nie cofa
         here = e.config['beacons'][0]
         e.locate('b' * 16, 50, 20, 10)

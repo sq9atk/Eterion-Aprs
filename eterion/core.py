@@ -16,7 +16,7 @@ from .store import FRAME_DAYS, chat_key
 from .decode import decode, finite
 from .digis import Digis, used_hops, real
 from .direwolf import LOCAL
-from .images import MAX_INFO, MAX_PARTS, PARTS, gap, part_count, text_frames
+from .images import FRAMES, MAX_INFO, MAX_PARTS, PARTS, frame_parts, gap, part_count, text_frames
 from .links import AgwLink, AprsIsLink, BeaconLink, KissLink
 from .mail import Mail
 from .odbior import Reception
@@ -33,6 +33,7 @@ SMART = {'radio': (120, 300, 60), 'aprsis': (30, 150, 30)}
 TURN, TURN_METERS = 30, 50  # skręt: o tyle stopni i nie bliżej niż tyle metrów od miejsca poprzedniej ramki
 STILL_METERS = 20  # mniejszy ruch (albo mniejszy niż błąd pomiaru) to drganie pozycji na postoju
 WORST_METERS = 1000  # pozycji z większym błędem nie bierzemy
+PLACE_SILENT = 30  # telefon odzywa się co 5 s; po takiej ciszy uznajemy, że już nie podaje pozycji
 PLACE_SAVE = 60  # co tyle najczęściej pozycja w ruchu trafia do pliku ustawień
 JUMP_KMH = 1500  # szybszy ruch to błąd dekodowania albo GPS
 DATABASE_WAIT = 60  # po błędzie bazy tyle czekamy z nadawaniem, żeby nie powtarzać w kółko tej samej ramki
@@ -193,6 +194,10 @@ class Engine(object):
             for item in self.config['beacons']:
                 if source and item['gps'] == source and item['enabled']:
                     state = self._beacon_state(item['call'])
+                    state['heard'] = now
+                    if not state['talking']:
+                        state['talking'] = True
+                        self._publish('gps', self.gps())
                     km, course = distance(item['lat'], item['lon'], lat, lon)
                     if km * 1000 >= max(STILL_METERS, accuracy):
                         item, moved = dict(item, lat=round(lat, 6), lon=round(lon, 6)), True
@@ -204,6 +209,19 @@ class Engine(object):
                 if self.config_path and now - self.place_saved >= PLACE_SAVE:
                     self.place_saved = now
                     cfg.save(self.config_path, self.config)
+
+    def gps(self):
+        """Beacony z pozycją z telefonu: czy teraz ją podaje i kiedy odezwał się ostatnio (None: nie od startu programu)."""
+        with self.lock:
+            states = [(b['call'], self._beacon_state(b['call'])) for b in self.config['beacons'] if b['gps']]
+            return dict((call, {'live': s['talking'], 'last': s['heard']}) for call, s in states)
+
+    def _gps_silence(self, now):
+        quiet = [s for s in self.beacon_states.values() if s['talking'] and now - s['heard'] > PLACE_SILENT]
+        for state in quiet:
+            state['talking'] = False
+        if quiet:
+            self._publish('gps', self.gps())
 
     def _place(self, item, state, course, now):
         """Nowe miejsce beacona w ruchu. Do śladu na stałe trafiają początek, zakręty i punkt co kilometr."""
@@ -356,6 +374,7 @@ class Engine(object):
                 self.chat.tick(now)
                 self.bulletins.tick(now)
                 self.answers.tick(now)
+                self._gps_silence(now)
                 self._due_beacon(now)
         except sqlite3.Error:
             raise
@@ -422,6 +441,7 @@ class Engine(object):
                 'own_frames': self._own_frames(),
                 'chats': self.store.chats(),
                 'beacon': self.beacon(),
+                'gps': self.gps(),
                 'bulletins': self._bulletin_rows(self.store.bulletins()),
                 'now': time.time(),
             }
@@ -673,7 +693,8 @@ class Engine(object):
     def _beacon_state(self, call):
         return self.beacon_states.setdefault(call, {'last': None, 'state': '', 'echo': [], 'next': None, 'info': None,
                                                     # w ruchu: droga -> (czas, miejsce i kierunek) ostatniej ramki; węzeł śladu
-                                                    'sent': {}, 'located': False, 'course': None, 'node': None, 'retry': 0})
+                                                    'sent': {}, 'located': False, 'course': None, 'node': None, 'retry': 0,
+                                                    'heard': None, 'talking': False})  # telefon z pozycją: kiedy się odezwał i czy jeszcze się odzywa
 
     def beacon(self):
         """Stan beacona z górnego paska; pusty znak znaczy, że nie ma żadnego."""
@@ -910,7 +931,7 @@ class Engine(object):
         text = str(text)
         whole = tekst.tidy(text)
         return {'plain': len(split(self.clean(' '.join(text.split())))) if len(text) <= MAX_PLAIN else None,
-                'packed': text_frames(whole, self._frame_length(data))
+                'packed': text_frames(whole, self._frame_length(data)[1])
                 if data.get('packed') is True and 0 < len(whole) <= tekst.MAX_CHARS else None}
 
     def chat_send(self, peer, text, data=None):
@@ -922,13 +943,13 @@ class Engine(object):
         packed = data.get('packed') is True and size['packed'] and (size['plain'] is None or size['packed'] < size['plain'])
         if not packed and size['plain'] is None:
             raise cfg.ConfigError('Depesza jest za długa: bez kompresji najwyżej {} znaków, z kompresją {}'.format(MAX_PLAIN, tekst.MAX_CHARS))
-        long = self._frame_length(data)
+        long, size = self._frame_length(data)
         if packed:
             self._parts_open(chat, peer, long)
         else:
             self._chat_open(chat)
         with self.lock:
-            rows = [self.chat.images.send_text(chat, tekst.tidy(text), long)] if packed else self.chat.send(chat, ' '.join(text.split()))
+            rows = [self.chat.images.send_text(chat, tekst.tidy(text), long, size)] if packed else self.chat.send(chat, ' '.join(text.split()))
         if not rows:
             raise cfg.ConfigError('Wpisz treść depeszy')
         return rows
@@ -957,7 +978,13 @@ class Engine(object):
             raise cfg.ConfigError('Ramki 512 i 1024 bajty idą tylko przez radio. Wybierz krótsze.')
 
     def _frame_length(self, data):
-        return cfg._number(data.get('long', 0), 0, len(PARTS) - 1, 'Długość ramek')
+        """(numer w PARTS, znaków treści w części): strona podaje bajty ramki, a próbne długości mają sam numer."""
+        if 'frame' not in data:
+            long = cfg._number(data.get('long', 0), 0, len(PARTS) - 1, 'Długość ramek')
+            return long, PARTS[long]
+        if data['frame'] not in FRAMES:
+            raise cfg.ConfigError('Zła długość ramki')
+        return frame_parts(data['frame'])
 
     @staticmethod
     def _encoded(data, width, height, bits, levels, stale=None):
@@ -966,14 +993,14 @@ class Engine(object):
     def image_size(self, data):
         """Ile ramek zajmie obrazek i ile sekund potrwa, bez powtórek."""
         width, height, bits, levels = self.picture(data)
-        long = self._frame_length(data)
+        long, chars = self._frame_length(data)
         self.previews += 1  # nowy podgląd przerywa liczenie poprzedniego
         mine = self.previews
         try:
             text = self._encoded(data, width, height, bits, levels, lambda: self.previews != mine)
         except bitmap.Stale:
             raise cfg.ConfigError('Przeliczanie przerwane, bo jest nowsze')
-        parts = part_count(text, long)
+        parts = part_count(text, chars)
         way = self._image_way(self._chat_ways(data['ways']) if 'ways' in data else None, data.get('to'))
         if PARTS[long] > MAX_INFO and way == 'aprsis':
             way = 'tylko-radio'
@@ -1003,13 +1030,13 @@ class Engine(object):
     def image_send(self, peer, data):
         chat, peer = self._sending_chat(peer)
         width, height, bits, levels = self.picture(data)
-        long = self._frame_length(data)
+        long, chars = self._frame_length(data)
         self._parts_open(chat, peer, long)
-        if part_count(self._encoded(data, width, height, bits, levels), long) > MAX_PARTS:
+        if part_count(self._encoded(data, width, height, bits, levels), chars) > MAX_PARTS:
             raise cfg.ConfigError('Obrazek jest za duży. Zmniejsz rozmiar albo liczbę odcieni.')
         with self.lock:
             return self.chat.images.send(chat, width, height, bits, 'd' if data.get('digi') is True else 'b', levels, long,
-                                         data.get('strong') is True)
+                                         data.get('strong') is True, chars)
 
     def _sending_chat(self, value):
         """Jak `_chat`, gdy zaraz coś w tej rozmowie wyślemy."""

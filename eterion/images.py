@@ -18,6 +18,9 @@ wiadomości ze specyfikacji APRS. W zapowiedzi jest wtedy po rozmiarze od jedneg
 APRS-IS przyjmuje linie do 512 znaków razem z nagłówkiem, a takie ramki przez internet nie przechodziły. Przerwa między nimi
 rośnie o czas ich nadawania.
 
+Nadawca wybiera ramkę 32, 64, 128 albo 256 bajtów (FRAMES). Liczba „+” mówi wtedy tylko, ile znaków część ma najwyżej, a części
+bywają krótsze. Wersje do 1.7.3 odrzucają zapowiedź, gdy części jest więcej, niż wychodzi z najdłuższych.
+
 Zapis to sposób kompresji z bitmap.py. „4” (mocniejsza) idzie dopiero z wyboru nadawcy,
 bo starsze wersje programu go nie znają. Odbiorca rozpoznaje sposób sam, z zapowiedzi.
 
@@ -39,6 +42,8 @@ from .store import chat_key, split_chat
 
 # znaków treści w jednej części, po jednym na każdą długość ramek; 61 to 67 ze specyfikacji bez #%k7:!
 PARTS = (61, 200, 239, 495, 1007)
+FRAMES = (32, 64, 128, 256)  # bajtów w ramce, do wyboru dla nadawcy
+HEAD = 17  # tyle z ramki zajmuje adres wiadomości i numer części
 MAX_INFO = 256  # dłuższa ramka to próba: tylko radiem wprost
 MAX_PARTS = 90  # numer części musi zmieścić się w jednym znaku
 GAP = 5  # przerwa między częściami, żeby inni też mogli nadawać
@@ -70,8 +75,19 @@ def add_route(old, new):
     return ','.join(routes + [r for r in new.split(',') if r not in routes])
 
 
-def part_count(text, long=0):
-    return -(-len(text) // PARTS[long])
+def frame_parts(frame):
+    """(numer w PARTS, znaków treści w części) dla ramki o tylu bajtach."""
+    size = frame - HEAD
+    return next(i for i, most in enumerate(PARTS) if most >= size), size
+
+
+def part_count(text, size):
+    return -(-len(text) // size)
+
+
+def _shortest(long):
+    """Najkrótsza część, jaką nadawca dzieli treść przy tylu „+”."""
+    return PARTS[long - 1] + 1 if long else FRAMES[0] - HEAD
 
 
 def gap(long):
@@ -87,9 +103,9 @@ def ours(text):
     return bool(START.match(text) or TEXT.match(text) or OTHER.match(text))
 
 
-def text_frames(text, long):
+def text_frames(text, size):
     """Ile ramek zajmie skompresowany tekst razem z zapowiedzią; None, gdy się nie zmieści."""
-    parts = part_count(tekst.pack(text)[1], long)
+    parts = part_count(tekst.pack(text)[1], size)
     return parts + 1 if parts <= MAX_PARTS and len(text) <= tekst.MAX_CHARS else None
 
 
@@ -185,7 +201,7 @@ class Images(object):
 
     # --- nadawca ---
 
-    def send(self, chat, width, height, bits, via, levels=2, long=0, strong=False):
+    def send(self, chat, width, height, bits, via, levels=2, long=0, strong=False, size=None):
         now = time.time()
         if PARTS[long] > MAX_INFO:
             via = 'b'
@@ -193,13 +209,13 @@ class Images(object):
         title = _title(width, height, levels)
         return self._start(chat, title, now, {
             'w': width, 'h': height, 'codec': codec, 'levels': levels, 'via': via, 'crc': bitmap.checksum(width, height, bits, levels),
-            'parts': _parts(text, PARTS[long]), 'long': long, 'bits': base64.b64encode(bits).decode('ascii')})
+            'parts': _parts(text, size or PARTS[long]), 'long': long, 'bits': base64.b64encode(bits).decode('ascii')})
 
-    def send_text(self, chat, text, long):
+    def send_text(self, chat, text, long, size):
         codec, body = tekst.pack(text)
         return self._start(chat, text, time.time(), {
             'kind': 'tekst', 'size': len(text), 'codec': codec, 'via': 'b' if PARTS[long] > MAX_INFO else 'd',
-            'crc': tekst.checksum(text), 'parts': _parts(body, PARTS[long]), 'long': long, 'bits': None})
+            'crc': tekst.checksum(text), 'parts': _parts(body, size), 'long': long, 'bits': None})
 
     def _start(self, chat, title, now, image):
         peer, mine = split_chat(chat)
@@ -352,7 +368,7 @@ class Images(object):
             long, title = len(found.group(4) or ''), _title(width, height, levels)
             if not (all(bitmap.MIN_SIDE <= s <= bitmap.MAX_SIDE for s in (width, height))
                     and 1 <= count <= MAX_PARTS
-                    and (count - 1) * PARTS[long] < bitmap.max_text(width, height, levels)):
+                    and (count - 1) * _shortest(long) < bitmap.max_text(width, height, levels)):
                 return
             fresh = {'w': width, 'h': height, 'levels': levels}
         fresh.update(long=long, codec=codec, crc=crc)
