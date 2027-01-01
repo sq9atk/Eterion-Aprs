@@ -35,7 +35,7 @@ use[*|href="#i-slad"] { color: var(--slad); stroke: var(--slad); }
 /* kursor: łapka tam, gdzie się klika, tekstowy tylko tam, gdzie się pisze albo kopiuje treść; i tylko tam da się zaznaczać,
    więc klikanie po interfejsie nie podświetla napisów ani pustych miejsc */
 body { cursor: default; -webkit-user-select: none; -moz-user-select: none; user-select: none; }
-input, textarea, code, .raw, .odczyt, #console, #messages li div, #tab-station dd, #tab-station .note, #bulletins li > div, #query-answers li, #remote-log, #set-o-aprs { cursor: text; -webkit-user-select: text; -moz-user-select: text; user-select: text; }
+input, textarea, code, .raw, .odczyt, #console, #messages li div, #tab-station dd, #tab-station .note, #query-answers li, #remote-log, #set-o-aprs { cursor: text; -webkit-user-select: text; -moz-user-select: text; user-select: text; }
 a[href], select, summary, label.check, input[type=checkbox], input[type=radio], input[type=range], input[type=file] { cursor: pointer; }
 button:disabled, select:disabled, input:disabled { cursor: default; }
 /* nieaktywny główny guzik jest szary w każdym motywie, a nie bledszy w jego kolorze */
@@ -359,6 +359,11 @@ nav b { font-weight: normal; color: var(--dim); }
 #tab-station h2 .znak { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
 #tab-station h2 .via { display: flex; align-items: center; }
 #tab-station h2 .via svg { width: var(--i2); height: var(--i2); }
+/* długi tytuł biuletynu zawija się jak zwykły tekst, a ikonka stoi za ostatnim słowem. Jej środek jest w połowie
+   wysokości wielkich liter (7px przy piśmie 20px): od tego odchodzi pół ikonki i jej margines */
+#tab-station .same-ikonki { display: block; }
+#tab-station .same-ikonki .via { display: inline-block; vertical-align: 0; }
+#tab-station .same-ikonki .via svg { vertical-align: calc(7px * var(--t) - var(--i2) / 2 - 2px); }
 #tab-station h2 small { margin-left: auto; font: 700 calc(12px * var(--t))/1.2 "Barlow", "DejaVu Sans", sans-serif; text-align: center; white-space: pre-line; }
 .links { display: flex; margin: calc(12px * var(--s)) 0; }
 .links > * { flex: 1 1 auto; }  /* szerokość z napisu, żeby się nie łamał */
@@ -727,7 +732,8 @@ summary { cursor: pointer; }
 #composed li button:first-child { flex: 1; min-width: 0; padding: var(--wy) var(--wx); border: 0; border-radius: 0; background: none; color: inherit; text-align: left; overflow-wrap: break-word; word-break: break-word; }
 #composed li button[aria-pressed=true] { background: var(--mine); }
 #composed small { display: block; color: var(--dim); }
-#bulletins li { position: relative; padding: var(--wy) var(--wx); border-bottom: 1px solid var(--line); }
+#bulletins li { position: relative; padding: var(--wy) var(--wx); border-bottom: 1px solid var(--line); cursor: pointer; }
+#bulletins li:hover { background: var(--sel, var(--soft)); }
 #bulletins .name { display: inline-block; padding-right: calc(52px * var(--t)); }
 #bulletins button.del { position: absolute; top: 2px; right: 2px; }
 .mini #bulletins button.del { padding: 8px 14px; }  /* w telefonie łatwiej trafić w krzyżyk */

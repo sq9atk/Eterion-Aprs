@@ -7,6 +7,7 @@
   var $ = Pomoc.$, el = Pomoc.el, spin = Pomoc.spin, api = Pomoc.api, symbol = Pomoc.symbol, kmText = Pomoc.kmText, choice = Pomoc.choice;
   var twice = Pomoc.twice, failed = Pomoc.failed;
   var stations = Object.create(null), ownFrames = {}, frames = [], config = null, mapState = {}, clockShift = 0, tracksLoaded = false;
+  var openBulletin = null;  // biuletyn otwarty w panelu stacji: { dir, sender, slot }, bo `id` zmienia się przy każdej powtórce
   var selected = null, stationFrom = 'stations', tab = 'stations', picking = false;
   var remote = null, remoteMe = null, shownRemote = null, following = false, followed = '', toldView = '', viewTimer = 0;
   var beaconState = {}, version = null, build = 0, boot = null, bulletins = [];
@@ -560,6 +561,7 @@
       if (picking) pick(false);
     }
     tab = name;
+    if (name !== 'station') openBulletin = null;
     ['stations', 'station', 'weather', 'telemetry', 'chats', 'chat', 'beacons', 'bulletins', 'frames', 'compose', 'console', 'settings'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
     showHeight();
     if (name === 'settings' && from !== 'settings') scroller('settings').scrollTop = settingsTop;
@@ -1020,6 +1022,7 @@
     var before = selected;
     selected = name;
     picked = null;
+    if (openBulletin) { openBulletin = null; $('tab-station').textContent = ''; }
     if (tab !== 'station') stationFrom = tab === 'weather' || tab === 'telemetry' || tab === 'settings' || tab === 'chat' ? tab : 'stations';
     [before, name].forEach(function (n) { if (n) dirty.map[n] = dirty.map[n] || 1; });
     openTab('station');
@@ -1072,7 +1075,44 @@
     var s = station(name) || card;
     if (s.lat !== undefined) showOnMap(s, 12);
   }
+  function detailRow(dl, label, value) {
+    if (value) { dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', '', value)); }
+  }
+  // na zewnątrz: aprs.fi zna też obiekty, QRZ.com tylko znaki krótkofalarskie
+  function addLinks(box, s) {
+    var links = box.appendChild(el('div', 'links')), sign = baseCall(s.name);
+    if (s.lat !== undefined) {
+      var show = links.appendChild(el('button', '', Jezyk.t('Pokaż na mapie')));
+      show.onclick = function () { showOnMap(s, 13); };
+    }
+    function link(text, url) {
+      var a = links.appendChild(el('a', '', text));
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    link('aprs.fi', 'https://aprs.fi/#!call=a%2F' + encodeURIComponent(s.name));
+    if (/^(?=.*\d)(?=.*[A-Z])[A-Z0-9]{3,7}$/.test(sign)) link('QRZ.com', 'https://www.qrz.com/db/' + sign);
+  }
+  function blockButton(box, call) {
+    var hide = box.appendChild(el('button', '', Jezyk.t('Zablokuj {0}').replace('{0}', call)));
+    hide.style.margin = '12px 8px 0 0';
+    hide.onclick = function () { openBlocks(); block(call, true); };
+  }
+  function addFrames(box, rows) {
+    rows.forEach(function (f) {
+      var line = box.appendChild(el('code', 'raw' + (f.source === 'nadane' ? ' nadane' : '')));
+      if (f.audio) line.appendChild(decoders(f));
+      line.appendChild(el('span', 'when', clock(f.ts) + ' '));
+      line.title = SOURCE[f.source] || '';
+      if (f.source === 'nadane') line.appendChild(icon('nadane'));
+      line.appendChild(icon(f.source === 'nadane' ? sentWay(f) : f.source));
+      line.appendChild(Pomoc.frameCode(f.raw)).className = 'frame';
+      if (f.app) line.appendChild(el('div', '', Jezyk.t('Program') + ': ' + f.app));
+    });
+  }
   function drawDetails(rows) {
+    if (openBulletin) { drawBulletin(); return; }
     var s = picked ? fromFrame(picked) : station(selected), box = $('tab-station'), old = box.querySelector('.rows');
     box.textContent = '';
     var back = el('button', '', Jezyk.t('Powrót'));
@@ -1118,7 +1158,7 @@
       writeButton(box, s.sender, Jezyk.t('Wyślij depeszę do {0}').replace('{0}', s.sender));
     }
     var dl = el('dl');
-    function row(label, value) { if (value) { dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', '', value)); } }
+    function row(label, value) { detailRow(dl, label, value); }
     row(Jezyk.t('Status'), s.status);
     row(Jezyk.t('Program'), s.app);
     row(Jezyk.t('Odległość'), d && kmText(d.km) + ', ' + Jezyk.t('azymut') + ' ' + d.bearing + '°');
@@ -1131,21 +1171,8 @@
     row(Jezyk.t('Nadaje'), !object && s.sender !== s.name && s.sender);
     row(Jezyk.t('Ramki'), s.count && String(s.count));
     box.appendChild(dl);
-    // na zewnątrz: aprs.fi zna też obiekty, QRZ.com tylko znaki krótkofalarskie
-    var links = box.appendChild(el('div', 'links')), sign = baseCall(s.name);
-    if (s.lat !== undefined) {
-      var show = links.appendChild(el('button', '', Jezyk.t('Pokaż na mapie')));
-      show.onclick = function () { showOnMap(s, 13); };
-    }
-    function link(text, url) {
-      var a = links.appendChild(el('a', '', text));
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-    }
-    link('aprs.fi', 'https://aprs.fi/#!call=a%2F' + encodeURIComponent(s.name));
-    if (/^(?=.*\d)(?=.*[A-Z])[A-Z0-9]{3,7}$/.test(sign)) link('QRZ.com', 'https://www.qrz.com/db/' + sign);
-    var others = Object.keys(stations).filter(function (n) { return n !== s.name && baseCall(n) === sign; }).sort();
+    addLinks(box, s);
+    var sign = baseCall(s.name), others = Object.keys(stations).filter(function (n) { return n !== s.name && baseCall(n) === sign; }).sort();
     if (others.length) {
       box.appendChild(el('h3', '', Jezyk.t('Inne SSID tego znaku')));
       others.forEach(function (n) {
@@ -1158,12 +1185,7 @@
       });
     }
     var from = s.sender || s.name;
-    if (!s.own && from !== config.call) {
-      var hide = el('button', '', Jezyk.t('Zablokuj {0}').replace('{0}', from));
-      hide.style.margin = '12px 8px 0 0';
-      hide.onclick = function () { openBlocks(); block(from, true); };
-      box.appendChild(hide);
-    }
+    if (!s.own && from !== config.call) blockButton(box, from);
     if (rows) {
       old = el('div', 'rows');
       old.appendChild(el('h3', '', Jezyk.t(picked ? 'Ramka z tego punktu' : 'Ostatnie ramki')));
@@ -1172,16 +1194,7 @@
         clear.type = 'button';
         twice(clear, Jezyk.t('Na pewno wyczyścić?'), function (b) { api('/api/clear', { what: 'frames', name: of }).catch(failed(b)); });
       }
-      rows.forEach(function (f) {
-        var line = old.appendChild(el('code', 'raw' + (f.source === 'nadane' ? ' nadane' : '')));
-        if (f.audio) line.appendChild(decoders(f));
-        line.appendChild(el('span', 'when', clock(f.ts) + ' '));
-        line.title = SOURCE[f.source] || '';
-        if (f.source === 'nadane') line.appendChild(icon('nadane'));
-        line.appendChild(icon(f.source === 'nadane' ? sentWay(f) : f.source));
-        line.appendChild(Pomoc.frameCode(f.raw)).className = 'frame';
-        if (f.app) line.appendChild(el('div', '', Jezyk.t('Program') + ': ' + f.app));
-      });
+      addFrames(old, rows);
     }
     if (old) box.appendChild(old);
   }
@@ -1441,7 +1454,7 @@
     // stacja i rozmowa zależą od danych: zapisujemy ich listę, a znak osobno
     var at = listTab();
     sessionStorage.setItem('miejsce', JSON.stringify({ tab: at, open: open, top: scroller(at).scrollTop,
-      station: tab === 'station' ? selected : null, chat: tab === 'chat' ? depesze.peer() : null,
+      station: tab === 'station' ? selected : null, bulletin: openBulletin, chat: tab === 'chat' ? depesze.peer() : null,
       draft: $('chat-send').elements.text.value, writing: depesze.writing(), picture: !$('image-dialog').hidden, search: $('search').value,
       sizes: SIZES.filter(sizesOpen),
       packets: depesze.shownPackets(), query: zapytania.target() }));
@@ -1466,6 +1479,7 @@
     openTab(was.tab);
     setTimeout(function () { scroller(was.tab).scrollTop = was.top; }, 100);
     if (was.station && stations[was.station]) select(was.station);
+    if (was.bulletin) showBulletin(was.bulletin);
     if (was.chat) {
       depesze.open(was.chat);
       $('chat-send').elements.text.value = was.draft || '';
@@ -1582,30 +1596,113 @@
   var bulletinPaths = pathPicker(bulletinForm.path.parentNode, bulletinForm.path);
   function bulletinWays() { return ['radio', 'aprsis'].filter(function (way) { return bulletinForm[way].checked; }); }
   bulletinForm.radio.onchange = function () { bulletinForm.path.disabled = !this.checked; };  // net idzie bez ścieżki
+  // mój bez wybranej drogi idzie wszystkimi, które są włączone; `source` to wtedy główna z nich
+  function addBulletinWays(title, b) {
+    var mine = b.dir === 'out', way = b.ways || b.source, both = mine && !b.ways && config && config.aprsis.enabled;
+    if (way === 'radio') title.appendChild(via('eter', 'radio', mine ? Jezyk.t('Nadawany w eter') : Jezyk.t('Odebrany z eteru')));
+    if (way === 'aprsis' || both) title.appendChild(via('net', 'aprsis', mine ? Jezyk.t('Nadawany przez internet') : Jezyk.t('Odebrany z internetu')));
+  }
+  function bulletinState(b) {
+    if (b.dir !== 'out') return ago(b.ts);
+    if (!b.left) return Jezyk.t('zakończony') + ', ' + ago(b.ts);
+    if (b.due <= now()) return Jezyk.t('czeka na nadanie');
+    return Jezyk.t('nadano {0}, zostało nadań: {1}, następne o {2}').replace('{0}', ago(b.ts)).replace('{1}', b.left).replace('{2}', clock(b.due).slice(0, 5));
+  }
+  function addStop(box, b) {
+    if (b.dir !== 'out' || !b.left) return;
+    var stop = box.appendChild(el('button', '', Jezyk.t('Przerwij')));
+    stop.onclick = function () { stop.disabled = true; api('/api/bulletin', { action: 'stop', id: b.id }); };
+  }
+
+  // Szczegóły biuletynu stoją w panelu stacji: ten sam układ, a do tego dane stacji, która go nadała
+  function showBulletin(b) {
+    var was = selected;
+    selected = picked = null;
+    if (was) dirty.map[was] = 1;
+    stationFrom = 'bulletins';
+    openBulletin = { dir: b.dir, sender: b.sender, slot: b.slot };
+    openTab('station');
+    drawBulletin();
+    scroller('station').scrollTop = 0;
+    loadBulletin();
+  }
+  function isOpen(b) { return !!openBulletin && b.dir === openBulletin.dir && b.sender === openBulletin.sender && b.slot === openBulletin.slot; }
+  function loadBulletin() {
+    var b = bulletins.filter(isOpen)[0];
+    if (!b) { drawBulletin(); return; }
+    api('/api/bulletin-frames/' + b.id).then(function (data) { if (isOpen(b)) drawBulletin(data); }, function () { if (isOpen(b)) drawBulletin(); });
+  }
+  function bulletinKind(slot) {
+    if (/^[A-Z]/.test(slot)) return Jezyk.t('ogłoszenie');
+    return slot.length > 1 ? Jezyk.t('dla grupy {0}').replace('{0}', slot.slice(1)) : Jezyk.t('ogólny');
+  }
+  function drawBulletin(data) {
+    var b = bulletins.filter(isOpen)[0], box = $('tab-station');
+    box.textContent = '';
+    box.appendChild(el('button', '', Jezyk.t('Powrót'))).onclick = function () { openTab('bulletins'); };
+    if (!b) { box.appendChild(el('p', 'empty', Jezyk.t('Tego biuletynu już nie ma na liście.'))); return; }
+    var mine = b.dir === 'out', s = station(b.sender), d = s && distance(s), state = bulletinState(b);
+    var head = box.appendChild(el('div', 'head')), h = head.appendChild(el('h2'));
+    if (s) h.appendChild(symbol(s.symbol));
+    addBulletinWays(h.appendChild(el('span', 'znak same-ikonki', b.sender + ', ' + Jezyk.t('nr') + ' ' + b.slot)), b);
+    farText(h.appendChild(el('small')), d, (d ? '\n' : '') + stamp(b.ts).slice(0, -3));
+    if (s && s.lat !== undefined) h.appendChild(flag(s)).onclick = function () { showOnMap(s, 13); };
+    head.appendChild(el('p', 'note', b.text));
+    head.appendChild(el('p', '', mine ? state : state + ', ' + howHeard({ heard: { radio: b.source === 'radio' }, direct: b.path.indexOf('*') < 0 })));
+
+    var top = box.appendChild(el('div', 'akcje'));
+    if (!mine) {
+      writeButton(top, b.sender);
+      top.appendChild(el('button', 'ask-top', Jezyk.t('Odpytaj'))).onclick = function () { zapytania.open(b.sender); };
+    }
+    addStop(top, b);
+    if (s) top.appendChild(el('button', 'ask-top', Jezyk.t('Szczegóły stacji {0}').replace('{0}', b.sender))).onclick = function () { select(b.sender); };
+
+    var dl = box.appendChild(el('dl'));
+    function row(label, value) { detailRow(dl, label, value); }
+    row(Jezyk.t('Rodzaj'), bulletinKind(b.slot));
+    row(Jezyk.t('Powtórki'), mine && b.every && Jezyk.t('co {0} min').replace('{0}', b.every));
+    row(Jezyk.t('Ścieżka'), b.ways !== 'aprsis' && (b.path || Jezyk.t('brak')));
+    row(Jezyk.t('Ramki'), data && data.count && String(data.count));
+    row(Jezyk.t('Pierwsza ramka'), data && data.first && stamp(data.first));
+    row(Jezyk.t('Program'), s && s.app);
+    row(Jezyk.t('Odległość'), d && kmText(d.km) + ', ' + Jezyk.t('azymut') + ' ' + d.bearing + '°');
+    row(Jezyk.t('Pozycja'), s && s.lat !== undefined && s.lat.toFixed(5) + ', ' + s.lon.toFixed(5));
+    addLinks(box, s || { name: b.sender });
+
+    if (!mine) blockButton(box, b.sender);
+    var remove = box.appendChild(el('button', '', Jezyk.t('Usuń biuletyn')));
+    remove.style.margin = '12px 8px 0 0';
+    twice(remove, Jezyk.t('Na pewno?'), function (x) {
+      api('/api/bulletin', { action: 'delete', id: b.id }).then(function () { if (isOpen(b)) openTab('bulletins'); }).catch(failed(x));
+    });
+    if (!data) return;
+    var rows = box.appendChild(el('div', 'rows'));
+    rows.appendChild(el('h3', '', Jezyk.t('Ostatnie ramki')));
+    if (data.frames.length) addFrames(rows, data.frames);
+    else rows.appendChild(el('p', 'empty', Jezyk.t('Tych ramek nie ma już w dzienniku.')));
+  }
   function drawBulletins(rows) {
     bulletins = rows || bulletins;
     var unread = bulletins.filter(function (b) { return b.unread; }).length;
     $('bulletins-unread').hidden = !unread;
     $('bulletins-unread').textContent = unread;
+    if (openBulletin) loadBulletin();
     if (tab !== 'bulletins') return;
     readBulletins();
     var box = document.createDocumentFragment();
     bulletins.forEach(function (b) {
-      var li = el('li'), mine = b.dir === 'out', state = ago(b.ts);
+      var li = el('li'), mine = b.dir === 'out', state = bulletinState(b);
+      li.tabIndex = 0;
+      li.title = Jezyk.t('Szczegóły biuletynu');
+      li.onclick = function (e) { if (!e.target.closest('button')) showBulletin(b); };
+      li.onkeydown = function (e) { if (e.key === 'Enter' && e.target === li) showBulletin(b); };
       var title = li.appendChild(el('span', 'name ' + (mine ? 'nadane' : b.source), (mine ? Jezyk.t('Ty') : b.sender) + ', ' + Jezyk.t('nr') + ' ' + b.slot));
-      // mój bez wybranej drogi idzie wszystkimi, które są włączone; `source` to wtedy główna z nich
-      var way = b.ways || b.source, both = mine && !b.ways && config && config.aprsis.enabled;
-      if (way === 'radio') title.appendChild(via('eter', 'radio', mine ? Jezyk.t('Nadawany w eter') : Jezyk.t('Odebrany z eteru')));
-      if (way === 'aprsis' || both) title.appendChild(via('net', 'aprsis', mine ? Jezyk.t('Nadawany przez internet') : Jezyk.t('Odebrany z internetu')));
+      addBulletinWays(title, b);
       li.appendChild(el('div', '', b.text));
-      if (mine) state = !b.left ? Jezyk.t('zakończony') + ', ' + state : b.due <= now() ? Jezyk.t('czeka na nadanie') : Jezyk.t('nadano {0}, zostało nadań: {1}, następne o {2}').replace('{0}', state).replace('{1}', b.left).replace('{2}', clock(b.due).slice(0, 5));
       if (b.ways !== 'aprsis') state += ', ' + Jezyk.t('ścieżka') + ': ' + (b.path || Jezyk.t('brak'));
       var small = el('small', '', state + ' ');
-      if (mine && b.left) {
-        var stop = el('button', '', Jezyk.t('Przerwij'));
-        stop.onclick = function () { stop.disabled = true; api('/api/bulletin', { action: 'stop', id: b.id }); };
-        small.appendChild(stop);
-      }
+      addStop(small, b);
       li.appendChild(small);
       li.appendChild(Pomoc.cross('biuletyn ' + [b.dir, b.sender, b.slot, b.text].join(' '),
         mine && b.left ? Jezyk.t('Usuń biuletyn i przestań go nadawać') : Jezyk.t('Usuń biuletyn'),
@@ -1654,7 +1751,7 @@
     if (!remoteMe || viewTimer) return;
     viewTimer = setTimeout(function () {
       viewTimer = 0;
-      var c = map.getCenter(), data = JSON.stringify({ tab: tab, name: tab === 'station' ? selected : tab === 'chat' ? depesze.peer() : null,
+      var c = map.getCenter(), data = JSON.stringify({ tab: openBulletin ? 'bulletins' : tab, name: tab === 'station' ? selected : tab === 'chat' ? depesze.peer() : null,
         map: [+c.lat.toFixed(5), +c.lng.toFixed(5), map.getZoom()] });
       if (data === toldView) return;
       toldView = data;

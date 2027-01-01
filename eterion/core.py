@@ -675,6 +675,15 @@ class Engine(object):
         with self.lock:
             self.bulletins.stop(bulletin_id)
 
+    def bulletin_frames(self, bulletin_id):
+        """Ramki biuletynu od najnowszej (najwyżej 50), ile ich jest razem i czas pierwszej."""
+        row = self.store.bulletin(int(bulletin_id)) if str(bulletin_id).isdigit() else None
+        if not row:
+            raise cfg.ConfigError('Nie ma takiego biuletynu')
+        head = ':{:<9}:'.format('BLN' + row['slot'])
+        found = [f for f in self.store.frames(1000, row['sender']) if head in f['raw'] and row['text'] in f['raw'].partition(head)[2]]
+        return {'frames': found[:50], 'count': len(found), 'first': found[-1]['ts'] if found else None}
+
     def bulletins_read(self):
         with self.lock:
             self.bulletins.read()

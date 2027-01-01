@@ -148,6 +148,22 @@ class Paths(unittest.TestCase):
         self.engine.bulletin_stop(rows[0]['id'])  # cudzego nie da się ruszyć
         self.assertEqual(self.store.bulletins(), rows)
 
+    def test_ramki_biuletynu(self):
+        self.hear('WIDE1-1', ':BLN3KLUB :Zjazd')
+        self.hear('WIDE1-1', ':BLN3     :Zjazd')  # inny numer
+        self.hear('WIDE1-1', ':BLN3KLUB :Zjazd odwołany')
+        self.hear('SR9A*', ':BLN3KLUB :Zjazd odwołany')
+        row = [r for r in self.store.bulletins() if r['slot'] == '3KLUB'][0]
+        out = self.engine.bulletin_frames(str(row['id']))
+        self.assertEqual([f['raw'].split(',')[1].split(':')[0] for f in out['frames']], ['SR9A*', 'WIDE1-1'])
+        self.assertEqual((out['count'], out['first']), (2, out['frames'][-1]['ts']))
+        self.engine.bulletin_send('1', 'nasz', '')
+        self.engine.bulletins.tick(time.time() + 1)
+        mine = [r for r in self.store.bulletins() if r['dir'] == 'out'][0]
+        self.assertEqual([f['source'] for f in self.engine.bulletin_frames(mine['id'])['frames']], ['nadane'])
+        for bad in ('999', 'x', ''):
+            self.assertRaises(config.ConfigError, self.engine.bulletin_frames, bad)
+
     def test_nieprzeczytany_biuletyn(self):
         def unread():
             return [r['unread'] for r in self.store.bulletins()]
