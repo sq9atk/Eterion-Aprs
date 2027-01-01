@@ -104,26 +104,25 @@ class BeaconPartsTest(unittest.TestCase):
         self.assertEqual((self.last(self.a, PEER)['image']['left'], self.last(self.a, PEER + '>' + BEACON)['image']['left']), (2, 1))
 
     def test_beacon_nie_odbiera(self):
-        for extra in ({'messages': False}, {'enabled': False}):
-            self.beacon(self.a, BEACON, **extra)
-            self.b.image_send(BEACON, picture())
-            self.run_for(20)
-            self.assertEqual(self.a.store.chats(), [])
-            with self.assertRaises(config.ConfigError):
-                self.a.image_send(PEER + '>' + BEACON, picture())
+        self.beacon(self.a, BEACON, messages=False)
+        self.b.image_send(BEACON, picture())
+        self.run_for(20)
+        self.assertEqual(self.a.store.chats(), [])
+        with self.assertRaises(config.ConfigError):
+            self.a.image_send(PEER + '>' + BEACON, picture())
         self.assertEqual(self.texts(STATION), [])
 
-    def test_beacon_wylaczony_w_trakcie(self):
+    def test_odbior_wylaczony_w_trakcie(self):
         self.a.image_send(PEER + '>' + BEACON, picture(noise=.05))
         self.run_for(12)
-        self.beacon(self.a, BEACON, enabled=False)
+        self.beacon(self.a, BEACON, messages=False)
         count = len(self.texts(STATION))
         self.a.image_send(PEER, picture())  # rozmowa stacji idzie dalej
         self.run_for(200)
         self.assertEqual(self.last(self.a, PEER)['state'], 'potwierdzono')
         self.assertEqual(set(f.src for _, who, f in self.log[count:] if who == STATION and f.src != BEACON), {STATION})
         row = self.last(self.a, PEER + '>' + BEACON)
-        with self.assertRaisesRegex(config.ConfigError, 'włącz beacon'):
+        with self.assertRaisesRegex(config.ConfigError, 'zaznacz przy beaconie'):
             self.a.chat_action('push', message_id=row['id'])
         self.run_for(1900)
         self.assertEqual(self.last(self.a, PEER + '>' + BEACON)['state'], 'brak')

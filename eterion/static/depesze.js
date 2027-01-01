@@ -22,7 +22,7 @@ window.Depesze = function (app) {
   // mój znak, na który ten program przyjmuje depesze: jak `message_calls` w core.py
   function receives(call) {
     var config = app.config();
-    return call === config.call || config.beacons.some(function (b) { return b.call === call && b.enabled && b.messages; });
+    return call === config.call || config.beacons.some(function (b) { return b.call === call && b.messages; });
   }
   // mój beacon (znak inny niż stacji) jest zawsze czerwony; `node` to zamiast samego napisu np. odnośnik
   function sign(call, node) {
@@ -95,7 +95,7 @@ window.Depesze = function (app) {
   // „Pisz jako”: znak stacji i beacony, które odbierają depesze
   function fillSender(from, peer) {
     var config = app.config(), calls = [config.call], chosen = from.value || config.call;
-    config.beacons.forEach(function (b) { if (b.enabled && b.messages && b.call !== peer && calls.indexOf(b.call) < 0) calls.push(b.call); });
+    config.beacons.forEach(function (b) { if (b.messages && b.call !== peer && calls.indexOf(b.call) < 0) calls.push(b.call); });
     from.textContent = '';
     calls.forEach(function (call) { from.appendChild(el('option', '', call === config.call ? call : call + ' beacon')).value = call; });
     from.value = calls.indexOf(chosen) < 0 ? config.call : chosen;

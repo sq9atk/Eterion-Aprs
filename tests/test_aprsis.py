@@ -163,6 +163,9 @@ class AprsIsSendTest(unittest.TestCase):
         self.assertEqual(self.server.data, b'')  # głównym logowaniem cudzy znak nie wychodzi
         engine.config['beacons'][0]['enabled'] = False
         engine._start_beacon_links()
+        self.assertEqual(list(engine.beacon_links), ['SR9WX'])  # wyłączony dalej odbiera depesze
+        engine.config['beacons'][0]['messages'] = False
+        engine._start_beacon_links()
         self.assertEqual(engine.beacon_links, {})
 
     def test_beacon_with_foreign_call_refused(self):

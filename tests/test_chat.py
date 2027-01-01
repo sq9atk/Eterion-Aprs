@@ -328,12 +328,20 @@ class BeaconMessageTest(unittest.TestCase):
         self.hear(':SP3ABC-5 :ack' + number)
         self.assertEqual(self.engine.store.messages('SQ9XYZ>SP3ABC-5')[-1]['state'], 'potwierdzono')
 
-    def test_ignored_when_unticked_or_beacon_off(self):
-        for extra in ({'messages': False}, {'enabled': False}):
-            self.beacons(**extra)
-            self.hear(':SP3ABC-5 :cześć{7')
-            self.assertEqual(self.engine.store.messages('SQ9XYZ'), [])
-            self.assertEqual(self.link.out, [])
+    def test_ignored_when_unticked(self):
+        self.beacons(messages=False)
+        self.hear(':SP3ABC-5 :cześć{7')
+        self.assertEqual(self.engine.store.chats(), [])
+        self.assertEqual(self.link.out, [])
+
+    def test_disabled_beacon_still_receives_and_answers(self):
+        self.beacons(enabled=False)
+        self.hear(':SP3ABC-5 :cześć{7')
+        self.assertEqual(self.engine.store.messages('SQ9XYZ>SP3ABC-5')[0]['text'], 'cześć')
+        self.engine.chat_send('SQ9XYZ>SP3ABC-5', 'hej')
+        self.run_for(600)
+        self.assertEqual(self.link.out[0].info.decode(), ':SQ9XYZ   :ack7')
+        self.assertTrue(all(f.src == 'SP3ABC-5' and f.info.startswith(b':SQ9XYZ') for f in self.link.out), self.link.out)  # bez pozycji
 
     def test_between_own_calls(self):
         self.beacons()

@@ -161,7 +161,7 @@ class Engine(object):
         c, wanted = self.config, {}
         if c['aprsis']['enabled'] and c['transmit']:
             for b in c['beacons']:
-                if b['enabled'] and b['net'] and b['passcode']:
+                if (b['enabled'] or b['messages']) and b['net'] and b['passcode']:
                     wanted[cfg.base(b['call'])] = (c['aprsis']['host'], c['aprsis']['port'], cfg.base(b['call']), b['passcode'])
         for call, link in list(self.beacon_links.items()):
             if wanted.get(call) != link.args:
@@ -423,8 +423,9 @@ class Engine(object):
         return set([self.config['call']] + [b['call'] for b in self.config['beacons']]) - {''}
 
     def message_calls(self):
-        """Znaki, na które przyjmujemy depesze: stacji i włączonych beaconów z „Odbieraj depesze”."""
-        return set([self.config['call']] + [b['call'] for b in self.config['beacons'] if b['enabled'] and b['messages']]) - {''}
+        """Znaki, na które przyjmujemy depesze: stacji i beaconów z „Odbieraj depesze”, także wyłączonych
+        (pozycję takiego znaku może nadawać inny program)."""
+        return set([self.config['call']] + [b['call'] for b in self.config['beacons'] if b['messages']]) - {''}
 
     def _own_frames(self):
         """Ostatnia ramka każdego mojego znaku: moje ramki nie są stacjami, a dymek ma pokazać ich czas i ścieżkę."""
@@ -1113,7 +1114,7 @@ class Engine(object):
         if mine == self.config['call']:
             mine = ''
         if sending and mine and mine not in self.message_calls():
-            raise cfg.ConfigError('Tym znakiem nie można pisać: włącz beacon i „Odbieraj depesze”')
+            raise cfg.ConfigError('Tym znakiem nie można pisać: zaznacz przy beaconie „Odbieraj depesze”')
         return chat_key(peer, mine), peer
 
     def _peer(self, peer):
