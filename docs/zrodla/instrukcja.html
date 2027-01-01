@@ -48,7 +48,8 @@
 <li><b>Długość ramki</b> obrazków i kompresji: 32, 64, 128 albo 256 bajtów.</li>
 <li><b>Mapa</b>: ostra przy każdym powiększeniu, czytelniejsza siatka lokatorów, podziałka z okrągłymi liczbami.</li>
 <li><b>Ustawienia</b>: wszystko czeka na „Zapisz” na dole swojej sekcji.</li>
-<li><b>Stacje</b>: szukanie na liście, obok wyboru czasu.</li>
+<li><b>Stacje</b>: szukanie na liście, obok wyboru czasu, całymi znakami; fragment z gwiazdką.</li>
+<li><b>Meteo</b>: historia pogody każdej stacji z ostatniej doby.</li>
 <li><b>Wygląd</b>: motyw „APRSdroid jasny”, stałe kolory ikonek eteru i netu, prostsze ustawienia wielkości.</li>
 <li><b>Dostęp zdalny</b>: https, a przy dwóch portach każdy wpuszcza tylko ze swojej strony.</li>
 </ul>
@@ -200,8 +201,8 @@ KISSPORT 8001</pre>
 <p>Czerwona <b>chorągiewka</b> przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Ustawienia → Flood) przenosi mapę na tę stację, a lista zostaje otwarta.</p>
 <p>Gwiazdka w ścieżce, np. <code>SR9DEM*</code>, oznacza digi, które ramkę powtórzyło. <b>Powrót</b> wraca do listy.</p>
 <h2>Szukanie</h2>
-<figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Wyszukiwanie po fragmencie znaku na liście stacji.</figcaption></figure>
-<p>Wpisz znak lub jego fragment w polu <b>Szukaj</b> nad listą stacji: na liście zostają tylko pasujące. Gwiazdka zastępuje dowolne znaki, np. <code>SP3*-7</code>. Pole filtruje tylko tę listę, mapa się nie zmienia.</p>
+<figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Wyszukiwanie po początku znaku, z gwiazdką.</figcaption></figure>
+<p>Wpisz znak w polu <b>Szukaj</b> nad listą stacji: na liście zostają tylko pasujące. Szukane są całe słowa: <code>SR9WX</code> znajdzie SR9WX i SR9WX-5, ale nie SR9WXY. Gwiazdka zastępuje dowolne znaki, np. <code>SR9*</code> albo <code>SP3*-7</code>. Pole filtruje tylko tę listę, mapa się nie zmienia.</p>
 <h2>Rodzaje map (Ustawienia → Mapa - wygląd)</h2>
 <div class="blok"><figure class="prawo niski"><img src="{{ZRZUTY}}/u-mapa-wyglad.jpg"><figcaption>Ustawienia: Mapa - wygląd.</figcaption></figure>
 <table class="obok">
@@ -342,7 +343,7 @@ KISSPORT 8001</pre>
 <p>Otwórz Eteriona w telefonie przez <b>https</b> (rozdział „Serwer i interfejs”, część „Dostęp zdalny”) i w oknie beacona zaznacz <b>Czytaj lokalizację z tej przeglądarki</b>. Beacon jedzie wtedy razem z telefonem i rysuje ślad na mapie. W ruchu nadaje częściej, zwłaszcza po skręcie (przez radio najczęściej co 60 sekund, przez net co 30), a na postoju w zwykłym odstępie. Strona musi być otwarta na ekranie; na ten czas telefon nie gasi ekranu. Na liście beaconów jest wtedy ikonka GPS, a gdy telefon milczy ponad 30 sekund, szarzeje. Wskazanie pozycji na mapce odłącza beacon od telefonu, chyba że lokalizację podaje właśnie inne urządzenie.</p>
 <h2>Kilka beaconów</h2>
 <p>W zakładce <b>Beacony</b> przyciskiem <b>Utwórz nowy beacon</b> dodasz następne, np. dla urządzeń w domu; na liście mieści się 11. Każdy ma własny znak z SSID (ten sam nie może być na liście dwa razy), ikonę, opis, ścieżkę, wybór <b>eter</b> i <b>net</b>, pozycję wskazaną na mapce, odstęp od 10 minut i włącznik. Ramka wychodzi z tym znakiem jako nadawcą, pierwsza około 30 sekund po włączeniu; potrzebne jest włączone nadawanie. Beacon z innym znakiem niż Twój idzie przez <b>net</b> tylko z passcode tego znaku; pole pojawia się w okienku beacona po wpisaniu znaku. Na liście ikonka z kreskami pokazuje wysłane ramki.</p>
-<p><b>Depesze na znak beacona:</b> przy włączonym beaconie z zaznaczonym <b>Odbieraj depesze</b> (domyślnie) wiadomości wysłane na jego znak trafiają do Twoich rozmów, z dopiskiem, na który znak przyszły. Potwierdzenie i Twoja odpowiedź wychodzą z tego znaku. Obrazki i kompresja tekstu działają tak samo jak przy znaku stacji. Znak nadawcy („Pisz jako”) wybierasz w okienku <b>Nowa depesza</b>; na początku jest to zawsze znak stacji. Depesza między własnymi znakami idzie w sieć jak każda inna i od razu pokazuje się jako odebrana. Przez internet beacon z innym SSID odbiera dopiero po pierwszym nadaniu.</p>
+<p><b>Depesze na znak beacona:</b> przy beaconie z zaznaczonym <b>Odbieraj depesze</b> (domyślnie) wiadomości wysłane na jego znak trafiają do Twoich rozmów, z dopiskiem, na który znak przyszły. Potwierdzenie i Twoja odpowiedź wychodzą z tego znaku. Obrazki i kompresja tekstu działają tak samo jak przy znaku stacji. Działa to także przy wyłączonym beaconie, np. gdy pozycję tego znaku nadaje inny program. Znak nadawcy („Pisz jako”) wybierasz w okienku <b>Nowa depesza</b>; na początku jest to zawsze znak stacji. Depesza między własnymi znakami idzie w sieć jak każda inna i od razu pokazuje się jako odebrana. Przez internet beacon z innym SSID odbiera dopiero po pierwszym nadaniu.</p>
 <figure class="sredni"><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>Okno beacona.</figcaption></figure>
 <h2>Dwie osobne ścieżki</h2>
 <p>Ścieżka beacona dotyczy tylko beacona. Druga ścieżka (<b>Ustawienia → Radio (Direwolf)</b>) obowiązuje depesze, biuletyny i zapytania. Rozmowa może mieć jeszcze własną.</p>
@@ -400,13 +401,13 @@ KISSPORT 8001</pre>
 <h1>Meteo, Telemetria, Ramki, Kreator, Monitor</h1>
 <h2>Meteo i Telemetria</h2>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/meteo.jpg"><figcaption>Meteo: ostatnie raporty stacji pogodowych.</figcaption></figure><figure><img src="{{ZRZUTY}}/telemetria.jpg"><figcaption>Telemetria: ostatnie odczyty.</figcaption></figure></div>
-<p><b>Meteo</b> pokazuje temperaturę, wilgotność, ciśnienie, wiatr z porywami i opady. <b>Telemetria</b> to odczyty z ramek <code>T#</code> i z komentarzy pozycji. Nazwy kanałów, jednostki i przeliczniki pojawiają się po odebraniu od stacji ramek <code>PARM</code>, <code>UNIT</code>, <code>EQNS</code> i <code>BITS</code>; do tego czasu widać surowe liczby.</p>
-<p>W obu zakładkach pole u góry szuka w treści (gwiazdka zastępuje dowolne znaki), a lista obok wybiera, z jakiego czasu pokazywać raporty.</p>
+<p><b>Meteo</b> pokazuje temperaturę, wilgotność, ciśnienie, wiatr z porywami i opady. <b>Historia pogody</b> pod stacją rozwija jej starsze raporty z ostatniej doby, najwyżej jeden na 5 minut; ta sama lista jest w szczegółach stacji. <b>Telemetria</b> to odczyty z ramek <code>T#</code> i z komentarzy pozycji. Nazwy kanałów, jednostki i przeliczniki pojawiają się po odebraniu od stacji ramek <code>PARM</code>, <code>UNIT</code>, <code>EQNS</code> i <code>BITS</code>; do tego czasu widać surowe liczby.</p>
+<p>W obu zakładkach pole u góry szuka w treści całych słów (gwiazdka zastępuje dowolne znaki), a lista obok wybiera, z jakiego czasu pokazywać raporty.</p>
 <h2>Ramki</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/ramki.jpg"><figcaption>Zakładka Ramki.</figcaption></figure>
 <p>Wszystkie odebrane i nadane ramki: kto, kiedy, jaką ścieżką, jakim programem i w surowej postaci.</p>
-<p>Pole u góry szuka w całej treści ramek; gwiazdka zastępuje dowolne znaki, np. <code>WIDE2*:!</code>.</p>
+<p>Pole u góry szuka całych słów w treści ramek; gwiazdka zastępuje dowolne znaki, np. <code>WIDE2*:!</code>.</p>
 <p>Filtry pod nim ukrywają źródło (eter, net, nadane) albo rodzaj: pozycje, obiekty, pogodę, depesze, biuletyny, statusy, telemetrię, inne. Ten sam filtr decyduje o dźwięku odebranej ramki.</p>
 <p><b>Wyczyść</b> czyści tylko listę. <b>Usuń starsze niż 7 dni</b> zostawia ostatni tydzień. <b>Usuń z dysku</b> kasuje wszystkie zapisane ramki z bazy i z dziennika i zwalnia miejsce; ustawienia, rozmowy, stacje i ślady zostają.</p>
 <p>Klocki przy ramce z radia to dekodery Direwolfa, od lewej dla coraz słabszego tonu 2200 Hz. Zielony odebrał ramkę bez błędu, żółty po drobnej naprawie, pomarańczowy po większej, szary nic. Dużo zielonych to odbiór z zapasem, jeden to odbiór na styk. Poziom audio jest w dymku. Klocki są tylko wtedy, gdy Direwolf działa na tym samym komputerze co program i pisze do <code>~/.eterion/direwolf.log</code>.</p>

@@ -48,7 +48,8 @@
 <li><b>Frame length</b> of images and compression: 32, 64, 128 or 256 bytes.</li>
 <li><b>Map</b>: sharp at every zoom, a clearer locator grid and a scale bar with round numbers.</li>
 <li><b>Settings</b>: everything waits for “Save” at the bottom of its section.</li>
-<li><b>Stations</b>: search in the list, next to the time range.</li>
+<li><b>Stations</b>: search in the list, next to the time range, by whole callsigns; use an asterisk for a part.</li>
+<li><b>Weather</b>: weather history of each station from the last 24 hours.</li>
 <li><b>Appearance</b>: the “APRSdroid light” theme, fixed colours of the radio and net icons, simpler size settings.</li>
 <li><b>Remote access</b>: https, and with two ports each admits only its own side.</li>
 </ul>
@@ -200,8 +201,8 @@ KISSPORT 8001</pre>
 <p>The red <b>flag</b> next to a list row (Stations, Weather, Telemetry, Frames, Settings → Flood) moves the map to that station, and the list stays open.</p>
 <p>An asterisk in the path, e.g. <code>SR9DEM*</code>, marks a digi that repeated the frame. <b>Back</b> returns to the list.</p>
 <h2>Search</h2>
-<figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Searching by part of a callsign in the station list.</figcaption></figure>
-<p>Type a callsign or part of it in the <b>Search</b> field above the station list: only the matching ones stay in the list. An asterisk stands for any characters, e.g. <code>SP3*-7</code>. The field filters only this list; the map does not change.</p>
+<figure class="prawo"><img src="{{ZRZUTY}}/szukanie.jpg"><figcaption>Searching by the beginning of a callsign, with an asterisk.</figcaption></figure>
+<p>Type a callsign in the <b>Search</b> field above the station list: only the matching ones stay in the list. Whole words are searched: <code>SR9WX</code> finds SR9WX and SR9WX-5, but not SR9WXY. An asterisk stands for any characters, e.g. <code>SR9*</code> or <code>SP3*-7</code>. The field filters only this list; the map does not change.</p>
 <h2>Map types (Settings → Map - appearance)</h2>
 <div class="blok"><figure class="prawo niski"><img src="{{ZRZUTY}}/u-mapa-wyglad.jpg"><figcaption>Settings: Map - appearance.</figcaption></figure>
 <table class="obok">
@@ -342,7 +343,7 @@ KISSPORT 8001</pre>
 <p>Open Eterion on the phone over <b>https</b> (chapter “Server and interface”, “Remote access”) and tick <b>Read the location from this browser</b> in the beacon window. The beacon then moves with the phone and draws a track on the map. On the move it transmits more often, especially after a turn (by radio at most every 60 seconds, over net every 30), and when standing still at the usual interval. The page must be open on the screen; meanwhile the phone does not turn its screen off. The beacon list then shows a GPS icon, which turns grey when the phone has been silent for over 30 seconds. Picking a position on the small map disconnects the beacon from the phone, unless another device is giving the location at that moment.</p>
 <h2>Several beacons</h2>
 <p>In the <b>Beacons</b> tab the <b>Create new beacon</b> button adds more, e.g. for devices at home; the list holds 11. Each has its own callsign with SSID (the same one cannot be in the list twice), icon, description, path, <b>radio</b> and <b>net</b> choice, position picked on a small map, interval from 10 minutes and an on/off switch. The frame goes out with that callsign as the sender, the first about 30 seconds after enabling; transmitting must be enabled. A beacon with a callsign other than yours goes over <b>net</b> only with the passcode of that callsign; the field appears in the beacon window once you enter the callsign. In the list, the icon with lines shows the sent frames.</p>
-<p><b>Messages to a beacon callsign:</b> while a beacon is enabled and has <b>Receive messages</b> ticked (the default), messages sent to its callsign arrive in your conversations, marked with the callsign they were sent to. The confirmation and your reply go out with that callsign. Pictures and text compression work the same as with the station call sign. You choose the sending callsign (<b>Write as</b>) in the <b>New message</b> window; at first it is always the station callsign. A message between your own callsigns is sent like any other and shows up as received at once. Over the internet a beacon with another SSID receives only after its first transmission.</p>
+<p><b>Messages to a beacon callsign:</b> while a beacon has <b>Receive messages</b> ticked (the default), messages sent to its callsign arrive in your conversations, marked with the callsign they were sent to. The confirmation and your reply go out with that callsign. Pictures and text compression work the same as with the station call sign. This also works while the beacon is disabled, e.g. when another program transmits the position of that callsign. You choose the sending callsign (<b>Write as</b>) in the <b>New message</b> window; at first it is always the station callsign. A message between your own callsigns is sent like any other and shows up as received at once. Over the internet a beacon with another SSID receives only after its first transmission.</p>
 <figure class="sredni"><img src="{{ZRZUTY}}/beacon-okno.jpg"><figcaption>The beacon window.</figcaption></figure>
 <h2>Two separate paths</h2>
 <p>The beacon path applies only to the beacon. The second path (<b>Settings → Radio (Direwolf)</b>) is used for messages, bulletins and queries. A conversation can also have its own.</p>
@@ -400,13 +401,13 @@ KISSPORT 8001</pre>
 <h1>Weather, Telemetry, Frames, Composer, Monitor</h1>
 <h2>Weather and Telemetry</h2>
 <div class="rzad"><figure><img src="{{ZRZUTY}}/meteo.jpg"><figcaption>Weather: latest reports from weather stations.</figcaption></figure><figure><img src="{{ZRZUTY}}/telemetria.jpg"><figcaption>Telemetry: latest readings.</figcaption></figure></div>
-<p><b>Weather</b> shows temperature, humidity, pressure, wind with gusts and rainfall. <b>Telemetry</b> is readings from <code>T#</code> frames and from position comments. Channel names, units and conversion factors appear once <code>PARM</code>, <code>UNIT</code>, <code>EQNS</code> and <code>BITS</code> frames have been received from the station; until then you see raw numbers.</p>
-<p>In both tabs the field at the top searches the content (an asterisk stands for any characters), and the list next to it selects how far back the reports go.</p>
+<p><b>Weather</b> shows temperature, humidity, pressure, wind with gusts and rainfall. <b>Weather history</b> below a station unfolds its older reports from the last 24 hours, at most one every 5 minutes; the same list is in the station details. <b>Telemetry</b> is readings from <code>T#</code> frames and from position comments. Channel names, units and conversion factors appear once <code>PARM</code>, <code>UNIT</code>, <code>EQNS</code> and <code>BITS</code> frames have been received from the station; until then you see raw numbers.</p>
+<p>In both tabs the field at the top searches the content for whole words (an asterisk stands for any characters), and the list next to it selects how far back the reports go.</p>
 <h2>Frames</h2>
 <div class="blok">
 <figure class="prawo"><img src="{{ZRZUTY}}/ramki.jpg"><figcaption>The Frames tab.</figcaption></figure>
 <p>All received and transmitted frames: who, when, by which path, with which program and in raw form.</p>
-<p>The field at the top searches the whole content of the frames; an asterisk stands for any characters, e.g. <code>WIDE2*:!</code>.</p>
+<p>The field at the top searches the content of the frames for whole words; an asterisk stands for any characters, e.g. <code>WIDE2*:!</code>.</p>
 <p>The filters below it hide a source (radio, net, transmitted) or a type: positions, objects, weather, messages, bulletins, statuses, telemetry, other. The same filter decides the sound for a received frame.</p>
 <p><b>Clear</b> clears only the list. <b>Delete older than 7 days</b> keeps the last week. <b>Delete from disk</b> erases all saved frames from the database and the log and frees up space; settings, conversations, stations and tracks are kept.</p>
 <p>The blocks next to a frame from the radio are Direwolf's decoders, from the left for an increasingly weak 2200 Hz tone. Green received the frame without errors, yellow after a minor fix, orange after a larger one, grey nothing. Many green ones mean reception with a margin, a single one means marginal reception. The audio level is in the tooltip. The blocks appear only when Direwolf runs on the same computer as the program and writes to <code>~/.eterion/direwolf.log</code>.</p>

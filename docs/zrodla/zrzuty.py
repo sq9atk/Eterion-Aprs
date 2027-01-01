@@ -401,7 +401,7 @@ def glowne(st):
     st.klik('[title="%s"]' % ('Map bookmarks' if EN else 'Zakładki mapy'))
     # stacje
     zakladka(st, 'stations')
-    st.wpisz('#search', 'SP9M')
+    st.wpisz('#search', 'SP9M*')
     time.sleep(1.5)
     st.zrzut('szukanie', 'aside', do='#stations li')
     st.wpisz('#search', '')

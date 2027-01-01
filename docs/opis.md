@@ -49,7 +49,9 @@ Po najechaniu na stację pokazuje się jeden dymek: chmurka z danymi, sam znak a
 
 Czerwona chorągiewka przy wierszu listy (Stacje, Meteo, Telemetria, Ramki, Ustawienia → Flood) przenosi mapę na tę stację.
 
-Pole „Szukaj” nad listą stacji zostawia na niej tylko pasujące znaki; mapy nie zmienia.
+Pole „Szukaj” nad listą stacji zostawia na niej tylko pasujące znaki; mapy nie zmienia. Szuka całych słów: `SR9WX` znajduje SR9WX i SR9WX-5, a SR9WXY dopiero `SR9WX*`. Tak samo szukają „Meteo”, „Telemetria” i „Ramki”.
+
+W „Meteo” pod każdą stacją rozwija się „Historia pogody”: raporty z ostatniej doby, najwyżej jeden na 5 minut (od 1.9.1).
 
 Okienka programu („Wyślij obrazek”, zapytania, „Interfejs” i „Mapa”) można przesuwać za nagłówek albo za czterostrzałkę w rogu, a zamyka je przycisk „Zamknij” na dole.
 
@@ -71,7 +73,7 @@ W mniejszym oknie układ zwęża się stopniowo. Do 1100 × 650 px lista stacji 
 
 - Na początku program tylko odbiera. Nadawanie włącza się w Ustawieniach polem „Pozwól nadawać” w sekcji „Moja stacja”; dotyczy eteru i netu.
 - Beacon co ustalony czas jest na początku wyłączony. Beacon ze znakiem stacji pojawia się w zakładce „Beacony” po pierwszym zapisaniu znaku i pozycji; można go włączyć, zmienić albo usunąć jak każdy inny, a drogi „eter” i „net” (APRS-IS, z passcode) wybiera się osobno. Jeden beacon można oznaczyć jako „Domyślny”: nadaje go piorun na górze. Bez niego piorun otwiera zakładkę „Beacony” i prosi o zaznaczenie. Piorun nadaje drogami zaznaczonymi w beaconie, a gdy żadna nie jest zaznaczona, wszystkimi. Beacon nadany w eter mogą i tak przenieść do internetu cudze bramki.
-- Przy każdym beaconie „Odbieraj depesze” (domyślnie włączone) sprawia, że wiadomości na jego znak trafiają do rozmów, a potwierdzenie i odpowiedź wychodzą z tego znaku. Znak nadawcy („Pisz jako”) wybiera się w okienku „Nowa depesza”. Obrazki i kompresja tekstu działają też na znakach beaconów (od 1.7.0).
+- Przy każdym beaconie „Odbieraj depesze” (domyślnie włączone) sprawia, że wiadomości na jego znak trafiają do rozmów, a potwierdzenie i odpowiedź wychodzą z tego znaku, także przy wyłączonym beaconie (od 1.9.1). Znak nadawcy („Pisz jako”) wybiera się w okienku „Nowa depesza”. Obrazki i kompresja tekstu działają też na znakach beaconów (od 1.7.0).
 - Na cudze zapytania APRS program odpowiada sam, tą drogą, którą przyszło pytanie, gdy nadawanie jest włączone. Znak stacji ma pole „Odpowiadaj na zapytania innych stacji” (Ustawienia → Moja stacja, domyślnie włączone), a każdy pozostały beacon własne „Odpowiadaj na zapytania” (domyślnie wyłączone). Na pytanie do wszystkich odpowiada najwyżej raz na 5 minut, na to samo pytanie tej samej stacji raz na 30 sekund, łącznie najwyżej 10 razy na minutę. Zapytań o bramki i pogodę nie obsługuje.
 - W depeszach bez kompresji, biuletynach i opisie beacona polskie litery są zawsze zamieniane (ż na z).
 - Program sam odsyła potwierdzenie, gdy ktoś napisze do Ciebie przez radio.
@@ -89,7 +91,7 @@ Przy każdej ścieżce (beacon, rozmowa, biuletyn) jest ikonka „Dostępne ści
 
 Sekcja Ustawienia → O APRS opisuje APRS w praktyce i ścieżki WIDE oraz mówi, przez które digi (lokalne czy regionalne) przejdzie ramka z każdą z nich.
 
-W polu „Znak” i w polu nad listą w zakładce „Ramki” (szuka w całej treści ramki) gwiazdka zastępuje dowolne znaki, np. `SP3*-7` albo `WIDE2*:!`.
+W polu „Znak” i w polu nad listą w zakładce „Ramki” (szuka w treści ramki) gwiazdka zastępuje dowolne znaki, np. `SP3*-7` albo `WIDE2*:!`.
 
 Biuletyny są w zakładce „Biuletyn”. Można je nadać raz albo z powtórkami, które da się przerwać.
 
