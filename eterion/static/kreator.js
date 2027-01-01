@@ -34,6 +34,7 @@ window.Kreator = function (app) {
     definition: {}, capabilities: { text: 'IGATE,MSG_CNT=0' }, query: {}
   };
 
+  if (Pomoc.phone()) $('compose-map-hint').textContent = t('Przesuń mapkę tak, żeby celownik stał w wybranym miejscu, i dotknij „Ustaw”.');
   Object.keys(KINDS).forEach(function (kind) { fields.kind.appendChild(el('option', '', KINDS[kind].name)).value = kind; });
   Object.keys(CODES).forEach(function (code) { fields.code.appendChild(el('option', '', '?' + code + ' – ' + CODES[code])).value = code; });
 
@@ -85,12 +86,10 @@ window.Kreator = function (app) {
     small = app.miniMap('compose-map', at[0], at[1], place() ? app.mapZoom() : 5);
     app.miniTools(small, toStation);
     var mine = small;
-    small.map.on('click', function (e) {
-      app.single(function () {  // dwuklik tylko przybliża
-        if (small !== mine) return;
-        setPlace(e.latlng.lat, e.latlng.lng);
-        later();
-      });
+    app.spot(small, function (p) {
+      if (small !== mine) return;
+      setPlace(p.lat, p.lng);
+      later();
     });
     point();
   }

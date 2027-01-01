@@ -749,6 +749,20 @@ window.Mapa = function (app) {
     bar.appendChild(locationButton(locate));
     box.querySelector('.leaflet-top.leaflet-right').appendChild(bar);
   }
+  // Wskazywanie miejsca na mapce okienka: myszą klik, a w telefonie, gdzie palec jest niedokładny, celownik i „Ustaw”
+  function spot(made, action) {
+    if (!Pomoc.phone()) {
+      made.map.on('click', function (e) { single(function () { action(e.latlng); }); });  // dwuklik tylko przybliża
+      return;
+    }
+    var controls = made.map.getContainer().querySelector('.leaflet-control-container');
+    var button = el('button', 'main leaflet-control ustaw-miejsce', Jezyk.t('Ustaw'));
+    button.type = 'button';
+    button.onclick = function () { action(made.map.getCenter()); };
+    L.DomEvent.disableClickPropagation(button);
+    controls.appendChild(window.Odczyt.target());
+    controls.appendChild(button);
+  }
   // zdjęta warstwa nie może już ruszać napisu „Rysuję mapę”
   function quiet(layer) { layer.off('loading').off('load'); }
   function dropBase(layer) {
@@ -1135,6 +1149,14 @@ window.Mapa = function (app) {
     });
   }
 
+  // punkcik „ustawiono” w miejscu wskazanym na mapie; po 2 s znika
+  function confirmPlace(at) {
+    var html = el('div'), on = map;  // zanim zniknie, mapa może być już inna
+    html.appendChild(el('i'));
+    html.appendChild(el('span', '', Jezyk.t('ustawiono')));
+    var dot = G.marker(at, { icon: G.divIcon({ className: 'ustawiono', iconSize: [0, 0], html: html }), keyboard: false, interactive: false, zIndexOffset: 10000 }).addTo(map);
+    setTimeout(function () { on.removeLayer(dot); }, 2000);
+  }
   function radiate(f) {
     var config = app.config();
     if (!$('fale').checked || crowd || document.hidden || !config || waves >= 3) return;  // przy kolorowych polach bez fal i kresek
@@ -1505,5 +1527,5 @@ window.Mapa = function (app) {
   }
 
   return { map: front, setBase: setBase, rescale: rescale, drawStation: drawStation, drawCrowd: drawCrowd, drawDots: drawDots,
-    radiate: radiate, setTrack: setTrack, extend: extend, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini, miniTools: miniTools, single: single, pathMap: pathMap };
+    radiate: radiate, confirmPlace: confirmPlace, setTrack: setTrack, extend: extend, forget: forget, showPath: showPath, hasPath: hasPath, mini: mini, miniTools: miniTools, spot: spot, single: single, pathMap: pathMap };
 };

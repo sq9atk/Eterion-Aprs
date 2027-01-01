@@ -394,7 +394,7 @@
         <div data-for="position object item weather">
           <input type="hidden" name="symbol">
           <div class="pair"><label>Szerokość <input name="lat" inputmode="decimal" autocomplete="off"></label><label>Długość <input name="lon" inputmode="decimal" autocomplete="off"></label></div>
-          <p class="hint">Kliknij na mapce, żeby wskazać miejsce.</p>
+          <p class="hint" id="compose-map-hint">Kliknij na mapce, żeby wskazać miejsce.</p>
           <div id="compose-map"></div>
         </div>
         <div data-for="position object"><div class="pair rowno"><label>Kurs (°) <input name="course" inputmode="decimal" autocomplete="off"></label><label>Prędkość (km/h) <input name="speed" inputmode="decimal" autocomplete="off"></label><label>Wysokość (m) <input name="altitude" inputmode="decimal" autocomplete="off"></label></div></div>
@@ -437,8 +437,10 @@
           <label>Szerokość <input name="lat" inputmode="decimal"></label>
           <label>Długość <input name="lon" inputmode="decimal"></label>
         </div>
-        <button type="button" class="main" id="pick-start">Wskaż na mapie</button>
-        <div id="pick" role="status" hidden><span id="pick-text"></span> <button type="button" id="pick-cancel">Anuluj</button></div>
+        <div class="row">
+          <button type="button" class="main" id="pick-start">Wskaż na mapie</button>
+          <div id="pick"><button type="button" class="main" id="pick-here" hidden>Ustaw</button><button type="button" id="pick-cancel" disabled>Anuluj</button></div>
+        </div>
         <label class="check"><input type="checkbox" name="transmit"> Pozwól nadawać (eter i net)</label>
         <label class="check"><input type="checkbox" name="answer"> Odpowiadaj na zapytania innych stacji</label>
         <p class="caption">Dotyczy znaku stacji. Przy pozostałych beaconach trzeba to zaznaczyć osobno.</p>

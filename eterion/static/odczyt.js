@@ -23,8 +23,7 @@ window.Odczyt = function (map, locator, fitted) {
   master.onchange = function () { Pomoc.later(this, 'odczyt-widac', this.checked ? '1' : '0'); choose(); };
   var target = null, waiting = false;
   if (Pomoc.phone()) {
-    target = el('div', 'celownik leaflet-left');  // leaflet-left: kolory kresek takie jak w podziałce
-    target.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="obwodka" d="M20 1v13M20 26v13M1 20h13M26 20h13M20 19.500v1"/><path d="M20 1v13M20 26v13M1 20h13M26 20h13M20 19.500v1"/></svg>';
+    target = Odczyt.target();
     map.on('move', centre);
     map.on('moveend', centre);
     ['resize', 'load'].forEach(function (type) { window.addEventListener(type, function () { requestAnimationFrame(fitted); }); });  // „load”: są już czcionki
@@ -55,7 +54,7 @@ window.Odczyt = function (map, locator, fitted) {
     if (!any) hold(false);
     box.hidden = !any || !decimal.textContent;  // pusty, dopóki myszka nie była nad mapą
     if (!target) return;
-    target.style.display = master.checked ? '' : 'none';
+    target.hidden = !master.checked;
     centre();
     fitted();
   }
@@ -111,6 +110,12 @@ window.Odczyt = function (map, locator, fitted) {
       next = function () { return toLatLng(e); };
     }
   };
+};
+// celownik na środek mapy: dużej i mapek, na których wskazuje się miejsce (spot w mapa.js)
+window.Odczyt.target = function () {
+  var target = Pomoc.el('div', 'celownik leaflet-left');  // leaflet-left: kolory kresek takie jak w podziałce
+  target.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="obwodka" d="M20 1v13M20 26v13M1 20h13M26 20h13M20 19.500v1"/><path d="M20 1v13M20 26v13M1 20h13M26 20h13M20 19.500v1"/></svg>';
+  return target;
 };
 // stopnie i minuty z ułamkiem, jak na mapach morskich i w APRS: 50°18.074'N; bez „places” same stopnie. Także dla siatki w mapa.js
 window.Odczyt.minutes = function (value, digits, letters, places) {

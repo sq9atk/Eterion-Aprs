@@ -1290,7 +1290,6 @@
     $('own').textContent = c.call || 'Eterion APRS';
     fillSettings();
     $('passcode-call').textContent = c.call ? '(' + c.call.split('-')[0] + ')' : '';
-    if (!picking && !$('set-stacja').classList.contains('zmienione')) pickNote('');  // pozycja zapisana, przypomnienie zbędne
     unsaved().forEach(function (section) {
       var other = namesIn(section).some(function (name) { return setting(old, name) !== setting(c, name); });
       if (other) say(section, 'Ustawienia zmieniono w innym miejscu. Zapis je zastąpi.');
@@ -1584,14 +1583,14 @@
 
   var beacony = window.Beacony({
     config: function () { return config; }, saved: useConfig, clock: clock, via: via,
-    callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini, miniTools: mapa.miniTools, single: mapa.single,
+    callFields: callFields, setCall: setCall, getCall: getCall, pathPicker: pathPicker, miniMap: mapa.mini, miniTools: mapa.miniTools, spot: mapa.spot,
     packets: function (url) { depesze.packets(url); }
   });
   $('igate-beacon').onclick = beacony.showIgate;
 
   // --- kreator ramek ---
 
-  var kreator = window.Kreator({ config: function () { return config; }, mapZoom: function () { return map.getZoom(); }, miniMap: mapa.mini, miniTools: mapa.miniTools, single: mapa.single, pathPicker: pathPicker, clock: stamp });
+  var kreator = window.Kreator({ config: function () { return config; }, mapZoom: function () { return map.getZoom(); }, miniMap: mapa.mini, miniTools: mapa.miniTools, spot: mapa.spot, pathPicker: pathPicker, clock: stamp });
 
   // --- depesze ---
 
@@ -1851,18 +1850,12 @@
     }, function (e) { closing = false; drawBeacon(e.message); });
   };
 
-  function pickNote(text) {
-    $('pick-text').textContent = text;
-    $('pick').hidden = !text;
-    // guzik bywa na samym dole listy; komunikat pod nim ma być widać od razu
-    if (text && $('pick').getBoundingClientRect().bottom > scroller('settings').getBoundingClientRect().bottom) $('pick').scrollIntoView(false);
-  }
   function pick(on) {
     picking = on;
     document.body.classList.toggle('picking', on);
     map.invalidateSize({ pan: false });  // w telefonie panel znika na czas wskazywania (style.css)
-    $('pick-cancel').hidden = !on;
-    pickNote(on ? Jezyk.t('Kliknij na mapie miejsce swojej stacji') : '');
+    $('pick-cancel').disabled = !on;
+    $('pick-here').hidden = !on || !Pomoc.phone();
   }
   twice($('stations-clear'), Jezyk.t('Na pewno?'), function (b) { api('/api/clear', { what: 'stations' }).catch(failed(b)); });
   twice($('frames-clear'), Jezyk.t('Na pewno wyczyścić?'), function (b) { api('/api/clear', { what: 'frames' }).catch(failed(b)); });
@@ -1938,21 +1931,23 @@
   $('pick-cancel').onclick = function () { pick(false); };
   // zwinięta sekcja chowa komunikat, więc kończy też wskazywanie
   $('set-stacja').addEventListener('toggle', function () { if (!this.open && picking) pick(false); });
-  map.on('click', function (e) {
-    if (picking) mapa.single(function () {  // dwuklik tylko przybliża
-      if (!picking) return;
-      pick(false);
-      if (Pomoc.phone()) map.setView(e.latlng, map.getZoom());  // inaczej miejsce mógłby zakryć powracający panel
-      var p = e.latlng.wrap();
-      mark($('set-stacja'), true);
-      field('lat').value = p.lat.toFixed(5);
-      field('lon').value = p.lng.toFixed(5);
-      pointed = { lat: p.lat, lon: p.lng };
-      touchOwn();
-      schedule();
-      pickNote(Jezyk.t('Kliknij „Zapisz”, żeby zachować pozycję'));
-    });
+  function placeStation(at) {
+    if (!picking) return;
+    pick(false);
+    if (Pomoc.phone()) map.setView(at, map.getZoom());  // inaczej miejsce mógłby zakryć powracający panel
+    var p = at.wrap();
+    mark($('set-stacja'), true);
+    field('lat').value = p.lat.toFixed(5);
+    field('lon').value = p.lng.toFixed(5);
+    pointed = { lat: p.lat, lon: p.lng };
+    touchOwn();
+    schedule();
+    mapa.confirmPlace(at);
+  }
+  map.on('click', function (e) {  // w telefonie palec jest niedokładny: miejsce wskazuje celownik
+    if (picking && !Pomoc.phone()) mapa.single(function () { placeStation(e.latlng); });  // dwuklik tylko przybliża
   });
+  $('pick-here').onclick = function () { placeStation(map.getCenter()); };
   $('map-update').onclick = function () { (mapState.running ? mapStop : mapStart)(); };
 
   // --- konsola Direwolfa: dopytujemy o nowe linie tylko, gdy zakładka jest widoczna ---

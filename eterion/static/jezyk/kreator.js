@@ -1,4 +1,5 @@
 Jezyk.add({
+  "Przesuń mapkę tak, żeby celownik stał w wybranym miejscu, i dotknij „Ustaw”.": "Move the map until the crosshair is on the chosen place, then tap “Set”.",
   "Wysłano tylko przez net: radio nie odpowiada": "Sent over net only: the radio does not respond",
   "Tę ramkę można znów nadać za {0} s": "This frame can be sent again in {0} s",
   "To zapytanie można powtórzyć za {0} s": "This query can be repeated in {0} s",

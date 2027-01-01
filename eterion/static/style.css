@@ -39,7 +39,7 @@ input, textarea, code, .raw, .odczyt, #console, #messages li div, #tab-station d
 a[href], select, summary, label.check, input[type=checkbox], input[type=radio], input[type=range], input[type=file] { cursor: pointer; }
 button:disabled, select:disabled, input:disabled { cursor: default; }
 /* nieaktywny główny guzik jest szary w każdym motywie, a nie bledszy w jego kolorze */
-:root button.main:disabled, :root #beacons li .send:disabled, :root #composed li .send:disabled { border-color: var(--szary-ramka); background: var(--szary); color: var(--szary-tekst); }
+:root button.main:disabled, :root #pick-cancel:disabled, :root #beacons li .send:disabled, :root #composed li .send:disabled { border-color: var(--szary-ramka); background: var(--szary); color: var(--szary-tekst); }
 #beacon:disabled { opacity: .55; -webkit-filter: grayscale(1); filter: grayscale(1); }
 select:disabled { opacity: .45; }
 #chat-image[aria-disabled="true"] { opacity: .35; }
@@ -459,8 +459,9 @@ option { background-color: var(--bg); color: var(--ink); }
 
 .row { display: flex; }
 .row > * + * { margin-left: calc(8px * var(--s)); }
-#pick { display: flex; align-items: center; justify-content: space-between; margin-top: calc(8px * var(--s)); padding: calc(8px * var(--s)) calc(8px * var(--s)) calc(8px * var(--s)) calc(12px * var(--s)); border: 2px solid var(--accent); border-radius: 3px; background: var(--soft); font-weight: 600; }
-#pick button { flex: none; margin-left: calc(8px * var(--s)); }
+#pick { display: flex; align-items: center; }
+#pick button { flex: none; }
+#pick-here { margin-right: calc(8px * var(--s)); }
 /* prawy przycisk zaznacza obszar: sama ramka, bez tła; kursor zmienia się dopiero przy przesuwaniu */
 #map.leaflet-grab { cursor: default; }
 .leaflet-dragging #map.leaflet-grab { cursor: move; }
@@ -470,10 +471,10 @@ option { background-color: var(--bg); color: var(--ink); }
 #map .leaflet-zoom-box, #beacon-map .leaflet-zoom-box, #paths-map .leaflet-zoom-box, #compose-map .leaflet-zoom-box { border: 2px solid #38f; background: none; box-shadow: 0 0 0 9999px rgba(51, 136, 255, .3); }  /* cień to apla na reszcie mapy; ucina go jej krawędź */
 .picking #map { cursor: crosshair; }
 /* W telefonie na czas wskazywania miejsca mapa zajmuje cały ekran. Panel jest tylko niewidoczny i wyjęty z układu: zachowuje
-   wielkość i przewinięcie, więc wraca dokładnie taki sam. Zostają zakładki i komunikat z „Anuluj” */
+   wielkość i przewinięcie, więc wraca dokładnie taki sam. Zostają zakładki oraz „Ustaw” i „Anuluj” */
 .z-telefonu.ciasne .picking #split { display: none; }
 .z-telefonu.ciasne .picking aside { position: absolute; visibility: hidden; }
-.z-telefonu.ciasne .picking #pick { position: fixed; z-index: 1200; right: 8px; bottom: calc(var(--pas, 0px) + 44px); left: 8px; margin: 0; background: var(--bg); visibility: visible; }
+.z-telefonu.ciasne .picking #pick { position: fixed; z-index: 1200; bottom: calc(var(--pas, 0px) + 44px); left: 50%; margin: 0; visibility: visible; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
 
 /* ikony i podpisy na mapie mają własną skalę (kontrolka „Mapa”): wewnątrz nich --u i --t znaczą co innego */
 .mark, .wave { --u: var(--mi, 1); }
@@ -797,6 +798,9 @@ button.paths:disabled { pointer-events: none; }  /* bez radia nie reaguje też n
   .z-telefonu.ciasne nav button { padding-top: 0; padding-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .mark.new .sym::after, .mark.again .sym::after, .wave i { animation: none; } }
+.ustawiono { pointer-events: none; }
+.ustawiono i { position: absolute; left: -7px; top: -7px; box-sizing: border-box; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; background: #c0392b; box-shadow: 0 0 0 1px #c0392b; }
+.ustawiono span { position: absolute; left: 0; bottom: 10px; padding: calc(2px * var(--s)) calc(8px * var(--s)); border-radius: 3px; background: #c0392b; color: #fff; font: 600 calc(14px * var(--t)) Barlow, sans-serif; white-space: nowrap; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
 .wave { pointer-events: none; }
 .przystanek div { width: 6px; height: 6px; border: 2px solid #e8590c; border-radius: 50%; background: #fff; }
 .wave i { position: absolute; left: calc(-70px * var(--u)); top: calc(-70px * var(--u)); width: calc(140px * var(--u)); height: calc(140px * var(--u)); border: 3px solid #f2780c; border-radius: 50%; opacity: 0; animation: ping 1s steps(12) 2; }
@@ -1098,6 +1102,8 @@ input[type=checkbox], input[type=radio] { width: calc(18px * var(--u, 1)); heigh
 .odczyt > * { flex: none; margin: 0 calc(6px * var(--s)); white-space: nowrap; }
 /* celownik na środku mapy w telefonie; nie łapie dotknięć */
 .celownik.leaflet-left { position: absolute; z-index: 999; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; pointer-events: none; }
+.picking .celownik[hidden] { display: block !important; }  /* do wskazania miejsca potrzebny także przy wyłączonych współrzędnych */
+.ustaw-miejsce.leaflet-control { position: absolute; z-index: 1000; bottom: calc(24px * var(--t)); left: 50%; margin: 0; white-space: nowrap; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
 .celownik svg { display: block; width: 100%; height: 100%; }
 .celownik path { fill: none; stroke: var(--kreska); stroke-width: 1.6; stroke-linecap: round; }
 .celownik .obwodka { stroke: var(--obwodka); stroke-width: 4; }

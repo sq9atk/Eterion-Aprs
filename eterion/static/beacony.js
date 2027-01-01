@@ -138,16 +138,14 @@ window.Beacony = function (app) {
     small = app.miniMap('beacon-map', lat, lon, 12);
     app.miniTools(small, gps.phone ? locate : toStation);
     var mine = small;
-    small.map.on('click', function (e) {
-      app.single(function () { if (small === mine && byHand()) place(e.latlng.lat, e.latlng.lng); });  // dwuklik tylko przybliża
-    });
+    app.spot(small, function (p) { if (small === mine && byHand()) place(p.lat, p.lng); });
     place(lat, lon);
   }
   // Miejsce wskazane ręcznie odłącza beacon od lokalizacji, bo inaczej program zostałby przy pozycji z telefonu.
   // Inne urządzenie, które właśnie ją podaje, ma pierwszeństwo.
   function byHand() {
     if (!other && !fields.gps.checked) {
-      if (stopPreview) {  // wskazanie palcem przerywa czekanie na „Moją lokalizację”
+      if (stopPreview) {  // wskazanie na mapce przerywa czekanie na „Moją lokalizację”
         endPreview();
         gpsNote('');
       }

@@ -294,6 +294,7 @@ window.JEZYK_EN = {
   "Długość": "Longitude",
   "Wskaż na mapie": "Pick on map",
   "Anuluj": "Cancel",
+  "Ustaw": "Set",
   "Pozwól nadawać (eter i net)": "Allow transmitting (radio and net)",
   "Pamiętaj odebrane ramki po zamknięciu programu": "Remember received frames after closing the program",
   "Pokazuj zapamiętane ramki przy starcie": "Show remembered frames at startup",

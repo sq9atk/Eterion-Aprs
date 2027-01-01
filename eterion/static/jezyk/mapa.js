@@ -1,4 +1,5 @@
 Jezyk.add({
+  "ustawiono": "set",
   "Przeglądarka nie pozwoliła na pełny ekran": "The browser did not allow full screen",
   "Policja": "Police",
   "Digi": "Digipeater",
