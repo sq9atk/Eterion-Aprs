@@ -2,7 +2,7 @@ import unittest
 
 from eterion import config, core
 from eterion.ax25 import Frame
-from eterion.store import Store
+from eterion.store import Store, matches
 
 
 class EngineTest(unittest.TestCase):
@@ -147,6 +147,15 @@ class BlockTest(unittest.TestCase):
         self.engine.chat_send('SP3ABC', 'hej')
         self.engine.block('SP3ABC')
         self.assertEqual(self.engine.chat_messages('SP3ABC')['messages'][0]['state'], 'anulowano')
+
+
+class MatchesTest(unittest.TestCase):
+    def test_cale_slowa(self):
+        for text, pattern in (('SR9WX-5', 'sr9wx'), ('SR9WXY', 'SR9WX*'), ('SP3ABC-7', 'SP3*-7'), ('A>B,WIDE2-1:!52', 'WIDE2*:!'),
+                              ('SR9WXY>A,SR9WX*:!', 'SR9WX'), ('XSR9WX', '*SR9WX'), ('abc', '')):
+            self.assertTrue(matches(text, pattern), (text, pattern))
+        for text, pattern in (('SR9WXY', 'SR9WX'), ('XSR9WX', 'SR9WX'), ('SP3ABC-70', 'SP3*-7')):
+            self.assertFalse(matches(text, pattern), (text, pattern))
 
 
 class ConfigTest(unittest.TestCase):

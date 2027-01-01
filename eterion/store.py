@@ -12,11 +12,21 @@ def group(frame):
     return 'pogoda' if 'weather' in frame else frame.get('kind', 'inne')
 
 
+def _inside_word(text, at):
+    """Czy miejsce `at` dzieli słowo, czyli po obu jego stronach stoi litera albo cyfra."""
+    return 0 < at < len(text) and text[at - 1].isalnum() and text[at].isalnum()
+
+
 def matches(text, pattern):
-    """Czy w tekście jest wzorzec. Gwiazdka to dowolny ciąg znaków, wielkość liter bez znaczenia."""
+    """Czy w tekście jest wzorzec jako całe słowa: SR9WX pasuje do SR9WX-5, ale do SR9WXY dopiero SR9WX*.
+    Gwiazdka to dowolny ciąg znaków, wielkość liter bez znaczenia."""
     text, at = text.lower(), 0
-    for part in pattern.lower().split('*'):
+    parts = pattern.lower().split('*')
+    for i, part in enumerate(parts):
         at = text.find(part, at)
+        while part and at >= 0 and (i == 0 and _inside_word(text, at)
+                                    or i == len(parts) - 1 and _inside_word(text, at + len(part))):
+            at = text.find(part, at + 1)
         if at < 0:
             return False
         at += len(part)

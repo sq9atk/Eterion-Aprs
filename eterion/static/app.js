@@ -724,11 +724,19 @@
     return row;
   }
 
-  // Szukanie w tekście: gwiazdka to dowolny ciąg znaków, wielkość liter bez znaczenia (ramki starsze dopasowuje store.matches)
+  // Czy miejsce `at` dzieli słowo, czyli po obu jego stronach stoi litera albo cyfra
+  function insideWord(text, at) {
+    function sign(c) { return /[0-9]/.test(c) || c.toLowerCase() !== c.toUpperCase(); }
+    return at > 0 && at < text.length && sign(text[at - 1]) && sign(text[at]);
+  }
+
+  // Szukanie całych słów: SR9WX pasuje do SR9WX-5, ale do SR9WXY dopiero SR9WX*. Gwiazdka to dowolny ciąg znaków,
+  // wielkość liter bez znaczenia (ramki starsze dopasowuje tak samo store.matches)
   function matches(text, pattern) {
     var low = text.toLowerCase(), at = 0;
-    return pattern.toLowerCase().split('*').every(function (part) {
+    return pattern.toLowerCase().split('*').every(function (part, i, parts) {
       at = low.indexOf(part, at);
+      while (part && at >= 0 && (i === 0 && insideWord(low, at) || i === parts.length - 1 && insideWord(low, at + part.length))) at = low.indexOf(part, at + 1);
       if (at < 0) return false;
       at += part.length;
       return true;
