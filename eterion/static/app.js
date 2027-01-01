@@ -285,10 +285,10 @@
     markSplit();
     map.invalidateSize({ pan: false });
   }
-  // Wysokość panelu dla otwartej zakładki. Nieustawiona: Ustawienia 90% okna, inne połowa (style.css)
+  // Wysokość panelu dla otwartej zakładki. Przy starcie ustawia ją wymiary.js, od razu dla zakładki sprzed przeładowania
   function showHeight() {
-    if (!Pomoc.phone()) return;
-    var share = localStorage.getItem(splitKey('--side-h')) || (listTab() === 'settings' ? '90%' : '');
+    if (!Pomoc.phone() || !placed) return;
+    var share = Wymiary.tabHeight(listTab());
     if (share === rootStyle.getPropertyValue('--side-h').trim()) return;
     if (share) rootStyle.setProperty('--side-h', share); else rootStyle.removeProperty('--side-h');
     markSplit();
@@ -1473,7 +1473,7 @@
     if (done) saved(done);
     try { was = JSON.parse(sessionStorage.getItem('miejsce')); } catch (e) { /* zły zapis */ }
     placed = true;
-    if (!was || !$('tab-' + was.tab)) return;
+    if (!was || !$('tab-' + was.tab)) { showHeight(); return; }
     was.open.forEach(function (id) { if ($(id)) $(id).open = true; });
     if (was.search) { $('search').value = was.search; $('search').oninput(); }
     openTab(was.tab);

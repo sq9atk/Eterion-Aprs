@@ -57,9 +57,13 @@ window.Wymiary = (function () {
 
   // Podział okna to udział w oknie, a domyślnie panel ma 375 px przy oknie na cały ekran. Zmienia go i pilnuje app.js
   set('--side-base', Math.min(50, 37500 / screen.width) + '%');
+  // W telefonie każda zakładka ma własną wysokość panelu. Nieustawiona: Ustawienia 90% okna, inne połowa (style.css)
+  function tabHeight(tab) { return read('podzial--side-h-' + tab) || (tab === 'settings' ? '90%' : ''); }
+  function lastTab() {  // zakładka, do której strona wróci po przeładowaniu (restorePlace w app.js)
+    try { return JSON.parse(sessionStorage.getItem('miejsce')).tab; } catch (e) { return 'stations'; }
+  }
   ['--side', '--side-h'].forEach(function (name) {
-    var saved = read('podzial' + name);
-    if (phone && name === '--side-h') return;  // wysokość zależy od zakładki (showHeight w app.js)
+    var saved = phone && name === '--side-h' ? tabHeight(lastTab()) : read('podzial' + name);
     if (saved && saved.slice(-1) === '%') set(name, saved);
   });
   root.classList.toggle('zamienione', read('zamiana') === '1');
@@ -67,5 +71,5 @@ window.Wymiary = (function () {
   // w telefonie pasek statusu jest domyślnie schowany
   root.classList.toggle('bez-paska', phone && read('bez-paska') !== '0');
 
-  return { scales: scales, real: real, choices: choices, usual: usual, storeKey: storeKey, textSize: textSize, mapSize: mapSize, apply: apply };
+  return { scales: scales, real: real, choices: choices, usual: usual, storeKey: storeKey, textSize: textSize, mapSize: mapSize, tabHeight: tabHeight, apply: apply };
 }());
