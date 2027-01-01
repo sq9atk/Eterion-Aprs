@@ -1,7 +1,8 @@
 """Dostęp zdalny (z telefonu albo innego komputera): ta sama strona na osobnym porcie (domyślnie o jeden wyższym), po haśle.
 
 Domyślnie wyłączony. Główny serwer dalej słucha tylko na 127.0.0.1. Ten wpuszcza adresy prywatne, a publiczne tylko
-po włączeniu „z internetu” (dodatkowy port `lan_port` nigdy), i nie pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja,
+po włączeniu „z internetu”; przy osobnym porcie lokalnym (`lan_port`) ten jest tylko dla sieci lokalnej, a główny tylko
+dla świata. Nie pozwala zmieniać niczego, co dotyczy samego komputera (tryb pracy, aktualizacja,
 restart, ten dostęp). Ten sam port przyjmuje http i https. Po http hasło i ciasteczko idą otwartym tekstem; https ma
 certyfikat wystawiony przez sam program, więc przeglądarka raz o niego pyta. Bez https telefon nie poda stronie pozycji.
 """
@@ -145,6 +146,10 @@ class Access(object):
     def port(self):
         return self.data['port'] or self.default_port()
 
+    def split(self):
+        """Osobne porty: główny tylko dla świata. Gdy lokalnego nie udało się otworzyć, główny zostaje dla obu."""
+        return bool(self.data['internet'] and self.home)
+
     def default_port(self):
         return self.main.server_address[1] + 1
 
@@ -159,7 +164,9 @@ class Access(object):
         if answerer and answerer.sock:
             add(answerer.where[1], 'szukanie tego serwera w sieci lokalnej', lan, 'UDP')
         if self.server:
-            if self.data['internet']:
+            if self.split():
+                add(self.port(), 'dostęp zdalny tylko ze świata', [self.public or '[YOUR_EXTERNAL_IP]'], form=PAGE_URL)
+            elif self.data['internet']:
                 add(self.port(), 'dostęp zdalny z sieci lokalnej i ze świata', lan + [self.public or '[YOUR_EXTERNAL_IP]'], form=PAGE_URL)
             else:
                 add(self.port(), 'dostęp zdalny z sieci lokalnej', lan, form=PAGE_URL)
@@ -297,8 +304,9 @@ class LanServer(web.ThreadingMixIn, web.HTTPServer):
 
     def verify_request(self, request, client_address):
         address = client_address[0]
+        wanted = not (self.access.split() and not self.home) if private(address) else self.internet()
         others = list(self.open.values())
-        return (private(address) or self.internet()) and len(others) < CONNECTIONS and others.count(address) < PER_ADDRESS
+        return wanted and len(others) < CONNECTIONS and others.count(address) < PER_ADDRESS
 
     def process_request(self, request, client_address):
         self.open[request] = client_address[0]

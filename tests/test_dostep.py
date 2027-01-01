@@ -130,12 +130,17 @@ class Dostep(unittest.TestCase):
         self.assertTrue(self.access.server.verify_request(None, ('8.8.8.8', 1)))
         self.assertFalse(self.access.home.verify_request(None, ('8.8.8.8', 1)))
         self.assertTrue(self.access.home.verify_request(None, ('192.168.1.5', 1)))
-        name = {'Host': 'dom.example.com'}
-        self.assertEqual([self.ask('GET', '/', headers=name, port=p)[0] for p in (None, lan)], [200, 403])
-        me = {'Cookie': self.login()[1]}  # zalogowany na jednym porcie jest zalogowany i na drugim
+        self.assertFalse(self.access.server.verify_request(None, ('192.168.1.5', 1)))  # główny zostaje tylko dla świata
+        with self.assertRaises((OSError, http.client.HTTPException)):
+            self.ask('GET', '/')
+        self.assertEqual(self.ask('GET', '/', headers={'Host': 'dom.example.com'}, port=lan)[0], 403)
+        with mock.patch.object(self.access, 'split', return_value=False):
+            me = {'Cookie': self.login()[1]}  # zalogowany na jednym porcie jest zalogowany i na drugim
         self.assertEqual(self.ask('GET', '/api/state', headers=me, port=lan)[0], 200)
         with mock.patch.object(dostep, 'addresses', return_value=['192.168.1.2']):
-            self.assertEqual(self.access.status()['addresses'], ['http://192.168.1.2:{}/'.format(lan)])
+            status = self.access.status()
+            self.assertEqual(status['addresses'], ['http://192.168.1.2:{}/'.format(lan)])
+            self.assertEqual([p[3] for p in status['ports'] if p[0] == self.access.port()], [['http://[YOUR_EXTERNAL_IP]:{}/'.format(self.access.port())]])
         self.assertLessEqual({self.main.server_address[1], self.access.port(), lan}, set(p[0] for p in self.access.status()['ports']))
         self.access.change({'enabled': True})  # strona bez tego pola go nie zmienia
         self.assertEqual(dostep.Access(self.main, self.path).data['lan_port'], lan)
