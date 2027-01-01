@@ -113,7 +113,6 @@ Jezyk.add({
   "Przeliczam obrazek": "Recalculating image",
   "Za dużo, najwięcej {0}: zmniejsz rozmiar albo liczbę stopni.": "Too much, at most {0}: reduce the size or the number of steps.",
   "Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.": "Sending is turned off in Settings, the image will not be sent.",
-  "Brak połączenia z radiem i z APRS-IS.": "No connection to radio or APRS-IS.",
   "Nie umiem otworzyć tego pliku. Wybierz obrazek PNG albo JPG.": "Cannot open this file. Choose a PNG or JPG image.",
   "Usuń z biblioteki": "Delete from library",
   "Nie można odczytać pliku": "Cannot read file",

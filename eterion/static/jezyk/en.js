@@ -248,7 +248,7 @@ window.JEZYK_EN = {
   "Odebrany z internetu": "Received from the internet",
   "Wybrana droga (eter lub net) jest teraz niedostępna": "The chosen way (radio or net) is not available now",
   "Zaznacz eter lub net": "Check radio or net",
-  "Droga wybrana dla tej rozmowy (eter lub net) jest teraz niedostępna": "The way chosen for this conversation (radio or net) is not available now",
+  "Brak połączenia z radiem i z APRS-IS": "No connection to radio or APRS-IS",
   "Powrót": "Back",
   "Inne SSID tego znaku": "Other SSIDs of this callsign",
   "nadana": "sent",

@@ -134,7 +134,7 @@ class ChatTest(unittest.TestCase):
 
     def test_niedostepna_droga_nie_wstrzymuje_innych(self):
         self.engine.chat_action('path', 'SQ9NET', ways=['aprsis'])
-        with self.assertRaisesRegex(config.ConfigError, 'niedostępna'):
+        with self.assertRaisesRegex(config.ConfigError, 'Brak połączenia z APRS-IS'):
             self.engine.chat_send('SQ9NET', 'raz')
         net = self.engine.links['aprsis'] = FakeLink()
         net.verified = True

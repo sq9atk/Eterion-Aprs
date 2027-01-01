@@ -285,7 +285,6 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     var time = r.seconds < 60 ? r.seconds + ' s' : Math.ceil(r.seconds / 60) + ' min';
     return Jezyk.t('ramek:') + ' ' + r.parts + ', ~' + time;
   }
-  var NO_WAY = { wylaczone: Jezyk.t('Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.'), brak: Jezyk.t('Brak połączenia z radiem i z APRS-IS.') };
   function strong() { return imageForm.packing.value === 'mocna'; }
   function resetZoom() {
     imageForm.zoom.value = 100;
@@ -579,7 +578,8 @@ window.Wysylka = function (ways) {  // `ways`: którędy idzie rozmowa, którą 
     ways.saved().then(function () { return api('/api/image/size', Object.assign({ to: imageTo, ways: ways.checked(imageForm) }, sent)); }).then(function (r) {
       if (stale()) return;
       if (r.parts > r.max) return fail(Jezyk.t('Za dużo, najwięcej {0}: zmniejsz rozmiar albo liczbę stopni.').replace('{0}', r.max) + ' ' + summary(r));
-      if (NO_WAY[r.way]) return fail(NO_WAY[r.way]);
+      if (r.way === 'wylaczone') return fail(Jezyk.t('Nadawanie jest wyłączone w Ustawieniach, obrazek nie pójdzie.'));
+      if (r.way === 'brak') return fail(Jezyk.t(r.why));
       done(summary(r), sent, fail);
     }, function (e) { fail(e.message); });
   }

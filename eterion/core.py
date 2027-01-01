@@ -787,14 +787,20 @@ class Engine(object):
             return ways
         return [way for way in ways if item['radio' if way == 'radio' else 'net']]
 
+    def _login_problem(self, call):
+        """Czego brakuje beaconowi `call` z innym znakiem do własnego logowania w APRS-IS; None, gdy niczego."""
+        if not self._is_foreign(call) or not self.config['aprsis']['enabled']:
+            return None
+        if not any(b['passcode'] for b in self.config['beacons'] if cfg.base(b['call']) == cfg.base(call)):
+            return 'Do nadawania przez internet wpisz w ustawieniach tego beacona passcode jego znaku'
+        link = self.beacon_links.get(cfg.base(call))
+        return 'Serwer APRS-IS nie przyjął passcode tego beacona' if link and link.refused() else None
+
     def _beacon_problem(self, item):
         """Dlaczego beacon nie wyszedł."""
-        if self._is_foreign(item['call']) and self.config['aprsis']['enabled'] and (item['net'] or not item['radio']):
-            if not item['passcode']:
-                return 'Do nadawania przez internet wpisz w ustawieniach tego beacona passcode jego znaku'
-            link = self.beacon_links.get(cfg.base(item['call']))
-            if link and link.refused():
-                return 'Serwer APRS-IS nie przyjął passcode tego beacona'
+        login = self._login_problem(item['call']) if item['net'] or not item['radio'] else None
+        if login:
+            return login
         if item['radio'] and not item['net'] and self.via() != 'radio':
             return 'Radio jest wyłączone w Ustawieniach'
         if self.via() != 'radio' or item['net'] and not item['radio']:
@@ -1012,10 +1018,14 @@ class Engine(object):
         except bitmap.Stale:
             raise cfg.ConfigError('Przeliczanie przerwane, bo jest nowsze')
         parts = part_count(text, chars)
-        way = self._image_way(self._chosen_way(data['ways']) if 'ways' in data else None, data.get('to'))
+        chosen, to = self._chosen_way(data['ways']) if 'ways' in data else None, data.get('to')
+        way = self._image_way(chosen, to)
         if PARTS[long] > MAX_INFO and way == 'aprsis':
             way = 'tylko-radio'
-        return {'parts': parts, 'seconds': parts * gap(long), 'max': MAX_PARTS, 'way': way}
+        size = {'parts': parts, 'seconds': parts * gap(long), 'max': MAX_PARTS, 'way': way}
+        if way == 'brak':
+            size['why'] = self._closed_why(self.chat.own(self._chat(to)[0]) if to else self.config['call'], chosen)
+        return size
 
     def _image_way(self, chosen=None, to=None):
         """Którędy teraz poszedłby obrazek w rozmowie `to`: 'radio', 'aprsis', 'wlasne' (na własny znak, bez nadawania),
@@ -1032,6 +1042,17 @@ class Engine(object):
             if (not chosen or way == chosen) and self._way_up(way, src):
                 return way
         return 'brak'
+
+    def _closed_why(self, src, chosen):
+        """Dlaczego znak `src` nie może teraz nadać drogą `chosen` ('radio', 'aprsis' albo None, czyli żadną)."""
+        login = self._login_problem(src) if chosen != 'radio' else None
+        if login:
+            return login
+        if chosen == 'aprsis':
+            return 'Brak połączenia z APRS-IS'
+        if chosen == 'radio':
+            return 'Brak połączenia z Direwolfem' if self.via() == 'radio' else 'Radio jest wyłączone w Ustawieniach'
+        return 'Brak połączenia z radiem i z APRS-IS'
 
     def _way_up(self, way, src):
         if way == 'aprsis' and self._is_foreign(src):
@@ -1103,7 +1124,7 @@ class Engine(object):
 
     def _chat_open(self, peer):
         if not self.chat.ways(peer):
-            raise cfg.ConfigError('Droga wybrana dla tej rozmowy (eter lub net) jest teraz niedostępna')
+            raise cfg.ConfigError(self._closed_why(self.chat.own(peer), self.store.chat(peer)['ways']))
 
     def _chat(self, value, sending=False):
         """(klucz rozmowy, znak rozmówcy) z tego, co przysłała strona: „ROZMÓWCA” albo „ROZMÓWCA>BEACON”."""

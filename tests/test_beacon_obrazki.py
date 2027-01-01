@@ -217,6 +217,18 @@ class BeaconPartsTest(unittest.TestCase):
         self.run_for(200)
         self.assertEqual(self.last(self.a, PEER)['state'], 'potwierdzono')
 
+    def test_powod_braku_drogi(self):
+        self.beacon(self.a, 'SR9WX')
+        self.a.config['aprsis']['enabled'] = True
+        to = PEER + '>SR9WX'
+        size = self.a.image_size(dict(picture(), to=to, ways=['aprsis']))
+        self.assertEqual(size['way'], 'brak')
+        self.assertIn('passcode', size['why'])  # samo „net”, a beacon nie ma własnego logowania
+        self.a.chat_action('path', to, ways=['aprsis'])
+        with self.assertRaisesRegex(config.ConfigError, 'passcode'):
+            self.a.image_send(to, picture())
+        self.assertEqual(self.a.image_size(dict(picture(), to=PEER, ways=['aprsis']))['why'], 'Brak połączenia z APRS-IS')
+
     def test_rozmiar_na_wlasny_znak_bez_polaczenia(self):
         self.assertEqual(self.a.image_size(dict(picture(), to=BEACON))['way'], 'wlasne')
         self.assertEqual(self.a.image_size(dict(picture(), to=PEER))['way'], 'brak')
